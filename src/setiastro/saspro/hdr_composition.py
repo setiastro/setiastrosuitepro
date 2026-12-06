@@ -30,6 +30,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_combo_view_drop, install_view_drop
 
 
 class HDRCompositionError(ValueError):
@@ -1867,6 +1868,12 @@ class HDRCompositionDialog(QDialog):
             "Images to combine. Order does not matter: Apply measures which is the longest exposure "
             "and re-orders this list to show what it used."))
         root.addWidget(self.list, 1)
+        # An image's ⧉ tab dropped on the picker selects it there; dropped on
+        # the list or on Add, it is added as Add would add it.
+        install_combo_view_drop(self.cb_available, repopulate=self._refresh_available)
+        for widget in (self.list, self.btn_add):
+            install_view_drop(widget, self._add_dropped_view,
+                              accept=lambda dv: self._offered_doc(dv) is not None)
 
         row = QHBoxLayout()
         self.btn_sort = QPushButton(self.tr("Sort by exposure"))
@@ -2097,6 +2104,26 @@ class HDRCompositionDialog(QDialog):
 
     def _add_selected(self):
         doc = self.cb_available.currentData()
+        if doc is None:
+            return
+        self._add_doc(doc)
+        self._refresh_available()
+
+    def _offered_doc(self, dv):
+        """The document the picker offers for a dropped view: its full image
+        (a Preview tab gives its image's), or None where the picker would not
+        list it (already in the list, not open, or not an image it takes)."""
+        base = dv.base
+        if base is None or id(base) in self._chosen_ids():
+            return None
+        for doc in self._open_docs():
+            if doc is base:
+                return doc
+        return None
+
+    def _add_dropped_view(self, dv):
+        """An image's ⧉ tab dropped on the list or on Add: add it as Add does."""
+        doc = self._offered_doc(dv)
         if doc is None:
             return
         self._add_doc(doc)

@@ -42,11 +42,11 @@
 <p class="sub">Queue many planetary videos and let SASpro process them one after another with the same alignment and stacking settings &mdash; ideal for an all-nighter of Jupiter or Saturn clips where you'd rather script the processing than babysit it. The engine is identical to the per-file <b>Planetary Stacker</b>; this dialog adds file-list management, per-batch settings inheritance, progress reporting across files, and automatic output document creation.</p>
 
 <div class="pub">
-<b>SASpro-exclusive tool.</b> The Batch Planetary Stacker is an original <b>SetiAstro Suite Pro</b> implementation by <b>Franklin Marek</b>. The batch orchestration (QThread worker that runs analyze+stack sequentially per file while keeping the GUI responsive), the GUI-thread signalling pattern that lets each completed stack be pushed as a new SASpro document safely from the worker thread, the colour-coded status list with per-file + overall progress bars, the surface-anchor acquisition dialog that opens on the first file when none is set in the Viewer, and the per-batch drizzle override are all original work. The underlying stacking engine is the <b>Planetary Stacker</b> &mdash; see its separate help page for the alignment and integration pipeline.
+<b>SASpro-exclusive tool.</b> The Batch Planetary Stacker is an original <b>SetiAstro Suite Pro</b> implementation by <b>Franklin Marek</b>. The batch orchestration (QThread worker that runs analyze+stack sequentially per file while keeping the GUI responsive), the GUI-thread signalling pattern that lets each completed stack be pushed as a new SASpro document safely from the worker thread, the colour-coded status list with per-file + overall progress bars, the surface-anchor acquisition dialog that opens on the first file when none is set in the Planetary Stacker, and the per-batch drizzle override are all original work. The underlying stacking engine is the <b>Planetary Stacker</b> &mdash; see its separate help page for the alignment and integration pipeline.
 </div>
 
 <div class="workflow"><b>Workflow</b><br>
-Open the dialog from the <b>Planetary Stacker Viewer</b> via <b>Batch Stack&hellip;</b> &rarr; <b>Add Files&hellip;</b> to populate the list with SER/AVI/MP4/MOV/MKV files &rarr; pick an <b>Output folder</b> &rarr; optionally change the <b>Drizzle</b> override for the batch &rarr; <b>Run Batch</b> &rarr; watch each file turn green as it completes.
+Open the dialog from the <b>Planetary Stacker</b> via <b>Batch Stack&hellip;</b> &rarr; <b>Add Files&hellip;</b> to populate the list with SER/AVI/MP4/MOV/MKV files &rarr; pick an <b>Output folder</b> &rarr; optionally change the <b>Drizzle</b> override for the batch &rarr; <b>Run Batch</b> &rarr; watch each file turn green as it completes.
 </div>
 
 <h2>1. Adding files</h2>
@@ -56,21 +56,24 @@ Open the dialog from the <b>Planetary Stacker Viewer</b> via <b>Batch Stack&hell
   <li><code>.avi</code>, <code>.mp4</code>, <code>.mov</code>, <code>.mkv</code> &mdash; other video containers.</li>
 </ul>
 <p>Image sequences and single-frame files are skipped with a log entry naming each one (batch mode processes whole clips, not static images). The last-used folder is remembered via <code>QSettings</code> so the next <b>Add Files&hellip;</b> starts there.</p>
-<p>If the Viewer currently has a video open, that file is <i>pre-added</i> to the list when you open the Batch dialog &mdash; so a common pattern is: open the first video in the Viewer, dial in your ROI, surface anchor, Keep%, and tracking mode, then open Batch, add the other files for the same target, and run.</p>
+<p>If the Planetary Stacker has a video open, that file is <i>pre-added</i> to the list when you open the Batch dialog &mdash; so a common pattern is: open the first video in the Planetary Stacker, dial in your ROI, surface anchor, Keep %, tracking mode and the other settings (stack it once to check), then open Batch, add the other files for the same target, and run. The Batch window is separate from the Planetary Stacker: it keeps running if you close the stacker.</p>
 <p><b>Remove Selected</b> removes the highlighted entries; <b>Clear All</b> empties the list.</p>
 
-<h2>2. Settings inheritance from the Viewer</h2>
-<p>Batch inherits all the setup from the Viewer at the moment you opened this dialog:</p>
+<h2>2. Settings from the Planetary Stacker</h2>
+<p>Batch takes the Planetary Stacker's settings at the moment you open this dialog:</p>
 <ul>
   <li><b>Tracking mode</b> &mdash; Planetary / Surface / Off.</li>
   <li><b>Keep %</b> &mdash; what fraction of frames each file keeps for stacking.</li>
   <li><b>ROI</b> &mdash; the crop. Must be chosen such that it makes sense for <i>every</i> file in the batch, since the same ROI applies to all of them.</li>
   <li><b>Debayer</b> &mdash; whether to decode a Bayer mosaic.</li>
   <li><b>Bayer pattern</b> &mdash; RGGB/GRBG/GBRG/BGGR or <code>AUTO</code>.</li>
-  <li><b>Surface anchor</b> &mdash; required for Surface mode (see &sect;5 if the Viewer didn't set one).</li>
-  <li><b>Planet detection parameters</b> &mdash; threshold, normalize flag, smooth sigma for Planetary mode.</li>
+  <li><b>Surface anchor</b> &mdash; required for Surface mode (see &sect;5 if none was set).</li>
+  <li><b>Planet detection</b> &mdash; the threshold for Planetary mode.</li>
+  <li><b>Reference</b> &mdash; Best N frames (with its N) or Best frame. Surface mode always uses frame&nbsp;0.</li>
+  <li><b>Alignment and corrections</b> &mdash; alignment-point size, spacing, min mean and scale, brute-force refinement, field rotation, atmospheric dispersion, centring.</li>
+  <li><b>Planet rotation</b> &mdash; on/off, planet, rate and frame rate. The disk and axis are measured on each file's own reference, never taken from a disk set by hand on another clip.</li>
 </ul>
-<p>These settings are displayed read-only in the Settings panel for sanity-check. If you need to change them, close the Batch dialog, adjust them in the Viewer, and reopen the Batch dialog.</p>
+<p>These settings are displayed read-only in the Settings panel for sanity-check. If you need to change them, close the Batch dialog, adjust them in the Planetary Stacker, and click <b>Batch Stack&hellip;</b> again.</p>
 <div class="warn"><b>ROI and anchor must be meaningful across all files.</b> A batch assumes the files were shot in the same framing &mdash; same target, same scope, same camera position. If one file has the planet in the top-left and another in the bottom-right of the frame, the shared ROI will clip them differently and alignment will fail on at least one. Shoot batches with a consistent framing or process the mismatched files individually.</div>
 
 <h2>3. Output folder</h2>
@@ -87,7 +90,7 @@ Open the dialog from the <b>Planetary Stacker Viewer</b> via <b>Batch Stack&hell
 <p>If you need per-file control over these, run those files through the Planetary Stacker individually.</p>
 
 <h2>5. Surface anchor acquisition on the first file</h2>
-<p>If Tracking is set to Surface <i>and</i> no surface anchor was defined in the Viewer, SASpro opens an <b>Anchor Picker</b> dialog on frame&nbsp;0 of the first file when you click <b>Run Batch</b>. The picker shows the reference frame full-size with zoom (<code>+</code> / <code>-</code> / <code>Fit</code> / <code>1:1</code> buttons, <b>Ctrl+Wheel</b>), and you <b>Shift+drag</b> a patch to define the anchor. The chosen anchor applies to <i>every</i> file in the batch &mdash; which is why you want files with consistent framing.</p>
+<p>If Tracking is set to Surface <i>and</i> no surface anchor was defined in the Planetary Stacker, SASpro opens an <b>Anchor Picker</b> dialog on frame&nbsp;0 of the first file when you click <b>Run Batch</b>. The picker shows the reference frame full-size with zoom (<code>+</code> / <code>-</code> / <code>Fit</code> / <code>1:1</code> buttons, <b>Ctrl+Wheel</b>), and you <b>Shift+drag</b> a patch to define the anchor. The chosen anchor applies to <i>every</i> file in the batch &mdash; which is why you want files with consistent framing.</p>
 <p>If you cancel the picker, the batch doesn't start. If you pick a tiny anchor (less than 16&times;16), the OK button stays disabled.</p>
 
 <h2>6. Running the batch</h2>
@@ -130,13 +133,13 @@ Open the dialog from the <b>Planetary Stacker Viewer</b> via <b>Batch Stack&hell
 <p>SASpro's document system is Qt-based, and creating a new <code>QWidget</code> sub-window from a background thread is undefined behaviour in Qt. The worker therefore does <i>not</i> create documents directly &mdash; it emits <code>file_done(index, path, array)</code> and the GUI-thread slot <code>_on_file_done</code> calls <code>_push_as_new_doc</code> safely on the main thread. This signal-slot pattern is why the result array is marshalled through the signal payload rather than being written to disk and immediately re-read.</p>
 
 <h3>9.3 Per-file config isolation</h3>
-<p>Before running, SASpro builds one <code>SERStackConfig</code> per file by copying the base keyword set (inherited from the Viewer) and setting the per-file <code>source</code>. Each file's config carries its own copy, so modifying one in-flight (which doesn't happen, but conceptually) wouldn't bleed into others. Drizzle scale is set per batch from the dropdown and applied uniformly to all configs.</p>
+<p>Before running, SASpro builds one <code>SERStackConfig</code> per file by copying the base keyword set (from the Planetary Stacker) and setting the per-file <code>source</code>. Each file's config carries its own copy, so modifying one in-flight (which doesn't happen, but conceptually) wouldn't bleed into others. Drizzle scale is set per batch from the dropdown and applied uniformly to all configs.</p>
 
 <h3>9.4 Anchor picker implementation</h3>
-<p>The <b>_AnchorPickerDialog</b> is a self-contained modal dialog that loads the first file's frame&nbsp;0 (via <code>open_planetary_source</code> with a 2-frame cache), displays it as a mono preview with 1&ndash;99.5 percentile stretch, and lets you Shift+drag a rectangle on it. The result is stored in ROI-space coordinates (so if the Viewer's ROI is active, the anchor stays sensible when the Stacker crops to the ROI). On OK the anchor becomes the batch's surface anchor for every file; on Cancel the batch doesn't start.</p>
+<p>The <b>_AnchorPickerDialog</b> is a self-contained modal dialog that loads the first file's frame&nbsp;0 (via <code>open_planetary_source</code> with a 2-frame cache), displays it as a mono preview with 1&ndash;99.5 percentile stretch, and lets you Shift+drag a rectangle on it. The result is stored in ROI-space coordinates (so if the Planetary Stacker's ROI is active, the anchor stays sensible when the Stacker crops to the ROI). On OK the anchor becomes the batch's surface anchor for every file; on Cancel the batch doesn't start.</p>
 
 <div class="credit">
-<b>Credits.</b> The Batch Planetary Stacker &mdash; the batch orchestration (QThread worker iterating sequentially while keeping the GUI responsive), the GUI-thread signalling pattern that lets each completed stack be pushed as a new SASpro document safely from the background thread, the colour-coded four-state status list (pending/running/done/failed) with per-file and overall progress bars, the Anchor Picker dialog that acquires a surface anchor from the first file when none is set in the Viewer, and the per-batch Drizzle override &mdash; is original work by <b>Franklin Marek</b> for SetiAstro Suite Pro. The underlying stacking engine &mdash; quality scoring, reference frame construction, AP autoplace and editing, phase-correlation and SSD alignment, field rotation search, chromatic dispersion correction, planet axial derotation, drizzle resampling, quality-weighted integration and flat-field calibration &mdash; is the <b>Planetary Stacker</b> engine documented separately on its own help page, with full credits for OpenCV, Numba, Astropy, NumPy, PyQt6, FFmpeg and the standard algorithms (drizzle: Fruchter &amp; Hook 2002; phase correlation: Kuglin &amp; Hines 1975; log-polar Fourier-Mellin: De Castro &amp; Morandi 1987; MAD-based outlier rejection: Rousseeuw &amp; Croux convention). Output TIFF writing uses SASpro's shared <code>save_image</code> helper with <b>tifffile</b> as a fallback. The Planetary Stacker Viewer, which feeds this batch processor its base settings, is also documented separately.
+<b>Credits.</b> The Batch Planetary Stacker &mdash; the batch orchestration (QThread worker iterating sequentially while keeping the GUI responsive), the GUI-thread signalling pattern that lets each completed stack be pushed as a new SASpro document safely from the background thread, the colour-coded four-state status list (pending/running/done/failed) with per-file and overall progress bars, the Anchor Picker dialog that acquires a surface anchor from the first file when none is set in the Planetary Stacker, and the per-batch Drizzle override &mdash; is original work by <b>Franklin Marek</b> for SetiAstro Suite Pro. The underlying stacking engine &mdash; quality scoring, reference frame construction, AP autoplace and editing, phase-correlation and SSD alignment, field rotation search, chromatic dispersion correction, planet axial derotation, drizzle resampling, quality-weighted integration and flat-field calibration &mdash; is the <b>Planetary Stacker</b> engine documented separately on its own help page, with full credits for OpenCV, Numba, Astropy, NumPy, PyQt6, FFmpeg and the standard algorithms (drizzle: Fruchter &amp; Hook 2002; phase correlation: Kuglin &amp; Hines 1975; log-polar Fourier-Mellin: De Castro &amp; Morandi 1987; MAD-based outlier rejection: Rousseeuw &amp; Croux convention). Output TIFF writing uses SASpro's shared <code>save_image</code> helper with <b>tifffile</b> as a fallback.
 </div>
 
 </body>

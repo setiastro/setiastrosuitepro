@@ -25194,3 +25194,604 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'Gaia ya ndani imeshindwa: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'Solve ya Gaia ya ndani imeshindwa. Mbadala wa ASTAP na Astrometry.net umezimwa.',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'Hali: Solve ya Gaia imeshindwa na solver imewekwa kuwa Gaia pekee.',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'Hali: Gaia ya ndani imeshindwa. Inajaribu Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': 'Hali: Gaia ya ndani imeshindwa: {0}',
+        'Status: Solved via in-house Gaia.': 'Hali: Imetatuliwa kupitia Gaia ya ndani.',
+        'Status: Solver preference = In-House Gaia only…': 'Hali: Upendeleo wa solver = Gaia ya Ndani pekee…',
+        'Status: Trying in-house Gaia solver…': 'Hali: Inajaribu solver ya ndani ya Gaia…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (zote)',
+        'In-House Gaia only': 'Gaia ya Ndani pekee',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'Hubadilisha Solver kuwa Gaia → ASTAP → Astrometry.net na huanza solve. Solver ambazo hazijawekwa hurukwa.',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': 'Gaia ya Ndani pekee imechaguliwa, lakini hakuna katalogi ya Gaia iliyosakinishwa.',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'Fanya plate solve kwenye reference sasa  (Gaia ya ndani → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'Inafanya plate solve kwenye reference frame (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Weka source_id ya Gaia…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': ', imefanyiwa plate solve dhidi ya Gaia.',
+        'Plate solve the finished mosaic (in-house Gaia)': 'Fanya plate solve ya mosaic iliyokamilika (Gaia ya ndani)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": 'Fanya solve upya ya mosaic iliyokamilika dhidi ya katalogi ya ndani ya Gaia na\nuambatishe suluhisho hilo, lililofungwa kwa nyota kutoka kila paneli, badala ya\nlile la paneli ya marejeo. Hurudi kwa suluhisho la kijiometri ikishindwa.',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (zote)',
+        'In-House Gaia only': 'Gaia ya Ndani pekee',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'Rangi halisi: nyota {0} zinazoonekana kwa macho zimepakwa rangi kutoka B–V. Nyota za Gaia zinahitaji spectra za XP — sakinisha daraja kwenye kichupo cha Maktaba ya Spectrum (Angavu Zaidi ni takriban MB 47 pekee).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'Mosaic ya kichujio kipi inaonyeshwa. Mosaic zote zinashiriki turubai moja, kwa hivyo zinalingana\npikseli kwa pikseli. Tuma kwa Mwonekano Mpya hufungua zote.',
+        'Push {0} Mosaics to New Views  ⇪': 'Tuma Mosaic {0} kwa Mionekano Mipya  ⇪',
+        "From the panel's FILTER keyword.": 'Kutoka neno msingi la FILTER la paneli.',
+        'Read from the file name: the panel has no FILTER keyword.': 'Imesomwa kutoka jina la faili: paneli haina neno msingi la FILTER.',
+        'Set by you.': 'Imewekwa na wewe.',
+        'No filter in the header or the file name.': 'Hakuna kichujio kwenye kichwa wala jina la faili.',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'Paneli zenye kichujio sawa huunda mosaic moja. Bofya-kulia kuweka kichujio.',
+        "Each filter's mosaic has its own reference panel.": 'Mosaic ya kila kichujio ina paneli yake ya marejeo.',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': 'Vichujio {0}: {1}. Mosaic moja kwa kila kichujio, zote kwenye turubai moja.',
+        'no filter': 'hakuna kichujio',
+        'Filter: {0}': 'Kichujio: {0}',
+        'Set Filter…': 'Weka Kichujio…',
+        'Panels with the same filter make one mosaic.': 'Paneli zenye kichujio sawa huunda mosaic moja.',
+        'Use the Filter From the File': 'Tumia Kichujio Kutoka Faili',
+        'Set Filter': 'Weka Kichujio',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'Kichujio cha paneli zilizochaguliwa. Paneli zenye kichujio sawa huunda mosaic moja.\nAcha tupu ili kusiwe na kichujio.',
+        'No filter': 'Hakuna kichujio',
+        'Opened {0} mosaics as new views, one per filter.': 'Mosaic {0} zimefunguliwa kama mionekano mipya, moja kwa kila kichujio.',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': 'Mosaic {0} ziko tayari, moja kwa kila kichujio ({1}) — {2}×{3}, zote kwenye turubai moja',
+    },
+    'PanelTable': {
+        'Filter': 'Kichujio',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'Folda ya Modeli za AI',
+        'Hardware Acceleration Runtime': 'Runtime ya Uharakishaji wa Vifaa',
+        'Change Folder…': 'Badilisha Folda…',
+        'Use Default Folder': 'Tumia Folda ya Chaguo-msingi',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'Rudisha runtime ya uharakishaji wa vifaa kwenye folda ya data ya SASpro yenyewe.',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'Weka modeli za AI kwenye folda nyingine, kwa mfano kwenye diski yenye nafasi zaidi, au tumia folda ambayo tayari inazo. Modeli zilizosakinishwa tayari zinaweza kuhamishiwa huko pia.',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'Rudi kuweka modeli za AI kwenye folda ya data ya SASpro yenyewe.',
+        'Choose a Folder for the AI Models': 'Chagua Folda ya Modeli za AI',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'Modeli zilizosakinishwa tayari zinaweza kuhamishiwa kwenye folda mpya pia, ili zisihifadhiwe mara mbili.',
+        'Moving AI Models': 'Inahamisha Modeli za AI',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'Chagua Folda ya Runtime ya Uharakishaji wa Vifaa',
+        'Moving the Runtime': 'Inahamisha Runtime',
+        'SASpro now keeps the AI models in {0}.': 'SASpro sasa inahifadhi modeli za AI katika {0}.',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'Folda hiyo bado haina modeli zote za Cosmic Clarity. Bofya Pakua/Sasisha Modeli… ili kuzisakinisha huko.',
+        'SASpro already keeps the AI models in this folder.': 'SASpro tayari inahifadhi modeli za AI katika folda hii.',
+        'Switch Without Moving': 'Tumia Bila Kuhamisha',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'Huhamia kwenye folda mpya bila kunakili chochote. Modeli zilizo kwenye folda ya zamani hubaki zilipo.',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'Kigezo cha mazingira SASPRO_RUNTIME_DIR huweka folda ya runtime. Kiondoe ili kuchagua folda hapa.',
+        'The runtime is already in this folder.': 'Runtime tayari iko kwenye folda hii.',
+        'The AI models are kept in the runtime folder and move with it.': 'Modeli za AI huhifadhiwa kwenye folda ya runtime na huhamia pamoja nayo.',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'Runtime sasa iko katika {0}. SASpro itaitumia kuanzia itakapoanza tena, na itafuta nakala ya zamani wakati huo.',
+        'Location: {0} (your folder)': 'Mahali: {0} (folda yako)',
+        'From: {0}': 'Kutoka: {0}',
+        'To: {0}': 'Kwenda: {0}',
+        'Files to copy: {0} ({1})': 'Faili za kunakili: {0} ({1})',
+        'Move the Models There': 'Hamisha Modeli Huko',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'Hunakili modeli kwenye folda mpya, huhamia humo, kisha huzifuta kutoka folda ya zamani. Hakuna kinachofutwa isipokuwa kila faili imenakiliwa.',
+        'Moved the AI models to {0}.': 'Modeli za AI zimehamishwa hadi {0}.',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'Folda ya runtime: {0} (imehamishwa: anzisha upya SASpro ili kuitumia)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'Runtime imehamishwa. Anzisha upya SASpro kabla ya kuihamisha tena.',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'Hamisha runtime ya uharakishaji wa vifaa (PyTorch, GB kadhaa) kwenda folda nyingine, kwa mfano kwenye diski yenye nafasi zaidi. Itatumika kuanzia SASpro itakapoanza tena.',
+        'Files: {0} ({1})': 'Faili: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'Hali: folda haikupatikana (je, diski yake imeunganishwa?)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'Chagua folda ambayo haiko ndani ya folda ya sasa ya modeli na ambayo haina folda hiyo ndani yake.\n\nFolda ya sasa: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro haiwezi kuandika kwenye {0}. Chagua folda nyingine, au kagua ruhusa zake.',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'Faili ambazo folda mpya tayari inazo (hufutwa kutoka folda ya zamani, hazinakiliwi): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'Faili zinazotofautiana na nakala zilizo kwenye folda mpya (nakala za folda mpya ndizo hutumika, za zamani hubaki zilipo): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'Nafasi iliyo wazi kwenye folda mpya: {0}, haitoshi kunakili {1}',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'Faili zinazotofautiana na nakala zilizokuwa tayari kwenye folda mpya: {0}. SASpro hutumia nakala za folda mpya; za zamani bado ziko katika {1}.',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'Faili ambazo hazikuweza kufutwa kutoka folda ya zamani, labda kwa sababu zinatumika: {0}. Unaweza kuzifuta mwenyewe kutoka {1}.',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'Folda ya runtime: {0} (imewekwa na SASPRO_RUNTIME_DIR)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'Chagua folda ambayo haiko ndani ya folda ya sasa ya runtime na ambayo haina folda hiyo ndani yake.\n\nFolda ya sasa: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': '{0} tayari ina runtime ya SASpro. Chagua folda tupu, au futa kwanza runtime iliyopo huko.',
+        'Hardware acceleration will be installed in {0}.': 'Uharakishaji wa vifaa utasakinishwa katika {0}.',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': 'Hakuna nafasi ya kutosha katika {0}: runtime inahitaji {1}, na nafasi iliyo wazi ni {2}.',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'Hamisha runtime ya uharakishaji wa vifaa ({0}) kwenda {1}?\n\nSASpro huinakili, hukagua kwamba inafanya kazi kutoka huko, na huitumia kuanzia itakapoanza tena. Nakala ya zamani hufutwa SASpro itakapoanza tena.',
+        'Move the Runtime': 'Hamisha Runtime',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'Hunakili na kukagua runtime. Ikiwa kunakili kutashindwa au ukighairi, hakuna kinachobadilika.',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'Runtime imehamishwa hadi {0}. Anzisha upya SASpro kabla ya kuisakinisha au kuirekebisha.',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'Uhamishaji umeghairiwa. Hakuna kilichobadilika: modeli bado ziko katika {0}.',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'Modeli hazikuweza kunakiliwa: {0}\n\nHakuna kilichobadilika: SASpro bado inatumia {1}.',
+        'Runtime folder: {0} (your folder)': 'Folda ya runtime: {0} (folda yako)',
+        'Runtime folder: {0}': 'Folda ya runtime: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'Uhamishaji umeghairiwa. Hakuna kilichobadilika: runtime bado iko katika {0}.',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'Runtime haikuweza kuhamishwa: {0}\n\nHakuna kilichobadilika: SASpro bado inatumia {1}.',
+        'Status: incomplete ({0} of {1} core model files)': 'Hali: haijakamilika (faili {0} kati ya {1} za modeli za msingi)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'Unaweza pia kuburuta kichupo cha ⧉ cha picha hapa.',
+        '{0} is not one of the choices here.': '{0} si mojawapo ya chaguo hapa.',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": 'Buruta kichupo cha ⧉ kwenye sehemu ya picha ya zana',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'Tumia picha hii hapo (chaneli, nafasi, picha ya marejeleo au orodha ya paneli)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'Hakuna HaO3 (isiyo na nyota)',
+        'No S2O3 (starless)': 'Hakuna S2O3 (isiyo na nyota)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} imeachwa kama {1}: kwenye nyota {2} za ulinganisho zilizo karibu zaidi na lengo kwa mwangaza na rangi, zilizoachwa nje ya ufaaji, ubadilishaji ulitoa {3:.3f} mag RMS kwa kila fremu dhidi ya {4:.3f} bila kubadilisha.',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} imekaguliwa kwenye nyota {1} za ulinganisho zilizo karibu zaidi na lengo kwa mwangaza na rangi, zilizoachwa nje ya ufaaji: {2:.3f} mag RMS kwa kila fremu ikibadilishwa, {3:.3f} bila kubadilisha.',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: nyota za ulinganisho ni chache mno ({1}) kukagua ubadilishaji kwenye nyota zilizoachwa nje ya ufaaji.',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'Rangi za kamera zimebanwa ({0} = {1:.1f}; mfumo unaolingana vizuri uko karibu na 1), kwa hivyo kipengele cha rangi huzidisha kelele ya kila fremu. Kwenye kihisi cha rangi mara nyingi hii ni mwanga wa karibu na infraredi unaofika kila chaneli; kichujio cha UV/IR-cut kwa kawaida husaidia.',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'Haijabadilishwa: kwenye nyota za ulinganisho zilizoachwa nje ya ufaaji, kubadilisha kulikuwa kubaya zaidi kuliko kuacha bendi kama zilivyopimwa kwenye lengo hili.',
+        'tri-color green (DSLR / OSC)': 'kijani cha rangi tatu (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'bluu ya rangi tatu (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'nyekundu ya rangi tatu (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'wazi (bila kichujio), magnitude za ulinganisho za V',
+        'clear (unfiltered), R comparison magnitudes': 'wazi (bila kichujio), magnitude za ulinganisho za R',
+        'clear with a blue-blocking filter': 'wazi na kichujio kinachozuia bluu',
+        'Strömgren H-beta wide': 'Strömgren H-beta pana',
+        'Strömgren H-beta narrow': 'Strömgren H-beta nyembamba',
+        'near-infrared {0} µm': 'karibu na infraredi {0} µm',
+        'H-alpha continuum': 'mwendelezo wa H-alpha',
+        'other': 'nyingine',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'Msimbo wa kichujio wa AAVSO kwa data hii (R na I ni Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'Fungua Klipu…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'Fungua faili moja la SER au video (AVI, MP4, MOV, MKV), au chagua faili kadhaa za picha ili kuzipakia kama mfuatano wa fremu, zilizopangwa kwa jina la faili. Unaweza pia kudondosha faili kwenye dirisha hili.',
+        'No clip open.': 'Hakuna klipu iliyofunguliwa.',
+        'Debayer (color camera)': 'Debayer (kamera ya rangi)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'Badilisha fremu ghafi za one-shot-color (Bayer) kuwa RGB, kwa mwonekano, uchambuzi na stack. Ikiwa imezimwa, fremu huchukuliwa kama mono. Hakuna athari kwenye data ya mono.',
+        'Auto': 'Moja kwa moja',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'Mpangilio wa vichujio vya rangi wa sensor ya kamera. Moja kwa moja huusoma kutoka kichwa cha SER; video hukaguliwa inapofunguliwa. Ikiwa rangi zinaonekana si sahihi, jaribu mchoro mwingine.',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'Andika fremu kutoka Mwanzo hadi Mwisho kwenye faili jipya la SER. Chanzo cha SER hunakiliwa kama kilivyo; video au mfuatano wa picha huhifadhiwa kama Bayer ghafi wakati mchoro wa Bayer usio Moja kwa moja umechaguliwa, vinginevyo kama RGB ya biti 8.',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'Gawanya kila fremu kwa master flat ili kuondoa vignetting, vivuli vya vumbi na pete za Newton kabla ya kuchambua na kufanya stack. Kuchagua faili huweka alama kwenye kisanduku hiki.',
+        '(no flat chosen)': '(hakuna flat iliyochaguliwa)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'Master flat. Video ya flat ya .ser huunganishwa kwa njia iliyo hapa chini; faili la .tif au .fit hutumika kama lilivyo. Lazima ilingane na ukubwa wa sensor na binning ya klipu.',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'Chagua master flat (.ser, .tif au .fit). Kuchagua moja huweka alama kwenye Tumia master flat.',
+        'Combine (SER flat)': 'Unganisha (flat ya SER)',
+        'Median': 'Median',
+        'Mean': 'Wastani',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': 'Jinsi fremu za video ya flat ya .ser zinavyounganishwa. Median hupuuza thamani zisizo za kawaida kama mipigo ya miale ya cosmic; Wastani ni laini kidogo zaidi kwa flats safi. Haitumiki kwa flat moja ya .tif au .fit.',
+        'Display': 'Onyesho',
+        'Linear': 'Linear',
+        'Levels (1–99.5 %)': 'Viwango (1–99.5 %)',
+        'Autostretch': 'Autostretch',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'Jinsi mwonekano unavyoonyesha data. Linear: kama ilivyopigwa. Viwango: stretch kati ya alama za mwangaza za 1 % na 99.5 %. Autostretch: stretch kali kwa undani hafifu. Ni ya kuonyesha tu: uchambuzi na stack haviathiriwi.',
+        'Brighten (right) or darken (left) the view. Display only.': 'Angaza (kulia) au fanya giza (kushoto) mwonekano. Ni ya kuonyesha tu.',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'Gamma ya mwonekano, 0.3 hadi 3.0 (1.0 = hakuna mabadiliko). Kulia hufanya midtones kuwa nyeusi zaidi, kushoto huziangaza. Ni ya kuonyesha tu.',
+        'Stretch': 'Stretch',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'Fanya stack ya faili kadhaa za video moja baada ya nyingine kwa mipangilio ya dirisha hili. Klipu iliyo wazi hapa huongezwa kwenye orodha.',
+        'Frames': 'Fremu',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'Klipu, fremu kwa fremu, ikiwa na ROI, nanga ya uso na katikati ya sayari vilivyochorwa juu yake.',
+        'Alignment Points': 'Alignment Points',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'Picha ya marejeo pamoja na alignment points zake, baada ya Chambua. Ongeza na uondoe pointi kwa kipanya.',
+        'Blink': 'Blink',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'Fremu zitakazofanyiwa stack, zikiwa zimepangiliwa, bora kwanza. Kataa mbaya moja baada ya nyingine.',
+        'Result': 'Matokeo',
+        'The last stack.': 'Stack ya mwisho.',
+        'Fit the whole image in the view': 'Toshea picha nzima kwenye mwonekano',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'Ubora wa fremu, bora zaidi (kushoto) hadi mbaya zaidi (kulia), baada ya Chambua. Bofya au buruta ili kusogeza mstari wa njano wa Hifadhi; bofya mara mbili ili kuonyesha fremu hiyo. Mstari wa samawati ni fremu iliyo kwenye skrini; alama nyekundu ni fremu zilizokataliwa katika Blink.',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'Cheza klipu kwa mzunguko, takriban fremu 30 kwa sekunde (Space). Bofya tena ili kusitisha.',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'Onyesha fremu yoyote ya klipu (← na → husogeza fremu moja wakati mwonekano unapokea kibodi).',
+        'Zoom to ROI': 'Kuza hadi ROI',
+        'Zoom the view onto the green ROI box.': 'Kuza mwonekano hadi kisanduku cha kijani cha ROI.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Buruta ili kusogeza, sogeza gurudumu ili kukuza. Shift+vuta huchora ROI na {0} huchora nanga ya uso; vitufe vya Chora upande wa kulia hufanya vivyo hivyo kwa kuvuta kwa kawaida.',
+        'Auto-Place': 'Weka Kiotomatiki',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'Badilisha pointi zote kwa gridi ya kiotomatiki juu ya eneo angavu, kutokana na Ukubwa, Nafasi na Wastani wa chini.',
+        'Remove every point, to place them by hand.': 'Ondoa kila pointi, ili uziweke kwa mkono.',
+        'Re-align': 'Pangilia upya',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'Pima upangiliaji wa kila fremu tena kwa pointi hizi. Stack hufanya hivi kwa niaba yako pointi zinapobadilika.',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'Bofya-kushoto huongeza pointi, bofya-kulia huondoa iliyo karibu zaidi, kuburuta husogeza mwonekano. Kubadilisha Ukubwa, Nafasi au Wastani wa chini huweka pointi zote upya.',
+        'Previous frame (←)': 'Fremu iliyotangulia (←)',
+        'Move through the frames that will be stacked, best first.': 'Pitia fremu zitakazofanyiwa stack, bora kwanza.',
+        'Next frame (→)': 'Fremu inayofuata (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'Acha fremu hii nje ya stack (au irudishe) na uende kwenye inayofuata. Kibodi: R au Space.',
+        'Keep All': 'Hifadhi Zote',
+        'Put every rejected frame back.': 'Rudisha kila fremu iliyokataliwa.',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R au Space hukataa fremu (au huibakiza tena) na kuendelea; Backspace hufanya hivyo na kurudi nyuma; ← na → husogeza hatua moja. Bofya mwonekano kwanza ili upokee kibodi.',
+        'Open as New Image': 'Fungua kama Picha Mpya',
+        'Open this stack as a new image window in SASpro.': 'Fungua stack hii kama dirisha jipya la picha katika SASpro.',
+        'Open each stack as a new image': 'Fungua kila stack kama picha mpya',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'Fungua kila stack iliyokamilika kama dirisha jipya la picha. Ondoa alama ili kulinganisha stacks hapa kwanza na kufungua ile tu unayoibakiza.',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": 'Pima ukali wa kila fremu, jenga marejeo, weka alignment points na upime msogeo wa kila fremu. Hiari: Stack huiendesha inapohitajika. Iendeshe mwenyewe ili kukagua grafu ya ubora, pointi au fremu kabla ya kufanya stack.',
+        'Stack': 'Stack',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'Fanya stack ya fremu zilizobakizwa, zikipimwa uzito kwa ubora, kwa mipangilio iliyo hapo juu. Huendesha Chambua kwanza wakati hakuna uchambuzi au mpangilio unaoutumia umebadilika.',
+        'Align': 'Pangilia',
+        'Planetary': 'Sayari',
+        'Surface': 'Uso',
+        'Off (already aligned)': 'Imezimwa (tayari imepangiliwa)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'Jinsi fremu zinavyopangiliwa.\nSayari: hufuata kitovu cha mwangaza wa sayari (msalaba wa njano). Kwa Jupiter, Zohali, Mirihi, Zuhura.\nUso: hufuata kiraka unachoweka alama kwenye mwonekano. Kwa Mwezi, Jua, au lengo linalojaza fremu.\nImezimwa: hakuna upangiliaji, kwa klipu ambayo tayari imepangiliwa (SER iliyopangiliwa iliyohamishwa).',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'Pixel angavu zaidi kuliko hii (0–1) hutumika kupata katikati ya sayari, inayoonyeshwa kama msalaba wa njano kwenye mwonekano. Chini huchukua limb hafifu; juu, kiini pekee. Chaguo-msingi 0.05.',
+        'Draw Anchor': 'Chora Nanga',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'Kisha buruta kisanduku kwenye mwonekano kuzunguka kipengele cha kipekee chenye utofautishaji mkubwa (ukingo wa kreta au kundi la madoa ya jua) mbali na ukingo wa fremu. Ufuatiliaji wa Uso hukifuata katika kila fremu; fremu ambazo hakionekani huondolewa.',
+        'Crop to ROI': 'Kata hadi ROI',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': 'Chambua na fanya stack ya eneo lililo ndani ya kisanduku cha kijani pekee (haraka zaidi, na huzuia vitu vingine angavu visiingie kwenye ufuatiliaji). Kichore kwenye mwonekano au acha Toshea Sayari kikiweke; kisanduku hiki cha alama hujiwekea alama chenyewe.',
+        'Draw': 'Chora',
+        'Then drag a box on the view to set the ROI.': 'Kisha buruta kisanduku kwenye mwonekano ili kuweka ROI.',
+        'Fit to Planet': 'Toshea Sayari',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'Weka ROI kuzunguka sayari, ikiwa na nafasi ya ziada kwa drift yake, kutokana na fremu chache zilizotawanyika katika klipu.',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'Ukingo wa kushoto wa ROI, kwa pixel za fremu kamili (shufwa kila wakati, jambo linalohifadhi mchoro wa Bayer).',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'Ukingo wa juu wa ROI, kwa pixel za fremu kamili (shufwa kila wakati).',
+        'Corrections': 'Marekebisho',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'Pia sahihisha mzunguko mdogo wa kila fremu, kama kwenye mount ya alt-az isiyo na field rotator. Huzunguka kuzunguka katikati ya sayari (Sayari) au nanga ya uso (Uso).',
+        'Largest rotation': 'Mzunguko mkubwa zaidi',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'Mzunguko mkubwa zaidi unaotafutwa (chaguo-msingi 10°). Uongeze kwa klipu ndefu au field rotation ya haraka; utafutaji mpana zaidi ni polepole zaidi.',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'Pangilia chaneli nyekundu na bluu juu ya kijani, ukiondoa pindo za rangi ambazo angahewa huongeza kwa sayari iliyo chini (inafaa zaidi chini ya takriban 30° ya urefu). Ufuatiliaji wa Sayari ukiwa na Debayer imewashwa pekee.',
+        'Center the planet in the output': 'Weka sayari katikati ya matokeo',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'Weka katikati ya sayari kwenye katikati ya stack badala ya mahali ilipo kwenye fremu ya marejeo. Ufuatiliaji wa Sayari pekee.',
+        'Best frame': 'Fremu bora zaidi',
+        'Best N frames': 'Fremu N bora zaidi',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'Picha ambayo fremu hupangiliwa nayo. Fremu bora zaidi: fremu kali zaidi (haraka). Fremu N bora zaidi: wastani wa N kali zaidi, laini zaidi kwenye data yenye kelele. Ufuatiliaji wa Uso hutumia fremu ya kwanza kila wakati.',
+        'How many of the sharpest frames are averaged into the reference.': 'Ni fremu ngapi kali zaidi huchukuliwa wastani kuwa marejeo.',
+        'Alignment points': 'Alignment points',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'Upande wa kila kisanduku cha alignment point (chaguo-msingi 64 px). Kubwa zaidi ni thabiti zaidi; ndogo zaidi hufuata upotoshaji mdogo zaidi wa seeing. Kuibadilisha huweka pointi upya.',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'Umbali kati ya vitovu vya pointi (chaguo-msingi 48 px). Chini ya ukubwa wa kisanduku, visanduku huingiliana. Kuibadilisha huweka pointi upya.',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'Pointi huwekwa tu mahali ambapo mwangaza wa wastani wa marejeo (0–1) uko juu ya hii. Uongeze ili kuziweka kwenye diski angavu; upunguze kwa limb hafifu au terminator. Chaguo-msingi 0.03.',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': 'Moja: pima kila pointi kwa ukubwa wake uliowekwa. Scale nyingi: kwa 2×, 1× na ½× ya ukubwa, zikiunganishwa; polepole zaidi, lakini thabiti zaidi wakati mandhari ina undani mdogo na mkubwa.',
+        'Brute-force fine alignment': 'Upangiliaji wa kina wa brute force',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'Upangiliaji wa kina hujaribu kila mkengeuko ndani ya pixel 5 badala ya kushuka hatua kwa hatua kutoka makisio ya kwanza. Polepole zaidi; ujaribu ikiwa fremu bado zinaonekana hazijapangiliwa vizuri.',
+        'Select frames': 'Chagua fremu',
+        'Keep': 'Hifadhi',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'Sehemu ya fremu, kali zaidi kwanza, zinazoingia kwenye stack. Chini = kali zaidi lakini yenye kelele zaidi. 20–30 % ni kawaida; iongeze katika usiku tulivu.',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'Au buruta mstari wa njano kwenye grafu ya ubora; bofya grafu mara mbili ili kuona fremu.',
+        'Review in Blink': 'Kagua kwa Blink',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'Pitia fremu zitakazofanyiwa stack na ukatae mbaya kwa mkono.',
+        'Edit Points': 'Hariri Pointi',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'Onyesha alignment points kwenye marejeo, ili kuziongeza au kuziondoa kwa kipanya.',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'Kata stack hadi eneo ambalo kila fremu iliyobakizwa hufunika, ukiondoa mpaka unaoachwa na drift, field rotation na warp ya ndani. Iache imezimwa wakati stacks lazima zilingane kwa ukubwa (R, G na B zilizofanyiwa stack kando, kwa mfano).',
+        'Off': 'Imezimwa',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'Scale ya matokeo. Drizzle inaweza kurejesha undani kamera inapofanya undersampling na kuna fremu nyingi nzuri. Muda hukua kwa mraba: 2× huchukua takriban mara 4 zaidi ya muda.',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'Ukubwa wa tone (pixfrac): kiasi cha kila pixel ya ingizo kinachotua kwenye gridi nzuri zaidi ya matokeo. Chini ni kali zaidi lakini inaweza kuacha mapengo na kelele. Takriban 0.8 kwa 1.5×, 0.7 kwa 2×.',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'Upana wa kila tone la Gaussian, kwa pixel za matokeo. Moja kwa moja = nusu ya ukubwa wa tone. Juu ni ufunikaji laini zaidi, chini ni kali kidogo zaidi.',
+        'Drop size': 'Ukubwa wa tone',
+        'Drop width': 'Upana wa tone',
+        'Planet rotation': 'Mzunguko wa sayari',
+        "Undo the planet's rotation": 'Tendua mzunguko wa sayari',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'Rudisha kila fremu kwenye wakati wa fremu ya marejeo juu ya tufe, ili upigaji mrefu wa sayari inayozunguka kwa kasi (Jupiter, Zohali, Mirihi) ufanyiwe stack bila utapakaji. Diski, mhimili na mwelekeo wa mzunguko hupimwa kutoka klipu. Ufuatiliaji wa Sayari pekee.',
+        'Jupiter (System III)': 'Jupiter (Mfumo III)',
+        'Saturn': 'Zohali',
+        'Mars': 'Mirihi',
+        'Venus (retrograde)': 'Zuhura (kinyume)',
+        'Mercury': 'Utaridi',
+        'Uranus (retrograde)': 'Uranus (kinyume)',
+        'Neptune': 'Neptuni',
+        'Moon': 'Mwezi',
+        'Custom rate': 'Kasi maalum',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'Sayari, kwa ajili ya kasi yake ya mzunguko (na, kwa Zohali, ili kupima ukubwa wa tufe ndani ya pete). Kasi maalum: ingiza kasi mwenyewe.',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'Kasi ya mzunguko kwa digrii kwa dakika; huwekwa na sayari, inaharirika kwa Kasi maalum. Mwelekeo hupimwa kutoka klipu, kwa hiyo ishara mara chache huwa na umuhimu.',
+        'From the clip': 'Kutoka klipu',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'Kwa klipu isiyo na nyakati za fremu pekee (hakuna mihuri ya muda ya SER, hakuna kiwango cha fremu cha video): kiwango cha fremu cha upigaji, ili wakati wa kila fremu ujulikane.',
+        'Planet': 'Sayari',
+        'Rate': 'Kasi',
+        'Frame rate': 'Kiwango cha fremu',
+        'Set Disk…': 'Weka Diski…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'Hiari, baada ya Chambua: weka alama ya diski na mhimili wa sayari kwenye marejeo mwenyewe, ikiwa ulinganisho wa kiotomatiki si sahihi (log inaeleza kilichotumika).',
+        'Automatic': 'Moja kwa moja',
+        'Forget the disk set by hand and measure it from the clip again.': 'Sahau diski iliyowekwa kwa mkono na uipime tena kutoka klipu.',
+        'Use the axis from Set Disk': 'Tumia mhimili kutoka Weka Diski',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'Tumia pembe ya mhimili iliyowekwa kwa mkono. Ondoa alama ili kupima mhimili kutoka klipu badala yake, jambo bora zaidi kwa diski ya duara kama Mirihi, ambapo mhimili hauwezi kuonekana kwenye umbo la nje.',
+        'Export Aligned SER…': 'Hamisha SER Iliyopangiliwa…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'Hiari, baada ya Chambua: hifadhi fremu, zikiwa tayari zimepangiliwa, kama SER mpya, kwa kufanya stack upya haraka Ufuatiliaji ukiwa umewekwa Imezimwa au kwa matumizi katika programu nyingine.',
+        'Anchor needed': 'Nanga inahitajika',
+        'Not run yet': 'Bado haijaendeshwa',
+        'Settings changed: run again': 'Mipangilio imebadilika: endesha tena',
+        'Points changed: re-align': 'Pointi zimebadilika: pangilia upya',
+        '✓ {0} frames': '✓ Fremu {0}',
+        '{0} of {1} frames, {2} rejected by hand': 'Fremu {0} kati ya {1}, zilizokataliwa kwa mkono: {2}',
+        '{0} of {1} frames': 'Fremu {0} kati ya {1}',
+        '{0} frames': 'Fremu {0}',
+        '✓ Stacked': '✓ Imefanyiwa stack',
+        'Frames {0}–{1}': 'Fremu {0}–{1}',
+        'All frames': 'Fremu zote',
+        '{0}, adjusted': '{0}, imerekebishwa',
+        'field rotation': 'field rotation',
+        'dispersion': 'mtawanyiko',
+        'centered': 'katikati',
+        '{0} px, every {1} px': '{0} px, kila {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · tone {1:.2f}',
+        'Planetary tracking only': 'Ufuatiliaji wa Sayari pekee',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/dakika',
+        'Anchor: not set': 'Nanga: haijawekwa',
+        'Anchor: outside the ROI': 'Nanga: nje ya ROI',
+        'Anchor: {0}×{1} at ({2}, {3})': 'Nanga: {0}×{1} kwenye ({2}, {3})',
+        'Disk and axis: measured from the clip.': 'Diski na mhimili: hupimwa kutoka klipu.',
+        'The disk was set for another ROI; it is measured from the clip.': 'Diski iliwekwa kwa ROI nyingine; inapimwa kutoka klipu.',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'Diski iliyowekwa kwa mkono: nusukipenyo {0:.0f} px, mhimili {1:.0f}°.',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'Diski iliyowekwa kwa mkono: nusukipenyo {0:.0f} px; mhimili hupimwa kutoka klipu.',
+        'No flat chosen yet: click Browse…': 'Bado hakuna flat iliyochaguliwa: bofya Vinjari…',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} MB)',
+        'Fit ({0:.0f} %)': 'Toshea ({0:.0f} %)',
+        'Open Planetary Clip': 'Fungua Klipu ya Sayari',
+        'Planetary clips': 'Klipu za sayari',
+        'Images': 'Picha',
+        'RAW camera': 'RAW za kamera',
+        'All files': 'Faili zote',
+        'Could not open the clip:\n{0}': 'Haikuweza kufungua klipu:\n{0}',
+        'frame times known': 'nyakati za fremu zinajulikana',
+        'no frame times': 'hakuna nyakati za fremu',
+        'image sequence': 'mfuatano wa picha',
+        'video': 'video',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · fremu {2} · biti {3} · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'Fremu zinaonekana kama mosaic ghafi ya Bayer: mchoro umewekwa kuwa RGGB. Ikiwa rangi zinaonekana si sahihi, chagua mchoro wa sensor yako chini ya Mchoro wa Bayer.',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'Fungua klipu ili kuanza: faili la SER au video, au seti ya picha. Unaweza pia kudondosha faili hapa.',
+        'rejected by hand': 'imekataliwa kwa mkono',
+        'kept': 'imebakizwa',
+        'not kept': 'haijabakizwa',
+        'quality rank {0} of {1} · {2}': 'nafasi ya ubora {0} kati ya {1} · {2}',
+        '{0} points': 'Pointi {0}',
+        'Kept {0} of {1} frames': 'Fremu zilizobakizwa: {0} kati ya {1}',
+        'drizzle {0}×': 'drizzle {0}×',
+        'derotated': 'imefanyiwa derotation',
+        'auto-cropped': 'imepunguzwa kiotomatiki',
+        'Rejected': 'Imekataliwa',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'Nanga lazima iwe ndani ya kisanduku cha kijani cha ROI. Ichore tena ndani ya kisanduku, au ondoa alama kwenye Kata hadi ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'Hakuna sayari iliyopatikana juu ya kikomo. Punguza Kikomo, au chora ROI mwenyewe kwa Chora.',
+        'Choose Master Flat': 'Chagua Master Flat',
+        'Flat files': 'Faili za flat',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'Drizzle hufanya stack kwenye gridi nzuri zaidi ya matokeo, yenye pixel mara 1.5 hadi 4 zaidi kwa upana. Inaweza kurejesha undani kamera inapofanya undersampling ya sayari (focal ratio fupi) na kuna fremu nyingi nzuri. Picha inapokuwa tayari imefanyiwa sampling vizuri, au seeing ni mbaya, mara nyingi hukuza ukungu na kelele tu.\n\nMuda hukua kwa mraba wa scale: 1.5× huchukua takriban mara 2.25 zaidi ya muda, 2× takriban mara 4, 3× takriban mara 9.\n\nUkubwa wa tone (pixfrac) ni kiasi cha kila pixel ya ingizo kinachotua kwenye gridi ya matokeo. Ndogo zaidi ni kali zaidi lakini inaweza kuacha mapengo na kelele. Anza kwa 1.5× na 0.8; ongeza ukubwa wa tone ikiwa matokeo yanaonekana na madoadoa.',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} kati ya {1} · fremu {2} · ubora {3:.4g}',
+        '{0} rejected': 'Zilizokataliwa: {0}',
+        'Open a clip first: a SER or video file, or a set of images.': 'Fungua klipu kwanza: faili la SER au video, au seti ya picha.',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'Ufuatiliaji wa Uso hufuata kiraka unachoweka alama. Buruta kisanduku kwenye mwonekano kuzunguka kipengele cha kipekee, ukingo wa kreta au kundi la madoa ya jua, mbali na ukingo wa fremu.',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': 'Tumia master flat imewekewa alama lakini hakuna flat iliyochaguliwa. Chagua moja, au ondoa alama.',
+        'The run stopped with an error; the log has the details.': 'Uendeshaji ulisimama kwa hitilafu; log ina maelezo.',
+        'Re-aligning…': 'Inapangilia upya…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'Kila fremu ndani ya Hifadhi % imekataliwa. Rudisha baadhi, au ongeza Hifadhi %.',
+        'Stacking…': 'Inafanya stack…',
+        'Run Analyze first: the export uses the alignment it measures.': 'Endesha Chambua kwanza: uhamishaji hutumia upangiliaji unaoupima.',
+        'Kept frames only ({0})': 'Fremu zilizobakizwa pekee ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'Fremu zilizo ndani ya Hifadhi % pekee, ukiondoa zilizokataliwa katika Blink.',
+        'Apply the field rotation correction': 'Tumia usahihishaji wa field rotation',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'Rudisha kila fremu kwenye wakati wa marejeo, kwa mipangilio ya Mzunguko wa sayari.',
+        'Apply the local warp': 'Tumia warp ya ndani',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'Pia tumia warp ya ndani ya kila fremu iliyopimwa kwenye alignment points (upotoshaji wa seeing wa ndani), si msogeo wa jumla pekee.',
+        'Export…': 'Hamisha…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'SER iliyopangiliwa imehifadhiwa:\n{0}\n\nIli kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatiliaji kuwa Imezimwa, kisha bofya Stack. Upangiliaji tayari uko ndani ya fremu; Chambua huzipima tu na kuweka pointi kwa ajili ya warp ya ndani.',
+        'Canceling… (finishing the current frame)': 'Inaghairi… (inakamilisha fremu ya sasa)',
+        'Trimmed SER Saved': 'SER Iliyopunguzwa Imehifadhiwa',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'Fremu {0} hadi {1} (fremu {2}) zimehifadhiwa kwenye:\n{3}',
+        'Open It Here': 'Ifungue Hapa',
+        'Replaces the clip open now with the trimmed one.': 'Hubadilisha klipu iliyo wazi sasa kwa ile iliyopunguzwa.',
+        'Not Now': 'Si Sasa',
+        'Could not save the trimmed SER:\n{0}': 'Haikuweza kuhifadhi SER iliyopunguzwa:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'Endesha Chambua kwanza: diski huwekwa alama kwenye picha yake ya marejeo.',
+        'A Run Is Still Going': 'Uendeshaji Bado Unaendelea',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'Ukifunga sasa, uendeshaji utaendelea chinichini hadi umalizike, na matokeo yake yatatupwa.',
+        'Close Anyway': 'Funga Hata Hivyo',
+        'The run ends on its own; nothing is opened or saved from it.': 'Uendeshaji huisha wenyewe; hakuna kinachofunguliwa au kuhifadhiwa kutoka kwake.',
+        'Keep Working': 'Endelea Kufanya Kazi',
+        '⌃⇧-drag': '⌃⇧-vuta',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+vuta',
+        'Planetary Stacker': 'Stacker ya Sayari',
+        'Bayer pattern': 'Mchoro wa Bayer',
+        'Trim': 'Punguza',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'Fremu ya kwanza ya kubakiza kwenye SER iliyopunguzwa (namba za fremu huanzia 0).',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'Fremu ya mwisho ya kubakiza kwenye SER iliyopunguzwa, ikiwemo. Haiwezi kuwa kabla ya fremu ya mwanzo.',
+        'Start frame': 'Fremu ya mwanzo',
+        'End frame': 'Fremu ya mwisho',
+        'Save Trimmed SER…': 'Hifadhi SER Iliyopunguzwa…',
+        'Calibration': 'Calibration',
+        'Apply master flat': 'Tumia master flat',
+        'Browse…': 'Vinjari…',
+        'Brightness': 'Mwangaza',
+        'Gamma': 'Gamma',
+        'Batch Stack…': 'Stack ya Kundi…',
+        'Zoom Out': 'Punguza',
+        'Zoom In': 'Kuza',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'Onyesha picha kwa 100 % (pixel moja ya skrini kwa kila pixel ya picha)',
+        'Fit': 'Toshea',
+        'Log': 'Log',
+        'Clear': 'Futa',
+        'Size': 'Ukubwa',
+        'Spacing': 'Nafasi',
+        'Min mean': 'Wastani wa chini',
+        'Reject': 'Kataa',
+        'Analyze': 'Chambua',
+        'Tracking': 'Ufuatiliaji',
+        'Threshold': 'Kikomo',
+        'Width of the ROI in pixels (always even).': 'Upana wa ROI kwa pixel (shufwa kila wakati).',
+        'Height of the ROI in pixels (always even).': 'Urefu wa ROI kwa pixel (shufwa kila wakati).',
+        'Correct field rotation': 'Sahihisha field rotation',
+        'Correct atmospheric dispersion': 'Sahihisha mtawanyiko wa angahewa',
+        'Reference': 'Marejeo',
+        'Single': 'Moja',
+        'Multi-scale (2× / 1× / ½×)': 'Scale nyingi (2× / 1× / ½×)',
+        'Scale': 'Scale',
+        'Auto-crop edges': 'Punguza kingo kiotomatiki',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'Drizzle hufanya nini, inagharimu nini, na inasaidia lini',
+        'Loading frames…': 'Inapakia fremu…',
+        'Opening': 'Inafungua',
+        'Loading frames… {0}/{1}': 'Inapakia fremu… {0}/{1}',
+        'unknown error': 'hitilafu isiyojulikana',
+        'Analyzing…': 'Inachambua…',
+        'Export Aligned SER': 'Hamisha SER Iliyopangiliwa',
+        'All frames ({0})': 'Fremu zote ({0})',
+        'Write each frame with its measured field rotation undone.': 'Andika kila fremu huku mzunguko wake wa uwanja uliopimwa ukiwa umetenduliwa.',
+        'Cancel': 'Ghairi',
+        'Save Aligned SER': 'Hifadhi SER Iliyopangiliwa',
+        'Exporting aligned SER…': 'Inahamisha SER iliyopangiliwa…',
+        'Save Trimmed SER': 'Hifadhi SER Iliyopunguzwa',
+        'Exporting trimmed SER…': 'Inahamisha SER iliyopunguzwa…',
+        'Exporting trimmed SER… {0}/{1}': 'Inahamisha SER iliyopunguzwa… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'Mwinamo wa ikweta (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'Jinsi ikweta ya sayari inavyoonekana wazi: sine ya mwinamo wa ncha yake kuelekea kwako au mbali nawe. 0 = ikweta inayoonekana kwa ukingo, kama mstari ulionyooka kuvuka diski. Jupiter iko karibu na 0.05; Mirihi na Zohali hufikia takriban 0.4. Si ubapa wa diski, ambao Gundua Diski Kiotomatiki haiubadilishi hapa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'Chanzo A ni onyesho la awali la picha ya mono na Chanzo B ni ya rangi, kwa hivyo matokeo ni ya rangi na hayawezi kurudi kwenye onyesho la awali. Dondosha preset kwenye picha kamili badala yake.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'Chora ROI',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'Bofya, kisha buruta kisanduku kwenye mwonekano kuzunguka lengo. Eneo hilo pekee ndilo huchambuliwa na kufanyiwa stack: haraka zaidi, na vitu vingine angavu hubaki nje ya ufuatiliaji. Esc hughairi.',
+        'Remove the ROI: the whole frame is used again.': 'Ondoa ROI: fremu nzima itatumika tena.',
+        'Remove the surface anchor.': 'Ondoa nanga ya uso.',
+        'ROI: whole frame': 'ROI: fremu nzima',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1} kwenye ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'Buruta kisanduku kwenye mwonekano ili kuweka ROI. Esc hughairi.',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'Buruta kisanduku kuzunguka kipengele kilicho wazi chenye utofautishaji mkubwa kwa ajili ya nanga ya uso. Esc hughairi.',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'Ufuatiliaji wa Uso hufuata kiraka unachoweka alama: bofya Chora Nanga, kisha buruta kisanduku kwenye mwonekano kuzunguka ukingo wa kreta au kipengele kingine kilicho wazi.',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'Nanga lazima iwe ndani ya kisanduku cha kijani cha ROI. Ichore tena ndani ya kisanduku, au futa ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'Hakuna sayari iliyopatikana juu ya kikomo. Punguza Kikomo, au chora ROI mwenyewe kwa Chora ROI.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'Usajili bado unaendelea. Unaweza kufunga dirisha hili ukimalizika.',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'Hali: Inaandaa {0} (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'hakuna picha katika HDU ya msingi',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "Haikuweza kuandaa '{0}' (BOTTOM-UP FITS) kwa usajili: {1}; inaruka.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': 'Hakuna hata kimoja kati ya malengo {0} kilichoweza kupangwa na rejeleo, kwa hivyo hakuna kilichoandikwa. Mbinu za WCS huweka kila lengo kwa suluhisho lake la plate solve na kuruka malengo yasiyo na suluhisho.',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': 'Hakuna hata kimoja kati ya malengo {0} kilichoweza kupangwa na rejeleo, kwa hivyo hakuna kilichoandikwa. Hakikisha rejeleo linaonyesha sehemu ileile ya anga kama malengo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Fremu za Bayer (OSC):',
+        'Bayer Frames': 'Fremu za Bayer',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Fremu za Bayer hufanyiwa calibration kabla ya kufanyiwa debayer, kwa hivyo masters lazima ziwe masters ghafi (Bayer) za ukubwa kamili kutoka kamera ileile.',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'Inafanya calibration ya fremu za Bayer kabla ya debayer: inazipakia tena…',
+        'Debayer method:': 'Mbinu ya debayer:',
+        'Debayer on load (color)': 'Debayer wakati wa kupakia (rangi)',
+        'Debayering {0} ({1}).': 'Inafanya debayer {0} ({1}).',
+        'Measure as mono': 'Pima kama mono',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'Fremu ghafi kutoka kamera ya rangi (OSC au DSLR), rangi moja kwa kila pikseli.\n\nDebayer wakati wa kupakia: kila fremu hufanyiwa debayer inapopakiwa, kwa hivyo R, G na B\nhupimwa kando. Uhamishaji wa AAVSO wa bendi nyingi na wa B, V, R uliobadilishwa\nunahitaji hili. Fremu huchukua kumbukumbu na diski mara tatu zaidi.\n\nPima kama mono: mosaic hufanyiwa binning kwa kizidishi shufwa na hupimwa\nkama bendi moja, bila rangi.\n\nFremu ambazo tayari ni RGB hupimwa kwa rangi kwa vyovyote vile.\nFaili za RAW za Fujifilm X-Trans hupimwa kama mono. Inatumika\nfremu zitakapopakiwa tena.',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'Mbinu ya demosaic inayotumika fremu za Bayer zinapofanyiwa debayer wakati wa kupakia.\nRCD ni chaguo-msingi, kama kwenye zana ya Debayer; Bilinear ndiyo ya haraka zaidi.\nKisha fremu hufanyiwa binning kama nyingine zote, kwa hivyo mbinu ina umuhimu\nmdogo hapa kuliko kwa picha utakayoitazama.',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master dark haina ukubwa wa fremu {0} kati ya {1}, kwa hivyo haikutumika kwazo.',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master flat haina ukubwa wa fremu {0} kati ya {1}, kwa hivyo haikutumika kwazo.',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'Hakuna nafasi ya kutosha ya diski kwenye folda ya muda ili kuhifadhi fremu hizi {0} kwa rangi, kwa hivyo safari hii zinapimwa kama mono: hakuna photometry ya kila chaneli wala uhamishaji wa AAVSO wa bendi nyingi. Pakia fremu chache zaidi au ondoa faili ili kupata nafasi ya rangi.',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'Fremu hizi za Bayer (OSC) zilipimwa kama mono. Kwa B, V na R, weka Fremu za Bayer (OSC) kuwa Debayer wakati wa kupakia kwenye mipangilio (kitufe cha spana) kisha uzipakie tena.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'Uendeshaji unaendelea: hii itafunguka utakapomalizika.',
+        'Run Analyze first: it places the alignment points on its reference image.': 'Endesha Chambua kwanza: huweka pointi za upangiliaji kwenye picha yake ya marejeo.',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'Endesha Chambua kwanza: Blink huonyesha fremu ilizozipanga, bora kwanza.',
+        'Run Stack first: Result shows the stack.': 'Endesha Stack kwanza: Matokeo huonyesha stack.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'Chanzo cha Gaia kilicho karibu zaidi ({0}):',
+        'local Gaia library': 'maktaba ya ndani ya Gaia',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nHakuna chanzo cha Gaia ndani ya 15″ pia ({1}).\n\nNafasi ya nyota: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: nyota {0}, {1} zimepakwa rangi kutoka spectra za ndani za XP',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'Faili zenye jina tupu huulizwa wakati ramani inaendeshwa.\n\nData: maktaba ya ndani ya Gaia ya SASpro (nyota), Gaia DR3 (Njia Nyeupe), HYG 4.1 (nyota angavu, majina na rangi, CC BY-SA), OpenNGC (katalogi na mipaka ya nebula, CC BY-SA), ramani za Finkbeiner H-alpha na vumbi la SFD (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (mawingu ya giza), RCW, van den Bergh 1966, Cederblad 1946 na Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (makundinyota, BSD), katalogi za SASpro.',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'Nyota nyingine zote, kutoka maktaba ya ndani ya Gaia ya SASpro (rangi kutoka spectra za XP zikiwa zimesakinishwa)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (ya ndani)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'Inasoma nyota angavu kutoka maktaba ya ndani ya Gaia\n(mara moja tu, dakika chache)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'Huendesha mfululizo wa solvers Gaia → ASTAP → Astrometry.net kwenye master ya mwisho (na master iliyopunguzwa kiotomatiki, ikiwa imewezeshwa) kabla ya kuhifadhi. WCS iliyotatuliwa huunganishwa kwenye header ya FITS iliyohifadhiwa.',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'Inaongeza kwa Gaia ya ndani (ikiwa imewezeshwa)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'SIMBAD haikuweza kufikiwa.\n\n{0}\n\nMirrors zilizojaribiwa:\n{1}\n\nCDS (Strasbourg) ina kukatika kwa huduma kwa ratiba na bila ratiba; angalia https://cds.unistra.fr/ na ujaribu tena baadaye.\n\nUtafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya ndani havitegemei SIMBAD.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

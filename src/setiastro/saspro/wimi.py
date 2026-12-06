@@ -81,6 +81,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_view_drop
 
 #################################
 # PyQt6 Imports
@@ -3517,8 +3518,8 @@ def _lookup_minor_body_row(db_path, name: str, kind: str = ""):
               if str(kind or "").lower().startswith("comet")
               else ["asteroids", "comets"])
     try:
-        uri = f"file:{Path(db_path).as_posix()}?mode=ro"
-        conn = sqlite3.connect(uri, uri=True)
+        from setiastro.saspro.file_utils import sqlite_uri
+        conn = sqlite3.connect(sqlite_uri(db_path, "mode=ro"), uri=True)
     except Exception:
         return None
     try:
@@ -4340,6 +4341,12 @@ class WIMIDialog(QDialog):
         self.main_preview.clear_query_results = lambda: self._cg_clear_query_results_proxy()
         self.main_preview.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         right_panel.addWidget(self.main_preview)
+
+        # A view dragged by its ⧉ tab onto Load from View or the preview loads
+        # like a pick from the Load from View menu. No hint tooltip over the
+        # preview: it would cover the image.
+        install_view_drop(self.load_from_view_btn, self._on_view_dropped)
+        install_view_drop(self.main_preview, self._on_view_dropped, hint=False)
 
         # Save Annotated Image and Save Collage of Objects Buttons in a Horizontal Layout between main image and treebox
         save_buttons_layout = QHBoxLayout()
@@ -6244,6 +6251,11 @@ class WIMIDialog(QDialog):
             title = getattr(doc, "display_name", lambda: self.tr("Untitled"))()
             act = self.load_from_view_menu.addAction(title)
             act.triggered.connect(lambda _, d=doc: self._load_from_view(d))
+
+    def _on_view_dropped(self, dv):
+        """A view dropped on Load from View or the preview: load the document
+        the menu lists for it (the full image, also from a Preview tab)."""
+        self._load_from_view(dv.base)
 
     def _ensure_wcs_on_doc(self, doc) -> bool:
         """
@@ -10991,7 +11003,7 @@ class WIMIDialog(QDialog):
         radius_deg: float,
     ) -> list:
         """
-        Append local Gaia DR3 astrometric-library sources to a Simbad results
+        Append local Gaia astrometric-library sources to a Simbad results
         set. Skips sources within 10" of an existing Simbad result (Simbad
         wins on collision; 10" tolerance absorbs high-PM J2000↔J2016 drift).
         Silently no-op if no astrometric band is installed.
@@ -11065,6 +11077,15 @@ class WIMIDialog(QDialog):
             except Exception as e:
                 print(f"[WIMI/Gaia] dupe filter fell back to naive: {e}")
 
+        # Each star is named by its own row's release: a library part-way
+        # through an update holds DR3 and DR4 rows, and the same source_id
+        # can be two different stars in the two releases.
+        from setiastro.saspro.gaia_release import release_of_epoch
+        try:
+            default_rel = astro_lib.release() or "DR3"
+        except Exception:
+            default_rel = "DR3"
+
         # Circle clip (find_stars_in_box returns a box; the search is a circle).
         added = 0
         for s, keep in zip(stars, keep_mask):
@@ -11086,7 +11107,8 @@ class WIMIDialog(QDialog):
                 except Exception:
                     absG = None
 
-            name = f"Gaia DR3 {int(s.source_id)}"
+            rel = release_of_epoch(getattr(s, "ref_epoch", None), default_rel)
+            name = f"Gaia {rel} {int(s.source_id)}"
             dist_ly_val = (dist_pc * 3.261563777) if dist_pc is not None else "N/A"
 
             # Row is rendered by update_results_tree() from the dict below, so the
@@ -11097,7 +11119,7 @@ class WIMIDialog(QDialog):
                 "diameter": "N/A",
                 "diameter_unit": "arcmin",
                 "short_type": "*",
-                "long_type": "Star (Gaia DR3)",
+                "long_type": f"Star (Gaia {rel})",
                 "redshift": "N/A",
                 "comoving_distance":
                     f"{dist_pc:.2f} pc" if dist_pc is not None else "N/A",
@@ -11158,7 +11180,7 @@ class WIMIDialog(QDialog):
                 "CDS (Strasbourg) has scheduled and unscheduled outages; "
                 "check https://cds.unistra.fr/ and try again later.\n\n"
                 "Minor-body search, the deep VizieR search and the local "
-                "Gaia DR3 augment do not depend on SIMBAD.").format(
+                "Gaia augment do not depend on SIMBAD.").format(
                     cds_health.status_text(), cds_health.status_detail()))
             return
         simbad_host = _configure_simbad_endpoint()
@@ -11451,7 +11473,7 @@ class WIMIDialog(QDialog):
 
         prog.setMaximum(0)   # indeterminate while augmenting
         prog.setValue(0)
-        prog.setLabelText(self.tr("Augmenting with local Gaia DR3 (if enabled)…"))
+        prog.setLabelText(self.tr("Augmenting with local Gaia (if enabled)…"))
         QApplication.processEvents()
 
         try:

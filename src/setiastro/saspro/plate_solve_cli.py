@@ -6,7 +6,7 @@ Headless plate-solving CLI.
     setiastrosuitepro solve -i INDIR -o OUTDIR --batch
     setiastrosuitepro solve --index-status
 
-Runs the same four-pass chain the dialog runs -- in-house Gaia DR3 (with the
+Runs the same four-pass chain the dialog runs -- in-house Gaia (with the
 blind quad index), then ASTAP seeded and blind, then Astrometry.net -- and
 writes the merged WCS into a FITS copy, or back into the original with
 --in-place.
@@ -711,7 +711,7 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="setiastrosuitepro solve",
-        description="Plate-solve images headlessly (Gaia DR3 blind/seeded, "
+        description="Plate-solve images headlessly (in-house Gaia blind/seeded, "
                     "ASTAP, Astrometry.net).",
         epilog="Exit codes: 0 all solved, 1 one or more failed, 2 usage/IO "
                "error.",
@@ -836,13 +836,15 @@ def _print_index_status() -> int:
               f"wide.")
         return 0
     print("\nNo layers built. Blind solving is unavailable until at least one "
-          "is built\n(Gaia DR3 Library -> Blind Solve Index).")
+          "is built\n(Gaia Local Library -> Blind Solve Index).")
     return 1
 
 
 # ── entry point ─────────────────────────────────────────────────────────────
 
 def main(argv: list[str] | None = None) -> int:
+    from setiastro.saspro.cli import tolerant_console
+    tolerant_console()          # a redirected cp1252 console can't print σ
     ap = build_parser()
     args = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.json:

@@ -109,6 +109,7 @@ The implementation does the hard parts right: a <b>three-tier photometric calibr
 <ul>
   <li><b>In parallel.</b> Frames are read, binned, checked for saturation and (without a GPU) star-detected in worker processes, one per core. SEP holds Python's GIL, so the old thread pool ran detection one frame at a time.</li>
   <li><b>Software binning.</b> Frames are averaged in b×b blocks as they load. <b>Auto</b> measures the stars on the first frame: 1×1 when they are under 3 px FWHM, otherwise the largest of 2–4 that keeps the binned FWHM at least 2.5 px. Raw colour mosaics always bin by an even factor. Binning does <i>not</i> raise photometric signal-to-noise — an aperture sums the same photons and read noise either way — but it divides memory and time by b² and costs nothing while stars stay a few pixels wide.</li>
+  <li><b>Bayer (OSC) frames are debayered as they load.</b> Raw subs from a color camera — one color per pixel, with a <code>BAYERPAT</code> card, or a Bayer camera RAW file — are debayered in the worker processes, so R, G and B are measured separately (§18.14). This is what the multi-band and transformed B, V, R AAVSO exports need (§15). The saturation map and the ADC check still read the raw mosaic, whose pixels are what clips. The bin factor is the one the mosaic would get, so only the channels are added: the frames take three times the memory and disk. The method is RCD by default, set in the settings (§4). With <b>Bayer (OSC) frames</b> set to <b>Measure as mono</b>, the mosaic is binned by an even factor and measured as one band, as before. If the temp folder hasn't room for the color frames, they are measured as mono and a message says so. Fujifilm X-Trans RAW files are measured as mono.</li>
   <li><b>Off the heap.</b> The binned frames go to a temporary file that every process maps, so a large set no longer has to fit in RAM. The file is created sparse — space is taken only as frames are written — and deleted when the window closes.</li>
   <li><b>Startup work overlaps the file dialog.</b> Starting the worker processes and the GPU takes 10–20 s the first time in a session. It begins when you click Load, while you pick the files, instead of freezing the window afterwards.</li>
   <li><b>GPU star detection.</b> With a CUDA, DirectML or MPS device, per-frame star catalogues (tracking and frame quality) come from the GPU detector as each frame arrives. SEP still measures the reference frame for the star list and the FWHM.</li>
@@ -136,6 +137,8 @@ The status line notes when raw or registered frames are loaded.
   <li>Use the first processed frame as the reference, then astroalign-align every subsequent frame to it with an affine transform. See <a href="star_alignment.html">Stellar Alignment</a> for the alignment engine details.</li>
 </ol>
 
+<p><b>Bayer (OSC) frames debayered on load</b> are calibrated before they are debayered, because a demosaic doesn't commute with subtraction and division. The dark and flat go on the full-size raw mosaic as each frame loads, and the frame is then debayered and binned. So the masters must be full-size raw (Bayer) masters from the same camera; a master that doesn't match a frame's size is left off that frame, with a warning. Load the masters before <b>Load Raw Subs</b> and this happens during the load. Load them afterwards and <b>Calibrate &amp; Align Subs</b> first loads the frames again with the masters applied (the status line says so). Steps 1 and 2 are then skipped, since the frames are already calibrated.</p>
+
 <p><b>Save Aligned Frames</b> writes the calibrated and aligned stack back to disk — useful if you want to inspect intermediate frames or feed them to a different downstream tool.</p>
 
 <h2>4. The Settings dialog (wrench icon)</h2>
@@ -151,6 +154,8 @@ The status line notes when raw or registered frames are loaded.
 <br>• <b>Camera gain (e-/ADU)</b> (default Auto from EGAIN) — electrons per ADU at the gain setting you imaged with, read off the camera maker's gain chart (ZWO unity gain = 1.0); not the gain setting itself. It sets the stars' own shot noise in the error bars. It applies to calibrated float frames too, which are taken at SASpro's 0–1 = 0–65535 ADU scale. LCO/BANZAI frames (float, BUNIT = electron) are recognised automatically.
 <br>• <b>Camera ADC</b> (default Auto) — gain charts and EGAIN count the ADC's own steps, but a 12-bit ADC is written into a 16-bit file ×16 (14-bit: ×4), so the gain is divided by that factor. Auto reads it from raw 16-bit frames, where a 12-bit camera writes only multiples of 16. Calibrated or registered float frames can't show it, so set it by hand for those. Example: the ASI294MM is 12-bit unbinned (unlocked mode) and 14-bit at bin 2; on the NGC660 frames (unity gain, EGAIN 0.99) the sky noise measures ~0.06 e⁻ per file ADU, which is 0.99 ÷ 16. With the gain wrong, the error bars come out too small, and the per-frame noise measured from the comparison stars (§18.5b) and the fit's χ² scaling make up for it.
 <br>• <b>Software binning</b> (default Auto) — see §2.
+<br>• <b>Bayer (OSC) frames</b> (default Debayer on load) — debayer raw color frames as they load, for per-channel photometry, or measure them as mono. See §2.
+<br>• <b>Debayer method</b> (default RCD) — RCD, AHD, VNG, Edge-aware or Bilinear, the same demosaics as the Debayer tool. The frames are binned afterwards like any other, so the choice matters less here than for an image you will look at; Bilinear is the fastest.
 <br>• <b>Use the GPU for star detection</b> (default on) — see §2.
 <br><br>
 <b>Ensemble Normalization</b>
@@ -184,7 +189,7 @@ The status line notes when raw or registered frames are loaded.
   <li>Pass 2: aperture photometry of every star on every frame at eight radii, with a sigma-clipped annulus <i>median</i> sky and per-measurement flags for saturation, frame edge / no-data borders and bad sky.</li>
   <li>Weighted comparison ensemble with automatic rejection of variable comparison stars; frames where the comparison light collapses (cloud) are rejected; isolated outliers (cosmic rays, satellites) flagged.</li>
   <li>Stars unusable in more than half the frames (off the edge, in no-data borders) are dropped. Saturated stars are kept and tagged so a saturated target is reported rather than silently missing.</li>
-  <li>For OSC color inputs, a per-channel R/G/B pass at the same tracked positions.</li>
+  <li>For color inputs (RGB frames, and Bayer frames debayered on load), a per-channel R/G/B pass at the same tracked positions.</li>
   <li>Detrending and screening of every light curve (§8, §9), then the star list and overlay.</li>
 </ol>
 
@@ -312,7 +317,7 @@ The status line notes when raw or registered frames are loaded.
 <ul>
   <li>Variable-star otypes (V*, Mi*, EB*, EA*, EW*, RR*, Ce*, dS*, SX*, Sr*, SR*, LP*, LPV, Ir*, Pu*, Ro*, RS*, BY*, Er*, FU*, TT*, Y*O, and more) — +100 to score</li>
   <li>Named catalog designations (V*, V, NSV, HD, HR, HIP, TYC, BD, CD, ASAS, ASASSN, ZTF, OGLE, GSC, PPM, SAO, WDS, WISE) — +30</li>
-  <li>Generic Gaia designations (Gaia DR3, DR2, DR1, EDR3) — –30</li>
+  <li>Generic Gaia designations (Gaia DR4, DR3, DR2, DR1, EDR3) — –30</li>
 </ul>
 
 <p>Angular offset is subtracted from the score as a tiebreaker. If the best SIMBAD match still isn't flagged as variable, a VSX cone search within the same radius looks for a variable-star designation to upgrade to. The result dialog shows the ID, otype, V magnitude, and offset, with a one-click button to open the full SIMBAD page in your browser.</p>
@@ -326,7 +331,7 @@ The status line notes when raw or registered frames are loaded.
 <p>The matching tolerance adapts to the data: it's the maximum of 2× the median FWHM in detector pixels, 10 arcseconds converted to detector pixels using the WCS plate scale, and a 6-pixel floor. If no star is within tolerance, you get a specific diagnostic — "resolves to pixel (X,Y) but closest detected star is N pixels away" — so you know whether SEP dropped the star (faint, border, saturated) or the target isn't in frame at all.</p>
 
 <div class="tip">
-<b>When CDS is down.</b> Every lookup fails over across mirrors through SASpro's shared CDS health check (the same one WIMI, SFCC and the Magnitude tool use). Find Star tries SIMBAD on each mirror (Strasbourg, Harvard, IDIA), then Sesame name resolution on cds.unistra.fr and the VizieR mirrors. Identify Star tries SIMBAD, then SIMBAD's TAP endpoints directly, then VSX. If none of them names the star, it reports the nearest Gaia DR3 source — from the local Gaia library the plate solver uses (offline, instant), else from Gaia DR3 on the VizieR mirrors — with its G magnitude and offset, and says whether SIMBAD was unreachable or simply has no entry. Most field stars are not in SIMBAD at all, and the Gaia offset also confirms the plate solution put the star in the right place. VSX, APASS, UCAC4 and the limb-darkening tables come from whichever VizieR mirror is answering (Strasbourg, CfA, IDIA, NAOJ, …), and a mirror that answers a catalog lookup with no rows is passed over for one that has them. For the AAVSO check star, the nearest UCAC4 star (with its APASS V) stands in when SIMBAD can't name one. The AAVSO export takes its comparison-star magnitudes from the local Gaia XP library first (the one SFCC and the Magnitude tool use), so a CDS outage doesn't touch them for stars down to G 17 (G 15 in a Gaia DR3 library installed earlier); and when neither SIMBAD nor UCAC4 answers, the library also supplies the check star, named by its position (J<i>hhmmss.s±ddmmss</i>, inside AAVSO's 20-character KNAME limit). Settings → CDS / SIMBAD → <b>Test now</b> shows which mirrors are answering.
+<b>When CDS is down.</b> Every lookup fails over across mirrors through SASpro's shared CDS health check (the same one WIMI, SFCC and the Magnitude tool use). Find Star tries SIMBAD on each mirror (Strasbourg, Harvard, IDIA), then Sesame name resolution on cds.unistra.fr and the VizieR mirrors. Identify Star tries SIMBAD, then SIMBAD's TAP endpoints directly, then VSX. If none of them names the star, it reports the nearest Gaia source — from the local Gaia library the plate solver uses (offline, instant; the name carries the library's own release, DR4 or DR3), else from Gaia DR3 on the VizieR mirrors — with its G magnitude and offset, and says whether SIMBAD was unreachable or simply has no entry. Most field stars are not in SIMBAD at all, and the Gaia offset also confirms the plate solution put the star in the right place. VSX, APASS, UCAC4 and the limb-darkening tables come from whichever VizieR mirror is answering (Strasbourg, CfA, IDIA, NAOJ, …), and a mirror that answers a catalog lookup with no rows is passed over for one that has them. For the AAVSO check star, the nearest UCAC4 star (with its APASS V) stands in when SIMBAD can't name one. The AAVSO export takes its comparison-star magnitudes from the local Gaia XP library first (the one SFCC and the Magnitude tool use), so a CDS outage doesn't touch them for stars down to G 17 (G 15 in a Gaia DR3 library installed earlier); and when neither SIMBAD nor UCAC4 answers, the library also supplies the check star, named by its position (J<i>hhmmss.s±ddmmss</i>, inside AAVSO's 20-character KNAME limit). Settings → CDS / SIMBAD → <b>Test now</b> shows which mirrors are answering.
 </div>
 
 <h2>12. Show Ensemble Members</h2>
@@ -413,14 +418,14 @@ The status line notes when raw or registered frames are loaded.
   <li>AAVSO observer code (persisted across sessions).</li>
   <li>Submission format. <b>Exoplanet Report</b> opens the Transit Fit window (§13b) — the exoplanet report is written from a fit.</li>
   <li>Check star auto-identified from the target's ensemble members (first with a known SIMBAD V magnitude). Fallback to manual entry if auto-ID fails.</li>
-  <li>Filter code chosen from the full AAVSO band list (Johnson-Cousins, DSLR, unfiltered CCD, Sloan, Near-IR, narrowband).</li>
+  <li>Filter code chosen from AAVSO's band list, each code shown with what it means: Johnson, Cousins, tri-color (DSLR / OSC), clear, Sloan, Strömgren, Optec Wing, Pan-STARRS, near-infrared, H-alpha. AAVSO's R and I are Cousins; Johnson R and I are RJ and IJ. The FITS FILTER keyword preselects the code when it names a photometric band (V, Johnson B, Sloan r', Ha); otherwise the last code you used is preselected.</li>
 </ol>
 
 <h3>Multi-band export (OSC color data)</h3>
 
 <p>Measurements the photometry rejected (saturated, edge, rejected frames, outliers) are excluded from the zero point and the reported rows.</p>
 
-<p>When OSC per-channel photometry is available, Export → AAVSO offers three choices:</p>
+<p>When OSC per-channel photometry is available, Export → AAVSO offers three choices. Raw OSC subs qualify: they are debayered as they load (§2). With <b>Bayer (OSC) frames</b> set to <b>Measure as mono</b> there is no per-channel photometry, so the export goes straight to the single filter code, and its prompt says how to get B, V and R.</p>
 
 <ul>
   <li><b>Transformed B, V, R</b> (recommended) — one file of B, V and R rows with <code>TRANS=YES</code>: the channels transformed to the standard Johnson B, V and Cousins R system, which is what AAVSO asks multi-filter observers to submit.</li>
@@ -437,6 +442,7 @@ The status line notes when raw or registered frames are loaded.
 <ul>
   <li><b>Coefficients</b> are listed in the export's summary with their errors, r² and the color range of the stars that set them, and written into NOTES the way TA writes them: <code>|Tbv=2.2550|TbvErr=0.0250|Tb_bv=…</code> at the end of the field.</li>
   <li><b>Saved per camera.</b> Each field's fitted set is saved under the camera, telescope and filter from the FITS header. A later field with too few comparison stars to fit its own (each coefficient needs 10 stars spanning 0.3 mag of color) uses the saved set; NOTES then says "color terms saved &lt;date&gt;".</li>
+  <li><b>Checked at the target.</b> A transformation can make things worse. On a camera whose channels barely separate colors (Tbv of 4 or 5 instead of about 1, typical of a color sensor without a UV/IR-cut filter), the color term multiplies every frame's noise by that factor: it pays for bright stars and costs faint ones. So before writing a transformed band, SASpro transforms comparison stars that were held out of the fit, the ones nearest the target in brightness and color, and compares them with their catalog magnitudes, transformed and untransformed. A band is transformed only if that is no worse (within 5%); otherwise it stays TB, TG or TR with <code>TRANS=NO</code> and the summary gives both errors. Each transformed band's NOTES carry the check, e.g. "held-out check rms 0.041 vs 0.101 untransformed (N=50)". With fewer than 8 comparison stars the check can't run, and the summary says so. On David0944's ASI585MC masters of M67 and NGC 3532, this kept B untransformed for faint targets, where transforming had tripled the error, and transformed it for bright ones (§18.17c).</li>
   <li><b>Bands it can't transform stay as measured.</b> For example, when the comparison stars' R comes only from APASS or UCAC4, which give Sloan r', not Cousins R, R stays TR with <code>TRANS=NO</code> and the summary says why. With no usable coefficients at all, the whole file is TB/TG/TR.</li>
   <li><b>Very red or blue targets.</b> If the target's color lies outside the color range of the comparison stars, its transformation is an extrapolation, and the summary says so. Expect this for Miras near minimum.</li>
   <li><b>Check star.</b> KMAG is the check star transformed through the same equations, so it can be compared with its catalog B, V or R.</li>
@@ -728,7 +734,7 @@ The status line notes when raw or registered frames are loaded.
 
 <h3>18.14 Multi-band R/G/B photometry (OSC inputs)</h3>
 
-<p>For color inputs, a secondary photometry pass runs the same measurement (tracked per-frame positions, the chosen aperture radius, clipped annulus sky, flags) on each R, G, B channel separately; flagged measurements are left empty. A "color" set whose three channels are identical is mono stored as RGB and is treated as mono. The result is a 3D array <code>raw_flux_rgb</code> shaped (3, n_stars, n_frames) with corresponding errors. Both are set to None when the input is mono, and the AAVSO exporter falls through to single-band mode.</p>
+<p>For color inputs, a secondary photometry pass runs the same measurement (tracked per-frame positions, the chosen aperture radius, clipped annulus sky, flags) on each R, G, B channel separately; flagged measurements are left empty. A "color" set whose three channels are identical is mono stored as RGB and is treated as mono. Bayer frames count as color inputs once debayered on load (§2): the worker debayers each mosaic with its own <code>BAYERPAT</code> (XBAYROFF / YBAYROFF applied; a camera RAW uses the pattern read from the first file), flipping a mosaic still stored bottom-up in and out as the Debayer tool does. The Bayer cards are then dropped from the frame's header, with a HISTORY line, so a frame saved from the window isn't taken for a mosaic. The result is a 3D array <code>raw_flux_rgb</code> shaped (3, n_stars, n_frames) with corresponding errors. Both are set to None when the input is mono, and the AAVSO exporter falls through to single-band mode.</p>
 
 <h3>18.15 AAVSO calibration — ensemble zero point</h3>
 
@@ -791,6 +797,16 @@ The status line notes when raw or registered frames are loaded.
 
 <p>Every field whose coefficients pass the checks saves them (QSettings <code>AAVSO/transform_sets</code>, keyed by INSTRUME | TELESCOP | FILTER). A coefficient the next field can't fit is taken from that saved set, and NOTES records which ones were.</p>
 
+<h3>18.17c AAVSO transformation — the held-out check</h3>
+
+<p>A coefficient's error says how well its slope is known, not whether transforming helps. Transforming removes a color error of about T × (the star's color offset from the comparison stars) and adds the instrumental color's noise multiplied by the coefficients, for example Tb_bv × Tbv × σ(b − g) for B. Which is larger depends on the star. Each band is therefore checked by cross-validation before it is written. The comparison stars are ranked by brightness and dealt into folds (leave-one-out below 10 stars, 5 folds up to 60, then 3). Each fold is transformed by coefficients and zero points fitted on the other folds, exactly as the export fits them, gaps filled from the saved set. Its untransformed magnitude takes the other folds' per-frame ensemble zero point with no color term. The comparison stars nearest the target, in the band's instrumental magnitude and color (b − g for B and V, g − r for R, each scaled by the stars' robust spread; n/3 stars, 15 to 50), are compared by a robust RMS per frame about their catalog values:</p>
+
+<div class="matheq">\mathrm{RMS} = 1.4826\;\mathrm{median}_{i,j}\,|m_{ij} - M_i|</div>
+
+<p>Here m<sub>ij</sub> is comparison star i's magnitude in frame j, transformed or not, and M<sub>i</sub> its catalog magnitude. Unlike a standard deviation, this grows with a bias as well as with scatter, which is what matters in a report. The band is transformed when RMS<sub>transformed</sub> ≤ 1.05 × RMS<sub>untransformed</sub>. Ties go to transforming because AAVSO asks for transformed data, and a band its color term barely moves (Tr_vr ≈ 0.05) shows the same RMS either way. Long runs are checked on 400 evenly spaced frames, since color terms are properties of the stars. The check adds about 1.5 s for 300 comparison stars.</p>
+
+<p>Tested on David0944's ASI585MC + WO Zenithstar 61 masters (30 s OSC) against AAVSO standard-field photometry. Gaia XP B/V/R matched AAVSO's M67 standards to −0.003 / −0.001 / +0.003 mag with 0.006–0.008 scatter. The camera's b − g moved only 0.2 mag per magnitude of B − V (Tbv 4.3 in M67, 5.5 in NGC 3532), and turned over for the reddest stars. In NGC 3532, with 7,600 comparison stars, Tbv passed the coefficient checks, and transforming every standard star gave B errors of 0.65 mag, against 0.50 with the held-out check. In M67, with the coefficient checks loosened so that B would transform, the check kept B untransformed for 148 of 152 standards (0.10 mag, against 0.49 if all were transformed).</p>
+
 <h3>18.18 SIMBAD / VSX name resolution scoring</h3>
 
 <p>Variable-star otype prefixes get +100 to the match score:</p>
@@ -805,7 +821,7 @@ OGLE, GSC, PPM, SAO, WDS, WISE</div>
 
 <p>Generic Gaia designations get -30:</p>
 
-<div class="eq">Gaia DR3, Gaia DR2, Gaia DR1, Gaia EDR3</div>
+<div class="eq">Gaia DR4, Gaia DR3, Gaia DR2, Gaia DR1, Gaia EDR3</div>
 
 <p>Angular offset is subtracted (closer wins). This solves a real problem: without scoring, SIMBAD's "nearest match" would often return a Gaia DR3 identifier for a star that's actually catalogued as, say, V336 Aps — Gaia has an entry for literally everything, and a plain nearest-neighbor return pollutes the exported #NAME field. The scoring plus the VSX fallback produces the right answer (the variable-star designation) when one exists.</p>
 

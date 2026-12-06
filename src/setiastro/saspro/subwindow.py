@@ -123,6 +123,9 @@ declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag the ⧉ tab onto another v
                 QT_TRANSLATE_NOOP("CheatSheet", "Copy this view's zoom and pan to it"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag the ⧉ tab onto empty canvas"), QT_TRANSLATE_NOOP("CheatSheet", "Image view"),
                 QT_TRANSLATE_NOOP("CheatSheet", "Duplicate the image"))
+# view_drop.py: tool fields that take an open image
+declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag the ⧉ tab onto a tool's image field"), QT_TRANSLATE_NOOP("CheatSheet", "Image view"),
+                QT_TRANSLATE_NOOP("CheatSheet", "Use this image there (a channel, a slot, a reference image or a panel list)"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Alt+drag the ⧉ tab onto another view"), QT_TRANSLATE_NOOP("CheatSheet", "Image view"),
                 QT_TRANSLATE_NOOP("CheatSheet", "Link the two views (live pan/zoom sync)"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Shift+drag the ⧉ tab onto another view"), QT_TRANSLATE_NOOP("CheatSheet", "Image view"),

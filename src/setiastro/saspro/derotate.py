@@ -72,12 +72,19 @@ def derotate_stack_lonshift(
     subobs_lat_rad: float = 0.0,
     border_value: float = 0.0,
     precomp=None,
+    keep_outside: bool = True,
 ) -> np.ndarray:
 
     """
     Derotate a single stack by shifting longitude on a sphere, accounting for pole tilt.
 
     pole_angle_rad rotates image coordinates into the planet frame (pole up).
+
+    Output longitude L shows the input's longitude L + dlon_rad. Pixels off the
+    disk (sky, rings, moons) and disk points whose source has turned behind the
+    limb keep their own input value when ``keep_outside`` (the default): a
+    stack averages them, and a 0 there would darken the limb and erase the
+    rings. With ``keep_outside=False`` they are set to ``border_value``.
     """
     img = np.asarray(img01, dtype=np.float32)
     h, w = img.shape[:2]
@@ -118,14 +125,19 @@ def derotate_stack_lonshift(
     valid = vis & (zc >= 0.0)
 
 
+    # Bilinear, like every other warp in the planetary stacker: cubic's negative
+    # lobes undershoot at the bright limb.
     def _remap_plane(plane: np.ndarray) -> np.ndarray:
         out = cv2.remap(
             plane, map_x, map_y,
-            interpolation=cv2.INTER_CUBIC,
-            borderMode=cv2.BORDER_CONSTANT,
+            interpolation=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE if keep_outside else cv2.BORDER_CONSTANT,
             borderValue=float(border_value),
         )
-        out[~valid] = float(border_value)
+        if keep_outside:
+            out[~valid] = plane[~valid]
+        else:
+            out[~valid] = float(border_value)
         return out
 
     if img.ndim == 2:

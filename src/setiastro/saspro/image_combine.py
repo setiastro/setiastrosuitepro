@@ -28,6 +28,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 _LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -46,12 +47,45 @@ def _rgb_to_luma(img: np.ndarray) -> np.ndarray:
     raise ValueError(f"Unsupported image shape: {img.shape}")
 
 
+def _channels(img: np.ndarray) -> int:
+    return 1 if img.ndim == 2 else int(img.shape[2])
+
+
+def _is_preview_doc(d) -> bool:
+    """True when d, or the document a view's _DocProxy points at, is a
+    Preview tab's ROI document."""
+    t = d
+    try:
+        tgt = getattr(d, "_target", None)
+        if callable(tgt):
+            t = tgt()
+    except Exception:
+        t = d
+    try:
+        from setiastro.saspro.doc_manager import _RoiViewDocument
+        if isinstance(t, _RoiViewDocument):
+            return True
+    except Exception:
+        pass
+    return bool(getattr(t, "_roi_info", None))
+
+
 def _blend_dispatch(A: np.ndarray, B: np.ndarray, mode: str, alpha: float) -> np.ndarray:
+    """f(A, B) per channel. A mono side (one channel) is used in every channel
+    of the other, so mono B into RGB A, or mono A with RGB B, gives RGB."""
     A = _to_float01(A); B = _to_float01(B)
     if A.ndim == 2: A = A[..., None]
     if B.ndim == 2: B = B[..., None]
-    if A.shape != B.shape:
-        raise ValueError("Images must have same size/channels.")
+    if A.shape[:2] != B.shape[:2]:
+        raise ValueError("Images must be the same size.")
+    if A.shape[2] != B.shape[2]:
+        if A.shape[2] == 1:
+            A = np.broadcast_to(A, B.shape)
+        elif B.shape[2] == 1:
+            B = np.broadcast_to(B, A.shape)
+        else:
+            raise ValueError(f"A has {A.shape[2]} channels and B has {B.shape[2]}; "
+                             "they must match unless one of them is mono.")
 
     if mode == "Average": return np.clip(0.5*(A+B), 0.0, 1.0)
     if mode == "Blend":   return np.clip(A*(1-alpha) + B*alpha, 0.0, 1.0)
@@ -188,12 +222,12 @@ def _combine_preview_job(imgA, imgB, pa, pb, w, h, zoom, mode, alpha, luma,
         A3 = pa if pa.ndim == 3 else pa[..., None]
         B3 = pb if pb.ndim == 3 else pb[..., None]
         blended = _blend_dispatch(A3, B3, mode, alpha)
-        if imgA.ndim == 2:
+        if imgA.ndim == 2 and blended.shape[2] == 1:
             blended = blended[...,0]
         m = None if mask is None else _preview_mask(
             mask, cw, ch, (blended.shape[2] if blended.ndim == 3 else 1), invert)
         if m is not None:
-            blended = np.clip(blended*m + _to_float01(pa)*(1.0 - m), 0.0, 1.0)
+            blended = np.clip(blended*m + _a_like(pa, blended)*(1.0 - m), 0.0, 1.0)
 
     if overlay and mask is not None:
         m = _preview_mask(mask, cw, ch, (blended.shape[2] if blended.ndim == 3 else 1), invert)
@@ -216,6 +250,13 @@ def _combine_preview_job(imgA, imgB, pa, pb, w, h, zoom, mode, alpha, luma,
             "zoom": zoom, "qimg": q}
 
 
+def _a_like(a, out: np.ndarray) -> np.ndarray:
+    """A as float01, given a channel axis when out has one and A is 2-D, so a
+    mono A blends back under a mask into a colour result."""
+    f = _to_float01(a)
+    return f[..., None] if (out.ndim == 3 and f.ndim == 2) else f
+
+
 def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
     """Apply's full-resolution result. Unchanged math, moved off the GUI thread."""
     if luma:
@@ -233,7 +274,7 @@ def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
         A3 = imgA if imgA.ndim == 3 else imgA[..., None]
         B3 = imgB if imgB.ndim == 3 else imgB[..., None]
         result = _blend_dispatch(A3, B3, mode, alpha)
-        if imgA.ndim == 2: result = result[...,0]
+        if imgA.ndim == 2 and result.shape[2] == 1: result = result[...,0]
 
         m = None if mask is None else _prep_mask01(
             mask, shape_hw=result.shape[:2],
@@ -241,7 +282,7 @@ def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
             invert_flag=invert
         )
         if m is not None:
-            result = np.clip(result*m + _to_float01(imgA)*(1.0 - m), 0.0, 1.0)
+            result = np.clip(result*m + _a_like(imgA, result)*(1.0 - m), 0.0, 1.0)
         step = f"{mode} Combine"
 
     result = _to_float01(result)
@@ -262,9 +303,9 @@ _BLEND_FORMULAS = {
 
 
 def _describe_combine(name_a: str, name_b: str, mode: str, alpha: float, luma: bool,
-                      masked: bool, invert: bool) -> list:
+                      masked: bool, invert: bool, chans: tuple | None = None) -> list:
     """The lines Apply writes to the process console for _combine_full_job
-    with these settings. Never raises."""
+    with these settings; chans = (channels of A, channels of B). Never raises."""
     try:
         f = _BLEND_FORMULAS.get(mode, _BLEND_FORMULAS["Blend"])
         f, _, note = f.partition(",  ")
@@ -276,6 +317,12 @@ def _describe_combine(name_a: str, name_b: str, mode: str, alpha: float, luma: b
                          "per-pixel scaling (pedestal 0.05), so A keeps its colour")
         else:
             lines.append(f"x' = clip({f})" + (f",  {note}" if note else "") + "   per channel")
+            ca, cb = chans or (0, 0)
+            if ca == 1 and cb > 1:
+                lines.append(f"A is mono: its value is used in each of B's {cb} channels, "
+                             "so the result is colour")
+            elif cb == 1 and ca > 1:
+                lines.append(f"B is mono: its value is used in each of A's {ca} channels")
         uses_alpha = mode != "Average"
         lines.append(f"A = {name_a}   B = {name_b}   mode {mode}"
                      + (f" · α = {alpha:.2f}" if uses_alpha else ""))
@@ -342,6 +389,8 @@ class ImageCombineDialog(QDialog):
             lab = frm.labelForField(w)
             if lab is not None:
                 lab.setToolTip(tip)
+            # Dropping an image's ⧉ tab here picks that image.
+            install_combo_view_drop(w, repopulate=self._refresh_docs)
 
         row = QHBoxLayout()
         tipMode = self.tr("How A and B are combined. Average = (A+B)/2. Blend mixes A to B by "
@@ -785,7 +834,8 @@ class ImageCombineDialog(QDialog):
             mask=self._mask_raw(A), invert=self.chkInvert.isChecked()))
         self._apply_detail = _describe_combine(
             _doc_name(A), _doc_name(B), self.cbMode.currentText(), self.slAlpha.value()/100.0,
-            self.chkLuma.isChecked(), thr._kwargs["mask"] is not None, self.chkInvert.isChecked())
+            self.chkLuma.isChecked(), thr._kwargs["mask"] is not None, self.chkInvert.isChecked(),
+            chans=(_channels(imgA), _channels(imgB)))
         self._apply_target = A
         thr.ready.connect(self._on_commit_ready)
         self._apply_thread = thr
@@ -824,8 +874,13 @@ class ImageCombineDialog(QDialog):
             # Replace A (overwrite active view) or create new?
             replace = True
             if replace:
+                old = getattr(A, "image", None)
+                # mono A with colour B: A becomes a colour image
+                meta = ({"is_mono": False}
+                        if old is not None and _channels(np.asarray(old)) == 1 and result.ndim == 3
+                        else None)
                 if hasattr(A, "set_image"):
-                    A.set_image(result, step_name=f"Image Combine: {step}")
+                    A.set_image(result, metadata=meta, step_name=f"Image Combine: {step}")
                 else:
                     A.image = result
                 lines, self._apply_detail = getattr(self, "_apply_detail", None), None

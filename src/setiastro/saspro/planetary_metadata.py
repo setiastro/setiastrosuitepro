@@ -223,6 +223,65 @@ def _drop_outliers(t: np.ndarray) -> np.ndarray:
     return t
 
 
+def frame_times(src, source=None, *, fallback_fps: float = 0.0):
+    """
+    Per-frame capture times for planetary derotation, read while ``src`` is open.
+
+    Returns ``(times, how, absolute)``: ``times`` is a finite float64 array, one
+    entry per frame, in seconds (Unix seconds when ``absolute``, else counted
+    from frame 0); ``how`` says where they came from, for the log. ``(None, "",
+    False)`` when nothing gives a time and ``fallback_fps`` is not set.
+
+    Best first: the SER timestamp trailer (corrupt entries are filled in from
+    their neighbours by frame number), first and last DATE-OBS of a FITS
+    sequence, the video's own frame rate, then ``fallback_fps``.
+    """
+    meta = getattr(src, "meta", None)
+    n = int(getattr(meta, "frames", 0) or 0)
+    if n <= 0:
+        return None, "", False
+    idx = np.arange(n, dtype=np.float64)
+
+    if getattr(meta, "has_timestamps", False) and hasattr(src, "timestamps_ticks"):
+        try:
+            ticks = src.timestamps_ticks()
+        except Exception:
+            ticks = None
+        if ticks is not None and len(ticks) == n:
+            t = _drop_outliers(ser_ticks_to_unix(ticks))
+            ok = np.isfinite(t)
+            if int(ok.sum()) >= 2 and float(np.ptp(t[ok])) > 0.0:
+                if not ok.all():
+                    t = np.interp(idx, idx[ok], t[ok])
+                return t, "SER frame timestamps", True
+
+    files = list(getattr(meta, "file_list", None) or [])
+    if files and n > 1:
+        h0 = None
+        try:
+            h0 = (getattr(src, "_headers", None) or {}).get(0)
+        except Exception:
+            h0 = None
+        t0 = header_time(h0 if h0 is not None else _read_fits_header(files[0]))
+        tN = header_time(_read_fits_header(files[-1]))
+        if t0 is not None and tN is not None and tN > t0:
+            return np.linspace(t0, tN, n), "first and last frame DATE-OBS", True
+
+    cap = getattr(src, "_cap", None)                 # AVIReader (OpenCV)
+    if cap is not None:
+        try:
+            import cv2
+            fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+        except Exception:
+            fps = 0.0
+        if 0.1 <= fps <= 10000.0:
+            return idx / fps, "the video's frame rate (%.3g fps)" % fps, False
+
+    if fallback_fps and float(fallback_fps) > 0.0:
+        return idx / float(fallback_fps), "the frame rate set for derotation (%.3g fps)" % float(fallback_fps), False
+    return None, "", False
+
+
 # ---------------------------------------------------------------------------
 # text helpers
 # ---------------------------------------------------------------------------
@@ -368,14 +427,18 @@ def _card_value(v):
 
 def collect_observation(src, source=None, keep_idx=None, *,
                         weights: Optional[dict] = None,
-                        epoch_frame: Optional[int] = None) -> dict:
+                        epoch_frame: Optional[int] = None,
+                        epoch_time: Optional[float] = None) -> dict:
     """
     Capture metadata for one stack, read while ``src`` is open.
 
     ``keep_idx`` are the stacked frame indices, ``weights`` their quality
     weights ({index: weight}), ``epoch_frame`` the frame every other frame was
-    derotated to (None when no derotation ran). Returns a plain, JSON-safe
-    dict; missing metadata is recorded in ``notes``, never raised.
+    derotated to (None when no derotation ran). ``epoch_time`` (Unix seconds)
+    is the derotation instant itself when it is not one frame's time (a
+    reference averaged from several frames); it wins over ``epoch_frame``.
+    Returns a plain, JSON-safe dict; missing metadata is recorded in
+    ``notes``, never raised.
     """
     meta = getattr(src, "meta", None)
     n = int(getattr(meta, "frames", 0) or 0)
@@ -488,7 +551,10 @@ def collect_observation(src, source=None, keep_idx=None, *,
         date_obs, date_end = float(fin.min()), float(fin.max())
         kt = times[keep]
         ok = np.isfinite(kt)
-        if (epoch_frame is not None and 0 <= int(epoch_frame) < n
+        if epoch_time is not None and np.isfinite(float(epoch_time)):
+            date_avg = float(epoch_time)
+            avg_src = "the derotation reference time"
+        elif (epoch_frame is not None and 0 <= int(epoch_frame) < n
                 and np.isfinite(times[int(epoch_frame)])):
             date_avg = float(times[int(epoch_frame)])
             avg_src = "time of frame %d, the derotation reference" % int(epoch_frame)

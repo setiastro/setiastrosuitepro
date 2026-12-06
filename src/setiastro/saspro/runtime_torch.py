@@ -118,9 +118,22 @@ def _tag_for_pyver(maj: int, min_: int) -> str:
 
 
 def _runtime_base_dir() -> Path:
+    """The folder that holds py312/, py313/, ...: SASPRO_RUNTIME_DIR if set,
+    else the folder chosen in Settings (Hardware Acceleration, Change
+    Folder…, kept in data_locations' locations.json), else the per-user
+    default."""
     env_override = os.getenv("SASPRO_RUNTIME_DIR")
+    chosen = None
+    if not env_override:
+        try:
+            from setiastro.saspro.data_locations import get_location, RUNTIME
+            chosen = get_location(RUNTIME)
+        except Exception:
+            chosen = None
     if env_override:
         base = Path(env_override).expanduser().resolve()
+    elif chosen:
+        base = Path(chosen)
     else:
         sysname = platform.system()
         if sysname == "Windows":
@@ -2321,10 +2334,14 @@ def import_torch(
             rt_s = (qc.get("rt_dir") or "").strip()
             req_ta = bool(qc.get("require_torchaudio", False))
             tag = (qc.get("tag") or "").strip()
+            # rt_dir must be THIS runtime: a cache copied along with a moved
+            # runtime names the old folder, which may still exist until the
+            # deferred delete and must not be imported from.
             if (
                 tag == rt.name
                 and site_s and Path(site_s).exists()
                 and rt_s and Path(rt_s).exists()
+                and os.path.normcase(os.path.abspath(rt_s)) == os.path.normcase(os.path.abspath(str(rt)))
                 and (req_ta == require_torchaudio)
             ):
                 status_cb("[RT] File cache hit; attempting zero-subprocess import.")

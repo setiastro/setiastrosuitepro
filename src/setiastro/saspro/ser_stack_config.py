@@ -51,6 +51,10 @@ class SERStackConfig:
     derotate_radius: float | None = None
     derotate_overlay_mode: str = "none"
     derotate_rings: tuple[float, float, float, float] | None = None
+    derotate_axis_pa_deg: float | None = None   # Set disk ellipse: long axis = equator
+    derotate_axis_tilt: float | None = None     # b/a = sin|sub-observer latitude|
+    derotate_fps: float = 0.0                   # only when the clip has no frame times
+    derotate_planet: str = ""                   # preset name (Saturn: globe from the rings)
 
     def __init__(self, source: PlanetarySource, **kwargs):
         # Allow deprecated/ignored kwargs without crashing
@@ -129,6 +133,13 @@ class SERStackConfig:
                 self.derotate_rings = (float(rings[0]), float(rings[1]), float(rings[2]), float(rings[3]))
             except Exception:
                 self.derotate_rings = None
+
+        pa = kwargs.pop("derotate_axis_pa_deg", None)
+        self.derotate_axis_pa_deg = None if pa is None else float(pa)
+        tl = kwargs.pop("derotate_axis_tilt", None)
+        self.derotate_axis_tilt = None if tl is None else max(0.0, min(1.0, float(tl)))
+        self.derotate_fps = max(0.0, float(kwargs.pop("derotate_fps", 0.0) or 0.0))
+        self.derotate_planet = str(kwargs.pop("derotate_planet", "") or "")
 
         if kwargs:
             raise TypeError(f"Unexpected config keys: {sorted(kwargs.keys())}")

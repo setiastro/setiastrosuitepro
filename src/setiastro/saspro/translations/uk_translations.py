@@ -25419,3 +25419,604 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'Вбудований Gaia не вдався: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'Вирішення вбудованим Gaia не вдалося. Резервні ASTAP і Astrometry.net вимкнено.',
+        'Status: Gaia solve failed and solver is set to Gaia only.': "Статус: вирішення Gaia не вдалося, а розв'язувач налаштовано лише на Gaia.",
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'Статус: вбудований Gaia не вдався. Спроба Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': 'Статус: вбудований Gaia не вдався: {0}',
+        'Status: Solved via in-house Gaia.': 'Статус: вирішено вбудованим Gaia.',
+        'Status: Solver preference = In-House Gaia only…': "Статус: пріоритет розв'язувача = лише вбудований Gaia…",
+        'Status: Trying in-house Gaia solver…': "Статус: спроба вбудованого розв'язувача Gaia…",
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (усі)',
+        'In-House Gaia only': 'Лише вбудований Gaia',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': "Перемикає «Розв'язувач» на Gaia → ASTAP → Astrometry.net і запускає вирішення. Неналаштовані розв'язувачі пропускаються.",
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': 'Вибрано «Лише вбудований Gaia», але каталог Gaia не встановлено.',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'Вирішити координати еталона зараз  (власний Gaia → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'Вирішення координат еталонного кадру (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Введіть source_id Gaia…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': ', координати вирішено за Gaia.',
+        'Plate solve the finished mosaic (in-house Gaia)': 'Вирішити координати готової мозаїки (вбудований Gaia)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": "Повторно вирішити координати готової мозаїки за локальним каталогом Gaia і\nдодати це рішення, прив'язане до зірок усіх панелей, замість рішення\nеталонної панелі. У разі невдачі використовується геометричне рішення.",
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (усі)',
+        'In-House Gaia only': 'Лише вбудований Gaia',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'Справжній колір: {0} зірок, видимих неозброєним оком, розфарбовано за B–V. Для зірок Gaia потрібні спектри XP — встановіть рівень на вкладці «Спектральна бібліотека» («Надяскраві» — лише ~47 MB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'Мозаїку якого фільтра показано. Мозаїки мають спільне полотно, тож збігаються\nпіксель у піксель. «Передати в нове вікно» відкриває всі.',
+        'Push {0} Mosaics to New Views  ⇪': 'Передати мозаїки в нові вікна ({0})  ⇪',
+        "From the panel's FILTER keyword.": 'З ключового слова FILTER панелі.',
+        'Read from the file name: the panel has no FILTER keyword.': 'Прочитано з назви файлу: панель не має ключового слова FILTER.',
+        'Set by you.': 'Задано вами.',
+        'No filter in the header or the file name.': 'Фільтра немає ні в заголовку, ні в назві файлу.',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'Панелі з однаковим фільтром утворюють одну мозаїку. Правий клік — задати фільтр.',
+        "Each filter's mosaic has its own reference panel.": 'Мозаїка кожного фільтра має власну еталонну панель.',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': 'Фільтрів: {0} ({1}). Одна мозаїка на фільтр, усі на одному полотні.',
+        'no filter': 'без фільтра',
+        'Filter: {0}': 'Фільтр: {0}',
+        'Set Filter…': 'Задати фільтр…',
+        'Panels with the same filter make one mosaic.': 'Панелі з однаковим фільтром утворюють одну мозаїку.',
+        'Use the Filter From the File': 'Використати фільтр із файлу',
+        'Set Filter': 'Задати фільтр',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'Фільтр вибраних панелей. Панелі з однаковим фільтром утворюють одну мозаїку.\nЗалиште порожнім, щоб не задавати фільтр.',
+        'No filter': 'Без фільтра',
+        'Opened {0} mosaics as new views, one per filter.': 'Відкрито мозаїк у нових вікнах: {0}, по одній на фільтр.',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': 'Мозаїки готові ({0}), по одній на фільтр ({1}) — {2}×{3}, усі на одному полотні',
+    },
+    'PanelTable': {
+        'Filter': 'Фільтр',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'Папка AI-моделей',
+        'Hardware Acceleration Runtime': 'Середовище апаратного прискорення',
+        'Change Folder…': 'Змінити папку…',
+        'Use Default Folder': 'Стандартна папка',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'Повернути середовище апаратного прискорення до власної папки даних SASpro.',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'Зберігати AI-моделі в іншій папці, наприклад на диску, де більше місця, або використати папку, у якій вони вже є. Уже встановлені моделі можна перенести туди.',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'Знову зберігати AI-моделі у власній папці даних SASpro.',
+        'Choose a Folder for the AI Models': 'Вибрати папку для AI-моделей',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'Уже встановлені моделі можна перенести до нової папки, щоб вони не зберігалися двічі.',
+        'Moving AI Models': 'Перенесення AI-моделей',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'Вибрати папку для середовища апаратного прискорення',
+        'Moving the Runtime': 'Перенесення середовища виконання',
+        'SASpro now keeps the AI models in {0}.': 'Тепер SASpro зберігає AI-моделі в {0}.',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'У цій папці поки що є не всі моделі Cosmic Clarity. Натисніть «Завантажити/оновити моделі…», щоб встановити їх туди.',
+        'SASpro already keeps the AI models in this folder.': 'SASpro вже зберігає AI-моделі в цій папці.',
+        'Switch Without Moving': 'Використати без перенесення',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'Перемикається на нову папку, нічого не копіюючи. Моделі в старій папці залишаються на місці.',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'Папку середовища виконання задає змінна оточення SASPRO_RUNTIME_DIR. Видаліть її, щоб вибрати папку тут.',
+        'The runtime is already in this folder.': 'Середовище виконання вже розташоване в цій папці.',
+        'The AI models are kept in the runtime folder and move with it.': 'AI-моделі зберігаються в папці середовища виконання й переносяться разом із нею.',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'Тепер середовище виконання розташоване в {0}. SASpro використовуватиме його з наступного запуску й тоді ж видалить стару копію.',
+        'Location: {0} (your folder)': 'Розташування: {0} (ваша папка)',
+        'From: {0}': 'Звідки: {0}',
+        'To: {0}': 'Куди: {0}',
+        'Files to copy: {0} ({1})': 'Файлів для копіювання: {0} ({1})',
+        'Move the Models There': 'Перенести моделі туди',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'Копіює моделі до нової папки, перемикається на неї, потім видаляє їх зі старої. Видалення відбувається, лише якщо скопійовано всі файли.',
+        'Moved the AI models to {0}.': 'AI-моделі перенесено до {0}.',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'Папка середовища виконання: {0} (перенесено: перезапустіть SASpro, щоб використовувати її)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'Середовище виконання перенесено. Перезапустіть SASpro, перш ніж переносити його знову.',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'Перенести середовище апаратного прискорення (PyTorch, кілька GB) до іншої папки, наприклад на диск, де більше місця. Воно використовуватиметься з наступного запуску.',
+        'Files: {0} ({1})': 'Файлів: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'Статус: папку не знайдено (чи підключено її диск?)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'Виберіть папку, яка не розташована всередині поточної папки моделей і не містить її.\n\nПоточна папка: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro не може записувати в {0}. Виберіть іншу папку або перевірте права доступу до неї.',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'Файлів, які вже є в новій папці (видаляються зі старої папки без копіювання): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'Файлів, що відрізняються від копій у новій папці (використовуються копії з нової папки, старі залишаються на місці): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'Вільне місце в новій папці: {0}, недостатньо для копіювання {1}',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'Файлів, що відрізняються від копій, які вже є в новій папці: {0}. SASpro використовує копії з нової папки; старі досі розташовані в {1}.',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'Файлів, які не вдалося видалити зі старої папки (можливо, вони використовуються): {0}. Ви можете видалити їх самі з {1}.',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'Папка середовища виконання: {0} (задано через SASPRO_RUNTIME_DIR)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'Виберіть папку, яка не розташована всередині поточної папки середовища виконання і не містить її.\n\nПоточна папка: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': 'Папка {0} вже містить середовище виконання SASpro. Виберіть порожню папку або спочатку видаліть це середовище.',
+        'Hardware acceleration will be installed in {0}.': 'Апаратне прискорення буде встановлено в {0}.',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': 'Недостатньо вільного місця в {0}: середовищу виконання потрібно {1}, а вільно {2}.',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'Перенести середовище апаратного прискорення ({0}) до {1}?\n\nSASpro скопіює його, перевірить, що воно запускається звідти, і використовуватиме його з наступного запуску. Стару копію буде видалено під час наступного запуску SASpro.',
+        'Move the Runtime': 'Перенести середовище',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'Копіює та перевіряє середовище виконання. Якщо копіювання не вдасться або ви його скасуєте, нічого не зміниться.',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'Середовище виконання перенесено до {0}. Перезапустіть SASpro, перш ніж встановлювати або відновлювати його.',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'Перенесення скасовано. Нічого не змінилося: моделі досі в {0}.',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'Не вдалося скопіювати моделі: {0}\n\nНічого не змінилося: SASpro досі використовує {1}.',
+        'Runtime folder: {0} (your folder)': 'Папка середовища виконання: {0} (ваша папка)',
+        'Runtime folder: {0}': 'Папка середовища виконання: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'Перенесення скасовано. Нічого не змінилося: середовище виконання досі в {0}.',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'Не вдалося перенести середовище виконання: {0}\n\nНічого не змінилося: SASpro досі використовує {1}.',
+        'Status: incomplete ({0} of {1} core model files)': 'Статус: встановлено не повністю (основних файлів моделей: {0} з {1})',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'Сюди також можна перетягнути вкладку ⧉ зображення.',
+        '{0} is not one of the choices here.': '{0} немає серед доступних варіантів.',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": 'Перетягніть вкладку ⧉ на поле зображення інструмента',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'Використати це зображення там (канал, слот, опорне зображення або список панелей)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'Немає HaO3 (без зірок)',
+        'No S2O3 (starless)': 'Немає S2O3 (без зірок)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Зображення, яке використовував цей діалог, закрито. Запустіть «Рекомбінувати яскравість» ще раз.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} залишено як {1}: на найближчих до цілі за яскравістю й кольором зірках порівняння (N = {2}), виключених з підгонки, перетворення дало {3:.3f} mag RMS на кадр проти {4:.3f} без перетворення.',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} перевірено на найближчих до цілі за яскравістю й кольором зірках порівняння (N = {1}), виключених з підгонки: {2:.3f} mag RMS на кадр з перетворенням, {3:.3f} без нього.',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: замало зірок порівняння ({1}), щоб перевірити перетворення на виключених з підгонки зірках.',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'Кольори камери стиснуті ({0} = {1:.1f}; у добре узгодженої системи близько 1), тому колірна складова множить шум кожного кадру. На кольоровому сенсорі причина часто в ближньому інфрачервоному світлі, що потрапляє в усі канали; зазвичай допомагає фільтр UV/IR-cut.',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'Не перетворено: на виключених з підгонки зірках порівняння перетворення дало гірший результат, ніж смуги в тому вигляді, як їх виміряно для цієї цілі.',
+        'tri-color green (DSLR / OSC)': 'триколірний зелений (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'триколірний синій (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'триколірний червоний (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'прозорий (без фільтра), величини зірок порівняння V',
+        'clear (unfiltered), R comparison magnitudes': 'прозорий (без фільтра), величини зірок порівняння R',
+        'clear with a blue-blocking filter': 'прозорий з фільтром, що блокує синій',
+        'Strömgren H-beta wide': 'Strömgren H-beta широкий',
+        'Strömgren H-beta narrow': 'Strömgren H-beta вузький',
+        'near-infrared {0} µm': 'ближній інфрачервоний {0} µm',
+        'H-alpha continuum': 'континуум H-alpha',
+        'other': 'інше',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'Код фільтра AAVSO для цього набору даних (R та I — Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'Відкрити кліп…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'Відкрити один файл SER або відео (AVI, MP4, MOV, MKV) чи вибрати кілька файлів зображень, щоб завантажити їх як послідовність кадрів, відсортовану за назвою файлу. Файли також можна перетягнути на це вікно.',
+        'No clip open.': 'Кліп не відкрито.',
+        'Debayer (color camera)': 'Дебаєризація (кольорова камера)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'Перетворювати сирі кадри кольорової камери (Bayer) на RGB для перегляду, аналізу та стеку. Вимкнено: кадри обробляються як моно. На моно-дані не впливає.',
+        'Auto': 'Авто',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'Розташування колірних фільтрів сенсора камери. «Авто» читає його із заголовка SER; відео перевіряється під час відкриття. Якщо кольори виглядають неправильно, спробуйте інший шаблон.',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'Записати кадри від початкового до кінцевого в новий файл SER. Джерело SER копіюється як є; відео чи послідовність зображень зберігається як сирий Bayer, якщо вибрано шаблон Байєра, відмінний від «Авто», інакше — як 8-бітний RGB.',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'Ділити кожен кадр на Master Flat, щоб прибрати віньєтування, тіні від пилу й кільця Ньютона перед аналізом і складанням. Вибір файлу позначає цей прапорець.',
+        '(no flat chosen)': '(флет не вибрано)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": "Master Flat. Флет-відео .ser об'єднується методом нижче; файл .tif або .fit використовується як є. Він має відповідати розміру сенсора та бінінгу кліпу.",
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'Виберіть Master Flat (.ser, .tif або .fit). Вибір файлу позначає «Застосувати Master Flat».',
+        'Combine (SER flat)': "Об'єднання (флет SER)",
+        'Median': 'Медіана',
+        'Mean': 'Середнє',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': "Як об'єднуються кадри флет-відео .ser. «Медіана» ігнорує викиди, як-от сліди космічних променів; «Середнє» трохи гладше на чистих флетах. Не використовується для одиночного флета .tif або .fit.",
+        'Display': 'Відображення',
+        'Linear': 'Лінійний',
+        'Levels (1–99.5 %)': 'Рівні (1–99.5 %)',
+        'Autostretch': 'Авто-стретч',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'Як перегляд показує дані. «Лінійний»: як знято. «Рівні»: розтягнення між точками яскравості 1 % і 99.5 %. «Авто-стретч»: сильне розтягнення для слабких деталей. Лише для відображення: на аналіз і стек не впливає.',
+        'Brighten (right) or darken (left) the view. Display only.': 'Освітлити (праворуч) або затемнити (ліворуч) перегляд. Лише для відображення.',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'Гамма перегляду, від 0.3 до 3.0 (1.0 = без змін). Праворуч затемнює середні тони, ліворуч — освітлює. Лише для відображення.',
+        'Stretch': 'Розтягнення',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'Скласти кілька відеофайлів один за одним із налаштуваннями цього вікна. Кліп, відкритий тут, додається до списку.',
+        'Frames': 'Кадри',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'Кліп, кадр за кадром, з намальованими на ньому ROI, якорем поверхні та центром планети.',
+        'Alignment Points': 'Точки вирівнювання',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'Еталонне зображення з його точками вирівнювання, після «Аналізувати». Додавайте й видаляйте точки мишею.',
+        'Blink': 'Миготіння',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'Кадри, які буде складено, вирівняні, найкращі першими. Відкидайте погані по одному.',
+        'Result': 'Результат',
+        'The last stack.': 'Останній стек.',
+        'Fit the whole image in the view': 'Вписати все зображення в перегляд',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'Якість кадрів, від найкращих (ліворуч) до найгірших (праворуч), після «Аналізувати». Клацніть або тягніть, щоб пересунути жовту лінію «Залишити»; подвійне клацання показує цей кадр. Блакитна лінія — кадр на екрані; червоні позначки — кадри, відкинуті в «Миготінні».',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'Відтворювати кліп по колу, близько 30 кадрів за секунду (Пробіл). Клацніть ще раз, щоб призупинити.',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'Показати будь-який кадр кліпу (← і → переходять на один кадр, коли перегляд має фокус клавіатури).',
+        'Zoom to ROI': 'Масштаб до ROI',
+        'Zoom the view onto the green ROI box.': 'Наблизити перегляд до зеленої рамки ROI.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Тягніть для панорамування, прокручуйте для масштабу. Shift+перетягування малює ROI, а {0} — якір поверхні; кнопки «Намалювати» праворуч роблять те саме звичайним перетягуванням.',
+        'Auto-Place': 'Авторозміщення',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'Замінити всі точки автоматичною сіткою над яскравою областю за параметрами «Розмір», «Інтервал» і «Мін. середнє».',
+        'Remove every point, to place them by hand.': 'Видалити всі точки, щоб розмістити їх вручну.',
+        'Re-align': 'Перевирівняти',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'Знову виміряти вирівнювання кожного кадру за цими точками. «Скласти» робить це за вас, якщо точки змінилися.',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'Лівий клік додає точку, правий клік видаляє найближчу, перетягування панорамує. Зміна «Розмір», «Інтервал» або «Мін. середнє» заново розміщує всі точки.',
+        'Previous frame (←)': 'Попередній кадр (←)',
+        'Move through the frames that will be stacked, best first.': 'Переходити між кадрами, які буде складено, починаючи з найкращих.',
+        'Next frame (→)': 'Наступний кадр (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'Вилучити цей кадр зі стеку (або повернути) і перейти до наступного. Клавіші: R або Пробіл.',
+        'Keep All': 'Залишити всі',
+        'Put every rejected frame back.': 'Повернути всі відкинуті кадри.',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R або Пробіл відкидає кадр (або знову залишає) і переходить далі; Backspace робить те саме й повертається назад; ← і → переходять між кадрами. Спершу клацніть на перегляді, щоб він мав фокус клавіатури.',
+        'Open as New Image': 'Відкрити як нове зображення',
+        'Open this stack as a new image window in SASpro.': 'Відкрити цей стек у новому вікні зображення в SASpro.',
+        'Open each stack as a new image': 'Відкривати кожен стек як нове зображення',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'Відкривати кожен готовий стек у новому вікні зображення. Зніміть позначку, щоб спершу порівняти стеки тут і відкрити лише той, який залишаєте.',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": "Оцінити різкість кожного кадру, побудувати еталон, розмістити точки вирівнювання й виміряти зсув кожного кадру. Необов'язково: «Скласти» запускає це за потреби. Запустіть самі, щоб перевірити графік якості, точки чи кадри перед складанням.",
+        'Stack': 'Скласти',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'Скласти залишені кадри, зважені за якістю, з налаштуваннями вище. Спершу запускає «Аналізувати», якщо аналізу немає або змінилося налаштування, яке він використовує.',
+        'Align': 'Вирівняти',
+        'Planetary': 'Планетарне',
+        'Surface': 'За поверхнею',
+        'Off (already aligned)': 'Вимк. (уже вирівняно)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'Як вирівнюються кадри.\nПланетарне: стежить за центром яскравості планети (жовте перехрестя). Для Юпітера, Сатурна, Марса, Венери.\nЗа поверхнею: стежить за ділянкою, яку ви позначаєте на перегляді. Для Місяця, Сонця або цілі, що заповнює кадр.\nВимк.: без вирівнювання, для вже вирівняного кліпу (експортований вирівняний SER).',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'Пікселі, яскравіші за це значення (0–1), використовуються для пошуку центру планети, показаного жовтим перехрестям на перегляді. Менше — охоплює тьмяний лімб; більше — лише ядро. За замовчуванням 0.05.',
+        'Draw Anchor': 'Намалювати якір',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'Потім виділіть на перегляді рамку навколо характерної контрастної деталі (краю кратера чи групи сонячних плям) подалі від краю кадру. Стеження за поверхнею відстежує її в кожному кадрі; кадри, де вона поза полем зору, відкидаються.',
+        'Crop to ROI': 'Обрізати до ROI',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': "Аналізувати й складати лише область усередині зеленої рамки (швидше, і інші яскраві об'єкти не потрапляють у стеження). Намалюйте її на перегляді або дайте «Вписати планету» розмістити її; цей прапорець позначається сам.",
+        'Draw': 'Намалювати',
+        'Then drag a box on the view to set the ROI.': 'Потім виділіть на перегляді рамку, щоб задати ROI.',
+        'Fit to Planet': 'Вписати планету',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'Розмістити ROI навколо планети із запасом на її дрейф, за кількома кадрами, розподіленими по кліпу.',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'Лівий край ROI у пікселях повного кадру (завжди парний, що зберігає шаблон Байєра).',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'Верхній край ROI у пікселях повного кадру (завжди парний).',
+        'Corrections': 'Корекції',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'Також виправляти невеликий поворот кожного кадру, як на азимутальному монтуванні без деротатора поля. Обертання відбувається навколо центру планети («Планетарне») або якоря поверхні («За поверхнею»).',
+        'Largest rotation': 'Найбільший поворот',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'Найбільший поворот, який шукається (за замовчуванням 10°). Збільште для довгих кліпів або швидкого обертання поля; ширший пошук повільніший.',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'Вирівняти червоний і синій канали по зеленому, прибираючи кольорові облямівки, які атмосфера додає низькій планеті (найкорисніше на висоті нижче приблизно 30°). Лише для планетарного стеження з увімкненою дебаєризацією.',
+        'Center the planet in the output': 'Центрувати планету в результаті',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'Розмістити центр планети в центрі стеку, а не там, де він є на еталонному кадрі. Лише для планетарного стеження.',
+        'Best frame': 'Найкращий кадр',
+        'Best N frames': 'N найкращих кадрів',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'Зображення, до якого вирівнюються кадри. «Найкращий кадр»: найрізкіший кадр (швидко). «N найкращих кадрів»: середнє N найрізкіших, гладше на шумних даних. Стеження за поверхнею завжди використовує перший кадр.',
+        'How many of the sharpest frames are averaged into the reference.': 'Скільки найрізкіших кадрів усереднюється в еталон.',
+        'Alignment points': 'Точки вирівнювання',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'Сторона рамки кожної точки вирівнювання (за замовчуванням 64 px). Більше — стабільніше; менше — точніше стежить за дрібними спотвореннями від сіїнгу. Зміна значення заново розміщує точки.',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'Відстань між центрами точок (за замовчуванням 48 px). Коли вона менша за розмір рамки, рамки перекриваються. Зміна значення заново розміщує точки.',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'Точки розміщуються лише там, де середня яскравість еталона (0–1) вища за це значення. Збільште, щоб тримати їх на яскравому диску; зменште для тьмяного лімба або термінатора. За замовчуванням 0.03.',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': '«Одинарний»: вимірювати кожну точку в заданому розмірі. «Багатомасштабний»: при 2×, 1× і ½× розміру, разом; повільніше, але стабільніше, коли сцена має і дрібні, і великі деталі.',
+        'Brute-force fine alignment': 'Точне вирівнювання перебором',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'Точне вирівнювання перебирає всі зсуви в межах 5 пікселів замість спуску від першого наближення. Повільніше; спробуйте, якщо кадри все ще виглядають невирівняними.',
+        'Select frames': 'Вибрати кадри',
+        'Keep': 'Залишити',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'Частка кадрів (найрізкіші першими), що потрапляють у стек. Менше = різкіше, але шумніше. Типово 20–30 %; збільште в ночі зі стабільною атмосферою.',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'Або тягніть жовту лінію на графіку якості; подвійне клацання на графіку показує кадр.',
+        'Review in Blink': 'Перегляд у Миготінні',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'Переглянути по черзі кадри, які буде складено, і вручну відкинути погані.',
+        'Edit Points': 'Редагувати точки',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'Показати точки вирівнювання на еталоні, щоб додавати чи видаляти їх мишею.',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'Обрізати стек до області, яку покриває кожен залишений кадр, прибираючи рамку, що лишається від дрейфу, обертання поля та локальної деформації. Залиште вимкненим, коли стеки мають збігатися за розміром (наприклад, R, G і B, складені окремо).',
+        'Off': 'Вимк.',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'Вихідний масштаб. Drizzle може відновити деталі, коли камера недодискретизує і є багато добрих кадрів. Час зростає квадратично: 2× триває приблизно в 4 рази довше.',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'Розмір краплі (pixfrac): яка частка кожного вхідного пікселя потрапляє на дрібнішу вихідну сітку. Менше — різкіше, але можуть лишитися прогалини й шум. Приблизно 0.8 при 1.5×, 0.7 при 2×.',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'Ширина кожної гауссової краплі у вихідних пікселях. «Авто» = половина розміру краплі. Більше — рівномірніше покриття, менше — трохи різкіше.',
+        'Drop size': 'Розмір краплі',
+        'Drop width': 'Ширина краплі',
+        'Planet rotation': 'Обертання планети',
+        "Undo the planet's rotation": 'Компенсувати обертання планети',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'Повернути кожен кадр до моменту еталонного кадру на сфері, щоб довгий запис планети, що швидко обертається (Юпітер, Сатурн, Марс), складався без змазування. Диск, вісь і напрямок обертання вимірюються з кліпу. Лише для планетарного стеження.',
+        'Jupiter (System III)': 'Юпітер (Система III)',
+        'Saturn': 'Сатурн',
+        'Mars': 'Марс',
+        'Venus (retrograde)': 'Венера (ретроградне)',
+        'Mercury': 'Меркурій',
+        'Uranus (retrograde)': 'Уран (ретроградне)',
+        'Neptune': 'Нептун',
+        'Moon': 'Місяць',
+        'Custom rate': 'Власна швидкість',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'Планета — для її швидкості обертання (а для Сатурна — щоб визначити розмір кулі всередині кілець). «Власна швидкість»: введіть швидкість самі.',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'Швидкість обертання в градусах за хвилину; задається планетою, редагується для «Власна швидкість». Напрямок вимірюється з кліпу, тож знак рідко має значення.',
+        'From the clip': 'З кліпу',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'Лише для кліпу без часу кадрів (без міток часу SER, без частоти кадрів відео): частота кадрів зйомки, щоб був відомий час кожного кадру.',
+        'Planet': 'Планета',
+        'Rate': 'Швидкість',
+        'Frame rate': 'Частота кадрів',
+        'Set Disk…': 'Задати диск…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": "Необов'язково, після «Аналізувати»: самостійно позначте диск і вісь планети на еталоні, якщо автоматичне припасування неточне (у лозі вказано, що було використано).",
+        'Automatic': 'Автоматично',
+        'Forget the disk set by hand and measure it from the clip again.': 'Забути заданий вручну диск і знову виміряти його з кліпу.',
+        'Use the axis from Set Disk': 'Використовувати вісь із «Задати диск»',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'Використовувати кут осі, заданий вручну. Зніміть позначку, щоб натомість вимірювати вісь із кліпу: це краще для круглого диска, як-от Марс, де вісь не видно за контуром.',
+        'Export Aligned SER…': 'Експортувати вирівняний SER…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': "Необов'язково, після «Аналізувати»: зберегти вже вирівняні кадри як новий SER для швидкого перескладання, коли «Стеження» встановлено на «Вимк.», або для використання в іншому ПЗ.",
+        'Anchor needed': 'Потрібен якір',
+        'Not run yet': 'Ще не запускалося',
+        'Settings changed: run again': 'Налаштування змінено: запустіть знову',
+        'Points changed: re-align': 'Точки змінено: перевирівняйте',
+        '✓ {0} frames': '✓ Кадрів: {0}',
+        '{0} of {1} frames, {2} rejected by hand': 'Кадрів: {0} з {1}, відкинуто вручну: {2}',
+        '{0} of {1} frames': 'Кадрів: {0} з {1}',
+        '{0} frames': 'Кадрів: {0}',
+        '✓ Stacked': '✓ Складено',
+        'Frames {0}–{1}': 'Кадри {0}–{1}',
+        'All frames': 'Усі кадри',
+        '{0}, adjusted': '{0}, налаштовано',
+        'field rotation': 'обертання поля',
+        'dispersion': 'дисперсія',
+        'centered': 'центровано',
+        '{0} px, every {1} px': '{0} px, крок {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · крапля {1:.2f}',
+        'Planetary tracking only': 'Лише планетарне стеження',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/хв',
+        'Anchor: not set': 'Якір: не задано',
+        'Anchor: outside the ROI': 'Якір: поза ROI',
+        'Anchor: {0}×{1} at ({2}, {3})': 'Якір: {0}×{1} у ({2}, {3})',
+        'Disk and axis: measured from the clip.': 'Диск і вісь: вимірюються з кліпу.',
+        'The disk was set for another ROI; it is measured from the clip.': 'Диск було задано для іншої ROI; він вимірюється з кліпу.',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'Диск задано вручну: радіус {0:.0f} px, вісь {1:.0f}°.',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'Диск задано вручну: радіус {0:.0f} px; вісь вимірюється з кліпу.',
+        'No flat chosen yet: click Browse…': 'Флет ще не вибрано: натисніть «Огляд…»',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} МБ)',
+        'Fit ({0:.0f} %)': 'Вписати ({0:.0f} %)',
+        'Open Planetary Clip': 'Відкрити планетарний кліп',
+        'Planetary clips': 'Планетарні кліпи',
+        'Images': 'Зображення',
+        'RAW camera': 'RAW-файли камер',
+        'All files': 'Усі файли',
+        'Could not open the clip:\n{0}': 'Не вдалося відкрити кліп:\n{0}',
+        'frame times known': 'час кадрів відомий',
+        'no frame times': 'без часу кадрів',
+        'image sequence': 'послідовність зображень',
+        'video': 'відео',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · кадрів: {2} · {3}-біт · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'Кадри схожі на сиру мозаїку Байєра: встановлено шаблон RGGB. Якщо кольори виглядають неправильно, виберіть шаблон свого сенсора в «Шаблон Байєра».',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'Щоб почати, відкрийте кліп: файл SER або відео чи набір зображень. Файли також можна перетягнути сюди.',
+        'rejected by hand': 'відкинуто вручну',
+        'kept': 'залишено',
+        'not kept': 'не залишено',
+        'quality rank {0} of {1} · {2}': 'місце за якістю {0} з {1} · {2}',
+        '{0} points': 'Точок: {0}',
+        'Kept {0} of {1} frames': 'Залишено кадрів: {0} з {1}',
+        'drizzle {0}×': 'drizzle {0}×',
+        'derotated': 'деротовано',
+        'auto-cropped': 'автообрізано',
+        'Rejected': 'Відкинуто',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'Якір має бути всередині зеленої рамки ROI. Намалюйте його знову всередині рамки або зніміть позначку «Обрізати до ROI».',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'Не знайдено планети вище порогу. Зменште «Поріг» або намалюйте ROI самі кнопкою «Намалювати».',
+        'Choose Master Flat': 'Вибрати Master Flat',
+        'Flat files': 'Файли флетів',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'Drizzle складає на дрібнішу вихідну сітку, що має від 1.5 до 4 разів більше пікселів по ширині. Він може відновити деталі, коли камера недодискретизує планету (короткі фокусні відношення) і є багато добрих кадрів. Коли зображення вже добре дискретизоване або сіїнг поганий, він здебільшого лише збільшує розмиття й шум.\n\nЧас зростає квадратично з масштабом: 1.5× триває приблизно в 2.25 раза довше, 2× — приблизно в 4 рази, 3× — приблизно в 9 разів.\n\nРозмір краплі (pixfrac) — це частка кожного вхідного пікселя, що потрапляє на вихідну сітку. Менше — різкіше, але можуть лишитися прогалини й шум. Почніть із 1.5× і 0.8; збільште розмір краплі, якщо результат виглядає плямистим.',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} з {1} · кадр {2} · якість {3:.4g}',
+        '{0} rejected': 'Відкинуто: {0}',
+        'Open a clip first: a SER or video file, or a set of images.': 'Спершу відкрийте кліп: файл SER або відео чи набір зображень.',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'Стеження за поверхнею відстежує ділянку, яку ви позначаєте. Виділіть на перегляді рамку навколо характерної деталі (краю кратера чи групи сонячних плям) подалі від краю кадру.',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': 'Позначено «Застосувати Master Flat», але флет не вибрано. Виберіть його або зніміть позначку.',
+        'The run stopped with an error; the log has the details.': 'Запуск зупинився з помилкою; подробиці в лозі.',
+        'Re-aligning…': 'Перевирівнювання…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'Усі кадри в межах «Залишити %» відкинуто. Поверніть деякі або збільште «Залишити %».',
+        'Stacking…': 'Складання…',
+        'Run Analyze first: the export uses the alignment it measures.': 'Спершу запустіть «Аналізувати»: експорт використовує виміряне ним вирівнювання.',
+        'Kept frames only ({0})': 'Лише залишені кадри ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'Лише кадри в межах «Залишити %», без відкинутих у «Миготінні».',
+        'Apply the field rotation correction': 'Застосувати корекцію обертання поля',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'Повернути кожен кадр до еталонного моменту з налаштуваннями «Обертання планети».',
+        'Apply the local warp': 'Застосувати локальну деформацію',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'Також застосовувати локальну деформацію кожного кадру, виміряну в точках вирівнювання (локальне спотворення від сіїнгу), а не лише загальний зсув.',
+        'Export…': 'Експорт…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'Вирівняний SER збережено:\n{0}\n\nЩоб швидко перескласти його, відкрийте його тут через «Відкрити кліп…», встановіть «Стеження» на «Вимк.», потім натисніть «Скласти». Вирівнювання вже є в кадрах; «Аналізувати» лише оцінює їх і розміщує точки для локальної деформації.',
+        'Canceling… (finishing the current frame)': 'Скасування… (завершення поточного кадру)',
+        'Trimmed SER Saved': 'Обрізаний SER збережено',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'Кадри з {0} по {1} (кадрів: {2}) збережено в:\n{3}',
+        'Open It Here': 'Відкрити тут',
+        'Replaces the clip open now with the trimmed one.': 'Замінює відкритий зараз кліп обрізаним.',
+        'Not Now': 'Не зараз',
+        'Could not save the trimmed SER:\n{0}': 'Не вдалося зберегти обрізаний SER:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'Спершу запустіть «Аналізувати»: диск позначається на його еталонному зображенні.',
+        'A Run Is Still Going': 'Запуск ще триває',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'Якщо закрити зараз, запуск триватиме у фоні до завершення, а його результат буде відкинуто.',
+        'Close Anyway': 'Усе одно закрити',
+        'The run ends on its own; nothing is opened or saved from it.': 'Запуск завершиться сам; з нього нічого не буде відкрито чи збережено.',
+        'Keep Working': 'Продовжити роботу',
+        '⌃⇧-drag': '⌃⇧-перетягування',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+перетягування',
+        'Planetary Stacker': 'Планетарний стекер',
+        'Bayer pattern': 'Шаблон Байєра',
+        'Trim': 'Обрізка',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'Перший кадр, що лишається в обрізаному SER (нумерація кадрів починається з 0).',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'Останній кадр, що лишається в обрізаному SER, включно. Він не може бути раніше за початковий кадр.',
+        'Start frame': 'Початковий кадр',
+        'End frame': 'Кінцевий кадр',
+        'Save Trimmed SER…': 'Зберегти обрізаний SER…',
+        'Calibration': 'Калібрування',
+        'Apply master flat': 'Застосувати Master Flat',
+        'Browse…': 'Огляд…',
+        'Brightness': 'Яскравість',
+        'Gamma': 'Гамма',
+        'Batch Stack…': 'Пакетне складання…',
+        'Zoom Out': 'Зменшити',
+        'Zoom In': 'Збільшити',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'Показати зображення в масштабі 100 % (один піксель екрана на піксель зображення)',
+        'Fit': 'Вписати',
+        'Log': 'Лог',
+        'Clear': 'Очистити',
+        'Size': 'Розмір',
+        'Spacing': 'Інтервал',
+        'Min mean': 'Мін. середнє',
+        'Reject': 'Відкинути',
+        'Analyze': 'Аналізувати',
+        'Tracking': 'Стеження',
+        'Threshold': 'Поріг',
+        'Width of the ROI in pixels (always even).': 'Ширина ROI у пікселях (завжди парна).',
+        'Height of the ROI in pixels (always even).': 'Висота ROI у пікселях (завжди парна).',
+        'Correct field rotation': 'Коригувати обертання поля',
+        'Correct atmospheric dispersion': 'Коригувати атмосферну дисперсію',
+        'Reference': 'Еталон',
+        'Single': 'Одинарний',
+        'Multi-scale (2× / 1× / ½×)': 'Багатомасштабний (2× / 1× / ½×)',
+        'Scale': 'Масштаб',
+        'Auto-crop edges': 'Автообрізка країв',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'Що робить Drizzle, чого він вартує і коли допомагає',
+        'Loading frames…': 'Завантаження кадрів…',
+        'Opening': 'Відкриття (Opening)',
+        'Loading frames… {0}/{1}': 'Завантаження кадрів… {0}/{1}',
+        'unknown error': 'невідома помилка',
+        'Analyzing…': 'Аналіз…',
+        'Export Aligned SER': 'Експортувати вирівняний SER',
+        'All frames ({0})': 'Усі кадри ({0})',
+        'Write each frame with its measured field rotation undone.': 'Записувати кожен кадр зі скасованим виміряним обертанням поля.',
+        'Cancel': 'Скасувати',
+        'Save Aligned SER': 'Зберегти вирівняний SER',
+        'Exporting aligned SER…': 'Експорт вирівняного SER…',
+        'Save Trimmed SER': 'Зберегти обрізаний SER',
+        'Exporting trimmed SER…': 'Експорт обрізаного SER…',
+        'Exporting trimmed SER… {0}/{1}': 'Експорт обрізаного SER… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'Нахил екватора (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'Наскільки відкритим виглядає екватор планети: синус нахилу її полюса до вас або від вас. 0 = екватор видно ребром, як пряму лінію через диск. У Юпітера близько 0.05; Марс і Сатурн сягають приблизно 0.4. Це не сплюснутість диска, яку «Автовиявлення диска» тут не змінює.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'Джерело A — попередній перегляд монохромного зображення, а джерело B кольорове, тому результат кольоровий і не може повернутися в попередній перегляд. Перетягніть пресет на повне зображення.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'Намалювати ROI',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': "Клацніть, потім виділіть на перегляді рамку навколо об'єкта. Аналізується й складається лише ця область: швидше, і інші яскраві об'єкти не потрапляють у стеження. Esc скасовує.",
+        'Remove the ROI: the whole frame is used again.': 'Прибрати ROI: знову використовується весь кадр.',
+        'Remove the surface anchor.': 'Прибрати якір поверхні.',
+        'ROI: whole frame': 'ROI: весь кадр',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1} у ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'Виділіть на перегляді рамку, щоб задати ROI. Esc скасовує.',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'Виділіть рамку навколо чіткої контрастної деталі для якоря поверхні. Esc скасовує.',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'Стеження за поверхнею відстежує ділянку, яку ви позначаєте: натисніть «Намалювати якір», потім виділіть на перегляді рамку навколо краю кратера чи іншої чіткої деталі.',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'Якір має бути всередині зеленої рамки ROI. Намалюйте його знову всередині рамки або приберіть ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'Не знайдено планети вище порогу. Зменште «Поріг» або намалюйте ROI самі кнопкою «Намалювати ROI».',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'Реєстрація ще триває. Це вікно можна буде закрити, коли вона завершиться.',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'Статус: підготовка {0} (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'немає зображення в первинному HDU',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "Не вдалося підготувати '{0}' (BOTTOM-UP FITS) до реєстрації: {1}; пропускається.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': "Жодну з цілей ({0}) не вдалося вирівняти за опорним кадром, тому нічого не записано. Методи WCS розміщують кожну ціль за її астрометричним розв'язком і пропускають цілі без нього.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': 'Жодну з цілей ({0}) не вдалося вирівняти за опорним кадром, тому нічого не записано. Перевірте, що опорний кадр показує ту саму ділянку неба, що й цілі.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Кадри Bayer (OSC):',
+        'Bayer Frames': 'Кадри Bayer',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Кадри Bayer калібруються до дебаєризації, тож мастери мають бути повнорозмірними сирими (Bayer) мастерами з тієї ж камери.',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'Калібрування кадрів Bayer перед дебаєризацією: повторне завантаження…',
+        'Debayer method:': 'Метод дебаєризації:',
+        'Debayer on load (color)': 'Дебаєризація під час завантаження (колір)',
+        'Debayering {0} ({1}).': 'Дебаєризація {0} ({1}).',
+        'Measure as mono': 'Вимірювати як моно',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': "Сирі кадри з кольорової камери (OSC або DSLR), один колір на піксель.\n\nДебаєризація під час завантаження: кожен кадр дебаєризується під час завантаження,\nтож R, G і B вимірюються окремо. Це потрібно для багатосмугового та трансформованого\nB, V, R експорту AAVSO. Кадри займають утричі більше пам'яті й місця на диску.\n\nВимірювати як моно: до мозаїки застосовується бінінг із парним коефіцієнтом,\nі вона вимірюється як одна смуга, без кольору.\n\nКадри, які вже є RGB, у будь-якому разі вимірюються в кольорі.\nФайли RAW Fujifilm X-Trans вимірюються як моно. Застосовується\nпід час наступного завантаження кадрів.",
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'Метод демозаїки, що використовується, коли кадри Bayer дебаєризуються під час завантаження.\nRCD — типовий, як в інструменті Дебаєризація; Bilinear — найшвидший.\nПотім до кадрів застосовується бінінг, як і до будь-яких інших, тож метод тут важить\nменше, ніж для зображення, яке ви розглядатимете.',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master dark не збігається за розміром із кадрами ({0} з {1}), тому до них його не застосовано.',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master flat не збігається за розміром із кадрами ({0} з {1}), тому до них його не застосовано.',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'У тимчасовій папці недостатньо вільного місця на диску, щоб зберегти ці кадри в кольорі (кадрів: {0}), тому цього разу вони вимірюються як моно: без поканальної фотометрії та без багатосмугового експорту AAVSO. Завантажте менше кадрів або звільніть місце для кольору.',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'Ці кадри Bayer (OSC) виміряно як моно. Для B, V і R встановіть «Кадри Bayer (OSC)» на «Дебаєризація під час завантаження» в налаштуваннях (кнопка з гайковим ключем) і завантажте їх знову.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'Триває запуск: це відкриється, щойно він завершиться.',
+        'Run Analyze first: it places the alignment points on its reference image.': 'Спершу запустіть «Аналізувати»: він розміщує точки вирівнювання на своєму еталонному зображенні.',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'Спершу запустіть «Аналізувати»: «Миготіння» показує впорядковані ним кадри, найкращі першими.',
+        'Run Stack first: Result shows the stack.': 'Спершу запустіть «Скласти»: «Результат» показує стек.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'Найближче джерело Gaia ({0}):',
+        'local Gaia library': 'локальна бібліотека Gaia',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nДжерела Gaia у межах 15″ також немає ({1}).\n\nПоложення зірки: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: {0} зірок, {1} розфарбовано за локальними спектрами XP',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": "Файли з порожньою назвою буде запитано під час побудови карти.\n\nДані: локальна бібліотека Gaia у SASpro (зірки), Gaia DR3 (Чумацький Шлях), HYG 4.1 (яскраві зірки, назви та кольори, CC BY-SA), OpenNGC (каталог і контури туманностей, CC BY-SA), карти H-alpha Finkbeiner і пилу SFD (NASA LAMBDA), екстинкція 2MASS Dobashi et al. 2011 (темні хмари), RCW, van den Bergh 1966, Cederblad 1946 і Dutra & Bica 2002 (туманності, VizieR), d3-celestial (сузір'я, BSD), каталоги SASpro.",
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'Усі інші зірки з локальної бібліотеки Gaia у SASpro (кольори зі спектрів XP, якщо встановлено)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'Дані: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (локально)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'Зчитування яскравих зірок з локальної бібліотеки Gaia\n(лише один раз, кілька хвилин)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': "Запускає каскад розв'язувачів Gaia → ASTAP → Astrometry.net для фінального майстер-кадру (і автообрізаного майстра, якщо ввімкнено) перед збереженням. Отримана WCS додається до заголовка збереженого FITS.",
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'Доповнення локальним Gaia (якщо ввімкнено)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': "Не вдалося зв'язатися з SIMBAD.\n\n{0}\n\nСпробувані дзеркала:\n{1}\n\nCDS (Страсбург) має заплановані та позапланові перерви; перевірте https://cds.unistra.fr/ і спробуйте пізніше.\n\nПошук малих тіл, глибокий пошук VizieR і доповнення локальним Gaia не залежать від SIMBAD.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

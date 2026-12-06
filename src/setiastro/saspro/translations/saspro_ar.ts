@@ -5281,6 +5281,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Loading project: image {0} of {1}</source>
       <translation>جارٍ تحميل المشروع: الصورة {0} من {1}</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>أُغلقت صورة كان مربع الحوار هذا يستخدمها. شغّل «إعادة دمج النصوع» مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>المصدر A معاينة لصورة أحادية والمصدر B ملوّن، لذا تكون النتيجة ملوّنة ولا يمكن إعادتها إلى المعاينة. أفلت الإعداد المسبق على الصورة الكاملة بدلًا من ذلك.</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11171,6 +11179,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag a toolbar button onto a view</source>
       <translation>اسحب زراً من شريط الأدوات إلى عرض</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>اسحب علامة التبويب ⧉ إلى حقل الصورة في أداة</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>استخدم هذه الصورة هناك (قناة أو خانة أو صورة مرجعية أو قائمة لوحات)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12286,6 +12302,14 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>فتح ما يُعرض هنا كنافذة صورة جديدة.</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>لا يوجد HaO3 (بدون نجوم)</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>لا يوجد S2O3 (بدون نجوم)</translation>
     </message>
   </context>
   <context>
@@ -17107,6 +17131,178 @@ the wrench and measure again.</source>
       <source>Not transformed: {0}</source>
       <translation>غير محوَّل: {0}</translation>
     </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>تُرك {0} على أنه {1}: على نجوم المقارنة الـ {2} الأقرب إلى الهدف في السطوع واللون، المستبعدة من الملاءمة، أعطى التحويل {3:.3f} mag RMS لكل إطار مقابل {4:.3f} دون تحويل.</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>فُحص {0} على نجوم المقارنة الـ {1} الأقرب إلى الهدف في السطوع واللون، المستبعدة من الملاءمة: {2:.3f} mag RMS لكل إطار مع التحويل، و{3:.3f} دونه.</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}: نجوم المقارنة قليلة جدًا ({1}) لفحص التحويل على نجوم مستبعدة من الملاءمة.</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>ألوان الكاميرا مضغوطة ({0} = {1:.1f}؛ النظام المتوافق جيدًا قريب من 1)، لذا يضاعف الحد اللوني ضوضاء كل إطار. في المستشعر اللوني يكون السبب غالبًا ضوء الأشعة تحت الحمراء القريبة الذي يصل إلى كل القنوات؛ وعادةً ما يساعد مرشح UV/IR-cut.</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>غير محوَّل: على نجوم المقارنة المستبعدة من الملاءمة، كان التحويل أسوأ من ترك النطاقات كما قيست لهذا الهدف.</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>أخضر ثلاثي الألوان (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>أزرق ثلاثي الألوان (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>أحمر ثلاثي الألوان (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>شفاف (بدون مرشح)، أقدار مقارنة V</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>شفاف (بدون مرشح)، أقدار مقارنة R</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>شفاف مع مرشح حاجب للأزرق</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta عريض</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta ضيق</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>الأشعة تحت الحمراء القريبة {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>طيف H-alpha المتصل</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>أخرى</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>رمز مرشح AAVSO لمجموعة البيانات هذه (R وI من نظام Cousins):</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>إطارات Bayer (OSC):</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>إطارات Bayer</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>تُعايَر إطارات Bayer قبل إزالة Bayer منها، لذا يجب أن تكون الإطارات الرئيسية (masters) إطارات خامًا (Bayer) بالحجم الكامل من الكاميرا نفسها.</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>جارٍ معايرة إطارات Bayer قبل إزالة Bayer: إعادة تحميلها…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>طريقة إزالة Bayer:</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>إزالة Bayer عند التحميل (ألوان)</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>إزالة Bayer {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>القياس كأحادي</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>إطارات خام من كاميرا ملونة (OSC أو DSLR)، لون واحد لكل بكسل.
+
+إزالة Bayer عند التحميل: تُزال Bayer من كل إطار أثناء تحميله، فتُقاس R وG وB
+كلٌّ على حدة. يحتاج إلى ذلك تصدير AAVSO متعدد النطاقات وتصدير B وV وR المحوَّل.
+تشغل الإطارات ثلاثة أضعاف الذاكرة ومساحة القرص.
+
+القياس كأحادي: تُجمَّع الفسيفساء (binning) بمعامل زوجي وتُقاس
+كنطاق واحد، دون ألوان.
+
+الإطارات التي هي RGB أصلًا تُقاس بالألوان في كلتا الحالتين.
+ملفات RAW من Fujifilm X-Trans تُقاس كأحادية. يُطبَّق ذلك
+عند تحميل الإطارات في المرة القادمة.</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>خوارزمية إزالة الفسيفساء المستخدمة عند إزالة Bayer من الإطارات أثناء التحميل.
+RCD هي الافتراضية، كما في أداة إزالة Bayer؛ وBilinear هي الأسرع.
+بعد ذلك تُجمَّع الإطارات (binning) مثل أي إطارات أخرى، لذا تهم الطريقة هنا
+أقل مما تهم في صورة ستنظر إليها.</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master dark لا يطابق حجم الإطارات ({0} من {1})، لذا لم يُطبَّق عليها.</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master flat لا يطابق حجم الإطارات ({0} من {1})، لذا لم يُطبَّق عليها.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>لا توجد مساحة قرص حرة كافية في المجلد المؤقت للاحتفاظ بهذه الإطارات ({0}) بالألوان، لذا ستُقاس كأحادية هذه المرة: لا قياس ضوئي لكل قناة ولا تصدير AAVSO متعدد النطاقات. حمِّل إطارات أقل أو حرِّر بعض المساحة للألوان.</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>قيست إطارات Bayer (OSC) هذه كأحادية. للحصول على B وV وR، اضبط «إطارات Bayer (OSC)» على «إزالة Bayer عند التحميل» في الإعدادات (زر المفتاح) ثم حمِّلها مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>أقرب مصدر Gaia ({0}):</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>مكتبة Gaia المحلية</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+لا يوجد مصدر Gaia ضمن 15″ أيضًا ({1}).
+
+موضع النجم: {2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21856,6 +22052,38 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>حجم البكسل الواحد على السماء بالثواني القوسية: 206.265 × حجم البكسل بالميكرومتر (× التجميع) ÷ البعد البؤري بالمليمتر. 3.76 µm عند 530 mm تعطي 1.46. يُستخدم في وضع البذر اليدوي.</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>فشل Gaia الداخلي: {0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>فشل حل Gaia الداخلي. الرجوع إلى ASTAP وAstrometry.net معطّل.</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>الحالة: فشل حل Gaia والحلّال مضبوط على Gaia فقط.</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>الحالة: فشل Gaia الداخلي. جارِ تجربة Astrometry.net…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>الحالة: فشل Gaia الداخلي: {0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>الحالة: تم الحل عبر Gaia الداخلي.</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>الحالة: تفضيل الحلّال = Gaia الداخلي فقط…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>الحالة: جارِ تجربة حلّال Gaia الداخلي…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -22466,6 +22694,22 @@ Turn this off to fall back to ASTAP's blind solve instead.</source>
 blind-solve quad index from the data you already have.</source>
       <translation>فتح مكتبة Gaia المحلية: تنزيل نطاقات الكتالوج، وبناء
 فهرس الرباعيات للحل الأعمى من البيانات الموجودة لديك بالفعل.</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (الكل)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Gaia الداخلي فقط</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>يحوّل الحلّال إلى Gaia → ASTAP → Astrometry.net ويبدأ الحل. تُتخطّى الحلّالات غير المُعدّة.</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>الخيار «Gaia الداخلي فقط» محدد، لكن لا يوجد كتالوج Gaia مثبّت.</translation>
     </message>
   </context>
   <context>
@@ -25211,6 +25455,250 @@ On many Linux systems /tmp is a tmpfs (RAM). Large projects will then consume RA
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>غالباً ما تُصلح إعادة التثبيت هذا. وإن لم تفعل، فحدّث برنامج تشغيل بطاقة الرسومات أولاً.</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>مجلد نماذج الذكاء الاصطناعي</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>بيئة تشغيل التسريع العتادي</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>تغيير المجلد…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>استخدام المجلد الافتراضي</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>إعادة نقل بيئة تشغيل التسريع العتادي إلى مجلد البيانات الخاص بـ SASpro.</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>الاحتفاظ بنماذج الذكاء الاصطناعي في مجلد آخر، مثلًا على محرك أقراص بمساحة أكبر، أو استخدام مجلد يحتويها بالفعل. يمكن نقل النماذج المثبتة بالفعل إلى هناك أيضًا.</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>العودة إلى الاحتفاظ بنماذج الذكاء الاصطناعي في مجلد البيانات الخاص بـ SASpro.</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>اختيار مجلد لنماذج الذكاء الاصطناعي</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>يمكن نقل النماذج المثبتة بالفعل إلى المجلد الجديد أيضًا، حتى لا تُحفظ منها نسختان.</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>جارِ نقل نماذج الذكاء الاصطناعي</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>اختيار مجلد لبيئة تشغيل التسريع العتادي</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>جارِ نقل بيئة التشغيل</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>يحتفظ SASpro الآن بنماذج الذكاء الاصطناعي في {0}.</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>لا يحتوي ذلك المجلد على كل نماذج Cosmic Clarity بعد. انقر «تنزيل/تحديث النماذج…» لتثبيتها هناك.</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>يحتفظ SASpro بالفعل بنماذج الذكاء الاصطناعي في هذا المجلد.</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>استخدامه وترك النماذج مكانها</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>ينتقل إلى المجلد الجديد دون نسخ أي شيء. تبقى النماذج الموجودة في المجلد القديم في مكانها.</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>يحدد متغير البيئة SASPRO_RUNTIME_DIR مجلد بيئة التشغيل. أزِله لتتمكن من اختيار مجلد هنا.</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>بيئة التشغيل موجودة بالفعل في هذا المجلد.</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>تُحفظ نماذج الذكاء الاصطناعي في مجلد بيئة التشغيل وتنتقل معه.</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>بيئة التشغيل الآن في {0}. يستخدمها SASpro بدءًا من التشغيل التالي، ويحذف النسخة القديمة حينها.</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>الموقع: {0} (مجلدك)</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>من: {0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>إلى: {0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>الملفات المراد نسخها: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>نقل النماذج إلى هناك</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>ينسخ النماذج إلى المجلد الجديد، وينتقل إليه، ثم يحذفها من القديم. لا يُحذف شيء ما لم يُنسخ كل ملف.</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>تم نقل نماذج الذكاء الاصطناعي إلى {0}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>مجلد بيئة التشغيل: {0} (نُقلت: أعد تشغيل SASpro لاستخدامها)</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>نُقلت بيئة التشغيل. أعد تشغيل SASpro قبل نقلها مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>نقل بيئة تشغيل التسريع العتادي (PyTorch، عدة GB) إلى مجلد آخر، مثلًا على محرك أقراص بمساحة أكبر. تُستخدم بدءًا من التشغيل التالي.</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>الملفات: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>الحالة: المجلد غير موجود (هل محرك الأقراص الخاص به متصل؟)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>اختر مجلدًا لا يقع داخل مجلد النماذج الحالي ولا يحتويه.
+
+المجلد الحالي: {0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>لا يستطيع SASpro الكتابة في {0}. اختر مجلدًا آخر، أو تحقق من أذوناته.</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>ملفات موجودة بالفعل في المجلد الجديد (تُحذف من المجلد القديم ولا تُنسخ): {0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>ملفات تختلف عن نُسخها في المجلد الجديد (تُستخدم نُسخ المجلد الجديد، وتبقى القديمة في مكانها): {0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>المساحة الحرة في المجلد الجديد: {0}، لا تكفي لنسخ {1}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>ملفات تختلف عن النُسخ الموجودة بالفعل في المجلد الجديد: {0}. يستخدم SASpro نُسخ المجلد الجديد؛ ولا تزال القديمة في {1}.</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>ملفات تعذّر حذفها من المجلد القديم، ربما لأنها قيد الاستخدام: {0}. يمكنك حذفها بنفسك من {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>مجلد بيئة التشغيل: {0} (يحدده SASPRO_RUNTIME_DIR)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>اختر مجلدًا لا يقع داخل مجلد بيئة التشغيل الحالي ولا يحتويه.
+
+المجلد الحالي: {0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>يحتوي {0} بالفعل على بيئة تشغيل SASpro. اختر مجلدًا فارغًا، أو احذف بيئة التشغيل الموجودة هناك أولًا.</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>سيُثبَّت التسريع العتادي في {0}.</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>لا توجد مساحة حرة كافية في {0}: تحتاج بيئة التشغيل إلى {1}، والمساحة الحرة {2}.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>هل تريد نقل بيئة تشغيل التسريع العتادي ({0}) إلى {1}؟
+
+ينسخها SASpro، ويتحقق من أنها تعمل من هناك، ويستخدمها بدءًا من التشغيل التالي. تُحذف النسخة القديمة عند تشغيل SASpro في المرة القادمة.</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>نقل بيئة التشغيل</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>ينسخ بيئة التشغيل ويتحقق منها. إذا فشل النسخ أو ألغيت، فلن يتغير شيء.</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>نُقلت بيئة التشغيل إلى {0}. أعد تشغيل SASpro قبل تثبيتها أو إصلاحها.</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>أُلغي النقل. لم يتغير شيء: لا تزال النماذج في {0}.</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>تعذّر نسخ النماذج: {0}
+
+لم يتغير شيء: لا يزال SASpro يستخدم {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>مجلد بيئة التشغيل: {0} (مجلدك)</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>مجلد بيئة التشغيل: {0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>أُلغي النقل. لم يتغير شيء: لا تزال بيئة التشغيل في {0}.</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>تعذّر نقل بيئة التشغيل: {0}
+
+لم يتغير شيء: لا يزال SASpro يستخدم {1}.</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>الحالة: غير مكتمل (ملفات النماذج الأساسية: {0} من {1})</translation>
     </message>
   </context>
   <context>
@@ -36651,6 +37139,10 @@ How should they be added?</source>
       <source>Adding Lights from Directory…</source>
       <translation>إضافة Lights من الدليل…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>يشغّل سلسلة الحلّالات Gaia → ASTAP → Astrometry.net على master النهائي (وmaster المقصوص تلقائيًا، إن كان مفعّلًا) قبل الحفظ. يُدمج WCS المحلول في ترويسة FITS المحفوظة.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -38282,6 +38774,14 @@ Other bodies in the field may still have them.</source>
       <translation>تعذّر الحصول على حل فلكي قياسي للإطار المرجعي.
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>حل لوحة المرجع الآن  (Gaia الداخلي → ASTAP → Astrometry.net)</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>جارٍ حل لوحة الإطار المرجعي (Gaia → ASTAP → Astrometry.net)…</translation>
     </message>
   </context>
   <context>
@@ -43618,6 +44118,32 @@ an installed astrometric band (Gaia Local Library...).</source>
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>يعرض بدلاً من ذلك أسطع نجوم Gaia XP في الصورة، مع أسماء ما وجده البحث منها.</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>جارٍ التعزيز بـ Gaia المحلي (إن كان مفعّلًا)…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>تعذر الوصول إلى SIMBAD.
+
+{0}
+
+المرايا التي جُرّبت:
+{1}
+
+يتعرض CDS (ستراسبورغ) لانقطاعات مجدولة وغير مجدولة؛ تحقق من https://cds.unistra.fr/ وحاول مرة أخرى لاحقًا.
+
+البحث عن الأجرام الصغيرة وبحث VizieR العميق وتعزيز Gaia المحلي لا تعتمد على SIMBAD.</translation>
     </message>
   </context>
   <context>
@@ -62227,6 +62753,106 @@ Normally every panel should be either all linear, or all stretched the same way.
       <source>Skip This Panel</source>
       <translation>تخطي هذا اللوح</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>، تم حل اللوحة مقابل Gaia.</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>حل لوحة الفسيفساء المكتملة (Gaia الداخلي)</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>إعادة حل الفسيفساء المكتملة مقابل كتالوج Gaia المحلي و
+إرفاق ذلك الحل، المرتبط بنجوم من كل لوح، بدلاً من حل
+اللوح المرجعي. يرجع إلى الحل الهندسي إذا فشل.</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>فسيفساء أي مرشح معروضة. تتشارك الفسيفساءات مساحة واحدة، لذا تتطابق
+بكسلًا ببكسل. «إرسال إلى عرض جديد» يفتحها جميعًا.</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>إرسال {0} فسيفساء إلى عروض جديدة  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>من الكلمة المفتاحية FILTER للوح.</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>قُرئ من اسم الملف: لا يحتوي اللوح على الكلمة المفتاحية FILTER.</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>حدّدته أنت.</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>لا يوجد مرشح في الترويسة أو في اسم الملف.</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة. انقر بزر الفأرة الأيمن لتعيين المرشح.</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>لفسيفساء كل مرشح لوحها المرجعي الخاص.</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>{0} مرشحات: {1}. فسيفساء واحدة لكل مرشح، وجميعها على مساحة واحدة.</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>بلا مرشح</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>المرشح: {0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>تعيين المرشح…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة.</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>استخدام المرشح من الملف</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>تعيين المرشح</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>مرشح الألواح المحددة. الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة.
+اتركه فارغًا لعدم تعيين مرشح.</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>بلا مرشح</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>تم فتح {0} فسيفساء كعروض جديدة، واحدة لكل مرشح.</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>{0} فسيفساء جاهزة، واحدة لكل مرشح ({1}) — {2}×{3}، وجميعها على مساحة واحدة</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -66129,6 +66755,10 @@ Linear, plate-solved panels work best.</source>
       <source>Scale</source>
       <translation>مقياس</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>المرشح</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -67421,6 +68051,14 @@ Set its size with the Radius controls; the ▲ ◀ ▶ ▼ buttons nudge it by t
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>تعذّر كشف قرص تلقائيًا. ضعه بنفسك: اضغط مع الاستمرار على Ctrl واسحب الدائرة هنا (Cmd+اسحب على Mac)، واضبط حجمها بعناصر التحكم في «نصف القطر».</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>ميل خط الاستواء (b/a):</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>مدى انفتاح خط استواء الكوكب ظاهرياً: جيب ميل قطبه نحوك أو بعيداً عنك. 0 = خط الاستواء مرئي من الحافة، كخط مستقيم عبر القرص. المشتري قرب 0.05؛ ويصل المريخ وزحل إلى نحو 0.4. ليس تفلطح القرص، الذي لا يغيّره «كشف القرص تلقائياً» هنا.</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -68705,6 +69343,14 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Value (deg)</source>
       <translation>القيمة (درجة)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (الكل)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Gaia الداخلي فقط</translation>
     </message>
   </context>
   <context>
@@ -79023,6 +79669,20 @@ Did you mean one of the names below?</source>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>حدد مخرجاً واحداً على الأقل هنا (ملف SVG أو PDF أو PNG أو صورة)، ثم انقر «إنشاء المخرجات» مجدداً.</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia: {0} نجم، {1} ملونة من أطياف XP المحلية</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>الملفات ذات الاسم الفارغ يُطلب اسمها عند تشغيل الخريطة.
+
+البيانات: مكتبة Gaia المحلية في SASpro (النجوم)، Gaia DR3 (درب التبانة)، HYG 4.1 (النجوم الساطعة والأسماء والألوان، CC BY-SA)، OpenNGC (الكتالوج وحدود السدم، CC BY-SA)، خرائط Finkbeiner H-alpha وغبار SFD (NASA LAMBDA)، Dobashi et al. 2011 امتصاص 2MASS (السحب المظلمة)، RCW وvan den Bergh 1966 وCederblad 1946 وDutra &amp; Bica 2002 (السدم، VizieR)، d3-celestial (الأبراج، BSD)، كتالوجات SASpro.</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -79327,6 +79987,24 @@ Did you mean one of the names below?</source>
     <message>
       <source>Atlas of {0}</source>
       <translation>أطلس {0}</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>جميع النجوم الأخرى، من مكتبة Gaia المحلية في SASpro (الألوان من أطياف XP عند تثبيتها)</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>البيانات: ESA/Gaia/DPAC، HYG 4.1، OpenNGC، d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia (محلي)</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>قراءة النجوم الساطعة من مكتبة Gaia المحلية
+(مرة واحدة فقط، بضع دقائق)...</translation>
     </message>
   </context>
   <context>
@@ -82576,6 +83254,30 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>No document manager is available.</source>
       <translation>لا يتوفر مدير مستندات.</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>التسجيل ما زال قيد التشغيل. يمكنك إغلاق هذه النافذة عند انتهائه.</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>الحالة: جارٍ تجهيز {0} (BOTTOM-UP FITS)…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>لا توجد صورة في HDU الأساسية</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>تعذر تجهيز '{0}' (ملف BOTTOM-UP FITS) للتسجيل: {1}؛ تخطٍّ.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>تعذرت محاذاة أيٍّ من الأهداف الـ {0} مع المرجع، لذا لم يُكتب شيء. تضع طرق WCS كل هدف وفق حل اللوحة الخاص به وتتخطى الأهداف التي لا تملك حلًّا.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>تعذرت محاذاة أيٍّ من الأهداف الـ {0} مع المرجع، لذا لم يُكتب شيء. تحقق من أن المرجع يُظهر الجزء نفسه من السماء الذي تُظهره الأهداف.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -84100,6 +84802,10 @@ XYZ المجري  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>اللون الحقيقي: {0:,}/{1:,} من نجوم Gaia لها أطياف XP ({2:.0%}). الرمادي = لا يوجد طيف (تغطي مكتبة Gaia DR4 XP النطاق G≈4–17).{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>اللون الحقيقي: {0} نجمًا مرئيًا بالعين المجردة ملونة من B–V. تحتاج نجوم Gaia إلى أطياف XP — ثبّت مستوى من علامة تبويب المكتبة الطيفية (الساطع جدًا لا يتجاوز ~47 MB).</translation>
     </message>
   </context>
   <context>
@@ -101308,6 +102014,1218 @@ The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source
     <message>
       <source>Cancel</source>
       <translation>إلغاء</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>يمكنك أيضًا سحب علامة التبويب ⧉ لصورة إلى هنا.</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} ليس من الخيارات المتاحة هنا.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>فتح مقطع…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>فتح ملف SER أو فيديو واحد (AVI، MP4، MOV، MKV)، أو تحديد عدة ملفات صور لتحميلها كتسلسل إطارات، مرتبة حسب اسم الملف. يمكنك أيضاً إفلات الملفات على هذه النافذة.</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>لا يوجد مقطع مفتوح.</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>Debayer (كاميرا ملونة)</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>تحويل إطارات اللون أحادي اللقطة (Bayer) الخام إلى RGB، للعرض والتحليل والتكديس. عند الإيقاف تُعامل الإطارات كأحادية. لا تأثير على البيانات الأحادية.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>ترتيب مرشحات الألوان في مستشعر الكاميرا. «تلقائي» يقرؤه من ترويسة SER؛ ويُفحص الفيديو عند فتحه. إذا بدت الألوان خاطئة، جرّب نمطاً آخر.</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>كتابة الإطارات من البداية إلى النهاية في ملف SER جديد. يُنسخ مصدر SER كما هو؛ ويُحفظ الفيديو أو تسلسل الصور كـ Bayer خام عند اختيار نمط Bayer غير «تلقائي»، وإلا كـ RGB بعمق 8 بت.</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>قسمة كل إطار على Master Flat لإزالة التعتيم الطرفي وظلال الغبار وحلقات نيوتن قبل التحليل والتكديس. اختيار ملف يحدد هذا المربع.</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>(لم يُختر Flat)</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>ملف Master Flat. يُدمج فيديو Flat بصيغة .ser بالطريقة أدناه؛ ويُستخدم ملف .tif أو .fit كما هو. يجب أن يطابق حجم المستشعر والتجميع في المقطع.</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>اختر Master Flat (.ser أو .tif أو .fit). اختيار واحد يحدد «تطبيق Master Flat».</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>الدمج (SER Flat)</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>وسيط</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>متوسط</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>طريقة دمج إطارات فيديو Flat بصيغة .ser. «وسيط» يتجاهل القيم الشاذة مثل إصابات الأشعة الكونية؛ و«متوسط» أنعم قليلاً على ملفات Flat النظيفة. لا يُستخدم لملف Flat مفرد بصيغة .tif أو .fit.</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>العرض</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>خطي</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>المستويات (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>تمدد تلقائي</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>طريقة إظهار العرض للبيانات. خطي: كما التُقطت. المستويات: تمديد بين نقطتي السطوع 1 % و99.5 %. تمدد تلقائي: تمديد قوي للتفاصيل الخافتة. للعرض فقط: لا يتأثر التحليل ولا التكديس.</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>تسطيع (يميناً) أو تعتيم (يساراً) العرض. للعرض فقط.</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>جاما العرض، من 0.3 إلى 3.0 (1.0 = دون تغيير). التحريك يميناً يُعتم الدرجات المتوسطة، ويساراً يسطعها. للعرض فقط.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>التمدد</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>تكديس عدة ملفات فيديو واحداً تلو الآخر بإعدادات هذه النافذة. يُضاف المقطع المفتوح هنا إلى القائمة.</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>الإطارات</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>المقطع، إطاراً بإطار، مع رسم ROI ومرساة السطح ومركز الكوكب عليه.</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>نقاط المحاذاة</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>الصورة المرجعية مع نقاط محاذاتها، بعد «تحليل». أضف النقاط وأزلها بالماوس.</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>وميض</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>الإطارات التي ستُكدَّس، محاذاةً، الأفضل أولاً. ارفض السيئ منها واحداً تلو الآخر.</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>النتيجة</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>آخر تكديس.</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>ملاءمة الصورة كاملة في العرض</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>جودة الإطارات، من الأفضل (يساراً) إلى الأسوأ (يميناً)، بعد «تحليل». انقر أو اسحب لتحريك خط «احتفاظ» الأصفر؛ وانقر نقراً مزدوجاً لعرض ذلك الإطار. الخط السماوي هو الإطار المعروض على الشاشة؛ والعلامات الحمراء إطارات رُفضت في «وميض».</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>تشغيل المقطع في حلقة، بنحو 30 إطاراً في الثانية (Space). انقر مجدداً للإيقاف المؤقت.</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>عرض أي إطار من المقطع (← و→ ينتقلان إطاراً واحداً عندما يكون تركيز لوحة المفاتيح على العرض).</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>تكبير إلى ROI</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>تكبير العرض على مربع ROI الأخضر.</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>اسحب للتحريك، ومرّر للتكبير. Shift+سحب يرسم ROI و{0} يرسم مرساة السطح؛ وأزرار «رسم» على اليمين تفعل الشيء نفسه بسحب عادي.</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>وضع تلقائي</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>استبدال كل النقاط بشبكة تلقائية فوق المنطقة الساطعة، وفق «الحجم» و«التباعد» و«أدنى متوسط».</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>إزالة كل النقاط، لوضعها يدوياً.</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>إعادة المحاذاة</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>قياس محاذاة كل إطار مجدداً بهذه النقاط. يفعل «تكديس» ذلك نيابةً عنك عندما تتغير النقاط.</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>النقر الأيسر يضيف نقطة، والنقر الأيمن يزيل أقرب نقطة، والسحب يحرّك العرض. تغيير «الحجم» أو «التباعد» أو «أدنى متوسط» يعيد وضع كل النقاط.</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>الإطار السابق (←)</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>التنقل عبر الإطارات التي ستُكدَّس، الأفضل أولاً.</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>الإطار التالي (→)</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>استبعاد هذا الإطار من التكديس (أو إعادته) والانتقال إلى التالي. لوحة المفاتيح: R أو Space.</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>الاحتفاظ بالكل</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>إعادة كل الإطارات المرفوضة.</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R أو Space يرفض الإطار (أو يحتفظ به مجدداً) وينتقل؛ وBackspace يفعل ذلك ويعود للخلف؛ و← و→ للتنقل. انقر على العرض أولاً ليصبح تركيز لوحة المفاتيح عليه.</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>فتح كصورة جديدة</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>فتح هذا التكديس في نافذة صورة جديدة في SASpro.</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>فتح كل تكديس كصورة جديدة</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>فتح كل تكديس مكتمل في نافذة صورة جديدة. ألغِ تحديده لمقارنة التكديسات هنا أولاً وفتح ما تحتفظ به فقط.</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>تقييم وضوح كل إطار، وبناء المرجع، ووضع نقاط المحاذاة، وقياس إزاحة كل إطار. اختياري: يشغّله «تكديس» عند الحاجة. شغّله بنفسك لفحص رسم الجودة أو النقاط أو الإطارات قبل التكديس.</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>تكديس</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>تكديس الإطارات المحتفظ بها، مرجّحة حسب الجودة، بالإعدادات أعلاه. يشغّل «تحليل» أولاً عندما لا يوجد تحليل أو يتغير إعداد يستخدمه.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>محاذاة</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>كوكبي</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>سطحي</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>إيقاف (محاذاة مسبقاً)</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>طريقة محاذاة الإطارات.
+كوكبي: يتبع مركز سطوع الكوكب (الصليب الأصفر). للمشتري وزحل والمريخ والزهرة.
+سطحي: يتبع رقعة تحددها على العرض. للقمر أو الشمس أو هدف يملأ الإطار.
+إيقاف: بلا محاذاة، لمقطع محاذى مسبقاً (ملف SER محاذى مُصدَّر).</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>تُستخدم البكسلات الأسطع من هذه القيمة (0–1) لإيجاد مركز الكوكب، المعروض كصليب أصفر على العرض. الأقل يشمل الطرف الخافت؛ والأعلى النواة فقط. الافتراضي 0.05.</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>رسم المرساة</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>ثم اسحب مربعاً على العرض حول معلم مميز عالي التباين (حافة فوهة أو مجموعة بقع شمسية) بعيداً عن حافة الإطار. يتبعه التتبع السطحي عبر كل إطار؛ وتُسقط الإطارات التي يكون فيها خارج المجال.</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>قص إلى ROI</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>تحليل وتكديس المنطقة داخل المربع الأخضر فقط (أسرع، ويُبقي الأجسام الساطعة الأخرى خارج التتبع). ارسمه على العرض أو دع «ملاءمة للكوكب» تضعه؛ ويُحدَّد هذا الخيار تلقائياً.</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>رسم</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>ثم اسحب مربعاً على العرض لتعيين ROI.</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>ملاءمة للكوكب</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>وضع ROI حول الكوكب، مع هامش لانجرافه، اعتماداً على بضعة إطارات موزعة على المقطع.</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>الحافة اليسرى لـ ROI، ببكسلات الإطار الكامل (زوجية دائماً، مما يحافظ على نمط Bayer سليماً).</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>الحافة العليا لـ ROI، ببكسلات الإطار الكامل (زوجية دائماً).</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>تصحيحات</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>تصحيح الدوران الصغير لكل إطار أيضاً، كما في حامل alt-az دون مدوّر مجال. يدور حول مركز الكوكب (كوكبي) أو مرساة السطح (سطحي).</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>أكبر دوران</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>أكبر دوران يُبحث عنه (الافتراضي 10°). ارفعه للمقاطع الطويلة أو دوران المجال السريع؛ البحث الأوسع أبطأ.</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>محاذاة القناتين الحمراء والزرقاء على الخضراء، لإزالة الهوامش اللونية التي يضيفها الغلاف الجوي لكوكب منخفض (أكثر فائدة تحت ارتفاع 30° تقريباً). للتتبع الكوكبي مع تفعيل Debayer فقط.</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>توسيط الكوكب في الإخراج</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>وضع مركز الكوكب في مركز التكديس بدلاً من موضعه في الإطار المرجعي. للتتبع الكوكبي فقط.</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>أفضل إطار</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>أفضل N إطار</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>الصورة التي تُحاذى إليها الإطارات. أفضل إطار: أوضح إطار (سريع). أفضل N إطار: متوسط أوضح N إطار، أنعم على البيانات المشوشة. التتبع السطحي يستخدم دائماً الإطار الأول.</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>عدد أوضح الإطارات التي يُحسب متوسطها في المرجع.</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>نقاط المحاذاة</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>ضلع مربع كل نقطة محاذاة (الافتراضي 64 px). الأكبر أكثر ثباتاً؛ والأصغر يتبع تشوه الرؤية الأدق. تغييره يعيد وضع النقاط.</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>المسافة بين مراكز النقاط (الافتراضي 48 px). تحت حجم المربع تتداخل المربعات. تغييرها يعيد وضع النقاط.</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>لا توضع النقاط إلا حيث يكون متوسط سطوع المرجع (0–1) أعلى من هذه القيمة. ارفعها لإبقائها على القرص الساطع؛ واخفضها لطرف خافت أو خط فاصل. الافتراضي 0.03.</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>مفرد: قياس كل نقطة بحجمها المعيّن. متعدد المقاييس: عند 2× و1× و½× الحجم، مع الدمج؛ أبطأ، لكنه أكثر ثباتاً عندما يحتوي المشهد تفاصيل دقيقة وخشنة معاً.</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>محاذاة دقيقة بالقوة الغاشمة</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>تجرّب المحاذاة الدقيقة كل إزاحة ضمن 5 بكسلات بدلاً من النزول تدريجياً من التخمين الأول. أبطأ؛ جرّبها إذا ظلت الإطارات تبدو غير محاذاة.</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>اختيار الإطارات</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>احتفاظ</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>حصة الإطارات، الأوضح أولاً، التي تدخل التكديس. أقل = أوضح لكن أكثر ضوضاء. القيمة المعتادة 20–30 %؛ ارفعها في الليالي المستقرة.</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>أو اسحب الخط الأصفر على رسم الجودة؛ وانقر نقراً مزدوجاً على الرسم لرؤية إطار.</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>مراجعة في الوميض</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>التنقل عبر الإطارات التي ستُكدَّس ورفض السيئ منها يدوياً.</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>تحرير النقاط</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>عرض نقاط المحاذاة على المرجع، لإضافتها أو إزالتها بالماوس.</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>قص التكديس إلى المنطقة التي تغطيها كل الإطارات المحتفظ بها، لإزالة الحد الذي يتركه الانجراف ودوران المجال والتشويه المحلي. اتركه معطّلاً عندما يجب أن تتطابق التكديسات في الحجم (R وG وB المكدسة بشكل منفصل، مثلاً).</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>مقياس الإخراج. يمكن لـ Drizzle استعادة التفاصيل عندما تكون عينات الكاميرا ناقصة وتتوفر إطارات جيدة كثيرة. يزداد الوقت بالتربيع: 2× يستغرق نحو 4 أضعاف الوقت.</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>حجم القطرة (pixfrac): مقدار ما يقع من كل بكسل إدخال على شبكة الإخراج الأدق. الأقل أوضح لكن قد يترك فجوات وضوضاء. نحو 0.8 عند 1.5×، و0.7 عند 2×.</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>عرض كل قطرة غاوسية، ببكسلات الإخراج. «تلقائي» = نصف حجم القطرة. الأعلى تغطية أنعم، والأقل أوضح قليلاً.</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>حجم القطرة</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>عرض القطرة</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>دوران الكوكب</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>إلغاء دوران الكوكب</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>إعادة تدوير كل إطار على كرة إلى لحظة الإطار المرجعي، حتى يُكدَّس التقاط طويل لكوكب سريع الدوران (المشتري، زحل، المريخ) دون تلطخ. يُقاس القرص والمحور واتجاه الدوران من المقطع. للتتبع الكوكبي فقط.</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>المشتري (النظام III)</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>زحل</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>المريخ</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>الزهرة (تراجعي)</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>عطارد</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>أورانوس (تراجعي)</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>نبتون</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>القمر</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>معدل مخصص</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>الكوكب، لمعرفة معدل دورانه (ولتحديد حجم الكرة داخل الحلقات في حالة زحل). معدل مخصص: أدخل المعدل بنفسك.</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>معدل الدوران بالدرجات في الدقيقة؛ يحدده الكوكب، ويمكن تعديله مع «معدل مخصص». يُقاس الاتجاه من المقطع، لذا نادراً ما تهم الإشارة.</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>من المقطع</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>فقط لمقطع لا يحمل أوقات إطارات (لا طوابع زمنية SER، ولا معدل إطارات فيديو): معدل إطارات الالتقاط، ليُعرف وقت كل إطار.</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>الكوكب</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>المعدل</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>معدل الإطارات</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>تعيين القرص…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>اختياري، بعد «تحليل»: حدّد قرص الكوكب ومحوره على المرجع بنفسك، إذا كانت الملاءمة التلقائية غير دقيقة (يذكر السجل ما استُخدم).</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>تجاهل القرص المعيّن يدوياً وقياسه من المقطع مجدداً.</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>استخدام المحور من «تعيين القرص»</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>استخدام زاوية المحور المعيّنة يدوياً. ألغِ تحديده لقياس المحور من المقطع بدلاً من ذلك، وهو الأفضل لقرص مستدير مثل المريخ، حيث لا يُرى المحور في المحيط الخارجي.</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>تصدير SER المحاذى…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>اختياري، بعد «تحليل»: حفظ الإطارات، محاذاةً مسبقاً، كملف SER جديد، لإعادة تكديس سريعة مع ضبط «التتبع» على «إيقاف» أو لاستخدامها في برامج أخرى.</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>المرساة مطلوبة</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>لم يُشغَّل بعد</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>تغيّرت الإعدادات: أعد التشغيل</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>تغيّرت النقاط: أعد المحاذاة</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ الإطارات: {0}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>الإطارات: {0} من {1}، المرفوضة يدوياً: {2}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>الإطارات: {0} من {1}</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>الإطارات: {0}</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ تم التكديس</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>الإطارات {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>كل الإطارات</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}، معدَّل</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>دوران المجال</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>التشتت</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>موسَّط</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px، كل {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · القطرة {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>للتتبع الكوكبي فقط</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/دقيقة</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>المرساة: غير معيّنة</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>المرساة: خارج ROI</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>المرساة: {0}×{1} عند ({2}، {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>القرص والمحور: مَقيسان من المقطع.</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>عُيّن القرص لـ ROI آخر؛ لذا يُقاس من المقطع.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>القرص معيّن يدوياً: نصف القطر {0:.0f} px، المحور {1:.0f}°.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>القرص معيّن يدوياً: نصف القطر {0:.0f} px؛ والمحور مَقيس من المقطع.</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>لم يُختر Flat بعد: انقر «تصفح…»</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0} ({1:.1f} MB)</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>ملاءمة ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>فتح مقطع كوكبي</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>مقاطع كوكبية</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>الصور</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>كاميرا RAW</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>كل الملفات</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>تعذر فتح المقطع:
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>أوقات الإطارات معروفة</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>لا أوقات للإطارات</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>تسلسل صور</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>فيديو</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · الإطارات: {2} · {3} بت · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>تبدو الإطارات كفسيفساء Bayer خام: عُيّن النمط على RGGB. إذا بدت الألوان خاطئة، اختر نمط مستشعرك من «نمط Bayer».</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>افتح مقطعاً للبدء: ملف SER أو فيديو، أو مجموعة صور. يمكنك أيضاً إفلات الملفات هنا.</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>مرفوض يدوياً</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>محتفظ به</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>غير محتفظ به</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>ترتيب الجودة {0} من {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>النقاط: {0}</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>الإطارات المحتفظ بها: {0} من {1}</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>Drizzle {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>أُلغي الدوران</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>قُصّ تلقائياً</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>مرفوض</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>يجب أن تقع المرساة داخل مربع ROI الأخضر. ارسمها مجدداً داخل المربع، أو ألغِ تحديد «قص إلى ROI».</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>لم يُعثر على كوكب فوق العتبة. اخفض «العتبة»، أو ارسم ROI بنفسك بزر «رسم».</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>اختيار Master Flat</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>ملفات Flat</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>يكدّس Drizzle على شبكة إخراج أدق، بعدد بكسلات أكبر بـ 1.5 إلى 4 أضعاف في كل اتجاه. يمكنه استعادة التفاصيل عندما تكون عينات الكاميرا للكوكب ناقصة (نسب بؤرية قصيرة) وتتوفر إطارات جيدة كثيرة. وعندما تكون الصورة جيدة العيّنات أصلاً، أو تكون الرؤية سيئة، فإنه في الغالب يكبّر الضبابية والضوضاء.
+
+يزداد الوقت بمربع المقياس: 1.5× يستغرق نحو 2.25 ضعف الوقت، و2× نحو 4 أضعاف، و3× نحو 9 أضعاف.
+
+حجم القطرة (pixfrac) هو مقدار ما يقع من كل بكسل إدخال على شبكة الإخراج. الأصغر أوضح لكن قد يترك فجوات وضوضاء. ابدأ بـ 1.5× مع 0.8؛ وارفع حجم القطرة إذا بدت النتيجة مرقّطة.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} من {1} · الإطار {2} · الجودة {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>المرفوضة: {0}</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>افتح مقطعاً أولاً: ملف SER أو فيديو، أو مجموعة صور.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>يتبع التتبع السطحي رقعة تحددها. اسحب مربعاً على العرض حول معلم مميز، كحافة فوهة أو مجموعة بقع شمسية، بعيداً عن حافة الإطار.</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>«تطبيق Master Flat» محدد لكن لم يُختر Flat. اختر واحداً، أو ألغِ تحديده.</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>توقف التشغيل بخطأ؛ التفاصيل في السجل.</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>جارِ إعادة المحاذاة…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>كل الإطارات ضمن «احتفاظ %» مرفوضة. أعد بعضها، أو ارفع «احتفاظ %».</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>جارِ التكديس…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>شغّل «تحليل» أولاً: يستخدم التصدير المحاذاة التي يقيسها.</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>الإطارات المحتفظ بها فقط ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>فقط الإطارات ضمن «احتفاظ %»، ناقص ما رُفض في «وميض».</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>تطبيق تصحيح دوران المجال</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>إعادة تدوير كل إطار إلى اللحظة المرجعية، بإعدادات «دوران الكوكب».</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>تطبيق التشويه المحلي</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>تطبيق التشويه المحلي لكل إطار المقاس عند نقاط المحاذاة أيضاً (تشوه الرؤية المحلي)، لا الإزاحة الكلية فقط.</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>تصدير…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>تم حفظ SER المحاذى:
+{0}
+
+لإعادة تكديسه بسرعة، افتحه هنا بـ «فتح مقطع…»، واضبط «التتبع» على «إيقاف»، ثم انقر «تكديس». المحاذاة موجودة في الإطارات أصلاً؛ و«تحليل» يقيّمها فقط ويضع النقاط للتشويه المحلي.</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>جارِ الإلغاء… (إنهاء الإطار الحالي)</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>تم حفظ SER المقتطع</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>حُفظت الإطارات من {0} إلى {1} (العدد: {2}) في:
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>فتحه هنا</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>يستبدل المقطع المفتوح حالياً بالمقطع المقتطع.</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>ليس الآن</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>تعذر حفظ SER المقتطع:
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>شغّل «تحليل» أولاً: يُحدَّد القرص على صورته المرجعية.</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>لا يزال تشغيل قيد التنفيذ</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>إذا أغلقت الآن، يستمر التشغيل في الخلفية حتى ينتهي، ولن تُستخدم نتيجته.</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>الإغلاق على أي حال</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>ينتهي التشغيل من تلقاء نفسه؛ ولا يُفتح أو يُحفظ منه شيء.</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>مواصلة العمل</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-سحب</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Ctrl+Shift+سحب</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>مكدس الكواكب</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>نمط Bayer</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>اقتطاع</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>أول إطار يُحتفظ به في SER المقتطع (أرقام الإطارات تبدأ من 0).</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>آخر إطار يُحتفظ به في SER المقتطع، ويُضمَّن. لا يمكن أن يسبق إطار البداية.</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>إطار البداية</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>إطار النهاية</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>حفظ SER المقتطع…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>معايرة</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>تطبيق Master Flat</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>تصفح...</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>السطوع</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>جاما</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>تكديس دفعي…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>تصغير</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>تكبير</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>عرض الصورة بنسبة 100 % (بكسل شاشة واحد لكل بكسل صورة)</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>ملائمة</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>سجل</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>الحجم</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>التباعد</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>أدنى متوسط</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>رفض</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>تحليل</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>التتبع</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>العتبة</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>عرض ROI بالبكسل (زوجي دائماً).</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>ارتفاع ROI بالبكسل (زوجي دائماً).</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>تصحيح دوران المجال</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>تصحيح التشتت الجوي</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>مرجع</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>مفرد</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>متعدد المقاييس (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>مقياس</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>قص الحواف تلقائيًا</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>Drizzle</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>ما يفعله Drizzle، وما يكلفه، ومتى يفيد</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>جارِ تحميل الإطارات…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>جارِ الفتح</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>جارِ تحميل الإطارات… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>خطأ غير معروف</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>جارِ التحليل…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>تصدير SER المحاذى</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>كل الإطارات ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>كتابة كل إطار مع إلغاء دوران المجال المقاس له.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>حفظ SER المحاذى</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>جارِ تصدير SER المحاذى…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>حفظ SER المقتطع</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>جارِ تصدير SER المقتطع…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>جارِ تصدير SER المقتطع… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>رسم ROI</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>انقر، ثم اسحب مربعاً على العرض حول الهدف. تُحلَّل هذه المنطقة وحدها وتُكدَّس: أسرع، وتبقى الأجسام الساطعة الأخرى خارج التتبع. يلغي Esc العملية.</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>إزالة ROI: يُستخدم الإطار كاملاً من جديد.</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>إزالة مرساة السطح.</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI: الإطار كاملاً</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI: {0}×{1} عند ({2}، {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>اسحب مربعاً على العرض لتعيين ROI. يلغي Esc العملية.</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>اسحب مربعاً حول معلم واضح عالي التباين ليكون مرساة السطح. يلغي Esc العملية.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>يتبع التتبع السطحي رقعة تحددها: انقر «رسم المرساة»، ثم اسحب مربعاً على العرض حول حافة فوهة أو معلم واضح آخر.</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>يجب أن تقع المرساة داخل مربع ROI الأخضر. ارسمها مجدداً داخل المربع، أو امسح ROI.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>لم يُعثر على كوكب فوق العتبة. اخفض «العتبة»، أو ارسم ROI بنفسك بزر «رسم ROI».</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>هناك تشغيل جارٍ: يُفتح هذا عند انتهائه.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>شغّل «تحليل» أولاً: فهو يضع نقاط المحاذاة على صورته المرجعية.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>شغّل «تحليل» أولاً: يعرض «وميض» الإطارات التي رتّبها، الأفضل أولاً.</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>شغّل «تكديس» أولاً: تعرض «النتيجة» التكديس.</translation>
     </message>
   </context>
 </TS>

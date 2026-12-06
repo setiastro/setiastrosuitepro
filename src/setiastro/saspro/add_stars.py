@@ -21,6 +21,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 try:
     import cv2
@@ -486,6 +487,9 @@ class AddStarsDialog(QDialog):
         tip = self.tr("The stars-only image to add back, for example the stars output of Remove "
                       "Stars. It must be the same size as the starless image.")
         self.cmb_stars.setToolTip(tip); grid.itemAtPosition(2, 0).widget().setToolTip(tip)
+        # Dropping an image's ⧉ tab on a list picks that image there.
+        for cmb in (self.cmb_starless, self.cmb_stars):
+            install_combo_view_drop(cmb, repopulate=self._refresh_doc_combos_keep_picks)
         btn_sless_file.setToolTip(self.tr(
             "Load the starless image from a FITS, TIFF, XISF, PNG or JPG file instead of an open "
             "image. Apply then writes the result into the active image."))
@@ -505,7 +509,7 @@ class AddStarsDialog(QDialog):
         refresh_row = QHBoxLayout()
         btn_refresh = QPushButton(self.tr("Refresh Views"))
         btn_refresh.setToolTip(self.tr("Rebuild both lists after opening or closing images in SASpro."))
-        btn_refresh.clicked.connect(self._populate_doc_combos)
+        btn_refresh.clicked.connect(self._refresh_doc_combos_keep_picks)
         refresh_row.addStretch(1)
         refresh_row.addWidget(btn_refresh)
         layout.addLayout(refresh_row)
@@ -588,6 +592,27 @@ class AddStarsDialog(QDialog):
             self.cmb_stars.blockSignals(False)
         # the entry each list goes back to when a file pick is cancelled
         self._src_idx = {"starless": 0, "stars": 0}
+
+    def _refresh_doc_combos_keep_picks(self):
+        """Rebuild both lists (a dropped view opened after they were filled)
+        and put each back on the entry it showed, so the other list keeps its
+        image and Apply still targets the chosen Starless View."""
+        picks = [("starless", self.cmb_starless, self.cmb_starless.currentData()),
+                 ("stars", self.cmb_stars, self.cmb_stars.currentData())]
+        self._populate_doc_combos()
+        for which, cmb, data in picks:
+            if data is None:
+                continue
+            if data == "file":      # a loaded file stays on "Load from File"
+                j = cmb.count() - 1
+            else:
+                j = next((i for i in range(cmb.count()) if cmb.itemData(i) is data), -1)
+            if j < 0:
+                continue
+            cmb.blockSignals(True)
+            cmb.setCurrentIndex(j)
+            cmb.blockSignals(False)
+            self._src_idx[which] = j
 
     # File load ----------------------------------------------------------------
     def _on_source_activated(self, which: str, index: int):

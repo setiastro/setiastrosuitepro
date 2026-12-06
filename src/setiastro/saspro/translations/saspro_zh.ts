@@ -5283,6 +5283,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Loading project: image {0} of {1}</source>
       <translation>正在加载项目：第 {0} 张图像，共 {1} 张</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>源 A 是单色图像的预览，而源 B 是彩色的，因此结果为彩色，无法写回预览。请将预设拖放到完整图像上。</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11247,6 +11255,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag a toolbar button onto a view</source>
       <translation>将工具栏按钮拖到视图上</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>将 ⧉ 标签拖到工具的图像字段上</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>在该处使用此图像（通道、槽位、参考图像或面板列表）</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12362,6 +12378,14 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>将此处显示的内容作为新图像窗口打开。</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>无 HaO3（无星）</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>无 S2O3（无星）</translation>
     </message>
   </context>
   <context>
@@ -17183,6 +17207,178 @@ the wrench and measure again.</source>
       <source>Not transformed: {0}</source>
       <translation>未转换：{0}</translation>
     </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>{0} 保留为 {1}：在亮度和颜色上最接近目标、且未参与拟合的 {2} 颗比较星上，转换后每帧 RMS 为 {3:.3f} mag，未转换为 {4:.3f}。</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>{0} 已在亮度和颜色上最接近目标、且未参与拟合的 {1} 颗比较星上检验：转换后每帧 RMS {2:.3f} mag，未转换 {3:.3f}。</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}：比较星太少（{1} 颗），无法在未参与拟合的星上检验转换。</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>相机的颜色被压缩（{0} = {1:.1f}；匹配良好的系统接近 1），因此颜色项会放大每帧的噪声。在彩色传感器上，这通常是近红外光进入了所有通道；UV/IR 截止滤镜通常有帮助。</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>未转换：在未参与拟合的比较星上，转换的结果比按此目标的测量值保留各波段更差。</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>三色绿（单反 / OSC）</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>三色蓝（单反 / OSC）</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>三色红（单反 / OSC）</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>透明（无滤镜），V 比较星等</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>透明（无滤镜），R 比较星等</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>透明加蓝光阻挡滤镜</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta 宽带</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta 窄带</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>近红外 {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>H-alpha 连续谱</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>其他</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>此数据集的 AAVSO 滤镜代码（R 和 I 为 Cousins）：</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>拜耳（OSC）帧：</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>拜耳帧</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>拜耳帧在去马赛克之前校准，因此主校准帧必须是来自同一相机的全尺寸原始（拜耳）主帧。</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>正在去马赛克前校准拜耳帧：重新加载…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>去马赛克方法：</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>加载时去马赛克（彩色）</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>去马赛克 {0}（{1}）。</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>按单色测量</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>彩色相机（OSC 或单反 DSLR）的原始帧，每个像素一种颜色。
+
+加载时去马赛克：每帧在加载时去马赛克，从而分别测量 R、G 和 B。
+多波段和转换后的 B、V、R AAVSO 导出需要此项。
+帧会占用三倍的内存和磁盘空间。
+
+按单色测量：马赛克按偶数因子合并，并作为单一波段测量，
+不含颜色。
+
+已经是 RGB 的帧在任何情况下都按彩色测量。
+富士 X-Trans RAW 文件按单色测量。
+下次加载帧时生效。</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>加载时对拜耳帧去马赛克所用的算法。RCD 为默认，
+与去马赛克工具相同；Bilinear 最快。
+之后这些帧会像其他帧一样合并，因此这里的方法
+不如在要观看的图像中那么重要。</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>主暗场与 {1} 帧中的 {0} 帧尺寸不符，因此未应用于这些帧。</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>主平场与 {1} 帧中的 {0} 帧尺寸不符，因此未应用于这些帧。</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>临时文件夹所在磁盘的可用空间不足，无法以彩色保存这 {0} 帧，因此本次按单色测量：没有逐通道测光，也没有多波段 AAVSO 导出。请加载更少的帧，或为彩色腾出空间。</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>这些拜耳（OSC）帧是按单色测量的。若要得到 B、V 和 R，请在设置（扳手按钮）中将“拜耳（OSC）帧”设为“加载时去马赛克”，然后重新加载。</translation>
+    </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>最近的 Gaia 源（{0}）：</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>本地 Gaia 库</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+15″ 内也没有 Gaia 源（{1}）。
+
+恒星位置：{2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21932,6 +22128,38 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>一个像素在天空中的大小（角秒）：206.265 × 像素尺寸 (µm)（× 合并）÷ 焦距 (mm)。3.76 µm 配 530 mm 得到 1.46。用于手动种子模式。</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>内置 Gaia 失败：{0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>内置 Gaia 解析失败。ASTAP 和 Astrometry.net 回退已禁用。</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>状态：Gaia 解析失败，且解析器设置为仅 Gaia。</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>状态：内置 Gaia 失败。正在尝试 Astrometry.net…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>状态：内置 Gaia 失败：{0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>状态：已通过内置 Gaia 解析。</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>状态：解析器偏好 = 仅内置 Gaia…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>状态：正在尝试内置 Gaia 解析器…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -22542,6 +22770,22 @@ Turn this off to fall back to ASTAP's blind solve instead.</source>
 blind-solve quad index from the data you already have.</source>
       <translation>打开 Gaia 本地库：下载星表波段，并根据
 您已有的数据构建盲解析四边形索引。</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net（全部）</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>仅内置 Gaia</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>将解析器切换为 Gaia → ASTAP → Astrometry.net 并开始解析。未设置的解析器会被跳过。</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>已选择 仅内置 Gaia，但未安装 Gaia 星表。</translation>
     </message>
   </context>
   <context>
@@ -25287,6 +25531,250 @@ On many Linux systems /tmp is a tmpfs (RAM). Large projects will then consume RA
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>重新安装通常可以解决此问题。如果不行，请先更新显卡驱动程序。</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>AI 模型文件夹</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>硬件加速运行时</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>更改文件夹…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>使用默认文件夹</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>将硬件加速运行时移回 SASpro 自己的数据文件夹。</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>将 AI 模型保存在其他文件夹中，例如空间更大的磁盘上，或使用已存有这些模型的文件夹。已安装的模型可以一并移到那里。</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>改回将 AI 模型保存在 SASpro 自己的数据文件夹中。</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>选择 AI 模型文件夹</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>已安装的模型可以一并移到新文件夹，这样就不会保存两份。</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>正在移动 AI 模型</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>选择硬件加速运行时文件夹</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>正在移动运行时</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>SASpro 现在将 AI 模型保存在 {0}。</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>该文件夹中尚未包含全部 Cosmic Clarity 模型。请单击“下载/更新模型…”将它们安装到该文件夹。</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>SASpro 已经将 AI 模型保存在此文件夹中。</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>使用但不移动</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>切换到新文件夹，不复制任何内容。旧文件夹中的模型保留在原处。</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>运行时文件夹由 SASPRO_RUNTIME_DIR 环境变量设置。删除该变量后才能在此处选择文件夹。</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>运行时已在此文件夹中。</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>AI 模型保存在运行时文件夹中，会随其一起移动。</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>运行时现在位于 {0}。SASpro 将从下次启动时开始使用它，届时会删除旧副本。</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>位置：{0}（您选择的文件夹）</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>从：{0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>到：{0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>要复制的文件：{0}（{1}）</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>移动模型</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>将模型复制到新文件夹并切换过去，然后从旧文件夹中删除它们。只有所有文件都复制成功后才会删除。</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>已将 AI 模型移动到 {0}。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>运行时文件夹：{0}（已移动：重启 SASpro 后使用）</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>运行时已移动。请先重启 SASpro，然后再移动它。</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>将硬件加速运行时（PyTorch，数 GB）移到其他文件夹，例如空间更大的磁盘上。下次启动时开始使用。</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>文件：{0}（{1}）</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>状态：未找到文件夹（其所在磁盘是否已连接？）</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>请选择一个既不在当前模型文件夹内、也不包含当前模型文件夹的文件夹。
+
+当前文件夹：{0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>SASpro 无法写入 {0}。请选择其他文件夹，或检查其权限。</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>新文件夹中已有的文件（将从旧文件夹删除，不复制）：{0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>与新文件夹中副本不同的文件（使用新文件夹中的副本，旧文件保留在原处）：{0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>新文件夹的可用空间：{0}，不足以复制 {1}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>与新文件夹中已有副本不同的文件：{0}。SASpro 使用新文件夹中的副本；旧文件仍在 {1} 中。</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>无法从旧文件夹中删除的文件（可能正在使用中）：{0}。您可以自行从 {1} 中删除它们。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>运行时文件夹：{0}（由 SASPRO_RUNTIME_DIR 设置）</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>请选择一个既不在当前运行时文件夹内、也不包含当前运行时文件夹的文件夹。
+
+当前文件夹：{0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>{0} 中已有一个 SASpro 运行时。请选择一个空文件夹，或先删除其中的运行时。</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>硬件加速将安装到 {0}。</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>{0} 中的可用空间不足：运行时需要 {1}，可用空间为 {2}。</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>要将硬件加速运行时（{0}）移动到 {1} 吗？
+
+SASpro 会复制它，检查它能否从新位置运行，并从下次启动时开始使用它。旧副本将在 SASpro 下次启动时删除。</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>移动运行时</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>复制并检查运行时。如果复制失败或您取消操作，则不会做任何更改。</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>运行时已移动到 {0}。请先重启 SASpro，然后再安装或修复它。</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>已取消移动。未做任何更改：模型仍在 {0} 中。</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>无法复制模型：{0}
+
+未做任何更改：SASpro 仍在使用 {1}。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>运行时文件夹：{0}（您选择的文件夹）</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>运行时文件夹：{0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>已取消移动。未做任何更改：运行时仍在 {0} 中。</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>无法移动运行时：{0}
+
+未做任何更改：SASpro 仍在使用 {1}。</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>状态：不完整（核心模型文件 {0}/{1}）</translation>
     </message>
   </context>
   <context>
@@ -35695,6 +36183,10 @@ How should they be added?</source>
       <source>Adding Lights from Directory…</source>
       <translation>正在从目录添加亮场…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>保存前在最终主场（以及自动裁剪的主场，如已启用）上运行 Gaia → ASTAP → Astrometry.net 解析器级联。解析得到的 WCS 会合并到保存的 FITS 头信息中。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -37326,6 +37818,14 @@ Other bodies in the field may still have them.</source>
       <translation>无法为参考帧获得天体测量解。
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>立即对参考图像进行天体测量解析（内置 Gaia → ASTAP → Astrometry.net）</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>正在对参考帧进行天体测量解析（Gaia → ASTAP → Astrometry.net）…</translation>
     </message>
   </context>
   <context>
@@ -42678,6 +43178,32 @@ an installed astrometric band (Gaia Local Library...).</source>
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>改为显示图像中最亮的 Gaia XP 恒星，搜索找到的恒星会标注名称。</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>正在使用本地 Gaia 扩充（如已启用）…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>无法访问 SIMBAD。
+
+{0}
+
+尝试过的镜像：
+{1}
+
+CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cds.unistra.fr/ 并稍后重试。
+
+小天体搜索、深度 VizieR 搜索和本地 Gaia 扩充不依赖 SIMBAD。</translation>
     </message>
   </context>
   <context>
@@ -61345,6 +61871,106 @@ Normally every panel should be either all linear, or all stretched the same way.
       <source>Skip This Panel</source>
       <translation>跳过此面板</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>，已基于 Gaia 解析。</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>解析完成的马赛克（内置 Gaia）</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>基于本地 Gaia 星表重新解析完成的马赛克，
+并附加该解（与每个面板的恒星关联），而不是
+参考面板的解。如果失败，则回退到几何解。</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>当前显示哪个滤镜的马赛克。各马赛克共用同一画布，因此逐像素
+对齐。“推送到新视图”会打开全部马赛克。</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>将 {0} 个马赛克推送到新视图  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>来自面板的 FILTER 关键字。</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>从文件名读取：该面板没有 FILTER 关键字。</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>由您设置。</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>头信息和文件名中均无滤镜。</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>相同滤镜的面板组成一个马赛克。右键单击可设置滤镜。</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>每个滤镜的马赛克都有自己的参考面板。</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>{0} 个滤镜：{1}。每个滤镜一个马赛克，全部位于同一画布。</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>无滤镜</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>滤镜：{0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>设置滤镜…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>相同滤镜的面板组成一个马赛克。</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>使用文件中的滤镜</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>设置滤镜</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>所选面板的滤镜。相同滤镜的面板组成一个马赛克。
+留空表示无滤镜。</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>无滤镜</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>已将 {0} 个马赛克作为新视图打开，每个滤镜一个。</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>{0} 个马赛克已就绪，每个滤镜一个（{1}）— {2}×{3}，全部位于同一画布</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -65255,6 +65881,10 @@ Linear, plate-solved panels work best.</source>
       <source>Scale</source>
       <translation>缩放</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>滤镜</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -66547,6 +67177,14 @@ Set its size with the Radius controls; the ▲ ◀ ▶ ▼ buttons nudge it by t
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>无法自动检测圆面。请自行放置：按住 Ctrl 在此拖动圆圈（Mac 上为 Cmd+拖动），并用“半径”控件设置其大小。</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>赤道倾斜 (b/a)：</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>行星赤道看起来张开的程度：其极点朝向或背离您的倾斜角的正弦值。0 = 从侧面看赤道，呈一条横贯圆面的直线。木星接近 0.05；火星和土星可达约 0.4。这不是圆面的扁率，“自动检测圆面”在此不会改变它。</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -67831,6 +68469,14 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Value (deg)</source>
       <translation>数值 (度)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net（全部）</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>仅内置 Gaia</translation>
     </message>
   </context>
   <context>
@@ -78157,6 +78803,20 @@ Did you mean one of the names below?</source>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>请在此处至少勾选一种输出（SVG、PDF、PNG 文件或图像），然后再次单击 生成输出。</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia：{0} 颗恒星，其中 {1} 颗根据本地 XP 光谱着色</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>名称为空的文件会在运行星图时询问。
+
+数据：SASpro 本地 Gaia 库（恒星）、Gaia DR3（银河）、HYG 4.1（亮星、名称和颜色，CC BY-SA）、OpenNGC（星表和星云轮廓，CC BY-SA）、Finkbeiner H-alpha 和 SFD 尘埃图 (NASA LAMBDA)、Dobashi et al. 2011 2MASS 消光（暗云）、RCW、van den Bergh 1966、Cederblad 1946 和 Dutra &amp; Bica 2002（星云，VizieR）、d3-celestial（星座，BSD）、SASpro 星表。</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -78461,6 +79121,24 @@ Did you mean one of the names below?</source>
     <message>
       <source>Atlas of {0}</source>
       <translation>{0} 星图集</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>所有其他恒星，来自 SASpro 本地 Gaia 库（安装 XP 光谱后从中获取颜色）</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>数据：ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia（本地）</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>正在从本地 Gaia 库读取亮星
+（仅需一次，需几分钟）...</translation>
     </message>
   </context>
   <context>
@@ -81728,6 +82406,30 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>No document manager is available.</source>
       <translation>没有可用的文档管理器。</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>配准仍在进行。完成后即可关闭此窗口。</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>状态：正在准备 {0}（BOTTOM-UP FITS）…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>主 HDU 中没有图像</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>无法为配准准备“{0}”（BOTTOM-UP FITS）：{1}；跳过。</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>{0} 个目标都无法与参考图像对齐，因此未写入任何内容。WCS 方法按每个目标的解析结果放置目标，没有解析结果的目标会被跳过。</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>{0} 个目标都无法与参考图像对齐，因此未写入任何内容。请检查参考图像与目标是否拍摄的是同一片天区。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -83252,6 +83954,10 @@ RA {6:.6f}°   Dec {7:.6f}°
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>真实颜色：{0:,}/{1:,} 颗 Gaia 恒星具有 XP 光谱（{2:.0%}）。灰色 = 无光谱（Gaia DR4 XP 库覆盖 G≈4–17）。{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>真实颜色：{0} 颗按 B–V 着色的肉眼可见恒星。Gaia 恒星需要 XP 光谱——请在“光谱库”选项卡中安装一个层级（“超亮”仅约 47 MB）。</translation>
     </message>
   </context>
   <context>
@@ -100460,6 +101166,1218 @@ The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source
     <message>
       <source>Cancel</source>
       <translation>取消</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>也可以将图像的 ⧉ 标签拖到这里。</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} 不在此处的可选项中。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>打开片段…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>打开一个 SER 或视频文件（AVI、MP4、MOV、MKV），或选择多个图像文件，按文件名排序作为帧序列加载。也可以将文件拖放到此窗口上。</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>未打开片段。</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>去马赛克（彩色相机）</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>将原始单次拍摄彩色（拜耳）帧转换为 RGB，用于视图、分析和叠加。关闭则将帧视为单色。对单色数据无效。</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>相机传感器的滤色镜排列。“自动”从 SER 头信息中读取；视频在打开时进行检测。如果颜色看起来不对，请尝试其他排列。</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>将从起始帧到结束帧的帧写入新的 SER 文件。SER 源按原样复制；视频或图像序列在选择了“自动”以外的拜耳模式时保存为原始拜耳数据，否则保存为 8 位 RGB。</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>在分析和叠加前将每一帧除以主平场，以去除暗角、灰尘阴影和牛顿环。选择文件后会自动勾选此框。</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>（未选择平场）</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>主平场。.ser 平场视频会按下方的方法合并；.tif 或 .fit 文件按原样使用。它必须与片段的传感器尺寸和像素合并方式一致。</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>选择主平场（.ser、.tif 或 .fit）。选择后会勾选“应用主平场”。</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>合并（SER 平场）</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>中值</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>均值</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>.ser 平场视频各帧的合并方式。“中值”会忽略宇宙射线等离群值；“均值”对干净的平场略为平滑。不用于单个 .tif 或 .fit 平场。</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>线性</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>色阶 (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>自动拉伸</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>视图显示数据的方式。线性：按拍摄原样。色阶：在 1 % 和 99.5 % 亮度点之间拉伸。自动拉伸：针对暗弱细节的强力拉伸。仅用于显示：不影响分析和叠加结果。</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>使视图变亮（向右）或变暗（向左）。仅用于显示。</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>视图伽马，0.3 到 3.0（1.0 = 不变）。向右使中间调变暗，向左使其变亮。仅用于显示。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>拉伸</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>使用此窗口中的设置依次叠加多个视频文件。此处打开的片段会被添加到列表中。</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>帧</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>逐帧显示片段，并在其上绘制 ROI、表面锚点和行星中心。</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>对齐点</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>“分析”之后的参考图像及其对齐点。可用鼠标添加和移除点。</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>闪烁</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>将要叠加的帧，已对齐，最佳帧在前。可逐一剔除坏帧。</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>结果</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>最近一次的叠加结果。</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>使整幅图像适合视图</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>帧质量，从最佳（左）到最差（右），在“分析”之后显示。单击或拖动可移动黄色的“保留”线；双击可显示该帧。青色线是屏幕上显示的帧；红色刻度是在“闪烁”中剔除的帧。</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>以约每秒 30 帧的速度循环播放片段（空格）。再次单击可暂停。</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>显示片段中的任意一帧（视图接收按键时，← 和 → 可逐帧步进）。</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>缩放到 ROI</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>将视图缩放到绿色 ROI 框。</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>拖动可平移，滚动可缩放。Shift+拖动可绘制 ROI，{0} 可绘制表面锚点；右侧的“绘制”按钮用普通拖动即可完成同样的操作。</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>自动放置</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>根据“大小”、“间距”和“最小均值”，在明亮区域上用自动网格替换所有点。</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>移除所有点，以便手动放置。</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>重新对齐</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>用这些点重新测量每一帧的对齐。点更改后，“叠加”会自动执行此操作。</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>左键单击添加点，右键单击删除最近的点，拖动可平移。更改“大小”、“间距”或“最小均值”会重新放置所有点。</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>上一帧（←）</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>浏览将要叠加的帧，最佳帧在前。</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>下一帧（→）</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>将此帧排除在叠加之外（或重新放回），并转到下一帧。键盘：R 或 空格。</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>全部保留</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>放回所有已剔除的帧。</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R 或 空格 剔除该帧（或重新保留）并前进；Backspace 执行同样操作并后退；← 和 → 逐帧步进。请先单击视图，使其接收按键。</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>作为新图像打开</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>在 SASpro 中将此叠加结果作为新的图像窗口打开。</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>将每个叠加结果作为新图像打开</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>将每个完成的叠加结果作为新的图像窗口打开。取消勾选可先在此比较叠加结果，只打开您保留的那个。</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>为每一帧的锐度评分，构建参考，放置对齐点并测量每一帧的偏移。可选：“叠加”会在需要时运行它。自行运行可在叠加前检查质量图表、对齐点或帧。</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>叠加</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>使用上方的设置，按质量加权叠加保留的帧。如果尚未分析，或分析所用的设置已更改，会先运行“分析”。</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>对齐</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>行星</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>表面</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>关闭（已对齐）</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>帧的对齐方式。
+行星：跟随行星的亮度中心（黄色十字）。适用于木星、土星、火星、金星。
+表面：跟随您在视图上标记的区块。适用于月球、太阳或充满画面的目标。
+关闭：不对齐，用于已经对齐的片段（导出的已对齐 SER）。</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>亮于此值 (0–1) 的像素用于确定行星中心，在视图上显示为黄色十字。越低越能包含暗淡的边缘；越高则只用核心。默认 0.05。</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>绘制锚点</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>然后在视图上拖出一个方框，框住远离画面边缘、特征鲜明且对比度高的细节（环形山边缘或太阳黑子群）。表面跟踪会在每一帧中跟随它；它不在视野内的帧会被丢弃。</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>裁剪到 ROI</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>只分析和叠加绿色框内的区域（更快，并可避免其他明亮天体干扰跟踪）。可在视图上绘制，或让“贴合行星”自动放置；此框会自动勾选。</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>绘制</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>然后在视图上拖出一个方框以设置 ROI。</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>贴合行星</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>根据分布在整个片段中的几帧，将 ROI 放在行星周围，并为其漂移留出余量。</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>ROI 的左边缘，以全画幅像素为单位（始终为偶数，以保持拜耳排列完整）。</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>ROI 的上边缘，以全画幅像素为单位（始终为偶数）。</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>校正</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>还校正每一帧的小幅旋转，例如在没有消旋器的地平式支架上。旋转中心为行星中心（行星）或表面锚点（表面）。</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>最大旋转</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>搜索的最大旋转角度（默认 10°）。对于较长的片段或较快的视场旋转请调高；搜索范围越大越慢。</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>将红色和蓝色通道对齐到绿色，去除大气给低空行星带来的色边（在高度约 30° 以下最有用）。仅限行星跟踪且开启“去马赛克”时。</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>在输出中居中行星</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>将行星中心放在叠加结果的中心，而不是它在参考帧中的位置。仅限行星跟踪。</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>最佳帧</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>最佳 N 帧</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>各帧要对齐到的图像。最佳帧：最锐利的帧（快速）。最佳 N 帧：N 个最锐利帧的平均，在噪声较大的数据上更平滑。表面跟踪始终使用第一帧。</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>平均到参考中的最锐利帧数量。</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>对齐点</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>每个对齐点方框的边长（默认 64 px）。越大越稳定；越小越能跟随更细微的视宁度畸变。更改后会重新放置所有点。</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>点中心之间的距离（默认 48 px）。小于方框大小时方框会重叠。更改后会重新放置所有点。</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>只在参考帧平均亮度 (0–1) 高于此值的位置放置点。调高可使其保持在明亮的圆面上；调低可覆盖暗淡的边缘或晨昏线。默认 0.03。</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>单一：以设定大小测量每个点。多尺度：分别以 2×、1× 和 ½× 大小测量并合并；较慢，但当场景同时有细微和粗大细节时更稳定。</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>暴力搜索精细对齐</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>精细对齐会尝试 5 像素范围内的每个偏移，而不是从初始估计逐步下降搜索。较慢；如果帧看起来仍未对齐，请尝试此项。</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>选择帧</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保留</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>按锐度从高到低进入叠加的帧所占比例。越低 = 越锐利但噪声越大。通常为 20–30 %；在视宁度稳定的夜晚可调高。</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>或在质量图表上拖动黄色线；双击图表可查看某一帧。</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>在闪烁中检查</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>逐帧查看将要叠加的帧，并手动剔除坏帧。</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>编辑对齐点</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>在参考上显示对齐点，以便用鼠标添加或移除。</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>将叠加结果裁剪到所有保留帧都覆盖的区域，去除漂移、视场旋转和局部变形留下的边框。当叠加结果必须尺寸一致时（例如分别叠加的 R、G 和 B），请保持关闭。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>输出缩放。当相机欠采样且有大量良好帧时，Drizzle 可以恢复细节。耗时按平方增长：2× 耗时约为 4 倍。</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>液滴大小 (pixfrac)：每个输入像素落到更精细输出网格上的比例。越低越锐利，但可能留下空隙和噪声。1.5× 时约 0.8，2× 时约 0.7。</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>每个高斯液滴的宽度，以输出像素为单位。自动 = 液滴大小的一半。越高覆盖越平滑，越低略微更锐利。</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>液滴大小</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>液滴宽度</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>行星自转</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>消除行星自转</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>将每一帧在球面上转回参考帧的时刻，使快速自转行星（木星、土星、火星）的长时间拍摄在叠加时不会产生拖影。圆面、自转轴和自转方向均从片段中测量。仅限行星跟踪。</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>木星（系统 III）</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>土星</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>火星</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>金星（逆向自转）</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>水星</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>天王星（逆向自转）</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>海王星</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>月球</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>自定义速率</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>行星，用于确定其自转速率（对于土星，还用于确定环内球体的大小）。自定义速率：自行输入速率。</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>自转速率，单位为度/分钟；由行星决定，选择“自定义速率”时可编辑。方向从片段中测量，因此符号几乎无关紧要。</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>取自片段</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>仅用于不带帧时间的片段（没有 SER 时间戳，也没有视频帧率）：拍摄帧率，以便得知每一帧的时间。</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>行星</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>速率</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>帧率</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>设置圆面…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>可选，在“分析”之后：如果自动拟合有偏差，可自行在参考上标记行星的圆面和轴（日志会说明使用了哪个）。</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>放弃手动设置的圆面，重新从片段中测量。</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>使用“设置圆面”中的轴</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>使用手动设置的轴角度。取消勾选则改为从片段中测量轴，这对于火星这样的圆形圆面更好，因为从轮廓上看不出轴。</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>导出已对齐 SER…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>可选，在“分析”之后：将已对齐的帧保存为新的 SER，便于在“跟踪”设为“关闭”时快速重新叠加，或在其他软件中使用。</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>需要锚点</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>尚未运行</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>设置已更改：请重新运行</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>点已更改：请重新对齐</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ {0} 帧</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>{0} / {1} 帧，已手动剔除 {2} 帧</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>{0} / {1} 帧</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>{0} 帧</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ 已叠加</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>帧 {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>所有帧</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}，已调整</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>视场旋转</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>色散</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>居中</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px，间距 {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · 液滴 {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>仅限行星跟踪</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/分钟</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>锚点：未设置</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>锚点：在 ROI 之外</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>锚点：{0}×{1}，位于 ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>圆面和轴：从片段中测量。</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>圆面是为另一个 ROI 设置的；改为从片段中测量。</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>手动设置的圆面：半径 {0:.0f} px，轴 {1:.0f}°。</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>手动设置的圆面：半径 {0:.0f} px；轴从片段中测量。</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>尚未选择平场：请单击“浏览…”</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0}（{1:.1f} MB）</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>适应 ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>打开行星片段</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>行星片段</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>相机 RAW</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>所有文件</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>无法打开片段：
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>已知帧时间</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>无帧时间</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>图像序列</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>视频</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · {2} 帧 · {3} 位 · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>这些帧看起来像原始拜耳马赛克：排列已设为 RGGB。如果颜色看起来不对，请在“拜耳模式”中选择您传感器的排列。</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>打开一个片段即可开始：SER 或视频文件，或一组图像。也可以将文件拖放到这里。</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>已手动剔除</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>已保留</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>未保留</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>质量排名 {0} / {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>{0} 个点</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>保留了 {0} / {1} 帧</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>Drizzle {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>已消旋</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>已自动裁剪</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>已剔除</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>锚点必须位于绿色 ROI 框内。请在框内重新绘制，或取消勾选“裁剪到 ROI”。</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>未找到高于阈值的行星。请降低“阈值”，或用“绘制”自行绘制 ROI。</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>选择主平场</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>平场文件</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>Drizzle 将叠加到更精细的输出网格上，每个方向的像素数为原来的 1.5 到 4 倍。当相机对行星欠采样（焦比较短）且有大量良好帧时，它可以恢复细节。如果图像已经充分采样，或视宁度较差，它主要只会放大模糊和噪声。
+
+耗时随缩放比例的平方增长：1.5× 耗时约为 2.25 倍，2× 约为 4 倍，3× 约为 9 倍。
+
+液滴大小 (pixfrac) 是每个输入像素落到输出网格上的比例。越小越锐利，但可能留下空隙和噪声。从 1.5× 和 0.8 开始；如果结果看起来有斑点，请调高液滴大小。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} / {1} · 帧 {2} · 质量 {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>已剔除 {0} 帧</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>请先打开一个片段：SER 或视频文件，或一组图像。</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>表面跟踪会跟随您标记的区块。请在视图上拖出一个方框，框住远离画面边缘、特征鲜明的细节，例如环形山边缘或太阳黑子群。</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>已勾选“应用主平场”，但尚未选择平场。请选择一个，或取消勾选。</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>运行因错误而停止；详情请查看日志。</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>正在重新对齐…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>“保留 %”以内的帧已全部被剔除。请恢复一些帧（“全部保留”），或调高“保留 %”。</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>正在叠加…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>请先运行“分析”：导出会使用它测得的对齐数据。</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>仅保留的帧 ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>仅“保留 %”以内的帧，再减去在“闪烁”中剔除的帧。</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>应用视场旋转校正</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>按“行星自转”设置，将每一帧转回参考时刻。</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>应用局部变形</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>同时应用在对齐点处测得的每帧局部变形（局部视宁度畸变），而不仅仅是整体偏移。</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>导出…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>已保存已对齐 SER：
+{0}
+
+要快速重新叠加，请在此处用“打开片段…”打开它，将“跟踪”设为“关闭”，然后单击“叠加”。对齐已包含在帧中；“分析”只会为帧评分，并为局部变形放置对齐点。</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>正在取消…（正在完成当前帧）</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>已保存修剪后的 SER</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>已将第 {0} 至 {1} 帧（共 {2} 帧）保存到：
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>在此打开</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>用修剪后的片段替换当前打开的片段。</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>以后再说</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>无法保存修剪后的 SER：
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>请先运行“分析”：圆面是在其参考图像上标记的。</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>仍有任务在运行</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>如果现在关闭，运行会在后台继续直到结束，其结果将被丢弃。</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>仍然关闭</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>运行会自行结束；不会打开或保存其任何结果。</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>继续工作</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-拖动</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Ctrl+Shift+拖动</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>行星叠加器</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>拜耳模式</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>修剪</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>修剪后的 SER 中保留的第一帧（帧编号从 0 开始）。</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>修剪后的 SER 中保留的最后一帧（包含在内）。不能早于起始帧。</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>起始帧</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>结束帧</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>保存修剪后的 SER…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>校准</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>应用主平场</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>浏览…</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>伽马</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>批量叠加…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>以 100 % 显示图像（一个屏幕像素对应一个图像像素）</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>日志</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>大小</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>间距</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>最小均值</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>剔除</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>分析</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>跟踪</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>阈值</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>ROI 的宽度（像素，始终为偶数）。</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>ROI 的高度（像素，始终为偶数）。</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>校正视场旋转</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>校正大气色散</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参考</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>单一</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>多尺度 (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>缩放</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>自动裁剪边缘</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>Drizzle</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>Drizzle 的作用、代价以及何时有帮助</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>正在加载帧…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>正在打开</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>正在加载帧… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>未知错误</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>正在分析…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>导出已对齐 SER</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>所有帧 ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>写入每一帧时撤销其测得的视场旋转。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>保存已对齐 SER</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>正在导出已对齐 SER…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>保存修剪后的 SER</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>正在导出修剪后的 SER…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>正在导出修剪后的 SER… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>绘制 ROI</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>点击后，在视图上围绕目标拖出一个方框。只分析和叠加该区域：速度更快，其他明亮天体也不会干扰跟踪。按 Esc 取消。</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>移除 ROI：重新使用整帧。</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>移除表面锚点。</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI：整帧</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI：{0}×{1}，位于 ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>在视图上拖出一个方框以设置 ROI。按 Esc 取消。</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>围绕一个清晰、高对比度的细节拖出方框，作为表面锚点。按 Esc 取消。</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>表面跟踪会跟随您标记的区块：点击“绘制锚点”，然后在视图上围绕环形山边缘或其他清晰的细节拖出一个方框。</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>锚点必须位于绿色 ROI 框内。请在框内重新绘制，或清除 ROI。</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>未找到高于阈值的行星。请降低“阈值”，或用“绘制 ROI”自行绘制 ROI。</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>正在运行：完成后即可打开此视图。</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>请先运行“分析”：它会在其参考图像上放置对齐点。</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>请先运行“分析”：“闪烁”显示它排好序的帧，最好的在前。</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>请先运行“叠加”：“结果”显示叠加结果。</translation>
     </message>
   </context>
 </TS>

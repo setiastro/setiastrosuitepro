@@ -20,6 +20,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.view_drop import install_view_drop
 
 # ---------------------------------------------------------------------
 # Small helpers  (identical to SelectiveColor)
@@ -799,6 +800,9 @@ class SelectiveLuminanceCorrection(QDialog):
         self.lbl_imported_mask.setStyleSheet("color: #888; font-size: 11px;")
         self.lbl_imported_mask.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         gm.addWidget(self.lbl_imported_mask)
+        # A view dragged by its ⧉ tab onto the picker or its label is imported
+        for w in (self.btn_import_mask, self.lbl_imported_mask):
+            install_view_drop(w, self._on_mask_view_dropped)
 
         # Overlay toggle (placed with the preview's view toggles)
         self.cb_show_mask = QCheckBox(self.tr("Show mask overlay"))
@@ -1833,6 +1837,22 @@ class SelectiveLuminanceCorrection(QDialog):
         choice, ok = QInputDialog.getItem(self, self.tr("Pick mask view"), self.tr("Open image views:"), items, 0, False)
         if not ok: return
         sel_doc = next((d for d, nm in zip(img_docs, items) if nm == choice), None)
+        self._import_mask_from_doc(sel_doc, choice)
+
+    def _on_mask_view_dropped(self, dv):
+        """A view dragged by its ⧉ tab onto Pick mask from view…: import it as
+        that picker does. The picker lists full images, so a Preview tab gives
+        its full image."""
+        doc = dv.base
+        try:
+            nm = doc.display_name()
+        except Exception:
+            nm = "Untitled"
+        self._import_mask_from_doc(doc, nm)
+
+    def _import_mask_from_doc(self, sel_doc, choice):
+        """Use an open document's image (`choice` is its name) as the imported
+        mask and turn Use imported mask on."""
         if sel_doc is None or getattr(sel_doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Import failed"), self.tr("Selected view has no image.")); return
         mask_img = np.clip(sel_doc.image.astype(np.float32), 0.0, 1.0)

@@ -77,6 +77,7 @@ except Exception:                       # pragma: no cover
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 
 def _tr(text: str) -> str:
@@ -748,6 +749,8 @@ class UnwarpDialog(QDialog):
         src_label.setToolTip(tip)
         self._combo_src.setToolTip(tip)
         self._combo_src.currentIndexChanged.connect(self._on_source_changed)
+        # a view dragged by its ⧉ tab selects it (items carry the doc as data)
+        install_combo_view_drop(self._combo_src, repopulate=self._repopulate_sources)
         src_row.addWidget(self._combo_src, stretch=1)
         v.addLayout(src_row)
 
@@ -990,8 +993,8 @@ class UnwarpDialog(QDialog):
             self._combo_src.setEnabled(False)
         else:
             self._combo_src.setEnabled(True)
-            for title, _ in self._docs:
-                self._combo_src.addItem(title)
+            for title, d in self._docs:
+                self._combo_src.addItem(title, d)
             if active_doc is not None:
                 for i, (_, d) in enumerate(self._docs):
                     if d is active_doc:

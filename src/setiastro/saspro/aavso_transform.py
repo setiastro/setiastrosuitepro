@@ -36,6 +36,7 @@ No Qt here: the export does the prompting.
 from __future__ import annotations
 
 import datetime as _dt
+import warnings
 from dataclasses import dataclass, field, asdict, replace
 from typing import Dict, Optional, Tuple, Any
 
@@ -467,6 +468,161 @@ def apply(ens: Ensemble, inst: Dict[str, np.ndarray], err: Dict[str, np.ndarray]
             out["V"] = band(g, eg, r, er, +1, "v_vr", "Tv_vr", "vr")
         if "R" in bands:
             out["R"] = band(r, er, g, eg, -1, "r", "Tr_vr", "vr")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Held-out check: does transforming help at the target's brightness and colour?
+# ---------------------------------------------------------------------------
+# A coefficient's sigma says how well the slope is known, not whether
+# transforming helps. On a camera whose instrumental colours are compressed
+# (b - g moving 0.2 mag per mag of B - V, Tbv 4-5: an OSC sensor with no IR
+# cut), a rich field pins Tbv to +-0.09 and it passes the gate, yet Tbv x
+# (b - g) multiplies every frame's colour noise by 4-5: on David0944's
+# ASI585MC NGC 3532 master transformed B scattered 0.64 mag against 0.13
+# untransformed. Transforming pays where the colour error it removes beats the
+# noise it adds, which depends on the star: bright stars gain, faint ones
+# lose. So each band is checked on comparison stars held out of the fit,
+# the ones nearest the target in brightness and instrumental colour.
+CHECK_MIN_STARS = 8              # held-out comps a band's check needs
+CHECK_NEAREST = (15, 50)         # comps compared: n // 3, clipped to this
+CHECK_MAX_FRAMES = 400           # frames the check uses (evenly spaced): colour
+                                 # terms are star properties, and 400 frames pin
+                                 # an RMS; all 4000 of a long run cost ~10 s
+CHECK_TOLERANCE = 1.05           # transform unless it is >5% worse: AAVSO asks for
+                                 # transformed data, and a band its colour term
+                                 # barely moves (Tr_vr ~0.05) ties either way
+_CHECK_CHANNEL = {"B": "b", "V": "g", "R": "r"}
+
+
+@dataclass
+class BandCheck:
+    """Held-out comparison of transformed vs untransformed magnitudes."""
+    band: str
+    keep: Optional[bool]        # True transform, False leave as measured, None unchecked
+    n: int = 0                  # held-out comps compared
+    rms_t: float = float("nan")  # robust RMS per frame of (transformed - catalog)
+    rms_u: float = float("nan")  # same, ensemble zero point and no colour term
+    v_lo: float = float("nan")   # catalog V span of the comps compared
+    v_hi: float = float("nan")
+    folds: int = 0
+
+
+def _robust_rms(d: np.ndarray) -> float:
+    """1.4826 x median |d|: sigma for unbiased Gaussian residuals, and it grows
+    with a bias as well as with scatter, which is what matters to a report."""
+    a = np.asarray(d, dtype=np.float64)
+    a = a[np.isfinite(a)]
+    return float(1.4826 * np.median(np.abs(a))) if a.size else float("nan")
+
+
+def _fold_ids(level: np.ndarray):
+    """Fold of each comparison star: stars ranked by brightness and dealt out
+    in turn, so every fold spans the full brightness range. Leave-one-out
+    when sparse; 5 folds up to 60 stars, then 3 (each fold fit is a full
+    fit_transform)."""
+    n = int(level.size)
+    k = n if n < 10 else (5 if n < 60 else 3)
+    order = np.argsort(np.where(np.isfinite(level), level, np.inf), kind="stable")
+    fold = np.empty(n, dtype=int)
+    fold[order] = np.arange(n) % max(k, 1)
+    return fold, k
+
+
+def check_bands(inst: Dict[str, np.ndarray], cat: Dict[str, np.ndarray], bands,
+                saved: Optional[TransformSet] = None,
+                target: Optional[Dict[str, np.ndarray]] = None) -> Dict[str, BandCheck]:
+    """For each band in `bands` (B/V/R, as Ensemble.bands() gives them),
+    compare transformed with untransformed magnitudes on held-out comps.
+
+    Every comp is transformed by coefficients and zero points fitted on the
+    other folds, exactly as the export fits them (field fit, gaps filled from
+    `saved`); its untransformed magnitude takes the other folds' per-frame
+    ensemble zero point with no colour term. The comps nearest the target in
+    the band's instrumental magnitude and colour (b - g for B and V, g - r
+    for R; each axis scaled by the comps' spread) are compared by robust RMS
+    per frame. keep is True when transforming is no worse there (within
+    CHECK_TOLERANCE).
+
+    inst/cat are as fit_transform takes them; target is the target's
+    per-frame {"b","g","r"} instrumental magnitudes (None: all comps).
+    """
+    b, g, r = (np.asarray(inst[k], dtype=np.float64) for k in ("b", "g", "r"))
+    if b.ndim == 1:
+        b, g, r = b[:, None], g[:, None], r[:, None]
+    tgt = None
+    if target is not None:
+        tgt = {c: np.atleast_1d(np.asarray(target[c], dtype=np.float64)) for c in ("b", "g", "r")}
+    if b.shape[1] > CHECK_MAX_FRAMES:
+        fr = np.unique(np.linspace(0, b.shape[1] - 1, CHECK_MAX_FRAMES).round().astype(int))
+        b, g, r = b[:, fr], g[:, fr], r[:, fr]
+        if tgt is not None and all(v.size == inst["b"].shape[1] for v in tgt.values()):
+            tgt = {c: v[fr] for c, v in tgt.items()}
+    ins = {"b": b, "g": g, "r": r}
+    C = {k: np.asarray(cat[k], dtype=np.float64) for k in ("B", "V", "R")}
+    n, nf = b.shape
+    want = [B for B in ("B", "V", "R") if B in (bands or {})]
+    out: Dict[str, BandCheck] = {}
+    if not want:
+        return out
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)   # all-NaN medians
+        fold, k = _fold_ids(np.nanmedian(g, axis=1) if nf else np.full(n, np.nan))
+        dt = {B: np.full((n, nf), np.nan) for B in want}
+        du = {B: np.full((n, nf), np.nan) for B in want}
+        for f in range(k):
+            te = fold == f
+            tr = ~te
+            if np.count_nonzero(tr) < 3 or not np.any(te):
+                continue
+            ins_tr = {c: v[tr] for c, v in ins.items()}
+            cat_tr = {c: v[tr] for c, v in C.items()}
+            ts_f = merge_saved(fit_transform(ins_tr, cat_tr), saved)
+            ens_f = build_ensemble(ts_f, ins_tr, cat_tr)
+            o = apply(ens_f, {c: v[te] for c, v in ins.items()},
+                      {c: np.zeros_like(v[te]) for c, v in ins.items()})
+            for B in want:
+                if B in o:
+                    dt[B][te] = o[B][0] - C[B][te, None]
+                ch = _CHECK_CHANNEL[B]
+                zp = _robust_zp(C[B][tr, None] - ins[ch][tr])[0]
+                du[B][te] = ins[ch][te] + zp[None, :] - C[B][te, None]
+
+        for B in want:
+            ch = _CHECK_CHANNEL[B]
+            lvl = np.nanmedian(ins[ch], axis=1)
+            col = np.nanmedian(b - g if B in ("B", "V") else g - r, axis=1)
+            ok = (np.isfinite(lvl) & np.any(np.isfinite(dt[B]), axis=1)
+                  & np.any(np.isfinite(du[B]), axis=1))
+            n_ok = int(np.count_nonzero(ok))
+            if n_ok < CHECK_MIN_STARS:
+                out[B] = BandCheck(B, None, n=n_ok, folds=k)
+                continue
+            d2 = np.zeros(n)
+            if tgt is not None:
+                t = tgt
+                t_lvl = np.nanmedian(t[ch])
+                t_col = np.nanmedian(t["b"] - t["g"] if B in ("B", "V") else t["g"] - t["r"])
+                if np.isfinite(t_lvl):
+                    s = max(1.4826 * float(np.nanmedian(np.abs(lvl[ok] - np.nanmedian(lvl[ok])))), 0.05)
+                    d2 = d2 + ((lvl - t_lvl) / s) ** 2
+                if np.isfinite(t_col):
+                    cc = np.where(np.isfinite(col), col, np.nanmedian(col[ok]))
+                    s = max(1.4826 * float(np.nanmedian(np.abs(cc[ok] - np.nanmedian(cc[ok])))), 0.01)
+                    d2 = d2 + ((cc - t_col) / s) ** 2
+            kk = min(n_ok, int(np.clip(n_ok // 3, *CHECK_NEAREST)))
+            cand = np.where(ok)[0]
+            pick = cand[np.argsort(d2[cand], kind="stable")[:kk]]
+            rt = _robust_rms(dt[B][pick])
+            ru = _robust_rms(du[B][pick])
+            keep = (bool(rt <= CHECK_TOLERANCE * ru)
+                    if (np.isfinite(rt) and np.isfinite(ru)) else None)
+            vv = C["V"][pick]
+            vv = vv[np.isfinite(vv)]
+            out[B] = BandCheck(B, keep, n=int(pick.size), rms_t=rt, rms_u=ru,
+                               v_lo=float(vv.min()) if vv.size else float("nan"),
+                               v_hi=float(vv.max()) if vv.size else float("nan"),
+                               folds=k)
     return out
 
 

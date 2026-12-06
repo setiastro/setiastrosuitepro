@@ -24905,3 +24905,605 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'Ошибка встроенного Gaia: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'Встроенное решение Gaia не удалось. Запасные варианты ASTAP и Astrometry.net отключены.',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'Статус: решение Gaia не удалось, а решатель установлен в режим «Только Gaia».',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'Статус: встроенный Gaia не справился. Пробуем Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': 'Статус: ошибка встроенного Gaia: {0}',
+        'Status: Solved via in-house Gaia.': 'Статус: решено встроенным Gaia.',
+        'Status: Solver preference = In-House Gaia only…': 'Статус: предпочтение решателя = только встроенный Gaia…',
+        'Status: Trying in-house Gaia solver…': 'Статус: пробуем встроенный решатель Gaia…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (все)',
+        'In-House Gaia only': 'Только встроенный Gaia',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'Переключает решатель на Gaia → ASTAP → Astrometry.net и запускает решение. Ненастроенные решатели пропускаются.',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': 'Выбран режим «Только встроенный Gaia», но каталог Gaia не установлен.',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'Выполнить Plate Solve референса сейчас  (встроенный Gaia → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'Plate Solve опорного кадра (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Введите source_id Gaia…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': ', plate solve по Gaia.',
+        'Plate solve the finished mosaic (in-house Gaia)': 'Выполнить plate solve готовой мозаики (встроенный, Gaia)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": 'Заново решить готовую мозаику по локальному каталогу Gaia и\nприложить это решение, привязанное к звездам всех панелей, вместо решения\nреференсной панели. При неудаче используется геометрическое решение.',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (все)',
+        'In-House Gaia only': 'Только встроенный Gaia',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'Истинный цвет: {0} звезд, видимых невооруженным глазом, окрашены по B–V. Для звезд Gaia нужны спектры XP — установите уровень на вкладке «Спектральная библиотека» («Сверхъяркие» — всего ~47 МБ).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'Мозаика какого фильтра показана. Мозаики имеют общий холст, поэтому совпадают\nпиксель в пиксель. «Отправить в новый вид» открывает все.',
+        'Push {0} Mosaics to New Views  ⇪': 'Отправить мозаики в новые виды ({0})  ⇪',
+        "From the panel's FILTER keyword.": 'Из ключевого слова FILTER панели.',
+        'Read from the file name: the panel has no FILTER keyword.': 'Прочитано из имени файла: у панели нет ключевого слова FILTER.',
+        'Set by you.': 'Задано вами.',
+        'No filter in the header or the file name.': 'Фильтра нет ни в заголовке, ни в имени файла.',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'Панели с одинаковым фильтром образуют одну мозаику. Правый щелчок — задать фильтр.',
+        "Each filter's mosaic has its own reference panel.": 'У мозаики каждого фильтра своя референсная панель.',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': 'Фильтров: {0} ({1}). Одна мозаика на фильтр, все на одном холсте.',
+        'no filter': 'без фильтра',
+        'Filter: {0}': 'Фильтр: {0}',
+        'Set Filter…': 'Задать фильтр…',
+        'Panels with the same filter make one mosaic.': 'Панели с одинаковым фильтром образуют одну мозаику.',
+        'Use the Filter From the File': 'Использовать фильтр из файла',
+        'Set Filter': 'Задать фильтр',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'Фильтр выбранных панелей. Панели с одинаковым фильтром образуют одну мозаику.\nОставьте пустым, чтобы не задавать фильтр.',
+        'No filter': 'Без фильтра',
+        'Opened {0} mosaics as new views, one per filter.': 'Открыто мозаик в новых видах: {0}, по одной на фильтр.',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': 'Мозаики готовы ({0}), по одной на фильтр ({1}) — {2}×{3}, все на одном холсте',
+    },
+    'PanelTable': {
+        'Filter': 'Фильтр',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'Папка моделей ИИ',
+        'Hardware Acceleration Runtime': 'Среда аппаратного ускорения',
+        'Change Folder…': 'Изменить папку…',
+        'Use Default Folder': 'Папка по умолчанию',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'Вернуть среду аппаратного ускорения в собственную папку данных SASpro.',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'Хранить модели ИИ в другой папке, например на диске, где больше места, или использовать папку, в которой они уже есть. Уже установленные модели можно перенести туда.',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'Снова хранить модели ИИ в собственной папке данных SASpro.',
+        'Choose a Folder for the AI Models': 'Выбрать папку для моделей ИИ',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'Уже установленные модели можно перенести в новую папку, чтобы они не хранились дважды.',
+        'Moving AI Models': 'Перенос моделей ИИ',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'Выбрать папку для среды аппаратного ускорения',
+        'Moving the Runtime': 'Перенос среды выполнения',
+        'SASpro now keeps the AI models in {0}.': 'Теперь SASpro хранит модели ИИ в {0}.',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'В этой папке пока есть не все модели Cosmic Clarity. Нажмите «Скачать/обновить модели…», чтобы установить их туда.',
+        'SASpro already keeps the AI models in this folder.': 'SASpro уже хранит модели ИИ в этой папке.',
+        'Switch Without Moving': 'Использовать без переноса',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'Переключается на новую папку, ничего не копируя. Модели в старой папке остаются на месте.',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'Папку среды выполнения задает переменная окружения SASPRO_RUNTIME_DIR. Удалите ее, чтобы выбрать папку здесь.',
+        'The runtime is already in this folder.': 'Среда выполнения уже находится в этой папке.',
+        'The AI models are kept in the runtime folder and move with it.': 'Модели ИИ хранятся в папке среды выполнения и переносятся вместе с ней.',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'Теперь среда выполнения находится в {0}. SASpro начнет использовать ее со следующего запуска и тогда же удалит старую копию.',
+        'Location: {0} (your folder)': 'Расположение: {0} (ваша папка)',
+        'From: {0}': 'Откуда: {0}',
+        'To: {0}': 'Куда: {0}',
+        'Files to copy: {0} ({1})': 'Файлов для копирования: {0} ({1})',
+        'Move the Models There': 'Перенести модели туда',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'Копирует модели в новую папку, переключается на нее, затем удаляет их из старой. Удаление выполняется, только если скопированы все файлы.',
+        'Moved the AI models to {0}.': 'Модели ИИ перенесены в {0}.',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'Папка среды выполнения: {0} (перенесена: перезапустите SASpro, чтобы использовать ее)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'Среда выполнения была перенесена. Перезапустите SASpro, прежде чем переносить ее снова.',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'Перенести среду аппаратного ускорения (PyTorch, несколько ГБ) в другую папку, например на диск, где больше места. Она будет использоваться со следующего запуска.',
+        'Files: {0} ({1})': 'Файлов: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'Статус: папка не найдена (подключен ли ее диск?)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'Выберите папку, которая не находится внутри текущей папки моделей и не содержит ее.\n\nТекущая папка: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro не может записывать в {0}. Выберите другую папку или проверьте права доступа к ней.',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'Файлов, которые уже есть в новой папке (удаляются из старой папки без копирования): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'Файлов, отличающихся от копий в новой папке (используются копии из новой папки, старые остаются на месте): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'Свободное место в новой папке: {0}, недостаточно для копирования {1}',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'Файлов, отличающихся от копий, уже имеющихся в новой папке: {0}. SASpro использует копии из новой папки; старые по-прежнему находятся в {1}.',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'Файлов, которые не удалось удалить из старой папки (возможно, они используются): {0}. Вы можете удалить их сами из {1}.',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'Папка среды выполнения: {0} (задана через SASPRO_RUNTIME_DIR)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'Выберите папку, которая не находится внутри текущей папки среды выполнения и не содержит ее.\n\nТекущая папка: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': 'Папка {0} уже содержит среду выполнения SASpro. Выберите пустую папку или сначала удалите эту среду.',
+        'Hardware acceleration will be installed in {0}.': 'Аппаратное ускорение будет установлено в {0}.',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': 'Недостаточно свободного места в {0}: среде выполнения нужно {1}, а свободно {2}.',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'Перенести среду аппаратного ускорения ({0}) в {1}?\n\nSASpro скопирует ее, проверит, что она запускается оттуда, и будет использовать ее со следующего запуска. Старая копия будет удалена при следующем запуске SASpro.',
+        'Move the Runtime': 'Перенести среду',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'Копирует и проверяет среду выполнения. Если копирование не удастся или вы его отмените, ничего не изменится.',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'Среда выполнения перенесена в {0}. Перезапустите SASpro, прежде чем устанавливать или исправлять ее.',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'Перенос отменен. Ничего не изменилось: модели по-прежнему в {0}.',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'Не удалось скопировать модели: {0}\n\nНичего не изменилось: SASpro по-прежнему использует {1}.',
+        'Runtime folder: {0} (your folder)': 'Папка среды выполнения: {0} (ваша папка)',
+        'Runtime folder: {0}': 'Папка среды выполнения: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'Перенос отменен. Ничего не изменилось: среда выполнения по-прежнему в {0}.',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'Не удалось перенести среду выполнения: {0}\n\nНичего не изменилось: SASpro по-прежнему использует {1}.',
+        'Status: incomplete ({0} of {1} core model files)': 'Статус: установлено не полностью (основных файлов моделей: {0} из {1})',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'Сюда также можно перетащить вкладку ⧉ изображения.',
+        '{0} is not one of the choices here.': '{0} нет среди доступных вариантов.',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": 'Перетащите вкладку ⧉ на поле изображения инструмента',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'Использовать это изображение там (канал, слот, опорное изображение или список панелей)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'Нет HaO3 (беззв.)',
+        'No S2O3 (starless)': 'Нет S2O3 (беззв.)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Изображение, которое использовал этот диалог, было закрыто. Запустите «Рекомбинацию яркости» ещё раз.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} оставлено как {1}: на ближайших к цели по яркости и цвету звездах сравнения (N = {2}), исключенных из подгонки, преобразование дало {3:.3f} mag RMS на кадр против {4:.3f} без преобразования.',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} проверено на ближайших к цели по яркости и цвету звездах сравнения (N = {1}), исключенных из подгонки: {2:.3f} mag RMS на кадр с преобразованием, {3:.3f} без него.',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: слишком мало звезд сравнения ({1}), чтобы проверить преобразование на исключенных из подгонки звездах.',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'Цвета камеры сжаты ({0} = {1:.1f}; у хорошо согласованной системы около 1), поэтому цветовой член умножает шум каждого кадра. На цветном сенсоре причина часто в ближнем инфракрасном свете, попадающем во все каналы; обычно помогает фильтр UV/IR-cut.',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'Не преобразовано: на исключенных из подгонки звездах сравнения преобразование дало худший результат, чем полосы в том виде, как они измерены для этой цели.',
+        'tri-color green (DSLR / OSC)': 'трехцветный зеленый (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'трехцветный синий (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'трехцветный красный (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'прозрачный (без фильтра), величины звезд сравнения V',
+        'clear (unfiltered), R comparison magnitudes': 'прозрачный (без фильтра), величины звезд сравнения R',
+        'clear with a blue-blocking filter': 'прозрачный с фильтром, блокирующим синий',
+        'Strömgren H-beta wide': 'Strömgren H-beta широкий',
+        'Strömgren H-beta narrow': 'Strömgren H-beta узкий',
+        'near-infrared {0} µm': 'ближний инфракрасный {0} µm',
+        'H-alpha continuum': 'континуум H-alpha',
+        'other': 'другое',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'Код фильтра AAVSO для этого набора данных (R и I — Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'Открыть ролик…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'Открыть один SER или видеофайл (AVI, MP4, MOV, MKV) либо выбрать несколько файлов изображений, чтобы загрузить их как последовательность кадров, отсортированную по имени файла. Файлы можно также перетащить в это окно.',
+        'No clip open.': 'Ролик не открыт.',
+        'Debayer (color camera)': 'Дебайеризация (цветная камера)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'Преобразовать сырые цветные (Bayer) кадры в RGB для просмотра, анализа и стека. Выкл.: кадры обрабатываются как моно. На моно-данные не влияет.',
+        'Auto': 'Авто',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'Расположение цветных фильтров на сенсоре камеры. «Авто» читает его из заголовка SER; видео проверяется при открытии. Если цвета выглядят неправильно, попробуйте другой паттерн.',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'Записать кадры от первого до последнего в новый файл SER. Источник SER копируется как есть; видео или последовательность изображений сохраняется как сырой Bayer, если выбран паттерн Bayer, отличный от «Авто», иначе как 8-битный RGB.',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'Делить каждый кадр на master flat, чтобы убрать виньетирование, тени пыли и кольца Ньютона перед анализом и сложением. Выбор файла отмечает этот флажок.',
+        '(no flat chosen)': '(флэт не выбран)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'Master flat. Флэт-видео .ser объединяется методом ниже; файл .tif или .fit используется как есть. Размер сенсора и биннинг должны совпадать с роликом.',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'Выберите master flat (.ser, .tif или .fit). Выбор файла отмечает «Применить master flat».',
+        'Combine (SER flat)': 'Объединение (флэт SER)',
+        'Median': 'Медиана',
+        'Mean': 'Среднее',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': 'Как объединяются кадры флэт-видео .ser. «Медиана» игнорирует выбросы, например следы космических лучей; «Среднее» чуть глаже на чистых флэтах. Для одиночного флэта .tif или .fit не используется.',
+        'Display': 'Отображение',
+        'Linear': 'Линейное',
+        'Levels (1–99.5 %)': 'Уровни (1–99.5 %)',
+        'Autostretch': 'Авто-растяжение',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'Как область просмотра показывает данные. Линейное: как снято. Уровни: растяжение между точками яркости 1 % и 99.5 %. Авто-растяжение: сильное растяжение для слабых деталей. Только отображение: на анализ и стек не влияет.',
+        'Brighten (right) or darken (left) the view. Display only.': 'Сделать изображение ярче (вправо) или темнее (влево). Только отображение.',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'Гамма просмотра, от 0.3 до 3.0 (1.0 = без изменений). Вправо — затемняет средние тона, влево — осветляет их. Только отображение.',
+        'Stretch': 'Растяжение',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'Сложить несколько видеофайлов один за другим с настройками этого окна. Открытый здесь ролик добавляется в список.',
+        'Frames': 'Кадры',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'Ролик, кадр за кадром, с нанесенными ROI, якорем поверхности и центром планеты.',
+        'Alignment Points': 'Точки выравнивания',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'Референсное изображение с точками выравнивания, после анализа. Добавляйте и удаляйте точки мышью.',
+        'Blink': 'Блинк',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'Кадры, которые будут сложены, выровненные, начиная с лучших. Отклоняйте плохие по одному.',
+        'Result': 'Результат',
+        'The last stack.': 'Последний стек.',
+        'Fit the whole image in the view': 'Вписать все изображение в окно',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'Качество кадров, от лучшего (слева) к худшему (справа), после анализа. Щелкните или перетащите, чтобы сдвинуть желтую линию «Оставить»; двойной щелчок показывает этот кадр. Голубая линия — кадр на экране; красные отметки — кадры, отклоненные в режиме «Блинк».',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'Воспроизводить ролик по кругу, примерно 30 кадров в секунду (Пробел). Нажмите снова для паузы.',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'Показать любой кадр ролика (← и → перемещают на один кадр, когда область просмотра в фокусе).',
+        'Zoom to ROI': 'Вписать ROI',
+        'Zoom the view onto the green ROI box.': 'Приблизить область просмотра к зеленой рамке ROI.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Перетаскивание — сдвиг, прокрутка — масштаб. Shift+перетаскивание рисует ROI, а {0} — якорь поверхности; кнопки «Нарисовать» и «Нарисовать якорь» справа делают то же простым перетаскиванием.',
+        'Auto-Place': 'Авторазмещение',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'Заменить все точки автоматической сеткой по яркой области на основе «Размер», «Шаг» и «Мин. среднее».',
+        'Remove every point, to place them by hand.': 'Удалить все точки, чтобы расставить их вручную.',
+        'Re-align': 'Выровнять заново',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'Заново измерить выравнивание каждого кадра по этим точкам. «Сложение» делает это само, если точки изменились.',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'ЛКМ добавляет точку, ПКМ удаляет ближайшую, перетаскивание сдвигает вид. Изменение «Размер», «Шаг» или «Мин. среднее» заново расставляет все точки.',
+        'Previous frame (←)': 'Предыдущий кадр (←)',
+        'Move through the frames that will be stacked, best first.': 'Перемещаться по кадрам, которые будут сложены, начиная с лучших.',
+        'Next frame (→)': 'Следующий кадр (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'Исключить этот кадр из стека (или вернуть его) и перейти к следующему. Клавиши: R или Пробел.',
+        'Keep All': 'Оставить все',
+        'Put every rejected frame back.': 'Вернуть все отклоненные кадры.',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R или Пробел отклоняет кадр (или снова оставляет его) и переходит дальше; Backspace делает то же и возвращается назад; ← и → листают. Сначала щелкните по области просмотра, чтобы она получила фокус клавиатуры.',
+        'Open as New Image': 'Открыть в новом окне',
+        'Open this stack as a new image window in SASpro.': 'Открыть этот стек в новом окне изображения в SASpro.',
+        'Open each stack as a new image': 'Открывать каждый стек в новом окне',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'Открывать каждый готовый стек в новом окне изображения. Снимите флажок, чтобы сначала сравнить стеки здесь и открыть только тот, который оставите.',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": 'Оценить резкость каждого кадра, построить референс, расставить точки выравнивания и измерить сдвиг каждого кадра. Необязательно: «Сложение» запускает его при необходимости. Запустите его сами, чтобы проверить график качества, точки или кадры перед сложением.',
+        'Stack': 'Сложение',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'Сложить оставленные кадры с весами по качеству и настройками выше. Сначала запускает «Анализ», если анализа нет или изменилась используемая им настройка.',
+        'Align': 'Выравнивание',
+        'Planetary': 'Планета',
+        'Surface': 'Поверхность',
+        'Off (already aligned)': 'Выкл (уже выровнено)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'Как выравниваются кадры.\nПланета: следует за центром яркости планеты (желтый крест). Для Юпитера, Сатурна, Марса, Венеры.\nПоверхность: следует за участком, который вы отмечаете в области просмотра. Для Луны, Солнца или цели, заполняющей кадр.\nВыкл: без выравнивания, для уже выровненного ролика (экспортированный выровненный SER).',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'Пиксели ярче этого значения (0–1) используются для поиска центра планеты, показанного желтым крестом в области просмотра. Меньше — захватывает тусклый лимб; больше — только ядро. По умолчанию 0.05.',
+        'Draw Anchor': 'Нарисовать якорь',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'Затем нарисуйте в области просмотра рамку вокруг характерной контрастной детали (края кратера или группы солнечных пятен) вдали от края кадра. Трекинг «Поверхность» следует за ней через все кадры; кадры, где она вне поля, отбрасываются.',
+        'Crop to ROI': 'Обрезать по ROI',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': 'Анализировать и складывать только область внутри зеленой рамки (быстрее, и другие яркие объекты не мешают трекингу). Нарисуйте ее в области просмотра или поручите это кнопке «Вписать планету»; этот флажок отметится сам.',
+        'Draw': 'Нарисовать',
+        'Then drag a box on the view to set the ROI.': 'Затем нарисуйте рамку в области просмотра, чтобы задать ROI.',
+        'Fit to Planet': 'Вписать планету',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'Разместить ROI вокруг планеты с запасом на ее дрейф по нескольким кадрам, распределенным по ролику.',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'Левый край ROI в пикселях полного кадра (всегда четный, чтобы сохранить паттерн Bayer).',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'Верхний край ROI в пикселях полного кадра (всегда четный).',
+        'Corrections': 'Коррекции',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'Также исправлять небольшой поворот каждого кадра, как на альт-азимутальной монтировке без деротатора поля. Поворот вокруг центра планеты («Планета») или якоря поверхности («Поверхность»).',
+        'Largest rotation': 'Макс. поворот',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'Наибольший искомый поворот (по умолчанию 10°). Увеличьте для длинных роликов или быстрого вращения поля; более широкий поиск медленнее.',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'Совместить красный и синий каналы с зеленым, убирая цветную кайму, которую атмосфера добавляет низкой планете (полезнее всего ниже примерно 30° высоты). Только для трекинга «Планета» при включенной дебайеризации.',
+        'Center the planet in the output': 'Центрировать планету в результате',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'Помещать центр планеты в центр стека, а не туда, где она находится на референсном кадре. Только для трекинга «Планета».',
+        'Best frame': 'Лучший кадр',
+        'Best N frames': 'Лучшие N кадров',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'Изображение, по которому выравниваются кадры. Лучший кадр: самый резкий кадр (быстро). Лучшие N кадров: среднее N самых резких, глаже на шумных данных. Трекинг «Поверхность» всегда использует первый кадр.',
+        'How many of the sharpest frames are averaged into the reference.': 'Сколько самых резких кадров усредняется в референс.',
+        'Alignment points': 'Точки выравнивания',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'Сторона рамки каждой точки выравнивания (по умолчанию 64 px). Больше — стабильнее; меньше — лучше следует мелким искажениям от турбулентности. Изменение заново расставляет точки.',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'Расстояние между центрами точек (по умолчанию 48 px). Если оно меньше размера рамки, рамки перекрываются. Изменение заново расставляет точки.',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'Точки ставятся только там, где средняя яркость референса (0–1) выше этого значения. Увеличьте, чтобы держать их на ярком диске; уменьшите для тусклого лимба или терминатора. По умолчанию 0.03.',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': 'Одиночный: измерять каждую точку с заданным размером. Многомасштабный: при 2×, 1× и ½× размера с объединением; медленнее, но стабильнее, когда в сцене есть и мелкие, и крупные детали.',
+        'Brute-force fine alignment': 'Точное выравнивание перебором',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'Точное выравнивание перебирает все смещения в пределах 5 пикселей вместо спуска от первого приближения. Медленнее; попробуйте, если кадры все еще выглядят невыровненными.',
+        'Select frames': 'Выбор кадров',
+        'Keep': 'Оставить',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'Доля кадров, начиная с самых резких, которые попадают в стек. Меньше = резче, но шумнее. Обычно 20–30 %; увеличьте в ночи со спокойной атмосферой.',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'Или перетащите желтую линию на графике качества; двойной щелчок по графику показывает кадр.',
+        'Review in Blink': 'Проверка в Блинке',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'Пролистать кадры, которые будут сложены, и вручную отклонить плохие.',
+        'Edit Points': 'Правка точек',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'Показать точки выравнивания на референсе, чтобы добавлять или удалять их мышью.',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'Обрезать стек до области, покрытой всеми оставленными кадрами, убирая рамку от дрейфа, вращения поля и локальной деформации. Выключите, если стеки должны совпадать по размеру (например, R, G и B, сложенные отдельно).',
+        'Off': 'Выкл',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'Выходной масштаб. Drizzle может восстановить детали, если камера недодискретизирует изображение и хороших кадров много. Время растет квадратично: 2× занимает примерно в 4 раза больше времени.',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'Размер капли (pixfrac): какая часть каждого входного пикселя попадает на более мелкую выходную сетку. Меньше — резче, но возможны пропуски и шум. Около 0.8 при 1.5×, 0.7 при 2×.',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'Ширина каждой гауссовой капли в выходных пикселях. «Авто» = половина размера капли. Больше — более равномерное покрытие, меньше — чуть резче.',
+        'Drop size': 'Размер капли',
+        'Drop width': 'Ширина капли',
+        'Planet rotation': 'Вращение планеты',
+        "Undo the planet's rotation": 'Компенсировать вращение планеты',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'Повернуть каждый кадр на сфере обратно к моменту референсного кадра, чтобы длинная съемка быстро вращающейся планеты (Юпитер, Сатурн, Марс) складывалась без смаза. Диск, ось и направление вращения измеряются по ролику. Только для трекинга «Планета».',
+        'Jupiter (System III)': 'Юпитер (Система III)',
+        'Saturn': 'Сатурн',
+        'Mars': 'Марс',
+        'Venus (retrograde)': 'Венера (ретроградная)',
+        'Mercury': 'Меркурий',
+        'Uranus (retrograde)': 'Уран (ретроградный)',
+        'Neptune': 'Нептун',
+        'Moon': 'Луна',
+        'Custom rate': 'Своя скорость',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'Планета — для ее скорости вращения (а для Сатурна — чтобы определить размер шара внутри колец). Своя скорость: введите скорость сами.',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'Скорость вращения в градусах в минуту; задается планетой, редактируется для «Своя скорость». Направление измеряется по ролику, поэтому знак редко имеет значение.',
+        'From the clip': 'Из ролика',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'Только для ролика без времени кадров (нет меток времени SER, нет частоты кадров видео): частота кадров съемки, чтобы время каждого кадра было известно.',
+        'Planet': 'Планета',
+        'Rate': 'Скорость',
+        'Frame rate': 'Частота кадров',
+        'Set Disk…': 'Задать диск…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'Необязательно, после анализа: самостоятельно отметить диск и ось планеты на референсе, если автоматическая подгонка ошибается (в логе указано, что использовалось).',
+        'Automatic': 'Автоматически',
+        'Forget the disk set by hand and measure it from the clip again.': 'Забыть заданный вручную диск и снова измерить его по ролику.',
+        'Use the axis from Set Disk': 'Использовать ось из «Задать диск»',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'Использовать угол оси, заданный вручную. Снимите флажок, чтобы вместо этого измерить ось по ролику; это лучше для круглого диска, например Марса, где ось не видна по контуру.',
+        'Export Aligned SER…': 'Экспорт выровненного SER…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'Необязательно, после анализа: сохранить уже выровненные кадры как новый SER для быстрого повторного сложения с «Трекинг» = «Выкл» или для использования в других программах.',
+        'Anchor needed': 'Нужен якорь',
+        'Not run yet': 'Еще не запускался',
+        'Settings changed: run again': 'Изменено: запустите снова',
+        'Points changed: re-align': 'Точки изменены: выровнять заново',
+        '✓ {0} frames': '✓ Кадров: {0}',
+        '{0} of {1} frames, {2} rejected by hand': 'Кадров: {0} из {1}, вручную отклонено: {2}',
+        '{0} of {1} frames': 'Кадров: {0} из {1}',
+        '{0} frames': 'Кадров: {0}',
+        '✓ Stacked': '✓ Сложено',
+        'Frames {0}–{1}': 'Кадры {0}–{1}',
+        'All frames': 'Все кадры',
+        '{0}, adjusted': '{0}, скорректировано',
+        'field rotation': 'вращение поля',
+        'dispersion': 'дисперсия',
+        'centered': 'центрирование',
+        '{0} px, every {1} px': '{0} px, шаг {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · капля {1:.2f}',
+        'Planetary tracking only': 'Только трекинг «Планета»',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/мин',
+        'Anchor: not set': 'Якорь: не задан',
+        'Anchor: outside the ROI': 'Якорь: вне ROI',
+        'Anchor: {0}×{1} at ({2}, {3})': 'Якорь: {0}×{1} в точке ({2}, {3})',
+        'Disk and axis: measured from the clip.': 'Диск и ось: измеряются по ролику.',
+        'The disk was set for another ROI; it is measured from the clip.': 'Диск был задан для другой ROI; он измеряется по ролику.',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'Диск задан вручную: радиус {0:.0f} px, ось {1:.0f}°.',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'Диск задан вручную: радиус {0:.0f} px; ось измеряется по ролику.',
+        'No flat chosen yet: click Browse…': 'Флэт еще не выбран: нажмите «Обзор…»',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} МБ)',
+        'Fit ({0:.0f} %)': 'Вписать ({0:.0f} %)',
+        'Open Planetary Clip': 'Открыть планетарный ролик',
+        'Planetary clips': 'Планетарные ролики',
+        'Images': 'Изображения',
+        'RAW camera': 'RAW камеры',
+        'All files': 'Все файлы',
+        'Could not open the clip:\n{0}': 'Не удалось открыть ролик:\n{0}',
+        'frame times known': 'время кадров известно',
+        'no frame times': 'нет времени кадров',
+        'image sequence': 'последовательность изображений',
+        'video': 'видео',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · кадров: {2} · {3} бит · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'Кадры похожи на сырую мозаику Bayer: паттерн установлен на RGGB. Если цвета выглядят неправильно, выберите паттерн своего сенсора в «Паттерн Bayer».',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'Для начала откройте ролик: файл SER или видео либо набор изображений. Файлы можно также перетащить сюда.',
+        'rejected by hand': 'отклонен вручную',
+        'kept': 'оставлен',
+        'not kept': 'не оставлен',
+        'quality rank {0} of {1} · {2}': 'место по качеству {0} из {1} · {2}',
+        '{0} points': 'Точек: {0}',
+        'Kept {0} of {1} frames': 'Оставлено кадров: {0} из {1}',
+        'drizzle {0}×': 'drizzle {0}×',
+        'derotated': 'с деротацией',
+        'auto-cropped': 'с автообрезкой',
+        'Rejected': 'Отклонен',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'Якорь должен находиться внутри зеленой рамки ROI. Нарисуйте его заново внутри рамки или снимите флажок «Обрезать по ROI».',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'Выше порога планета не найдена. Уменьшите «Порог» или нарисуйте ROI сами кнопкой «Нарисовать».',
+        'Choose Master Flat': 'Выбрать master flat',
+        'Flat files': 'Файлы флэтов',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'Drizzle складывает кадры на более мелкую выходную сетку: по ширине и высоте в ней от 1.5 до 4 раз больше пикселей. Он может восстановить детали, если камера недодискретизирует планету (короткие относительные фокусы) и хороших кадров много. Если изображение уже хорошо дискретизировано или атмосфера неспокойна, он в основном увеличивает размытие и шум.\n\nВремя растет пропорционально квадрату масштаба: 1.5× занимает примерно в 2.25 раза больше времени, 2× — примерно в 4 раза, 3× — примерно в 9 раз.\n\nРазмер капли (pixfrac) — какая часть каждого входного пикселя попадает на выходную сетку. Меньше — резче, но возможны пропуски и шум. Начните с 1.5× и 0.8; увеличьте размер капли, если результат выглядит пятнистым.',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} из {1} · кадр {2} · качество {3:.4g}',
+        '{0} rejected': 'Отклонено: {0}',
+        'Open a clip first: a SER or video file, or a set of images.': 'Сначала откройте ролик: файл SER или видео либо набор изображений.',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'Трекинг «Поверхность» следует за отмеченным вами участком. Нарисуйте в области просмотра рамку вокруг характерной детали — края кратера или группы солнечных пятен — вдали от края кадра.',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': '«Применить master flat» отмечено, но флэт не выбран. Выберите его или снимите флажок.',
+        'The run stopped with an error; the log has the details.': 'Запуск остановлен с ошибкой; подробности в логе.',
+        'Re-aligning…': 'Повторное выравнивание…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'Все кадры в пределах «Оставить %» отклонены. Верните часть из них или увеличьте «Оставить %».',
+        'Stacking…': 'Сложение…',
+        'Run Analyze first: the export uses the alignment it measures.': 'Сначала запустите «Анализ»: экспорт использует измеренное им выравнивание.',
+        'Kept frames only ({0})': 'Только оставленные кадры ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'Только кадры в пределах «Оставить %», за вычетом отклоненных в режиме «Блинк».',
+        'Apply the field rotation correction': 'Применить коррекцию вращения поля',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'Повернуть каждый кадр обратно к моменту референса с настройками «Вращение планеты».',
+        'Apply the local warp': 'Применить локальную деформацию',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'Также применить к каждому кадру локальную деформацию, измеренную в точках выравнивания (локальные искажения от турбулентности), а не только общий сдвиг.',
+        'Export…': 'Экспорт…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'Выровненный SER сохранен:\n{0}\n\nЧтобы быстро сложить его заново, откройте его здесь через «Открыть ролик…», установите «Трекинг» на «Выкл» и нажмите «Сложение». Выравнивание уже заложено в кадрах; «Анализ» лишь оценивает их и расставляет точки для локальной деформации.',
+        'Canceling… (finishing the current frame)': 'Отмена… (завершение текущего кадра)',
+        'Trimmed SER Saved': 'Обрезанный SER сохранен',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'Кадры с {0} по {1} (всего: {2}) сохранены в:\n{3}',
+        'Open It Here': 'Открыть здесь',
+        'Replaces the clip open now with the trimmed one.': 'Заменяет открытый сейчас ролик обрезанным.',
+        'Not Now': 'Не сейчас',
+        'Could not save the trimmed SER:\n{0}': 'Не удалось сохранить обрезанный SER:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'Сначала запустите «Анализ»: диск отмечается на его референсном изображении.',
+        'A Run Is Still Going': 'Запуск еще идет',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'Если закрыть сейчас, запуск продолжится в фоне до завершения, а его результат будет отброшен.',
+        'Close Anyway': 'Все равно закрыть',
+        'The run ends on its own; nothing is opened or saved from it.': 'Запуск завершится сам; из него ничего не будет открыто или сохранено.',
+        'Keep Working': 'Продолжить работу',
+        '⌃⇧-drag': '⌃⇧-перетаскивание',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+перетаскивание',
+        'Planetary Stacker': 'Планетарное сложение',
+        'Bayer pattern': 'Паттерн Bayer',
+        'Trim': 'Обрезка',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'Первый кадр, сохраняемый в обрезанном SER (номера кадров начинаются с 0).',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'Последний кадр, сохраняемый в обрезанном SER, включительно. Он не может быть раньше первого кадра.',
+        'Start frame': 'Первый кадр',
+        'End frame': 'Последний кадр',
+        'Save Trimmed SER…': 'Сохранить обрезанный SER…',
+        'Calibration': 'Калибровка',
+        'Apply master flat': 'Применить master flat',
+        'Browse…': 'Обзор…',
+        'Brightness': 'Яркость',
+        'Gamma': 'Гамма',
+        'Batch Stack…': 'Пакетное сложение…',
+        'Zoom Out': 'Уменьшить',
+        'Zoom In': 'Увеличить',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'Показать изображение в масштабе 100 % (один пиксель экрана на пиксель изображения)',
+        'Fit': 'Вписать',
+        'Log': 'Лог',
+        'Clear': 'Очистить',
+        'Size': 'Размер',
+        'Spacing': 'Шаг',
+        'Min mean': 'Мин. среднее',
+        'Reject': 'Отклонить',
+        'Analyze': 'Анализ',
+        'Tracking': 'Трекинг',
+        'Threshold': 'Порог',
+        'Width of the ROI in pixels (always even).': 'Ширина ROI в пикселях (всегда четная).',
+        'Height of the ROI in pixels (always even).': 'Высота ROI в пикселях (всегда четная).',
+        'Correct field rotation': 'Исправить вращение поля',
+        'Correct atmospheric dispersion': 'Исправить атмосферную дисперсию',
+        'Reference': 'Референс',
+        'Single': 'Одиночный',
+        'Multi-scale (2× / 1× / ½×)': 'Многомасштабный (2× / 1× / ½×)',
+        'Scale': 'Масштаб',
+        'Auto-crop edges': 'Автообрезка краев',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'Что делает drizzle, чего он стоит и когда помогает',
+        'Loading frames…': 'Загрузка кадров…',
+        'Opening': 'Открытие',
+        'Loading frames… {0}/{1}': 'Загрузка кадров… {0}/{1}',
+        'unknown error': 'неизвестная ошибка',
+        'Analyzing…': 'Анализ…',
+        'Export Aligned SER': 'Экспорт выровненного SER',
+        'All frames ({0})': 'Все кадры ({0})',
+        'Write each frame with its measured field rotation undone.': 'Записать каждый кадр с отмененным измеренным вращением поля.',
+        'Cancel': 'Отмена',
+        'Save Aligned SER': 'Сохранить выровненный SER',
+        'Exporting aligned SER…': 'Экспорт выровненного SER…',
+        'Save Trimmed SER': 'Сохранить обрезанный SER',
+        'Exporting trimmed SER…': 'Экспорт обрезанного SER…',
+        'Exporting trimmed SER… {0}/{1}': 'Экспорт обрезанного SER… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'Наклон экватора (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'Насколько раскрытым выглядит экватор планеты: синус наклона ее полюса к вам или от вас. 0 = экватор виден с ребра, как прямая линия через диск. У Юпитера около 0.05; у Марса и Сатурна доходит примерно до 0.4. Это не сплюснутость диска, которую «Автоопределение диска» здесь не меняет.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'Источник A — предпросмотр монохромного изображения, а источник B цветной, поэтому результат цветной и не может вернуться в предпросмотр. Перетащите пресет на полное изображение.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'Нарисовать ROI',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'Нажмите, затем нарисуйте в области просмотра рамку вокруг объекта. Анализируется и складывается только эта область: быстрее, и другие яркие объекты не мешают трекингу. Esc отменяет.',
+        'Remove the ROI: the whole frame is used again.': 'Убрать ROI: снова используется весь кадр.',
+        'Remove the surface anchor.': 'Убрать якорь поверхности.',
+        'ROI: whole frame': 'ROI: весь кадр',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1} в точке ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'Нарисуйте в области просмотра рамку, чтобы задать ROI. Esc отменяет.',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'Нарисуйте рамку вокруг четкой контрастной детали для якоря поверхности. Esc отменяет.',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'Трекинг «Поверхность» следует за отмеченным вами участком: нажмите «Нарисовать якорь», затем нарисуйте в области просмотра рамку вокруг края кратера или другой четкой детали.',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'Якорь должен находиться внутри зеленой рамки ROI. Нарисуйте его заново внутри рамки или уберите ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'Выше порога планета не найдена. Уменьшите «Порог» или нарисуйте ROI сами кнопкой «Нарисовать ROI».',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Перетаскивание — сдвиг, прокрутка — масштаб. Shift+перетаскивание рисует ROI, а {0} — якорь поверхности; кнопки «Нарисовать ROI» и «Нарисовать якорь» справа делают то же простым перетаскиванием.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'Регистрация ещё выполняется. Это окно можно будет закрыть, когда она завершится.',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'Статус: подготовка {0} (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'нет изображения в первичном HDU',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "Не удалось подготовить '{0}' (BOTTOM-UP FITS) к регистрации: {1}; пропуск.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': 'Ни одну из целей ({0}) не удалось совместить с опорным кадром, поэтому ничего не записано. Методы WCS размещают каждую цель по её астрометрическому решению и пропускают цели без него.',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': 'Ни одну из целей ({0}) не удалось совместить с опорным кадром, поэтому ничего не записано. Проверьте, что опорный кадр показывает тот же участок неба, что и цели.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Кадры Bayer (OSC):',
+        'Bayer Frames': 'Кадры Bayer',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Кадры Bayer калибруются до дебайеризации, поэтому мастера должны быть полноразмерными сырыми (Bayer) мастерами с той же камеры.',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'Калибровка кадров Bayer перед дебайеризацией: повторная загрузка…',
+        'Debayer method:': 'Метод дебайеризации:',
+        'Debayer on load (color)': 'Дебайеризация при загрузке (цвет)',
+        'Debayering {0} ({1}).': 'Дебайеризация {0} ({1}).',
+        'Measure as mono': 'Измерять как моно',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'Сырые кадры с цветной камеры (OSC или DSLR), один цвет на пиксель.\n\nДебайеризация при загрузке: каждый кадр дебайеризуется при загрузке,\nпоэтому R, G и B измеряются отдельно. Это нужно для многополосного\nи трансформированного B, V, R экспорта AAVSO. Кадры занимают втрое больше памяти и диска.\n\nИзмерять как моно: к мозаике применяется биннинг с четным коэффициентом,\nи она измеряется как одна полоса, без цвета.\n\nКадры, которые уже RGB, в любом случае измеряются в цвете.\nФайлы RAW Fujifilm X-Trans измеряются как моно. Применяется\nпри следующей загрузке кадров.',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'Метод демозаики, используемый при дебайеризации кадров Bayer при загрузке.\nRCD — по умолчанию, как в инструменте Дебайеризация; Bilinear — самый быстрый.\nЗатем к кадрам применяется биннинг, как к любым другим, поэтому метод здесь\nважен меньше, чем для изображения, которое вы будете рассматривать.',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master dark не совпадает по размеру с кадрами ({0} из {1}), поэтому к ним он не применен.',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master flat не совпадает по размеру с кадрами ({0} из {1}), поэтому к ним он не применен.',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'Во временной папке недостаточно свободного места на диске, чтобы хранить эти кадры в цвете (кадров: {0}), поэтому в этот раз они измеряются как моно: без поканальной фотометрии и без многополосного экспорта AAVSO. Загрузите меньше кадров или освободите место для цвета.',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'Эти кадры Bayer (OSC) измерены как моно. Для B, V и R установите «Кадры Bayer (OSC)» в «Дебайеризация при загрузке» в настройках (кнопка с гаечным ключом) и загрузите их снова.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'Идет запуск: это откроется, когда он завершится.',
+        'Run Analyze first: it places the alignment points on its reference image.': 'Сначала запустите «Анализ»: он расставляет точки выравнивания на своем референсном изображении.',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'Сначала запустите «Анализ»: «Блинк» показывает ранжированные им кадры, лучшие первыми.',
+        'Run Stack first: Result shows the stack.': 'Сначала запустите «Сложение»: «Результат» показывает сложенное изображение.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'Ближайший источник Gaia ({0}):',
+        'local Gaia library': 'локальная библиотека Gaia',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nИсточника Gaia в пределах 15″ тоже нет ({1}).\n\nПоложение звезды: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: звезд — {0}, из них {1} окрашены по локальным спектрам XP',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'Имена файлов, оставленные пустыми, запрашиваются при построении карты.\n\nДанные: локальная библиотека Gaia SASpro (звезды), Gaia DR3 (Млечный Путь), HYG 4.1 (яркие звезды, имена и цвета, CC BY-SA), OpenNGC (каталог и контуры туманностей, CC BY-SA), карты H-alpha Finkbeiner и пыли SFD (NASA LAMBDA), экстинкция 2MASS Dobashi et al. 2011 (темные облака), RCW, van den Bergh 1966, Cederblad 1946 и Dutra & Bica 2002 (туманности, VizieR), d3-celestial (созвездия, BSD), каталоги SASpro.',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'Все остальные звезды из локальной библиотеки Gaia SASpro (цвета по спектрам XP, если установлены)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'Данные: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (локально)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'Чтение ярких звезд из локальной библиотеки Gaia\n(только один раз, несколько минут)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'Запускает каскад решателей Gaia → ASTAP → Astrometry.net для итогового мастера (и мастера с авто-кропом, если включен) перед сохранением. Найденная WCS объединяется с заголовком сохраняемого FITS.',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'Дополнение из локальной Gaia (если включено)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'Не удалось подключиться к SIMBAD.\n\n{0}\n\nОпробованные зеркала:\n{1}\n\nУ CDS (Страсбург) бывают плановые и внеплановые перерывы; проверьте https://cds.unistra.fr/ и повторите попытку позже.\n\nПоиск малых тел, глубокий поиск VizieR и дополнение из локальной Gaia от SIMBAD не зависят.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

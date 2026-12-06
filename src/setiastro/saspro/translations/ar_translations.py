@@ -25397,3 +25397,604 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'فشل Gaia الداخلي: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'فشل حل Gaia الداخلي. الرجوع إلى ASTAP وAstrometry.net معطّل.',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'الحالة: فشل حل Gaia والحلّال مضبوط على Gaia فقط.',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'الحالة: فشل Gaia الداخلي. جارِ تجربة Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': 'الحالة: فشل Gaia الداخلي: {0}',
+        'Status: Solved via in-house Gaia.': 'الحالة: تم الحل عبر Gaia الداخلي.',
+        'Status: Solver preference = In-House Gaia only…': 'الحالة: تفضيل الحلّال = Gaia الداخلي فقط…',
+        'Status: Trying in-house Gaia solver…': 'الحالة: جارِ تجربة حلّال Gaia الداخلي…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (الكل)',
+        'In-House Gaia only': 'Gaia الداخلي فقط',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'يحوّل الحلّال إلى Gaia → ASTAP → Astrometry.net ويبدأ الحل. تُتخطّى الحلّالات غير المُعدّة.',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': 'الخيار «Gaia الداخلي فقط» محدد، لكن لا يوجد كتالوج Gaia مثبّت.',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'حل لوحة المرجع الآن  (Gaia الداخلي → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'جارٍ حل لوحة الإطار المرجعي (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'أدخل source_id لـ Gaia…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': '، تم حل اللوحة مقابل Gaia.',
+        'Plate solve the finished mosaic (in-house Gaia)': 'حل لوحة الفسيفساء المكتملة (Gaia الداخلي)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": 'إعادة حل الفسيفساء المكتملة مقابل كتالوج Gaia المحلي و\nإرفاق ذلك الحل، المرتبط بنجوم من كل لوح، بدلاً من حل\nاللوح المرجعي. يرجع إلى الحل الهندسي إذا فشل.',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (الكل)',
+        'In-House Gaia only': 'Gaia الداخلي فقط',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'اللون الحقيقي: {0} نجمًا مرئيًا بالعين المجردة ملونة من B–V. تحتاج نجوم Gaia إلى أطياف XP — ثبّت مستوى من علامة تبويب المكتبة الطيفية (الساطع جدًا لا يتجاوز ~47 MB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'فسيفساء أي مرشح معروضة. تتشارك الفسيفساءات مساحة واحدة، لذا تتطابق\nبكسلًا ببكسل. «إرسال إلى عرض جديد» يفتحها جميعًا.',
+        'Push {0} Mosaics to New Views  ⇪': 'إرسال {0} فسيفساء إلى عروض جديدة  ⇪',
+        "From the panel's FILTER keyword.": 'من الكلمة المفتاحية FILTER للوح.',
+        'Read from the file name: the panel has no FILTER keyword.': 'قُرئ من اسم الملف: لا يحتوي اللوح على الكلمة المفتاحية FILTER.',
+        'Set by you.': 'حدّدته أنت.',
+        'No filter in the header or the file name.': 'لا يوجد مرشح في الترويسة أو في اسم الملف.',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة. انقر بزر الفأرة الأيمن لتعيين المرشح.',
+        "Each filter's mosaic has its own reference panel.": 'لفسيفساء كل مرشح لوحها المرجعي الخاص.',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': '{0} مرشحات: {1}. فسيفساء واحدة لكل مرشح، وجميعها على مساحة واحدة.',
+        'no filter': 'بلا مرشح',
+        'Filter: {0}': 'المرشح: {0}',
+        'Set Filter…': 'تعيين المرشح…',
+        'Panels with the same filter make one mosaic.': 'الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة.',
+        'Use the Filter From the File': 'استخدام المرشح من الملف',
+        'Set Filter': 'تعيين المرشح',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'مرشح الألواح المحددة. الألواح ذات المرشح نفسه تُكوّن فسيفساء واحدة.\nاتركه فارغًا لعدم تعيين مرشح.',
+        'No filter': 'بلا مرشح',
+        'Opened {0} mosaics as new views, one per filter.': 'تم فتح {0} فسيفساء كعروض جديدة، واحدة لكل مرشح.',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': '{0} فسيفساء جاهزة، واحدة لكل مرشح ({1}) — {2}×{3}، وجميعها على مساحة واحدة',
+    },
+    'PanelTable': {
+        'Filter': 'المرشح',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'مجلد نماذج الذكاء الاصطناعي',
+        'Hardware Acceleration Runtime': 'بيئة تشغيل التسريع العتادي',
+        'Change Folder…': 'تغيير المجلد…',
+        'Use Default Folder': 'استخدام المجلد الافتراضي',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'إعادة نقل بيئة تشغيل التسريع العتادي إلى مجلد البيانات الخاص بـ SASpro.',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'الاحتفاظ بنماذج الذكاء الاصطناعي في مجلد آخر، مثلًا على محرك أقراص بمساحة أكبر، أو استخدام مجلد يحتويها بالفعل. يمكن نقل النماذج المثبتة بالفعل إلى هناك أيضًا.',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'العودة إلى الاحتفاظ بنماذج الذكاء الاصطناعي في مجلد البيانات الخاص بـ SASpro.',
+        'Choose a Folder for the AI Models': 'اختيار مجلد لنماذج الذكاء الاصطناعي',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'يمكن نقل النماذج المثبتة بالفعل إلى المجلد الجديد أيضًا، حتى لا تُحفظ منها نسختان.',
+        'Moving AI Models': 'جارِ نقل نماذج الذكاء الاصطناعي',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'اختيار مجلد لبيئة تشغيل التسريع العتادي',
+        'Moving the Runtime': 'جارِ نقل بيئة التشغيل',
+        'SASpro now keeps the AI models in {0}.': 'يحتفظ SASpro الآن بنماذج الذكاء الاصطناعي في {0}.',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'لا يحتوي ذلك المجلد على كل نماذج Cosmic Clarity بعد. انقر «تنزيل/تحديث النماذج…» لتثبيتها هناك.',
+        'SASpro already keeps the AI models in this folder.': 'يحتفظ SASpro بالفعل بنماذج الذكاء الاصطناعي في هذا المجلد.',
+        'Switch Without Moving': 'استخدامه وترك النماذج مكانها',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'ينتقل إلى المجلد الجديد دون نسخ أي شيء. تبقى النماذج الموجودة في المجلد القديم في مكانها.',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'يحدد متغير البيئة SASPRO_RUNTIME_DIR مجلد بيئة التشغيل. أزِله لتتمكن من اختيار مجلد هنا.',
+        'The runtime is already in this folder.': 'بيئة التشغيل موجودة بالفعل في هذا المجلد.',
+        'The AI models are kept in the runtime folder and move with it.': 'تُحفظ نماذج الذكاء الاصطناعي في مجلد بيئة التشغيل وتنتقل معه.',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'بيئة التشغيل الآن في {0}. يستخدمها SASpro بدءًا من التشغيل التالي، ويحذف النسخة القديمة حينها.',
+        'Location: {0} (your folder)': 'الموقع: {0} (مجلدك)',
+        'From: {0}': 'من: {0}',
+        'To: {0}': 'إلى: {0}',
+        'Files to copy: {0} ({1})': 'الملفات المراد نسخها: {0} ({1})',
+        'Move the Models There': 'نقل النماذج إلى هناك',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'ينسخ النماذج إلى المجلد الجديد، وينتقل إليه، ثم يحذفها من القديم. لا يُحذف شيء ما لم يُنسخ كل ملف.',
+        'Moved the AI models to {0}.': 'تم نقل نماذج الذكاء الاصطناعي إلى {0}.',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'مجلد بيئة التشغيل: {0} (نُقلت: أعد تشغيل SASpro لاستخدامها)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'نُقلت بيئة التشغيل. أعد تشغيل SASpro قبل نقلها مرة أخرى.',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'نقل بيئة تشغيل التسريع العتادي (PyTorch، عدة GB) إلى مجلد آخر، مثلًا على محرك أقراص بمساحة أكبر. تُستخدم بدءًا من التشغيل التالي.',
+        'Files: {0} ({1})': 'الملفات: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'الحالة: المجلد غير موجود (هل محرك الأقراص الخاص به متصل؟)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'اختر مجلدًا لا يقع داخل مجلد النماذج الحالي ولا يحتويه.\n\nالمجلد الحالي: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'لا يستطيع SASpro الكتابة في {0}. اختر مجلدًا آخر، أو تحقق من أذوناته.',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'ملفات موجودة بالفعل في المجلد الجديد (تُحذف من المجلد القديم ولا تُنسخ): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'ملفات تختلف عن نُسخها في المجلد الجديد (تُستخدم نُسخ المجلد الجديد، وتبقى القديمة في مكانها): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'المساحة الحرة في المجلد الجديد: {0}، لا تكفي لنسخ {1}',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'ملفات تختلف عن النُسخ الموجودة بالفعل في المجلد الجديد: {0}. يستخدم SASpro نُسخ المجلد الجديد؛ ولا تزال القديمة في {1}.',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'ملفات تعذّر حذفها من المجلد القديم، ربما لأنها قيد الاستخدام: {0}. يمكنك حذفها بنفسك من {1}.',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'مجلد بيئة التشغيل: {0} (يحدده SASPRO_RUNTIME_DIR)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'اختر مجلدًا لا يقع داخل مجلد بيئة التشغيل الحالي ولا يحتويه.\n\nالمجلد الحالي: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': 'يحتوي {0} بالفعل على بيئة تشغيل SASpro. اختر مجلدًا فارغًا، أو احذف بيئة التشغيل الموجودة هناك أولًا.',
+        'Hardware acceleration will be installed in {0}.': 'سيُثبَّت التسريع العتادي في {0}.',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': 'لا توجد مساحة حرة كافية في {0}: تحتاج بيئة التشغيل إلى {1}، والمساحة الحرة {2}.',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'هل تريد نقل بيئة تشغيل التسريع العتادي ({0}) إلى {1}؟\n\nينسخها SASpro، ويتحقق من أنها تعمل من هناك، ويستخدمها بدءًا من التشغيل التالي. تُحذف النسخة القديمة عند تشغيل SASpro في المرة القادمة.',
+        'Move the Runtime': 'نقل بيئة التشغيل',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'ينسخ بيئة التشغيل ويتحقق منها. إذا فشل النسخ أو ألغيت، فلن يتغير شيء.',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'نُقلت بيئة التشغيل إلى {0}. أعد تشغيل SASpro قبل تثبيتها أو إصلاحها.',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'أُلغي النقل. لم يتغير شيء: لا تزال النماذج في {0}.',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'تعذّر نسخ النماذج: {0}\n\nلم يتغير شيء: لا يزال SASpro يستخدم {1}.',
+        'Runtime folder: {0} (your folder)': 'مجلد بيئة التشغيل: {0} (مجلدك)',
+        'Runtime folder: {0}': 'مجلد بيئة التشغيل: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'أُلغي النقل. لم يتغير شيء: لا تزال بيئة التشغيل في {0}.',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'تعذّر نقل بيئة التشغيل: {0}\n\nلم يتغير شيء: لا يزال SASpro يستخدم {1}.',
+        'Status: incomplete ({0} of {1} core model files)': 'الحالة: غير مكتمل (ملفات النماذج الأساسية: {0} من {1})',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'يمكنك أيضًا سحب علامة التبويب ⧉ لصورة إلى هنا.',
+        '{0} is not one of the choices here.': '{0} ليس من الخيارات المتاحة هنا.',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": 'اسحب علامة التبويب ⧉ إلى حقل الصورة في أداة',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'استخدم هذه الصورة هناك (قناة أو خانة أو صورة مرجعية أو قائمة لوحات)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'لا يوجد HaO3 (بدون نجوم)',
+        'No S2O3 (starless)': 'لا يوجد S2O3 (بدون نجوم)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'أُغلقت صورة كان مربع الحوار هذا يستخدمها. شغّل «إعادة دمج النصوع» مرة أخرى.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': 'تُرك {0} على أنه {1}: على نجوم المقارنة الـ {2} الأقرب إلى الهدف في السطوع واللون، المستبعدة من الملاءمة، أعطى التحويل {3:.3f} mag RMS لكل إطار مقابل {4:.3f} دون تحويل.',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': 'فُحص {0} على نجوم المقارنة الـ {1} الأقرب إلى الهدف في السطوع واللون، المستبعدة من الملاءمة: {2:.3f} mag RMS لكل إطار مع التحويل، و{3:.3f} دونه.',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: نجوم المقارنة قليلة جدًا ({1}) لفحص التحويل على نجوم مستبعدة من الملاءمة.',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'ألوان الكاميرا مضغوطة ({0} = {1:.1f}؛ النظام المتوافق جيدًا قريب من 1)، لذا يضاعف الحد اللوني ضوضاء كل إطار. في المستشعر اللوني يكون السبب غالبًا ضوء الأشعة تحت الحمراء القريبة الذي يصل إلى كل القنوات؛ وعادةً ما يساعد مرشح UV/IR-cut.',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'غير محوَّل: على نجوم المقارنة المستبعدة من الملاءمة، كان التحويل أسوأ من ترك النطاقات كما قيست لهذا الهدف.',
+        'tri-color green (DSLR / OSC)': 'أخضر ثلاثي الألوان (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'أزرق ثلاثي الألوان (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'أحمر ثلاثي الألوان (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'شفاف (بدون مرشح)، أقدار مقارنة V',
+        'clear (unfiltered), R comparison magnitudes': 'شفاف (بدون مرشح)، أقدار مقارنة R',
+        'clear with a blue-blocking filter': 'شفاف مع مرشح حاجب للأزرق',
+        'Strömgren H-beta wide': 'Strömgren H-beta عريض',
+        'Strömgren H-beta narrow': 'Strömgren H-beta ضيق',
+        'near-infrared {0} µm': 'الأشعة تحت الحمراء القريبة {0} µm',
+        'H-alpha continuum': 'طيف H-alpha المتصل',
+        'other': 'أخرى',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'رمز مرشح AAVSO لمجموعة البيانات هذه (R وI من نظام Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'فتح مقطع…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'فتح ملف SER أو فيديو واحد (AVI، MP4، MOV، MKV)، أو تحديد عدة ملفات صور لتحميلها كتسلسل إطارات، مرتبة حسب اسم الملف. يمكنك أيضاً إفلات الملفات على هذه النافذة.',
+        'No clip open.': 'لا يوجد مقطع مفتوح.',
+        'Debayer (color camera)': 'Debayer (كاميرا ملونة)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'تحويل إطارات اللون أحادي اللقطة (Bayer) الخام إلى RGB، للعرض والتحليل والتكديس. عند الإيقاف تُعامل الإطارات كأحادية. لا تأثير على البيانات الأحادية.',
+        'Auto': 'تلقائي',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'ترتيب مرشحات الألوان في مستشعر الكاميرا. «تلقائي» يقرؤه من ترويسة SER؛ ويُفحص الفيديو عند فتحه. إذا بدت الألوان خاطئة، جرّب نمطاً آخر.',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'كتابة الإطارات من البداية إلى النهاية في ملف SER جديد. يُنسخ مصدر SER كما هو؛ ويُحفظ الفيديو أو تسلسل الصور كـ Bayer خام عند اختيار نمط Bayer غير «تلقائي»، وإلا كـ RGB بعمق 8 بت.',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'قسمة كل إطار على Master Flat لإزالة التعتيم الطرفي وظلال الغبار وحلقات نيوتن قبل التحليل والتكديس. اختيار ملف يحدد هذا المربع.',
+        '(no flat chosen)': '(لم يُختر Flat)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'ملف Master Flat. يُدمج فيديو Flat بصيغة .ser بالطريقة أدناه؛ ويُستخدم ملف .tif أو .fit كما هو. يجب أن يطابق حجم المستشعر والتجميع في المقطع.',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'اختر Master Flat (.ser أو .tif أو .fit). اختيار واحد يحدد «تطبيق Master Flat».',
+        'Combine (SER flat)': 'الدمج (SER Flat)',
+        'Median': 'وسيط',
+        'Mean': 'متوسط',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': 'طريقة دمج إطارات فيديو Flat بصيغة .ser. «وسيط» يتجاهل القيم الشاذة مثل إصابات الأشعة الكونية؛ و«متوسط» أنعم قليلاً على ملفات Flat النظيفة. لا يُستخدم لملف Flat مفرد بصيغة .tif أو .fit.',
+        'Display': 'العرض',
+        'Linear': 'خطي',
+        'Levels (1–99.5 %)': 'المستويات (1–99.5 %)',
+        'Autostretch': 'تمدد تلقائي',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'طريقة إظهار العرض للبيانات. خطي: كما التُقطت. المستويات: تمديد بين نقطتي السطوع 1 % و99.5 %. تمدد تلقائي: تمديد قوي للتفاصيل الخافتة. للعرض فقط: لا يتأثر التحليل ولا التكديس.',
+        'Brighten (right) or darken (left) the view. Display only.': 'تسطيع (يميناً) أو تعتيم (يساراً) العرض. للعرض فقط.',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'جاما العرض، من 0.3 إلى 3.0 (1.0 = دون تغيير). التحريك يميناً يُعتم الدرجات المتوسطة، ويساراً يسطعها. للعرض فقط.',
+        'Stretch': 'التمدد',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'تكديس عدة ملفات فيديو واحداً تلو الآخر بإعدادات هذه النافذة. يُضاف المقطع المفتوح هنا إلى القائمة.',
+        'Frames': 'الإطارات',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'المقطع، إطاراً بإطار، مع رسم ROI ومرساة السطح ومركز الكوكب عليه.',
+        'Alignment Points': 'نقاط المحاذاة',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'الصورة المرجعية مع نقاط محاذاتها، بعد «تحليل». أضف النقاط وأزلها بالماوس.',
+        'Blink': 'وميض',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'الإطارات التي ستُكدَّس، محاذاةً، الأفضل أولاً. ارفض السيئ منها واحداً تلو الآخر.',
+        'Result': 'النتيجة',
+        'The last stack.': 'آخر تكديس.',
+        'Fit the whole image in the view': 'ملاءمة الصورة كاملة في العرض',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'جودة الإطارات، من الأفضل (يساراً) إلى الأسوأ (يميناً)، بعد «تحليل». انقر أو اسحب لتحريك خط «احتفاظ» الأصفر؛ وانقر نقراً مزدوجاً لعرض ذلك الإطار. الخط السماوي هو الإطار المعروض على الشاشة؛ والعلامات الحمراء إطارات رُفضت في «وميض».',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'تشغيل المقطع في حلقة، بنحو 30 إطاراً في الثانية (Space). انقر مجدداً للإيقاف المؤقت.',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'عرض أي إطار من المقطع (← و→ ينتقلان إطاراً واحداً عندما يكون تركيز لوحة المفاتيح على العرض).',
+        'Zoom to ROI': 'تكبير إلى ROI',
+        'Zoom the view onto the green ROI box.': 'تكبير العرض على مربع ROI الأخضر.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'اسحب للتحريك، ومرّر للتكبير. Shift+سحب يرسم ROI و{0} يرسم مرساة السطح؛ وأزرار «رسم» على اليمين تفعل الشيء نفسه بسحب عادي.',
+        'Auto-Place': 'وضع تلقائي',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'استبدال كل النقاط بشبكة تلقائية فوق المنطقة الساطعة، وفق «الحجم» و«التباعد» و«أدنى متوسط».',
+        'Remove every point, to place them by hand.': 'إزالة كل النقاط، لوضعها يدوياً.',
+        'Re-align': 'إعادة المحاذاة',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'قياس محاذاة كل إطار مجدداً بهذه النقاط. يفعل «تكديس» ذلك نيابةً عنك عندما تتغير النقاط.',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'النقر الأيسر يضيف نقطة، والنقر الأيمن يزيل أقرب نقطة، والسحب يحرّك العرض. تغيير «الحجم» أو «التباعد» أو «أدنى متوسط» يعيد وضع كل النقاط.',
+        'Previous frame (←)': 'الإطار السابق (←)',
+        'Move through the frames that will be stacked, best first.': 'التنقل عبر الإطارات التي ستُكدَّس، الأفضل أولاً.',
+        'Next frame (→)': 'الإطار التالي (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'استبعاد هذا الإطار من التكديس (أو إعادته) والانتقال إلى التالي. لوحة المفاتيح: R أو Space.',
+        'Keep All': 'الاحتفاظ بالكل',
+        'Put every rejected frame back.': 'إعادة كل الإطارات المرفوضة.',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R أو Space يرفض الإطار (أو يحتفظ به مجدداً) وينتقل؛ وBackspace يفعل ذلك ويعود للخلف؛ و← و→ للتنقل. انقر على العرض أولاً ليصبح تركيز لوحة المفاتيح عليه.',
+        'Open as New Image': 'فتح كصورة جديدة',
+        'Open this stack as a new image window in SASpro.': 'فتح هذا التكديس في نافذة صورة جديدة في SASpro.',
+        'Open each stack as a new image': 'فتح كل تكديس كصورة جديدة',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'فتح كل تكديس مكتمل في نافذة صورة جديدة. ألغِ تحديده لمقارنة التكديسات هنا أولاً وفتح ما تحتفظ به فقط.',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": 'تقييم وضوح كل إطار، وبناء المرجع، ووضع نقاط المحاذاة، وقياس إزاحة كل إطار. اختياري: يشغّله «تكديس» عند الحاجة. شغّله بنفسك لفحص رسم الجودة أو النقاط أو الإطارات قبل التكديس.',
+        'Stack': 'تكديس',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'تكديس الإطارات المحتفظ بها، مرجّحة حسب الجودة، بالإعدادات أعلاه. يشغّل «تحليل» أولاً عندما لا يوجد تحليل أو يتغير إعداد يستخدمه.',
+        'Align': 'محاذاة',
+        'Planetary': 'كوكبي',
+        'Surface': 'سطحي',
+        'Off (already aligned)': 'إيقاف (محاذاة مسبقاً)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'طريقة محاذاة الإطارات.\nكوكبي: يتبع مركز سطوع الكوكب (الصليب الأصفر). للمشتري وزحل والمريخ والزهرة.\nسطحي: يتبع رقعة تحددها على العرض. للقمر أو الشمس أو هدف يملأ الإطار.\nإيقاف: بلا محاذاة، لمقطع محاذى مسبقاً (ملف SER محاذى مُصدَّر).',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'تُستخدم البكسلات الأسطع من هذه القيمة (0–1) لإيجاد مركز الكوكب، المعروض كصليب أصفر على العرض. الأقل يشمل الطرف الخافت؛ والأعلى النواة فقط. الافتراضي 0.05.',
+        'Draw Anchor': 'رسم المرساة',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'ثم اسحب مربعاً على العرض حول معلم مميز عالي التباين (حافة فوهة أو مجموعة بقع شمسية) بعيداً عن حافة الإطار. يتبعه التتبع السطحي عبر كل إطار؛ وتُسقط الإطارات التي يكون فيها خارج المجال.',
+        'Crop to ROI': 'قص إلى ROI',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': 'تحليل وتكديس المنطقة داخل المربع الأخضر فقط (أسرع، ويُبقي الأجسام الساطعة الأخرى خارج التتبع). ارسمه على العرض أو دع «ملاءمة للكوكب» تضعه؛ ويُحدَّد هذا الخيار تلقائياً.',
+        'Draw': 'رسم',
+        'Then drag a box on the view to set the ROI.': 'ثم اسحب مربعاً على العرض لتعيين ROI.',
+        'Fit to Planet': 'ملاءمة للكوكب',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'وضع ROI حول الكوكب، مع هامش لانجرافه، اعتماداً على بضعة إطارات موزعة على المقطع.',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'الحافة اليسرى لـ ROI، ببكسلات الإطار الكامل (زوجية دائماً، مما يحافظ على نمط Bayer سليماً).',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'الحافة العليا لـ ROI، ببكسلات الإطار الكامل (زوجية دائماً).',
+        'Corrections': 'تصحيحات',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'تصحيح الدوران الصغير لكل إطار أيضاً، كما في حامل alt-az دون مدوّر مجال. يدور حول مركز الكوكب (كوكبي) أو مرساة السطح (سطحي).',
+        'Largest rotation': 'أكبر دوران',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'أكبر دوران يُبحث عنه (الافتراضي 10°). ارفعه للمقاطع الطويلة أو دوران المجال السريع؛ البحث الأوسع أبطأ.',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'محاذاة القناتين الحمراء والزرقاء على الخضراء، لإزالة الهوامش اللونية التي يضيفها الغلاف الجوي لكوكب منخفض (أكثر فائدة تحت ارتفاع 30° تقريباً). للتتبع الكوكبي مع تفعيل Debayer فقط.',
+        'Center the planet in the output': 'توسيط الكوكب في الإخراج',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'وضع مركز الكوكب في مركز التكديس بدلاً من موضعه في الإطار المرجعي. للتتبع الكوكبي فقط.',
+        'Best frame': 'أفضل إطار',
+        'Best N frames': 'أفضل N إطار',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'الصورة التي تُحاذى إليها الإطارات. أفضل إطار: أوضح إطار (سريع). أفضل N إطار: متوسط أوضح N إطار، أنعم على البيانات المشوشة. التتبع السطحي يستخدم دائماً الإطار الأول.',
+        'How many of the sharpest frames are averaged into the reference.': 'عدد أوضح الإطارات التي يُحسب متوسطها في المرجع.',
+        'Alignment points': 'نقاط المحاذاة',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'ضلع مربع كل نقطة محاذاة (الافتراضي 64 px). الأكبر أكثر ثباتاً؛ والأصغر يتبع تشوه الرؤية الأدق. تغييره يعيد وضع النقاط.',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'المسافة بين مراكز النقاط (الافتراضي 48 px). تحت حجم المربع تتداخل المربعات. تغييرها يعيد وضع النقاط.',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'لا توضع النقاط إلا حيث يكون متوسط سطوع المرجع (0–1) أعلى من هذه القيمة. ارفعها لإبقائها على القرص الساطع؛ واخفضها لطرف خافت أو خط فاصل. الافتراضي 0.03.',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': 'مفرد: قياس كل نقطة بحجمها المعيّن. متعدد المقاييس: عند 2× و1× و½× الحجم، مع الدمج؛ أبطأ، لكنه أكثر ثباتاً عندما يحتوي المشهد تفاصيل دقيقة وخشنة معاً.',
+        'Brute-force fine alignment': 'محاذاة دقيقة بالقوة الغاشمة',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'تجرّب المحاذاة الدقيقة كل إزاحة ضمن 5 بكسلات بدلاً من النزول تدريجياً من التخمين الأول. أبطأ؛ جرّبها إذا ظلت الإطارات تبدو غير محاذاة.',
+        'Select frames': 'اختيار الإطارات',
+        'Keep': 'احتفاظ',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'حصة الإطارات، الأوضح أولاً، التي تدخل التكديس. أقل = أوضح لكن أكثر ضوضاء. القيمة المعتادة 20–30 %؛ ارفعها في الليالي المستقرة.',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'أو اسحب الخط الأصفر على رسم الجودة؛ وانقر نقراً مزدوجاً على الرسم لرؤية إطار.',
+        'Review in Blink': 'مراجعة في الوميض',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'التنقل عبر الإطارات التي ستُكدَّس ورفض السيئ منها يدوياً.',
+        'Edit Points': 'تحرير النقاط',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'عرض نقاط المحاذاة على المرجع، لإضافتها أو إزالتها بالماوس.',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'قص التكديس إلى المنطقة التي تغطيها كل الإطارات المحتفظ بها، لإزالة الحد الذي يتركه الانجراف ودوران المجال والتشويه المحلي. اتركه معطّلاً عندما يجب أن تتطابق التكديسات في الحجم (R وG وB المكدسة بشكل منفصل، مثلاً).',
+        'Off': 'إيقاف',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'مقياس الإخراج. يمكن لـ Drizzle استعادة التفاصيل عندما تكون عينات الكاميرا ناقصة وتتوفر إطارات جيدة كثيرة. يزداد الوقت بالتربيع: 2× يستغرق نحو 4 أضعاف الوقت.',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'حجم القطرة (pixfrac): مقدار ما يقع من كل بكسل إدخال على شبكة الإخراج الأدق. الأقل أوضح لكن قد يترك فجوات وضوضاء. نحو 0.8 عند 1.5×، و0.7 عند 2×.',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'عرض كل قطرة غاوسية، ببكسلات الإخراج. «تلقائي» = نصف حجم القطرة. الأعلى تغطية أنعم، والأقل أوضح قليلاً.',
+        'Drop size': 'حجم القطرة',
+        'Drop width': 'عرض القطرة',
+        'Planet rotation': 'دوران الكوكب',
+        "Undo the planet's rotation": 'إلغاء دوران الكوكب',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'إعادة تدوير كل إطار على كرة إلى لحظة الإطار المرجعي، حتى يُكدَّس التقاط طويل لكوكب سريع الدوران (المشتري، زحل، المريخ) دون تلطخ. يُقاس القرص والمحور واتجاه الدوران من المقطع. للتتبع الكوكبي فقط.',
+        'Jupiter (System III)': 'المشتري (النظام III)',
+        'Saturn': 'زحل',
+        'Mars': 'المريخ',
+        'Venus (retrograde)': 'الزهرة (تراجعي)',
+        'Mercury': 'عطارد',
+        'Uranus (retrograde)': 'أورانوس (تراجعي)',
+        'Neptune': 'نبتون',
+        'Moon': 'القمر',
+        'Custom rate': 'معدل مخصص',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'الكوكب، لمعرفة معدل دورانه (ولتحديد حجم الكرة داخل الحلقات في حالة زحل). معدل مخصص: أدخل المعدل بنفسك.',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'معدل الدوران بالدرجات في الدقيقة؛ يحدده الكوكب، ويمكن تعديله مع «معدل مخصص». يُقاس الاتجاه من المقطع، لذا نادراً ما تهم الإشارة.',
+        'From the clip': 'من المقطع',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'فقط لمقطع لا يحمل أوقات إطارات (لا طوابع زمنية SER، ولا معدل إطارات فيديو): معدل إطارات الالتقاط، ليُعرف وقت كل إطار.',
+        'Planet': 'الكوكب',
+        'Rate': 'المعدل',
+        'Frame rate': 'معدل الإطارات',
+        'Set Disk…': 'تعيين القرص…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'اختياري، بعد «تحليل»: حدّد قرص الكوكب ومحوره على المرجع بنفسك، إذا كانت الملاءمة التلقائية غير دقيقة (يذكر السجل ما استُخدم).',
+        'Automatic': 'تلقائي',
+        'Forget the disk set by hand and measure it from the clip again.': 'تجاهل القرص المعيّن يدوياً وقياسه من المقطع مجدداً.',
+        'Use the axis from Set Disk': 'استخدام المحور من «تعيين القرص»',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'استخدام زاوية المحور المعيّنة يدوياً. ألغِ تحديده لقياس المحور من المقطع بدلاً من ذلك، وهو الأفضل لقرص مستدير مثل المريخ، حيث لا يُرى المحور في المحيط الخارجي.',
+        'Export Aligned SER…': 'تصدير SER المحاذى…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'اختياري، بعد «تحليل»: حفظ الإطارات، محاذاةً مسبقاً، كملف SER جديد، لإعادة تكديس سريعة مع ضبط «التتبع» على «إيقاف» أو لاستخدامها في برامج أخرى.',
+        'Anchor needed': 'المرساة مطلوبة',
+        'Not run yet': 'لم يُشغَّل بعد',
+        'Settings changed: run again': 'تغيّرت الإعدادات: أعد التشغيل',
+        'Points changed: re-align': 'تغيّرت النقاط: أعد المحاذاة',
+        '✓ {0} frames': '✓ الإطارات: {0}',
+        '{0} of {1} frames, {2} rejected by hand': 'الإطارات: {0} من {1}، المرفوضة يدوياً: {2}',
+        '{0} of {1} frames': 'الإطارات: {0} من {1}',
+        '{0} frames': 'الإطارات: {0}',
+        '✓ Stacked': '✓ تم التكديس',
+        'Frames {0}–{1}': 'الإطارات {0}–{1}',
+        'All frames': 'كل الإطارات',
+        '{0}, adjusted': '{0}، معدَّل',
+        'field rotation': 'دوران المجال',
+        'dispersion': 'التشتت',
+        'centered': 'موسَّط',
+        '{0} px, every {1} px': '{0} px، كل {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · القطرة {1:.2f}',
+        'Planetary tracking only': 'للتتبع الكوكبي فقط',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/دقيقة',
+        'Anchor: not set': 'المرساة: غير معيّنة',
+        'Anchor: outside the ROI': 'المرساة: خارج ROI',
+        'Anchor: {0}×{1} at ({2}, {3})': 'المرساة: {0}×{1} عند ({2}، {3})',
+        'Disk and axis: measured from the clip.': 'القرص والمحور: مَقيسان من المقطع.',
+        'The disk was set for another ROI; it is measured from the clip.': 'عُيّن القرص لـ ROI آخر؛ لذا يُقاس من المقطع.',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'القرص معيّن يدوياً: نصف القطر {0:.0f} px، المحور {1:.0f}°.',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'القرص معيّن يدوياً: نصف القطر {0:.0f} px؛ والمحور مَقيس من المقطع.',
+        'No flat chosen yet: click Browse…': 'لم يُختر Flat بعد: انقر «تصفح…»',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} MB)',
+        'Fit ({0:.0f} %)': 'ملاءمة ({0:.0f} %)',
+        'Open Planetary Clip': 'فتح مقطع كوكبي',
+        'Planetary clips': 'مقاطع كوكبية',
+        'Images': 'الصور',
+        'RAW camera': 'كاميرا RAW',
+        'All files': 'كل الملفات',
+        'Could not open the clip:\n{0}': 'تعذر فتح المقطع:\n{0}',
+        'frame times known': 'أوقات الإطارات معروفة',
+        'no frame times': 'لا أوقات للإطارات',
+        'image sequence': 'تسلسل صور',
+        'video': 'فيديو',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · الإطارات: {2} · {3} بت · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'تبدو الإطارات كفسيفساء Bayer خام: عُيّن النمط على RGGB. إذا بدت الألوان خاطئة، اختر نمط مستشعرك من «نمط Bayer».',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'افتح مقطعاً للبدء: ملف SER أو فيديو، أو مجموعة صور. يمكنك أيضاً إفلات الملفات هنا.',
+        'rejected by hand': 'مرفوض يدوياً',
+        'kept': 'محتفظ به',
+        'not kept': 'غير محتفظ به',
+        'quality rank {0} of {1} · {2}': 'ترتيب الجودة {0} من {1} · {2}',
+        '{0} points': 'النقاط: {0}',
+        'Kept {0} of {1} frames': 'الإطارات المحتفظ بها: {0} من {1}',
+        'drizzle {0}×': 'Drizzle {0}×',
+        'derotated': 'أُلغي الدوران',
+        'auto-cropped': 'قُصّ تلقائياً',
+        'Rejected': 'مرفوض',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'يجب أن تقع المرساة داخل مربع ROI الأخضر. ارسمها مجدداً داخل المربع، أو ألغِ تحديد «قص إلى ROI».',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'لم يُعثر على كوكب فوق العتبة. اخفض «العتبة»، أو ارسم ROI بنفسك بزر «رسم».',
+        'Choose Master Flat': 'اختيار Master Flat',
+        'Flat files': 'ملفات Flat',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'يكدّس Drizzle على شبكة إخراج أدق، بعدد بكسلات أكبر بـ 1.5 إلى 4 أضعاف في كل اتجاه. يمكنه استعادة التفاصيل عندما تكون عينات الكاميرا للكوكب ناقصة (نسب بؤرية قصيرة) وتتوفر إطارات جيدة كثيرة. وعندما تكون الصورة جيدة العيّنات أصلاً، أو تكون الرؤية سيئة، فإنه في الغالب يكبّر الضبابية والضوضاء.\n\nيزداد الوقت بمربع المقياس: 1.5× يستغرق نحو 2.25 ضعف الوقت، و2× نحو 4 أضعاف، و3× نحو 9 أضعاف.\n\nحجم القطرة (pixfrac) هو مقدار ما يقع من كل بكسل إدخال على شبكة الإخراج. الأصغر أوضح لكن قد يترك فجوات وضوضاء. ابدأ بـ 1.5× مع 0.8؛ وارفع حجم القطرة إذا بدت النتيجة مرقّطة.',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} من {1} · الإطار {2} · الجودة {3:.4g}',
+        '{0} rejected': 'المرفوضة: {0}',
+        'Open a clip first: a SER or video file, or a set of images.': 'افتح مقطعاً أولاً: ملف SER أو فيديو، أو مجموعة صور.',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'يتبع التتبع السطحي رقعة تحددها. اسحب مربعاً على العرض حول معلم مميز، كحافة فوهة أو مجموعة بقع شمسية، بعيداً عن حافة الإطار.',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': '«تطبيق Master Flat» محدد لكن لم يُختر Flat. اختر واحداً، أو ألغِ تحديده.',
+        'The run stopped with an error; the log has the details.': 'توقف التشغيل بخطأ؛ التفاصيل في السجل.',
+        'Re-aligning…': 'جارِ إعادة المحاذاة…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'كل الإطارات ضمن «احتفاظ %» مرفوضة. أعد بعضها، أو ارفع «احتفاظ %».',
+        'Stacking…': 'جارِ التكديس…',
+        'Run Analyze first: the export uses the alignment it measures.': 'شغّل «تحليل» أولاً: يستخدم التصدير المحاذاة التي يقيسها.',
+        'Kept frames only ({0})': 'الإطارات المحتفظ بها فقط ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'فقط الإطارات ضمن «احتفاظ %»، ناقص ما رُفض في «وميض».',
+        'Apply the field rotation correction': 'تطبيق تصحيح دوران المجال',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'إعادة تدوير كل إطار إلى اللحظة المرجعية، بإعدادات «دوران الكوكب».',
+        'Apply the local warp': 'تطبيق التشويه المحلي',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'تطبيق التشويه المحلي لكل إطار المقاس عند نقاط المحاذاة أيضاً (تشوه الرؤية المحلي)، لا الإزاحة الكلية فقط.',
+        'Export…': 'تصدير…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'تم حفظ SER المحاذى:\n{0}\n\nلإعادة تكديسه بسرعة، افتحه هنا بـ «فتح مقطع…»، واضبط «التتبع» على «إيقاف»، ثم انقر «تكديس». المحاذاة موجودة في الإطارات أصلاً؛ و«تحليل» يقيّمها فقط ويضع النقاط للتشويه المحلي.',
+        'Canceling… (finishing the current frame)': 'جارِ الإلغاء… (إنهاء الإطار الحالي)',
+        'Trimmed SER Saved': 'تم حفظ SER المقتطع',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'حُفظت الإطارات من {0} إلى {1} (العدد: {2}) في:\n{3}',
+        'Open It Here': 'فتحه هنا',
+        'Replaces the clip open now with the trimmed one.': 'يستبدل المقطع المفتوح حالياً بالمقطع المقتطع.',
+        'Not Now': 'ليس الآن',
+        'Could not save the trimmed SER:\n{0}': 'تعذر حفظ SER المقتطع:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'شغّل «تحليل» أولاً: يُحدَّد القرص على صورته المرجعية.',
+        'A Run Is Still Going': 'لا يزال تشغيل قيد التنفيذ',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'إذا أغلقت الآن، يستمر التشغيل في الخلفية حتى ينتهي، ولن تُستخدم نتيجته.',
+        'Close Anyway': 'الإغلاق على أي حال',
+        'The run ends on its own; nothing is opened or saved from it.': 'ينتهي التشغيل من تلقاء نفسه؛ ولا يُفتح أو يُحفظ منه شيء.',
+        'Keep Working': 'مواصلة العمل',
+        '⌃⇧-drag': '⌃⇧-سحب',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+سحب',
+        'Planetary Stacker': 'مكدس الكواكب',
+        'Bayer pattern': 'نمط Bayer',
+        'Trim': 'اقتطاع',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'أول إطار يُحتفظ به في SER المقتطع (أرقام الإطارات تبدأ من 0).',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'آخر إطار يُحتفظ به في SER المقتطع، ويُضمَّن. لا يمكن أن يسبق إطار البداية.',
+        'Start frame': 'إطار البداية',
+        'End frame': 'إطار النهاية',
+        'Save Trimmed SER…': 'حفظ SER المقتطع…',
+        'Calibration': 'معايرة',
+        'Apply master flat': 'تطبيق Master Flat',
+        'Browse…': 'تصفح...',
+        'Brightness': 'السطوع',
+        'Gamma': 'جاما',
+        'Batch Stack…': 'تكديس دفعي…',
+        'Zoom Out': 'تصغير',
+        'Zoom In': 'تكبير',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'عرض الصورة بنسبة 100 % (بكسل شاشة واحد لكل بكسل صورة)',
+        'Fit': 'ملائمة',
+        'Log': 'سجل',
+        'Clear': 'مسح',
+        'Size': 'الحجم',
+        'Spacing': 'التباعد',
+        'Min mean': 'أدنى متوسط',
+        'Reject': 'رفض',
+        'Analyze': 'تحليل',
+        'Tracking': 'التتبع',
+        'Threshold': 'العتبة',
+        'Width of the ROI in pixels (always even).': 'عرض ROI بالبكسل (زوجي دائماً).',
+        'Height of the ROI in pixels (always even).': 'ارتفاع ROI بالبكسل (زوجي دائماً).',
+        'Correct field rotation': 'تصحيح دوران المجال',
+        'Correct atmospheric dispersion': 'تصحيح التشتت الجوي',
+        'Reference': 'مرجع',
+        'Single': 'مفرد',
+        'Multi-scale (2× / 1× / ½×)': 'متعدد المقاييس (2× / 1× / ½×)',
+        'Scale': 'مقياس',
+        'Auto-crop edges': 'قص الحواف تلقائيًا',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'ما يفعله Drizzle، وما يكلفه، ومتى يفيد',
+        'Loading frames…': 'جارِ تحميل الإطارات…',
+        'Opening': 'جارِ الفتح',
+        'Loading frames… {0}/{1}': 'جارِ تحميل الإطارات… {0}/{1}',
+        'unknown error': 'خطأ غير معروف',
+        'Analyzing…': 'جارِ التحليل…',
+        'Export Aligned SER': 'تصدير SER المحاذى',
+        'All frames ({0})': 'كل الإطارات ({0})',
+        'Write each frame with its measured field rotation undone.': 'كتابة كل إطار مع إلغاء دوران المجال المقاس له.',
+        'Cancel': 'إلغاء',
+        'Save Aligned SER': 'حفظ SER المحاذى',
+        'Exporting aligned SER…': 'جارِ تصدير SER المحاذى…',
+        'Save Trimmed SER': 'حفظ SER المقتطع',
+        'Exporting trimmed SER…': 'جارِ تصدير SER المقتطع…',
+        'Exporting trimmed SER… {0}/{1}': 'جارِ تصدير SER المقتطع… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'ميل خط الاستواء (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'مدى انفتاح خط استواء الكوكب ظاهرياً: جيب ميل قطبه نحوك أو بعيداً عنك. 0 = خط الاستواء مرئي من الحافة، كخط مستقيم عبر القرص. المشتري قرب 0.05؛ ويصل المريخ وزحل إلى نحو 0.4. ليس تفلطح القرص، الذي لا يغيّره «كشف القرص تلقائياً» هنا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'المصدر A معاينة لصورة أحادية والمصدر B ملوّن، لذا تكون النتيجة ملوّنة ولا يمكن إعادتها إلى المعاينة. أفلت الإعداد المسبق على الصورة الكاملة بدلًا من ذلك.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'رسم ROI',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'انقر، ثم اسحب مربعاً على العرض حول الهدف. تُحلَّل هذه المنطقة وحدها وتُكدَّس: أسرع، وتبقى الأجسام الساطعة الأخرى خارج التتبع. يلغي Esc العملية.',
+        'Remove the ROI: the whole frame is used again.': 'إزالة ROI: يُستخدم الإطار كاملاً من جديد.',
+        'Remove the surface anchor.': 'إزالة مرساة السطح.',
+        'ROI: whole frame': 'ROI: الإطار كاملاً',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1} عند ({2}، {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'اسحب مربعاً على العرض لتعيين ROI. يلغي Esc العملية.',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'اسحب مربعاً حول معلم واضح عالي التباين ليكون مرساة السطح. يلغي Esc العملية.',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'يتبع التتبع السطحي رقعة تحددها: انقر «رسم المرساة»، ثم اسحب مربعاً على العرض حول حافة فوهة أو معلم واضح آخر.',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'يجب أن تقع المرساة داخل مربع ROI الأخضر. ارسمها مجدداً داخل المربع، أو امسح ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'لم يُعثر على كوكب فوق العتبة. اخفض «العتبة»، أو ارسم ROI بنفسك بزر «رسم ROI».',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'التسجيل ما زال قيد التشغيل. يمكنك إغلاق هذه النافذة عند انتهائه.',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'الحالة: جارٍ تجهيز {0} (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'لا توجد صورة في HDU الأساسية',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "تعذر تجهيز '{0}' (ملف BOTTOM-UP FITS) للتسجيل: {1}؛ تخطٍّ.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': 'تعذرت محاذاة أيٍّ من الأهداف الـ {0} مع المرجع، لذا لم يُكتب شيء. تضع طرق WCS كل هدف وفق حل اللوحة الخاص به وتتخطى الأهداف التي لا تملك حلًّا.',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': 'تعذرت محاذاة أيٍّ من الأهداف الـ {0} مع المرجع، لذا لم يُكتب شيء. تحقق من أن المرجع يُظهر الجزء نفسه من السماء الذي تُظهره الأهداف.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'إطارات Bayer (OSC):',
+        'Bayer Frames': 'إطارات Bayer',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'تُعايَر إطارات Bayer قبل إزالة Bayer منها، لذا يجب أن تكون الإطارات الرئيسية (masters) إطارات خامًا (Bayer) بالحجم الكامل من الكاميرا نفسها.',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'جارٍ معايرة إطارات Bayer قبل إزالة Bayer: إعادة تحميلها…',
+        'Debayer method:': 'طريقة إزالة Bayer:',
+        'Debayer on load (color)': 'إزالة Bayer عند التحميل (ألوان)',
+        'Debayering {0} ({1}).': 'إزالة Bayer {0} ({1}).',
+        'Measure as mono': 'القياس كأحادي',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'إطارات خام من كاميرا ملونة (OSC أو DSLR)، لون واحد لكل بكسل.\n\nإزالة Bayer عند التحميل: تُزال Bayer من كل إطار أثناء تحميله، فتُقاس R وG وB\nكلٌّ على حدة. يحتاج إلى ذلك تصدير AAVSO متعدد النطاقات وتصدير B وV وR المحوَّل.\nتشغل الإطارات ثلاثة أضعاف الذاكرة ومساحة القرص.\n\nالقياس كأحادي: تُجمَّع الفسيفساء (binning) بمعامل زوجي وتُقاس\nكنطاق واحد، دون ألوان.\n\nالإطارات التي هي RGB أصلًا تُقاس بالألوان في كلتا الحالتين.\nملفات RAW من Fujifilm X-Trans تُقاس كأحادية. يُطبَّق ذلك\nعند تحميل الإطارات في المرة القادمة.',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'خوارزمية إزالة الفسيفساء المستخدمة عند إزالة Bayer من الإطارات أثناء التحميل.\nRCD هي الافتراضية، كما في أداة إزالة Bayer؛ وBilinear هي الأسرع.\nبعد ذلك تُجمَّع الإطارات (binning) مثل أي إطارات أخرى، لذا تهم الطريقة هنا\nأقل مما تهم في صورة ستنظر إليها.',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master dark لا يطابق حجم الإطارات ({0} من {1})، لذا لم يُطبَّق عليها.',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'Master flat لا يطابق حجم الإطارات ({0} من {1})، لذا لم يُطبَّق عليها.',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'لا توجد مساحة قرص حرة كافية في المجلد المؤقت للاحتفاظ بهذه الإطارات ({0}) بالألوان، لذا ستُقاس كأحادية هذه المرة: لا قياس ضوئي لكل قناة ولا تصدير AAVSO متعدد النطاقات. حمِّل إطارات أقل أو حرِّر بعض المساحة للألوان.',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'قيست إطارات Bayer (OSC) هذه كأحادية. للحصول على B وV وR، اضبط «إطارات Bayer (OSC)» على «إزالة Bayer عند التحميل» في الإعدادات (زر المفتاح) ثم حمِّلها مرة أخرى.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'هناك تشغيل جارٍ: يُفتح هذا عند انتهائه.',
+        'Run Analyze first: it places the alignment points on its reference image.': 'شغّل «تحليل» أولاً: فهو يضع نقاط المحاذاة على صورته المرجعية.',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'شغّل «تحليل» أولاً: يعرض «وميض» الإطارات التي رتّبها، الأفضل أولاً.',
+        'Run Stack first: Result shows the stack.': 'شغّل «تكديس» أولاً: تعرض «النتيجة» التكديس.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'أقرب مصدر Gaia ({0}):',
+        'local Gaia library': 'مكتبة Gaia المحلية',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nلا يوجد مصدر Gaia ضمن 15″ أيضًا ({1}).\n\nموضع النجم: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: {0} نجم، {1} ملونة من أطياف XP المحلية',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'الملفات ذات الاسم الفارغ يُطلب اسمها عند تشغيل الخريطة.\n\nالبيانات: مكتبة Gaia المحلية في SASpro (النجوم)، Gaia DR3 (درب التبانة)، HYG 4.1 (النجوم الساطعة والأسماء والألوان، CC BY-SA)، OpenNGC (الكتالوج وحدود السدم، CC BY-SA)، خرائط Finkbeiner H-alpha وغبار SFD (NASA LAMBDA)، Dobashi et al. 2011 امتصاص 2MASS (السحب المظلمة)، RCW وvan den Bergh 1966 وCederblad 1946 وDutra & Bica 2002 (السدم، VizieR)، d3-celestial (الأبراج، BSD)، كتالوجات SASpro.',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'جميع النجوم الأخرى، من مكتبة Gaia المحلية في SASpro (الألوان من أطياف XP عند تثبيتها)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'البيانات: ESA/Gaia/DPAC، HYG 4.1، OpenNGC، d3-celestial',
+        'Gaia (local)': 'Gaia (محلي)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'قراءة النجوم الساطعة من مكتبة Gaia المحلية\n(مرة واحدة فقط، بضع دقائق)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'يشغّل سلسلة الحلّالات Gaia → ASTAP → Astrometry.net على master النهائي (وmaster المقصوص تلقائيًا، إن كان مفعّلًا) قبل الحفظ. يُدمج WCS المحلول في ترويسة FITS المحفوظة.',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'جارٍ التعزيز بـ Gaia المحلي (إن كان مفعّلًا)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'تعذر الوصول إلى SIMBAD.\n\n{0}\n\nالمرايا التي جُرّبت:\n{1}\n\nيتعرض CDS (ستراسبورغ) لانقطاعات مجدولة وغير مجدولة؛ تحقق من https://cds.unistra.fr/ وحاول مرة أخرى لاحقًا.\n\nالبحث عن الأجرام الصغيرة وبحث VizieR العميق وتعزيز Gaia المحلي لا تعتمد على SIMBAD.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

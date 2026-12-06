@@ -6638,6 +6638,88 @@ def _open_mmimages_parallel(paths, workers: int):
     return sources
 
 
+def _mmimage_hw_color(src) -> tuple:
+    """(H, W, is_color) of an open _MMImage, as read_tile_into reads it.
+    .shape is the on-disk shape, so a color FITS can report (3, H, W)."""
+    shp = tuple(int(s) for s in src.shape)
+    if len(shp) == 2:
+        return shp[0], shp[1], False
+    if getattr(src, "_kind", "") == "fits":
+        sa = src._spat_axes
+        return shp[sa[0]], shp[sa[1]], src._color_axis is not None
+    return shp[0], shp[1], shp[2] >= 3
+
+
+def _drop_odd_size_frames(sources, paths, H, W, C):
+    """Leave out the frames of a master group that are not the group's size.
+
+    The group is sized from its first frame (H, W, C) and every frame is read
+    into a buffer that size. Its frames share one header size, since that is
+    how they were grouped, but the pixels are what get read: a frame that read
+    another size crashed the whole build in np.copyto with no file name ("could
+    not broadcast input array from shape (16,5472,1) into shape (16,5496,1)",
+    a 2.2.0.post1 master-flat crash report). A color frame in a mono or Bayer
+    group, or the reverse, reads without an error but as the wrong data, so it
+    is left out too.
+
+    Returns (sources, paths, odd): the frames to stack, their paths, and
+    [(path, (h, w, is_color))] for the frames left out, which are closed. When
+    the group's size is not a clear majority, nothing is stacked: sources
+    comes back empty (all closed) and paths lists the frames of the group's
+    size, for the report. A frame whose size cannot be read is kept, and the
+    reader decides.
+    """
+    want = (int(H), int(W), int(C) == 3)
+    keep_s, keep_p, odd, drop = [], [], [], []
+    for s, p in zip(sources, paths):
+        try:
+            got = _mmimage_hw_color(s)
+        except Exception:
+            got = want
+        if got == want:
+            keep_s.append(s)
+            keep_p.append(p)
+        else:
+            odd.append((p, got))
+            drop.append(s)
+    if drop:
+        _close_mmimages(drop)
+    if odd and len(odd) >= len(keep_s):
+        _close_mmimages(keep_s)
+        keep_s = []
+    return keep_s, keep_p, odd
+
+
+def _log_odd_size_frames(log, kind, H, W, C, paths, odd, built):
+    """Report _drop_odd_size_frames: the sizes found, and the frames that do
+    not have the most common one. `paths` are the frames of the group's size;
+    `built` says whether the master is still made from them."""
+    def _name(shape):
+        h, w, color = shape
+        return f"{w}x{h} {'color' if color else 'mono'}"
+
+    want = (int(H), int(W), int(C) == 3)
+    by_shape = {want: list(paths)}
+    for p, shape in odd:
+        by_shape.setdefault(shape, []).append(p)
+    ranked = sorted(by_shape.items(), key=lambda kv: -len(kv[1]))
+    counts = ", ".join(f"{_name(s)} x{len(v)}" for s, v in ranked)
+    if built:
+        log(f"⚠️ This group's {kind}s are not all one size ({counts}). Building the "
+            f"master from the {len(paths)} {_name(want)} frames; left out:")
+    else:
+        log(f"❌ This group's {kind}s are not all one size ({counts}), and its first "
+            f"frame's size, {_name(want)}, is not a clear majority. Skipping the group "
+            f"rather than building it from the wrong frames: remove the frames that "
+            f"don't belong, then build again. The odd ones:")
+    stray = [(p, s) for s, v in ranked[1:] for p in v]
+    for p, s in stray[:25]:
+        log(f"   ❌ {_name(s)}  {os.path.basename(os.path.dirname(p))}"
+            f"{os.sep}{os.path.basename(p)}")
+    if len(stray) > 25:
+        log(f"   … and {len(stray) - 25} more")
+
+
 def _wait_pumping(fut, poll: float = 0.05):
     """fut.result() for the master builders, which run on the GUI thread:
     keep the window (and its Cancel button) alive while a load or save runs."""
@@ -18041,7 +18123,7 @@ class StackingSuiteDialog(QDialog):
         out_row1.addSpacing(24)
         self.platesolve_master_cb = QCheckBox(self.tr("Plate solve master(s) before saving"))
         self.platesolve_master_cb.setToolTip(self.tr(
-            "Runs the Gaia DR3 → ASTAP → Astrometry.net solver waterfall on the final "
+            "Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final "
             "master (and auto-cropped master, if enabled) before saving. The solved "
             "WCS is merged into the saved FITS header."
         ))
@@ -22922,9 +23004,13 @@ class StackingSuiteDialog(QDialog):
 
         def _prepare(gk):
             try:
-                return {"sources": _open_mmimages_parallel(dark_files_by_group[gk], read_workers)}
+                sources = _open_mmimages_parallel(dark_files_by_group[gk], read_workers)
             except Exception as e:
                 return {"error": str(e)}
+            H, W, C = group_shapes[gk][:3]
+            sources, files, odd = _drop_odd_size_frames(
+                sources, dark_files_by_group[gk], H, W, C)
+            return {"sources": sources, "files": files, "odd": odd}
 
         def _submit_prep(idx: int):
             if 0 <= idx < len(eligible_groups):
@@ -22968,14 +23054,6 @@ class StackingSuiteDialog(QDialog):
                 QApplication.processEvents()
 
                 height, width, channels, chunk_height, chunk_width = group_shapes[gk]
-                N = len(file_list)
-
-                algo_name, params, cpu_label = _select_reducer("dark", N)
-                use_gpu = (bool(self._hw_accel_enabled()) and _torch_ok()
-                           and _gpu_algo_supported(algo_name) and _rejection_gpu_ok())
-                algo_brief = ("GPU" if use_gpu else "CPU") + " " + algo_name
-                self.update_status(f"⚙️ {algo_brief} selected for {N} frames (channels={channels})")
-                QApplication.processEvents()
 
                 # --- this group's frames (usually loaded while the last one stacked) ---
                 _submit_prep(gi)
@@ -22986,7 +23064,23 @@ class StackingSuiteDialog(QDialog):
                     _submit_prep(gi + 1)
                     continue
                 sources = prep["sources"]
+                if prep["odd"]:
+                    _log_odd_size_frames(self.update_status, "dark", height, width, channels,
+                                         prep["files"], prep["odd"], built=bool(sources))
+                if not sources:
+                    QApplication.processEvents()
+                    _submit_prep(gi + 1)
+                    continue
+                file_list = prep["files"]
+                N = len(file_list)
                 live_sources[:] = sources
+
+                algo_name, params, cpu_label = _select_reducer("dark", N)
+                use_gpu = (bool(self._hw_accel_enabled()) and _torch_ok()
+                           and _gpu_algo_supported(algo_name) and _rejection_gpu_ok())
+                algo_brief = ("GPU" if use_gpu else "CPU") + " " + algo_name
+                self.update_status(f"⚙️ {algo_brief} selected for {N} frames (channels={channels})")
+                QApplication.processEvents()
                 if pd.cancelled:
                     self.update_status("⛔ Master Dark creation cancelled.")
                     break
@@ -23886,7 +23980,9 @@ class StackingSuiteDialog(QDialog):
 
         def _prepare_group(gk):
             """Open the group's flats + estimate per-frame scales.
-            Returns {'scales', 'sources', 'dark_arr'} or {'error': msg}."""
+            Returns {'scales', 'sources', 'dark_arr', 'files', 'odd'} or
+            {'error': msg}; 'sources' is empty when the group is skipped for
+            frames of mixed sizes (_drop_odd_size_frames)."""
             plan = group_plan[gk]
             file_list = plan["file_list"]
             dark_entry = dark_cache.get(plan["dark_path"]) if plan["dark_path"] else None
@@ -23901,6 +23997,10 @@ class StackingSuiteDialog(QDialog):
                 sources = _open_mmimages_parallel(file_list, open_workers)
             except Exception as e:
                 return {"error": f"memmap open failed: {e}"}
+            sources, file_list, odd = _drop_odd_size_frames(
+                sources, file_list, plan["H"], plan["W"], plan["C"])
+            if not sources:
+                return {"sources": [], "files": file_list, "odd": odd}
 
             try:
                 if plan["is_bayer"]:
@@ -23917,7 +24017,8 @@ class StackingSuiteDialog(QDialog):
                 _close_mmimages(sources)
                 return {"error": f"scale estimation failed: {e}"}
 
-            return {"scales": scales, "sources": sources, "dark_arr": dark_arr}
+            return {"scales": scales, "sources": sources, "dark_arr": dark_arr,
+                    "files": file_list, "odd": odd}
 
         def _submit_prep(idx: int):
             if 0 <= idx < len(eligible_groups):
@@ -24003,6 +24104,15 @@ class StackingSuiteDialog(QDialog):
                     continue
 
                 sources  = prep["sources"]
+                if prep["odd"]:
+                    _log_odd_size_frames(self.update_status, "flat", height, width, channels,
+                                         prep["files"], prep["odd"], built=bool(sources))
+                if not sources:
+                    QApplication.processEvents()
+                    _submit_prep(gi + 1)
+                    continue
+                file_list = prep["files"]
+                N         = len(file_list)
                 scales   = prep["scales"]
                 dark_arr = prep["dark_arr"]
                 live_sources[:] = sources
@@ -37143,11 +37253,11 @@ class StackingSuiteDialog(QDialog):
         return hdr
 
     def _plate_solve_waterfall(self, img_array, header, *, label="frame", status_cb=None):
-        """Run the Gaia DR3 → ASTAP → Astrometry.net solver waterfall, UNGATED by the
+        """Run the Gaia → ASTAP → Astrometry.net solver waterfall, UNGATED by the
         master-solve setting. Returns (ok, solved_header | error_msg). Thread-safe:
         hops to the GUI thread when required."""
         log = status_cb or self.update_status
-        log(f"🔭 Plate solving {label} (Gaia DR3 → ASTAP → Astrometry.net)…")
+        log(f"🔭 Plate solving {label} (Gaia → ASTAP → Astrometry.net)…")
         QApplication.processEvents()
         try:
             if QThread.currentThread() is self._gui_thread:

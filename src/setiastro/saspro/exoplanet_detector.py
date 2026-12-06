@@ -1243,7 +1243,7 @@ _PREFERRED_NAME_PREFIXES = (
 
 # Deprioritise plain Gaia identifiers.
 _DEPRIORITIZED_NAME_PREFIXES = (
-    "Gaia DR3 ", "Gaia DR2 ", "Gaia DR1 ", "Gaia EDR3 ",
+    "Gaia DR4 ", "Gaia DR3 ", "Gaia DR2 ", "Gaia DR1 ", "Gaia EDR3 ",
 )
 
 
@@ -1820,7 +1820,8 @@ class ExoPlanetWindow(QDialog):
                    "bls_duration_min_frac", "bls_duration_max_frac",
                    "bls_n_durations")
     _RESET_KEYS = ("Exoplanet/egain", "Exoplanet/bin_mode", "Exoplanet/gpu_detect",
-                   "Exoplanet/adc_bits", "Exoplanet/night_to_night")
+                   "Exoplanet/adc_bits", "Exoplanet/night_to_night",
+                   "Exoplanet/debayer", "Exoplanet/debayer_method")
 
     def _reset_to_factory(self):
         """Detection, screening and Settings… options back to their defaults.
@@ -1977,6 +1978,43 @@ class ExoPlanetWindow(QDialog):
             "Raw colour mosaics always bin by an even factor.  Applies when\n"
             "frames are next loaded."))
         fb.addRow(self.tr("Software binning:"), self.bin_combo)
+        self.debayer_combo = QComboBox()
+        self.debayer_combo.addItem(self.tr("Debayer on load (color)"), "debayer")
+        self.debayer_combo.addItem(self.tr("Measure as mono"), "mono")
+        _di = self.debayer_combo.findData(self._debayer_setting())
+        self.debayer_combo.setCurrentIndex(_di if _di >= 0 else 0)
+        self.debayer_combo.setToolTip(self.tr(
+            "Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\n"
+            "Debayer on load: each frame is debayered as it loads, so R, G and B\n"
+            "are measured separately. The multi-band and transformed B, V, R AAVSO\n"
+            "exports need this. The frames take three times the memory and disk.\n\n"
+            "Measure as mono: the mosaic is binned by an even factor and measured\n"
+            "as one band, with no color.\n\n"
+            "Frames that are already RGB are measured in color either way.\n"
+            "Fujifilm X-Trans RAW files are measured as mono.  Applies when\n"
+            "frames are next loaded."))
+        fb.addRow(self.tr("Bayer (OSC) frames:"), self.debayer_combo)
+        self.debayer_method_combo = QComboBox()
+        # Algorithm names as in the Debayer tool.
+        for _lab, _tok in (("RCD (Ratio-Corrected)", "rcd"),
+                           ("AHD (Adaptive Homogeneity-Directed)", "ahd"),
+                           ("VNG (Variable Number of Gradients)", "vng"),
+                           ("Edge-aware (Selective Gradient)", "edge"),
+                           ("Bilinear", "bilinear")):
+            self.debayer_method_combo.addItem(_lab, _tok)
+        _mi = self.debayer_method_combo.findData(self._debayer_method_setting())
+        self.debayer_method_combo.setCurrentIndex(_mi if _mi >= 0 else 0)
+        self.debayer_method_combo.setToolTip(self.tr(
+            "The demosaic used when Bayer frames are debayered on load. RCD is\n"
+            "the default, as in the Debayer tool; Bilinear is the fastest.\n"
+            "The frames are then binned like any other, so the method matters\n"
+            "less here than for an image you will look at."))
+        fb.addRow(self.tr("Debayer method:"), self.debayer_method_combo)
+
+        def _sync_debayer_method(_i=None):
+            self.debayer_method_combo.setEnabled(self.debayer_combo.currentData() == "debayer")
+        self.debayer_combo.currentIndexChanged.connect(_sync_debayer_method)
+        _sync_debayer_method()
         self.gpu_detect_cb = QCheckBox(self.tr("Use the GPU for star detection"))
         try:
             self.gpu_detect_cb.setChecked(bool(self._plot_settings().value(
@@ -2185,6 +2223,7 @@ class ExoPlanetWindow(QDialog):
         for _form, _w in ((fb, self.sep_spin), (fb, self.border_spin),
                           (fb, self.aperture_combo), (fb, self.egain_spin),
                           (fb, self.adc_combo), (fb, self.bin_combo),
+                          (fb, self.debayer_combo), (fb, self.debayer_method_combo),
                           (ef, self.ensemble_spin), (sf, self.field_sigma_spin),
                           (cds_form, self.cds_server_combo),
                           (cds_form, self.cds_vizier_combo),
@@ -2212,6 +2251,9 @@ class ExoPlanetWindow(QDialog):
             try:
                 _ps = self._plot_settings()
                 _ps.setValue("Exoplanet/bin_mode", str(self.bin_combo.currentData()))
+                _ps.setValue("Exoplanet/debayer", str(self.debayer_combo.currentData()))
+                _ps.setValue("Exoplanet/debayer_method",
+                             str(self.debayer_method_combo.currentData()))
                 _ps.setValue("Exoplanet/gpu_detect", bool(self.gpu_detect_cb.isChecked()))
                 _ps.setValue("Exoplanet/egain", float(self.egain_spin.value()))
                 _ps.setValue("Exoplanet/adc_bits", str(self.adc_combo.currentData()))
@@ -2289,6 +2331,45 @@ class ExoPlanetWindow(QDialog):
         except Exception:
             v = "auto"
         return int(v) if v in ("1", "2", "3", "4") else "auto"
+
+    def _debayer_setting(self) -> str:
+        """'debayer' (default): Bayer frames are debayered as they load, for
+        per-channel photometry; 'mono': measured as one band, as before."""
+        try:
+            v = str(self._plot_settings().value("Exoplanet/debayer", "debayer")).strip().lower()
+        except Exception:
+            v = "debayer"
+        return v if v in ("debayer", "mono") else "debayer"
+
+    def _debayer_method_setting(self) -> str:
+        from setiastro.saspro.exoplanet_frame_worker import BAYER_METHODS
+        try:
+            v = str(self._plot_settings().value("Exoplanet/debayer_method", "rcd")).strip().lower()
+        except Exception:
+            v = "rcd"
+        return v if v in BAYER_METHODS else "rcd"
+
+    def _debayer_spec(self, img, hdr, path):
+        """{'pattern', 'method'} when the first frame is a Bayer mosaic and
+        the setting says debayer, else None.  A camera RAW's pattern comes
+        from the file (its header has none); X-Trans stays mono."""
+        if self._debayer_setting() != "debayer":
+            return None
+        if img is None or getattr(img, "ndim", 0) != 2:
+            return None
+        from setiastro.saspro import exoplanet_frame_worker as fw
+        pat = fw.bayer_pattern(img, hdr)
+        if pat is None and str(path or "").lower().endswith(fw.RAW_EXTS):
+            try:
+                from setiastro.saspro.live_stack_worker import raw_cfa
+                fam, tok = raw_cfa(path)
+                pat = tok if fam == "BAYER" else None
+            except Exception as e:
+                print(f"[Exoplanet] RAW Bayer pattern unreadable ({e}); measured as mono")
+                pat = None
+        if not pat:
+            return None
+        return {"pattern": pat, "method": self._debayer_method_setting()}
 
     @staticmethod
     def _is_cfa(img, hdr) -> bool:
@@ -2503,10 +2584,15 @@ class ExoPlanetWindow(QDialog):
                 slots[k] = None
         self._cached_catalogs = None
 
-    def _load_frames(self, paths, *, want_catalogs: bool) -> int:
+    def _load_frames(self, paths, *, want_catalogs: bool, calibrate: bool = False) -> int:
         """
         Load, bin, saturation-map and (optionally) catalogue every frame in
         parallel, then put everything in time order.  Returns frames loaded.
+
+        calibrate: raw frames.  When they are debayered on load, the master
+        dark / flat loaded so far go on the mosaic in the workers, before the
+        demosaic (calibrate_and_align then only aligns them).  Mono frames are
+        calibrated after loading, as before.
         """
         from concurrent.futures import wait, FIRST_COMPLETED
         from setiastro.saspro import exoplanet_frame_worker as fw
@@ -2516,26 +2602,50 @@ class ExoPlanetWindow(QDialog):
         self._start_warmup()                 # no-op if the file dialog started it
         self.status_label.setText(self.tr("Reading the first frame…"))
         QApplication.processEvents()
-        img0 = hdr0 = None
+        img0 = hdr0 = path0 = None
         for p in paths[:5]:
             try:
                 img0, hdr0, _bd, _m = load_image(p)
             except Exception:
                 img0 = None
             if img0 is not None:
+                path0 = p
                 break
         if img0 is None:
             QMessageBox.warning(self, self.tr("Load Error"), self.tr("None of the first frames could be read."))
             return 0
         img0 = np.asarray(img0, dtype=np.float32)
+        # The bin factor is chosen on the mosaic as before (even for Bayer
+        # frames), so debayering only adds the three channels.
         b = self._choose_bin_factor(img0, hdr0)
         self.bin_factor = b
         nf = float(getattr(self, "_native_fwhm", float("nan")))
         self._fwhm_hint = nf / b if np.isfinite(nf) else float("nan")
+        debayer = self._debayer_spec(img0, hdr0, path0)
+        # A Bayer set measured as mono (setting, or no disk for color): the
+        # AAVSO export then says how to get B, V, R.
+        self._bayer_as_mono = bool(debayer is None and img0.ndim == 2
+                                   and (fw.bayer_pattern(img0, hdr0) or self._is_cfa(img0, hdr0)))
         H, W = img0.shape[:2]
-        fshape = (H // b, W // b) + tuple(img0.shape[2:])
-        full_bytes = float(img0.nbytes)
+        fshape = (H // b, W // b) + ((3,) if debayer else tuple(img0.shape[2:]))
+        # A worker holds the mosaic and its RGB at once.
+        full_bytes = float(img0.nbytes) * (4.0 if debayer else 1.0)
         del img0
+
+        if (debayer and not fw.FrameStore.fits(n, fshape)
+                and fw.FrameStore.fits(n, fshape[:2])):
+            print(f"[Exoplanet] not enough free disk for {n} color frames "
+                  f"{fshape}; Bayer frames measured as mono")
+            QMessageBox.warning(self, self.tr("Bayer Frames"), self.tr(
+                "There isn't enough free disk space in the temp folder to keep "
+                "these {0} frames in color, so they are measured as mono this "
+                "time: no per-channel photometry and no multi-band AAVSO export. "
+                "Load fewer frames or free some space for color.").format(n))
+            debayer = None
+            self._bayer_as_mono = True
+            fshape = fshape[:2]
+            full_bytes /= 4.0
+        self._debayered_on_load = (dict(debayer) if debayer else None)
 
         store = None
         try:
@@ -2555,13 +2665,35 @@ class ExoPlanetWindow(QDialog):
             # CPU-bound, so keep two logical cores out of the pool for it.
             n_work = max(1, min(n_work, (os.cpu_count() or 4) - 2))
         pool = self._get_pool(n_work)
+        if debayer is not None:
+            # numba threads per worker process: the pool's share of the cores.
+            debayer["threads"] = max(1, (os.cpu_count() or 4)
+                                     // max(1, int(getattr(self, "_pool_n", n_work) or 1)))
+            print(f"[Exoplanet] Bayer {debayer['pattern']} frames debayered on load "
+                  f"({debayer['method'].upper()}, {debayer['threads']} numba thread(s) per worker)")
+        # Masters for the mosaic (raw frames debayered on load).
+        self._calib_applied = {}
+        calib_files = []
+        if debayer is not None and calibrate:
+            cal = {}
+            for kind, gen in self._masters_wanted().items():
+                try:
+                    cal[kind] = fw.save_master(self._master_full[kind])
+                    calib_files.append(cal[kind]["path"])
+                    self._calib_applied[kind] = gen
+                except Exception as e:
+                    print(f"[Exoplanet] master {kind} not passed to the workers: {e}")
+            if cal:
+                debayer["calib"] = cal
+                print(f"[Exoplanet] master {' + '.join(cal)} applied to the mosaic before debayering")
 
         results = [None] * n
         cats = [None] * n
         loaded = [0]
 
         def _run(executor, idxs):
-            futs = {executor.submit(fw.load_task, i, paths[i], b, sd, cat_sigma): i for i in idxs}
+            futs = {executor.submit(fw.load_task, i, paths[i], b, sd, cat_sigma, debayer): i
+                    for i in idxs}
             pending, broken = set(futs), []
             while pending:
                 fin, pending = wait(pending, timeout=0.1, return_when=FIRST_COMPLETED)
@@ -2594,6 +2726,9 @@ class ExoPlanetWindow(QDialog):
         else:
             self.status_label.setText(self.tr(
                 "Loading {0} frames — {1}×{1} software bin, {2}…").format(n, b, how))
+        if debayer is not None:
+            self.status_label.setText(self.status_label.text() + "  " + self.tr(
+                "Debayering {0} ({1}).").format(debayer["pattern"], debayer["method"].upper()))
         self.progress_bar.setVisible(True)
         self.progress_bar.setMaximum(n)
         self.progress_bar.setValue(0)
@@ -2606,6 +2741,33 @@ class ExoPlanetWindow(QDialog):
                 self._shutdown_pool()
             with ThreadPoolExecutor(max_workers=max(2, min(8, os.cpu_count() or 4))) as tp:
                 _run(tp, broken)
+        for _p in calib_files:               # workers read them into memory
+            try:
+                os.remove(_p)
+            except OSError:
+                fw._PENDING.add(_p)
+        if debayer is not None:
+            _ok = [r for r in results if r and r.get("ok")]
+            _deb = sum(1 for r in _ok if r.get("debayered"))
+            _errs = [r["debayer_err"] for r in _ok if r.get("debayer_err")]
+            print(f"[Exoplanet] debayered {_deb}/{len(_ok)} frames"
+                  + (f"; {len(_errs)} stayed mono, first error: {_errs[0]}" if _errs else ""))
+            _skip = sorted({k for r in _ok for k in (r.get("calib_skipped") or ())})
+            if _skip:
+                _nk = {k: sum(1 for r in _ok if k in (r.get("calib_skipped") or ()))
+                       for k in _skip}
+                print("[Exoplanet] masters not applied (size differs from the frames): "
+                      + ", ".join(f"{k} on {_nk[k]}/{len(_ok)} frames" for k in _skip))
+                _msg = [self.tr("The master dark is not the size of {0} of the {1} "
+                                "frames, so it was not applied to them.").format(_nk[k], len(_ok))
+                        if k == "dark" else
+                        self.tr("The master flat is not the size of {0} of the {1} "
+                                "frames, so it was not applied to them.").format(_nk[k], len(_ok))
+                        for k in _skip]
+                _msg.append(self.tr("Bayer frames are calibrated before they are "
+                                    "debayered, so the masters must be full-size raw "
+                                    "(Bayer) masters from the same camera."))
+                QMessageBox.warning(self, self.tr("Shape Mismatch"), "\n\n".join(_msg))
 
         def _key(i):
             r = results[i]
@@ -2993,6 +3155,13 @@ class ExoPlanetWindow(QDialog):
         P = getattr(self, "side_idx", None)
         return np.asarray(P) if P is not None and len(P) == n and np.any(P) else None
 
+    def _masters_wanted(self) -> dict:
+        """{'dark' / 'flat': load generation} for the masters in use."""
+        full = getattr(self, "_master_full", None) or {}
+        gen = getattr(self, "_master_gen", None) or {}
+        return {k: gen.get(k, 0) for k in ("dark", "flat")
+                if full.get(k) is not None and getattr(self, f"master_{k}", None) is not None}
+
     def _master_binned(self, kind: str):
         """Master dark/flat binned to the frames' software bin (cached)."""
         full = getattr(self, "_master_full", {}).get(kind)
@@ -3081,7 +3250,7 @@ class ExoPlanetWindow(QDialog):
 
         self.star_list.clear()
         self.plot_widget.clear()
-        loaded = self._load_frames(paths, want_catalogs=False)
+        loaded = self._load_frames(paths, want_catalogs=False, calibrate=True)
         self._loaded_kind = "raw" if loaded else None
         # Raw frames are calibrated next; workers return for Measure.
         self._shutdown_pool()
@@ -3175,6 +3344,8 @@ class ExoPlanetWindow(QDialog):
         kind = "dark" if sender is self.load_darks_btn else "flat"
         self.__dict__.setdefault("_master_full", {})[kind] = img
         self.__dict__.setdefault("_master_cache", {}).clear()
+        _gen = self.__dict__.setdefault("_master_gen", {})
+        _gen[kind] = _gen.get(kind, 0) + 1     # which master Bayer frames were calibrated with
         binned = self._master_binned(kind)
 
         if kind == "dark":
@@ -3224,6 +3395,21 @@ class ExoPlanetWindow(QDialog):
             point_at(self.load_raw_btn, self.tr(
                 "Click 1: Load Raw Subs… and pick your raw light frames first."))
             return
+        # Bayer frames debayered on load were calibrated on the mosaic, in the
+        # workers, with the masters loaded by then.  Masters loaded (or
+        # replaced) since: load the frames again with them.  The binned masters
+        # are never applied to the RGB here.
+        on_mosaic = bool(getattr(self, "_debayered_on_load", None))
+        if on_mosaic and self._masters_wanted() != getattr(self, "_calib_applied", {}):
+            self.status_label.setText(self.tr(
+                "Calibrating the Bayer frames before debayering: loading them again…"))
+            QApplication.processEvents()
+            loaded = self._load_frames(list(self.image_paths), want_catalogs=False,
+                                       calibrate=True)
+            self._shutdown_pool()
+            if not loaded:
+                return
+            on_mosaic = bool(getattr(self, "_debayered_on_load", None))
         self.status_label.setText(self.tr("Calibrating & aligning frames…"))
         self.progress_bar.setVisible(True)
         n = len(self._cached_images)
@@ -3234,9 +3420,9 @@ class ExoPlanetWindow(QDialog):
             if img is None:
                 self.progress_bar.setValue(i)
                 continue
-            if self.master_dark is not None:
+            if self.master_dark is not None and not on_mosaic:
                 img = img.astype(np.float32) - self._master_binned("dark")
-            if self.master_flat is not None:
+            if self.master_flat is not None and not on_mosaic:
                 img = apply_flat_division_numba(img, self._master_binned("flat"))
             # Mono stays mono.  This used to replicate mono frames into three
             # identical channels, which tripled memory and made the per-channel
@@ -6489,19 +6675,26 @@ class ExoPlanetWindow(QDialog):
 
     def _gaia_near(self, ra_deg, dec_deg, radius_arcsec=15.0):
         """
-        Gaia DR3 sources within `radius_arcsec`, nearest first, as
-        [(source_id, gmag, sep_arcsec)], plus where they came from.  The
-        local astrometric library first (offline, instant -- the plate
-        solver's own catalogue), else Gaia DR3 on the VizieR mirrors.
+        Gaia sources within `radius_arcsec`, nearest first, as
+        [(source_id, gmag, sep_arcsec, release)], plus where they came from.
+        The local astrometric library first (offline, instant -- the plate
+        solver's own catalogue; DR4, or DR3 in a library installed earlier),
+        else Gaia DR3 on the VizieR mirrors.  Each local star carries its own
+        row's release: a library part-way through an update holds both, and
+        one source_id can be two different stars in the two releases.
         """
         try:
             from setiastro.saspro import gaia_database as GD
+            from setiastro.saspro.gaia_release import release_of_epoch
             lib = GD.get_astro_library()
             if lib.installed_bands():
+                default_rel = lib.release() or "DR3"
                 hits = lib.find_stars_near(float(ra_deg), float(dec_deg),
                                            radius_arcsec=float(radius_arcsec))
-                return ([(int(h.source_id), h.gmag, float(s)) for h, s in hits],
-                        self.tr("local Gaia DR3 library"))
+                return ([(int(h.source_id), h.gmag, float(s),
+                          release_of_epoch(getattr(h, "ref_epoch", None), default_rel))
+                         for h, s in hits],
+                        self.tr("local Gaia library"))
         except Exception as e:
             print(f"[DEBUG] local Gaia lookup failed: {e}")
         coord = SkyCoord(ra=float(ra_deg) * u.deg, dec=float(dec_deg) * u.deg, frame="icrs")
@@ -6526,12 +6719,12 @@ class ExoPlanetWindow(QDialog):
                 g = g if np.isfinite(g) else None
             except (TypeError, ValueError):
                 g = None                       # masked
-            rows.append((int(t["Source"][j]), g, float(sep[j])))
+            rows.append((int(t["Source"][j]), g, float(sep[j]), "DR3"))   # I/355 is DR3
         return rows, self.tr("Gaia DR3 via {0}").format(host)
 
     def _identify_from_gaia(self, ra, dec, idx=None):
         """
-        SIMBAD and VSX gave nothing -- name the star from Gaia DR3 instead.
+        SIMBAD and VSX gave nothing -- name the star from Gaia instead.
         Most field stars aren't in SIMBAD at all, and when SIMBAD is down
         (both mirrors, as on 2026-11-19) this still identifies the star and
         shows whether the plate solution put it where Gaia says it is.
@@ -6544,13 +6737,13 @@ class ExoPlanetWindow(QDialog):
         rows, where = self._gaia_near(ra, dec, 15.0)
         pos = SkyCoord(ra=ra * u.deg, dec=dec * u.deg).to_string("hmsdms", sep=":", precision=1)
         if rows:
-            sid, g, sep = rows[0]
+            sid, g, sep, rel = rows[0]
             # Name the star only when the Gaia source is the star itself, not
             # a neighbour up to 15″ away (the plate solution is good to < 1″).
             if idx is not None and sep <= 3.0:
-                self._set_star_name(idx, f"Gaia DR3 {sid}")
-            lines = [head, "", self.tr("Nearest Gaia DR3 source ({0}):").format(where),
-                     f"  ID:     Gaia DR3 {sid}"]
+                self._set_star_name(idx, f"Gaia {rel} {sid}")
+            lines = [head, "", self.tr("Nearest Gaia source ({0}):").format(where),
+                     f"  ID:     Gaia {rel} {sid}"]
             if g is not None:
                 lines.append(f"  G mag:  {g:.2f}")
             lines.append(self.tr("  Offset: {0:.1f}″").format(sep))
@@ -6559,7 +6752,7 @@ class ExoPlanetWindow(QDialog):
             lines += ["", self.tr("Star position: {0}").format(pos)]
             body = "\n".join(lines)
         else:
-            body = self.tr("{0}\n\nNo Gaia DR3 source within 15″ either ({1}).\n\nStar position: {2}").format(head, where, pos)
+            body = self.tr("{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}").format(head, where, pos)
         if down:
             body += f"\n\n{st}"
         msg = QMessageBox(self)
@@ -7529,7 +7722,8 @@ class ExoPlanetWindow(QDialog):
                 store = {}
         except Exception:
             store = {}
-        merged = _atrans.merge_saved(ts, _atrans.saved_set(store, cam_key))
+        saved = _atrans.saved_set(store, cam_key)
+        merged = _atrans.merge_saved(ts, saved)
         with np.errstate(invalid="ignore", divide="ignore"):
             ens = _atrans.build_ensemble(merged, inst_c, cat)
         bands = ens.bands()
@@ -7559,6 +7753,75 @@ class ExoPlanetWindow(QDialog):
                 inst_k, err_k = _inst(int(k_idx))
                 res_k = _atrans.apply(ens, inst_k, err_k)
 
+        # Transform a band only where it helps. A coefficient's sigma says
+        # how well the slope is known, not whether transforming beats leaving
+        # the band as measured: on compressed instrumental colours (Tbv ~5)
+        # Tbv x (b - g) multiplies each frame's noise, and faint stars lose.
+        # check_bands compares both on comparison stars held out of the fit,
+        # the ones nearest the target in brightness and color.
+        checks = {}
+        try:
+            with np.errstate(invalid="ignore", divide="ignore"):
+                checks = _atrans.check_bands(inst_c, cat, bands, saved=saved, target=inst_t)
+        except Exception as e:
+            print(f"[AAVSO] held-out check failed, transforming unchecked: {e}")
+        verdict = {True: "transform", False: "leave as measured", None: "unchecked"}
+        for band in ("B", "V", "R"):
+            c = checks.get(band)
+            if c is not None:
+                print(f"[AAVSO] held-out check {band}: {c.n} comps nearest the target"
+                      f" (V {c.v_lo:.1f}-{c.v_hi:.1f}, {c.folds} folds), RMS per frame"
+                      f" transformed {c.rms_t:.3f} vs untransformed {c.rms_u:.3f}"
+                      f" -> {verdict[c.keep]}")
+        dropped = [b for b in ("B", "V", "R")
+                   if checks.get(b) is not None and checks[b].keep is False]
+        for b in dropped:
+            res_t.pop(b, None)
+            if res_k is not None:
+                res_k.pop(b, None)
+        bands = {b: v for b, v in bands.items() if b not in dropped}
+
+        def _check_lines():
+            lines_ = []
+            for band in ("B", "V", "R"):
+                c = checks.get(band)
+                if c is None:
+                    continue
+                if c.keep is False:
+                    lines_.append(self.tr(
+                        "{0} left as {1}: on the {2} comparison stars nearest the target "
+                        "in brightness and color, held out of the fit, transforming gave "
+                        "{3:.3f} mag RMS per frame against {4:.3f} untransformed.").format(
+                            band, {"B": "TB", "V": "TG", "R": "TR"}[band], c.n,
+                            c.rms_t, c.rms_u))
+                elif c.keep is True:
+                    lines_.append(self.tr(
+                        "{0} checked on the {1} comparison stars nearest the target in "
+                        "brightness and color, held out of the fit: {2:.3f} mag RMS per "
+                        "frame transformed, {3:.3f} untransformed.").format(
+                            band, c.n, c.rms_t, c.rms_u))
+                else:
+                    lines_.append(self.tr(
+                        "{0}: too few comparison stars ({1}) to check the transformation "
+                        "on held-out stars.").format(band, c.n))
+            # Compressed instrumental colors are the usual reason a band loses.
+            for key, cols in (("Tbv", ("B", "V")), ("Tvr", ("R",))):
+                c = merged.get(key)
+                if c is not None and abs(c.value) > 3.0 and any(b in dropped for b in cols):
+                    lines_.append(self.tr(
+                        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched "
+                        "system is near 1), so the color term multiplies each frame's noise. "
+                        "On a color sensor this is often near-infrared light reaching every "
+                        "channel; a UV/IR-cut filter usually helps.").format(key, c.value))
+            return lines_
+
+        if not bands:
+            out["report"] = "\n".join(
+                [self.tr("Not transformed: on held-out comparison stars, transforming "
+                         "was worse than leaving the bands as measured at this target.")]
+                + _check_lines())
+            return out
+
         zkey = {"B": "b", "V": "v_bv" if bands.get("V") == "bv" else "v_vr", "R": "r"}
         used_coeffs = []
         for band, names in (("B", ("Tbv", "Tb_bv")),
@@ -7583,6 +7846,10 @@ class ExoPlanetWindow(QDialog):
             cats = _note_catalogs(cmap[int(m)]["source"] for m in members)
             note = (f"{band}: transformed; ensemble ZP N={ens.n_comps.get(zkey[band], 0)}"
                     f" vs catalog {band} ({cats}); err incl SEM+coef+{floor:.2f}floor")
+            chk = checks.get(band)
+            if chk is not None and chk.keep:
+                note += (f"; held-out check rms {chk.rms_t:.3f} vs {chk.rms_u:.3f}"
+                         f" untransformed (N={chk.n})")
             kmag = "na"
             if res_k is not None and band in res_k:
                 kk = res_k[band][0]
@@ -7604,7 +7871,8 @@ class ExoPlanetWindow(QDialog):
         # Summary for the user
         lines = [self.tr("Transformed to the standard system (TRANS=YES): {0}.").format(
             ", ".join(b for b in ("B", "V", "R") if b in res_t))]
-        missing = [b for b in ("B", "V", "R") if b not in res_t]
+        lines += _check_lines()
+        missing = [b for b in ("B", "V", "R") if b not in res_t and b not in dropped]
         if "R" in missing and not np.any(np.isfinite(cat["R"])):
             lines.append(self.tr("R stays TR: none of the comparison stars has a Cousins R "
                                  "(APASS and UCAC4 give Sloan r')."))
@@ -7731,7 +7999,7 @@ class ExoPlanetWindow(QDialog):
             if xp is not None:
                 kname, k_idx = xp["label"], m
                 kstar_catalog = {"Vmag": xp["V"], "Bmag": xp["B"], "Rmag": xp["R"]}
-                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                print(f"[DEBUG] check star from local Gaia XP: source_id "
                       f"{xp['source_id']} as {kname}")
                 break
         if kname is None:
@@ -8411,7 +8679,7 @@ class ExoPlanetWindow(QDialog):
                 break
             if xp is not None:
                 kname, kmag, k_idx = xp["label"], xp["V"], m
-                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                print(f"[DEBUG] check star from local Gaia XP: source_id "
                       f"{xp['source_id']} as {kname}")
                 break
         if kname is None:
@@ -8431,35 +8699,70 @@ class ExoPlanetWindow(QDialog):
             if not ok:
                 return
 
-        # Full AAVSO Extended Format band table, grouped for readability.
-        # Persist the last-used code so common workflows don't have to
-        # re-scroll every export.
-        filt_choices = [
-            # Johnson–Cousins
-            "V", "B", "U", "R", "I", "RC", "IC",
-            # DSLR / OSC tri-color
-            "TG", "TB", "TR", "TI",
-            # Unfiltered CCD (reduced to a Johnson band)
-            "CV", "CR", "CBB", "CM",
-            # Sloan
-            "SU", "SG", "SR", "SI", "SZ",
-            # Near-IR / other
-            "J", "H", "K", "Y", "ZS",
-            # Narrowband / misc
-            "HA", "HAC", "MA", "MI", "MB", "O",
+        # AAVSO's filter codes (aavso.org/filters), each listed with what it
+        # means: the old prompt put a key above the list ("V/B/U/R/I --
+        # Johnson-Cousins") that read as an option of its own (David0944,
+        # 2026-12-05). R and I are Cousins; Johnson R and I are RJ and IJ.
+        # RC, IC, TI and CM, offered until then, are not AAVSO codes.
+        filt_table = [
+            ("V", "Johnson V"), ("B", "Johnson B"), ("U", "Johnson U"),
+            ("R", "Cousins R"), ("I", "Cousins I"),
+            ("RJ", "Johnson R"), ("IJ", "Johnson I"),
+            ("TG", self.tr("tri-color green (DSLR / OSC)")),
+            ("TB", self.tr("tri-color blue (DSLR / OSC)")),
+            ("TR", self.tr("tri-color red (DSLR / OSC)")),
+            ("CV", self.tr("clear (unfiltered), V comparison magnitudes")),
+            ("CR", self.tr("clear (unfiltered), R comparison magnitudes")),
+            ("CBB", self.tr("clear with a blue-blocking filter")),
+            ("SU", "Sloan u'"), ("SG", "Sloan g'"), ("SR", "Sloan r'"),
+            ("SI", "Sloan i'"), ("SZ", "Sloan z'"),
+            ("STU", "Strömgren u"), ("STV", "Strömgren v"),
+            ("STB", "Strömgren b"), ("STY", "Strömgren y"),
+            ("STHBW", self.tr("Strömgren H-beta wide")),
+            ("STHBN", self.tr("Strömgren H-beta narrow")),
+            ("MA", "Optec Wing A"), ("MB", "Optec Wing B"), ("MI", "Optec Wing C"),
+            ("ZS", "Pan-STARRS z-short"), ("Y", "Pan-STARRS Y"),
+            ("J", self.tr("near-infrared {0} µm").format("1.2")),
+            ("H", self.tr("near-infrared {0} µm").format("1.6")),
+            ("K", self.tr("near-infrared {0} µm").format("2.2")),
+            ("HA", "H-alpha"), ("HAC", self.tr("H-alpha continuum")),
+            ("O", self.tr("other")),
         ]
-        prev_filt   = settings.value("AAVSO/last_filter", "V", type=str)
-        default_idx = filt_choices.index(prev_filt) if prev_filt in filt_choices else 0
-        filt, ok = QInputDialog.getItem(
-            self, self.tr("Filter"),
-            self.tr("Select AAVSO filter code for this dataset:\n"
-                    "  V/B/U/R/I — Johnson–Cousins\n"
-                    "  TG/TB/TR/TI — DSLR / OSC tri-color channels\n"
-                    "  CV/CR/CBB/CM — unfiltered CCD reduced to V/R\n"
-                    "  SU..SZ — Sloan; HA/HAC — H-alpha; J/H/K — near-IR"),
-            filt_choices, default_idx, False
+        filt_codes = [c for c, _d in filt_table]
+        filt_labels = [f"{c}  —  {d}" for c, d in filt_table]
+
+        # Preselect: the FITS FILTER keyword when it names a photometric band
+        # unambiguously, else the last code used (old RC/IC mapped to R/I).
+        hdr_code = None
+        try:
+            hdr0 = self._cached_headers[self.ref_idx] if self._cached_headers else None
+            fkw = str(hdr0.get("FILTER", "") or "").strip() if hdr0 is not None else ""
+            low = re.sub(r"[\s_\-]", "", fkw.lower())
+            if not low:
+                hdr_code = None       # guess_filter_code reads "" as clear (CV)
+            elif re.match(r"(ha|halpha)(\d|nm|$)", low):
+                hdr_code = "HA"
+            elif low not in ("red", "green", "blue", "g", "osc", "rgb", "color", "colour"):
+                hdr_code = xfit.guess_filter_code(fkw)
+        except Exception:
+            hdr_code = None
+        prev_filt = settings.value("AAVSO/last_filter", "V", type=str)
+        prev_filt = {"RC": "R", "IC": "I"}.get(prev_filt, prev_filt)
+        default_code = (hdr_code if hdr_code in filt_codes
+                        else prev_filt if prev_filt in filt_codes else "V")
+        _filt_prompt = self.tr("AAVSO filter code for this dataset (R and I are Cousins):")
+        if (getattr(self, "raw_flux_rgb", None) is None
+                and getattr(self, "_bayer_as_mono", False)):
+            _filt_prompt = self.tr(
+                "These Bayer (OSC) frames were measured as mono. For B, V and R, set "
+                "Bayer (OSC) frames to Debayer on load in the settings (wrench "
+                "button) and load them again.") + "\n\n" + _filt_prompt
+        sel, ok = QInputDialog.getItem(
+            self, self.tr("Filter"), _filt_prompt,
+            filt_labels, filt_codes.index(default_code), False
         )
         if not ok: return
+        filt = filt_codes[filt_labels.index(sel)] if sel in filt_labels else sel.split()[0]
         settings.setValue("AAVSO/last_filter", filt)
 
         path, _ = QFileDialog.getSaveFileName(self, self.tr("Save AAVSO File"), "", "Text files (*.txt *.dat *.csv)")

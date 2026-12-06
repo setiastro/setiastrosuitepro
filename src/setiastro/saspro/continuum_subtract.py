@@ -51,6 +51,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.view_drop import install_view_drop
 # At the top of continuum_subtract.py, with the other imports:
 try:
     from setiastro.saspro.cosmicclarity_headless import run_cosmicclarity_on_array as _cc_denoise
@@ -1627,6 +1628,9 @@ class ContinuumSubtractTab(QWidget):
                 btn_file.clicked.connect(lambda _, c=channel: self._load_from_file(c))
                 row.addWidget(btn_view)
                 row.addWidget(btn_file)
+                # a view's ⧉ tab dropped on the row loads it as View would
+                for w in (tag_lbl, fname_lbl, btn_view):
+                    install_view_drop(w, lambda dv, c=channel: self._load_from_view(c, dv.proxy))
 
                 parent_layout.addLayout(row)
 
@@ -2359,9 +2363,11 @@ class ContinuumSubtractTab(QWidget):
         self._sources[channel] = source
         self._gaia_waived.discard("no_wcs")     # a new image: ask about it again
 
-    def _load_from_view(self, channel: str):
+    def _load_from_view(self, channel: str, doc=None):
+        """View on a row; `doc` is a view dropped on the row, taken as if
+        picked from the list."""
         self._picked_doc = None
-        result = self.loadImageFromView(channel)
+        result = self.loadImageFromView(channel) if doc is None else self._result_from_view_doc(doc)
         if result:
             # the open image picked; a File load chosen from the no-images
             # prompt gives its path instead
@@ -2684,6 +2690,8 @@ class ContinuumSubtractTab(QWidget):
         self.greenStarlessLabel.setText(self.tr("No Green (starless)"))
         self.blueStarlessLabel.setText(self.tr("No Blue (starless)"))
         self.oscStarlessLabel.setText(self.tr("No OSC (starless)"))
+        self.hao3StarlessLabel.setText(self.tr("No HaO3 (starless)"))
+        self.s2o3StarlessLabel.setText(self.tr("No S2O3 (starless)"))
 
         # NEW: clear OIII-from-composite caches
         self._o3_from_hao3 = None
@@ -2820,6 +2828,10 @@ class ContinuumSubtractTab(QWidget):
         doc = self._select_document_via_dropdown(channel)
         if not doc:
             return None
+        return self._result_from_view_doc(doc)
+
+    def _result_from_view_doc(self, doc):
+        """loadImageFromView's result for the open document picked."""
         self._picked_doc = doc
         res = self._image_from_doc(doc)
         if not res:

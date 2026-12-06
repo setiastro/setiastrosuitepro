@@ -254,10 +254,11 @@ class PanelTable(QTableWidget):
     """Panel list. Accepts files dropped from the desktop (filesDropped)."""
     filesDropped = pyqtSignal(list)
     COLS = ("#", QT_TRANSLATE_NOOP("PanelTable", "Panel"),
+            QT_TRANSLATE_NOOP("PanelTable", "Filter"),
             QT_TRANSLATE_NOOP("PanelTable", "Plate solve"),
             QT_TRANSLATE_NOOP("PanelTable", "Scale"),
             QT_TRANSLATE_NOOP("PanelTable", "Ref"))
-    COL_IDX, COL_NAME, COL_SOLVE, COL_SCALE, COL_REF = range(5)
+    COL_IDX, COL_NAME, COL_FILTER, COL_SOLVE, COL_SCALE, COL_REF = range(6)
 
     def __init__(self, parent=None):
         super().__init__(0, len(self.COLS), parent)
@@ -271,7 +272,7 @@ class PanelTable(QTableWidget):
         self.verticalHeader().setDefaultSectionSize(34)
         hh = self.horizontalHeader()
         hh.setSectionResizeMode(self.COL_NAME, QHeaderView.ResizeMode.Stretch)
-        for c in (self.COL_IDX, self.COL_SOLVE, self.COL_SCALE, self.COL_REF):
+        for c in (self.COL_IDX, self.COL_FILTER, self.COL_SOLVE, self.COL_SCALE, self.COL_REF):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
         self.setAcceptDrops(True)
         self.viewport().setAcceptDrops(True)
@@ -511,10 +512,21 @@ class MosaicMapWidget(QWidget):
             self._hit.append((qp, "panel", d))
         if not dense:
             f = QFont(self.font()); f.setBold(True); f.setPointSizeF(max(8.0, f.pointSizeF() + 1))
+            # Footprints on top of each other (one field shot in several
+            # filters) share one badge; otherwise the last one hides the rest.
+            spots = []          # [centre, labels, any ref, colour]
             for d, qp in qpolys:
                 c = qp.boundingRect().center()
                 label = f"{d['idx'] + 1}" + (" ★" if d.get("ref") else "")
-                self._badge(p, c, label, f, REF_COLOR if d.get("ref") else d["color"])
+                for sp in spots:
+                    if abs(sp[0].x() - c.x()) < 12 and abs(sp[0].y() - c.y()) < 12:
+                        sp[1].append(label)
+                        sp[2] = sp[2] or bool(d.get("ref"))
+                        break
+                else:
+                    spots.append([c, [label], bool(d.get("ref")), d["color"]])
+            for c, labels, is_ref, col in spots:
+                self._badge(p, c, "  ".join(labels), f, REF_COLOR if is_ref else col)
 
         fr = self._frame or {}
         dpu = float(fr.get("deg_per_unit") or 1.0)

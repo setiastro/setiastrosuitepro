@@ -84,10 +84,164 @@ def app_data_root() -> str:
     return str(root)
 
 
-def models_root() -> str:
+def default_models_root() -> str:
+    """The models folder SASpro uses unless the user chose another: beside
+    the GPU runtime, in the per-user data folder."""
     p = Path(app_data_root()) / "models"
     p.mkdir(parents=True, exist_ok=True)
     return str(p)
+
+
+def models_root() -> str:
+    """The models folder: the one chosen in Settings (AI Models, Change
+    Folder…), else the default. Every model lookup comes through here."""
+    from setiastro.saspro.data_locations import get_location, MODELS
+    chosen = get_location(MODELS)
+    if chosen:
+        p = Path(chosen)
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            # A drive that is not attached: keep the user's choice, so the
+            # tools report missing models instead of filling the C: drive.
+            pass
+        return str(p)
+    return default_models_root()
+
+
+def models_root_is_custom() -> bool:
+    from setiastro.saspro.data_locations import get_location, MODELS
+    return get_location(MODELS) is not None
+
+
+def set_models_root(folder: str | os.PathLike | None) -> None:
+    """Use `folder` for the models from now on; None (or the default folder)
+    goes back to the default. Takes effect at once: model files are looked
+    up per load, and the one cached lookup is cleared here."""
+    from setiastro.saspro.data_locations import set_location, same_folder, MODELS
+    if folder is not None and same_folder(folder, default_models_root()):
+        folder = None
+    set_location(MODELS, folder)
+    try:
+        from setiastro.saspro.resources import get_models_dir
+        get_models_dir.cache_clear()
+    except Exception:
+        pass
+
+
+def core_model_count(folder: str | os.PathLike) -> tuple[int, int]:
+    """(present, needed) for the core Cosmic Clarity files in a folder."""
+    need = [f for files in AI4_REQUIRED_MODELS.values() for f in files]
+    return sum((Path(folder) / f).exists() for f in need), len(need)
+
+
+def _has_model_files(folder: Path) -> bool:
+    try:
+        return any(p.is_file() and p.suffix.lower() in (".pth", ".onnx")
+                   for p in folder.iterdir())
+    except OSError:
+        return False
+
+
+def find_models_folder(picked: str | os.PathLike) -> Path:
+    """The folder the user picked, or the one folder inside it that holds the
+    Cosmic Clarity models: unzipping often adds a level
+    (Models/SASPro_Models_AI4/...)."""
+    p = Path(picked)
+    if _has_model_files(p):
+        return p
+    try:
+        hits = [d for d in p.iterdir() if d.is_dir() and _has_model_files(d)
+                and core_model_count(d)[0] > 0]
+    except OSError:
+        hits = []
+    return hits[0] if len(hits) == 1 else p
+
+
+def plan_models_move(src: str | os.PathLike, dst: str | os.PathLike) -> dict:
+    """What moving the models in `src` into `dst` would do, file by file:
+
+      copy       (src, dst) pairs for files dst lacks
+      dup        src files dst already has at the same size (just deleted)
+      conflict   src files dst has at another size: left where they are, the
+                 copy in the chosen folder wins
+      copy_bytes total size of `copy`
+
+    Subfolders (the SyQon models) are planned the same way. manifest.json
+    counts as a duplicate when dst has its own."""
+    src, dst = Path(src), Path(dst)
+    plan = {"copy": [], "dup": [], "conflict": [], "copy_bytes": 0}
+    if not src.is_dir():
+        return plan
+    for dirpath, _dirs, files in os.walk(src):
+        rel = Path(dirpath).relative_to(src)
+        for f in files:
+            s = Path(dirpath) / f
+            d = dst / rel / f
+            if f.startswith(".saspro_write_test_") or f.endswith(".part"):
+                continue
+            try:
+                ssz = s.stat().st_size
+            except OSError:
+                continue
+            if not d.exists():
+                plan["copy"].append((s, d))
+                plan["copy_bytes"] += ssz
+            elif (rel == Path(".") and f == "manifest.json") or d.stat().st_size == ssz:
+                plan["dup"].append(s)
+            else:
+                plan["conflict"].append(s)
+    return plan
+
+
+def copy_planned_models(plan: dict, *, progress_cb: ProgressCB = None,
+                        should_cancel: Optional[Callable[[], bool]] = None) -> None:
+    """Copy step of a move. Nothing in the old folder is touched. Each file
+    lands under a .part name and is renamed when complete; on any failure or
+    cancel the files copied so far are removed again, so the chosen folder
+    is left as it was."""
+    done: list[Path] = []
+    total = len(plan["copy"])
+    try:
+        for i, (s, d) in enumerate(plan["copy"], 1):
+            if should_cancel is not None and should_cancel():
+                raise RuntimeError("Cancelled")
+            if progress_cb:
+                progress_cb(f"Copying {i}/{total}: {s.name}")
+            d.parent.mkdir(parents=True, exist_ok=True)
+            part = d.with_name(d.name + ".part")
+            shutil.copy2(s, part)
+            os.replace(part, d)
+            done.append(d)
+    except BaseException:
+        for d in done:
+            try:
+                d.unlink()
+            except OSError:
+                pass
+        raise
+
+
+def delete_moved_models(plan: dict, src: str | os.PathLike) -> list[str]:
+    """Delete step of a move, after the switch: the copied files and the
+    duplicates leave the old folder, then its empty folders. Returns the
+    files that could not be deleted."""
+    failed = []
+    for s in [s for s, _d in plan["copy"]] + list(plan["dup"]):
+        try:
+            s.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            failed.append(str(s))
+    src = Path(src)
+    for dirpath, _dirs, _files in sorted(os.walk(src), key=lambda t: -len(t[0])):
+        try:
+            if not any(Path(dirpath).iterdir()):
+                Path(dirpath).rmdir()
+        except OSError:
+            pass
+    return failed
 
 
 def installed_manifest_path() -> str:

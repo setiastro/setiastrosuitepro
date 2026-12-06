@@ -3357,7 +3357,7 @@ SSSC selects the highest stage your field supports:
       by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
       cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the
       session history, which the multi-night Stage 4 will combine.</li>
-  <li><span class="stage future">Stage 4 (future &mdash; DR4 + multi-night):</span>
+  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>
       Atmosphere/hardware decorrelation. By imaging across multiple nights at different
       airmasses, R(&lambda;) separates into a stable hardware component and a variable
       atmospheric component. Once converged, your empirically-measured QE curve is locked
@@ -3367,11 +3367,13 @@ SSSC selects the highest stage your field supports:
  
 <hr>
  
-<h2>What can SSSC do today with Gaia DR3?</h2>
+<h2>What can SSSC do today with Gaia XP spectra?</h2>
 <p>
-Gaia DR3 provides flux-calibrated XP spectra for about 34 million stars to G&nbsp;15.
-On a typical wide-field image (0.5&ndash;2&deg; FOV) this yields 200&ndash;600
-calibrator stars, comfortably in Stage 3 territory for most fields.
+SASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&nbsp;15; on a typical wide-field image
+(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
 </p>
 <p>
 In testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric
@@ -3387,15 +3389,15 @@ don&rsquo;t mix between different imaging trains.
  
 <hr>
  
-<h2 class="future">What will SSSC do with Gaia DR4?</h2>
+<h2>What does Gaia DR4 change?</h2>
 <p>
-Gaia DR4 is expected to extend XP spectra to G&nbsp;&le;&nbsp;16.5, roughly
-<b>tripling the calibrator star count</b> in most fields. This means:
+A DR4 library reaches two magnitudes deeper than DR3, with about
+<b>4.5 times as many spectra</b>. In most fields this means:
 </p>
 <ul>
-  <li>Fields that currently reach Stage 2 will reliably reach Stage 3</li>
-  <li>Stage 3 with 16+ control points becomes well-constrained (&gt;1000 stars)</li>
-  <li>Stage 4 atmosphere decorrelation becomes feasible &mdash; enough stars per
+  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>
+  <li>Stage 3 with 16+ control points is better constrained</li>
+  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per
       session to resolve the airmass-dependent component of R(&lambda;)</li>
 </ul>
 <p>

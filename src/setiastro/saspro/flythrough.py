@@ -36,6 +36,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_combo_view_drop
 try:
     import cv2
     HAS_CV2 = True
@@ -1833,6 +1834,9 @@ class FlythroughDialog(QDialog):
 
         self._build_ui()
         self._populate_combos()
+        # Dropping an image's ⧉ tab on a source list picks that image there.
+        for cmb in (self.cmb_starless, self.panel_mid.cmb_source, self.cmb_stars):
+            install_combo_view_drop(cmb, repopulate=self._refresh_source_lists)
         # Factory defaults for Reset, before the saved settings load. Left
         # alone: the source pickers, the preview scrub / play / working res,
         # and the click-to-pick toggles.

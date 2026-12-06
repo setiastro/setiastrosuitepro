@@ -19,7 +19,7 @@
 #    - Washington Double Star catalog (USNO)
 #    - Finkbeiner 2003 H-alpha and SFD 1998 dust maps (NASA LAMBDA)
 #    - Milky Way starlight integrated from Gaia DR3 (ESA/Gaia/DPAC)
-#  At run time: SASpro's celestial catalog, and the local Gaia DR3 libraries.
+#  At run time: SASpro's celestial catalog, and the local Gaia libraries (DR4, or DR3).
 # =============================================================================
 
 SKYCHART_VERSION = "2.10.0"
@@ -37,6 +37,8 @@ from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 
 import numpy as np
+
+from setiastro.saspro.file_utils import sqlite_uri
 
 from PyQt6.QtCore import (
     Qt, QRectF, QPointF, QSize, QSizeF, QMarginsF, QRect, QTimer, pyqtSignal,
@@ -127,7 +129,7 @@ def _gaia_tier_floor(stem: str) -> float:
 
 
 def gaia_box(ra_lo, ra_hi, dec_lo, dec_hi, gmin, gmax):
-    """(ra, dec, G, source_id) arrays from SASpro's local Gaia DR3 library.
+    """(ra, dec, G, source_id) arrays from SASpro's local Gaia library.
 
     One query per declination zone with dec_zone pinned by equality, so the
     (dec_zone, ra) index bounds both columns -- the access pattern
@@ -176,7 +178,7 @@ def gaia_box(ra_lo, ra_hi, dec_lo, dec_hi, gmin, gmax):
 
 
 def gaia_library_dir():
-    """Folder of the local Gaia DR3 astrometric library, or None if none installed."""
+    """Folder of the local Gaia astrometric library, or None if none installed."""
     try:
         from setiastro.saspro.gaia_database import get_astro_library_dir
         p = Path(get_astro_library_dir())
@@ -854,28 +856,49 @@ class ChartData:
             self.log(f"Dark map star spots not filtered: {e}")
         return self._dark_art
 
-    # ---- Gaia DR3 all-sky bright cache ------------------------------------
+    # ---- Gaia all-sky bright cache ----------------------------------------
     def gaia_bright(self, gaia_dir: Path):
         """(ra, dec, gmag, source_id) of every Gaia star brighter than
         GAIA_CACHE_MAG, read once from SASpro's local astrometric library and
         cached on disk."""
         if self._gaia is not None:
             return self._gaia
+        src = gaia_dir / "gaia_astro_lt15.sqlite"
+        if not src.exists():
+            return None
+        # The cache records the file it was read from (size and mtime): the
+        # Gaia Local Library's Update swaps a DR4 file in under the same name,
+        # and a cache of the DR3 file would otherwise be drawn forever.
+        try:
+            st = src.stat()
+            src_sig = f"{st.st_size}:{st.st_mtime_ns}"
+        except OSError:
+            return None
         cache = cache_dir() / "gaia_bright_cache.npz"
         if cache.exists():
             try:
                 z = np.load(cache, allow_pickle=False)
                 if float(z["limit"]) >= GAIA_CACHE_MAG and "sid" in z.files:
-                    self._gaia = (z["ra"], z["dec"], z["mag"], z["sid"])
-                    return self._gaia
+                    if "src_sig" in z.files:
+                        fresh = str(z["src_sig"]) == src_sig
+                    else:
+                        # Written before the cache recorded its source, and
+                        # every library then was DR3: still good while the
+                        # file is DR3.
+                        from setiastro.saspro.gaia_release import release_of_connection
+                        con = sqlite3.connect(sqlite_uri(src, "mode=ro"), uri=True)
+                        try:
+                            fresh = release_of_connection(con) == "DR3"
+                        finally:
+                            con.close()
+                    if fresh:
+                        self._gaia = (z["ra"], z["dec"], z["mag"], z["sid"])
+                        return self._gaia
             except Exception:
                 pass
-        src = gaia_dir / "gaia_astro_lt15.sqlite"
-        if not src.exists():
-            return None
         dlg = None
         if QApplication.instance() is not None:
-            dlg = QProgressDialog(_tr("Reading bright stars from the local Gaia DR3 library\n"
+            dlg = QProgressDialog(_tr("Reading bright stars from the local Gaia library\n"
                                       "(one time only, a few minutes)..."), _tr("Cancel"), 0, 100)
             dlg.setWindowTitle(_tr("Sky Chart"))
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
@@ -884,7 +907,7 @@ class ChartData:
         t0 = time.time()
         chunks, ids = [], []
         try:
-            con = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True)
+            con = sqlite3.connect(sqlite_uri(src, "mode=ro"), uri=True)
             # no INDEXED BY: if the index were ever renamed the hint would make
             # the query fail outright, while SQLite picks it up on its own
             total = con.execute("SELECT count(*) FROM stars "
@@ -919,10 +942,10 @@ class ChartData:
         sid = np.concatenate(ids)
         try:
             np.savez_compressed(cache, ra=ra, dec=dec, mag=mag, sid=sid,
-                                limit=np.float64(GAIA_CACHE_MAG))
+                                limit=np.float64(GAIA_CACHE_MAG), src_sig=np.array(src_sig))
         except Exception:
             pass
-        self.log(f"Gaia DR3: {len(ra)} stars to G = {GAIA_CACHE_MAG} cached in {time.time() - t0:.0f} s")
+        self.log(f"Gaia: {len(ra)} stars to G = {GAIA_CACHE_MAG} cached in {time.time() - t0:.0f} s")
         self._gaia = (ra, dec, mag, sid)
         return self._gaia
 
@@ -1001,7 +1024,7 @@ class ChartData:
             if not len(sub):
                 continue
             try:
-                con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+                con = sqlite3.connect(sqlite_uri(path, "mode=ro"), uri=True)
             except Exception:
                 continue
             got_ids, fluxes = [], []
@@ -2164,8 +2187,8 @@ LAYERS = [
      QT_TRANSLATE_NOOP("SkychartEngine", "Real outlines of nebulae at three brightness levels (OpenNGC)"), True),
     ("stars", QT_TRANSLATE_NOOP("SkychartEngine", "Bright Stars"),
      QT_TRANSLATE_NOOP("SkychartEngine", "HYG 4.1: bright stars with names, Bayer letters and B-V colors"), True),
-    ("gaia", QT_TRANSLATE_NOOP("SkychartEngine", "Gaia DR3 (local)"),
-     QT_TRANSLATE_NOOP("SkychartEngine", "All other stars, from SASpro's local Gaia DR3 library "
+    ("gaia", QT_TRANSLATE_NOOP("SkychartEngine", "Gaia (local)"),
+     QT_TRANSLATE_NOOP("SkychartEngine", "All other stars, from SASpro's local Gaia library "
                                          "(colors from the XP spectra when installed)"), True),
     ("starnames", QT_TRANSLATE_NOOP("SkychartEngine", "Star Names"),
      QT_TRANSLATE_NOOP("SkychartEngine", "Proper names of bright stars"), True),
@@ -3834,7 +3857,7 @@ class ChartRenderer:
         return gaia_library_dir()
 
     def _query_gaia(self, hx, hy):
-        """Stars fainter than GAIA_MIN_MAG from the local Gaia DR3 library, minus
+        """Stars fainter than GAIA_MIN_MAG from the local Gaia library, minus
         the ones already supplied by the bright-star catalog. Narrow fields are
         read straight from the library; wide fields use the all-sky cache."""
         gdir = self._gaia_dir()
@@ -3880,7 +3903,7 @@ class ChartRenderer:
             o = np.argsort(mg)[:80000]
             x, y, mg, sid = x[o], y[o], mg[o], sid[o]
             self.log("Gaia layer limited to the 80000 brightest stars in the field.")
-        self.log(f"Gaia DR3 (local): {len(x)} stars in {time.time() - t0:.1f} s")
+        self.log(f"Gaia (local): {len(x)} stars in {time.time() - t0:.1f} s")
         return x, y, mg, sid
 
     def _double_flags(self, s):
@@ -4845,7 +4868,7 @@ class ChartRenderer:
         cs = max(1.5 * ts, 0.83 * s)
         yb = top + self.legend_h - 3.2 * ts
         T.draw(painter, x1, yb - 2.6 * ts, _tr("Seti Astro Suite Pro — sky chart"), cs, col, align="r")
-        T.draw(painter, x1, yb, _tr("Data: Gaia DR3, HYG 4.1, OpenNGC, d3-celestial"), cs, col, align="r")
+        T.draw(painter, x1, yb, _tr("Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial"), cs, col, align="r")
 
 
 # -----------------------------------------------------------------------------

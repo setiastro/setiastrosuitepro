@@ -14,6 +14,7 @@ from PyQt6.QtGui import QIcon
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 
 def _tr(text: str) -> str:
@@ -369,6 +370,8 @@ class LinearFitDialog(QDialog):
                 "matches this image's median.")
             lbl_ref.setToolTip(tip)
             self.combo_ref.setToolTip(tip)
+            # a view dragged by its ⧉ tab selects it (items carry the doc as data)
+            install_combo_view_drop(self.combo_ref, repopulate=self._rebuild_ref_list)
             g.addWidget(lbl_ref, 0, 0)
             g.addWidget(self.combo_ref, 0, 1)
             note = QLabel(self.tr("If the reference is RGB, a luminance proxy is used to compute its median."))
@@ -476,7 +479,7 @@ class LinearFitDialog(QDialog):
             self.combo_ref.clear()
             self._ref_docs = docs
             for d in docs:
-                self.combo_ref.addItem(d.display_name())
+                self.combo_ref.addItem(d.display_name(), d)
             if not docs:
                 self.combo_ref.addItem(self.tr("(no other views open)"))
             else:

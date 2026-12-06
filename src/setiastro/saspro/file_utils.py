@@ -229,6 +229,25 @@ def is_appledouble(path) -> bool:
     return os.path.basename(str(path)).startswith("._")
 
 
+def sqlite_uri(path, query: str = "") -> str:
+    """
+    A file: URI that sqlite3.connect(uri, uri=True) opens, for a file on a
+    local disk, a mapped network drive (H:\\) or a network share
+    (\\\\server\\share). Pass the query without its "?" ("mode=ro&immutable=1").
+
+    - No Path.resolve(): on Windows it turns a mapped drive into its share
+      path (H:\\Gaia -> \\\\192.168.1.5\\nas\\Gaia).
+    - A share path goes in the URI's path, file:////server/share/...: SQLite
+      takes no host but localhost, and file://server/share/... fails with
+      "invalid uri authority".
+    - Path.as_uri() percent-encodes spaces, '#' and '?' in the path.
+    """
+    uri = Path(os.path.abspath(os.fspath(path))).as_uri()
+    if uri.startswith("file://") and not uri.startswith("file:///"):
+        uri = "file:////" + uri[len("file://"):]
+    return f"{uri}?{query}" if query else uri
+
+
 def get_unique_path(path: str) -> str:
     """
     Get a unique file path by appending a number if the file exists.

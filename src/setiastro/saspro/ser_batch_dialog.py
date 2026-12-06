@@ -17,7 +17,8 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.ser_stack_config import SERStackConfig
-from setiastro.saspro.ser_stacker import analyze_ser, stack_ser, AnalyzeResult, auto_crop_log_line
+from setiastro.saspro.ser_stacker import (analyze_ser, stack_ser, AnalyzeResult, auto_crop_log_line,
+                                          derotation_kwargs)
 from setiastro.saspro.ser_stacker_dialog import _push_as_new_doc, ZOOM_GESTURE
 from setiastro.saspro.imageops.serloader import open_planetary_source
 from setiastro.saspro.help_support import make_help_button
@@ -318,6 +319,11 @@ class _BatchWorker(QThread):
                 # stacked and saved, as the dialog promises ("finishing current file").
 
                 # ── Stack ─────────────────────────────────────────────────
+                # Planet rotation as set in the stacker; the disk is fitted to
+                # each file's own reference (the planet sits elsewhere in each).
+                derot = derotation_kwargs(cfg)
+                derot["derotate_center"] = None
+                derot["derotate_radius"] = None
                 out, diag = stack_ser(
                     cfg.source,
                     roi=cfg.roi,
@@ -333,7 +339,9 @@ class _BatchWorker(QThread):
                     drizzle_pixfrac=float(cfg.drizzle_pixfrac),
                     drizzle_kernel=str(cfg.drizzle_kernel),
                     drizzle_sigma=float(cfg.drizzle_sigma),
+                    center_planet=bool(getattr(cfg, "center_on_planet", False)),
                     auto_crop=bool(getattr(cfg, "auto_crop", False)),
+                    **derot,
                 )
 
                 # ── Save (file I/O only — no Qt here) ─────────────────────
@@ -388,6 +396,8 @@ class SERBatchDialog(QDialog):
         roi,
         surface_anchor,
         bayer_pattern: Optional[str],
+        ref_mode: str = "best_stack",
+        ref_count: int = 10,
     ):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Batch Planetary Stacker"))
@@ -405,6 +415,9 @@ class SERBatchDialog(QDialog):
         self._roi            = roi
         self._surface_anchor = surface_anchor
         self._bayer_pattern  = bayer_pattern
+        # the Planetary Stacker's Reference setting (surface tracking always uses frame 0)
+        self._ref_mode       = str(ref_mode or "best_stack")
+        self._ref_count      = int(ref_count) if self._ref_mode == "best_stack" else 1
         self._out_dir        = ""
         self._worker: Optional[_BatchWorker] = None
         self._files: List[str] = []
@@ -736,8 +749,8 @@ class SERBatchDialog(QDialog):
             self._out_dir,
             cfgs,
             debayer=self._debayer,
-            ref_mode="best_frame",
-            ref_count=5,
+            ref_mode=self._ref_mode,
+            ref_count=self._ref_count,
         )
         self._worker.file_started.connect(self._on_file_started)
         self._worker.file_progress.connect(self._on_file_progress)
@@ -777,6 +790,8 @@ class SERBatchDialog(QDialog):
         crop_line = auto_crop_log_line(diag)
         if crop_line:
             self._log(f"     {crop_line}")
+        for line in (diag.get("derotation_notes") or () if isinstance(diag, dict) else ()):
+            self._log(f"     {line}")
         observation = diag.get("observation") if isinstance(diag, dict) else None
         for line in (observation or {}).get("notes", ()):
             self._log(f"     {line}")
