@@ -1243,7 +1243,7 @@ _PREFERRED_NAME_PREFIXES = (
 
 # Deprioritise plain Gaia identifiers.
 _DEPRIORITIZED_NAME_PREFIXES = (
-    "Gaia DR3 ", "Gaia DR2 ", "Gaia DR1 ", "Gaia EDR3 ",
+    "Gaia DR4 ", "Gaia DR3 ", "Gaia DR2 ", "Gaia DR1 ", "Gaia EDR3 ",
 )
 
 
@@ -6675,19 +6675,26 @@ class ExoPlanetWindow(QDialog):
 
     def _gaia_near(self, ra_deg, dec_deg, radius_arcsec=15.0):
         """
-        Gaia DR3 sources within `radius_arcsec`, nearest first, as
-        [(source_id, gmag, sep_arcsec)], plus where they came from.  The
-        local astrometric library first (offline, instant -- the plate
-        solver's own catalogue), else Gaia DR3 on the VizieR mirrors.
+        Gaia sources within `radius_arcsec`, nearest first, as
+        [(source_id, gmag, sep_arcsec, release)], plus where they came from.
+        The local astrometric library first (offline, instant -- the plate
+        solver's own catalogue; DR4, or DR3 in a library installed earlier),
+        else Gaia DR3 on the VizieR mirrors.  Each local star carries its own
+        row's release: a library part-way through an update holds both, and
+        one source_id can be two different stars in the two releases.
         """
         try:
             from setiastro.saspro import gaia_database as GD
+            from setiastro.saspro.gaia_release import release_of_epoch
             lib = GD.get_astro_library()
             if lib.installed_bands():
+                default_rel = lib.release() or "DR3"
                 hits = lib.find_stars_near(float(ra_deg), float(dec_deg),
                                            radius_arcsec=float(radius_arcsec))
-                return ([(int(h.source_id), h.gmag, float(s)) for h, s in hits],
-                        self.tr("local Gaia DR3 library"))
+                return ([(int(h.source_id), h.gmag, float(s),
+                          release_of_epoch(getattr(h, "ref_epoch", None), default_rel))
+                         for h, s in hits],
+                        self.tr("local Gaia library"))
         except Exception as e:
             print(f"[DEBUG] local Gaia lookup failed: {e}")
         coord = SkyCoord(ra=float(ra_deg) * u.deg, dec=float(dec_deg) * u.deg, frame="icrs")
@@ -6712,12 +6719,12 @@ class ExoPlanetWindow(QDialog):
                 g = g if np.isfinite(g) else None
             except (TypeError, ValueError):
                 g = None                       # masked
-            rows.append((int(t["Source"][j]), g, float(sep[j])))
+            rows.append((int(t["Source"][j]), g, float(sep[j]), "DR3"))   # I/355 is DR3
         return rows, self.tr("Gaia DR3 via {0}").format(host)
 
     def _identify_from_gaia(self, ra, dec, idx=None):
         """
-        SIMBAD and VSX gave nothing -- name the star from Gaia DR3 instead.
+        SIMBAD and VSX gave nothing -- name the star from Gaia instead.
         Most field stars aren't in SIMBAD at all, and when SIMBAD is down
         (both mirrors, as on 2026-11-19) this still identifies the star and
         shows whether the plate solution put it where Gaia says it is.
@@ -6730,13 +6737,13 @@ class ExoPlanetWindow(QDialog):
         rows, where = self._gaia_near(ra, dec, 15.0)
         pos = SkyCoord(ra=ra * u.deg, dec=dec * u.deg).to_string("hmsdms", sep=":", precision=1)
         if rows:
-            sid, g, sep = rows[0]
+            sid, g, sep, rel = rows[0]
             # Name the star only when the Gaia source is the star itself, not
             # a neighbour up to 15″ away (the plate solution is good to < 1″).
             if idx is not None and sep <= 3.0:
-                self._set_star_name(idx, f"Gaia DR3 {sid}")
-            lines = [head, "", self.tr("Nearest Gaia DR3 source ({0}):").format(where),
-                     f"  ID:     Gaia DR3 {sid}"]
+                self._set_star_name(idx, f"Gaia {rel} {sid}")
+            lines = [head, "", self.tr("Nearest Gaia source ({0}):").format(where),
+                     f"  ID:     Gaia {rel} {sid}"]
             if g is not None:
                 lines.append(f"  G mag:  {g:.2f}")
             lines.append(self.tr("  Offset: {0:.1f}″").format(sep))
@@ -6745,7 +6752,7 @@ class ExoPlanetWindow(QDialog):
             lines += ["", self.tr("Star position: {0}").format(pos)]
             body = "\n".join(lines)
         else:
-            body = self.tr("{0}\n\nNo Gaia DR3 source within 15″ either ({1}).\n\nStar position: {2}").format(head, where, pos)
+            body = self.tr("{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}").format(head, where, pos)
         if down:
             body += f"\n\n{st}"
         msg = QMessageBox(self)
@@ -7992,7 +7999,7 @@ class ExoPlanetWindow(QDialog):
             if xp is not None:
                 kname, k_idx = xp["label"], m
                 kstar_catalog = {"Vmag": xp["V"], "Bmag": xp["B"], "Rmag": xp["R"]}
-                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                print(f"[DEBUG] check star from local Gaia XP: source_id "
                       f"{xp['source_id']} as {kname}")
                 break
         if kname is None:
@@ -8672,7 +8679,7 @@ class ExoPlanetWindow(QDialog):
                 break
             if xp is not None:
                 kname, kmag, k_idx = xp["label"], xp["V"], m
-                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                print(f"[DEBUG] check star from local Gaia XP: source_id "
                       f"{xp['source_id']} as {kname}")
                 break
         if kname is None:

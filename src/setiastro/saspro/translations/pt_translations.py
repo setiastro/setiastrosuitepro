@@ -25695,3 +25695,33 @@ _ADDITIONS_2026_12_06_PLANETARY_MODES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'Fonte Gaia mais próxima ({0}):',
+        'local Gaia library': 'biblioteca local Gaia',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nTambém nenhuma fonte Gaia dentro de 15″ ({1}).\n\nPosição da estrela: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: {0} estrelas, {1} coloridas a partir dos espectros XP locais',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'Arquivos com nome vazio são solicitados quando a carta é executada.\n\nDados: biblioteca local Gaia do SASpro (estrelas), Gaia DR3 (Via Láctea), HYG 4.1 (estrelas brilhantes, nomes e cores, CC BY-SA), OpenNGC (catálogo e contornos de nebulosas, CC BY-SA), mapas H-alfa de Finkbeiner e de poeira SFD (NASA LAMBDA), Dobashi et al. 2011 extinção 2MASS (nuvens escuras), RCW, van den Bergh 1966, Cederblad 1946 e Dutra & Bica 2002 (nebulosas, VizieR), d3-celestial (constelações, BSD), catálogos do SASpro.',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'Todas as outras estrelas, da biblioteca local Gaia do SASpro (cores dos espectros XP quando instalados)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'Dados: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (local)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'Lendo estrelas brilhantes da biblioteca local Gaia\n(apenas uma vez, alguns minutos)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'Executa a cascata de solvers Gaia → ASTAP → Astrometry.net no master final (e no master com recorte automático, se ativado) antes de salvar. O WCS resolvido é mesclado ao cabeçalho FITS salvo.',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'Ampliando com o Gaia local (se ativado)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'Não foi possível acessar o SIMBAD.\n\n{0}\n\nEspelhos testados:\n{1}\n\nO CDS (Estrasburgo) tem interrupções programadas e não programadas; consulte https://cds.unistra.fr/ e tente novamente mais tarde.\n\nA busca de corpos menores, a busca profunda no VizieR e a ampliação com o Gaia local não dependem do SIMBAD.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -25647,3 +25647,33 @@ _ADDITIONS_2026_12_06_PLANETARY_MODES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': '最も近い Gaia ソース ({0}):',
+        'local Gaia library': 'ローカル Gaia ライブラリ',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\n15″ 以内に Gaia ソースもありません ({1})。\n\n星の位置: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: {0} 個の恒星、うち {1} 個はローカル XP スペクトルで着色',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": '名前が空のファイルは、星図の実行時に確認されます。\n\nデータ: SASpro のローカル Gaia ライブラリ (恒星)、Gaia DR3 (天の川)、HYG 4.1 (輝星、名前と色、CC BY-SA)、OpenNGC (カタログと星雲の輪郭、CC BY-SA)、Finkbeiner H-alpha および SFD ダストマップ (NASA LAMBDA)、Dobashi et al. 2011 2MASS 減光 (暗黒雲)、RCW、van den Bergh 1966、Cederblad 1946 および Dutra & Bica 2002 (星雲、VizieR)、d3-celestial (星座、BSD)、SASpro カタログ。',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'その他すべての星 (SASpro のローカル Gaia ライブラリより。インストール済みの場合は XP スペクトルから色を算出)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'データ: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (ローカル)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'ローカル Gaia ライブラリから輝星を読み込み中\n(初回のみ、数分かかります)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': '保存前に、最終マスター (有効な場合は自動切り抜きマスターも) に対して Gaia → ASTAP → Astrometry.net のソルバーを順に実行します。ソルブされた WCS は保存される FITS ヘッダーに統合されます。',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'ローカル Gaia で補強中 (有効な場合)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'SIMBAD に接続できませんでした。\n\n{0}\n\n試したミラー:\n{1}\n\nCDS (ストラスブール) には計画的および予定外の停止があります。https://cds.unistra.fr/ を確認し、後でもう一度お試しください。\n\n小天体検索、VizieR 詳細検索、ローカル Gaia による補強は SIMBAD に依存しません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

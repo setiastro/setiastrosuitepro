@@ -17359,6 +17359,26 @@ less here than for an image you will look at.</source>
       <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
       <translation>这些拜耳（OSC）帧是按单色测量的。若要得到 B、V 和 R，请在设置（扳手按钮）中将“拜耳（OSC）帧”设为“加载时去马赛克”，然后重新加载。</translation>
     </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>最近的 Gaia 源（{0}）：</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>本地 Gaia 库</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+15″ 内也没有 Gaia 源（{1}）。
+
+恒星位置：{2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -36163,6 +36183,10 @@ How should they be added?</source>
       <source>Adding Lights from Directory…</source>
       <translation>正在从目录添加亮场…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>保存前在最终主场（以及自动裁剪的主场，如已启用）上运行 Gaia → ASTAP → Astrometry.net 解析器级联。解析得到的 WCS 会合并到保存的 FITS 头信息中。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -43154,6 +43178,32 @@ an installed astrometric band (Gaia Local Library...).</source>
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>改为显示图像中最亮的 Gaia XP 恒星，搜索找到的恒星会标注名称。</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>正在使用本地 Gaia 扩充（如已启用）…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>无法访问 SIMBAD。
+
+{0}
+
+尝试过的镜像：
+{1}
+
+CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cds.unistra.fr/ 并稍后重试。
+
+小天体搜索、深度 VizieR 搜索和本地 Gaia 扩充不依赖 SIMBAD。</translation>
     </message>
   </context>
   <context>
@@ -78753,6 +78803,20 @@ Did you mean one of the names below?</source>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>请在此处至少勾选一种输出（SVG、PDF、PNG 文件或图像），然后再次单击 生成输出。</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia：{0} 颗恒星，其中 {1} 颗根据本地 XP 光谱着色</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>名称为空的文件会在运行星图时询问。
+
+数据：SASpro 本地 Gaia 库（恒星）、Gaia DR3（银河）、HYG 4.1（亮星、名称和颜色，CC BY-SA）、OpenNGC（星表和星云轮廓，CC BY-SA）、Finkbeiner H-alpha 和 SFD 尘埃图 (NASA LAMBDA)、Dobashi et al. 2011 2MASS 消光（暗云）、RCW、van den Bergh 1966、Cederblad 1946 和 Dutra &amp; Bica 2002（星云，VizieR）、d3-celestial（星座，BSD）、SASpro 星表。</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -79057,6 +79121,24 @@ Did you mean one of the names below?</source>
     <message>
       <source>Atlas of {0}</source>
       <translation>{0} 星图集</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>所有其他恒星，来自 SASpro 本地 Gaia 库（安装 XP 光谱后从中获取颜色）</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>数据：ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia（本地）</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>正在从本地 Gaia 库读取亮星
+（仅需一次，需几分钟）...</translation>
     </message>
   </context>
   <context>

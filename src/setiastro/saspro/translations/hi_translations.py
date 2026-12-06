@@ -25615,3 +25615,33 @@ _ADDITIONS_2026_12_06_PLANETARY_MODES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'निकटतम Gaia स्रोत ({0}):',
+        'local Gaia library': 'स्थानीय Gaia लाइब्रेरी',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\n15″ के भीतर कोई Gaia स्रोत भी नहीं ({1})।\n\nतारे की स्थिति: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: {0} तारे, {1} स्थानीय XP स्पेक्ट्रा से रंगीन',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'खाली नाम वाली फ़ाइलों के लिए चार्ट चलाते समय पूछा जाता है।\n\nडेटा: SASpro की स्थानीय Gaia लाइब्रेरी (तारे), Gaia DR3 (मिल्की वे), HYG 4.1 (चमकीले तारे, नाम और रंग, CC BY-SA), OpenNGC (कैटलॉग और नेबुला रूपरेखाएँ, CC BY-SA), Finkbeiner H-alpha और SFD धूल मानचित्र (NASA LAMBDA), Dobashi et al. 2011 2MASS विलोपन (डार्क क्लाउड), RCW, van den Bergh 1966, Cederblad 1946 और Dutra & Bica 2002 (नेबुला, VizieR), d3-celestial (नक्षत्र, BSD), SASpro कैटलॉग।',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'अन्य सभी तारे, SASpro की स्थानीय Gaia लाइब्रेरी से (इंस्टॉल होने पर रंग XP स्पेक्ट्रा से)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'डेटा: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (स्थानीय)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'स्थानीय Gaia लाइब्रेरी से चमकीले तारे पढ़े जा रहे हैं\n(केवल एक बार, कुछ मिनट)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'सहेजने से पहले अंतिम मास्टर (और सक्षम होने पर ऑटो-क्रॉप किए गए मास्टर) पर Gaia → ASTAP → Astrometry.net सॉल्वर क्रम चलाता है। सॉल्व किया गया WCS सहेजे गए FITS हेडर में मिला दिया जाता है।',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'स्थानीय Gaia से बढ़ाया जा रहा है (यदि सक्षम)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'SIMBAD तक नहीं पहुँचा जा सका।\n\n{0}\n\nआज़माए गए मिरर:\n{1}\n\nCDS (Strasbourg) में निर्धारित और अनिर्धारित रुकावटें होती हैं; https://cds.unistra.fr/ जाँचें और बाद में पुनः प्रयास करें।\n\nलघु-पिंड खोज, गहन VizieR खोज और स्थानीय Gaia संवर्धन SIMBAD पर निर्भर नहीं हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

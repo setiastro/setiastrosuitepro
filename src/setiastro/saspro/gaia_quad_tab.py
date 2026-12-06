@@ -1,7 +1,7 @@
 #src/setiastro/saspro/gaia_quad_tab.py
 #!/usr/bin/env python3
 # ======================================================
-#  gaia_quad_tab.py  —  "Blind Solve Index" tab for the Gaia DR3 Library
+#  gaia_quad_tab.py  —  "Blind Solve Index" tab for the Gaia Local Library
 #
 #  Builds the quad-hash layers LOCALLY from the Gaia catalogs already on disk.
 #  Nothing is downloaded here. If the user has the Bright (G < 17) astrometric

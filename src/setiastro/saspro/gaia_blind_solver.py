@@ -496,7 +496,7 @@ def blind_seed(image: np.ndarray,
 
     lib = get_quad_library()
     if not lib.any_installed():
-        return False, ("No blind-solve index built. Build one on the Gaia DR3 "
+        return False, ("No blind-solve index built. Build one on the Gaia Local "
                        "Library → Blind Solve Index tab (it is built locally "
                        "from the Gaia data you already have).")
 

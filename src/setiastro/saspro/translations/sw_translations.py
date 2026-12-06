@@ -25765,3 +25765,33 @@ _ADDITIONS_2026_12_06_PLANETARY_MODES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Gaia wording - the local library is DR4 or DR3, so strings that named it 'Gaia DR3' now say 'Gaia'.
+_ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
+    'ExoPlanetWindow': {
+        'Nearest Gaia source ({0}):': 'Chanzo cha Gaia kilicho karibu zaidi ({0}):',
+        'local Gaia library': 'maktaba ya ndani ya Gaia',
+        '{0}\n\nNo Gaia source within 15″ either ({1}).\n\nStar position: {2}': '{0}\n\nHakuna chanzo cha Gaia ndani ya 15″ pia ({1}).\n\nNafasi ya nyota: {2}',
+    },
+    'SkyChartPanel': {
+        '\nGaia: {0} stars, {1} colored from the local XP spectra': '\nGaia: nyota {0}, {1} zimepakwa rangi kutoka spectra za ndani za XP',
+        "Files with an empty name are asked for when the chart is run.\n\nData: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.": 'Faili zenye jina tupu huulizwa wakati ramani inaendeshwa.\n\nData: maktaba ya ndani ya Gaia ya SASpro (nyota), Gaia DR3 (Njia Nyeupe), HYG 4.1 (nyota angavu, majina na rangi, CC BY-SA), OpenNGC (katalogi na mipaka ya nebula, CC BY-SA), ramani za Finkbeiner H-alpha na vumbi la SFD (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (mawingu ya giza), RCW, van den Bergh 1966, Cederblad 1946 na Dutra & Bica 2002 (nebulae, VizieR), d3-celestial (makundinyota, BSD), katalogi za SASpro.',
+    },
+    'SkychartEngine': {
+        "All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)": 'Nyota nyingine zote, kutoka maktaba ya ndani ya Gaia ya SASpro (rangi kutoka spectra za XP zikiwa zimesakinishwa)',
+        'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial': 'Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial',
+        'Gaia (local)': 'Gaia (ya ndani)',
+        'Reading bright stars from the local Gaia library\n(one time only, a few minutes)...': 'Inasoma nyota angavu kutoka maktaba ya ndani ya Gaia\n(mara moja tu, dakika chache)...',
+    },
+    'StackingSuiteDialog': {
+        'Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.': 'Huendesha mfululizo wa solvers Gaia → ASTAP → Astrometry.net kwenye master ya mwisho (na master iliyopunguzwa kiotomatiki, ikiwa imewezeshwa) kabla ya kuhifadhi. WCS iliyotatuliwa huunganishwa kwenye header ya FITS iliyohifadhiwa.',
+    },
+    'WIMIDialog': {
+        'Augmenting with local Gaia (if enabled)…': 'Inaongeza kwa Gaia ya ndani (ikiwa imewezeshwa)…',
+        'SIMBAD could not be reached.\n\n{0}\n\nMirrors tried:\n{1}\n\nCDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.\n\nMinor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.': 'SIMBAD haikuweza kufikiwa.\n\n{0}\n\nMirrors zilizojaribiwa:\n{1}\n\nCDS (Strasbourg) ina kukatika kwa huduma kwa ratiba na bila ratiba; angalia https://cds.unistra.fr/ na ujaribu tena baadaye.\n\nUtafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya ndani havitegemei SIMBAD.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -92,6 +92,24 @@ def release_epoch(release: Optional[str]) -> float:
                              RELEASE_EPOCH[LEGACY_RELEASE])
 
 
+def release_of_epoch(epoch, default: Optional[str] = None) -> Optional[str]:
+    """The release whose reference epoch `epoch` is (2016.0 -> 'DR3', 2017.5 ->
+    'DR4'); `default` if it is none of them.
+
+    Library rows carry their own ref_epoch, and a library part-way through an
+    update holds both releases, where one source_id can be two different stars.
+    So a star is named by its own row's release, never the library's.
+    """
+    try:
+        e = float(epoch)
+    except (TypeError, ValueError):
+        return default
+    for rel, ep in RELEASE_EPOCH.items():
+        if abs(e - ep) < 0.01:
+            return rel
+    return default
+
+
 def fallback_epoch_of_connection(conn: sqlite3.Connection) -> float:
     """Epoch to assume for rows in this file whose ref_epoch is NULL.
 

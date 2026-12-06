@@ -18123,7 +18123,7 @@ class StackingSuiteDialog(QDialog):
         out_row1.addSpacing(24)
         self.platesolve_master_cb = QCheckBox(self.tr("Plate solve master(s) before saving"))
         self.platesolve_master_cb.setToolTip(self.tr(
-            "Runs the Gaia DR3 → ASTAP → Astrometry.net solver waterfall on the final "
+            "Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final "
             "master (and auto-cropped master, if enabled) before saving. The solved "
             "WCS is merged into the saved FITS header."
         ))
@@ -37253,11 +37253,11 @@ class StackingSuiteDialog(QDialog):
         return hdr
 
     def _plate_solve_waterfall(self, img_array, header, *, label="frame", status_cb=None):
-        """Run the Gaia DR3 → ASTAP → Astrometry.net solver waterfall, UNGATED by the
+        """Run the Gaia → ASTAP → Astrometry.net solver waterfall, UNGATED by the
         master-solve setting. Returns (ok, solved_header | error_msg). Thread-safe:
         hops to the GUI thread when required."""
         log = status_cb or self.update_status
-        log(f"🔭 Plate solving {label} (Gaia DR3 → ASTAP → Astrometry.net)…")
+        log(f"🔭 Plate solving {label} (Gaia → ASTAP → Astrometry.net)…")
         QApplication.processEvents()
         try:
             if QThread.currentThread() is self._gui_thread:

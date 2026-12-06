@@ -1090,7 +1090,7 @@ class SkyChartPanel(QWidget):
         f.addRow("", self.lb_px)
         v.addWidget(g)
         note = QLabel(self.tr("Files with an empty name are asked for when the chart is run.\n\n"
-                      "Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, "
+                      "Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, "
                       "names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), "
                       "Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS "
                       "extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & "
@@ -1982,7 +1982,7 @@ class SkyChartPanel(QWidget):
 
     def _image_limiting_mag(self, img, sky, ora, odec, want=None, progress=None):
         """Faintest catalog magnitude actually visible in the image: detect the
-        stars, match them with Gaia DR3 / HYG and take the magnitude reached by
+        stars, match them with Gaia / HYG and take the magnitude reached by
         98% of the matched stars. Returns (mag, n_detected) or None.
 
         want: the faintest magnitude the chart needs to know about. Detection
@@ -2196,7 +2196,7 @@ class SkyChartPanel(QWidget):
             if i.get("gaia"):
                 n_xp = i.get("gaia_xp", i.get("gaia_colored", 0))
                 n_on = i.get("gaia_colored", 0) - n_xp
-                gaia_txt = (self.tr("\nGaia DR3: {0} stars, {1} colored from the local XP spectra").format(i['gaia'], n_xp)
+                gaia_txt = (self.tr("\nGaia: {0} stars, {1} colored from the local XP spectra").format(i['gaia'], n_xp)
                             + (self.tr(", {0} from the Gaia archive (BP−RP)").format(n_on) if n_on > 0 else "")
                             + (self.tr(" — downloading colours...") if self._bprp_busy else ""))
                 if not i.get("gaia_colored") and ChartData.xp_dir() is None and p.colored_stars \

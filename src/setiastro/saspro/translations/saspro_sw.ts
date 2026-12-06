@@ -17327,6 +17327,26 @@ mdogo hapa kuliko kwa picha utakayoitazama.</translation>
       <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
       <translation>Fremu hizi za Bayer (OSC) zilipimwa kama mono. Kwa B, V na R, weka Fremu za Bayer (OSC) kuwa Debayer wakati wa kupakia kwenye mipangilio (kitufe cha spana) kisha uzipakie tena.</translation>
     </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>Chanzo cha Gaia kilicho karibu zaidi ({0}):</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>maktaba ya ndani ya Gaia</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+Hakuna chanzo cha Gaia ndani ya 15″ pia ({1}).
+
+Nafasi ya nyota: {2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -36196,6 +36216,10 @@ Ziongezwe vipi?</translation>
       <source>Adding Lights from Directory…</source>
       <translation>Inaongeza Lights kutoka Saraka…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>Huendesha mfululizo wa solvers Gaia → ASTAP → Astrometry.net kwenye master ya mwisho (na master iliyopunguzwa kiotomatiki, ikiwa imewezeshwa) kabla ya kuhifadhi. WCS iliyotatuliwa huunganishwa kwenye header ya FITS iliyohifadhiwa.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -43187,6 +43211,32 @@ bendi ya astrometric iliyosakinishwa (Maktaba ya Ndani ya Gaia...).</translation
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>Huonyesha badala yake nyota za Gaia XP angavu zaidi kwenye picha, zikiwa na majina pale utafutaji ulipozipata.</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>Inaongeza kwa Gaia ya ndani (ikiwa imewezeshwa)…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>SIMBAD haikuweza kufikiwa.
+
+{0}
+
+Mirrors zilizojaribiwa:
+{1}
+
+CDS (Strasbourg) ina kukatika kwa huduma kwa ratiba na bila ratiba; angalia https://cds.unistra.fr/ na ujaribu tena baadaye.
+
+Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya ndani havitegemei SIMBAD.</translation>
     </message>
   </context>
   <context>
@@ -78962,6 +79012,20 @@ Je, ulimaanisha moja ya majina yaliyo hapa chini?</translation>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>Weka alama kwenye angalau tokeo moja hapa (SVG, PDF, faili la PNG au Picha), kisha bofya Unda Matokeo tena.</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia: nyota {0}, {1} zimepakwa rangi kutoka spectra za ndani za XP</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>Faili zenye jina tupu huulizwa wakati ramani inaendeshwa.
+
+Data: maktaba ya ndani ya Gaia ya SASpro (nyota), Gaia DR3 (Njia Nyeupe), HYG 4.1 (nyota angavu, majina na rangi, CC BY-SA), OpenNGC (katalogi na mipaka ya nebula, CC BY-SA), ramani za Finkbeiner H-alpha na vumbi la SFD (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (mawingu ya giza), RCW, van den Bergh 1966, Cederblad 1946 na Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (makundinyota, BSD), katalogi za SASpro.</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -79266,6 +79330,24 @@ Je, ulimaanisha moja ya majina yaliyo hapa chini?</translation>
     <message>
       <source>Atlas of {0}</source>
       <translation>Atlas ya {0}</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>Nyota nyingine zote, kutoka maktaba ya ndani ya Gaia ya SASpro (rangi kutoka spectra za XP zikiwa zimesakinishwa)</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia (ya ndani)</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>Inasoma nyota angavu kutoka maktaba ya ndani ya Gaia
+(mara moja tu, dakika chache)...</translation>
     </message>
   </context>
   <context>

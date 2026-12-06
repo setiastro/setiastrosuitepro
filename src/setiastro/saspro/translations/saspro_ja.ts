@@ -17179,6 +17179,26 @@ less here than for an image you will look at.</source>
       <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
       <translation>これらの Bayer (OSC) フレームはモノクロとして測定されました。B、V、R を得るには、設定 (レンチ ボタン) で「Bayer (OSC) フレーム」を「読み込み時にデベイヤー」に設定し、もう一度読み込んでください。</translation>
     </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>最も近い Gaia ソース ({0}):</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>ローカル Gaia ライブラリ</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+15″ 以内に Gaia ソースもありません ({1})。
+
+星の位置: {2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -35947,6 +35967,10 @@ How should they be added?</source>
       <source>Adding Lights from Directory…</source>
       <translation>ディレクトリからライトを追加中…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>保存前に、最終マスター (有効な場合は自動切り抜きマスターも) に対して Gaia → ASTAP → Astrometry.net のソルバーを順に実行します。ソルブされた WCS は保存される FITS ヘッダーに統合されます。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -42969,6 +42993,32 @@ Gaia の星 (DR4 または DR3、ライブラリにある方) を追加します
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>代わりに画像内で最も明るい Gaia XP の星を表示します。検索で見つかった星には名前が付きます。</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>ローカル Gaia で補強中 (有効な場合)…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>SIMBAD に接続できませんでした。
+
+{0}
+
+試したミラー:
+{1}
+
+CDS (ストラスブール) には計画的および予定外の停止があります。https://cds.unistra.fr/ を確認し、後でもう一度お試しください。
+
+小天体検索、VizieR 詳細検索、ローカル Gaia による補強は SIMBAD に依存しません。</translation>
     </message>
   </context>
   <context>
@@ -78568,6 +78618,20 @@ Did you mean one of the names below?</source>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>ここで少なくとも 1 つの出力 (SVG、PDF、PNG ファイル、または画像) にチェックを入れてから、もう一度「出力を作成」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia: {0} 個の恒星、うち {1} 個はローカル XP スペクトルで着色</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>名前が空のファイルは、星図の実行時に確認されます。
+
+データ: SASpro のローカル Gaia ライブラリ (恒星)、Gaia DR3 (天の川)、HYG 4.1 (輝星、名前と色、CC BY-SA)、OpenNGC (カタログと星雲の輪郭、CC BY-SA)、Finkbeiner H-alpha および SFD ダストマップ (NASA LAMBDA)、Dobashi et al. 2011 2MASS 減光 (暗黒雲)、RCW、van den Bergh 1966、Cederblad 1946 および Dutra &amp; Bica 2002 (星雲、VizieR)、d3-celestial (星座、BSD)、SASpro カタログ。</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -78872,6 +78936,24 @@ Did you mean one of the names below?</source>
     <message>
       <source>Atlas of {0}</source>
       <translation>{0} の星図帳</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>その他すべての星 (SASpro のローカル Gaia ライブラリより。インストール済みの場合は XP スペクトルから色を算出)</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>データ: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia (ローカル)</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>ローカル Gaia ライブラリから輝星を読み込み中
+(初回のみ、数分かかります)...</translation>
     </message>
   </context>
   <context>

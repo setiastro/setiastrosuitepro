@@ -653,15 +653,8 @@ def _gaia_release_of_epoch(epoch, default):
     """A library row's release from its ref_epoch (DR3 2016.0, DR4 2017.5): a
     library mid-upgrade holds both, and the same source_id can be different
     stars in different releases, so each star is named by its own."""
-    try:
-        from setiastro.saspro.gaia_release import RELEASE_EPOCH
-        e = float(epoch)
-        for rel, ep in RELEASE_EPOCH.items():
-            if abs(e - ep) < 0.01:
-                return rel
-    except Exception:
-        pass
-    return default
+    from setiastro.saspro.gaia_release import release_of_epoch
+    return release_of_epoch(epoch, default)
 
 
 def _run_gaia_local(src, q):

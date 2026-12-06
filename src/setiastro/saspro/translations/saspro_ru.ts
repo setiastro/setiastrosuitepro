@@ -15434,6 +15434,26 @@ RCD — по умолчанию, как в инструменте Дебайер
       <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
       <translation>Эти кадры Bayer (OSC) измерены как моно. Для B, V и R установите «Кадры Bayer (OSC)» в «Дебайеризация при загрузке» в настройках (кнопка с гаечным ключом) и загрузите их снова.</translation>
     </message>
+    <message>
+      <source>Nearest Gaia source ({0}):</source>
+      <translation>Ближайший источник Gaia ({0}):</translation>
+    </message>
+    <message>
+      <source>local Gaia library</source>
+      <translation>локальная библиотека Gaia</translation>
+    </message>
+    <message>
+      <source>{0}
+
+No Gaia source within 15″ either ({1}).
+
+Star position: {2}</source>
+      <translation>{0}
+
+Источника Gaia в пределах 15″ тоже нет ({1}).
+
+Положение звезды: {2}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -33399,6 +33419,10 @@ How should they be added?</source>
       <source>Adding Lights from Directory…</source>
       <translation>Добавление лайтов из папки…</translation>
     </message>
+    <message>
+      <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
+      <translation>Запускает каскад решателей Gaia → ASTAP → Astrometry.net для итогового мастера (и мастера с авто-кропом, если включен) перед сохранением. Найденная WCS объединяется с заголовком сохраняемого FITS.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40388,6 +40412,32 @@ an installed astrometric band (Gaia Local Library...).</source>
     <message>
       <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
       <translation>Вместо этого показывает самые яркие звезды Gaia XP на изображении, с именами там, где их нашел поиск.</translation>
+    </message>
+    <message>
+      <source>Augmenting with local Gaia (if enabled)…</source>
+      <translation>Дополнение из локальной Gaia (если включено)…</translation>
+    </message>
+    <message>
+      <source>SIMBAD could not be reached.
+
+{0}
+
+Mirrors tried:
+{1}
+
+CDS (Strasbourg) has scheduled and unscheduled outages; check https://cds.unistra.fr/ and try again later.
+
+Minor-body search, the deep VizieR search and the local Gaia augment do not depend on SIMBAD.</source>
+      <translation>Не удалось подключиться к SIMBAD.
+
+{0}
+
+Опробованные зеркала:
+{1}
+
+У CDS (Страсбург) бывают плановые и внеплановые перерывы; проверьте https://cds.unistra.fr/ и повторите попытку позже.
+
+Поиск малых тел, глубокий поиск VizieR и дополнение из локальной Gaia от SIMBAD не зависят.</translation>
     </message>
   </context>
   <context>
@@ -77671,6 +77721,20 @@ Did you mean one of the names below?</source>
       <source>Tick at least one output here (SVG, PDF, PNG file or Image), then click Create Outputs again.</source>
       <translation>Отметьте здесь хотя бы один вывод (файл SVG, PDF, PNG или изображение), затем снова нажмите «Создать выходные файлы».</translation>
     </message>
+    <message>
+      <source>
+Gaia: {0} stars, {1} colored from the local XP spectra</source>
+      <translation>
+Gaia: звезд — {0}, из них {1} окрашены по локальным спектрам XP</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia library (stars), Gaia DR3 (Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>Имена файлов, оставленные пустыми, запрашиваются при построении карты.
+
+Данные: локальная библиотека Gaia SASpro (звезды), Gaia DR3 (Млечный Путь), HYG 4.1 (яркие звезды, имена и цвета, CC BY-SA), OpenNGC (каталог и контуры туманностей, CC BY-SA), карты H-alpha Finkbeiner и пыли SFD (NASA LAMBDA), экстинкция 2MASS Dobashi et al. 2011 (темные облака), RCW, van den Bergh 1966, Cederblad 1946 и Dutra &amp; Bica 2002 (туманности, VizieR), d3-celestial (созвездия, BSD), каталоги SASpro.</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -77975,6 +78039,24 @@ Did you mean one of the names below?</source>
     <message>
       <source>Atlas of {0}</source>
       <translation>Атлас: {0}</translation>
+    </message>
+    <message>
+      <source>All other stars, from SASpro's local Gaia library (colors from the XP spectra when installed)</source>
+      <translation>Все остальные звезды из локальной библиотеки Gaia SASpro (цвета по спектрам XP, если установлены)</translation>
+    </message>
+    <message>
+      <source>Data: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</source>
+      <translation>Данные: ESA/Gaia/DPAC, HYG 4.1, OpenNGC, d3-celestial</translation>
+    </message>
+    <message>
+      <source>Gaia (local)</source>
+      <translation>Gaia (локально)</translation>
+    </message>
+    <message>
+      <source>Reading bright stars from the local Gaia library
+(one time only, a few minutes)...</source>
+      <translation>Чтение ярких звезд из локальной библиотеки Gaia
+(только один раз, несколько минут)...</translation>
     </message>
   </context>
   <context>
