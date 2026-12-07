@@ -627,6 +627,112 @@ def check_bands(inst: Dict[str, np.ndarray], cat: Dict[str, np.ndarray], bands,
 
 
 # ---------------------------------------------------------------------------
+# Target guard: is the transformed point less accurate than the one it replaces?
+# ---------------------------------------------------------------------------
+# The held-out check judges the comparison stars nearest the target, whose
+# colors spread around the target's, so it can misjudge the target itself.
+# The target's own frame-to-frame scatter is measured both ways, from
+# consecutive-frame differences (they cancel the star's slow real change; a
+# fast one leaks into both series alike).  Read against B/V/R, a band left
+# as measured (TB/TG/TR) is off by the color correction the transformation
+# would have applied, the median of (transformed - as measured) over the
+# run, which is well determined however noisy the frames are.  AAVSO asks
+# for transformed data, so a band is left as measured only where
+# transforming makes each point clearly worse on the standard system: its
+# scatter exceeds sqrt(correction^2 + scatter as measured^2) by more than
+# TARGET_TOLERANCE.  That happens when
+# the target's color sits near the comps' and the color term mostly adds
+# noise, as on a camera with compressed colors.  A bright star off the
+# comps' colors transforms however much noise the color term adds, because
+# the correction outweighs it.
+TARGET_TOLERANCE = 1.25          # transformed may be up to 25% worse per point: a
+                                 # color term that barely moves the band (Tr_vr ~0.05)
+                                 # is a tie the scatter estimates can tip either way,
+                                 # and AAVSO asks for transformed data
+TARGET_NOISE_FLOOR = 0.01        # mag per frame: a transformed scatter below this
+                                 # always transforms
+TARGET_MIN_PAIRS = 50            # consecutive frame pairs the guard needs; fewer
+                                 # and the scatter estimates are too loose to act on
+
+
+@dataclass
+class NoiseCheck:
+    """The target, transformed vs as measured, on the standard system."""
+    band: str
+    keep: Optional[bool]          # True transform, False leave as measured, None unchecked
+    p2p_t: float = float("nan")   # robust per-frame scatter, transformed
+    p2p_u: float = float("nan")   # same, as measured (ensemble zero point, no color term)
+    shift: float = float("nan")   # median (transformed - as measured): the color correction
+    pairs: int = 0
+
+    @property
+    def err_u(self) -> float:
+        """Per-frame error of the as-measured band read as B/V/R."""
+        return float(np.hypot(self.shift, self.p2p_u))
+
+
+def p2p_scatter(m) -> Tuple[float, int]:
+    """(per-frame scatter, pairs) of a time series from its consecutive
+    differences: their standard deviation / sqrt(2), after clipping at 4
+    MAD-sigma (a cosmic ray or a bad frame).  Slow real variation cancels;
+    missing frames are skipped, so their neighbours pair up.  The clipped
+    standard deviation, not the MAD itself: the MAD is too loose to compare
+    two scatters at 50 pairs (a 1.08 ratio read above 1.25 one time in six,
+    against one in a hundred)."""
+    a = np.asarray(m, dtype=np.float64).ravel()
+    a = a[np.isfinite(a)]
+    if a.size < 2:
+        return float("nan"), 0
+    d = np.diff(a)
+    med = np.median(d)
+    s = 1.4826 * np.median(np.abs(d - med))
+    if s > 0:
+        d = d[np.abs(d - med) < 4.0 * s]
+    return float(np.std(d) / np.sqrt(2.0)), int(a.size - 1)
+
+
+def check_target_noise(res_t: Dict[str, Any], inst_c: Dict[str, np.ndarray],
+                       cat: Dict[str, np.ndarray], inst_t: Dict[str, np.ndarray],
+                       bands=("B", "V", "R"), order=None) -> Dict[str, NoiseCheck]:
+    """For each band in `bands` that `res_t` (apply()'s output for the
+    target) holds, compare the target transformed with the band as measured
+    (its channel plus the comps' per-frame ensemble zero point against
+    catalog B/V/R, as TB/TG/TR are written).  keep is False when the
+    transformed per-frame scatter exceeds both TARGET_NOISE_FLOOR and
+    TARGET_TOLERANCE x the as-measured band's error read as B/V/R,
+    sqrt(shift^2 + p2p_u^2).
+
+    inst_c / cat are the comps' (n_stars, n_frames) instrumental and catalog
+    magnitudes as fit_transform takes them, inst_t the target's per-frame
+    {"b","g","r"}; `order` puts frames in time order (None: as stored).
+    """
+    out: Dict[str, NoiseCheck] = {}
+    idx = None if order is None else np.asarray(order, dtype=int)
+    for B in bands:
+        if B not in (res_t or {}):
+            continue
+        ch = _CHECK_CHANNEL[B]
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)     # all-NaN frames
+            zc = np.asarray(cat[B], dtype=np.float64)[:, None] - np.asarray(inst_c[ch], dtype=np.float64)
+            zp = _robust_zp(zc)[0]
+            mt = np.asarray(res_t[B][0], dtype=np.float64)
+            mu = np.asarray(inst_t[ch], dtype=np.float64) + zp
+        if idx is not None and idx.size == mt.size == mu.size:
+            mt, mu = mt[idx], mu[idx]
+        # both series on the same frames, so the pairs match
+        both = np.isfinite(mt) & np.isfinite(mu)
+        st, n_t = p2p_scatter(mt[both])
+        su, _n = p2p_scatter(mu[both])
+        shift = float(np.median(mt[both] - mu[both])) if np.any(both) else float("nan")
+        nc = NoiseCheck(B, None, p2p_t=st, p2p_u=su, shift=shift, pairs=n_t)
+        if n_t >= TARGET_MIN_PAIRS and np.isfinite(st) and np.isfinite(nc.err_u):
+            nc.keep = not (st > TARGET_TOLERANCE * nc.err_u and st > TARGET_NOISE_FLOOR)
+        out[B] = nc
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Saved sets (the caller keeps the JSON, e.g. in QSettings)
 # ---------------------------------------------------------------------------
 def camera_key(header) -> str:

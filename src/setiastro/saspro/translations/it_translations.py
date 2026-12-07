@@ -26567,3 +26567,37 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": "L'algoritmo di demosaicizzazione usato quando i frame Bayer vanno in debayer al caricamento.\n\nBilinear (il predefinito) costruisce ogni colore solo dai pixel di quel\ncolore, così i colori delle stelle mantengono tutta la loro escursione per la\nfotometria a colori e l'esportazione B, V, R trasformata.\n\nRCD, AHD e VNG danno immagini più nitide da guardare, ma sulle stelle piccole\nmescolano i canali e comprimono i colori delle stelle (Edge-aware\nin misura minore). Questo gonfia i coefficienti di trasformazione e il\nrumore delle magnitudini trasformate.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': "{0} lasciato come {1}: sul target, il termine di colore aggiunge più rumore dell'errore di colore che rimuove. Trasformato, la dispersione è {2:.3f} mag per frame; come misurato, {3:.3f}, con una correzione di colore di soli {4:.3f} mag.",
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': 'Non trasformato: per questo target, trasformare è risultato peggio che lasciare le bande come misurate.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": "Quante stelle Gaia XP, partendo dalle più luminose, usa Calibra all'inizio per adattare come le due righe si mescolano in R, G e B. Se con queste l'adattamento non è ancora stabile, aggiunge le successive più luminose finché lo diventa.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -25645,3 +25645,37 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": 'लोड करते समय Bayer फ़्रेम को डीबेयर करने में प्रयुक्त डेमोज़ेक विधि।\n\nBilinear (डिफ़ॉल्ट) हर रंग को केवल उसी रंग के अपने पिक्सेल से बनाता है,\nइसलिए तारों के रंगों का पूरा फैलाव बना रहता है — रंगीन फ़ोटोमेट्री\nऔर रूपांतरित B, V, R निर्यात के लिए।\n\nRCD, AHD और VNG देखने के लिए अधिक तीक्ष्ण छवियाँ देते हैं, पर छोटे तारों पर\nवे चैनलों को मिला देते हैं और तारों के रंगों को आपस में सिकोड़ देते हैं (Edge-aware\nथोड़ा)। इससे रूपांतरण गुणांक और\nरूपांतरित मैग्नीट्यूड का नॉइज़ बढ़ जाता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} को {1} के रूप में छोड़ा गया: लक्ष्य पर, रंग पद जितनी रंग त्रुटि हटाता है उससे अधिक नॉइज़ जोड़ता है। रूपांतरित होने पर बिखराव प्रति फ़्रेम {2:.3f} mag है; मापे गए रूप में {3:.3f}, और रंग सुधार केवल {4:.3f} mag है।',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': 'रूपांतरित नहीं: इस लक्ष्य पर, रूपांतरण करना बैंडों को मापे गए रूप में छोड़ने से खराब रहा।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": 'कैलिब्रेट करें शुरुआत में कितने Gaia XP तारों (सबसे चमकीले पहले) से यह फ़िट करता है कि दोनों लाइनें R, G और B में कैसे मिलती हैं। यदि इतने तारों से फ़िट स्थिर नहीं होता, तो यह स्थिर होने तक अगले सबसे चमकीले तारे जोड़ता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

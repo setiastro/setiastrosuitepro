@@ -388,7 +388,7 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
   <li><b>🌠 Create comet stack (comet-aligned)</b> &mdash; registers on the comet nucleus instead of stars. Mutually exclusive with Drizzle, MFDeconv and Star-Trail.</li>
   <li><b>★★ Star-Trail Mode ★★ (Max-Value Stack)</b> &mdash; skip registration/alignment and use Maximum-Intensity projection for star trails. Mutually exclusive with the others.</li>
   <li><b>Split dual-band OSC before integration</b> &mdash; splits one-shot narrowband data into channels (SII/OIII &rarr; R=SII, G=OIII; H&alpha;/OIII &rarr; R=H&alpha;, G=OIII). Produces two mono masters per group.</li>
-  <li><b>Advanced Dual NB Split (matrix)</b> &mdash; plate-solves a few subs per dual-band filter, fits an empirical NBExtract mixing matrix, and applies it per-frame instead of the naive R&rarr;H&alpha;/G&rarr;OIII assignment. Only applies to non-drizzle groups.</li>
+  <li><b>Advanced Dual NB Split (matrix)</b> &mdash; plate-solves a few subs per dual-band filter, fits an empirical NBExtract mixing matrix, and applies it per-frame instead of the naive R&rarr;H&alpha;/G&rarr;OIII assignment. The star colours for the fit are measured on those subs' calibrated Bayer mosaics demosaiced bilinear, which keeps each channel's own light; RCD and the other sharper demosaics blend an undersampled star's channels and would overstate the cross-talk. Each line frame is the blend of unmixed line and raw channel that NBExtract's Extract makes, kept linear for integration, and the log lists the R, G and B weights each line gets. Only applies to non-drizzle groups.</li>
 </ul>
 
 <h3>6.8 Comet options (Special Modes)</h3>

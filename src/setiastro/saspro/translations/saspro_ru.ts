@@ -15454,6 +15454,36 @@ Star position: {2}</source>
 
 Положение звезды: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>Метод демозаики, используемый при дебайеризации кадров Bayer при загрузке.
+
+Bilinear (по умолчанию) строит каждый цвет только из пикселей этого цвета,
+поэтому цвета звёзд сохраняют полный разброс для цветной
+фотометрии и экспорта преобразованных B, V, R.
+
+RCD, AHD и VNG дают более резкие изображения для просмотра, но на мелких звёздах
+они смешивают каналы и сжимают цвета звёзд друг к другу (Edge-aware
+слегка). Это раздувает коэффициенты преобразования и
+шум преобразованных звёздных величин.</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} оставлено как {1}: для цели цветовой член добавляет больше шума, чем устраняет цветовой ошибки. После преобразования разброс {2:.3f} mag на кадр; в измеренном виде {3:.3f}, а цветовая поправка всего {4:.3f} mag.</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>Не преобразовано: для этой цели преобразование дало худший результат, чем полосы в том виде, как они измерены.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -62121,6 +62151,10 @@ At this level the extracted channels will be dominated by amplified noise rather
     <message>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC — устаревшая технология, ее заменила SSSC (калибровка по спектрофотометрическим стандартным звездам), которая дает более точный цвет. SPCC оставлена для существующих рабочих процессов; для новых изображений используйте SSSC.</translation>
+    </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>Со скольких звезд Gaia XP, начиная с самых ярких, «Калибровать» начинает подгонку смешивания двух линий в R, G и B. Если с таким числом подгонка еще не устоялась, добавляет следующие по яркости, пока она не устоится.</translation>
     </message>
   </context>
   <context>

@@ -25677,3 +25677,37 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": '読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。\n\nBilinear（既定値）は各色をその色自身の画素だけから作るため、\n星の色の幅がそのまま保たれ、カラー測光と\n変換済み B, V, R エクスポートに適しています。\n\nRCD、AHD、VNG は見た目にシャープな画像になりますが、小さな星では\nチャンネルを混ぜて星の色を互いに近づけます（Edge-aware は\nわずかに）。そのため変換係数が大きくなり、\n変換後の等級のノイズも増えます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} は {1} のまま: ターゲットでは、色項が取り除く色の誤差よりも加えるノイズのほうが大きくなります。変換後のばらつきはフレームごとに {2:.3f} mag、測定したままでは {3:.3f} で、色補正はわずか {4:.3f} mag です。',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': '未変換: このターゲットでは、変換したほうが測定したままのバンドより悪い結果になりました。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": '「キャリブレーション」が最初に使用する Gaia XP 星の数 (明るい順) です。2 つの輝線が R、G、B にどう混ざるかをフィットします。その数でフィットが安定しない場合は、安定するまで次に明るい星を追加します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

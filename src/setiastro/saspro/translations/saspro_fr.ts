@@ -18512,6 +18512,36 @@ Aucune source Gaia à moins de 15″ non plus ({1}).
 
 Position de l'étoile: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>L'algorithme de dématriçage utilisé quand les images Bayer sont dématricées au chargement.
+
+Bilinear (par défaut) construit chaque couleur uniquement à partir des pixels
+de cette couleur, donc les couleurs des étoiles gardent tout leur écart pour la
+photométrie couleur et l'export B, V, R transformé.
+
+RCD, AHD et VNG donnent des images plus nettes à regarder, mais sur les petites étoiles
+ils mélangent les canaux et resserrent les couleurs des étoiles (Edge-aware
+un peu). Cela gonfle les coefficients de transformation et le
+bruit des magnitudes transformées.</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} laissé en {1}: sur la cible, le terme de couleur ajoute plus de bruit que l'erreur de couleur qu'il corrige. Transformé, la dispersion est de {2:.3f} mag par image; tel que mesuré, {3:.3f}, avec une correction de couleur de seulement {4:.3f} mag.</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>Non transformé: pour cette cible, la transformation a fait pire que de laisser les bandes telles que mesurées.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -64082,6 +64112,10 @@ At this level the extracted channels will be dominated by amplified noise rather
     <message>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC est une technologie plus ancienne, remplacée par SSSC (Spectrophotometric Standard Star Calibration), qui donne des couleurs plus précises. SPCC reste disponible pour les flux de travail existants; pour les nouvelles images, utilisez SSSC.</translation>
+    </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>Nombre d'étoiles Gaia XP, les plus brillantes d'abord, avec lesquelles Calibrer commence pour ajuster le mélange des deux raies dans R, G et B. Si l'ajustement n'est pas encore stable avec ce nombre, il ajoute les plus brillantes suivantes jusqu'à ce qu'il le soit.</translation>
     </message>
   </context>
   <context>

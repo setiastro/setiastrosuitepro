@@ -17199,6 +17199,36 @@ Star position: {2}</source>
 
 星の位置: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。
+
+Bilinear（既定値）は各色をその色自身の画素だけから作るため、
+星の色の幅がそのまま保たれ、カラー測光と
+変換済み B, V, R エクスポートに適しています。
+
+RCD、AHD、VNG は見た目にシャープな画像になりますが、小さな星では
+チャンネルを混ぜて星の色を互いに近づけます（Edge-aware は
+わずかに）。そのため変換係数が大きくなり、
+変換後の等級のノイズも増えます。</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} は {1} のまま: ターゲットでは、色項が取り除く色の誤差よりも加えるノイズのほうが大きくなります。変換後のばらつきはフレームごとに {2:.3f} mag、測定したままでは {3:.3f} で、色補正はわずか {4:.3f} mag です。</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>未変換: このターゲットでは、変換したほうが測定したままのバンドより悪い結果になりました。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -63279,6 +63309,10 @@ At this level the extracted channels will be dominated by amplified noise rather
     <message>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC は古い技術で、より正確な色が得られる SSSC (分光測光標準星キャリブレーション) に置き換えられました。SPCC は既存のワークフロー用に残されています。新しい画像には SSSC を使用してください。</translation>
+    </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>「キャリブレーション」が最初に使用する Gaia XP 星の数 (明るい順) です。2 つの輝線が R、G、B にどう混ざるかをフィットします。その数でフィットが安定しない場合は、安定するまで次に明るい星を追加します。</translation>
     </message>
   </context>
   <context>

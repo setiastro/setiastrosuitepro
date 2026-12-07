@@ -17303,6 +17303,36 @@ Star position: {2}</source>
 
 موضع النجم: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>خوارزمية إزالة الفسيفساء المستخدمة عند إزالة Bayer من الإطارات أثناء التحميل.
+
+Bilinear (الافتراضية) تبني كل لون من بكسلات ذلك اللون فقط،
+لذا تحتفظ ألوان النجوم بمداها الكامل من أجل القياس الضوئي الملوّن
+وتصدير B وV وR المحوَّل.
+
+تعطي RCD وAHD وVNG صورًا أوضح للمشاهدة، لكنها على النجوم الصغيرة
+تمزج القنوات وتضغط ألوان النجوم معًا (Edge-aware
+قليلًا). وهذا يضخّم معاملات التحويل
+وضوضاء الأقدار المحوَّلة.</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>تُرك {0} على أنه {1}: عند الهدف، يضيف حد اللون ضوضاء أكثر من خطأ اللون الذي يزيله. بعد التحويل يبلغ التشتت {2:.3f} mag لكل إطار؛ وكما قيس {3:.3f}، مع تصحيح لوني قدره {4:.3f} mag فقط.</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>غير محوَّل: لهذا الهدف، كان التحويل أسوأ من ترك النطاقات كما قيست.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -64342,6 +64372,10 @@ At this level the extracted channels will be dominated by amplified noise rather
     <message>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC تقنية أقدم وحلّت محلها SSSC (معايرة النجوم القياسية الطيفية الضوئية)، التي تعطي ألواناً أدق. يبقى SPCC لمسارات العمل الحالية؛ أما للصور الجديدة فاستخدم SSSC.</translation>
+    </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>عدد نجوم Gaia XP، الأسطع أولًا، التي تبدأ بها «معايرة» لملاءمة كيفية امتزاج الخطين في R وG وB. إذا لم تستقر الملاءمة بهذا العدد، تضيف النجوم الأسطع التالية حتى تستقر.</translation>
     </message>
   </context>
   <context>

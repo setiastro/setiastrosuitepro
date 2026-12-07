@@ -17379,6 +17379,36 @@ Star position: {2}</source>
 
 恒星位置：{2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>加载时对拜耳帧去马赛克所用的算法。
+
+Bilinear（默认）只用该颜色自身的像素构建每种颜色，
+因此恒星颜色保持完整的跨度，
+适用于彩色测光和转换后的 B、V、R 导出。
+
+RCD、AHD 和 VNG 生成的图像看起来更锐利，但对小星点
+它们会混合各通道，把恒星颜色压缩到一起（Edge-aware
+程度较轻）。这会放大转换系数，
+以及转换后星等的噪声。</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} 保留为 {1}：在目标上，颜色项增加的噪声多于它消除的颜色误差。转换后每帧离散度为 {2:.3f} mag；按测量值为 {3:.3f}，颜色改正仅 {4:.3f} mag。</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>未转换：对此目标而言，转换的结果比按测量值保留各波段更差。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -63464,6 +63494,10 @@ At this level the extracted channels will be dominated by amplified noise rather
     <message>
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC 是较旧的技术，已被 SSSC（分光光度标准星校准）取代，后者的颜色更准确。保留 SPCC 是为了兼容现有工作流程；对于新图像，请使用 SSSC。</translation>
+    </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>“校准”开始时使用多少颗 Gaia XP 恒星（最亮的优先）来拟合两条谱线如何混入 R、G 和 B。如果用这么多颗拟合仍不稳定，它会继续加入次亮的恒星，直到稳定为止。</translation>
     </message>
   </context>
   <context>

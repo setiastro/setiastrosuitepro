@@ -25795,3 +25795,37 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": 'Mbinu ya demosaic inayotumika fremu za Bayer zinapofanyiwa debayer wakati wa kupakia.\n\nBilinear (chaguo-msingi) hujenga kila rangi kwa pikseli za rangi hiyo\npekee, kwa hivyo rangi za nyota hubaki na upana wake kamili kwa\nfotometri ya rangi na uhamishaji wa B, V, R uliobadilishwa.\n\nRCD, AHD na VNG hutoa picha kali zaidi za kutazama, lakini kwa nyota ndogo\nhuchanganya chaneli na kubana rangi za nyota pamoja (Edge-aware\nkidogo). Hilo huongeza vigawo vya ubadilishaji na\nkelele ya magnitudo zilizobadilishwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} imeachwa kama {1}: kwenye lengo, kipengele cha rangi kinaongeza kelele zaidi kuliko hitilafu ya rangi kinachoondoa. Ikibadilishwa, mtawanyiko ni {2:.3f} mag kwa kila fremu; kama ilivyopimwa, {3:.3f}, na marekebisho ya rangi ya {4:.3f} mag tu.',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': 'Haijabadilishwa: kwenye lengo hili, kubadilisha kulikuwa kubaya zaidi kuliko kuacha bendi kama zilivyopimwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": 'Idadi ya nyota za Gaia XP, angavu zaidi kwanza, ambazo Fanya Calibration huanza nazo kufaa jinsi mistari miwili inavyochanganyika ndani ya R, G na B. Ikiwa ufaaji bado haujatulia kwa idadi hiyo, huongeza nyota angavu zinazofuata hadi utulie.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
