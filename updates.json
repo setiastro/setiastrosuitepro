@@ -1,10 +1,10 @@
 {
-  "version": "2.2.1",
+  "version": "2.2.2",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.2.1\nThe Planetary Stacker is now one window, and it stacks better: the alignment-point warp worked backwards, planet derotation did nothing, and a Best N reference was averaged without aligning it first. Mosaic Master builds one mosaic per filter and catches broken plate solutions. You can drag an image's ⧉ tab onto the image fields of 24 tools. Variable Stars & Exoplanets debayers raw colour subs for transformed B, V and R, and checks that a transformation helps before using it. The AI models and GPU runtime can move to another drive from Preferences. Also fixed: Gaia downloads to a network drive, Stellar Register on bottom-up FITS, master builds that crashed on one odd-sized frame, and stars from a Gaia DR4 library labelled \"Gaia DR3\". Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.2.2\nMostly bug fixes, led by Cosmic Clarity: Sharpen and Denoise could lay a black grid over the whole image when tiles overlapped by less than 32 px, and Stellar Correction did it at any Overlap of 10 % or less. The Narrowband Channel Extractor's Calibrate and the Stacking Suite's Advanced Dual NB Split are rebuilt: Calibrate's matrix moved with the star count, and the advanced split was in effect the plain R/G split. The Stacking Suite now warns when a dual-band split would mis-stack some lights, and when master darks or flats don't match their lights. Image windows show the image's filter. Variable Stars & Exoplanets debayers with Bilinear by default and checks the target before transforming a band. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
