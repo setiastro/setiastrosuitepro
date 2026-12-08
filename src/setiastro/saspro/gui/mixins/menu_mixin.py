@@ -382,10 +382,6 @@ class MenuMixin:
         m_settings.addSeparator()
         m_settings.addAction(self.act_gaia_database)
 
-        # Help on every platform (it was "&About" on Windows/Linux): it is
-        # where people look for the docs, updates and Search Commands. AppKit
-        # also recognizes Help by its standard title and adds the system
-        # search field, including menu-location highlighting.
         # --ai5debug only (ai5_debug.py): AI5 checkpoints while they train.
         # Never built, and the dialogs never imported, without the flag.
         try:
@@ -396,6 +392,10 @@ class MenuMixin:
             import traceback as _tb
             _tb.print_exc()
 
+        # Help on every platform (it was "&About" on Windows/Linux): it is
+        # where people look for the docs, updates and Search Commands. AppKit
+        # also recognizes Help by its standard title and adds the system
+        # search field, including menu-location highlighting.
         m_about = mb.addMenu(self.tr("&Help"))
         from setiastro.saspro.gui.command_palette import palette_action
         m_about.addAction(palette_action(self, self._show_command_palette))

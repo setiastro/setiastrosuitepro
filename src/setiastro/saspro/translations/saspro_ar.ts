@@ -20310,6 +20310,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Keep Open</source>
       <translation>إبقاؤها مفتوحة</translation>
     </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>المرشح: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>المرشح الذي التُقطت هذه الصورة من خلاله: {0}
+(مقروء من الكلمة المفتاحية للمرشح في ترويستها).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>لا يمرّر المرشح ثنائي النطاق إلا خطوط الانبعاث {0}، لذا فهذه بيانات ضيقة النطاق وليست ألوانًا عريضة النطاق.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>انقر لفتح NBExtract، الذي يقسم صورة ملونة مثل هذه إلى صورة واحدة لكل خط.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -37172,6 +37190,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>يشغّل سلسلة الحلّالات Gaia → ASTAP → Astrometry.net على master النهائي (وmaster المقصوص تلقائيًا، إن كان مفعّلًا) قبل الحفظ. يُدمج WCS المحلول في ترويسة FITS المحفوظة.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Lights ثنائية النطاق: {0}. حدّد التقسيم لتكديس Master واحد لكل خط انبعاث، أو اتركه غير محدد للحصول على Master ملون واحد.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>إيقاف · Lights ثنائية النطاق: {0}</translation>
     </message>
   </context>
   <context>
@@ -101804,6 +101830,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Run</source>
       <translation>تشغيل</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (الإطارات: {1})</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>الرئيسي {0}، والإطارات {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>Dark مدته {0:g} ث، والإطارات {1:g} ث</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>الكسب {0:g}، والإطارات {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>الإزاحة {0:g}، والإطارات {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>Dark عند {0:+.0f} °C، والإطارات عند {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>Flat الخاص بـ {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… ومجموعات أخرى: {0}</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Master Dark لا يطابق '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>Master Dark لا يطابق مجموعات Lights (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Dark بدرجة حرارة أو كسب أو تعريض مختلف يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر في صف Dark للمجموعة في تبويب Lights، أو شغّل على أي حال إن لم يوجد ما هو أنسب.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Master Flat لا يطابق '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>Master Flat لا يطابق مجموعات Lights (العدد: {0})</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر في صف Flat للمجموعة في تبويب Lights، أو شغّل على أي حال إن لم يوجد ما هو أنسب.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>ستُقسم إلى Hα وOIII دون Master ملون: {0}. هذا صحيح لمرشح ثنائي النطاق باسم آخر، وخطأ لمرشح عريض النطاق أو مضاد للتلوث الضوئي مثل L-Pro أو UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>مستبعدة من التكديس: {0}. التقسيم يكدّس خطوط الانبعاث فقط، وهذه ليست إطارات ملونة ثنائية النطاق ولا إطارات أحادية عبر مرشح خط واحد.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>كدّسها في تشغيل منفصل مع إيقاف التقسيم.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>ليست كل مجموعات Lights ثنائية النطاق</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>إيقاف التقسيم</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>يلغي تحديد "فصل OSC ثنائي النطاق قبل التكامل" و"تقسيم NB المزدوج المتقدم" (يُحفظ).</translation>
     </message>
   </context>
   <context>

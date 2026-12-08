@@ -20374,6 +20374,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Keep Open</source>
       <translation>खुला रखें</translation>
     </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>फ़िल्टर: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>वह फ़िल्टर जिससे यह छवि ली गई थी: {0}
+(इसके हेडर के फ़िल्टर कीवर्ड से पढ़ा गया)।</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>ड्यूल-बैंड फ़िल्टर केवल {0} उत्सर्जन रेखाओं को गुज़रने देता है, इसलिए यह ब्रॉडबैंड रंग नहीं, बल्कि नैरोबैंड डेटा है।</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>NBExtract खोलने के लिए क्लिक करें, जो इस तरह की रंगीन छवि को हर रेखा के लिए एक छवि में बाँटता है।</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -35946,6 +35964,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>सहेजने से पहले अंतिम मास्टर (और सक्षम होने पर ऑटो-क्रॉप किए गए मास्टर) पर Gaia → ASTAP → Astrometry.net सॉल्वर क्रम चलाता है। सॉल्व किया गया WCS सहेजे गए FITS हेडर में मिला दिया जाता है।</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>ड्यूल-बैंड लाइट्स: {0}। हर उत्सर्जन रेखा का एक मास्टर स्टैक करने के लिए विभाजन पर टिक करें, या एक रंगीन मास्टर के लिए इसे बंद रहने दें।</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>बंद · ड्यूल-बैंड लाइट्स: {0}</translation>
     </message>
   </context>
   <context>
@@ -100686,6 +100712,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Cancel</source>
       <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>मास्टर {0}, फ़्रेम {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>डार्क {0:g} s, फ़्रेम {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>गेन {0:g}, फ़्रेम {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>ऑफ़सेट {0:g}, फ़्रेम {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>डार्क {0:+.0f} °C, फ़्रेम {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>{0} फ्लैट</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… और {0} समूह</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>मास्टर डार्क '{0}' से मेल नहीं खाता</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>मास्टर डार्क {0} लाइट समूहों से मेल नहीं खाते</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>किसी दूसरे तापमान, गेन या एक्सपोज़र का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। लाइट्स टैब पर समूह की डार्क पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>मास्टर फ्लैट '{0}' से मेल नहीं खाता</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>मास्टर फ्लैट {0} लाइट समूहों से मेल नहीं खाते</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। लाइट्स टैब पर समूह की फ्लैट पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Hα और OIII में बाँटे जाएँगे, कोई रंगीन मास्टर नहीं बनेगा: {0}। किसी दूसरे नाम वाले ड्यूल-बैंड फ़िल्टर के लिए यह सही है, L-Pro या UV/IR जैसे ब्रॉडबैंड या लाइट-पॉल्यूशन फ़िल्टर के लिए गलत।</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>स्टैक से बाहर: {0}। विभाजन केवल उत्सर्जन रेखाओं को स्टैक करता है, और ये न तो ड्यूल-बैंड रंगीन फ़्रेम हैं, न ही किसी एक रेखा वाले फ़िल्टर से लिए गए मोनो फ़्रेम।</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>इन्हें विभाजन बंद करके अलग रन में स्टैक करें।</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>हर लाइट समूह ड्यूल-बैंड नहीं है</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>विभाजन बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>"एकीकरण से पहले डुअल-बैंड OSC को विभाजित करें" और "उन्नत ड्यूल NB विभाजन" को अनटिक करता है (सहेजा जाता है)।</translation>
     </message>
   </context>
   <context>

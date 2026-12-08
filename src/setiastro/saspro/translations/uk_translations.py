@@ -26073,3 +26073,51 @@ _ADDITIONS_2026_12_07_SRGC_LAYOUT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'Фільтр: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'Фільтр, через який знято це зображення: {0}\n(прочитано з ключового слова фільтра в його заголовку).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'Двосмуговий фільтр пропускає лише емісійні лінії {0}, тож це вузькосмугові дані, а не широкосмуговий колір.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'Натисніть, щоб відкрити NBExtract: він розділяє кольорове зображення, як це, на окреме зображення для кожної лінії.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} (кадрів: {1})',
+        '{0} master, {1} frames': 'мастер {0}, кадри {1}',
+        '{0:g} s dark, {1:g} s frames': 'дарк {0:g} с, кадри {1:g} с',
+        'gain {0:g}, frames {1:g}': 'gain {0:g}, у кадрів {1:g}',
+        'offset {0:g}, frames {1:g}': 'offset {0:g}, у кадрів {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'дарк {0:+.0f} °C, кадри {1:+.0f} °C',
+        'the {0} flat': 'флет {0}',
+        '… and {0} more groups': '… і ще груп: {0}',
+        "The master dark doesn't match '{0}'": "Мастер-дарк не відповідає '{0}'",
+        "Master darks don't match {0} light groups": 'Мастер-дарки не відповідають групам лайтів: {0}',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Дарк з іншою температурою, gain або витримкою віднімає не той темновий струм: гарячі пікселі та світіння підсилювача залишаються або віднімаються з надлишком. Виберіть інший мастер у рядку Dark групи на вкладці «Лайти» або запустіть усе одно, якщо кращого немає.',
+        "The master flat doesn't match '{0}'": "Мастер-флет не відповідає '{0}'",
+        "Master flats don't match {0} light groups": 'Мастер-флети не відповідають групам лайтів: {0}',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Флет з іншим фільтром, розміром або gain виправляє не ту віньєтку й не той пил. Виберіть інший мастер у рядку Flat групи на вкладці «Лайти» або запустіть усе одно, якщо кращого немає.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'Буде розділено на Hα та OIII, без кольорового мастера: {0}. Правильно для двосмугового фільтра під іншою назвою, неправильно для широкосмугового фільтра чи фільтра від засвітки, як-от L-Pro або UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'Не потраплять у стек: {0}. Розділення складає лише емісійні лінії, а це не кольорові двосмугові кадри і не монохромні кадри через фільтр однієї лінії.',
+        'Stack them in a run of their own with the split off.': 'Складіть їх окремим запуском із вимкненим розділенням.',
+        'Not every light group is dual-band': 'Не всі групи лайтів двосмугові',
+        'Turn Off the Split': 'Вимкнути розділення',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'Знімає позначки «Розділити dual-band OSC перед інтеграцією» та «Розширене розділення Dual NB» (зберігається).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Двосмугові лайти: {0}. Увімкніть розділення, щоб скласти по мастеру на кожну емісійну лінію, або залиште вимкненим для одного кольорового мастера.',
+        'Off · dual-band lights: {0}': 'Вимк. · двосмугові лайти: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

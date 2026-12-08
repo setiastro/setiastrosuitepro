@@ -18403,6 +18403,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Keep Open</source>
       <translation>Оставить открытым</translation>
     </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Фильтр: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>Фильтр, через который снято это изображение: {0}
+(прочитан из ключевого слова фильтра в его заголовке).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>Двухполосный фильтр пропускает только эмиссионные линии {0}, поэтому это узкополосные данные, а не широкополосный цвет.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>Нажмите, чтобы открыть NBExtract: он разделяет цветное изображение, как это, на отдельное изображение для каждой линии.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -33452,6 +33470,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>Запускает каскад решателей Gaia → ASTAP → Astrometry.net для итогового мастера (и мастера с авто-кропом, если включен) перед сохранением. Найденная WCS объединяется с заголовком сохраняемого FITS.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Двухполосные лайты: {0}. Включите разделение, чтобы сложить по мастеру на каждую эмиссионную линию, или оставьте выключенным для одного цветного мастера.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>Выкл · двухполосные лайты: {0}</translation>
     </message>
   </context>
   <context>
@@ -100061,6 +100087,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Run</source>
       <translation>Запуск</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (кадров: {1})</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>мастер {0}, кадры {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>дарк {0:g} с, кадры {1:g} с</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>gain {0:g}, у кадров {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>offset {0:g}, у кадров {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>дарк {0:+.0f} °C, кадры {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>флэт {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… и ещё групп: {0}</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Мастер-дарк не подходит к '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>Мастер-дарки не подходят к группам лайтов: {0}</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Дарк с другой температурой, gain или выдержкой вычитает не тот темновой ток: горячие пиксели и свечение усилителя остаются или вычитаются с избытком. Выберите другой мастер в строке «Дарк» группы на вкладке «Лайты» или запустите всё равно, если лучше подходящего нет.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Мастер-флэт не подходит к '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>Мастер-флэты не подходят к группам лайтов: {0}</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Флэт с другим фильтром, размером или gain исправляет не ту виньетку и не ту пыль. Выберите другой мастер в строке «Флэт» группы на вкладке «Лайты» или запустите всё равно, если лучше подходящего нет.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Будут разделены на Hα и OIII, без цветного мастера: {0}. Верно для двухполосного фильтра под другим именем, неверно для широкополосного фильтра или фильтра от засветки, например L-Pro или UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>Не попадут в стек: {0}. Разделение складывает только эмиссионные линии, а это не цветные двухполосные кадры и не монохромные кадры через фильтр одной линии.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>Сложите их отдельным запуском с выключенным разделением.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>Не все группы лайтов двухполосные</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>Выключить разделение</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>Снимает флажки «Разделять двухполосный OSC перед сложением» и «Расширенное разделение Dual NB» (сохраняется).</translation>
     </message>
   </context>
   <context>

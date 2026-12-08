@@ -25763,3 +25763,51 @@ _ADDITIONS_2026_12_07_SRGC_LAYOUT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'Filter: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'Der Filter, durch den dieses Bild aufgenommen wurde: {0}\n(aus dem Filter-Schlüsselwort im Header gelesen).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'Ein Dualband-Filter lässt nur die Emissionslinien {0} durch. Das sind also Schmalbanddaten, keine Breitband-Farbe.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'Klicken, um NBExtract zu öffnen. Es zerlegt ein Farbbild wie dieses in ein Bild pro Linie.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} ({1} Frames)',
+        '{0} master, {1} frames': 'Master {0}, Frames {1}',
+        '{0:g} s dark, {1:g} s frames': 'Dark {0:g} s, Frames {1:g} s',
+        'gain {0:g}, frames {1:g}': 'Gain {0:g}, Frames {1:g}',
+        'offset {0:g}, frames {1:g}': 'Offset {0:g}, Frames {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'Dark {0:+.0f} °C, Frames {1:+.0f} °C',
+        'the {0} flat': 'das {0}-Flat',
+        '… and {0} more groups': '… und {0} weitere Gruppen',
+        "The master dark doesn't match '{0}'": "Das Master-Dark passt nicht zu '{0}'",
+        "Master darks don't match {0} light groups": 'Master-Darks passen nicht zu {0} Light-Gruppen',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Ein Dark mit anderer Temperatur, anderem Gain oder anderer Belichtung zieht den falschen Dunkelstrom ab: Hotpixel und Verstärkerglühen bleiben stehen oder werden zu stark abgezogen. Wählen Sie in der Dark-Zeile der Gruppe im Tab „Lights“ einen anderen Master, oder starten Sie trotzdem, wenn keiner besser passt.',
+        "The master flat doesn't match '{0}'": "Das Master-Flat passt nicht zu '{0}'",
+        "Master flats don't match {0} light groups": 'Master-Flats passen nicht zu {0} Light-Gruppen',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Ein Flat mit anderem Filter, anderer Größe oder anderem Gain korrigiert eine Vignettierung und einen Staub, die nicht passen. Wählen Sie in der Flat-Zeile der Gruppe im Tab „Lights“ einen anderen Master, oder starten Sie trotzdem, wenn keiner besser passt.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'In Hα und OIII aufgeteilt, ohne Farb-Master: {0}. Richtig für einen Dualband-Filter unter anderem Namen, falsch für einen Breitband- oder Lichtverschmutzungsfilter wie L-Pro oder UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'Nicht im Stack: {0}. Die Aufteilung stackt nur Emissionslinien, und diese sind weder Dualband-Farbframes noch Mono-Frames durch einen Linienfilter.',
+        'Stack them in a run of their own with the split off.': 'Stacken Sie sie in einem eigenen Durchlauf ohne Aufteilung.',
+        'Not every light group is dual-band': 'Nicht jede Light-Gruppe ist Dualband',
+        'Turn Off the Split': 'Aufteilung ausschalten',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'Entfernt die Haken bei „Dual-Band OSC vor Integration splitten“ und „Erweiterte Dual-NB-Aufteilung“ (gespeichert).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Dualband-Lights: {0}. Setzen Sie den Haken beim Splitten, um einen Master pro Emissionslinie zu stacken, oder lassen Sie ihn weg für einen Farb-Master.',
+        'Off · dual-band lights: {0}': 'Aus · Dualband-Lights: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -26051,3 +26051,51 @@ _ADDITIONS_2026_12_07_SRGC_LAYOUT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'المرشح: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'المرشح الذي التُقطت هذه الصورة من خلاله: {0}\n(مقروء من الكلمة المفتاحية للمرشح في ترويستها).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'لا يمرّر المرشح ثنائي النطاق إلا خطوط الانبعاث {0}، لذا فهذه بيانات ضيقة النطاق وليست ألوانًا عريضة النطاق.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'انقر لفتح NBExtract، الذي يقسم صورة ملونة مثل هذه إلى صورة واحدة لكل خط.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} (الإطارات: {1})',
+        '{0} master, {1} frames': 'الرئيسي {0}، والإطارات {1}',
+        '{0:g} s dark, {1:g} s frames': 'Dark مدته {0:g} ث، والإطارات {1:g} ث',
+        'gain {0:g}, frames {1:g}': 'الكسب {0:g}، والإطارات {1:g}',
+        'offset {0:g}, frames {1:g}': 'الإزاحة {0:g}، والإطارات {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'Dark عند {0:+.0f} °C، والإطارات عند {1:+.0f} °C',
+        'the {0} flat': 'Flat الخاص بـ {0}',
+        '… and {0} more groups': '… ومجموعات أخرى: {0}',
+        "The master dark doesn't match '{0}'": "Master Dark لا يطابق '{0}'",
+        "Master darks don't match {0} light groups": 'Master Dark لا يطابق مجموعات Lights (العدد: {0})',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Dark بدرجة حرارة أو كسب أو تعريض مختلف يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر في صف Dark للمجموعة في تبويب Lights، أو شغّل على أي حال إن لم يوجد ما هو أنسب.',
+        "The master flat doesn't match '{0}'": "Master Flat لا يطابق '{0}'",
+        "Master flats don't match {0} light groups": 'Master Flat لا يطابق مجموعات Lights (العدد: {0})',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر في صف Flat للمجموعة في تبويب Lights، أو شغّل على أي حال إن لم يوجد ما هو أنسب.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'ستُقسم إلى Hα وOIII دون Master ملون: {0}. هذا صحيح لمرشح ثنائي النطاق باسم آخر، وخطأ لمرشح عريض النطاق أو مضاد للتلوث الضوئي مثل L-Pro أو UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'مستبعدة من التكديس: {0}. التقسيم يكدّس خطوط الانبعاث فقط، وهذه ليست إطارات ملونة ثنائية النطاق ولا إطارات أحادية عبر مرشح خط واحد.',
+        'Stack them in a run of their own with the split off.': 'كدّسها في تشغيل منفصل مع إيقاف التقسيم.',
+        'Not every light group is dual-band': 'ليست كل مجموعات Lights ثنائية النطاق',
+        'Turn Off the Split': 'إيقاف التقسيم',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'يلغي تحديد "فصل OSC ثنائي النطاق قبل التكامل" و"تقسيم NB المزدوج المتقدم" (يُحفظ).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Lights ثنائية النطاق: {0}. حدّد التقسيم لتكديس Master واحد لكل خط انبعاث، أو اتركه غير محدد للحصول على Master ملون واحد.',
+        'Off · dual-band lights: {0}': 'إيقاف · Lights ثنائية النطاق: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

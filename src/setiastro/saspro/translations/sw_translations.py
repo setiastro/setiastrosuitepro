@@ -25848,3 +25848,51 @@ _ADDITIONS_2026_12_07_SRGC_LAYOUT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'Kichujio: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'Kichujio kilichotumika kupiga picha hii: {0}\n(kimesomwa kutoka neno kuu la kichujio kwenye kichwa chake).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'Kichujio cha bendi mbili hupitisha mistari ya utoaji ya {0} pekee, kwa hiyo hii ni data ya bendi nyembamba, si rangi ya bendi pana.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'Bofya kufungua NBExtract, ambayo hugawanya picha ya rangi kama hii kuwa picha moja kwa kila mstari.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} (fremu {1})',
+        '{0} master, {1} frames': 'master {0}, fremu {1}',
+        '{0:g} s dark, {1:g} s frames': 'dark ya s {0:g}, fremu za s {1:g}',
+        'gain {0:g}, frames {1:g}': 'gain {0:g}, fremu {1:g}',
+        'offset {0:g}, frames {1:g}': 'offset {0:g}, fremu {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'dark {0:+.0f} °C, fremu {1:+.0f} °C',
+        'the {0} flat': 'flat ya {0}',
+        '… and {0} more groups': '… na vikundi {0} zaidi',
+        "The master dark doesn't match '{0}'": "Master dark hailingani na '{0}'",
+        "Master darks don't match {0} light groups": 'Master dark hazilingani na vikundi {0} vya lights',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Dark ya joto, gain au muda wa mwangaza tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine kwenye safu ya Dark ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.',
+        "The master flat doesn't match '{0}'": "Master flat hailingani na '{0}'",
+        "Master flats don't match {0} light groups": 'Master flat hazilingani na vikundi {0} vya lights',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine kwenye safu ya Flat ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'Zitagawanywa kuwa Hα na OIII, bila master ya rangi: {0}. Sahihi kwa kichujio cha bendi mbili chenye jina jingine, si sahihi kwa kichujio cha bendi pana au cha uchafuzi wa mwanga kama L-Pro au UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'Hazitajumuishwa kwenye stack: {0}. Mgawanyo hu-stack mistari ya utoaji pekee, na hizi si fremu za rangi za bendi mbili wala fremu za mono kupitia kichujio cha mstari mmoja.',
+        'Stack them in a run of their own with the split off.': 'Zi-stack katika uendeshaji wake peke yake huku mgawanyo ukiwa umezimwa.',
+        'Not every light group is dual-band': 'Si kila kikundi cha lights ni cha bendi mbili',
+        'Turn Off the Split': 'Zima mgawanyo',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'Huondoa alama kwenye "Gawanya bendi mbili za OSC kabla ya integration" na "Advanced Dual NB Split" (huhifadhiwa).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Lights za bendi mbili: {0}. Weka alama kwenye mgawanyo ili ku-stack master moja kwa kila mstari wa utoaji, au uiache bila alama kwa master moja ya rangi.',
+        'Off · dual-band lights: {0}': 'Imezimwa · lights za bendi mbili: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

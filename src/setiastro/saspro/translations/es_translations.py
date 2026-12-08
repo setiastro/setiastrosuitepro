@@ -26092,3 +26092,51 @@ _ADDITIONS_2026_12_07_SRGC_LAYOUT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'Filtro: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'El filtro con el que se tomó esta imagen: {0}\n(leído de la palabra clave del filtro en su cabecera).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'Un filtro de banda dual solo deja pasar las líneas de emisión {0}, así que estos son datos de banda estrecha, no color de banda ancha.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'Haga clic para abrir NBExtract, que separa una imagen en color como esta en una imagen por línea.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} ({1} cuadros)',
+        '{0} master, {1} frames': 'máster {0}, cuadros {1}',
+        '{0:g} s dark, {1:g} s frames': 'dark de {0:g} s, cuadros de {1:g} s',
+        'gain {0:g}, frames {1:g}': 'ganancia {0:g}, cuadros {1:g}',
+        'offset {0:g}, frames {1:g}': 'offset {0:g}, cuadros {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'dark {0:+.0f} °C, cuadros {1:+.0f} °C',
+        'the {0} flat': 'el flat de {0}',
+        '… and {0} more groups': '… y {0} grupos más',
+        "The master dark doesn't match '{0}'": "El dark maestro no coincide con '{0}'",
+        "Master darks don't match {0} light groups": 'Los darks maestros no coinciden con {0} grupos de lights',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Un dark de otra temperatura, ganancia o exposición resta una cantidad equivocada de corriente oscura, así que los píxeles calientes y el amp glow quedan sin corregir o se restan de más. Elija otro máster en la fila Dark del grupo en la pestaña Lights, o ejecute de todos modos si ninguno coincide mejor.',
+        "The master flat doesn't match '{0}'": "El flat maestro no coincide con '{0}'",
+        "Master flats don't match {0} light groups": 'Los flats maestros no coinciden con {0} grupos de lights',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Un flat de otro filtro, tamaño o ganancia corrige un viñeteado y un polvo que no son los suyos. Elija otro máster en la fila Flat del grupo en la pestaña Lights, o ejecute de todos modos si ninguno coincide mejor.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'Se separan en Hα y OIII, sin máster en color: {0}. Correcto para un filtro de banda dual con otro nombre; incorrecto para un filtro de banda ancha o de contaminación lumínica como L-Pro o UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'Quedan fuera del apilado: {0}. La separación apila solo líneas de emisión, y estos no son cuadros en color de banda dual ni cuadros mono con un filtro de línea.',
+        'Stack them in a run of their own with the split off.': 'Apílelos en una ejecución aparte con la separación desactivada.',
+        'Not every light group is dual-band': 'No todos los grupos de lights son de banda dual',
+        'Turn Off the Split': 'Desactivar la separación',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'Desmarca Separar OSC dual-band antes de integración y División NB dual avanzada (se guarda).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Lights de banda dual: {0}. Marque la separación para apilar un máster por línea de emisión, o déjela desmarcada para un máster en color.',
+        'Off · dual-band lights: {0}': 'Desactivado · lights de banda dual: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

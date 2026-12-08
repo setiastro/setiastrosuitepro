@@ -21050,6 +21050,24 @@ Disponibile in una scheda di anteprima (creata con ⟂) dopo che vi è stato ese
       <source>Keep Open</source>
       <translation>Lascia aperta</translation>
     </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Filtro: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>Il filtro con cui è stata ripresa questa immagine: {0}
+(letto dalla parola chiave del filtro nella sua intestazione).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>Un filtro dual-band lascia passare solo le righe di emissione {0}, quindi questi sono dati a banda stretta, non colore a banda larga.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>Fai clic per aprire NBExtract, che separa un'immagine a colori come questa in un'immagine per riga.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -38051,6 +38069,14 @@ Come vuoi aggiungerli?</translation>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>Esegue la sequenza di risolutori Gaia → ASTAP → Astrometry.net sul master finale (e sul master auto-ritagliato, se abilitato) prima del salvataggio. Il WCS risolto viene unito all'header FITS salvato.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Light dual-band: {0}. Spunta la separazione per impilare un master per riga di emissione, oppure lasciala spenta per un master a colori.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>Off · light dual-band: {0}</translation>
     </message>
   </context>
   <context>
@@ -104970,6 +104996,86 @@ stella pulsante, minimo per una binaria a eclisse).</translation>
     <message>
       <source>Cancel</source>
       <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} frame)</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>master {0}, frame {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>dark da {0:g} s, frame da {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>gain {0:g}, frame {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>offset {0:g}, frame {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>dark {0:+.0f} °C, frame {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>il flat {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… e altri {0} gruppi</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Il master dark non corrisponde a '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>I master dark non corrispondono a {0} gruppi di light</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Un dark di un'altra temperatura, gain o esposizione sottrae la quantità sbagliata di corrente di buio: pixel caldi e amp glow restano o vengono sottratti troppo. Scegli un altro master nella riga Dark del gruppo nella scheda Light, oppure esegui comunque se nessuno corrisponde meglio.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Il master flat non corrisponde a '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>I master flat non corrispondono a {0} gruppi di light</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Un flat di un altro filtro, dimensione o gain corregge una vignettatura e una polvere sbagliate. Scegli un altro master nella riga Flat del gruppo nella scheda Light, oppure esegui comunque se nessuno corrisponde meglio.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Separati in Hα e OIII, senza master a colori: {0}. Giusto per un filtro dual-band con un altro nome, sbagliato per un filtro a banda larga o anti-inquinamento luminoso come L-Pro o UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>Esclusi dallo stack: {0}. La separazione impila solo righe di emissione, e questi non sono né frame a colori dual-band né frame mono con un filtro di riga.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>Impilali in un'esecuzione a parte con la separazione disattivata.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>Non tutti i gruppi di light sono dual-band</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>Disattiva la separazione</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>Toglie la spunta a Separa OSC dual-band prima dell'integrazione e a Separazione Dual NB avanzata (salvato).</translation>
     </message>
   </context>
   <context>

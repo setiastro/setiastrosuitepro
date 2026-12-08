@@ -20354,6 +20354,24 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
       <source>Keep Open</source>
       <translation>Iache Wazi</translation>
     </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Kichujio: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>Kichujio kilichotumika kupiga picha hii: {0}
+(kimesomwa kutoka neno kuu la kichujio kwenye kichwa chake).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>Kichujio cha bendi mbili hupitisha mistari ya utoaji ya {0} pekee, kwa hiyo hii ni data ya bendi nyembamba, si rangi ya bendi pana.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>Bofya kufungua NBExtract, ambayo hugawanya picha ya rangi kama hii kuwa picha moja kwa kila mstari.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -36249,6 +36267,14 @@ Ziongezwe vipi?</translation>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>Huendesha mfululizo wa solvers Gaia → ASTAP → Astrometry.net kwenye master ya mwisho (na master iliyopunguzwa kiotomatiki, ikiwa imewezeshwa) kabla ya kuhifadhi. WCS iliyotatuliwa huunganishwa kwenye header ya FITS iliyohifadhiwa.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Lights za bendi mbili: {0}. Weka alama kwenye mgawanyo ili ku-stack master moja kwa kila mstari wa utoaji, au uiache bila alama kwa master moja ya rangi.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>Imezimwa · lights za bendi mbili: {0}</translation>
     </message>
   </context>
   <context>
@@ -101352,6 +101378,86 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Cancel</source>
       <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (fremu {1})</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>master {0}, fremu {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>dark ya s {0:g}, fremu za s {1:g}</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>gain {0:g}, fremu {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>offset {0:g}, fremu {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>dark {0:+.0f} °C, fremu {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>flat ya {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… na vikundi {0} zaidi</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Master dark hailingani na '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>Master dark hazilingani na vikundi {0} vya lights</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Dark ya joto, gain au muda wa mwangaza tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine kwenye safu ya Dark ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Master flat hailingani na '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>Master flat hazilingani na vikundi {0} vya lights</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine kwenye safu ya Flat ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Zitagawanywa kuwa Hα na OIII, bila master ya rangi: {0}. Sahihi kwa kichujio cha bendi mbili chenye jina jingine, si sahihi kwa kichujio cha bendi pana au cha uchafuzi wa mwanga kama L-Pro au UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>Hazitajumuishwa kwenye stack: {0}. Mgawanyo hu-stack mistari ya utoaji pekee, na hizi si fremu za rangi za bendi mbili wala fremu za mono kupitia kichujio cha mstari mmoja.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>Zi-stack katika uendeshaji wake peke yake huku mgawanyo ukiwa umezimwa.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>Si kila kikundi cha lights ni cha bendi mbili</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>Zima mgawanyo</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>Huondoa alama kwenye "Gawanya bendi mbili za OSC kabla ya integration" na "Advanced Dual NB Split" (huhifadhiwa).</translation>
     </message>
   </context>
   <context>

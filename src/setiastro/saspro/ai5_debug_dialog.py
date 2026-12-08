@@ -12,9 +12,11 @@ the active view, the way the training evaluations run it.
                   stepNNNNNN.pt ('model_state'), last.pt ('ema' / 'model') or a
                   PoC best_ema.pt.
 
-Pipeline (both): a linear image (median - min < 0.125, the engines' rule) is
-stretched with SASpro's CC stretch (sharpen_engine.stretch_image_unlinked_rgb,
-each channel's median -> 0.25) and brought back with its exact inverse; the
+Pipeline (both): each engine's own linear test, stretch and unstretch, so a
+comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
+median - min < 0.08; Dark Star: darkstar_engine, < 0.125; each channel's
+median -> 0.25, back with the output's median mapped to the input's, the
+minimum added back and clipped to [0, 1]); the
 engines' tiling (5 px median border, 512 px tiles, 64 px overlap,
 darkstar_engine's split and soft-blend stitch), TLC 256; mono runs as R = G = B
 and comes back mono. The result is an undoable edit of the active
@@ -211,6 +213,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info)."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
+    from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
                                                                          stitch_chunks_soft_blend)
@@ -220,12 +223,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     a = np.asarray(img, np.float32)
     mono = a.ndim == 2 or a.shape[2] == 1
     x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
+    x = np.clip(x, 0.0, 1.0)                            # both engines clip their input first
 
-    linear = float(np.median(x - float(np.min(x)))) < 0.125
-    if linear:
-        s, mn, meds, used = se.stretch_image_unlinked_rgb(x, 0.25)
+    # Each engine's own linear test, stretch and unstretch, so AI4 and AI5 differ only by the network.
+    # Sharpen: sharpen_engine (median - min < 0.08, one global min); Dark Star: darkstar_engine (< 0.125,
+    # per-channel min). Was the exact inverse + min, unclipped: stretched 1.0 came back as 1 + min (> 1), and
+    # the view treats max > 1 as HDR and rescales the whole display (Frank 2026-12-08, hiddengalaxy max 1.051).
+    if kind == "sharpen":
+        linear = float(np.median(x - float(np.min(x)))) < 0.08
+        if linear:
+            s, mn, meds, used = se.stretch_image_unlinked_rgb(x, 0.25)
     else:
-        s = np.clip(x, 0.0, 1.0)
+        linear = float(np.median(x - float(np.min(x)))) < 0.125
+        if linear:
+            s, mn, meds = ds.stretch_image_unlinked_rgb(x, 0.25)
+    if not linear:
+        s = x
     s = np.ascontiguousarray(s, np.float32)
 
     net, desc = load_net(kind, path, ema, torch, dev)
@@ -259,17 +272,12 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         if dev.type == "cuda":
             torch.cuda.empty_cache()
 
-    if linear:                                          # exact inverse of the stretch (as the evals)
-        t_ = 0.25
-        o = np.empty_like(out)
-        for ch in range(3):
-            m = float(used[ch])
-            if float(meds[ch]) == 0.0 or m == 0.0:
-                o[..., ch] = out[..., ch] + mn
-            else:
-                y = out[..., ch].astype(np.float64)
-                o[..., ch] = ((t_ - 1) * m * y) / (t_ * (m + y - 1) - m * y) + mn
-        out = o
+    if linear:                                          # the engine's unstretch: median back, + min, clip
+        if kind == "sharpen":
+            out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+        else:
+            out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
+    out = np.clip(out, 0.0, 1.0)
     if kind == "darkstar":
         out = np.minimum(out, x)
     out = out.astype(np.float32)

@@ -198,7 +198,8 @@ from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, 
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro.nb_filter_names import (
-    classify_filter_name, filter_name_recognized, norm_filter_key)
+    DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
+    norm_filter_key)
 from setiastro.saspro.stacking_calibrated_scan import (
     CALIBRATED_EXTS,
     CalibratedMeta,
@@ -7238,6 +7239,22 @@ def _get_key_float(hdr: fits.Header, key: str):
     except Exception:
         return None
 
+def _header_is_colour(hdr) -> Optional[bool]:
+    """One-shot colour: a Bayer pattern card (raws get one from LibRaw) or a
+    3-channel cube (CHW, or HWC as Calibrated/ writes it). None: no header."""
+    if hdr is None:
+        return None
+    try:
+        for k in ("BAYERPAT", "BAYERPATN"):
+            v = str(hdr.get(k, "") or "").strip().strip("'").upper()
+            if v and v not in ("NONE", "MONO"):
+                return True
+        if int(hdr.get("NAXIS", 0) or 0) == 3:
+            return 3 in (int(hdr.get("NAXIS3", 0) or 0), int(hdr.get("NAXIS1", 0) or 0))
+        return False
+    except Exception:
+        return None
+
 def _collect_temp_stats(file_list: list[str], headers: dict | None = None):
     """headers: path -> header already read (create_master_dark's grouping
     pass); any path not in it is read here."""
@@ -10883,10 +10900,10 @@ class StackingSuiteDialog(QDialog):
     # goes in _prerun_decisions, which the mid-run guards (ESD depth, CFA frame
     # count) read so the same question isn't asked twice.
 
-    def _prerun_group_counts(self, prefer_reg_tree: bool = False) -> dict:
-        """Frames per integration group (Set / group, sessions merged): the
-        registration tree's groups for Register / Integrate, the loaded lights
-        otherwise; each falls back to the other when empty."""
+    def _prerun_group_pairs(self, prefer_reg_tree: bool = False) -> list:
+        """(group, frame path) of every frame to integrate: the registration
+        tree's groups for Register / Integrate, the loaded lights otherwise;
+        each falls back to the other when empty."""
         def from_lights():
             out = []
             for key, paths in (getattr(self, "light_files", None) or {}).items():
@@ -10911,7 +10928,11 @@ class StackingSuiteDialog(QDialog):
             return out
 
         first, second = (from_reg_tree, from_lights) if prefer_reg_tree else (from_lights, from_reg_tree)
-        pairs = first() or second()
+        return first() or second()
+
+    def _prerun_group_counts(self, prefer_reg_tree: bool = False) -> dict:
+        """Frames per integration group (Set / group, sessions merged)."""
+        pairs = self._prerun_group_pairs(prefer_reg_tree)
         has_sets = bool(getattr(self, "frame_set_of", None))
         counts = {}
         for g, p in pairs:
@@ -10922,6 +10943,46 @@ class StackingSuiteDialog(QDialog):
             label = g if st in (None, "", "Default") else "{0} / {1}".format(st, g)
             counts[label] = counts.get(label, 0) + 1
         return counts
+
+    def _frame_is_colour(self, path) -> Optional[bool]:
+        """True for a one-shot-colour frame (CFA or 3 channels), False for
+        mono, None when its header can't be read. Cached per path; ingest
+        fills it from the header it already read."""
+        cache = getattr(self, "_frame_colour_cache", None)
+        if cache is None:
+            cache = self._frame_colour_cache = {}
+        n = _norm_path_key(path)
+        if n not in cache:
+            try:
+                hdr, _ = get_valid_header(path)
+            except Exception:
+                hdr = None
+            cache[n] = _header_is_colour(hdr)
+        return cache[n]
+
+    def _prerun_filter_groups(self, prefer_reg_tree: bool = False) -> list:
+        """[(filter name, frames, colour)] of the frames to integrate, the
+        filter read from their group ("<filter> - <exposure> (<size>)") and
+        colour from each filter's first frame."""
+        count, first = {}, {}
+        for g, p in self._prerun_group_pairs(prefer_reg_tree):
+            name = str(g).split(" - ", 1)[0].strip()   # as parse_group_key reads it
+            count[name] = count.get(name, 0) + 1
+            first.setdefault(name, p)
+        return [(name, n, self._frame_is_colour(first[name])) for name, n in count.items()]
+
+    def _dual_band_light_filters(self) -> list:
+        """[(filter, dual-band class)] of the loaded colour lights whose
+        filter names a dual-band filter (L-eXtreme, HaO3, ...)."""
+        try:
+            out = []
+            for name, _n, colour in self._prerun_filter_groups():
+                cls = classify_filter_name(name)
+                if colour and cls in DUAL_CLASS_PRESETS:
+                    out.append((name, cls))
+            return out
+        except Exception:
+            return []
 
     def _prerun_state(self, stages=("calibrate", "integrate"), in_run: bool = True,
                       prefer_reg_tree: bool = False) -> dict:
@@ -10954,6 +11015,10 @@ class StackingSuiteDialog(QDialog):
             has_darks=has_darks,
             esd_min_frames=_ESD_MIN_USEFUL_FRAMES,
             esd_blind_frames=_ESD_BLIND_FRAMES,
+            split_on=self._dual_split_requested(),
+            filter_groups=(self._prerun_filter_groups(prefer_reg_tree)
+                           if self._dual_split_requested() else []),
+            cal_mismatch=dict(getattr(self, "_light_cal_mismatch", None) or {}),
         )
 
     def _set_rejection_algorithm(self, key: str):
@@ -11014,6 +11079,11 @@ class StackingSuiteDialog(QDialog):
             self.cfa_drizzle_cb.setChecked(False)
         elif fx == "bias_off":
             self.bias_checkbox.setChecked(False)   # drops master_files["Bias"] too
+        elif fx == "split_off":
+            for name in ("split_dualband_cb", "adv_nb_split_cb"):
+                cb = getattr(self, name, None)
+                if cb is not None:
+                    cb.setChecked(False)
         else:
             return False
         self.update_status(f"✅ Pre-run check: fixed {issue.key} ({fx}).")
@@ -14944,6 +15014,13 @@ class StackingSuiteDialog(QDialog):
             return self._path_filter_override[path]
 
         raw = header.get("FILTER")
+        if raw in (None, ""):
+            # Some capture software names it in another card (FILTER1, INDI,
+            # ESO); the image views read these too (nb_filter_names).
+            try:
+                raw = filter_name_from_header(header)
+            except Exception:
+                raw = None
         if raw not in (None, ""):
             name = self._sanitize_name(str(raw))
             self._path_filter_override[path] = name
@@ -15591,6 +15668,30 @@ class StackingSuiteDialog(QDialog):
             out.append(("warn", self.tr("⚠ gain {0:g}, frames {1:g}").format(m["gain"], g)))
         return out
 
+    def _cal_mismatch_codes(self, kind, m, image_size, exposure, meta, filter_name) -> list:
+        """What the pre-run check flags about master `m` (kind 'dark' / 'flat')
+        for one frame: [(code, master value, frame value)], worded by
+        stacking_prerun. The badge's rules, but darks only past
+        PR.DARK_TEMP_TOLERANCE, and no dates: an old dark that matches is fine."""
+        out = []
+        if m["size"] and image_size not in (None, "Unknown") and m["size"] != image_size:
+            out.append(("size", m["size"], image_size))
+        g = meta.get("gain")
+        if g is not None and m["gain"] is not None and abs(g - m["gain"]) > 1:
+            out.append(("gain", m["gain"], g))
+        if kind == "dark":
+            if m["exposure"] is not None and exposure and abs(m["exposure"] - exposure) > 0.05 * exposure:
+                out.append(("exposure", m["exposure"], exposure))
+            o = meta.get("offset")
+            if o is not None and m["offset"] is not None and abs(o - m["offset"]) > 1:
+                out.append(("offset", m["offset"], o))
+            t = meta.get("temp")
+            if t is not None and m["temp"] is not None and abs(t - m["temp"]) > PR.DARK_TEMP_TOLERANCE:
+                out.append(("temp", round(float(m["temp"])), round(float(t))))
+        elif m["filter"] and filter_name and not self._filters_match(m["filter"], filter_name):
+            out.append(("filter", m["filter"], filter_name))
+        return out
+
     def _flat_night_note(self, session, m):
         """How the night of master flat `m` compares with the frames' session."""
         try:
@@ -16219,6 +16320,23 @@ class StackingSuiteDialog(QDialog):
             f = self._light_master_pick("flat", filter_name, exposure_text, sess, path, meta, snap)
             self._show_leaf_masters(leaf, d, f)
             res.append((leaf, sess, meta, d, f))
+        rec = getattr(self, "_light_cal_mismatch", None)
+        if rec is not None:
+            # Each frame against the master it actually gets, so groups whose
+            # masters are picked per frame are checked too (their rows show
+            # no badge).
+            exposure = self._exposure_from_label(exposure_text) or 0.0
+            for kind, at in (("dark", 3), ("flat", 4)):
+                probs = []
+                for r in res:
+                    used = r[at][0]
+                    m = snap["by_path"].get(_norm_path_key(used)) if used else None
+                    if m is not None:
+                        probs += self._cal_mismatch_codes(kind, m, r[2].get("size"), exposure,
+                                                          r[2], filter_name)
+                if probs:
+                    rec.setdefault(kind, []).append(
+                        ("{0} - {1}".format(filter_name, exposure_text), list(dict.fromkeys(probs))))
         frames_item = None
         for k in range(e_item.childCount()):
             ch = e_item.child(k)
@@ -16249,10 +16367,12 @@ class StackingSuiteDialog(QDialog):
                 e_item = f_item.child(j)
                 if not is_control_item(e_item):
                     groups.append((f_item, e_item))
+        self._light_cal_mismatch = {}   # for the pre-run check (_fill_light_group)
         for f_item, e_item in groups:
             self._ensure_light_rows(f_item, e_item)
             self._fill_light_group(f_item, e_item, snap, frames_default=(len(groups) == 1))
         tree.viewport().update()
+        self._update_prerun_line()
 
     def _override_selected_light_master(self, kind):
         """Pick a master for the Lights selection: a frame gets its own; a
@@ -18161,6 +18281,16 @@ class StackingSuiteDialog(QDialog):
         split_row.addWidget(self.adv_nb_split_cb)
         split_row.addStretch(1)
 
+        # Named only when the split is off and the loaded colour lights carry
+        # a dual-band filter name (_refresh_int_sections).
+        self.split_hint_lbl = QLabel()
+        self.split_hint_lbl.setWordWrap(True)
+        soft_text(self.split_hint_lbl)
+        self.split_hint_lbl.setVisible(False)
+        # The Pipeline page's pre-run line names what the split would drop.
+        for _cb in (self.split_dualband_cb, self.adv_nb_split_cb):
+            _cb.toggled.connect(lambda _on=False: self._update_prerun_line())
+
         self.exposure_tolerance_spin.valueChanged.connect(
                 lambda _ : (self.populate_calibrated_lights(), self._refresh_reg_tree_summaries())
             )
@@ -18905,7 +19035,8 @@ class StackingSuiteDialog(QDialog):
             ("drizzle", self.tr("Drizzle"), [drizzle_layout]),
             ("frames", self.tr("Grouping & Debayer"), [tol_layout, debayer_row]),
             ("sets", self.tr("Registration Sets"), [set_box]),
-            ("modes", self.tr("Special Modes"), [comet_trail_row, comet_opts, split_row]),
+            ("modes", self.tr("Special Modes"), [comet_trail_row, comet_opts, split_row,
+                                                 self.split_hint_lbl]),
             ("mfdeconv", self.tr("MFDeconv"), [mf_box]),
             ("gpu", self.tr("GPU Acceleration"), [accel_row]),
         ])
@@ -19192,7 +19323,22 @@ class StackingSuiteDialog(QDialog):
         if self.split_dualband_cb.isChecked():
             modes.append(self.tr("Dual-band split (matrix)") if self.adv_nb_split_cb.isChecked()
                          else self.tr("Dual-band split"))
-        secs["modes"].set_summary(sep.join(modes) if modes else self.tr("Off"), active=bool(modes))
+        duals = self._dual_band_light_filters() if not self._dual_split_requested() else []
+        hint = getattr(self, "split_hint_lbl", None)
+        if hint is not None:
+            if duals:
+                hint.setText(self.tr(
+                    "Dual-band lights: {0}. Tick the split to stack one master per emission "
+                    "line, or leave it off for one colour master.").format(
+                    ", ".join("{0} ({1})".format(n, DUAL_CLASS_PRESETS[c]) for n, c in duals)))
+            hint.setVisible(bool(duals))
+        if modes:
+            summary = sep.join(modes)
+        elif duals:
+            summary = self.tr("Off · dual-band lights: {0}").format(", ".join(n for n, _c in duals))
+        else:
+            summary = self.tr("Off")
+        secs["modes"].set_summary(summary, active=bool(modes))
 
         if self.mf_enabled_cb.isChecked():
             mf = [self.tr("On"), self.tr("up to {0} iterations").format(self.mf_iters_spin.value())]
@@ -22562,6 +22708,9 @@ class StackingSuiteDialog(QDialog):
                         self._light_temp_cache = {}
                     self._light_temp_cache[os.path.normpath(path)] = (l_ccd, l_set, l_temp)
                     l_off = _get_key_float(header, "OFFSET")
+                    if getattr(self, "_frame_colour_cache", None) is None:
+                        self._frame_colour_cache = {}
+                    self._frame_colour_cache[_norm_path_key(path)] = _header_is_colour(header)
                     self._light_meta_cache[_norm_path_key(path)] = {
                         "size": image_size,
                         "gain": _get_key_float(header, "GAIN"),
