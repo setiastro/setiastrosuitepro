@@ -165,9 +165,13 @@ def entry(argv: list[str] | None = None) -> int:
 
     # --ai5debug (ai5_debug.py): Frank's hidden AI5 checkpoint menu. Stdlib-only
     # here; the flag forces a new instance (single_instance.parse_instance_flags).
-    from setiastro.saspro.ai5_debug import wants as _ai5_wants, enable as _ai5_enable
-    if _ai5_wants(argv):
-        _ai5_enable()
+    # Guarded: a debug hook must never be able to stop SASpro from starting.
+    try:
+        from setiastro.saspro.ai5_debug import wants as _ai5_wants, enable as _ai5_enable
+        if _ai5_wants(argv):
+            _ai5_enable()
+    except Exception:
+        pass
 
     # ── Single-instance handoff (earliest possible point) ───────────────────
     # If another SASpro is already running (and the user didn't pass
