@@ -25778,3 +25778,46 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "スクリプトメニューは名前が '_' または '.' で始まるファイルをスキップします",
+        "Python can't read it (line {0}: {1})": 'Python で読み込めません（{0} 行目: {1}）',
+        'it could not be read ({0})': '読み込めませんでした（{0}）',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'スクリプトメニューが呼び出す run(ctx) 関数がありません',
+        'Add Script': 'スクリプトを追加',
+        'it is not a file': 'ファイルではありません',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': '何も追加されませんでした。SASpro のスクリプトは run(ctx) 関数を持つ .py ファイルです。\n\n{0}',
+        'Add {0} to the Scripts menu?': '{0} をスクリプトメニューに追加しますか？',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'これら {0} 個のスクリプトをスクリプトメニューに追加しますか？\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけを追加してください。',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'スクリプトフォルダには既に別の {0} があります。追加すると置き換えられます。',
+        'Not added:\n{0}': '追加されなかったもの:\n{0}',
+        'Add and Run': '追加して実行',
+        'Copies it to your Scripts folder, then runs it.': 'スクリプトフォルダにコピーしてから実行します。',
+        'Add': '追加',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'スクリプトフォルダにコピーします。スクリプトメニューからいつでも実行できます。',
+        'Add Scripts': 'スクリプトを追加',
+        'Copies them to your Scripts folder.': 'スクリプトフォルダにコピーします。',
+        'Cancel': 'キャンセル',
+        'These could not be copied to your Scripts folder:\n{0}': '次のファイルをスクリプトフォルダにコピーできませんでした:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} はスクリプトフォルダにありますが、SASpro で読み込めませんでした。エラーはログにあります。',
+        'Added to Scripts & Workflows > Scripts: {0}': 'スクリプトとワークフロー > スクリプト に追加しました: {0}',
+        'They are in the Scripts menu, under Samples.': 'スクリプトメニューの Samples にあります。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'スクリプトを追加...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。',
+        'Add Script': 'スクリプトを追加',
+        'Python scripts (*.py)': 'Python スクリプト (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'スクリプトを追加...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

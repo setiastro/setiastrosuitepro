@@ -5582,6 +5582,22 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>La Source A est un aperçu d'une image mono et la Source B est en couleur : le résultat est donc en couleur et ne peut pas revenir dans l'aperçu. Déposez plutôt le préréglage sur l'image complète.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ajouter un script...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ajoute un script (fichier .py) à ce menu. Déposer un fichier .py sur SASpro fait de même.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ajouter un script</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Scripts Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -40582,6 +40598,14 @@ Les images ouvertes, réglages des outils, préréglages et raccourcis ne sont p
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Trouver les étoiles variables et les transits d'exoplanètes dans des séries temporelles de sous-images</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ajouter un script...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ajoute un script (fichier .py) à ce menu. Déposer un fichier .py sur SASpro fait de même.</translation>
     </message>
   </context>
   <context>
@@ -77118,6 +77142,108 @@ Déjà existants:
     <message>
       <source>Later</source>
       <translation>Plus tard</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>le menu Scripts ignore les fichiers dont le nom commence par '_' ou '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python ne peut pas le lire (ligne {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>il n'a pas pu être lu ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>il n'a pas de fonction run(ctx), celle qu'appelle le menu Scripts</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ajouter un script</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>ce n'est pas un fichier</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Rien n'a été ajouté. Un script SASpro est un fichier .py doté d'une fonction run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Ajouter {0} au menu Scripts?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Ajouter ces {0} scripts au menu Scripts?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Un script est un programme Python: il peut faire sur cet ordinateur tout ce que SASpro peut faire. N'ajoutez que des scripts provenant de personnes de confiance.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>Votre dossier des scripts contient déjà un autre {0}. L'ajout le remplace.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Non ajoutés:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Ajouter et exécuter</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Le copie dans votre dossier des scripts, puis l'exécute.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ajouter</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Le copie dans votre dossier des scripts. Exécutez-le à tout moment depuis le menu Scripts.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Ajouter les scripts</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Les copie dans votre dossier des scripts.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Impossible de copier ceux-ci dans votre dossier des scripts:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} est dans votre dossier des scripts, mais SASpro n'a pas pu le charger. L'erreur figure dans le journal.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Ajouté dans Scripts &amp; flux de travail &gt; Scripts: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Ils se trouvent dans le menu Scripts, sous Samples.</translation>
     </message>
   </context>
   <context>

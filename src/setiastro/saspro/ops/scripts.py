@@ -894,6 +894,8 @@ class ScriptManager(QObject):
                     self.registry.append(entry)
             except Exception:
                 self._log(f"[Scripts] Failed to load {path.name}:\n{traceback.format_exc()}")
+        # what the folder watch compares against
+        self._snapshot = self._folder_snapshot()
 
     def load_script_from_path(self, path: Path) -> ScriptEntry | None:
         scripts_root = get_scripts_dir()
@@ -1004,9 +1006,11 @@ class ScriptManager(QObject):
         menu_scripts.clear()
 
         # --- fixed top actions ---
+        if getattr(self.app, "act_add_script", None):
+            menu_scripts.addAction(self.app.act_add_script)
         if getattr(self.app, "act_script_editor", None):
             menu_scripts.addAction(self.app.act_script_editor)
-            menu_scripts.addSeparator()
+        menu_scripts.addSeparator()
 
         if getattr(self.app, "act_open_user_scripts_github", None):
             menu_scripts.addAction(self.app.act_open_user_scripts_github)
@@ -1221,6 +1225,211 @@ class ScriptManager(QObject):
                     os.system(f'xdg-open "{folder}"')
             except Exception:
                 self._log(f"[Scripts] Couldn't open scripts folder: {folder}")
+
+    # ---- adding scripts: Scripts > Add Script..., or a .py dropped on SASpro ----
+    @staticmethod
+    def _norm(path) -> str:
+        return os.path.normcase(os.path.realpath(str(path)))
+
+    def script_problem(self, path: Path) -> str | None:
+        """Why `path` cannot be a Scripts-menu script, found by reading it --
+        nothing in it runs. None if it can be one."""
+        import ast
+        if path.name == "__init__.py" or path.name.startswith((".", "_")):
+            return self.tr("the Scripts menu skips files whose names start with '_' or '.'")
+        try:
+            tree = ast.parse(path.read_bytes(), filename=str(path))
+        except SyntaxError as e:
+            return self.tr("Python can't read it (line {0}: {1})").format(e.lineno, e.msg)
+        except Exception as e:
+            return self.tr("it could not be read ({0})").format(e)
+        names = set()
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                names.add(node.name)
+            elif isinstance(node, ast.Assign):
+                names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+            elif isinstance(node, ast.ImportFrom):
+                names.update(a.asname or a.name for a in node.names)
+        if not names & {"run", "main"}:
+            return self.tr("it has no run(ctx) function, which is what the Scripts menu calls")
+        return None
+
+    def add_script_files(self, paths, parent=None) -> None:
+        """Copy scripts into the Scripts folder, refresh the menu, and offer to
+        run the new script."""
+        import filecmp
+        import shutil
+        from PyQt6.QtCore import QTimer
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+
+        parent = parent or self.app
+        title = self.tr("Add Script")
+        root = get_scripts_dir()
+
+        good: list[Path] = []
+        skipped: list[str] = []
+        for raw in paths:
+            src = Path(raw)
+            why = self.script_problem(src) if src.is_file() else self.tr("it is not a file")
+            if why:
+                skipped.append(self.tr("{0}: {1}").format(src.name, why))
+            else:
+                good.append(src)
+        if not good:
+            QMessageBox.warning(parent, title, self.tr(
+                "Nothing was added. A SASpro script is a .py file with a run(ctx) "
+                "function.\n\n{0}").format("\n".join(skipped)))
+            return
+
+        replaces = []
+        for src in good:
+            dst = root / src.name
+            if (dst.exists() and self._norm(src) != self._norm(dst)
+                    and not filecmp.cmp(src, dst, shallow=False)):
+                replaces.append(src.name)
+
+        if len(good) == 1:
+            text = self.tr("Add {0} to the Scripts menu?").format(good[0].name)
+        else:
+            text = self.tr("Add these {0} scripts to the Scripts menu?\n{1}").format(
+                len(good), "\n".join(p.name for p in good))
+        text += "\n\n" + self.tr(
+            "A script is a Python program: it can do anything SASpro can do on "
+            "this computer. Add scripts only from people you trust.")
+        if replaces:
+            text += "\n\n" + self.tr(
+                "Your Scripts folder already has a different {0}. Adding replaces it."
+            ).format(", ".join(replaces))
+        if skipped:
+            text += "\n\n" + self.tr("Not added:\n{0}").format("\n".join(skipped))
+
+        if len(good) == 1:
+            actions = [
+                Action("run", self.tr("Add and Run"), "recommended",
+                       self.tr("Copies it to your Scripts folder, then runs it.")),
+                Action("add", self.tr("Add"), "neutral",
+                       self.tr("Copies it to your Scripts folder. Run it any time "
+                               "from the Scripts menu.")),
+            ]
+        else:
+            actions = [Action("add", self.tr("Add Scripts"), "recommended",
+                              self.tr("Copies them to your Scripts folder."))]
+        choice = ask_action(parent, title, text, actions, icon="question",
+                            cancel_label=self.tr("Cancel"))
+        if choice is None:
+            return
+
+        added: list[Path] = []
+        failed: list[str] = []
+        for src in good:
+            dst = root / src.name
+            try:
+                if self._norm(src) != self._norm(dst):
+                    # copyfile, not copy2: a fresh mtime, so the loader's
+                    # mtime-based module name is new and the import is too.
+                    shutil.copyfile(src, dst)
+                added.append(dst)
+            except Exception as e:
+                failed.append(self.tr("{0}: {1}").format(src.name, e))
+        if added:
+            self._log("[Scripts] Added " + ", ".join(p.name for p in added) + f" to {root}")
+            self.refresh()
+        if failed:
+            QMessageBox.warning(parent, title, self.tr(
+                "These could not be copied to your Scripts folder:\n{0}").format("\n".join(failed)))
+
+        by_path = {self._norm(e.path): e for e in self.registry}
+        loaded = [by_path[self._norm(p)] for p in added if self._norm(p) in by_path]
+        broken = [p for p in added if self._norm(p) not in by_path]
+        if broken:
+            first = broken[0]
+            ask_action(parent, title, self.tr(
+                "{0} is in your Scripts folder, but SASpro could not load it. The "
+                "error is in the log.").format(", ".join(p.name for p in broken)), [
+                Action("edit", self.tr("Open in Script Editor"), "recommended",
+                       self.tr("Opens {0}, to fix it.").format(first.name),
+                       run=lambda: self._open_in_editor(first)),
+            ], icon="warning", cancel_label=self.tr("Close"))
+        if not loaded:
+            return
+        if choice == "run" and len(loaded) == 1:
+            entry = loaded[0]
+            QTimer.singleShot(0, lambda: self.run_entry(entry))
+            return
+        where = ", ".join(f"{e.group} > {e.name}" if e.group else e.name for e in loaded)
+        try:
+            self.app.statusBar().showMessage(
+                self.tr("Added to Scripts & Workflows > Scripts: {0}").format(where), 10000)
+        except Exception:
+            pass
+
+    def refresh(self):
+        """Reload the scripts and rebuild the Scripts menu -- and the Script
+        Editor's list, when the editor has been opened."""
+        dock = getattr(self.app, "script_editor_dock", None)
+        if dock is not None and callable(getattr(dock, "reload_scripts", None)):
+            try:
+                dock.reload_scripts()     # its list, load_registry, rebuild_menu
+                return
+            except Exception:
+                pass                      # a deleted dock: fall through
+        self.load_registry()
+        menu = getattr(self.app, "menu_scripts", None)
+        if menu is not None:
+            self.rebuild_menu(menu)
+
+    # ---- the folder watch: scripts copied in by hand appear without Reload ----
+    def _folder_snapshot(self) -> dict:
+        snap = {}
+        try:
+            for p in get_scripts_dir().rglob("*.py"):
+                if "__pycache__" in {x.lower() for x in p.parts}:
+                    continue
+                try:
+                    snap[str(p)] = p.stat().st_mtime_ns
+                except OSError:
+                    pass
+        except Exception:
+            pass
+        return snap
+
+    def watch_scripts_folder(self):
+        from PyQt6.QtCore import QFileSystemWatcher, QTimer
+        if getattr(self, "_watcher", None) is not None:
+            return
+        self._watcher = QFileSystemWatcher(self)
+        # A copy fires several changes; reload once it has settled.
+        self._watch_settle = QTimer(self)
+        self._watch_settle.setSingleShot(True)
+        self._watch_settle.setInterval(800)
+        self._watch_settle.timeout.connect(self._on_scripts_folder_settled)
+        self._watcher.directoryChanged.connect(lambda _p: self._watch_settle.start())
+        self._watch_dirs()
+
+    def _watch_dirs(self):
+        root = get_scripts_dir()
+        dirs = [str(root)] + [str(p) for p in root.rglob("*")
+                              if p.is_dir() and "__pycache__" not in p.parts]
+        have = set(self._watcher.directories())
+        new = [d for d in dirs if d not in have]
+        if new:
+            self._watcher.addPaths(new)
+
+    def _on_scripts_folder_settled(self):
+        try:
+            self._watch_dirs()
+        except Exception:
+            pass
+        # Only a change to the .py files themselves: not __pycache__, and not
+        # a copy SASpro made and already loaded (load_registry records it).
+        if self._folder_snapshot() == getattr(self, "_snapshot", None):
+            return
+        self._log("[Scripts] Scripts folder changed; reloading scripts.")
+        try:
+            self.refresh()
+        except Exception:
+            self._log(f"[Scripts] Reload failed:\n{traceback.format_exc()}")
 
     def create_sample_script(self):
         folder = get_scripts_dir()
@@ -1681,31 +1890,15 @@ def run(ctx):
 
         # user message
         try:
-            reload = getattr(self.app, "_reload_scripts", None)
-            if created and reload is not None:
-                # New files only show up after a reload: offer it.
-                from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if created:
+                # In the menu now: no Reload Scripts needed.
+                self.refresh()
                 text = (self.tr("Created sample scripts:\n\n{0}").format("\n".join(created))
                         if not skipped else
                         self.tr("Created:\n{0}\n\nAlready existed:\n{1}").format(
                             "\n".join(created), "\n".join(skipped)))
-                ask_action(self.app, self.tr("Sample Scripts Created"), text, [
-                    Action("reload", self.tr("Reload Scripts"), "recommended",
-                           self.tr("Adds the new scripts to the Scripts menu now."),
-                           run=reload),
-                ], icon="info", cancel_label=self.tr("Later"))
-            elif created and not skipped:
-                QMessageBox.information(
-                    self.app, self.tr("Sample Scripts Created"),
-                    self.tr("Created sample scripts:\n\n{0}\n\nReload Scripts to see them.").format(
-                        "\n".join(created))
-                )
-            elif created and skipped:
-                QMessageBox.information(
-                    self.app, self.tr("Sample Scripts Created"),
-                    self.tr("Created:\n{0}\n\nAlready existed:\n{1}\n\nReload Scripts to see new ones.").format(
-                        "\n".join(created), "\n".join(skipped))
-                )
+                text += "\n\n" + self.tr("They are in the Scripts menu, under Samples.")
+                QMessageBox.information(self.app, self.tr("Sample Scripts Created"), text)
             else:
                 QMessageBox.information(
                     self.app, self.tr("Sample Scripts"),

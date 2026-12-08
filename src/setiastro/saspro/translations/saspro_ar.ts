@@ -5289,6 +5289,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>المصدر A معاينة لصورة أحادية والمصدر B ملوّن، لذا تكون النتيجة ملوّنة ولا يمكن إعادتها إلى المعاينة. أفلت الإعداد المسبق على الصورة الكاملة بدلًا من ذلك.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>إضافة نص برمجي...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>إضافة نص برمجي</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>نصوص Python البرمجية (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -40550,6 +40566,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>العثور على النجوم المتغيرة وعبور الكواكب الخارجية في سلاسل زمنية من الإطارات</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>إضافة نص برمجي...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.</translation>
     </message>
   </context>
   <context>
@@ -77260,6 +77284,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>لاحقًا</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>تتخطى قائمة النصوص البرمجية الملفات التي تبدأ أسماؤها بـ '_' أو '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>لا يستطيع Python قراءته (السطر {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>تعذّرت قراءته ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>لا يحتوي على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>إضافة نص برمجي</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>ليس ملفًا</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>لم تتم إضافة أي شيء. النص البرمجي لـ SASpro هو ملف .py يحتوي على الدالة run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>إضافة {0} إلى قائمة النصوص البرمجية؟</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>إضافة هذه النصوص البرمجية ({0}) إلى قائمة النصوص البرمجية؟
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تُضف إلا نصوصًا برمجية من أشخاص تثق بهم.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>يحتوي مجلد النصوص البرمجية بالفعل على ملف {0} مختلف. ستؤدي الإضافة إلى استبداله.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>لم تتم إضافتها:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>إضافة وتشغيل</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>ينسخه إلى مجلد النصوص البرمجية، ثم يشغّله.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>إضافة</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>ينسخه إلى مجلد النصوص البرمجية. شغّله في أي وقت من قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>إضافة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>ينسخها إلى مجلد النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>تعذّر نسخ هذه الملفات إلى مجلد النصوص البرمجية:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} موجود في مجلد النصوص البرمجية، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>تمت الإضافة إلى نصوص برمجية وسير العمل &gt; نصوص برمجية: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>تجدها في قائمة النصوص البرمجية، تحت Samples.</translation>
     </message>
   </context>
   <context>

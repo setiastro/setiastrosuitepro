@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>स्रोत A एक मोनो छवि का पूर्वावलोकन है और स्रोत B रंगीन है, इसलिए परिणाम रंगीन है और पूर्वावलोकन में वापस नहीं जा सकता। इसके बजाय प्रीसेट को पूरी छवि पर छोड़ें।</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>स्क्रिप्ट जोड़ें...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python स्क्रिप्ट (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -39324,6 +39340,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>टाइम-सीरीज़ सब्स में परिवर्ती तारे और एक्सोप्लैनेट ट्रांज़िट खोजें</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>स्क्रिप्ट जोड़ें...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।</translation>
     </message>
   </context>
   <context>
@@ -76124,6 +76148,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>बाद में</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>स्क्रिप्ट मेनू उन फ़ाइलों को छोड़ देता है जिनके नाम '_' या '.' से शुरू होते हैं</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python इसे पढ़ नहीं सकता (पंक्ति {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>इसे पढ़ा नहीं जा सका ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>इसमें run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>यह फ़ाइल नहीं है</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>कुछ भी नहीं जोड़ा गया। SASpro स्क्रिप्ट run(ctx) फ़ंक्शन वाली एक .py फ़ाइल होती है।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>{0} को स्क्रिप्ट मेनू में जोड़ें?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>इन {0} स्क्रिप्ट को स्क्रिप्ट मेनू में जोड़ें?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>स्क्रिप्ट एक Python प्रोग्राम है: SASpro इस कंप्यूटर पर जो कुछ भी कर सकता है, वह सब यह कर सकती है। केवल उन लोगों की स्क्रिप्ट जोड़ें जिन पर आप भरोसा करते हैं।</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>आपके स्क्रिप्ट फ़ोल्डर में पहले से एक अलग {0} है। जोड़ने पर वह बदल जाएगी।</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>नहीं जोड़ी गईं:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>जोड़ें और चलाएँ</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है, फिर चलाता है।</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>जोड़ें</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है। इसे कभी भी स्क्रिप्ट मेनू से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी नहीं किया जा सका:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} आपके स्क्रिप्ट फ़ोल्डर में है, लेकिन SASpro इसे लोड नहीं कर सका। त्रुटि लॉग में है।</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>स्क्रिप्ट और वर्कफ़्लो &gt; स्क्रिप्ट में जोड़ा गया: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>ये स्क्रिप्ट मेनू में Samples के अंतर्गत हैं।</translation>
     </message>
   </context>
   <context>

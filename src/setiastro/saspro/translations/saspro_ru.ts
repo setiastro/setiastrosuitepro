@@ -5289,6 +5289,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>Источник A — предпросмотр монохромного изображения, а источник B цветной, поэтому результат цветной и не может вернуться в предпросмотр. Перетащите пресет на полное изображение.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Добавить скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Добавить скрипт</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Скрипты Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -36828,6 +36844,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Поиск переменных звёзд и транзитов экзопланет во временных рядах кадров</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Добавить скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.</translation>
     </message>
   </context>
   <context>
@@ -75312,6 +75336,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>Позже</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>меню «Скрипты» пропускает файлы, имена которых начинаются с '_' или '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python не может его прочитать (строка {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>не удалось прочитать ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>в нём нет функции run(ctx), которую вызывает меню «Скрипты»</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Добавить скрипт</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>это не файл</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Ничего не добавлено. Скрипт SASpro — это файл .py с функцией run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Добавить {0} в меню «Скрипты»?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Добавить эти скрипты ({0}) в меню «Скрипты»?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Скрипт — это программа на Python: на этом компьютере он может делать всё, что может SASpro. Добавляйте скрипты только от тех, кому доверяете.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>В вашей папке скриптов уже есть другой {0}. Добавление заменит его.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Не добавлены:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Добавить и запустить</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Копирует его в папку скриптов, затем запускает.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Добавить</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Копирует его в папку скриптов. Запускайте его в любое время из меню «Скрипты».</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Добавить скрипты</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Копирует их в папку скриптов.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Не удалось скопировать в папку скриптов:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} находится в папке скриптов, но SASpro не смог его загрузить. Ошибка записана в журнал.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Добавлено в Скрипты и рабочие процессы &gt; Скрипты: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Они находятся в меню «Скрипты», в разделе Samples.</translation>
     </message>
   </context>
   <context>

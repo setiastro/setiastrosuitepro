@@ -25896,3 +25896,46 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "menyu ya Hati huruka faili ambazo majina yake huanza na '_' au '.'",
+        "Python can't read it (line {0}: {1})": 'Python haiwezi kuisoma (mstari {0}: {1})',
+        'it could not be read ({0})': 'haikuweza kusomwa ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita',
+        'Add Script': 'Ongeza Hati',
+        'it is not a file': 'si faili',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'Hakuna kilichoongezwa. Hati ya SASpro ni faili la .py lenye kitendakazi run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'Ongeza {0} kwenye menyu ya Hati?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'Ongeza hati hizi {0} kwenye menyu ya Hati?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Ongeza hati kutoka kwa watu unaowaamini tu.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'Folda yako ya hati tayari ina {0} tofauti. Kuongeza kutaibadilisha.',
+        'Not added:\n{0}': 'Hazikuongezwa:\n{0}',
+        'Add and Run': 'Ongeza na Uendeshe',
+        'Copies it to your Scripts folder, then runs it.': 'Inainakili kwenye folda yako ya hati, kisha inaiendesha.',
+        'Add': 'Ongeza',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'Inainakili kwenye folda yako ya hati. Iendeshe wakati wowote kutoka kwenye menyu ya Hati.',
+        'Add Scripts': 'Ongeza Hati',
+        'Copies them to your Scripts folder.': 'Inazinakili kwenye folda yako ya hati.',
+        'Cancel': 'Ghairi',
+        'These could not be copied to your Scripts folder:\n{0}': 'Hizi hazikuweza kunakiliwa kwenye folda yako ya hati:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} iko kwenye folda yako ya hati, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'Imeongezwa kwenye Hati na Mitiririko ya Kazi > Hati: {0}',
+        'They are in the Scripts menu, under Samples.': 'Ziko kwenye menyu ya Hati, chini ya Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'Ongeza Hati...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.',
+        'Add Script': 'Ongeza Hati',
+        'Python scripts (*.py)': 'Hati za Python (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'Ongeza Hati...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

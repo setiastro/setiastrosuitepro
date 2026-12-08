@@ -711,6 +711,11 @@ class AstroSuiteProMainWindow(
             self.scriptman.load_registry()
         except (Exception, SystemExit) as e:
             print(f"[Scripts] Loading user scripts failed; continuing without them: {e!r}")
+        try:
+            # scripts copied into the folder by hand show up without Reload
+            self.scriptman.watch_scripts_folder()
+        except Exception as e:
+            print(f"[Scripts] Could not watch the scripts folder: {e!r}")
         # Docks
         self._init_explorer_dock()
         self._init_console_dock()
@@ -2257,6 +2262,24 @@ class AstroSuiteProMainWindow(
     def _open_scripts_folder(self):
         if hasattr(self, "scriptman"):
             self.scriptman.open_scripts_folder()
+
+    def _add_script(self):
+        """Scripts > Add Script...: pick .py files; ScriptManager copies them
+        into the Scripts folder and offers to run one."""
+        if not hasattr(self, "scriptman"):
+            return
+        start = self.settings.value("paths/last_script_dir", "", type=str) or ""
+        if not (start and os.path.isdir(start)):
+            # scripts mostly arrive by email or download
+            from PyQt6.QtCore import QStandardPaths
+            start = QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.DownloadLocation) or ""
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, self.tr("Add Script"), start, self.tr("Python scripts (*.py)"))
+        if not paths:
+            return
+        self.settings.setValue("paths/last_script_dir", os.path.dirname(paths[0]))
+        self.scriptman.add_script_files(paths, parent=self)
 
     def _reload_scripts(self):
         if not hasattr(self, "scriptman"):

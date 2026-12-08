@@ -25850,3 +25850,46 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "“脚本”菜单会跳过文件名以 '_' 或 '.' 开头的文件",
+        "Python can't read it (line {0}: {1})": 'Python 无法读取（第 {0} 行：{1}）',
+        'it could not be read ({0})': '无法读取（{0}）',
+        'it has no run(ctx) function, which is what the Scripts menu calls': '其中没有 run(ctx) 函数，而“脚本”菜单调用的正是它',
+        'Add Script': '添加脚本',
+        'it is not a file': '不是文件',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': '未添加任何内容。SASpro 脚本是带有 run(ctx) 函数的 .py 文件。\n\n{0}',
+        'Add {0} to the Scripts menu?': '将 {0} 添加到“脚本”菜单？',
+        'Add these {0} scripts to the Scripts menu?\n{1}': '将这 {0} 个脚本添加到“脚本”菜单？\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': '脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只添加你信任的人提供的脚本。',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': '你的脚本文件夹中已有另一个 {0}。添加后将替换它。',
+        'Not added:\n{0}': '未添加：\n{0}',
+        'Add and Run': '添加并运行',
+        'Copies it to your Scripts folder, then runs it.': '将其复制到脚本文件夹，然后运行。',
+        'Add': '添加',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': '将其复制到脚本文件夹。之后可随时从“脚本”菜单运行。',
+        'Add Scripts': '添加脚本',
+        'Copies them to your Scripts folder.': '将它们复制到脚本文件夹。',
+        'Cancel': '取消',
+        'These could not be copied to your Scripts folder:\n{0}': '以下文件无法复制到脚本文件夹：\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} 已在脚本文件夹中，但 SASpro 无法加载它。错误信息见日志。',
+        'Added to Scripts & Workflows > Scripts: {0}': '已添加到 脚本与工作流程 > 脚本：{0}',
+        'They are in the Scripts menu, under Samples.': '它们位于“脚本”菜单的 Samples 下。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': '添加脚本...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': '将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。',
+        'Add Script': '添加脚本',
+        'Python scripts (*.py)': 'Python 脚本 (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': '添加脚本...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': '将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

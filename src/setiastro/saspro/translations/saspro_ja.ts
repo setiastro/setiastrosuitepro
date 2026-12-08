@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>ソース A はモノクロ画像のプレビューで、ソース B はカラーです。結果はカラーになるため、プレビューには戻せません。プリセットは画像全体にドロップしてください。</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>スクリプトを追加...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python スクリプト (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -39409,6 +39425,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>時系列サブから変光星と系外惑星のトランジットを探す</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>スクリプトを追加...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。</translation>
     </message>
   </context>
   <context>
@@ -76209,6 +76233,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>後で</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>スクリプトメニューは名前が '_' または '.' で始まるファイルをスキップします</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python で読み込めません（{0} 行目: {1}）</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>読み込めませんでした（{0}）</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>スクリプトメニューが呼び出す run(ctx) 関数がありません</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>ファイルではありません</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>何も追加されませんでした。SASpro のスクリプトは run(ctx) 関数を持つ .py ファイルです。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>{0} をスクリプトメニューに追加しますか？</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>これら {0} 個のスクリプトをスクリプトメニューに追加しますか？
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけを追加してください。</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>スクリプトフォルダには既に別の {0} があります。追加すると置き換えられます。</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>追加されなかったもの:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>追加して実行</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>スクリプトフォルダにコピーしてから実行します。</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>スクリプトフォルダにコピーします。スクリプトメニューからいつでも実行できます。</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>スクリプトフォルダにコピーします。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>次のファイルをスクリプトフォルダにコピーできませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} はスクリプトフォルダにありますが、SASpro で読み込めませんでした。エラーはログにあります。</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>スクリプトとワークフロー &gt; スクリプト に追加しました: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>スクリプトメニューの Samples にあります。</translation>
     </message>
   </context>
   <context>

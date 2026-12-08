@@ -26099,3 +26099,46 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "تتخطى قائمة النصوص البرمجية الملفات التي تبدأ أسماؤها بـ '_' أو '.'",
+        "Python can't read it (line {0}: {1})": 'لا يستطيع Python قراءته (السطر {0}: {1})',
+        'it could not be read ({0})': 'تعذّرت قراءته ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'لا يحتوي على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية',
+        'Add Script': 'إضافة نص برمجي',
+        'it is not a file': 'ليس ملفًا',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'لم تتم إضافة أي شيء. النص البرمجي لـ SASpro هو ملف .py يحتوي على الدالة run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'إضافة {0} إلى قائمة النصوص البرمجية؟',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'إضافة هذه النصوص البرمجية ({0}) إلى قائمة النصوص البرمجية؟\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تُضف إلا نصوصًا برمجية من أشخاص تثق بهم.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'يحتوي مجلد النصوص البرمجية بالفعل على ملف {0} مختلف. ستؤدي الإضافة إلى استبداله.',
+        'Not added:\n{0}': 'لم تتم إضافتها:\n{0}',
+        'Add and Run': 'إضافة وتشغيل',
+        'Copies it to your Scripts folder, then runs it.': 'ينسخه إلى مجلد النصوص البرمجية، ثم يشغّله.',
+        'Add': 'إضافة',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'ينسخه إلى مجلد النصوص البرمجية. شغّله في أي وقت من قائمة النصوص البرمجية.',
+        'Add Scripts': 'إضافة النصوص البرمجية',
+        'Copies them to your Scripts folder.': 'ينسخها إلى مجلد النصوص البرمجية.',
+        'Cancel': 'إلغاء',
+        'These could not be copied to your Scripts folder:\n{0}': 'تعذّر نسخ هذه الملفات إلى مجلد النصوص البرمجية:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} موجود في مجلد النصوص البرمجية، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'تمت الإضافة إلى نصوص برمجية وسير العمل > نصوص برمجية: {0}',
+        'They are in the Scripts menu, under Samples.': 'تجدها في قائمة النصوص البرمجية، تحت Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'إضافة نص برمجي...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.',
+        'Add Script': 'إضافة نص برمجي',
+        'Python scripts (*.py)': 'نصوص Python البرمجية (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'إضافة نص برمجي...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

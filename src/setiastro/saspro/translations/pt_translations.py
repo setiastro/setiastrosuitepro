@@ -25826,3 +25826,46 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "o menu Scripts ignora arquivos cujo nome começa com '_' ou '.'",
+        "Python can't read it (line {0}: {1})": 'o Python não consegue lê-lo (linha {0}: {1})',
+        'it could not be read ({0})': 'não foi possível lê-lo ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'não tem uma função run(ctx), que é a que o menu Scripts chama',
+        'Add Script': 'Adicionar Script',
+        'it is not a file': 'não é um arquivo',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'Nada foi adicionado. Um script do SASpro é um arquivo .py com uma função run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'Adicionar {0} ao menu Scripts?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'Adicionar estes {0} scripts ao menu Scripts?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'Um script é um programa Python: ele pode fazer neste computador tudo o que o SASpro pode fazer. Adicione apenas scripts de pessoas em quem você confia.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'Sua pasta de scripts já tem um {0} diferente. Adicionar substitui o existente.',
+        'Not added:\n{0}': 'Não adicionados:\n{0}',
+        'Add and Run': 'Adicionar e Executar',
+        'Copies it to your Scripts folder, then runs it.': 'Copia-o para sua pasta de scripts e depois o executa.',
+        'Add': 'Adicionar',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'Copia-o para sua pasta de scripts. Execute-o quando quiser pelo menu Scripts.',
+        'Add Scripts': 'Adicionar Scripts',
+        'Copies them to your Scripts folder.': 'Copia-os para sua pasta de scripts.',
+        'Cancel': 'Cancelar',
+        'These could not be copied to your Scripts folder:\n{0}': 'Não foi possível copiar para sua pasta de scripts:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} está na sua pasta de scripts, mas o SASpro não conseguiu carregá-lo. O erro está no log.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'Adicionado em Scripts & fluxos de trabalho > Scripts: {0}',
+        'They are in the Scripts menu, under Samples.': 'Eles estão no menu Scripts, em Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'Adicionar Script...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Adiciona um script (arquivo .py) a este menu. Soltar um arquivo .py no SASpro faz o mesmo.',
+        'Add Script': 'Adicionar Script',
+        'Python scripts (*.py)': 'Scripts Python (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'Adicionar Script...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Adiciona um script (arquivo .py) a este menu. Soltar um arquivo .py no SASpro faz o mesmo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

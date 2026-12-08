@@ -5291,6 +5291,22 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>Chanzo A ni onyesho la awali la picha ya mono na Chanzo B ni ya rangi, kwa hivyo matokeo ni ya rangi na hayawezi kurudi kwenye onyesho la awali. Dondosha preset kwenye picha kamili badala yake.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ongeza Hati...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Hati za Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -39627,6 +39643,14 @@ Picha zilizofunguliwa, mipangilio ya zana, presets na njia za mkato hazibadilish
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Tafuta nyota zinazobadilika na transit za exoplanet katika subs za mfululizo wa muda</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ongeza Hati...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.</translation>
     </message>
   </context>
   <context>
@@ -76603,6 +76627,108 @@ Zilikuwepo tayari:
     <message>
       <source>Later</source>
       <translation>Baadaye</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>menyu ya Hati huruka faili ambazo majina yake huanza na '_' au '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python haiwezi kuisoma (mstari {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>haikuweza kusomwa ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>si faili</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Hakuna kilichoongezwa. Hati ya SASpro ni faili la .py lenye kitendakazi run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Ongeza {0} kwenye menyu ya Hati?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Ongeza hati hizi {0} kwenye menyu ya Hati?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Ongeza hati kutoka kwa watu unaowaamini tu.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>Folda yako ya hati tayari ina {0} tofauti. Kuongeza kutaibadilisha.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Hazikuongezwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Ongeza na Uendeshe</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Inainakili kwenye folda yako ya hati, kisha inaiendesha.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ongeza</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Inainakili kwenye folda yako ya hati. Iendeshe wakati wowote kutoka kwenye menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Inazinakili kwenye folda yako ya hati.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Hizi hazikuweza kunakiliwa kwenye folda yako ya hati:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} iko kwenye folda yako ya hati, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Imeongezwa kwenye Hati na Mitiririko ya Kazi &gt; Hati: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Ziko kwenye menyu ya Hati, chini ya Samples.</translation>
     </message>
   </context>
   <context>

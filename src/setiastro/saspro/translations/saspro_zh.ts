@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>源 A 是单色图像的预览，而源 B 是彩色的，因此结果为彩色，无法写回预览。请将预设拖放到完整图像上。</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>添加脚本...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python 脚本 (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -39594,6 +39610,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>在时间序列子帧中寻找变星和系外行星凌日</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>添加脚本...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。</translation>
     </message>
   </context>
   <context>
@@ -76394,6 +76418,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>稍后</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>“脚本”菜单会跳过文件名以 '_' 或 '.' 开头的文件</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python 无法读取（第 {0} 行：{1}）</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>无法读取（{0}）</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>其中没有 run(ctx) 函数，而“脚本”菜单调用的正是它</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>不是文件</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>未添加任何内容。SASpro 脚本是带有 run(ctx) 函数的 .py 文件。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>将 {0} 添加到“脚本”菜单？</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>将这 {0} 个脚本添加到“脚本”菜单？
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只添加你信任的人提供的脚本。</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>你的脚本文件夹中已有另一个 {0}。添加后将替换它。</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>未添加：
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>添加并运行</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>将其复制到脚本文件夹，然后运行。</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>将其复制到脚本文件夹。之后可随时从“脚本”菜单运行。</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>将它们复制到脚本文件夹。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>以下文件无法复制到脚本文件夹：
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} 已在脚本文件夹中，但 SASpro 无法加载它。错误信息见日志。</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>已添加到 脚本与工作流程 &gt; 脚本：{0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>它们位于“脚本”菜单的 Samples 下。</translation>
     </message>
   </context>
   <context>

@@ -5582,6 +5582,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>Джерело A — попередній перегляд монохромного зображення, а джерело B кольорове, тому результат кольоровий і не може повернутися в попередній перегляд. Перетягніть пресет на повне зображення.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Додати скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Додає скрипт (файл .py) до цього меню. Перетягування файлу .py на SASpro робить те саме.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Додати скрипт</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Скрипти Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -40800,6 +40816,14 @@ Alt+Drag: перетягнути на вікно</translation>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Пошук змінних зір і транзитів екзопланет у часових рядах кадрів</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Додати скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Додає скрипт (файл .py) до цього меню. Перетягування файлу .py на SASpro робить те саме.</translation>
     </message>
   </context>
   <context>
@@ -77336,6 +77360,108 @@ Already existed:
     <message>
       <source>Later</source>
       <translation>Пізніше</translation>
+    </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>меню «Скрипти» пропускає файли, назви яких починаються з '_' або '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python не може його прочитати (рядок {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>не вдалося прочитати ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>у ньому немає функції run(ctx), яку викликає меню «Скрипти»</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Додати скрипт</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>це не файл</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Нічого не додано. Скрипт SASpro — це файл .py з функцією run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Додати {0} до меню «Скрипти»?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Додати ці скрипти ({0}) до меню «Скрипти»?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Скрипт — це програма на Python: на цьому комп’ютері він може робити все, що може SASpro. Додавайте скрипти лише від тих, кому довіряєте.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>У вашій папці скриптів уже є інший {0}. Додавання замінить його.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Не додано:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Додати й запустити</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Копіює його до папки скриптів, потім запускає.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Додати</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Копіює його до папки скриптів. Запускайте його будь-коли з меню «Скрипти».</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Додати скрипти</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Копіює їх до папки скриптів.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Не вдалося скопіювати до папки скриптів:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} є в папці скриптів, але SASpro не зміг його завантажити. Помилку записано в журнал.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Додано до Скрипти та робочі процеси &gt; Скрипти: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Вони в меню «Скрипти», у розділі Samples.</translation>
     </message>
   </context>
   <context>
