@@ -26054,3 +26054,22 @@ _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. Застосувати',
+        'Correction': 'Корекція',
+        'Advanced': 'Додатково',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': 'Налаштування вибірки та моделі, які для більшості зображень змінювати не потрібно.\nУ згорнутому вигляді заголовок перелічує ті, що відрізняються від типових значень.',
+        'Defaults': 'За замовчуванням',
+        '{0} changed: {1}': 'Змінено {0}: {1}',
+        'on': 'увімк.',
+        'off': 'вимк.',
+        'Dust mote removal': 'Видалення пилинок',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

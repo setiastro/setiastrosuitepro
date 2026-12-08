@@ -87048,6 +87048,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>Завершення корекції в повній роздільності…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Застосувати</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Корекція</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Додатково</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Налаштування вибірки та моделі, які для більшості зображень змінювати не потрібно.
+У згорнутому вигляді заголовок перелічує ті, що відрізняються від типових значень.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>За замовчуванням</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>Змінено {0}: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>увімк.</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>вимк.</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Видалення пилинок</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

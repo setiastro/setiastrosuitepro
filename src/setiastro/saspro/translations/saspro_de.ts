@@ -86099,6 +86099,44 @@ Erhöhen Sie den Wert bei einem Feld, das von einem großen Objekt dominiert wir
       <source>Finishing the full-resolution correction…</source>
       <translation>Korrektur in voller Auflösung wird fertiggestellt…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Anwenden</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Korrektur</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Erweitert</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Abtast- und Modelleinstellungen, die bei den meisten Bildern nie geändert werden müssen.
+Zugeklappt listet die Kopfzeile alle auf, die von den Standardwerten abweichen.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Standardwerte</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} geändert: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>an</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>aus</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Staubflecken entfernen</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

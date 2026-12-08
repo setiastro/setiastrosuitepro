@@ -86117,6 +86117,44 @@ Aumente em um campo dominado por um objeto grande (M31, M42); diminua em campos 
       <source>Finishing the full-resolution correction…</source>
       <translation>Concluindo a correção em resolução total…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Aplicar</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Correção</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Avançado</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Configurações de amostragem e de modelo que a maioria das imagens nunca precisa alterar.
+Fechada, o cabeçalho lista as que diferem dos padrões.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Padrões</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} alteradas: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>ligado</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>desligado</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Remoção de manchas de poeira</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

@@ -86795,6 +86795,44 @@ Augmentez-la sur un champ dominé par un grand objet (M31, M42); baissez-la sur 
       <source>Finishing the full-resolution correction…</source>
       <translation>Finalisation de la correction en pleine résolution…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Appliquer</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Correction</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Avancé</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Réglages d'échantillonnage et de modèle que la plupart des images n'ont jamais besoin de modifier.
+Repliée, l'en-tête liste ceux qui diffèrent des valeurs par défaut.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Valeurs par défaut</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} modifié(s) : {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>activé</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>désactivé</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Suppression des poussières</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

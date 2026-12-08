@@ -25711,3 +25711,22 @@ _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. 適用',
+        'Correction': '補正',
+        'Advanced': '詳細',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': 'ほとんどの画像で変更する必要のないサンプリングとモデルの設定です。\n閉じているときは、デフォルトと異なる設定を見出しに表示します。',
+        'Defaults': 'デフォルト',
+        '{0} changed: {1}': '{0} 件変更: {1}',
+        'on': 'オン',
+        'off': 'オフ',
+        'Dust mote removal': 'ゴミの影の除去',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

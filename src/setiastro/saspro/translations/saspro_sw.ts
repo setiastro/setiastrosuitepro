@@ -86280,6 +86280,44 @@ Iongeze kwenye uwanja unaotawaliwa na kitu kikubwa (M31, M42); ipunguze kwenye v
       <source>Finishing the full-resolution correction…</source>
       <translation>Inakamilisha usahihishaji wa ubora kamili…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Tumia</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Marekebisho</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Ya juu</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Mipangilio ya sampuli na modeli ambayo picha nyingi hazihitaji kubadilisha kamwe.
+Ikiwa imefungwa, kichwa kinaorodhesha yoyote inayotofautiana na chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Chaguo-msingi</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} zimebadilishwa: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>imewashwa</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>imezimwa</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Kuondoa madoa ya vumbi</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

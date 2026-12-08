@@ -87103,6 +87103,44 @@ Súbala en un campo dominado por un objeto grande (M31, M42); bájela en campos 
       <source>Finishing the full-resolution correction…</source>
       <translation>Terminando la corrección a resolución completa…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Aplicar</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Corrección</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Avanzado</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Ajustes de muestreo y de modelo que la mayoría de las imágenes nunca necesitan cambiar.
+Cerrada, la cabecera enumera los que difieren de los valores predeterminados.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Valores predeterminados</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} cambiados: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>activado</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>desactivado</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Eliminación de motas de polvo</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

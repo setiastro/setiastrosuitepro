@@ -85874,6 +85874,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>フル解像度の補正を仕上げています…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. 適用</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>補正</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>詳細</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>ほとんどの画像で変更する必要のないサンプリングとモデルの設定です。
+閉じているときは、デフォルトと異なる設定を見出しに表示します。</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>デフォルト</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} 件変更: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>ゴミの影の除去</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

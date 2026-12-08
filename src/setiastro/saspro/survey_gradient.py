@@ -74,7 +74,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QComboBox,
     QSpinBox, QDoubleSpinBox, QCheckBox, QPushButton, QGroupBox, QMessageBox,
     QApplication, QScrollArea, QPlainTextEdit, QFileDialog, QWidget,
-    QTabWidget, QToolButton, QSizePolicy,
+    QTabWidget, QToolButton, QSizePolicy, QFrame,
 )
 
 try:
@@ -4457,6 +4457,64 @@ class _PreviewPane(QScrollArea):
                 return True
         return super().eventFilter(obj, ev)
 
+class _SettingsScroll(QScrollArea):
+    """The settings column: as tall as its contents when the window has the
+    room, scrolling when it has not. A plain QScrollArea caps its size hint
+    at 24 lines, which would leave Advanced scrolling in a window with room
+    to spare."""
+
+    _MIN_H = 200
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        self.viewport().setAutoFillBackground(False)
+
+    def setWidget(self, w):
+        w.setAutoFillBackground(False)
+        super().setWidget(w)
+
+    def content_height(self, width: int | None = None) -> int:
+        """Height the contents need at `width` (default: the current one).
+        The survey note wraps, so its height depends on the width; the plain
+        size hint measures it at some other width and leaves a gap."""
+        w = self.widget()
+        if w is None:
+            return 0
+        if width is None or width <= 0:
+            width = self.viewport().width() if self.viewport().width() > 0 else w.sizeHint().width()
+        if w.hasHeightForWidth():
+            h = w.heightForWidth(int(width))
+            if h >= 0:
+                return h
+        return w.sizeHint().height()
+
+    def hasHeightForWidth(self):
+        w = self.widget()
+        return w is not None and w.hasHeightForWidth()
+
+    def heightForWidth(self, width):
+        return self.content_height(width) if self.widget() is not None else -1
+
+    def sizeHint(self):
+        # No room kept for the scroll bar: it only shows when the window is
+        # too short, and a column 17 px wider pushes the last view tab
+        # behind the tab bar's scroll arrows.
+        w = self.widget()
+        if w is None:
+            return super().sizeHint()
+        return QSize(w.sizeHint().width(), self.content_height())
+
+    def minimumSizeHint(self):
+        w = self.widget()
+        if w is None:
+            return super().minimumSizeHint()
+        return QSize(w.minimumSizeHint().width(), min(self.content_height(), self._MIN_H))
+
+
 class SurveyGradientDialog(QDialog):
     """
     Fetch a survey reference for the current field, model both backgrounds,
@@ -5167,10 +5225,23 @@ class SurveyGradientDialog(QDialog):
         rowd.addStretch(1)
         rowd.addWidget(self.btn_push)
 
+        # The settings scroll and the steps stay put below them: with
+        # Advanced and the dust mote settings open the column is ~920 px,
+        # taller than a 768 px laptop screen, and the steps must stay on it.
+        _settings = QWidget()
+        _sl = QVBoxLayout(_settings)
+        _sl.setContentsMargins(0, 0, 0, 0)
+        _sl.addWidget(gb)
+        _sl.addWidget(gb_corr)
+        _sl.addWidget(self.sec_adv)
+        _sl.addStretch(1)       # any spare height below the settings, not between them
+        self._settings_scroll = _SettingsScroll()
+        self._settings_scroll.setWidget(_settings)
+        for _sig in (self.sec_adv.toggled, self.chk_ms.toggled):
+            _sig.connect(self._settings_grew)
+
         left = QVBoxLayout()
-        left.addWidget(gb)
-        left.addWidget(gb_corr)
-        left.addWidget(self.sec_adv)
+        left.addWidget(self._settings_scroll)
         left.addSpacing(4)
         left.addLayout(rowb)
         left.addLayout(rowd)
@@ -5237,6 +5308,42 @@ class SurveyGradientDialog(QDialog):
         self._wire_step_tracking()
         self._update_adv_summary()
         self._refresh_target_label()
+
+    # ---- settings column height -----------------------------------------
+    def _settings_grew(self, on=True):
+        """Advanced or the dust mote settings opened: the column wants more
+        room. Re-measure, then grow the window to fit once the layout has
+        settled."""
+        self._settings_scroll.updateGeometry()
+        if on:
+            QTimer.singleShot(0, self._grow_for_settings)
+
+    def _grow_for_settings(self):
+        """Make the window tall enough to show every setting without
+        scrolling, as far as its screen allows. Never shrinks it."""
+        if not _widget_alive(self) or not self.isVisible():
+            return
+        sa = self._settings_scroll
+        inner = sa.widget()
+        if inner is None:
+            return
+        if inner.layout() is not None:
+            inner.layout().activate()
+        need = sa.content_height() - sa.viewport().height()
+        if need <= 0:
+            return
+        h = self.height() + need
+        scr = self.screen().availableGeometry() if self.screen() is not None else None
+        if scr is not None:
+            h = min(h, scr.height() - 60)
+        if h <= self.height():
+            return
+        self.resize(self.width(), h)
+        if scr is not None:
+            g = self.frameGeometry()
+            dy = min(0, scr.bottom() - g.bottom())
+            if dy:
+                self.move(g.left(), max(scr.top(), g.top() + dy))
 
     # ---- next step + Advanced summary ------------------------------------
     def _wire_step_tracking(self):
@@ -5773,6 +5880,11 @@ class SurveyGradientDialog(QDialog):
         except Exception:
             pass
         super().showEvent(ev)
+        # Opened with Advanced (and dust motes) left open last time: show
+        # them whole if the screen has the room.
+        if not getattr(self, "_shown_once", False):
+            self._shown_once = True
+            QTimer.singleShot(0, self._grow_for_settings)
 
     def _survey_changed(self, name: str):
         info = SURVEYS.get(name)

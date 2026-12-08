@@ -86059,6 +86059,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>正在完成全分辨率校正…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. 应用</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>校正</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>高级</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>大多数图像都无需更改的采样和模型设置。
+折叠时，标题栏会列出与默认值不同的设置。</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>默认值</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>已更改 {0} 项：{1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>开</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>关</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>去除灰尘斑</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

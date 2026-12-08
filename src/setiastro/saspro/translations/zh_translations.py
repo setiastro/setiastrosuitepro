@@ -25783,3 +25783,22 @@ _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. 应用',
+        'Correction': '校正',
+        'Advanced': '高级',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': '大多数图像都无需更改的采样和模型设置。\n折叠时，标题栏会列出与默认值不同的设置。',
+        'Defaults': '默认值',
+        '{0} changed: {1}': '已更改 {0} 项：{1}',
+        'on': '开',
+        'off': '关',
+        'Dust mote removal': '去除灰尘斑',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

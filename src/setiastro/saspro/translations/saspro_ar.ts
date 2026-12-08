@@ -86907,6 +86907,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>جارٍ إنهاء التصحيح بالدقة الكاملة…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. تطبيق</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>التصحيح</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>متقدم</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>إعدادات أخذ العينات والنموذج التي لا تحتاج معظم الصور إلى تغييرها أبدًا.
+عند الطي، يعرض العنوان أي إعدادات تختلف عن القيم الافتراضية.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>الافتراضيات</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>تم تغيير {0}: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>مفعّل</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>معطّل</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>إزالة بقع الغبار</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>

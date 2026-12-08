@@ -85789,6 +85789,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>पूर्ण रिज़ॉल्यूशन पर सुधार पूरा किया जा रहा है…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. लागू करें</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>सुधार</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>उन्नत</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>सैंपलिंग और मॉडल सेटिंग्स, जिन्हें ज़्यादातर छवियों के लिए कभी बदलने की ज़रूरत नहीं होती।
+बंद होने पर, शीर्षक उन सेटिंग्स को दिखाता है जो डिफ़ॉल्ट से अलग हैं।</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>डिफ़ॉल्ट</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} बदली गईं: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>चालू</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>धूल कण हटाना</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
