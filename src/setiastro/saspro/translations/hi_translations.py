@@ -25645,3 +25645,104 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": 'लोड करते समय Bayer फ़्रेम को डीबेयर करने में प्रयुक्त डेमोज़ेक विधि।\n\nBilinear (डिफ़ॉल्ट) हर रंग को केवल उसी रंग के अपने पिक्सेल से बनाता है,\nइसलिए तारों के रंगों का पूरा फैलाव बना रहता है — रंगीन फ़ोटोमेट्री\nऔर रूपांतरित B, V, R निर्यात के लिए।\n\nRCD, AHD और VNG देखने के लिए अधिक तीक्ष्ण छवियाँ देते हैं, पर छोटे तारों पर\nवे चैनलों को मिला देते हैं और तारों के रंगों को आपस में सिकोड़ देते हैं (Edge-aware\nथोड़ा)। इससे रूपांतरण गुणांक और\nरूपांतरित मैग्नीट्यूड का नॉइज़ बढ़ जाता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} को {1} के रूप में छोड़ा गया: लक्ष्य पर, रंग पद जितनी रंग त्रुटि हटाता है उससे अधिक नॉइज़ जोड़ता है। रूपांतरित होने पर बिखराव प्रति फ़्रेम {2:.3f} mag है; मापे गए रूप में {3:.3f}, और रंग सुधार केवल {4:.3f} mag है।',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': 'रूपांतरित नहीं: इस लक्ष्य पर, रूपांतरण करना बैंडों को मापे गए रूप में छोड़ने से खराब रहा।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": 'कैलिब्रेट करें शुरुआत में कितने Gaia XP तारों (सबसे चमकीले पहले) से यह फ़िट करता है कि दोनों लाइनें R, G और B में कैसे मिलती हैं। यदि इतने तारों से फ़िट स्थिर नहीं होता, तो यह स्थिर होने तक अगले सबसे चमकीले तारे जोड़ता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. लागू करें',
+        'Correction': 'सुधार',
+        'Advanced': 'उन्नत',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': 'सैंपलिंग और मॉडल सेटिंग्स, जिन्हें ज़्यादातर छवियों के लिए कभी बदलने की ज़रूरत नहीं होती।\nबंद होने पर, शीर्षक उन सेटिंग्स को दिखाता है जो डिफ़ॉल्ट से अलग हैं।',
+        'Defaults': 'डिफ़ॉल्ट',
+        '{0} changed: {1}': '{0} बदली गईं: {1}',
+        'on': 'चालू',
+        'off': 'बंद',
+        'Dust mote removal': 'धूल कण हटाना',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'फ़िल्टर: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'वह फ़िल्टर जिससे यह छवि ली गई थी: {0}\n(इसके हेडर के फ़िल्टर कीवर्ड से पढ़ा गया)।',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'ड्यूल-बैंड फ़िल्टर केवल {0} उत्सर्जन रेखाओं को गुज़रने देता है, इसलिए यह ब्रॉडबैंड रंग नहीं, बल्कि नैरोबैंड डेटा है।',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'NBExtract खोलने के लिए क्लिक करें, जो इस तरह की रंगीन छवि को हर रेखा के लिए एक छवि में बाँटता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} ({1} फ़्रेम)',
+        '{0} master, {1} frames': 'मास्टर {0}, फ़्रेम {1}',
+        '{0:g} s dark, {1:g} s frames': 'डार्क {0:g} s, फ़्रेम {1:g} s',
+        'gain {0:g}, frames {1:g}': 'गेन {0:g}, फ़्रेम {1:g}',
+        'offset {0:g}, frames {1:g}': 'ऑफ़सेट {0:g}, फ़्रेम {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'डार्क {0:+.0f} °C, फ़्रेम {1:+.0f} °C',
+        'the {0} flat': '{0} फ्लैट',
+        '… and {0} more groups': '… और {0} समूह',
+        "The master dark doesn't match '{0}'": "मास्टर डार्क '{0}' से मेल नहीं खाता",
+        "Master darks don't match {0} light groups": 'मास्टर डार्क {0} लाइट समूहों से मेल नहीं खाते',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'किसी दूसरे तापमान, गेन या एक्सपोज़र का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। लाइट्स टैब पर समूह की डार्क पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।',
+        "The master flat doesn't match '{0}'": "मास्टर फ्लैट '{0}' से मेल नहीं खाता",
+        "Master flats don't match {0} light groups": 'मास्टर फ्लैट {0} लाइट समूहों से मेल नहीं खाते',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। लाइट्स टैब पर समूह की फ्लैट पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'Hα और OIII में बाँटे जाएँगे, कोई रंगीन मास्टर नहीं बनेगा: {0}। किसी दूसरे नाम वाले ड्यूल-बैंड फ़िल्टर के लिए यह सही है, L-Pro या UV/IR जैसे ब्रॉडबैंड या लाइट-पॉल्यूशन फ़िल्टर के लिए गलत।',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'स्टैक से बाहर: {0}। विभाजन केवल उत्सर्जन रेखाओं को स्टैक करता है, और ये न तो ड्यूल-बैंड रंगीन फ़्रेम हैं, न ही किसी एक रेखा वाले फ़िल्टर से लिए गए मोनो फ़्रेम।',
+        'Stack them in a run of their own with the split off.': 'इन्हें विभाजन बंद करके अलग रन में स्टैक करें।',
+        'Not every light group is dual-band': 'हर लाइट समूह ड्यूल-बैंड नहीं है',
+        'Turn Off the Split': 'विभाजन बंद करें',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': '"एकीकरण से पहले डुअल-बैंड OSC को विभाजित करें" और "उन्नत ड्यूल NB विभाजन" को अनटिक करता है (सहेजा जाता है)।',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'ड्यूल-बैंड लाइट्स: {0}। हर उत्सर्जन रेखा का एक मास्टर स्टैक करने के लिए विभाजन पर टिक करें, या एक रंगीन मास्टर के लिए इसे बंद रहने दें।',
+        'Off · dual-band lights: {0}': 'बंद · ड्यूल-बैंड लाइट्स: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

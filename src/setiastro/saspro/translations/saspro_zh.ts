@@ -17379,6 +17379,36 @@ Star position: {2}</source>
 
 恒星位置：{2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>加载时对拜耳帧去马赛克所用的算法。
+
+Bilinear（默认）只用该颜色自身的像素构建每种颜色，
+因此恒星颜色保持完整的跨度，
+适用于彩色测光和转换后的 B、V、R 导出。
+
+RCD、AHD 和 VNG 生成的图像看起来更锐利，但对小星点
+它们会混合各通道，把恒星颜色压缩到一起（Edge-aware
+程度较轻）。这会放大转换系数，
+以及转换后星等的噪声。</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} 保留为 {1}：在目标上，颜色项增加的噪声多于它消除的颜色误差。转换后每帧离散度为 {2:.3f} mag；按测量值为 {3:.3f}，颜色改正仅 {4:.3f} mag。</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>未转换：对此目标而言，转换的结果比按测量值保留各波段更差。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -20355,6 +20385,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Keep Open</source>
       <translation>保持打开</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>滤镜：{0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>拍摄此图像所用的滤镜：{0}
+（读取自其文件头中的滤镜关键字）。</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>双窄带滤镜只让 {0} 发射线通过，因此这是窄带数据，而不是宽带彩色。</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>点击打开 NBExtract，它会将这样的彩色图像拆分为每条谱线一张图像。</translation>
     </message>
   </context>
   <context>
@@ -36186,6 +36234,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>保存前在最终主场（以及自动裁剪的主场，如已启用）上运行 Gaia → ASTAP → Astrometry.net 解析器级联。解析得到的 WCS 会合并到保存的 FITS 头信息中。</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>双窄带亮场：{0}。勾选拆分可为每条发射线各叠加一个主帧；不勾选则得到一个彩色主帧。</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>关闭 · 双窄带亮场：{0}</translation>
     </message>
   </context>
   <context>
@@ -63465,6 +63521,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC 是较旧的技术，已被 SSSC（分光光度标准星校准）取代，后者的颜色更准确。保留 SPCC 是为了兼容现有工作流程；对于新图像，请使用 SSSC。</translation>
     </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>“校准”开始时使用多少颗 Gaia XP 恒星（最亮的优先）来拟合两条谱线如何混入 R、G 和 B。如果用这么多颗拟合仍不稳定，它会继续加入次亮的恒星，直到稳定为止。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -86025,6 +86085,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>正在完成全分辨率校正…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. 应用</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>校正</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>高级</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>大多数图像都无需更改的采样和模型设置。
+折叠时，标题栏会列出与默认值不同的设置。</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>默认值</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>已更改 {0} 项：{1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>开</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>关</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>去除灰尘斑</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -100884,6 +100982,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Cancel</source>
       <translation>取消</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0}（{1} 帧）</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>主帧为 {0}，亮场为 {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>暗场 {0:g} 秒，亮场 {1:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>增益 {0:g}，亮场 {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>偏移 {0:g}，亮场 {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>暗场 {0:+.0f} °C，亮场 {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>{0} 平场</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… 另有 {0} 组</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>主暗场与 '{0}' 不匹配</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>主暗场与 {0} 个亮场组不匹配</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>温度、增益或曝光不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在亮场标签页中该组的暗场行选择其他主暗场；如果没有更匹配的，也可以照常运行。</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>主平场与 '{0}' 不匹配</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>主平场与 {0} 个亮场组不匹配</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在亮场标签页中该组的平场行选择其他主平场；如果没有更匹配的，也可以照常运行。</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>将被拆分为 Hα 和 OIII，不生成彩色主帧：{0}。若是名称不同的双窄带滤镜则没问题；若是 L-Pro 或 UV/IR 这类宽带或抗光害滤镜则不对。</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>不参与叠加：{0}。拆分只叠加发射线，而这些既不是双窄带彩色帧，也不是通过单谱线滤镜拍摄的单色帧。</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>请在关闭拆分的情况下单独运行一次来叠加它们。</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>并非每个亮场组都是双窄带</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>关闭拆分</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>取消勾选“集成前拆分双窄带 OSC”和“高级双窄带分离”（会保存）。</translation>
     </message>
   </context>
   <context>

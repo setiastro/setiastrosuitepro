@@ -962,6 +962,18 @@ class ImageSubWindow(QWidget):
         self._linear_chip.clicked.connect(lambda: self.set_autostretch(False))
         self._linear_chip.setVisible(False)
         row.addWidget(self._linear_chip, 0, Qt.AlignmentFlag.AlignLeft)
+
+        # The filter the image was taken through, read from its header, so an
+        # OSC frame shot through a dual-band filter isn't mistaken for
+        # broadband colour. Hidden when the header names no filter.
+        self._filter_chip = QToolButton(self)
+        self._filter_chip.setAutoRaise(True)
+        self._filter_chip.setVisible(False)
+        self._filter_chip_nb = False
+        self._filter_chip.clicked.connect(self._on_filter_chip_clicked)
+        row.addWidget(self._filter_chip, 0, Qt.AlignmentFlag.AlignLeft)
+        self.document.changed.connect(self._update_filter_chip)
+        self._update_filter_chip()
         # ─────────────────────────────────────────────────────────────────
 
         row.addStretch(1)
@@ -2876,6 +2888,81 @@ class ImageSubWindow(QWidget):
                 "The pixels are not changed. A stretch such as Statistical Stretch changes them.\n\n"
                 "Click to turn Display-Stretch off for this view."))
         chip.setVisible(on)
+
+    # Dual-band classes (nb_filter_names) -> the lines they pass.
+    _FILTER_LINES = {"DUAL_HA_OIII": "Hα + OIII", "DUAL_SII_OIII": "SII + OIII",
+                     "DUAL_SII_HB": "SII + Hβ"}
+
+    def _image_is_colour(self) -> bool:
+        try:
+            shp = np.shape(getattr(self.document, "image", None))
+            return len(shp) == 3 and shp[2] >= 3
+        except Exception:
+            return False
+
+    def _update_filter_chip(self):
+        """'Filter: <name>' from the header's filter keyword; for a dual-band
+        filter, the lines it passes too. Hidden when there is no keyword."""
+        chip = getattr(self, "_filter_chip", None)
+        if chip is None:
+            return
+        try:
+            from setiastro.saspro.nb_filter_names import (
+                classify_filter_name, filter_name_from_metadata)
+            meta = getattr(self.document, "metadata", None)
+            name = filter_name_from_metadata(meta if isinstance(meta, dict) else {})
+            lines = self._FILTER_LINES.get(classify_filter_name(name)) if name else None
+        except Exception:
+            name, lines = None, None
+        if not name:
+            self._filter_chip_nb = False
+            chip.setVisible(False)
+            return
+        shown = name if len(name) <= 28 else name[:27] + "…"
+        text = self.tr("Filter: {0}").format(shown)
+        if lines:
+            text += f" · {lines}"
+        nb = bool(lines) and self._image_is_colour()
+        tip = self.tr("The filter this image was taken through: {0}\n"
+                      "(read from the filter keyword in its header).").format(name)
+        if lines:
+            tip += "\n\n" + self.tr(
+                "A dual-band filter passes only the {0} emission lines, so this is narrowband "
+                "data, not broadband colour.").format(lines)
+            if nb:
+                tip += "\n\n" + self.tr(
+                    "Click to open NBExtract, which splits a colour image like this one into "
+                    "one image per line.")
+        self._filter_chip_nb = nb
+        if chip.text() != text:
+            chip.setText(text)
+        chip.setToolTip(tip)
+        chip.setCursor(Qt.CursorShape.PointingHandCursor if nb else Qt.CursorShape.ArrowCursor)
+        sheet = ("QToolButton { color: palette(window-text); font-size: 11px;"
+                 " border: 1px solid rgba(150,150,150,0.6); border-radius: 8px;"
+                 " padding: 0px 6px; }")
+        if nb:
+            sheet += "QToolButton:hover { background: rgba(150,150,150,0.25); }"
+        if chip.styleSheet() != sheet:
+            chip.setStyleSheet(sheet)
+        chip.setVisible(True)
+
+    def _on_filter_chip_clicked(self):
+        """A dual-band colour image: open NBExtract on it (it reads the active view)."""
+        if not getattr(self, "_filter_chip_nb", False):
+            return
+        mw = self._find_main_window()
+        act = getattr(mw, "act_nbextract", None) if mw is not None else None
+        if act is None:
+            return
+        try:
+            sw = self._mdi_subwindow()
+            mdi = getattr(mw, "mdi", None)
+            if sw is not None and mdi is not None and mdi.activeSubWindow() is not sw:
+                mdi.setActiveSubWindow(sw)
+        except Exception:
+            pass
+        act.trigger()
 
     def set_autostretch(self, on: bool):
         on = bool(on)

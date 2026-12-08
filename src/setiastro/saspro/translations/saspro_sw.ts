@@ -17347,6 +17347,36 @@ Hakuna chanzo cha Gaia ndani ya 15″ pia ({1}).
 
 Nafasi ya nyota: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>Mbinu ya demosaic inayotumika fremu za Bayer zinapofanyiwa debayer wakati wa kupakia.
+
+Bilinear (chaguo-msingi) hujenga kila rangi kwa pikseli za rangi hiyo
+pekee, kwa hivyo rangi za nyota hubaki na upana wake kamili kwa
+fotometri ya rangi na uhamishaji wa B, V, R uliobadilishwa.
+
+RCD, AHD na VNG hutoa picha kali zaidi za kutazama, lakini kwa nyota ndogo
+huchanganya chaneli na kubana rangi za nyota pamoja (Edge-aware
+kidogo). Hilo huongeza vigawo vya ubadilishaji na
+kelele ya magnitudo zilizobadilishwa.</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} imeachwa kama {1}: kwenye lengo, kipengele cha rangi kinaongeza kelele zaidi kuliko hitilafu ya rangi kinachoondoa. Ikibadilishwa, mtawanyiko ni {2:.3f} mag kwa kila fremu; kama ilivyopimwa, {3:.3f}, na marekebisho ya rangi ya {4:.3f} mag tu.</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>Haijabadilishwa: kwenye lengo hili, kubadilisha kulikuwa kubaya zaidi kuliko kuacha bendi kama zilivyopimwa.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -20323,6 +20353,24 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
     <message>
       <source>Keep Open</source>
       <translation>Iache Wazi</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Kichujio: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>Kichujio kilichotumika kupiga picha hii: {0}
+(kimesomwa kutoka neno kuu la kichujio kwenye kichwa chake).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>Kichujio cha bendi mbili hupitisha mistari ya utoaji ya {0} pekee, kwa hiyo hii ni data ya bendi nyembamba, si rangi ya bendi pana.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>Bofya kufungua NBExtract, ambayo hugawanya picha ya rangi kama hii kuwa picha moja kwa kila mstari.</translation>
     </message>
   </context>
   <context>
@@ -36219,6 +36267,14 @@ Ziongezwe vipi?</translation>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>Huendesha mfululizo wa solvers Gaia → ASTAP → Astrometry.net kwenye master ya mwisho (na master iliyopunguzwa kiotomatiki, ikiwa imewezeshwa) kabla ya kuhifadhi. WCS iliyotatuliwa huunganishwa kwenye header ya FITS iliyohifadhiwa.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Lights za bendi mbili: {0}. Weka alama kwenye mgawanyo ili ku-stack master moja kwa kila mstari wa utoaji, au uiache bila alama kwa master moja ya rangi.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>Imezimwa · lights za bendi mbili: {0}</translation>
     </message>
   </context>
   <context>
@@ -63568,6 +63624,10 @@ Katika kiwango hiki chaneli zilizotolewa zitatawaliwa na kelele iliyokuzwa badal
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC ni teknolojia ya zamani na imechukuliwa nafasi na SSSC (Spectrophotometric Standard Star Calibration), ambayo hutoa rangi sahihi zaidi. SPCC inabaki kwa mitiririko ya kazi iliyopo; kwa picha mpya, tumia SSSC.</translation>
     </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>Idadi ya nyota za Gaia XP, angavu zaidi kwanza, ambazo Fanya Calibration huanza nazo kufaa jinsi mistari miwili inavyochanganyika ndani ya R, G na B. Ikiwa ufaaji bado haujatulia kwa idadi hiyo, huongeza nyota angavu zinazofuata hadi utulie.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -86246,6 +86306,44 @@ Iongeze kwenye uwanja unaotawaliwa na kitu kikubwa (M31, M42); ipunguze kwenye v
       <source>Finishing the full-resolution correction…</source>
       <translation>Inakamilisha usahihishaji wa ubora kamili…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Tumia</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Marekebisho</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Ya juu</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Mipangilio ya sampuli na modeli ambayo picha nyingi hazihitaji kubadilisha kamwe.
+Ikiwa imefungwa, kichwa kinaorodhesha yoyote inayotofautiana na chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Chaguo-msingi</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} zimebadilishwa: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>imewashwa</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>imezimwa</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Kuondoa madoa ya vumbi</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -101280,6 +101378,86 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Cancel</source>
       <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (fremu {1})</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>master {0}, fremu {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>dark ya s {0:g}, fremu za s {1:g}</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>gain {0:g}, fremu {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>offset {0:g}, fremu {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>dark {0:+.0f} °C, fremu {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>flat ya {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… na vikundi {0} zaidi</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Master dark hailingani na '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>Master dark hazilingani na vikundi {0} vya lights</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Dark ya joto, gain au muda wa mwangaza tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine kwenye safu ya Dark ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Master flat hailingani na '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>Master flat hazilingani na vikundi {0} vya lights</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine kwenye safu ya Flat ya kikundi katika kichupo cha Lights, au endesha hata hivyo ikiwa hakuna inayolingana vizuri zaidi.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Zitagawanywa kuwa Hα na OIII, bila master ya rangi: {0}. Sahihi kwa kichujio cha bendi mbili chenye jina jingine, si sahihi kwa kichujio cha bendi pana au cha uchafuzi wa mwanga kama L-Pro au UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>Hazitajumuishwa kwenye stack: {0}. Mgawanyo hu-stack mistari ya utoaji pekee, na hizi si fremu za rangi za bendi mbili wala fremu za mono kupitia kichujio cha mstari mmoja.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>Zi-stack katika uendeshaji wake peke yake huku mgawanyo ukiwa umezimwa.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>Si kila kikundi cha lights ni cha bendi mbili</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>Zima mgawanyo</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>Huondoa alama kwenye "Gawanya bendi mbili za OSC kabla ya integration" na "Advanced Dual NB Split" (huhifadhiwa).</translation>
     </message>
   </context>
   <context>

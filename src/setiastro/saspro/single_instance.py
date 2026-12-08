@@ -101,9 +101,10 @@ def parse_instance_flags(argv: list[str] | None) -> ParsedArgv:
         force_new = False
 
     # --firstrun / --upgraderun run on a throwaway settings store
-    # (settings_sandbox.py), so they are always their own instance. The flag
-    # stays in the argv for main().
-    if any(t.lower() in ("--firstrun", "--first-run", "--upgraderun", "--upgrade-run")
+    # (settings_sandbox.py), and --ai5debug adds a menu at startup (ai5_debug.py),
+    # so they are always their own instance. The flag stays in the argv for main().
+    if any(t.lower() in ("--firstrun", "--first-run", "--upgraderun", "--upgrade-run",
+                         "--ai5debug", "--ai5-debug")
            for t in cleaned):
         force_new = True
 

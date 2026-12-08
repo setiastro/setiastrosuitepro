@@ -25677,3 +25677,104 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": '読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。\n\nBilinear（既定値）は各色をその色自身の画素だけから作るため、\n星の色の幅がそのまま保たれ、カラー測光と\n変換済み B, V, R エクスポートに適しています。\n\nRCD、AHD、VNG は見た目にシャープな画像になりますが、小さな星では\nチャンネルを混ぜて星の色を互いに近づけます（Edge-aware は\nわずかに）。そのため変換係数が大きくなり、\n変換後の等級のノイズも増えます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} は {1} のまま: ターゲットでは、色項が取り除く色の誤差よりも加えるノイズのほうが大きくなります。変換後のばらつきはフレームごとに {2:.3f} mag、測定したままでは {3:.3f} で、色補正はわずか {4:.3f} mag です。',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': '未変換: このターゲットでは、変換したほうが測定したままのバンドより悪い結果になりました。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": '「キャリブレーション」が最初に使用する Gaia XP 星の数 (明るい順) です。2 つの輝線が R、G、B にどう混ざるかをフィットします。その数でフィットが安定しない場合は、安定するまで次に明るい星を追加します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. 適用',
+        'Correction': '補正',
+        'Advanced': '詳細',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': 'ほとんどの画像で変更する必要のないサンプリングとモデルの設定です。\n閉じているときは、デフォルトと異なる設定を見出しに表示します。',
+        'Defaults': 'デフォルト',
+        '{0} changed: {1}': '{0} 件変更: {1}',
+        'on': 'オン',
+        'off': 'オフ',
+        'Dust mote removal': 'ゴミの影の除去',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'フィルター: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'この画像の撮影に使用したフィルター: {0}\n（ヘッダーのフィルターキーワードから読み取り）。',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'デュアルバンドフィルターは {0} の輝線だけを通すため、これはブロードバンドのカラーではなくナローバンドのデータです。',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'クリックすると NBExtract が開きます。このようなカラー画像を、ラインごとに 1 枚の画像に分割します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0}（{1} フレーム）',
+        '{0} master, {1} frames': 'マスター {0}、フレーム {1}',
+        '{0:g} s dark, {1:g} s frames': 'ダーク {0:g} 秒、フレーム {1:g} 秒',
+        'gain {0:g}, frames {1:g}': 'ゲイン {0:g}、フレーム {1:g}',
+        'offset {0:g}, frames {1:g}': 'オフセット {0:g}、フレーム {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'ダーク {0:+.0f} °C、フレーム {1:+.0f} °C',
+        'the {0} flat': '{0} のフラット',
+        '… and {0} more groups': '… ほか {0} グループ',
+        "The master dark doesn't match '{0}'": "マスターダークが '{0}' と一致しません",
+        "Master darks don't match {0} light groups": 'マスターダークが {0} 個のライトグループと一致しません',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": '温度、ゲイン、露出の異なるダークは誤った量の暗電流を差し引くため、ホットピクセルやアンプグローが残るか、引かれすぎます。ライト タブのそのグループのダーク行で別のマスターを選ぶか、これ以上合うものがなければそのまま実行してください。',
+        "The master flat doesn't match '{0}'": "マスターフラットが '{0}' と一致しません",
+        "Master flats don't match {0} light groups": 'マスターフラットが {0} 個のライトグループと一致しません',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'フィルター、サイズ、ゲインの異なるフラットは、誤った周辺減光とゴミを補正します。ライト タブのそのグループのフラット行で別のマスターを選ぶか、これ以上合うものがなければそのまま実行してください。',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'Hα と OIII に分割され、カラーのマスターは作られません: {0}。別名のデュアルバンドフィルターなら正しく、L-Pro や UV/IR のようなブロードバンドや光害カットフィルターなら誤りです。',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'スタックから除外されます: {0}。分割は輝線だけをスタックしますが、これらはデュアルバンドのカラーフレームでも、単一輝線フィルターで撮ったモノクロフレームでもありません。',
+        'Stack them in a run of their own with the split off.': '分割をオフにした別の実行でスタックしてください。',
+        'Not every light group is dual-band': 'すべてのライトグループがデュアルバンドではありません',
+        'Turn Off the Split': '分割をオフにする',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': '「統合前にデュアルバンド OSC を分割」と「高度なデュアル NB 分離」のチェックを外します (保存されます)。',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'デュアルバンドのライト: {0}。分割にチェックを入れると輝線ごとにマスターをスタックし、外したままなら 1 枚のカラーマスターになります。',
+        'Off · dual-band lights: {0}': 'オフ · デュアルバンドのライト: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

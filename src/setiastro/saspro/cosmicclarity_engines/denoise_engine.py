@@ -13,7 +13,9 @@ import cv2
 
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
-from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
+from setiastro.saspro.cosmicclarity_engines._fastops import (
+    channel_medians, pad_constant, fill_batch, seam_safe_overlap,
+)
 from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
@@ -1289,6 +1291,7 @@ def warm_up(image_hw, *, use_gpu: bool = True, denoise_mode: str = "luminance",
         return 0                      # the per-shape compile is cuDNN's
     torch, dev = models.torch, models.device
     chunk = _cap_chunk_size_for_device(dev, int(chunk_size))
+    overlap = seam_safe_overlap(chunk, overlap)
     H, W = int(image_hw[0]) + 32, int(image_hw[1]) + 32
     total = len(_tile_grid_and_pad((H, W), chunk, overlap)[2])
 
@@ -1340,6 +1343,9 @@ def denoise_rgb01(
     # Applied here, before _tile_count_2d and the progress totals are derived
     # from it, so the tile grid and the progress bar agree.
     chunk_size = _cap_chunk_size_for_device(models.device, int(chunk_size))
+    # The stitch drops 16 px around every tile; less overlap than twice that
+    # leaves uncovered seams at 0 (_fastops.seam_safe_overlap).
+    overlap = seam_safe_overlap(chunk_size, overlap)
 
     tm = float(np.clip(target_median, 0.01, 0.50))
 

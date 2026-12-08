@@ -1595,6 +1595,15 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
         print("[firstrun] could not set up the settings sandbox:")
         _tb.print_exc()
 
+    # --ai5debug (ai5_debug.py): the hidden AI5 Debug menu. Idempotent when
+    # __main__.entry() already did it.
+    try:
+        from setiastro.saspro import ai5_debug as _ai5
+        if _ai5.wants(argv if argv is not None else sys.argv[1:]):
+            _ai5.enable()
+    except Exception:
+        pass
+
     # ── Single-instance handoff ──────────────────────────────────────────────
     # If another SASpro is already running (in the same bucket — frozen builds
     # share one bucket, source checkouts share another; see single_instance.py

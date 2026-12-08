@@ -25710,3 +25710,104 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": 'Das Demosaicing-Verfahren, wenn Bayer-Frames beim Laden debayert werden.\n\nBilinear (die Voreinstellung) baut jede Farbe nur aus den Pixeln dieser\nFarbe auf, sodass Sternfarben ihre volle Spreizung behalten – für die\nFarbphotometrie und den transformierten B-, V-, R-Export.\n\nRCD, AHD und VNG liefern schärfere Bilder zum Ansehen, mischen aber bei kleinen Sternen\ndie Kanäle und drücken die Sternfarben zusammen (Edge-aware\nleicht). Das bläht die Transformationskoeffizienten und das\nRauschen transformierter Helligkeiten auf.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} bleibt {1}: Am Ziel fügt der Farbterm mehr Rauschen hinzu, als er Farbfehler beseitigt. Transformiert streut es {2:.3f} mag pro Frame; wie gemessen {3:.3f}, bei einer Farbkorrektur von nur {4:.3f} mag.',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': 'Nicht transformiert: Für dieses Ziel war die Transformation schlechter, als die Bänder wie gemessen zu belassen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": 'Mit wie vielen Gaia-XP-Sternen, hellste zuerst, Kalibrieren beginnt, um zu fitten, wie sich die beiden Linien auf R, G und B verteilen. Ist der Fit mit so vielen noch nicht stabil, nimmt es die nächsthellsten hinzu, bis er es ist.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. Anwenden',
+        'Correction': 'Korrektur',
+        'Advanced': 'Erweitert',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': 'Abtast- und Modelleinstellungen, die bei den meisten Bildern nie geändert werden müssen.\nZugeklappt listet die Kopfzeile alle auf, die von den Standardwerten abweichen.',
+        'Defaults': 'Standardwerte',
+        '{0} changed: {1}': '{0} geändert: {1}',
+        'on': 'an',
+        'off': 'aus',
+        'Dust mote removal': 'Staubflecken entfernen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': 'Filter: {0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': 'Der Filter, durch den dieses Bild aufgenommen wurde: {0}\n(aus dem Filter-Schlüsselwort im Header gelesen).',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': 'Ein Dualband-Filter lässt nur die Emissionslinien {0} durch. Das sind also Schmalbanddaten, keine Breitband-Farbe.',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': 'Klicken, um NBExtract zu öffnen. Es zerlegt ein Farbbild wie dieses in ein Bild pro Linie.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0} ({1} Frames)',
+        '{0} master, {1} frames': 'Master {0}, Frames {1}',
+        '{0:g} s dark, {1:g} s frames': 'Dark {0:g} s, Frames {1:g} s',
+        'gain {0:g}, frames {1:g}': 'Gain {0:g}, Frames {1:g}',
+        'offset {0:g}, frames {1:g}': 'Offset {0:g}, Frames {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': 'Dark {0:+.0f} °C, Frames {1:+.0f} °C',
+        'the {0} flat': 'das {0}-Flat',
+        '… and {0} more groups': '… und {0} weitere Gruppen',
+        "The master dark doesn't match '{0}'": "Das Master-Dark passt nicht zu '{0}'",
+        "Master darks don't match {0} light groups": 'Master-Darks passen nicht zu {0} Light-Gruppen',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": 'Ein Dark mit anderer Temperatur, anderem Gain oder anderer Belichtung zieht den falschen Dunkelstrom ab: Hotpixel und Verstärkerglühen bleiben stehen oder werden zu stark abgezogen. Wählen Sie in der Dark-Zeile der Gruppe im Tab „Lights“ einen anderen Master, oder starten Sie trotzdem, wenn keiner besser passt.',
+        "The master flat doesn't match '{0}'": "Das Master-Flat passt nicht zu '{0}'",
+        "Master flats don't match {0} light groups": 'Master-Flats passen nicht zu {0} Light-Gruppen',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": 'Ein Flat mit anderem Filter, anderer Größe oder anderem Gain korrigiert eine Vignettierung und einen Staub, die nicht passen. Wählen Sie in der Flat-Zeile der Gruppe im Tab „Lights“ einen anderen Master, oder starten Sie trotzdem, wenn keiner besser passt.',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': 'In Hα und OIII aufgeteilt, ohne Farb-Master: {0}. Richtig für einen Dualband-Filter unter anderem Namen, falsch für einen Breitband- oder Lichtverschmutzungsfilter wie L-Pro oder UV/IR.',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': 'Nicht im Stack: {0}. Die Aufteilung stackt nur Emissionslinien, und diese sind weder Dualband-Farbframes noch Mono-Frames durch einen Linienfilter.',
+        'Stack them in a run of their own with the split off.': 'Stacken Sie sie in einem eigenen Durchlauf ohne Aufteilung.',
+        'Not every light group is dual-band': 'Nicht jede Light-Gruppe ist Dualband',
+        'Turn Off the Split': 'Aufteilung ausschalten',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': 'Entfernt die Haken bei „Dual-Band OSC vor Integration splitten“ und „Erweiterte Dual-NB-Aufteilung“ (gespeichert).',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': 'Dualband-Lights: {0}. Setzen Sie den Haken beim Splitten, um einen Master pro Emissionslinie zu stacken, oder lassen Sie ihn weg für einen Farb-Master.',
+        'Off · dual-band lights: {0}': 'Aus · Dualband-Lights: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

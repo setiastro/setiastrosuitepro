@@ -293,9 +293,9 @@ def debayer_on_load(img, hdr, path, spec):
         return None
     from setiastro.saspro.bayer_utils import roworder_is_bottom_up
     from setiastro.saspro.legacy.numba_utils import debayer_fits_fast
-    meth = str(spec.get("method") or "rcd").lower()
+    meth = str(spec.get("method") or "bilinear").lower()
     if meth not in BAYER_METHODS:
-        meth = "rcd"
+        meth = "bilinear"
     _numba_threads(spec.get("threads"))
     try:
         ro = str(hdr.get("ROWORDER", "") or "") if hdr is not None else ""
@@ -482,7 +482,7 @@ def load_task(i: int, path: str, bin_factor: int, store, catalog_sigma,
             if rgb is not None:
                 img = rgb
                 out["debayered"] = True
-                _drop_bayer_cards(hdr, str(debayer.get("method") or "rcd").upper())
+                _drop_bayer_cards(hdr, str(debayer.get("method") or "bilinear").upper())
         binned = bin_frame(img, bin_factor)
         del img
         plane = binned.mean(axis=2) if binned.ndim == 3 else binned

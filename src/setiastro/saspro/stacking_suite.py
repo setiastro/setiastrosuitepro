@@ -198,7 +198,8 @@ from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, 
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro.nb_filter_names import (
-    classify_filter_name, filter_name_recognized, norm_filter_key)
+    DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
+    norm_filter_key)
 from setiastro.saspro.stacking_calibrated_scan import (
     CALIBRATED_EXTS,
     CalibratedMeta,
@@ -7238,6 +7239,22 @@ def _get_key_float(hdr: fits.Header, key: str):
     except Exception:
         return None
 
+def _header_is_colour(hdr) -> Optional[bool]:
+    """One-shot colour: a Bayer pattern card (raws get one from LibRaw) or a
+    3-channel cube (CHW, or HWC as Calibrated/ writes it). None: no header."""
+    if hdr is None:
+        return None
+    try:
+        for k in ("BAYERPAT", "BAYERPATN"):
+            v = str(hdr.get(k, "") or "").strip().strip("'").upper()
+            if v and v not in ("NONE", "MONO"):
+                return True
+        if int(hdr.get("NAXIS", 0) or 0) == 3:
+            return 3 in (int(hdr.get("NAXIS3", 0) or 0), int(hdr.get("NAXIS1", 0) or 0))
+        return False
+    except Exception:
+        return None
+
 def _collect_temp_stats(file_list: list[str], headers: dict | None = None):
     """headers: path -> header already read (create_master_dark's grouping
     pass); any path not in it is read here."""
@@ -10883,10 +10900,10 @@ class StackingSuiteDialog(QDialog):
     # goes in _prerun_decisions, which the mid-run guards (ESD depth, CFA frame
     # count) read so the same question isn't asked twice.
 
-    def _prerun_group_counts(self, prefer_reg_tree: bool = False) -> dict:
-        """Frames per integration group (Set / group, sessions merged): the
-        registration tree's groups for Register / Integrate, the loaded lights
-        otherwise; each falls back to the other when empty."""
+    def _prerun_group_pairs(self, prefer_reg_tree: bool = False) -> list:
+        """(group, frame path) of every frame to integrate: the registration
+        tree's groups for Register / Integrate, the loaded lights otherwise;
+        each falls back to the other when empty."""
         def from_lights():
             out = []
             for key, paths in (getattr(self, "light_files", None) or {}).items():
@@ -10911,7 +10928,11 @@ class StackingSuiteDialog(QDialog):
             return out
 
         first, second = (from_reg_tree, from_lights) if prefer_reg_tree else (from_lights, from_reg_tree)
-        pairs = first() or second()
+        return first() or second()
+
+    def _prerun_group_counts(self, prefer_reg_tree: bool = False) -> dict:
+        """Frames per integration group (Set / group, sessions merged)."""
+        pairs = self._prerun_group_pairs(prefer_reg_tree)
         has_sets = bool(getattr(self, "frame_set_of", None))
         counts = {}
         for g, p in pairs:
@@ -10922,6 +10943,46 @@ class StackingSuiteDialog(QDialog):
             label = g if st in (None, "", "Default") else "{0} / {1}".format(st, g)
             counts[label] = counts.get(label, 0) + 1
         return counts
+
+    def _frame_is_colour(self, path) -> Optional[bool]:
+        """True for a one-shot-colour frame (CFA or 3 channels), False for
+        mono, None when its header can't be read. Cached per path; ingest
+        fills it from the header it already read."""
+        cache = getattr(self, "_frame_colour_cache", None)
+        if cache is None:
+            cache = self._frame_colour_cache = {}
+        n = _norm_path_key(path)
+        if n not in cache:
+            try:
+                hdr, _ = get_valid_header(path)
+            except Exception:
+                hdr = None
+            cache[n] = _header_is_colour(hdr)
+        return cache[n]
+
+    def _prerun_filter_groups(self, prefer_reg_tree: bool = False) -> list:
+        """[(filter name, frames, colour)] of the frames to integrate, the
+        filter read from their group ("<filter> - <exposure> (<size>)") and
+        colour from each filter's first frame."""
+        count, first = {}, {}
+        for g, p in self._prerun_group_pairs(prefer_reg_tree):
+            name = str(g).split(" - ", 1)[0].strip()   # as parse_group_key reads it
+            count[name] = count.get(name, 0) + 1
+            first.setdefault(name, p)
+        return [(name, n, self._frame_is_colour(first[name])) for name, n in count.items()]
+
+    def _dual_band_light_filters(self) -> list:
+        """[(filter, dual-band class)] of the loaded colour lights whose
+        filter names a dual-band filter (L-eXtreme, HaO3, ...)."""
+        try:
+            out = []
+            for name, _n, colour in self._prerun_filter_groups():
+                cls = classify_filter_name(name)
+                if colour and cls in DUAL_CLASS_PRESETS:
+                    out.append((name, cls))
+            return out
+        except Exception:
+            return []
 
     def _prerun_state(self, stages=("calibrate", "integrate"), in_run: bool = True,
                       prefer_reg_tree: bool = False) -> dict:
@@ -10954,6 +11015,10 @@ class StackingSuiteDialog(QDialog):
             has_darks=has_darks,
             esd_min_frames=_ESD_MIN_USEFUL_FRAMES,
             esd_blind_frames=_ESD_BLIND_FRAMES,
+            split_on=self._dual_split_requested(),
+            filter_groups=(self._prerun_filter_groups(prefer_reg_tree)
+                           if self._dual_split_requested() else []),
+            cal_mismatch=dict(getattr(self, "_light_cal_mismatch", None) or {}),
         )
 
     def _set_rejection_algorithm(self, key: str):
@@ -11014,6 +11079,11 @@ class StackingSuiteDialog(QDialog):
             self.cfa_drizzle_cb.setChecked(False)
         elif fx == "bias_off":
             self.bias_checkbox.setChecked(False)   # drops master_files["Bias"] too
+        elif fx == "split_off":
+            for name in ("split_dualband_cb", "adv_nb_split_cb"):
+                cb = getattr(self, name, None)
+                if cb is not None:
+                    cb.setChecked(False)
         else:
             return False
         self.update_status(f"✅ Pre-run check: fixed {issue.key} ({fx}).")
@@ -14944,6 +15014,13 @@ class StackingSuiteDialog(QDialog):
             return self._path_filter_override[path]
 
         raw = header.get("FILTER")
+        if raw in (None, ""):
+            # Some capture software names it in another card (FILTER1, INDI,
+            # ESO); the image views read these too (nb_filter_names).
+            try:
+                raw = filter_name_from_header(header)
+            except Exception:
+                raw = None
         if raw not in (None, ""):
             name = self._sanitize_name(str(raw))
             self._path_filter_override[path] = name
@@ -15591,6 +15668,30 @@ class StackingSuiteDialog(QDialog):
             out.append(("warn", self.tr("⚠ gain {0:g}, frames {1:g}").format(m["gain"], g)))
         return out
 
+    def _cal_mismatch_codes(self, kind, m, image_size, exposure, meta, filter_name) -> list:
+        """What the pre-run check flags about master `m` (kind 'dark' / 'flat')
+        for one frame: [(code, master value, frame value)], worded by
+        stacking_prerun. The badge's rules, but darks only past
+        PR.DARK_TEMP_TOLERANCE, and no dates: an old dark that matches is fine."""
+        out = []
+        if m["size"] and image_size not in (None, "Unknown") and m["size"] != image_size:
+            out.append(("size", m["size"], image_size))
+        g = meta.get("gain")
+        if g is not None and m["gain"] is not None and abs(g - m["gain"]) > 1:
+            out.append(("gain", m["gain"], g))
+        if kind == "dark":
+            if m["exposure"] is not None and exposure and abs(m["exposure"] - exposure) > 0.05 * exposure:
+                out.append(("exposure", m["exposure"], exposure))
+            o = meta.get("offset")
+            if o is not None and m["offset"] is not None and abs(o - m["offset"]) > 1:
+                out.append(("offset", m["offset"], o))
+            t = meta.get("temp")
+            if t is not None and m["temp"] is not None and abs(t - m["temp"]) > PR.DARK_TEMP_TOLERANCE:
+                out.append(("temp", round(float(m["temp"])), round(float(t))))
+        elif m["filter"] and filter_name and not self._filters_match(m["filter"], filter_name):
+            out.append(("filter", m["filter"], filter_name))
+        return out
+
     def _flat_night_note(self, session, m):
         """How the night of master flat `m` compares with the frames' session."""
         try:
@@ -16219,6 +16320,23 @@ class StackingSuiteDialog(QDialog):
             f = self._light_master_pick("flat", filter_name, exposure_text, sess, path, meta, snap)
             self._show_leaf_masters(leaf, d, f)
             res.append((leaf, sess, meta, d, f))
+        rec = getattr(self, "_light_cal_mismatch", None)
+        if rec is not None:
+            # Each frame against the master it actually gets, so groups whose
+            # masters are picked per frame are checked too (their rows show
+            # no badge).
+            exposure = self._exposure_from_label(exposure_text) or 0.0
+            for kind, at in (("dark", 3), ("flat", 4)):
+                probs = []
+                for r in res:
+                    used = r[at][0]
+                    m = snap["by_path"].get(_norm_path_key(used)) if used else None
+                    if m is not None:
+                        probs += self._cal_mismatch_codes(kind, m, r[2].get("size"), exposure,
+                                                          r[2], filter_name)
+                if probs:
+                    rec.setdefault(kind, []).append(
+                        ("{0} - {1}".format(filter_name, exposure_text), list(dict.fromkeys(probs))))
         frames_item = None
         for k in range(e_item.childCount()):
             ch = e_item.child(k)
@@ -16249,10 +16367,12 @@ class StackingSuiteDialog(QDialog):
                 e_item = f_item.child(j)
                 if not is_control_item(e_item):
                     groups.append((f_item, e_item))
+        self._light_cal_mismatch = {}   # for the pre-run check (_fill_light_group)
         for f_item, e_item in groups:
             self._ensure_light_rows(f_item, e_item)
             self._fill_light_group(f_item, e_item, snap, frames_default=(len(groups) == 1))
         tree.viewport().update()
+        self._update_prerun_line()
 
     def _override_selected_light_master(self, kind):
         """Pick a master for the Lights selection: a frame gets its own; a
@@ -18161,6 +18281,16 @@ class StackingSuiteDialog(QDialog):
         split_row.addWidget(self.adv_nb_split_cb)
         split_row.addStretch(1)
 
+        # Named only when the split is off and the loaded colour lights carry
+        # a dual-band filter name (_refresh_int_sections).
+        self.split_hint_lbl = QLabel()
+        self.split_hint_lbl.setWordWrap(True)
+        soft_text(self.split_hint_lbl)
+        self.split_hint_lbl.setVisible(False)
+        # The Pipeline page's pre-run line names what the split would drop.
+        for _cb in (self.split_dualband_cb, self.adv_nb_split_cb):
+            _cb.toggled.connect(lambda _on=False: self._update_prerun_line())
+
         self.exposure_tolerance_spin.valueChanged.connect(
                 lambda _ : (self.populate_calibrated_lights(), self._refresh_reg_tree_summaries())
             )
@@ -18905,7 +19035,8 @@ class StackingSuiteDialog(QDialog):
             ("drizzle", self.tr("Drizzle"), [drizzle_layout]),
             ("frames", self.tr("Grouping & Debayer"), [tol_layout, debayer_row]),
             ("sets", self.tr("Registration Sets"), [set_box]),
-            ("modes", self.tr("Special Modes"), [comet_trail_row, comet_opts, split_row]),
+            ("modes", self.tr("Special Modes"), [comet_trail_row, comet_opts, split_row,
+                                                 self.split_hint_lbl]),
             ("mfdeconv", self.tr("MFDeconv"), [mf_box]),
             ("gpu", self.tr("GPU Acceleration"), [accel_row]),
         ])
@@ -19192,7 +19323,22 @@ class StackingSuiteDialog(QDialog):
         if self.split_dualband_cb.isChecked():
             modes.append(self.tr("Dual-band split (matrix)") if self.adv_nb_split_cb.isChecked()
                          else self.tr("Dual-band split"))
-        secs["modes"].set_summary(sep.join(modes) if modes else self.tr("Off"), active=bool(modes))
+        duals = self._dual_band_light_filters() if not self._dual_split_requested() else []
+        hint = getattr(self, "split_hint_lbl", None)
+        if hint is not None:
+            if duals:
+                hint.setText(self.tr(
+                    "Dual-band lights: {0}. Tick the split to stack one master per emission "
+                    "line, or leave it off for one colour master.").format(
+                    ", ".join("{0} ({1})".format(n, DUAL_CLASS_PRESETS[c]) for n, c in duals)))
+            hint.setVisible(bool(duals))
+        if modes:
+            summary = sep.join(modes)
+        elif duals:
+            summary = self.tr("Off · dual-band lights: {0}").format(", ".join(n for n, _c in duals))
+        else:
+            summary = self.tr("Off")
+        secs["modes"].set_summary(summary, active=bool(modes))
 
         if self.mf_enabled_cb.isChecked():
             mf = [self.tr("On"), self.tr("up to {0} iterations").format(self.mf_iters_spin.value())]
@@ -22562,6 +22708,9 @@ class StackingSuiteDialog(QDialog):
                         self._light_temp_cache = {}
                     self._light_temp_cache[os.path.normpath(path)] = (l_ccd, l_set, l_temp)
                     l_off = _get_key_float(header, "OFFSET")
+                    if getattr(self, "_frame_colour_cache", None) is None:
+                        self._frame_colour_cache = {}
+                    self._frame_colour_cache[_norm_path_key(path)] = _header_is_colour(header)
                     self._light_meta_cache[_norm_path_key(path)] = {
                         "size": image_size,
                         "gain": _get_key_float(header, "GAIN"),
@@ -32748,6 +32897,10 @@ class StackingSuiteDialog(QDialog):
             # earlier run left on disk must not bring one back. Counted per
             # group so integration can still say "N/M contributing (K rejected)".
             _skipped_by_group = {}
+            # _n.fit -> the light it was made from. The Advanced NB split reads
+            # its calibration stars' colours from the source mosaic
+            # (_nb_cfa_source), and light_files is about to lose these paths.
+            self._nb_src_by_norm = {}
             for group, file_list in self.light_files.items():
                 if _rej_skip:
                     _kept_src = [p for p in file_list
@@ -32756,6 +32909,8 @@ class StackingSuiteDialog(QDialog):
                         _skipped_by_group[group] = len(file_list) - len(_kept_src)
                     file_list = _kept_src
                 _want = [_norm_out_name(p, norm_dir) for p in file_list]
+                for _p, _q in zip(file_list, _want):
+                    self._nb_src_by_norm[os.path.normpath(_q)] = _p
                 _have = [q for q in _want if _norm_present(q)]
                 _gone = [q for q in _want if not _norm_present(q)]
                 if _gone:
@@ -33556,10 +33711,82 @@ class StackingSuiteDialog(QDialog):
         m = float(np.median(vals))
         return m if m > 0 else 0.0
 
+    def _nb_cfa_source_path(self, aligned_fp):
+        """The Bayer FITS an aligned frame was made from, or None (an RGB or
+        non-FITS source, an unmapped frame, a missing file)."""
+        import os, hashlib
+        norm = (getattr(self, "orig_by_aligned", {}) or {}).get(os.path.normpath(aligned_fp))
+        if not norm:
+            return None
+        norm = os.path.normpath(norm)
+        src = (getattr(self, "_nb_src_by_norm", {}) or {}).get(norm)
+        if not src and getattr(self, "stacking_directory", None):
+            # _norm_out_name makes <md5(source dir)[:6]>_<stem>_n.fit: try
+            # Calibrated/<stem>.fit, if its folder gives that hash, or if the
+            # stem is a _cal_out_name (<md5(light dir)[:6]>_<name>_c, unique by
+            # itself) and the folder has just moved since.
+            b = os.path.basename(norm)
+            if len(b) > 13 and b[6] == "_" and b.endswith("_n.fit"):
+                stem = b[7:-6]
+                cand = os.path.join(self.stacking_directory, "Calibrated", stem + ".fit")
+                d = os.path.dirname(os.path.abspath(cand))
+                if (hashlib.md5(d.encode()).hexdigest()[:6] == b[:6]
+                        or re.fullmatch(r"[0-9a-f]{6}_.+_c", stem)):
+                    src = cand
+        if not src or not os.path.isfile(src):
+            return None
+        if os.path.splitext(src)[1].lower() not in (".fit", ".fits"):
+            return None
+        try:
+            h = fits.getheader(src, ext=0)
+            if int(h.get("NAXIS", 0)) != 2:
+                return None
+            eff_bp = effective_bayer_from_header(h, height=int(h.get("NAXIS2", 0)))[0]
+        except Exception:
+            return None
+        return src if eff_bp in ("RGGB", "BGGR", "GRBG", "GBRG") else None
+
+    def _nb_cfa_source(self, aligned_fp):
+        """(rgb_hwc, header): an aligned frame's source mosaic, loaded and
+        demosaiced as the pipeline does but BILINEAR, for the calibration's star
+        colours. None when there is no Bayer source.
+
+        RCD and the other colour-guided demosaics pull an undersampled star's
+        channels toward each other, and the fitted cross-talk, which the split
+        subtracts, grows with it. On IMX571 dual-band subs at 7.4"/px
+        (2026-12-07), RCD gave OIII into R 0.17-0.29 and Ha into B 0.06-0.18
+        against 0 from bilinear. Bilinear doesn't mix channels; nebulae are
+        smooth, so the split (on the RCD frames) sees their colours right."""
+        src = self._nb_cfa_source_path(aligned_fp)
+        if not src:
+            return None
+        img, hdr = self._load_image_any(src)
+        if img is None:
+            return None
+        a = np.asarray(img)
+        if a.ndim == 3 and a.shape[-1] == 1:
+            a = a[..., 0]
+        if a.ndim != 2:
+            return None
+        hdr = hdr.copy() if isinstance(hdr, fits.Header) else fits.Header()
+        eff_bp, _xo, _yo, roworder = effective_bayer_from_header(hdr, height=int(a.shape[0]))
+        if eff_bp not in ("RGGB", "BGGR", "GRBG", "GBRG"):
+            return None
+        # NaN (trail no-data) to 0 for the demosaic, as debayer_image does.
+        a = np.where(np.isfinite(a), a, np.float32(0.0)).astype(np.float32, copy=False)
+        rgb = debayer_array(a, pattern=eff_bp, roworder=roworder,
+                            method="bilinear", cfa_drizzle=False)
+        rgb = self._nb_rgb_hwc(np.asarray(rgb), None)
+        return None if rgb is None else (rgb, hdr)
+
     def _nb_calibrate_class(self, sample_files, preset_name, *, n_cal=5):
-        """Plate-solve ONCE (all subs share the aligned reference grid), then
-        calibrate NBExtract on up to n_cal subs reusing that WCS, QC, pool the
+        """Calibrate NBExtract on up to n_cal subs, QC, pool the
         throughput-normalised star records, and fit ONE mixing matrix.
+
+        The star colours come from each sub's source mosaic demosaiced bilinear
+        when every calibration sub has one (_nb_cfa_source; each solved on its
+        own), else from the aligned frames, solved ONCE since they share the
+        reference grid.
 
         Runs entirely on SCRATCH TEMP FITS + in-memory stand-in docs — it never
         calls doc_manager.create_document, so NO SASpro windows are spawned.
@@ -33590,93 +33817,127 @@ class StackingSuiteDialog(QDialog):
                        bit_depth="32-bit floating point",
                        original_header=header, is_mono=False)
 
-        tmpdir = tempfile.mkdtemp(prefix="sas_nbcal_")
-        pooled = []
-        n_ok = 0
-        ref_wcs = None
-        try:
-            for i, fp in enumerate(sample_files):
-                if n_ok >= n_cal:
-                    break
-                try:
-                    with fits.open(fp, memmap=False) as hdul:
-                        arr = np.asarray(hdul[0].data)
-                        hdr = hdul[0].header.copy()
-                except Exception as e:
-                    self.update_status(f"   \u21b3 NB cal read failed {os.path.basename(fp)}: {e}")
-                    continue
+        def _calibrate_frames(files, from_source):
+            """(pooled star records, subs used). from_source: read each aligned
+            frame's source mosaic demosaiced bilinear (_nb_cfa_source) and solve
+            it on its own; else the aligned frames, one solve reused for all."""
+            tmpdir = tempfile.mkdtemp(prefix="sas_nbcal_")
+            pooled = []
+            n_ok = 0
+            ref_wcs = None
+            try:
+                for i, fp in enumerate(files):
+                    if n_ok >= n_cal:
+                        break
+                    if from_source:
+                        try:
+                            got = self._nb_cfa_source(fp)
+                        except Exception as e:
+                            got = None
+                            self.update_status(f"   \u21b3 NB cal source read failed {os.path.basename(fp)}: {e}")
+                        if got is None:
+                            continue
+                        rgb, hdr = got
+                    else:
+                        try:
+                            with fits.open(fp, memmap=False) as hdul:
+                                arr = np.asarray(hdul[0].data)
+                                hdr = hdul[0].header.copy()
+                        except Exception as e:
+                            self.update_status(f"   \u21b3 NB cal read failed {os.path.basename(fp)}: {e}")
+                            continue
 
-                rgb = self._nb_rgb_hwc(arr, None)
-                if rgb is None:
-                    continue
+                        rgb = self._nb_rgb_hwc(arr, None)
+                        if rgb is None:
+                            continue
 
-                scratch = os.path.join(tmpdir, f"nbcal_{i:03d}.fit")
+                    scratch = os.path.join(tmpdir, f"nbcal_{i:03d}.fit")
 
-                if ref_wcs is None:
-                    # First usable sub: write scratch, solve it once via the waterfall.
+                    if ref_wcs is None or from_source:
+                        # First usable sub (or a source mosaic, which is not on the
+                        # reference grid): write scratch, solve it via the waterfall.
+                        try:
+                            _save_scratch(scratch, rgb, hdr)
+                        except Exception as e:
+                            self.update_status(f"   \u21b3 NB cal scratch write failed: {e}")
+                            continue
+                        doc = self._NBScratchDoc(rgb, {"original_header": hdr, "file_path": scratch})
+                        try:
+                            ok, res = plate_solve_doc_inplace(self, doc, self.settings)
+                        except Exception as e:
+                            ok, res = False, str(e)
+                        if not ok:
+                            self.update_status(f"   \u21b3 NB cal plate solve failed {os.path.basename(fp)}: {res}")
+                            continue
+                        ref_wcs = {
+                            "original_header": doc.metadata.get("original_header"),
+                            "wcs_header":      doc.metadata.get("wcs_header"),
+                        }
+                        # Bake the solved WCS into the scratch header so any file reopen
+                        # sees a plate-solved image.
+                        try:
+                            _save_scratch(scratch, rgb, ref_wcs["original_header"])
+                        except Exception:
+                            pass
+                        if not from_source:
+                            self.update_status("   \u21b3 NB cal: solved reference grid once; reusing WCS for the rest.")
+                    else:
+                        # Aligned to the same grid: write scratch with the solved WCS baked in.
+                        try:
+                            _save_scratch(scratch, rgb, ref_wcs["original_header"])
+                        except Exception as e:
+                            self.update_status(f"   \u21b3 NB cal scratch write failed: {e}")
+                            continue
+                        doc = self._NBScratchDoc(rgb, {
+                            "original_header": ref_wcs["original_header"],
+                            "wcs_header":      ref_wcs["wcs_header"],
+                            "file_path":       scratch,
+                        })
+
+                    shim = self._NBActiveDocShim(real_dm, doc)
                     try:
-                        _save_scratch(scratch, rgb, hdr)
+                        A_k, recs_k, cond_k = calibrate_matrix_headless(
+                            shim, data_path, doc=doc,
+                            preset={"preset": preset_name}, parent=self,
+                        )
                     except Exception as e:
-                        self.update_status(f"   \u21b3 NB cal scratch write failed: {e}")
+                        self.update_status(f"   \u21b3 NB cal failed {os.path.basename(fp)}: {e}")
                         continue
-                    doc = self._NBScratchDoc(rgb, {"original_header": hdr, "file_path": scratch})
-                    try:
-                        ok, res = plate_solve_doc_inplace(self, doc, self.settings)
-                    except Exception as e:
-                        ok, res = False, str(e)
-                    if not ok:
-                        self.update_status(f"   \u21b3 NB cal plate solve failed {os.path.basename(fp)}: {res}")
+
+                    _, sev = condition_number_warning(A_k)
+                    if sev == "severe" or len(recs_k) < 30:
+                        self.update_status(f"   \u21b3 NB cal rejected sub (cond={cond_k:.1f}, n={len(recs_k)})")
                         continue
-                    ref_wcs = {
-                        "original_header": doc.metadata.get("original_header"),
-                        "wcs_header":      doc.metadata.get("wcs_header"),
-                    }
-                    # Bake the solved WCS into the scratch header so any file reopen
-                    # sees a plate-solved image.
-                    try:
-                        _save_scratch(scratch, rgb, ref_wcs["original_header"])
-                    except Exception:
-                        pass
-                    self.update_status("   \u21b3 NB cal: solved reference grid once; reusing WCS for the rest.")
-                else:
-                    # Aligned to the same grid: write scratch with the solved WCS baked in.
-                    try:
-                        _save_scratch(scratch, rgb, ref_wcs["original_header"])
-                    except Exception as e:
-                        self.update_status(f"   \u21b3 NB cal scratch write failed: {e}")
+
+                    t = self._nb_throughput_scalar(recs_k)
+                    if t <= 0:
                         continue
-                    doc = self._NBScratchDoc(rgb, {
-                        "original_header": ref_wcs["original_header"],
-                        "wcs_header":      ref_wcs["wcs_header"],
-                        "file_path":       scratch,
-                    })
+                    for r in recs_k:
+                        r["R_meas"] = float(r["R_meas"]) / t
+                        r["G_meas"] = float(r["G_meas"]) / t
+                        r["B_meas"] = float(r["B_meas"]) / t
+                        pooled.append(r)
+                    n_ok += 1
+            finally:
+                shutil.rmtree(tmpdir, ignore_errors=True)
+            return pooled, n_ok
 
-                shim = self._NBActiveDocShim(real_dm, doc)
-                try:
-                    A_k, recs_k, cond_k = calibrate_matrix_headless(
-                        shim, data_path, doc=doc,
-                        preset={"preset": preset_name}, parent=self,
-                    )
-                except Exception as e:
-                    self.update_status(f"   \u21b3 NB cal failed {os.path.basename(fp)}: {e}")
-                    continue
-
-                _, sev = condition_number_warning(A_k)
-                if sev == "severe" or len(recs_k) < 30:
-                    self.update_status(f"   \u21b3 NB cal rejected sub (cond={cond_k:.1f}, n={len(recs_k)})")
-                    continue
-
-                t = self._nb_throughput_scalar(recs_k)
-                if t <= 0:
-                    continue
-                for r in recs_k:
-                    r["R_meas"] = float(r["R_meas"]) / t
-                    r["G_meas"] = float(r["G_meas"]) / t
-                    r["B_meas"] = float(r["B_meas"]) / t
-                    pooled.append(r)
-                n_ok += 1
-        finally:
-            shutil.rmtree(tmpdir, ignore_errors=True)
+        # Star colours from the source mosaics, demosaiced bilinear, when every
+        # calibration sub has one: never a pool of both kinds, whose colours
+        # differ. Each source is solved on its own (~20 s a sub).
+        srcs = [fp for fp in sample_files[:4 * n_cal] if self._nb_cfa_source_path(fp)]
+        pooled, n_ok = [], 0
+        if srcs and len(srcs) >= min(n_cal, len(sample_files)):
+            self.update_status((f"   \u21b3 NB cal: star colours from the source mosaics, demosaiced "
+                f"bilinear ({len(srcs)} found); each is plate solved."))
+            pooled, n_ok = _calibrate_frames(srcs, True)
+            if n_ok == 0:
+                self.update_status("   \u21b3 NB cal: no source mosaic calibrated; using the aligned frames.")
+        else:
+            self.update_status(("   \u21b3 NB cal: no source mosaics found; star colours come from the "
+                "demosaiced aligned frames, which can overstate the cross-talk on undersampled stars."))
+        if n_ok == 0:
+            pooled, n_ok = _calibrate_frames(sample_files, False)
 
         if n_ok == 0 or len(pooled) < 6:
             self.update_status((f"\u26a0\ufe0f Advanced NB split ({preset_name}): calibration failed "
@@ -33694,8 +33955,31 @@ class StackingSuiteDialog(QDialog):
                 f"ill-conditioned (cond={np.linalg.cond(A):.1f}); raw split."))
             return None
 
+        # What each line image will be made of (nbextract.split_weights), checked
+        # here so a matrix the split cannot use falls back to the raw split now
+        # rather than failing frame by frame.
+        try:
+            from setiastro.saspro.nbextract import (
+                fit_stability, split_weights, STABLE_CROSSTALK_SD,
+            )
+            spread = fit_stability(pooled)
+            W, _, (q1, q2) = split_weights(A)
+        except Exception as e:
+            self.update_status((f"\u26a0\ufe0f Advanced NB split ({preset_name}): "
+                f"no usable split from the matrix ({e}); raw split."))
+            return None
+        settled = (f"cross-talk \u00b1{100 * spread:.1f} %" if np.isfinite(spread)
+                   else "cross-talk not measured")
+        if np.isfinite(spread) and spread > STABLE_CROSSTALK_SD:
+            settled += " (not settled)"
         self.update_status((f"\u2705 Advanced NB matrix ({preset_name}): {n_ok} subs, {n_used} stars, "
-            f"cond={np.linalg.cond(A):.2f}"))
+            f"cond={np.linalg.cond(A):.2f}, {settled}"))
+
+        def _terms(w):
+            return " ".join(("+" if v >= 0 else "-") + f"{abs(v):.3f}{ch}" for v, ch in zip(w, "RGB"))
+        names = [s.strip() for s in preset_name.split("/")]
+        self.update_status((f"   \u21b3 split above the sky: {names[0]} = {_terms(W[0])} (Q {q1:.2f}), "
+            f"{names[-1]} = {_terms(W[1])} (Q {q2:.2f})"))
         return np.asarray(A, dtype=np.float64)
 
     def _nb_filter_recognized(self, filt_str) -> bool:
@@ -33938,27 +34222,20 @@ class StackingSuiteDialog(QDialog):
 
                 if A_nb is not None and rgb_hwc is not None:
                     from setiastro.saspro.nbextract import extract_channels_regularized
-                    # Conditioning-aware Q-blend (q*NNLS + (1-q)*raw prior) — the same
-                    # regularisation NBExtract uses, kept LINEAR (no stretch / unity
-                    # rescale) for normalise/reject/integrate. Pure NNLS was too
-                    # aggressive: it amplifies noise (esp. the faint line) and widens
-                    # the sigma-clip thresholds, hurting rejection. Q auto-derives from
-                    # the matrix conditioning (auto_q_per_channel).
+                    # q*unmix + (1-q)*raw prior per line, with NBExtract's Q and
+                    # raw prior, kept LINEAR (no stretch, no clip at 0) for
+                    # normalise/reject/integrate. Q auto-derives from the matrix
+                    # conditioning (auto_q_per_channel): the unmix amplifies noise
+                    # in the faint line.
                     line1, line2 = extract_channels_regularized(rgb_hwc, A_nb)
                     self._write_band_fit(p1, line1, hdr, band1, src_filter=filt)
                     self._write_band_fit(p2, line2, hdr, band2, src_filter=filt)
                     # Matrix-mixed -> no single source plane. chan=None keeps the
                     # non-drizzle path (integration reads these mono files directly).
-                    # For matrix-mixed DRIZZLE, thread the pseudo-inverse rows through
-                    # and honour ent["mix"] in the deposit loop, e.g.:
-                    #     import numpy as _np
-                    #     Ainv = _np.linalg.pinv(A_nb)            # (2, 3)
-                    #     _map_split(p1, None)
-                    #     split_info[os.path.normpath(p1)]["mix"] = Ainv[0].tolist()
-                    #     _map_split(p2, None)
-                    #     split_info[os.path.normpath(p2)]["mix"] = Ainv[1].tolist()
-                    # then in the drizzle deposit: if ent.get("mix"): img_data =
-                    #     (orig_rgb_hwc @ _np.asarray(ent["mix"], _np.float32))
+                    # Each line is a fixed RGB combination plus a per-frame constant
+                    # (nbextract.split_weights), so matrix-mixed DRIZZLE would thread
+                    # the weights through ent["mix"] and apply them to the original's
+                    # RGB planes in the deposit loop.
                     _map_split(p1, None)
                     _map_split(p2, None)
                 else:

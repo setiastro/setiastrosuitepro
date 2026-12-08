@@ -17367,6 +17367,36 @@ Star position: {2}</source>
 
 तारे की स्थिति: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>लोड करते समय Bayer फ़्रेम को डीबेयर करने में प्रयुक्त डेमोज़ेक विधि।
+
+Bilinear (डिफ़ॉल्ट) हर रंग को केवल उसी रंग के अपने पिक्सेल से बनाता है,
+इसलिए तारों के रंगों का पूरा फैलाव बना रहता है — रंगीन फ़ोटोमेट्री
+और रूपांतरित B, V, R निर्यात के लिए।
+
+RCD, AHD और VNG देखने के लिए अधिक तीक्ष्ण छवियाँ देते हैं, पर छोटे तारों पर
+वे चैनलों को मिला देते हैं और तारों के रंगों को आपस में सिकोड़ देते हैं (Edge-aware
+थोड़ा)। इससे रूपांतरण गुणांक और
+रूपांतरित मैग्नीट्यूड का नॉइज़ बढ़ जाता है।</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} को {1} के रूप में छोड़ा गया: लक्ष्य पर, रंग पद जितनी रंग त्रुटि हटाता है उससे अधिक नॉइज़ जोड़ता है। रूपांतरित होने पर बिखराव प्रति फ़्रेम {2:.3f} mag है; मापे गए रूप में {3:.3f}, और रंग सुधार केवल {4:.3f} mag है।</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>रूपांतरित नहीं: इस लक्ष्य पर, रूपांतरण करना बैंडों को मापे गए रूप में छोड़ने से खराब रहा।</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -20343,6 +20373,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Keep Open</source>
       <translation>खुला रखें</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>फ़िल्टर: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>वह फ़िल्टर जिससे यह छवि ली गई थी: {0}
+(इसके हेडर के फ़िल्टर कीवर्ड से पढ़ा गया)।</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>ड्यूल-बैंड फ़िल्टर केवल {0} उत्सर्जन रेखाओं को गुज़रने देता है, इसलिए यह ब्रॉडबैंड रंग नहीं, बल्कि नैरोबैंड डेटा है।</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>NBExtract खोलने के लिए क्लिक करें, जो इस तरह की रंगीन छवि को हर रेखा के लिए एक छवि में बाँटता है।</translation>
     </message>
   </context>
   <context>
@@ -35916,6 +35964,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>सहेजने से पहले अंतिम मास्टर (और सक्षम होने पर ऑटो-क्रॉप किए गए मास्टर) पर Gaia → ASTAP → Astrometry.net सॉल्वर क्रम चलाता है। सॉल्व किया गया WCS सहेजे गए FITS हेडर में मिला दिया जाता है।</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>ड्यूल-बैंड लाइट्स: {0}। हर उत्सर्जन रेखा का एक मास्टर स्टैक करने के लिए विभाजन पर टिक करें, या एक रंगीन मास्टर के लिए इसे बंद रहने दें।</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>बंद · ड्यूल-बैंड लाइट्स: {0}</translation>
     </message>
   </context>
   <context>
@@ -63195,6 +63251,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC पुरानी तकनीक है और इसकी जगह SSSC (Spectrophotometric Standard Star Calibration) ने ले ली है, जो अधिक सटीक रंग देता है। SPCC मौजूदा वर्कफ़्लो के लिए बना रहता है; नई छवियों के लिए SSSC का उपयोग करें।</translation>
     </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>कैलिब्रेट करें शुरुआत में कितने Gaia XP तारों (सबसे चमकीले पहले) से यह फ़िट करता है कि दोनों लाइनें R, G और B में कैसे मिलती हैं। यदि इतने तारों से फ़िट स्थिर नहीं होता, तो यह स्थिर होने तक अगले सबसे चमकीले तारे जोड़ता है।</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -85755,6 +85815,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>पूर्ण रिज़ॉल्यूशन पर सुधार पूरा किया जा रहा है…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. लागू करें</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>सुधार</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>उन्नत</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>सैंपलिंग और मॉडल सेटिंग्स, जिन्हें ज़्यादातर छवियों के लिए कभी बदलने की ज़रूरत नहीं होती।
+बंद होने पर, शीर्षक उन सेटिंग्स को दिखाता है जो डिफ़ॉल्ट से अलग हैं।</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>डिफ़ॉल्ट</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} बदली गईं: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>चालू</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>धूल कण हटाना</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -100614,6 +100712,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Cancel</source>
       <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>मास्टर {0}, फ़्रेम {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>डार्क {0:g} s, फ़्रेम {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>गेन {0:g}, फ़्रेम {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>ऑफ़सेट {0:g}, फ़्रेम {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>डार्क {0:+.0f} °C, फ़्रेम {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>{0} फ्लैट</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… और {0} समूह</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>मास्टर डार्क '{0}' से मेल नहीं खाता</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>मास्टर डार्क {0} लाइट समूहों से मेल नहीं खाते</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>किसी दूसरे तापमान, गेन या एक्सपोज़र का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। लाइट्स टैब पर समूह की डार्क पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>मास्टर फ्लैट '{0}' से मेल नहीं खाता</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>मास्टर फ्लैट {0} लाइट समूहों से मेल नहीं खाते</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। लाइट्स टैब पर समूह की फ्लैट पंक्ति में दूसरा मास्टर चुनें, या कोई बेहतर मेल न हो तो फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Hα और OIII में बाँटे जाएँगे, कोई रंगीन मास्टर नहीं बनेगा: {0}। किसी दूसरे नाम वाले ड्यूल-बैंड फ़िल्टर के लिए यह सही है, L-Pro या UV/IR जैसे ब्रॉडबैंड या लाइट-पॉल्यूशन फ़िल्टर के लिए गलत।</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>स्टैक से बाहर: {0}। विभाजन केवल उत्सर्जन रेखाओं को स्टैक करता है, और ये न तो ड्यूल-बैंड रंगीन फ़्रेम हैं, न ही किसी एक रेखा वाले फ़िल्टर से लिए गए मोनो फ़्रेम।</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>इन्हें विभाजन बंद करके अलग रन में स्टैक करें।</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>हर लाइट समूह ड्यूल-बैंड नहीं है</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>विभाजन बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>"एकीकरण से पहले डुअल-बैंड OSC को विभाजित करें" और "उन्नत ड्यूल NB विभाजन" को अनटिक करता है (सहेजा जाता है)।</translation>
     </message>
   </context>
   <context>

@@ -25749,3 +25749,104 @@ _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_06_GAIA_RELEASE_NAMES.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets Debayer method defaults to Bilinear (RCD/AHD/VNG squeeze star colors); new method tooltip.
+_ADDITIONS_2026_12_06_BILINEAR_DEFAULT = {
+    'ExoPlanetWindow': {
+        "The demosaic used when Bayer frames are debayered on load.\n\nBilinear (the default) builds each color only from that color's own\npixels, so star colors keep their full spread for color photometry\nand the transformed B, V, R export.\n\nRCD, AHD and VNG make sharper images to look at, but on small stars\nthey blend the channels and squeeze star colors together (Edge-aware\nslightly). That inflates the transformation coefficients and the\nnoise of transformed magnitudes.": '加载时对拜耳帧去马赛克所用的算法。\n\nBilinear（默认）只用该颜色自身的像素构建每种颜色，\n因此恒星颜色保持完整的跨度，\n适用于彩色测光和转换后的 B、V、R 导出。\n\nRCD、AHD 和 VNG 生成的图像看起来更锐利，但对小星点\n它们会混合各通道，把恒星颜色压缩到一起（Edge-aware\n程度较轻）。这会放大转换系数，\n以及转换后星等的噪声。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_BILINEAR_DEFAULT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars AAVSO export: a band is left as measured when, at the target, transforming is clearly less accurate on the standard system.
+_ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.': '{0} 保留为 {1}：在目标上，颜色项增加的噪声多于它消除的颜色误差。转换后每帧离散度为 {2:.3f} mag；按测量值为 {3:.3f}，颜色改正仅 {4:.3f} mag。',
+        'Not transformed: at this target, transforming was worse than leaving the bands as measured.': '未转换：对此目标而言，转换的结果比按测量值保留各波段更差。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_TARGET_SCATTER_GUARD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: NBExtract's Max cal stars is where Calibrate starts; it adds the next brightest stars until the mixing fit has settled.
+_ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH = {
+    'NBExtractDialog': {
+        "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.": '“校准”开始时使用多少颗 Gaia XP 恒星（最亮的优先）来拟合两条谱线如何混入 R、G 和 B。如果用这么多颗拟合仍不稳定，它会继续加入次亮的恒星，直到稳定为止。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_NBEXTRACT_CAL_GROWTH.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-07: SRGC layout - numbered steps (3. Apply), Correction group and an Advanced section whose header lists changed settings.
+_ADDITIONS_2026_12_07_SRGC_LAYOUT = {
+    'SurveyGradientDialog': {
+        '3. Apply': '3. 应用',
+        'Correction': '校正',
+        'Advanced': '高级',
+        'Sampling and model settings most images never need to change.\nWhen closed, the header lists any that differ from the defaults.': '大多数图像都无需更改的采样和模型设置。\n折叠时，标题栏会列出与默认值不同的设置。',
+        'Defaults': '默认值',
+        '{0} changed: {1}': '已更改 {0} 项：{1}',
+        'on': '开',
+        'off': '关',
+        'Dust mote removal': '去除灰尘斑',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_07_SRGC_LAYOUT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: image view Filter chip - the header's filter name, the lines a dual-band filter passes, click to open NBExtract.
+_ADDITIONS_2026_12_08_FILTER_CHIP = {
+    'ImageSubWindow': {
+        'Filter: {0}': '滤镜：{0}',
+        'The filter this image was taken through: {0}\n(read from the filter keyword in its header).': '拍摄此图像所用的滤镜：{0}\n（读取自其文件头中的滤镜关键字）。',
+        'A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.': '双窄带滤镜只让 {0} 发射线通过，因此这是窄带数据，而不是宽带彩色。',
+        'Click to open NBExtract, which splits a colour image like this one into one image per line.': '点击打开 NBExtract，它会将这样的彩色图像拆分为每条谱线一张图像。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_CHIP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run check - dual-band split casualties and master dark/flat mismatches; Special Modes dual-band hint.
+_ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
+    'StackingPreRun': {
+        '{0} ({1} frames)': '{0}（{1} 帧）',
+        '{0} master, {1} frames': '主帧为 {0}，亮场为 {1}',
+        '{0:g} s dark, {1:g} s frames': '暗场 {0:g} 秒，亮场 {1:g} 秒',
+        'gain {0:g}, frames {1:g}': '增益 {0:g}，亮场 {1:g}',
+        'offset {0:g}, frames {1:g}': '偏移 {0:g}，亮场 {1:g}',
+        'dark {0:+.0f} °C, frames {1:+.0f} °C': '暗场 {0:+.0f} °C，亮场 {1:+.0f} °C',
+        'the {0} flat': '{0} 平场',
+        '… and {0} more groups': '… 另有 {0} 组',
+        "The master dark doesn't match '{0}'": "主暗场与 '{0}' 不匹配",
+        "Master darks don't match {0} light groups": '主暗场与 {0} 个亮场组不匹配',
+        "A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.": '温度、增益或曝光不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在亮场标签页中该组的暗场行选择其他主暗场；如果没有更匹配的，也可以照常运行。',
+        "The master flat doesn't match '{0}'": "主平场与 '{0}' 不匹配",
+        "Master flats don't match {0} light groups": '主平场与 {0} 个亮场组不匹配',
+        "A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.": '滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在亮场标签页中该组的平场行选择其他主平场；如果没有更匹配的，也可以照常运行。',
+        'Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.': '将被拆分为 Hα 和 OIII，不生成彩色主帧：{0}。若是名称不同的双窄带滤镜则没问题；若是 L-Pro 或 UV/IR 这类宽带或抗光害滤镜则不对。',
+        'Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.': '不参与叠加：{0}。拆分只叠加发射线，而这些既不是双窄带彩色帧，也不是通过单谱线滤镜拍摄的单色帧。',
+        'Stack them in a run of their own with the split off.': '请在关闭拆分的情况下单独运行一次来叠加它们。',
+        'Not every light group is dual-band': '并非每个亮场组都是双窄带',
+        'Turn Off the Split': '关闭拆分',
+        'Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).': '取消勾选“集成前拆分双窄带 OSC”和“高级双窄带分离”（会保存）。',
+    },
+    'StackingSuiteDialog': {
+        'Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.': '双窄带亮场：{0}。勾选拆分可为每条发射线各叠加一个主帧；不勾选则得到一个彩色主帧。',
+        'Off · dual-band lights: {0}': '关闭 · 双窄带亮场：{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

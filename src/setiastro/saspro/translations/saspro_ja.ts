@@ -17199,6 +17199,36 @@ Star position: {2}</source>
 
 星の位置: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。
+
+Bilinear（既定値）は各色をその色自身の画素だけから作るため、
+星の色の幅がそのまま保たれ、カラー測光と
+変換済み B, V, R エクスポートに適しています。
+
+RCD、AHD、VNG は見た目にシャープな画像になりますが、小さな星では
+チャンネルを混ぜて星の色を互いに近づけます（Edge-aware は
+わずかに）。そのため変換係数が大きくなり、
+変換後の等級のノイズも増えます。</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} は {1} のまま: ターゲットでは、色項が取り除く色の誤差よりも加えるノイズのほうが大きくなります。変換後のばらつきはフレームごとに {2:.3f} mag、測定したままでは {3:.3f} で、色補正はわずか {4:.3f} mag です。</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>未変換: このターゲットでは、変換したほうが測定したままのバンドより悪い結果になりました。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -20175,6 +20205,24 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Keep Open</source>
       <translation>開いたままにする</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>フィルター: {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>この画像の撮影に使用したフィルター: {0}
+（ヘッダーのフィルターキーワードから読み取り）。</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>デュアルバンドフィルターは {0} の輝線だけを通すため、これはブロードバンドのカラーではなくナローバンドのデータです。</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>クリックすると NBExtract が開きます。このようなカラー画像を、ラインごとに 1 枚の画像に分割します。</translation>
     </message>
   </context>
   <context>
@@ -35970,6 +36018,14 @@ How should they be added?</source>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>保存前に、最終マスター (有効な場合は自動切り抜きマスターも) に対して Gaia → ASTAP → Astrometry.net のソルバーを順に実行します。ソルブされた WCS は保存される FITS ヘッダーに統合されます。</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>デュアルバンドのライト: {0}。分割にチェックを入れると輝線ごとにマスターをスタックし、外したままなら 1 枚のカラーマスターになります。</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>オフ · デュアルバンドのライト: {0}</translation>
     </message>
   </context>
   <context>
@@ -63280,6 +63336,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC は古い技術で、より正確な色が得られる SSSC (分光測光標準星キャリブレーション) に置き換えられました。SPCC は既存のワークフロー用に残されています。新しい画像には SSSC を使用してください。</translation>
     </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>「キャリブレーション」が最初に使用する Gaia XP 星の数 (明るい順) です。2 つの輝線が R、G、B にどう混ざるかをフィットします。その数でフィットが安定しない場合は、安定するまで次に明るい星を追加します。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -85840,6 +85900,44 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Finishing the full-resolution correction…</source>
       <translation>フル解像度の補正を仕上げています…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. 適用</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>補正</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>詳細</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>ほとんどの画像で変更する必要のないサンプリングとモデルの設定です。
+閉じているときは、デフォルトと異なる設定を見出しに表示します。</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>デフォルト</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} 件変更: {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>ゴミの影の除去</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -100699,6 +100797,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Cancel</source>
       <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0}（{1} フレーム）</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>マスター {0}、フレーム {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>ダーク {0:g} 秒、フレーム {1:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>ゲイン {0:g}、フレーム {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>オフセット {0:g}、フレーム {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>ダーク {0:+.0f} °C、フレーム {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>{0} のフラット</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… ほか {0} グループ</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>マスターダークが '{0}' と一致しません</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>マスターダークが {0} 個のライトグループと一致しません</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>温度、ゲイン、露出の異なるダークは誤った量の暗電流を差し引くため、ホットピクセルやアンプグローが残るか、引かれすぎます。ライト タブのそのグループのダーク行で別のマスターを選ぶか、これ以上合うものがなければそのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>マスターフラットが '{0}' と一致しません</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>マスターフラットが {0} 個のライトグループと一致しません</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>フィルター、サイズ、ゲインの異なるフラットは、誤った周辺減光とゴミを補正します。ライト タブのそのグループのフラット行で別のマスターを選ぶか、これ以上合うものがなければそのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Hα と OIII に分割され、カラーのマスターは作られません: {0}。別名のデュアルバンドフィルターなら正しく、L-Pro や UV/IR のようなブロードバンドや光害カットフィルターなら誤りです。</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>スタックから除外されます: {0}。分割は輝線だけをスタックしますが、これらはデュアルバンドのカラーフレームでも、単一輝線フィルターで撮ったモノクロフレームでもありません。</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>分割をオフにした別の実行でスタックしてください。</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>すべてのライトグループがデュアルバンドではありません</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>分割をオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>「統合前にデュアルバンド OSC を分割」と「高度なデュアル NB 分離」のチェックを外します (保存されます)。</translation>
     </message>
   </context>
   <context>

@@ -42,7 +42,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 CERT_SUBJECT = "Open Source Developer Franklin Marek"
 KSP_NAME = "SimplySign KSP"     # CNG provider that holds the cloud key
-TIMESTAMP_URL = "http://time.certum.pl"
+# Any RFC 3161 server timestamps any certificate. Certum's is first; when it
+# does not answer, the retry moves to the next one. Certum's DNS names live
+# only 60 s, so a flaky local DNS server fails on them first (2026-12-06).
+TIMESTAMP_URLS = (
+    "http://time.certum.pl",
+    "http://timestamp.digicert.com",
+    "http://timestamp.sectigo.com",
+)
 SIGN_EXTS = (".exe", ".dll", ".pyd")
 
 # Each signature is a round trip to Certum's cloud (~0.9 s) plus one to the
@@ -51,17 +58,44 @@ SIGN_EXTS = (".exe", ".dll", ".pyd")
 JOBS = int(os.environ.get("SASPRO_SIGN_JOBS", "8"))
 BATCH_FILES = 10        # files per signtool call; a failed batch is re-signed whole
 MAX_CMDLINE = 30000     # CreateProcess caps a command line at 32767 chars
-ATTEMPTS = 3
+RETRY_WAITS = (5, 10, 20, 30)   # seconds before attempts 2..5
+ATTEMPTS = len(RETRY_WAITS) + 1
 
-FAIL_HINT = """\
-[sign] Signing FAILED.
-[sign]   "No certificates were found" -> SimplySign Desktop is not logged in.
-[sign]       Tray icon -> Connect to SimplySign, email + code from the phone app.
-[sign]       Still failing while logged in (e.g. after reinstalling SimplySign)?
-[sign]       Its installer fails to register the KSP; from an ADMIN prompt run
-[sign]       python ops\\register_simplysign_ksp.py
-[sign]   Timestamp errors -> time.certum.pl did not answer; just run it again.
-[sign]   Re-running is safe: files that are already signed are skipped."""
+# What a failed signtool run means, judged from its output.
+FAILURE_KINDS = {
+    "login": "no usable certificate",
+    "timestamp": "timestamp server did not answer",
+    "cloud": "SimplySign cloud signature failed",
+    "other": "see signtool output",
+}
+
+FAIL_HINTS = {
+    "login": """\
+[sign] Signing FAILED: "No certificates were found" - SimplySign Desktop is not logged in.
+[sign]   Tray icon -> Connect to SimplySign, email + code from the phone app.
+[sign]   Still failing while logged in (e.g. after reinstalling SimplySign)? Its installer
+[sign]   fails to register the KSP; from an ADMIN prompt run python ops\\register_simplysign_ksp.py""",
+    "timestamp": """\
+[sign] Signing FAILED: no timestamp server answered (Certum, DigiCert and Sectigo all tried).
+[sign]   This is the network, NOT the SimplySign login. Usually DNS: run it again in a minute.""",
+    "cloud": """\
+[sign] Signing FAILED: the SimplySign cloud signature failed (SignerSign 0x80090020).
+[sign]   This is the network or Certum's server, NOT the login (the login was checked).
+[sign]   Usually DNS: run it again in a minute. If it keeps failing, reconnect SimplySign.""",
+    "other": """\
+[sign] Signing FAILED - see the signtool output above.""",
+}
+RERUN_NOTE = "[sign]   Re-running is safe: files that are already signed are skipped."
+
+
+def failure_kind(out):
+    if "No certificates were found" in out:
+        return "login"
+    if "timestamp server" in out:
+        return "timestamp"
+    if "SignerSign() failed" in out or "0x80090020" in out:
+        return "cloud"
+    return "other"
 
 
 def log(msg):
@@ -120,70 +154,82 @@ def batches(files):
         yield batch
 
 
-def sign_args(files):
+def sign_args(files, tsa):
     return ["sign", "/a", "/n", CERT_SUBJECT, "/fd", "sha256",
-            "/tr", TIMESTAMP_URL, "/td", "sha256", *files]
+            "/tr", tsa, "/td", "sha256", *files]
 
 
-def verify_args(files):
+def verify_args(files, tsa=None):
     # /tw turns a missing timestamp into a warning (exit 2), which counts as a failure.
     return ["verify", "/pa", "/tw", *files]
 
 
-def run_signtool(signtool, args):
-    """Run signtool with retries. Signing again replaces our own signature,
-    so a batch that died halfway (e.g. a timestamp timeout) is simply redone."""
-    out = ""
+def run_signtool(signtool, make_args, files):
+    """Run signtool with retries; None on success, else the failure kind.
+    A failed sign leaves the files unsigned (checked 2026-12-06), so a batch
+    is simply redone. A timestamp failure moves to the next timestamp server."""
+    out, kind, tsa = "", "other", 0
     for attempt in range(1, ATTEMPTS + 1):
+        args = make_args(files, TIMESTAMP_URLS[tsa])
         r = subprocess.run([signtool, *args], capture_output=True, text=True)
         if r.returncode == 0:
-            return True
+            return None
         out = (r.stdout + r.stderr).strip()
-        if "No certificates were found" in out:
-            break   # SimplySign not logged in: retrying cannot help
+        kind = failure_kind(out)
+        if kind == "login":
+            break   # no usable certificate: retrying cannot help
+        if kind == "timestamp":
+            tsa = (tsa + 1) % len(TIMESTAMP_URLS)
         if attempt < ATTEMPTS:
-            log(f"[sign]   signtool {args[0]} failed (attempt {attempt}/{ATTEMPTS}), retrying...")
-            time.sleep(5 * attempt)
+            wait = RETRY_WAITS[attempt - 1]
+            log(f"[sign]   signtool {args[0]} failed: {FAILURE_KINDS[kind]} "
+                f"(attempt {attempt}/{ATTEMPTS}), retrying in {wait} s...")
+            time.sleep(wait)
     log(out)
-    return False
+    return kind
 
 
 def run_parallel(signtool, files, make_args, progress=None):
     """Run signtool over the files in batches, JOBS processes at once.
-    Stops handing out batches at the first one that fails for good."""
+    Stops handing out batches at the first one that fails for good.
+    None when every batch worked, else the failure kind."""
     chunks = list(batches(files))
     lock = threading.Lock()
     state = {"done": 0, "last": 0.0}
     t0 = time.perf_counter()
 
     def work(chunk):
-        ok = run_signtool(signtool, make_args(chunk))
-        if ok and progress:
+        failed = run_signtool(signtool, make_args, chunk)
+        if not failed and progress:
             with lock:
                 state["done"] += len(chunk)
                 now = time.perf_counter() - t0
                 if now - state["last"] >= 5 or state["done"] == len(files):
                     state["last"] = now
                     log(f"[sign] {progress}: signed {state['done']}/{len(files)}  ({now:.0f} s)")
-        return ok
+        return failed
 
     with ThreadPoolExecutor(max_workers=max(1, min(JOBS, len(chunks)))) as pool:
         futures = [pool.submit(work, c) for c in chunks]
         for fut in as_completed(futures):
-            if not fut.result():
+            failed = fut.result()
+            if failed:
                 for other in futures:
                     other.cancel()
-                return False
-    return True
+                return failed
+    return None
 
 
 def sign_files(signtool, files, label):
     t0 = time.perf_counter()
-    if not run_parallel(signtool, files, sign_args, progress=label):
-        log(FAIL_HINT)
+    failed = run_parallel(signtool, files, sign_args, progress=label)
+    if failed:
+        log(FAIL_HINTS[failed])
+        log(RERUN_NOTE)
         return False
-    if not run_parallel(signtool, files, verify_args):
-        log("[sign] Verification FAILED for the files above (bad chain or no timestamp).")
+    if run_parallel(signtool, files, verify_args):
+        log("[sign] Verification FAILED for the files above (bad chain, no timestamp, "
+            "or the revocation check could not reach the network).")
         return False
     log(f"[sign] {label}: {len(files)} file(s) signed, timestamped and verified "
         f"in {time.perf_counter() - t0:.0f} s")

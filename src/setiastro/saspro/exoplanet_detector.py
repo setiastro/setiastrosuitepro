@@ -2003,12 +2003,17 @@ class ExoPlanetWindow(QDialog):
                            ("Bilinear", "bilinear")):
             self.debayer_method_combo.addItem(_lab, _tok)
         _mi = self.debayer_method_combo.findData(self._debayer_method_setting())
-        self.debayer_method_combo.setCurrentIndex(_mi if _mi >= 0 else 0)
+        self.debayer_method_combo.setCurrentIndex(
+            _mi if _mi >= 0 else self.debayer_method_combo.findData("bilinear"))
         self.debayer_method_combo.setToolTip(self.tr(
-            "The demosaic used when Bayer frames are debayered on load. RCD is\n"
-            "the default, as in the Debayer tool; Bilinear is the fastest.\n"
-            "The frames are then binned like any other, so the method matters\n"
-            "less here than for an image you will look at."))
+            "The demosaic used when Bayer frames are debayered on load.\n\n"
+            "Bilinear (the default) builds each color only from that color's own\n"
+            "pixels, so star colors keep their full spread for color photometry\n"
+            "and the transformed B, V, R export.\n\n"
+            "RCD, AHD and VNG make sharper images to look at, but on small stars\n"
+            "they blend the channels and squeeze star colors together (Edge-aware\n"
+            "slightly). That inflates the transformation coefficients and the\n"
+            "noise of transformed magnitudes."))
         fb.addRow(self.tr("Debayer method:"), self.debayer_method_combo)
 
         def _sync_debayer_method(_i=None):
@@ -2341,13 +2346,35 @@ class ExoPlanetWindow(QDialog):
             v = "debayer"
         return v if v in ("debayer", "mono") else "debayer"
 
+    # 2.2.1 defaulted to RCD.  An "rcd" saved before this revision was that
+    # default (clicking OK in Settings saves it), not a choice, so it moves
+    # to Bilinear once; an RCD picked after that is kept.
+    _DEBAYER_METHOD_REV = 2
+
     def _debayer_method_setting(self) -> str:
+        """Settings -> Debayer method, Bilinear by default: each channel's
+        aperture total is its own pixels' light (no channel mixing), so star
+        colors keep their spread.  RCD, AHD and VNG blend the
+        channels on small stars and squeeze star colors together (on real
+        Dwarf subs at 1.95 px FWHM RCD kept 41% of the b-g spread and 15% of
+        g-r), which inflates the transformation coefficients and with them
+        the frame noise of transformed magnitudes.  Stacking keeps RCD: it
+        makes the sharpest images to look at."""
         from setiastro.saspro.exoplanet_frame_worker import BAYER_METHODS
         try:
-            v = str(self._plot_settings().value("Exoplanet/debayer_method", "rcd")).strip().lower()
+            s = self._plot_settings()
+            v = str(s.value("Exoplanet/debayer_method", "bilinear")).strip().lower()
         except Exception:
-            v = "rcd"
-        return v if v in BAYER_METHODS else "rcd"
+            return "bilinear"
+        try:
+            if int(s.value("Exoplanet/debayer_method_rev", 0) or 0) < self._DEBAYER_METHOD_REV:
+                if v == "rcd":
+                    v = "bilinear"
+                    s.setValue("Exoplanet/debayer_method", v)
+                s.setValue("Exoplanet/debayer_method_rev", self._DEBAYER_METHOD_REV)
+        except Exception:
+            pass
+        return v if v in BAYER_METHODS else "bilinear"
 
     def _debayer_spec(self, img, hdr, path):
         """{'pattern', 'method'} when the first frame is a Bayer mosaic and
@@ -7781,6 +7808,37 @@ class ExoPlanetWindow(QDialog):
                 res_k.pop(b, None)
         bands = {b: v for b, v in bands.items() if b not in dropped}
 
+        # Then the target itself: a band stays as measured only where the
+        # transformed point is less accurate on the standard system than the
+        # as-measured one with its color correction left in (AAVSO asks for
+        # transformed data; aavso_transform.check_target_noise).
+        noise = {}
+        try:
+            order = None
+            jd = getattr(self, "_frame_jd_utc", None)
+            if jd is not None and np.all(np.isfinite(jd)):
+                order = np.argsort(np.asarray(jd, dtype=np.float64), kind="stable")
+            noise = _atrans.check_target_noise(
+                res_t, inst_c, cat, inst_t,
+                bands=[b for b in ("B", "V", "R") if b in bands], order=order)
+        except Exception as e:
+            print(f"[AAVSO] target scatter check failed, skipped: {e}")
+        for band in ("B", "V", "R"):
+            nc = noise.get(band)
+            if nc is not None:
+                print(f"[AAVSO] target check {band}: {nc.pairs} frame pairs, scatter per frame"
+                      f" transformed {nc.p2p_t:.3f}, as measured {nc.p2p_u:.3f} with a"
+                      f" {nc.shift:+.3f} color correction (error as {band} {nc.err_u:.3f})"
+                      f" -> {verdict[nc.keep]}")
+        noisy = [b for b in ("B", "V", "R")
+                 if noise.get(b) is not None and noise[b].keep is False]
+        for b in noisy:
+            res_t.pop(b, None)
+            if res_k is not None:
+                res_k.pop(b, None)
+        dropped += noisy
+        bands = {b: v for b, v in bands.items() if b not in noisy}
+
         def _check_lines():
             lines_ = []
             for band in ("B", "V", "R"):
@@ -7804,6 +7862,16 @@ class ExoPlanetWindow(QDialog):
                     lines_.append(self.tr(
                         "{0}: too few comparison stars ({1}) to check the transformation "
                         "on held-out stars.").format(band, c.n))
+            for band in ("B", "V", "R"):
+                nc = noise.get(band)
+                if nc is not None and nc.keep is False:
+                    lines_.append(self.tr(
+                        "{0} left as {1}: at the target, the color term adds more noise "
+                        "than the color error it removes. Transformed, it scatters {2:.3f} "
+                        "mag per frame; as measured, {3:.3f}, with a color correction of "
+                        "only {4:.3f} mag.").format(
+                            band, {"B": "TB", "V": "TG", "R": "TR"}[band],
+                            nc.p2p_t, nc.p2p_u, abs(nc.shift)))
             # Compressed instrumental colors are the usual reason a band loses.
             for key, cols in (("Tbv", ("B", "V")), ("Tvr", ("R",))):
                 c = merged.get(key)
@@ -7818,7 +7886,10 @@ class ExoPlanetWindow(QDialog):
         if not bands:
             out["report"] = "\n".join(
                 [self.tr("Not transformed: on held-out comparison stars, transforming "
-                         "was worse than leaving the bands as measured at this target.")]
+                         "was worse than leaving the bands as measured at this target.")
+                 if not noisy else
+                 self.tr("Not transformed: at this target, transforming was worse than "
+                         "leaving the bands as measured.")]
                 + _check_lines())
             return out
 

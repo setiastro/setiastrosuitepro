@@ -23,6 +23,13 @@ rule rests on something measured or exact:
   * SNR weighting scores noise alone (see the Frame weighting tooltip).
   * CFA drizzle needs 64 frames (96 at 3x) to cover every output pixel.
   * Bias subtraction on top of a master dark takes the bias off twice.
+  * The dual-band split makes line masters only: with it on, a colour group
+    whose filter it doesn't know is split as Ha + OIII, and frames it can't
+    split (mono L/R/G/B, a colour frame through one line filter) get no master
+    (_split_dual_band_after_align replaces every group with its line groups).
+  * A master dark or flat that differs from the frames it calibrates: size,
+    exposure, gain, offset, temperature (darks, over 5 C: dark current
+    doubles every 5-7 C) or filter (flats).
 Star Trail mode picks Max Value on purpose, so the rejection rules stay quiet
 while it is on.
 """
@@ -84,6 +91,95 @@ def _pct(x: float) -> str:
     return "{0:.0f}%".format(100.0 * x) if x >= 0.01 else "{0:.1f}%".format(100.0 * x)
 
 
+DARK_TEMP_TOLERANCE = 5.0   # °C; the Lights tab badge flags 2, the pre-run check only more
+
+
+def _groups_text(groups) -> str:
+    """'L-Pro (40 frames), UV/IR (12 frames)'."""
+    return ", ".join(_t("{0} ({1} frames)").format(name, n) for name, n in groups)
+
+
+def split_casualties(filter_groups) -> tuple[list, list]:
+    """With the dual-band split on: (groups split as Ha + OIII although their
+    filter names no dual-band filter, groups the split leaves out).
+
+    filter_groups: [(filter name, frames, colour)], colour True / False /
+    None (not known: the group is not judged). The split reads the filter
+    the same way (nb_filter_names), falling back to Ha + OIII for a colour
+    frame it can't place. That fallback is only flagged for a named filter
+    next to the split's own targets (a dual-band name, or colour frames of
+    unknown filter): a set that is all one unknown name may well be a
+    dual-band filter under a name nb_filter_names doesn't know. Frames are
+    only lost when the split makes some line group at all."""
+    from setiastro.saspro.nb_filter_names import classify_filter_name
+    split_as, left_out = [], []
+    makes_lines, dual_too = False, False
+    for name, n, colour in filter_groups or ():
+        if colour is None:
+            continue
+        cls = classify_filter_name(name)
+        unnamed = not str(name or "").strip() or str(name).strip().casefold() == "unknown"
+        if colour:
+            if cls.startswith("DUAL_") or cls == "UNKNOWN":
+                makes_lines = True
+                if cls.startswith("DUAL_") or unnamed:
+                    dual_too = True
+                else:
+                    split_as.append((name, n))
+            else:                       # a colour frame through one line filter
+                left_out.append((name, n))
+        elif cls.startswith("MONO_"):
+            makes_lines = True
+        else:
+            left_out.append((name, n))
+    if not dual_too:
+        split_as = []
+    if not makes_lines:
+        left_out = []
+    return split_as, left_out
+
+
+def _cal_problem_text(kind: str, code: str, a, b) -> str:
+    if code == "size":
+        return _t("{0} master, {1} frames").format(a, b)
+    if code == "exposure":
+        return _t("{0:g} s dark, {1:g} s frames").format(a, b)
+    if code == "gain":
+        return _t("gain {0:g}, frames {1:g}").format(a, b)
+    if code == "offset":
+        return _t("offset {0:g}, frames {1:g}").format(a, b)
+    if code == "temp":
+        return _t("dark {0:+.0f} °C, frames {1:+.0f} °C").format(a, b)
+    if code == "filter":
+        return _t("the {0} flat").format(a)
+    return str(code)
+
+
+def _cal_issue(kind: str, groups) -> Issue:
+    """groups: [(group label, [(code, master value, frames value), ...])]."""
+    lines = []
+    for label, probs in groups[:4]:
+        texts = list(dict.fromkeys(_cal_problem_text(kind, *p) for p in probs))
+        shown = " · ".join(texts[:3]) + (" …" if len(texts) > 3 else "")
+        lines.append("{0}: {1}".format(label, shown))
+    if len(groups) > 4:
+        lines.append(_t("… and {0} more groups").format(len(groups) - 4))
+    if kind == "dark":
+        title = (_t("The master dark doesn't match '{0}'").format(groups[0][0]) if len(groups) == 1
+                 else _t("Master darks don't match {0} light groups").format(len(groups)))
+        why = _t("A dark from another temperature, gain or exposure takes off the wrong "
+                 "amount of dark current, so hot pixels and amp glow are left behind or "
+                 "dug out. Pick another master in the group's Dark row on the Lights tab, "
+                 "or run anyway if none matches better.")
+    else:
+        title = (_t("The master flat doesn't match '{0}'").format(groups[0][0]) if len(groups) == 1
+                 else _t("Master flats don't match {0} light groups").format(len(groups)))
+        why = _t("A flat from another filter, size or gain corrects the wrong vignetting "
+                 "and dust. Pick another master in the group's Flat row on the Lights tab, "
+                 "or run anyway if none matches better.")
+    return Issue(kind + "_mismatch", "advanced", title, "\n".join(lines) + "\n\n" + why)
+
+
 def find_issues(st: dict) -> list[Issue]:
     """The settings in `st` that would cost this stack quality, worst first.
 
@@ -91,9 +187,16 @@ def find_issues(st: dict) -> list[Issue]:
     both by default), in_run (False on the Pipeline page, where a fix can't be
     "for this run only"), algo, star_trail, group_counts {label: frames},
     kappa, sigma_low, sigma_high, trim_fraction, weight_mode, cfa_drizzle,
-    drizzle_scale, bias_on, has_darks, esd_min_frames, esd_blind_frames."""
+    drizzle_scale, bias_on, has_darks, esd_min_frames, esd_blind_frames,
+    split_on, filter_groups [(filter, frames, colour)], cal_mismatch
+    {"dark" / "flat": [(group label, [(code, master value, frames value)])]}."""
     stages = set(st.get("stages") or ("calibrate", "integrate"))
     out: list[Issue] = []
+    if "calibrate" in stages:
+        for kind in ("dark", "flat"):
+            groups = [(g, p) for g, p in ((st.get("cal_mismatch") or {}).get(kind) or ()) if p]
+            if groups:
+                out.append(_cal_issue(kind, groups))
     if "calibrate" in stages and st.get("bias_on") and st.get("has_darks"):
         out.append(Issue(
             "bias_twice", "advanced",
@@ -232,6 +335,28 @@ def find_issues(st: dict) -> list[Issue]:
                 _t("CFA Drizzle needs about {0} frames at {1:g}× to cover every output "
                    "pixel; with fewer, the result shows patches.").format(need, scale),
                 **fix))
+
+    if st.get("split_on"):
+        split_as, left_out = split_casualties(st.get("filter_groups"))
+        if split_as or left_out:
+            parts = []
+            if split_as:
+                parts.append(_t("Split into Hα and OIII, with no colour master: {0}. Right for a "
+                                "dual-band filter under another name, wrong for a broadband or "
+                                "light-pollution filter such as L-Pro or UV/IR.").format(
+                    _groups_text(split_as)))
+            if left_out:
+                parts.append(_t("Left out of the stack: {0}. The split stacks emission lines "
+                                "only, and these are neither dual-band colour frames nor mono "
+                                "frames through a line filter.").format(_groups_text(left_out)))
+            parts.append(_t("Stack them in a run of their own with the split off."))
+            out.append(Issue(
+                "split_mixed", "risky",
+                _t("Not every light group is dual-band"),
+                "\n\n".join(parts),
+                fix="split_off", fix_label=_t("Turn Off the Split"),
+                fix_detail=_t("Unticks Split dual-band OSC before integration, and Advanced "
+                              "Dual NB Split (saved).")))
 
     out.sort(key=lambda i: 0 if i.role == "risky" else 1)
     return out

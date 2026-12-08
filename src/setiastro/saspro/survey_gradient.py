@@ -74,7 +74,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QComboBox,
     QSpinBox, QDoubleSpinBox, QCheckBox, QPushButton, QGroupBox, QMessageBox,
     QApplication, QScrollArea, QPlainTextEdit, QFileDialog, QWidget,
-    QTabWidget, QToolButton, QSizePolicy,
+    QTabWidget, QToolButton, QSizePolicy, QFrame,
 )
 
 try:
@@ -99,7 +99,9 @@ from setiastro.saspro.autostretch import autostretch as hard_autostretch
 from PyQt6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
-from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.theme_colors import (
+    CONTROL_RADIUS, keep_themed, restyle, soft_text, theme_colors)
+from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.view_drop import install_combo_view_drop
 
@@ -4455,6 +4457,64 @@ class _PreviewPane(QScrollArea):
                 return True
         return super().eventFilter(obj, ev)
 
+class _SettingsScroll(QScrollArea):
+    """The settings column: as tall as its contents when the window has the
+    room, scrolling when it has not. A plain QScrollArea caps its size hint
+    at 24 lines, which would leave Advanced scrolling in a window with room
+    to spare."""
+
+    _MIN_H = 200
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        self.viewport().setAutoFillBackground(False)
+
+    def setWidget(self, w):
+        w.setAutoFillBackground(False)
+        super().setWidget(w)
+
+    def content_height(self, width: int | None = None) -> int:
+        """Height the contents need at `width` (default: the current one).
+        The survey note wraps, so its height depends on the width; the plain
+        size hint measures it at some other width and leaves a gap."""
+        w = self.widget()
+        if w is None:
+            return 0
+        if width is None or width <= 0:
+            width = self.viewport().width() if self.viewport().width() > 0 else w.sizeHint().width()
+        if w.hasHeightForWidth():
+            h = w.heightForWidth(int(width))
+            if h >= 0:
+                return h
+        return w.sizeHint().height()
+
+    def hasHeightForWidth(self):
+        w = self.widget()
+        return w is not None and w.hasHeightForWidth()
+
+    def heightForWidth(self, width):
+        return self.content_height(width) if self.widget() is not None else -1
+
+    def sizeHint(self):
+        # No room kept for the scroll bar: it only shows when the window is
+        # too short, and a column 17 px wider pushes the last view tab
+        # behind the tab bar's scroll arrows.
+        w = self.widget()
+        if w is None:
+            return super().sizeHint()
+        return QSize(w.sizeHint().width(), self.content_height())
+
+    def minimumSizeHint(self):
+        w = self.widget()
+        if w is None:
+            return super().minimumSizeHint()
+        return QSize(w.minimumSizeHint().width(), min(self.content_height(), self._MIN_H))
+
+
 class SurveyGradientDialog(QDialog):
     """
     Fetch a survey reference for the current field, model both backgrounds,
@@ -4695,6 +4755,12 @@ class SurveyGradientDialog(QDialog):
             "kept from the untouched source, and anything sharp sitting on\n"
             "sky the survey says is empty is treated as a defect."))
 
+        self.lbl_ms_head = QLabel(self.tr("Dust mote removal"))
+        _f = self.lbl_ms_head.font()
+        _f.setBold(True)
+        self.lbl_ms_head.setFont(_f)
+        self.lbl_ms_head.setVisible(False)
+
         _msf = QFormLayout()
         _msf.setContentsMargins(0, 0, 0, 0)
         _band = QHBoxLayout(); _band.setContentsMargins(0, 0, 0, 0)
@@ -4768,6 +4834,18 @@ class SurveyGradientDialog(QDialog):
         self._pre_timer.timeout.connect(self._schedule_precompute)
         self.sp_strength.valueChanged.connect(self._strength_changed)
 
+        self.lbl_note = QLabel("")
+        self.lbl_note.setWordWrap(True)
+        self.lbl_note.setStyleSheet(
+            "font-size: 10px; color: palette(window-text); "
+            "background: palette(base); border: 1px solid palette(mid); "
+            "border-radius: 3px; padding: 4px;"
+        )
+
+        # Three blocks: where the reference comes from (with the note that
+        # describes it), the two things most runs change, and everything
+        # else folded under Advanced, whose header names whatever differs
+        # from the defaults so a closed section still says it matters.
         form = QFormLayout()
         form.addRow(self.tr("Reference source:"), self.cmb_source)
 
@@ -4783,37 +4861,53 @@ class SurveyGradientDialog(QDialog):
         form.addRow(self.row_survey_label, self.cmb_survey)
         form.addRow(self.row_userref_label, self.w_userref)
         form.addRow("", self.lbl_refinfo)
-        form.addRow(self.tr("Work resolution:"), self.sp_work)
-        form.addRow(self.tr("Background degree:"), self.sp_degree)
-        form.addRow(self.tr("Sample points:"), self.sp_samples)
-        form.addRow(self.tr("Patch size (px):"), self.sp_patch)
-        form.addRow(self.tr("Exclude brightest:"), self.sp_exclude)
-        form.addRow(self.tr("Protect k (MAD):"), self.sp_protect)
-        form.addRow(self.chk_rbf)
-        form.addRow(self.chk_ms)
-        form.addRow("", self.w_ms)
-        form.addRow(self.tr("Strength:"), self.sp_strength)
+        form.addRow(self.lbl_note)
+
+        corr = QFormLayout()
+        corr.addRow(self.tr("Strength:"), self.sp_strength)
+        corr.addRow(self.chk_ms)
+
+        adv = QFormLayout()
+        adv.setContentsMargins(0, 0, 0, 0)
+        adv.addRow(self.tr("Work resolution:"), self.sp_work)
+        adv.addRow(self.tr("Background degree:"), self.sp_degree)
+        adv.addRow(self.tr("Sample points:"), self.sp_samples)
+        adv.addRow(self.tr("Patch size (px):"), self.sp_patch)
+        adv.addRow(self.tr("Exclude brightest:"), self.sp_exclude)
+        adv.addRow(self.tr("Protect k (MAD):"), self.sp_protect)
+        adv.addRow(self.chk_rbf)
+        adv.addRow(self.lbl_ms_head)
+        adv.addRow(self.w_ms)
+        self._adv_form = adv
+        self._ms_form = _msf
+
         # Row labels carry their field's tooltip too.
         self.row_survey_label.setToolTip(self.cmb_survey.toolTip())
         self.row_userref_label.setToolTip(self.cmb_refdoc.toolTip())
-        for _w in (self.cmb_source, self.sp_work, self.sp_degree, self.sp_samples,
-                   self.sp_patch, self.sp_exclude, self.sp_protect, self.sp_strength):
-            _l = form.labelForField(_w)
-            if _l is not None:
-                _l.setToolTip(_w.toolTip())
+        for _fl, _ws in ((form, (self.cmb_source,)), (corr, (self.sp_strength,)),
+                         (adv, (self.sp_work, self.sp_degree, self.sp_samples,
+                                self.sp_patch, self.sp_exclude, self.sp_protect))):
+            for _w in _ws:
+                _l = _fl.labelForField(_w)
+                if _l is not None:
+                    _l.setToolTip(_w.toolTip())
         # Dropping an image's ⧉ tab on the open-image list picks that image.
         install_combo_view_drop(self.cmb_refdoc, repopulate=self._refresh_reference_docs)
 
-        self.lbl_note = QLabel("")
-        self.lbl_note.setWordWrap(True)
-        self.lbl_note.setStyleSheet(
-            "font-size: 10px; color: palette(window-text); "
-            "background: palette(base); border: 1px solid palette(mid); "
-            "border-radius: 3px; padding: 4px;"
-        )
-
         gb = QGroupBox(self.tr("Reference"))
         gb.setLayout(form)
+        gb_corr = QGroupBox(self.tr("Correction"))
+        gb_corr.setLayout(corr)
+
+        self.sec_adv = CollapsibleSection(self.tr("Advanced"))
+        self.sec_adv.header.setToolTip(self.tr(
+            "Sampling and model settings most images never need to change.\n"
+            "When closed, the header lists any that differ from the defaults."))
+        self.sec_adv.body_layout().addLayout(adv)
+        self.sec_adv.set_expanded(
+            QSettings().value("srgc/advanced_open", False, type=bool))
+        self.sec_adv.toggled.connect(
+            lambda on: QSettings().setValue("srgc/advanced_open", bool(on)))
 
         # One tab per thing worth looking at, instead of a dropdown over a
         # single canvas. Tab 1 is the one you interact with -- zoom, before/
@@ -5063,7 +5157,7 @@ class SurveyGradientDialog(QDialog):
             "Model your background and the reference's, remove the difference and show the "
             "result. Your image is unchanged until Apply. Grayed out while running or when "
             "no image is open."))
-        self.btn_apply = QPushButton(self.tr("Apply"))
+        self.btn_apply = QPushButton(self.tr("3. Apply"))
         self.btn_apply.setToolTip(self.tr(
             "Write the corrected image into your document as an undoable step. Available "
             "after 2. Model & Correct."))
@@ -5089,13 +5183,25 @@ class SurveyGradientDialog(QDialog):
         self.status.setWordWrap(True)
 
 
-        rowb = QHBoxLayout()
-        rowb.addWidget(self.btn_fetch)
-        rowb.addWidget(self.btn_run)
-        rowb.addWidget(self.btn_apply)
-        rowb.addWidget(self.btn_reset)
-        rowb.addStretch(1)
-        rowb.addWidget(self.btn_close)
+        # The three steps, one per row so every label fits in every
+        # language, with the one to take next in the theme's accent colour
+        # (_refresh_step). Change something that makes the reference or the
+        # model out of date and the highlight goes back to that step.
+        self._step_btn = None
+        self._ref_stale = False
+        self._model_stale = False
+        self._applied = False
+        rowb = QVBoxLayout()
+        rowb.setSpacing(4)
+        for _b in (self.btn_fetch, self.btn_run, self.btn_apply):
+            _b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            keep_themed(_b, functools.partial(self._step_sheet, _b))
+            rowb.addWidget(_b)
+
+        rowc = QHBoxLayout()
+        rowc.addWidget(self.btn_reset)
+        rowc.addStretch(1)
+        rowc.addWidget(self.btn_close)
 
         # PI-style grip: drag onto the canvas for a shortcut carrying these
         # exact settings, or straight onto an image to run them headlessly.
@@ -5119,11 +5225,27 @@ class SurveyGradientDialog(QDialog):
         rowd.addStretch(1)
         rowd.addWidget(self.btn_push)
 
+        # The settings scroll and the steps stay put below them: with
+        # Advanced and the dust mote settings open the column is ~920 px,
+        # taller than a 768 px laptop screen, and the steps must stay on it.
+        _settings = QWidget()
+        _sl = QVBoxLayout(_settings)
+        _sl.setContentsMargins(0, 0, 0, 0)
+        _sl.addWidget(gb)
+        _sl.addWidget(gb_corr)
+        _sl.addWidget(self.sec_adv)
+        _sl.addStretch(1)       # any spare height below the settings, not between them
+        self._settings_scroll = _SettingsScroll()
+        self._settings_scroll.setWidget(_settings)
+        for _sig in (self.sec_adv.toggled, self.chk_ms.toggled):
+            _sig.connect(self._settings_grew)
+
         left = QVBoxLayout()
-        left.addWidget(gb)
-        left.addWidget(self.lbl_note)
+        left.addWidget(self._settings_scroll)
+        left.addSpacing(4)
         left.addLayout(rowb)
         left.addLayout(rowd)
+        left.addLayout(rowc)
         left.addWidget(self.status)
         left.addStretch(1)
 
@@ -5175,6 +5297,7 @@ class SurveyGradientDialog(QDialog):
         self._factory = snapshot_controls(
             self, exclude=[self.cmb_refdoc, self.cmb_stretch, self.chk_before]
             + list(self._bg_combos))
+        self._factory_values = {id(w): v for w, _k, v in self._factory}
         self._load_settings()
         self._survey_changed(self.cmb_survey.currentText())
         self._refresh_reference_docs()
@@ -5182,7 +5305,176 @@ class SurveyGradientDialog(QDialog):
         self._show_source_now()
         self._start_availability_probe()
         self._install_active_view_follow()
+        self._wire_step_tracking()
+        self._update_adv_summary()
         self._refresh_target_label()
+
+    # ---- settings column height -----------------------------------------
+    def _settings_grew(self, on=True):
+        """Advanced or the dust mote settings opened: the column wants more
+        room. Re-measure, then grow the window to fit once the layout has
+        settled."""
+        self._settings_scroll.updateGeometry()
+        if on:
+            QTimer.singleShot(0, self._grow_for_settings)
+
+    def _grow_for_settings(self):
+        """Make the window tall enough to show every setting without
+        scrolling, as far as its screen allows. Never shrinks it."""
+        if not _widget_alive(self) or not self.isVisible():
+            return
+        sa = self._settings_scroll
+        inner = sa.widget()
+        if inner is None:
+            return
+        if inner.layout() is not None:
+            inner.layout().activate()
+        need = sa.content_height() - sa.viewport().height()
+        if need <= 0:
+            return
+        h = self.height() + need
+        scr = self.screen().availableGeometry() if self.screen() is not None else None
+        if scr is not None:
+            h = min(h, scr.height() - 60)
+        if h <= self.height():
+            return
+        self.resize(self.width(), h)
+        if scr is not None:
+            g = self.frameGeometry()
+            dy = min(0, scr.bottom() - g.bottom())
+            if dy:
+                self.move(g.left(), max(scr.top(), g.top() + dy))
+
+    # ---- next step + Advanced summary ------------------------------------
+    def _wire_step_tracking(self):
+        """What makes the reference or the model out of date moves the
+        highlight back to that step; Strength only re-arms Apply. Wired after
+        the settings load, so loading them marks nothing."""
+        ref = lambda *_a: self._mark_stale("ref")
+        model = lambda *_a: self._mark_stale("model")
+        self.cmb_source.currentIndexChanged.connect(ref)
+        self.cmb_survey.currentTextChanged.connect(ref)
+        self.cmb_refdoc.currentIndexChanged.connect(ref)
+        self.sp_work.valueChanged.connect(ref)
+        for _w in (self.sp_degree, self.sp_samples, self.sp_patch, self.sp_exclude,
+                   self.sp_protect, self.sp_ms_lo, self.sp_ms_hi,
+                   self.sp_ms_strength, self.sp_ms_protect):
+            _w.valueChanged.connect(model)
+        for _c in (self.chk_rbf, self.chk_ms, self.chk_ms_residual, self.chk_ms_stars,
+                   self.chk_ms_survey_protect):
+            _c.toggled.connect(model)
+        self.sp_strength.valueChanged.connect(lambda *_a: self._mark_stale("strength"))
+        for _w in self._adv_controls():
+            sig = getattr(_w, "valueChanged", None) or getattr(_w, "toggled")
+            sig.connect(self._update_adv_summary)
+        self.chk_ms.toggled.connect(self._update_adv_summary)
+
+    def _mark_stale(self, what: str):
+        if what == "ref":
+            self._ref_stale = True
+        elif what == "model":
+            self._model_stale = True
+        self._applied = False
+        self._refresh_step()
+
+    def _next_step(self):
+        """The button to take next: btn_fetch / btn_run / btn_apply, or None."""
+        if self.doc is None:
+            return None
+        r = self._result
+        if r is None or self._ref_stale:
+            return self.btn_fetch
+        if r.get("preview_only") or self._model_stale or not self.btn_apply.isEnabled():
+            return self.btn_run
+        return None if self._applied else self.btn_apply
+
+    def _refresh_step(self):
+        btn = self._next_step()
+        if btn is self._step_btn:
+            return
+        self._step_btn = btn
+        for _b in (self.btn_fetch, self.btn_run, self.btn_apply):
+            restyle(_b, self._step_sheet(_b))
+
+    def _step_sheet(self, btn) -> str:
+        """A step button: the next one in the theme's accent colour, the
+        others a shade off the window, all with the same box so the column
+        does not jump when the highlight moves."""
+        c = theme_colors()
+        box = (f"border-radius: {CONTROL_RADIUS}px; padding: 6px 12px; "
+               f"text-align: left;")
+        if btn is getattr(self, "_step_btn", None):
+            return (f"QPushButton {{ background: {c.accent.name()}; color: {c.on_accent.name()};"
+                    f" border: 1px solid {c.accent.name()}; {box} font-weight: bold; }}"
+                    f" QPushButton:hover {{ background: {c.accent_hover.name()}; }}"
+                    f" QPushButton:focus {{ border: 1px solid {c.on_accent.name()}; }}"
+                    f" QPushButton:disabled {{ background: {c.raised.name()};"
+                    f" color: {c.muted.name()}; border-color: {c.line.name()}; }}")
+        return (f"QPushButton {{ background: {c.raised.name()}; color: {c.text.name()};"
+                f" border: 1px solid {c.line.name()}; {box} }}"
+                f" QPushButton:hover {{ background: {c.hover.name()}; }}"
+                f" QPushButton:focus {{ border: 1px solid {c.accent.name()}; }}"
+                f" QPushButton:disabled {{ color: {c.muted.name()}; }}")
+
+    def _adv_controls(self) -> list:
+        """The controls under Advanced, dust mote ones included."""
+        return [self.sp_work, self.sp_degree, self.sp_samples, self.sp_patch,
+                self.sp_exclude, self.sp_protect, self.chk_rbf,
+                self.sp_ms_lo, self.sp_ms_hi, self.chk_ms_residual,
+                self.sp_ms_strength, self.sp_ms_protect, self.chk_ms_stars,
+                self.chk_ms_survey_protect]
+
+    def _update_adv_summary(self, *_):
+        """Advanced's header: 'Defaults', or which settings differ and how.
+        Dust mote settings count only while the removal is switched on."""
+        sec = getattr(self, "sec_adv", None)
+        if sec is None or not hasattr(self, "_factory_values"):
+            return
+        ms_on = self.chk_ms.isChecked()
+        ms = {id(w) for w in (self.sp_ms_lo, self.sp_ms_hi, self.chk_ms_residual,
+                              self.sp_ms_strength, self.sp_ms_protect,
+                              self.chk_ms_stars, self.chk_ms_survey_protect)}
+        def _changed(w):
+            ref = self._factory_values.get(id(w))
+            if ref is None:
+                return False
+            if isinstance(w, QCheckBox):
+                return bool(ref) != w.isChecked()
+            return abs(float(w.value()) - float(ref)) > 1e-9 * max(1.0, abs(float(ref)))
+
+        def _label(field):
+            for fl in (self._adv_form, self._ms_form):
+                _l = fl.labelForField(field)
+                if _l is not None:
+                    return _l.text().rstrip(":： ").strip()
+            return ""
+
+        items = []
+        for w in self._adv_controls():
+            if (id(w) in ms and not ms_on) or w is self.sp_ms_hi:
+                continue
+            if w is self.sp_ms_lo:
+                # One "Scales 5–9" for the pair; the row's label is on
+                # the widget holding both.
+                if _changed(self.sp_ms_lo) or _changed(self.sp_ms_hi):
+                    items.append(f"{_label(w.parentWidget())} "
+                                 f"{self.sp_ms_lo.value()}–{self.sp_ms_hi.value()}".strip())
+                continue
+            if not _changed(w):
+                continue
+            if isinstance(w, QCheckBox):
+                items.append(f"{w.text()} {self.tr('on') if w.isChecked() else self.tr('off')}")
+            else:
+                items.append(f"{_label(w)} {w.text()}".strip())
+        if not items:
+            sec.set_summary(self.tr("Defaults"), active=False)
+            sec.header.setToolTip(self.tr(
+                "Sampling and model settings most images never need to change.\n"
+                "When closed, the header lists any that differ from the defaults."))
+            return
+        sec.set_summary(self.tr("{0} changed: {1}").format(len(items), " · ".join(items)),
+                        active=True)
+        sec.header.setToolTip("\n".join(items))
 
     # ---- no-document mode -----------------------------------------------
     def _install_active_view_follow(self):
@@ -5265,6 +5557,8 @@ class SurveyGradientDialog(QDialog):
                 _b.setEnabled(self.doc is not None)
         except Exception:
             pass
+        if hasattr(self, "_step_btn"):
+            self._refresh_step()
 
     # ---- availability ---------------------------------------------------
     def _start_availability_probe(self):
@@ -5569,6 +5863,8 @@ class SurveyGradientDialog(QDialog):
             return
         a = np.asarray(img)
         self._user_ref = (a, hdr, str(label))
+        if hasattr(self, "_step_btn"):
+            self._mark_stale("ref")
         solved = _celestial_wcs_from_header(hdr) is not None
         kind = self.tr("colour") if (a.ndim == 3 and a.shape[2] >= 3) else self.tr("mono")
         self.lbl_refinfo.setText(
@@ -5584,6 +5880,11 @@ class SurveyGradientDialog(QDialog):
         except Exception:
             pass
         super().showEvent(ev)
+        # Opened with Advanced (and dust motes) left open last time: show
+        # them whole if the screen has the room.
+        if not getattr(self, "_shown_once", False):
+            self._shown_once = True
+            QTimer.singleShot(0, self._grow_for_settings)
 
     def _survey_changed(self, name: str):
         info = SURVEYS.get(name)
@@ -5758,6 +6059,9 @@ class SurveyGradientDialog(QDialog):
         self._pre.cancel()
         self._result = {"reference": np.asarray(ref, dtype=np.float32),
                         "work_shape": (h, w), "preview_only": True}
+        self._ref_stale = False
+        self._applied = False
+        self._refresh_step()
         self._disp_cache.clear()
         self.tabs.blockSignals(True)
         self.tabs.setCurrentIndex(1)          # Survey reference
@@ -5785,6 +6089,7 @@ class SurveyGradientDialog(QDialog):
 
     def _ms_toggled(self, on: bool):
         self.w_ms.setVisible(bool(on))
+        self.lbl_ms_head.setVisible(bool(on))
 
     def _run_multiscale(self, img):
         """
@@ -6041,6 +6346,7 @@ class SurveyGradientDialog(QDialog):
         except SurveyFetchError as e:
             self._set_status(self.tr("Failed"))
             self.btn_run.setEnabled(True)
+            self._refresh_step()
             if (isinstance(e, SurveyCoverageError)
                     and self._offer_coverage_switch(img, e.coverage, e.dec,
                                                     details=str(e))):
@@ -6052,10 +6358,15 @@ class SurveyGradientDialog(QDialog):
             self._set_status(self.tr("Error"))
             QMessageBox.critical(self, self.tr("Survey gradient failed"), repr(e))
             self.btn_run.setEnabled(True)
+            self._refresh_step()
             return
 
         self.btn_run.setEnabled(True)
         self.btn_apply.setEnabled(True)
+        self._ref_stale = False
+        self._model_stale = False
+        self._applied = False
+        self._refresh_step()
         self._run_serial += 1
 
         # Snapshot of exactly what was corrected. Every preview below works
@@ -6970,6 +7281,7 @@ class SurveyGradientDialog(QDialog):
                                (self.tr("{0} exclusion zone").format(n) if n == 1
                                 else self.tr("{0} exclusion zones").format(n)))
         if self._result is not None and not self._result.get("preview_only"):
+            self._mark_stale("model")
             self._set_status(
                 self.tr("Exclusion zones changed — re-run '2. Model & Correct' so they take effect on the sampling and the dust-mote refinement."))
 
@@ -7335,6 +7647,8 @@ class SurveyGradientDialog(QDialog):
                 mw._log(f"[SRGC] {step} coverage={self._result['coverage']*100:.1f}%")
             except Exception:
                 pass
+        self._applied = True
+        self._refresh_step()
         self._set_status(self.tr("Applied."))
         return True
 

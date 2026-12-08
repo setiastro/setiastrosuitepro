@@ -18512,6 +18512,36 @@ Aucune source Gaia à moins de 15″ non plus ({1}).
 
 Position de l'étoile: {2}</translation>
     </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load.
+
+Bilinear (the default) builds each color only from that color's own
+pixels, so star colors keep their full spread for color photometry
+and the transformed B, V, R export.
+
+RCD, AHD and VNG make sharper images to look at, but on small stars
+they blend the channels and squeeze star colors together (Edge-aware
+slightly). That inflates the transformation coefficients and the
+noise of transformed magnitudes.</source>
+      <translation>L'algorithme de dématriçage utilisé quand les images Bayer sont dématricées au chargement.
+
+Bilinear (par défaut) construit chaque couleur uniquement à partir des pixels
+de cette couleur, donc les couleurs des étoiles gardent tout leur écart pour la
+photométrie couleur et l'export B, V, R transformé.
+
+RCD, AHD et VNG donnent des images plus nettes à regarder, mais sur les petites étoiles
+ils mélangent les canaux et resserrent les couleurs des étoiles (Edge-aware
+un peu). Cela gonfle les coefficients de transformation et le
+bruit des magnitudes transformées.</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: at the target, the color term adds more noise than the color error it removes. Transformed, it scatters {2:.3f} mag per frame; as measured, {3:.3f}, with a color correction of only {4:.3f} mag.</source>
+      <translation>{0} laissé en {1}: sur la cible, le terme de couleur ajoute plus de bruit que l'erreur de couleur qu'il corrige. Transformé, la dispersion est de {2:.3f} mag par image; tel que mesuré, {3:.3f}, avec une correction de couleur de seulement {4:.3f} mag.</translation>
+    </message>
+    <message>
+      <source>Not transformed: at this target, transforming was worse than leaving the bands as measured.</source>
+      <translation>Non transformé: pour cette cible, la transformation a fait pire que de laisser les bandes telles que mesurées.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21963,6 +21993,24 @@ Disponible sur un onglet d'aperçu (créé avec ⟂) une fois qu'un outil y a é
     <message>
       <source>Keep Open</source>
       <translation>Garder ouverte</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Filtre : {0}</translation>
+    </message>
+    <message>
+      <source>The filter this image was taken through: {0}
+(read from the filter keyword in its header).</source>
+      <translation>Le filtre avec lequel cette image a été prise : {0}
+(lu dans le mot-clé de filtre de son en-tête).</translation>
+    </message>
+    <message>
+      <source>A dual-band filter passes only the {0} emission lines, so this is narrowband data, not broadband colour.</source>
+      <translation>Un filtre bi-bande ne laisse passer que les raies d'émission {0} : ce sont donc des données en bande étroite, pas de la couleur large bande.</translation>
+    </message>
+    <message>
+      <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
+      <translation>Cliquez pour ouvrir NBExtract, qui sépare une image couleur comme celle-ci en une image par raie.</translation>
     </message>
   </context>
   <context>
@@ -37174,6 +37222,14 @@ Comment faut-il les ajouter?</translation>
     <message>
       <source>Runs the Gaia → ASTAP → Astrometry.net solver waterfall on the final master (and auto-cropped master, if enabled) before saving. The solved WCS is merged into the saved FITS header.</source>
       <translation>Exécute la cascade de solveurs Gaia → ASTAP → Astrometry.net sur le master final (et le master auto-recadré, si activé) avant l'enregistrement. Le WCS résolu est fusionné dans l'en-tête FITS enregistré.</translation>
+    </message>
+    <message>
+      <source>Dual-band lights: {0}. Tick the split to stack one master per emission line, or leave it off for one colour master.</source>
+      <translation>Brutes bi-bande : {0}. Cochez la séparation pour empiler un maître par raie d'émission, ou laissez-la décochée pour un maître couleur.</translation>
+    </message>
+    <message>
+      <source>Off · dual-band lights: {0}</source>
+      <translation>Désactivé · brutes bi-bande : {0}</translation>
     </message>
   </context>
   <context>
@@ -64083,6 +64139,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
       <translation>SPCC est une technologie plus ancienne, remplacée par SSSC (Spectrophotometric Standard Star Calibration), qui donne des couleurs plus précises. SPCC reste disponible pour les flux de travail existants; pour les nouvelles images, utilisez SSSC.</translation>
     </message>
+    <message>
+      <source>How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two lines mix into R, G and B. If the fit isn't settled with that many, it adds the next brightest until it is.</source>
+      <translation>Nombre d'étoiles Gaia XP, les plus brillantes d'abord, avec lesquelles Calibrer commence pour ajuster le mélange des deux raies dans R, G et B. Si l'ajustement n'est pas encore stable avec ce nombre, il ajoute les plus brillantes suivantes jusqu'à ce qu'il le soit.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -86761,6 +86821,44 @@ Augmentez-la sur un champ dominé par un grand objet (M31, M42); baissez-la sur 
       <source>Finishing the full-resolution correction…</source>
       <translation>Finalisation de la correction en pleine résolution…</translation>
     </message>
+    <message>
+      <source>3. Apply</source>
+      <translation>3. Appliquer</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Correction</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Avancé</translation>
+    </message>
+    <message>
+      <source>Sampling and model settings most images never need to change.
+When closed, the header lists any that differ from the defaults.</source>
+      <translation>Réglages d'échantillonnage et de modèle que la plupart des images n'ont jamais besoin de modifier.
+Repliée, l'en-tête liste ceux qui diffèrent des valeurs par défaut.</translation>
+    </message>
+    <message>
+      <source>Defaults</source>
+      <translation>Valeurs par défaut</translation>
+    </message>
+    <message>
+      <source>{0} changed: {1}</source>
+      <translation>{0} modifié(s) : {1}</translation>
+    </message>
+    <message>
+      <source>on</source>
+      <translation>activé</translation>
+    </message>
+    <message>
+      <source>off</source>
+      <translation>désactivé</translation>
+    </message>
+    <message>
+      <source>Dust mote removal</source>
+      <translation>Suppression des poussières</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -101795,6 +101893,86 @@ repliée, ou l'époque de la fiche VSX de l'étoile (maximum de lumière pour un
     <message>
       <source>Cancel</source>
       <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} images)</translation>
+    </message>
+    <message>
+      <source>{0} master, {1} frames</source>
+      <translation>maître {0}, images {1}</translation>
+    </message>
+    <message>
+      <source>{0:g} s dark, {1:g} s frames</source>
+      <translation>dark de {0:g} s, images de {1:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}, frames {1:g}</source>
+      <translation>gain {0:g}, images {1:g}</translation>
+    </message>
+    <message>
+      <source>offset {0:g}, frames {1:g}</source>
+      <translation>offset {0:g}, images {1:g}</translation>
+    </message>
+    <message>
+      <source>dark {0:+.0f} °C, frames {1:+.0f} °C</source>
+      <translation>dark {0:+.0f} °C, images {1:+.0f} °C</translation>
+    </message>
+    <message>
+      <source>the {0} flat</source>
+      <translation>le flat {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more groups</source>
+      <translation>… et {0} autres groupes</translation>
+    </message>
+    <message>
+      <source>The master dark doesn't match '{0}'</source>
+      <translation>Le dark maître ne correspond pas à '{0}'</translation>
+    </message>
+    <message>
+      <source>Master darks don't match {0} light groups</source>
+      <translation>Les darks maîtres ne correspondent pas à {0} groupes de brutes</translation>
+    </message>
+    <message>
+      <source>A dark from another temperature, gain or exposure takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master in the group's Dark row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Un dark d'une autre température, d'un autre gain ou d'une autre exposition retire une mauvaise quantité de courant d'obscurité : les pixels chauds et l'amp glow restent ou sont trop soustraits. Choisissez un autre maître dans la ligne Dark du groupe, onglet Brutes, ou lancez quand même si aucun ne correspond mieux.</translation>
+    </message>
+    <message>
+      <source>The master flat doesn't match '{0}'</source>
+      <translation>Le flat maître ne correspond pas à '{0}'</translation>
+    </message>
+    <message>
+      <source>Master flats don't match {0} light groups</source>
+      <translation>Les flats maîtres ne correspondent pas à {0} groupes de brutes</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master in the group's Flat row on the Lights tab, or run anyway if none matches better.</source>
+      <translation>Un flat d'un autre filtre, d'une autre taille ou d'un autre gain corrige un vignetage et des poussières qui ne sont pas les bons. Choisissez un autre maître dans la ligne Flat du groupe, onglet Brutes, ou lancez quand même si aucun ne correspond mieux.</translation>
+    </message>
+    <message>
+      <source>Split into Hα and OIII, with no colour master: {0}. Right for a dual-band filter under another name, wrong for a broadband or light-pollution filter such as L-Pro or UV/IR.</source>
+      <translation>Séparées en Hα et OIII, sans maître couleur : {0}. Juste pour un filtre bi-bande sous un autre nom, faux pour un filtre large bande ou antipollution comme L-Pro ou UV/IR.</translation>
+    </message>
+    <message>
+      <source>Left out of the stack: {0}. The split stacks emission lines only, and these are neither dual-band colour frames nor mono frames through a line filter.</source>
+      <translation>Laissées hors de l'empilement : {0}. La séparation n'empile que des raies d'émission, et ce ne sont ni des images couleur bi-bande ni des images mono prises avec un filtre de raie.</translation>
+    </message>
+    <message>
+      <source>Stack them in a run of their own with the split off.</source>
+      <translation>Empilez-les dans une exécution à part, séparation désactivée.</translation>
+    </message>
+    <message>
+      <source>Not every light group is dual-band</source>
+      <translation>Tous les groupes de brutes ne sont pas bi-bande</translation>
+    </message>
+    <message>
+      <source>Turn Off the Split</source>
+      <translation>Désactiver la séparation</translation>
+    </message>
+    <message>
+      <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
+      <translation>Décoche Séparer OSC dual-band avant intégration et Séparation double NB avancée (enregistré).</translation>
     </message>
   </context>
   <context>

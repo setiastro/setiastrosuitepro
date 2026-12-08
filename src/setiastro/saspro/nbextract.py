@@ -382,10 +382,17 @@ def fit_mixing_matrix(
     *,
     sigma_clip: float = 3.0,
     max_iter: int = 3,
+    verbose: bool = True,
 ) -> Tuple[Optional[np.ndarray], int]:
     """
     Fit the 3x2 empirical mixing matrix A from stellar photometry,
     with iterative sigma clipping to reject outliers.
+
+    S_line1 / S_line2 are each star's own XP flux in the two windows
+    (brightness included), so R = a*S1 + b*S2 holds star by star. Each
+    star's equations are divided by its S1 + S2 before the fit: a star
+    then counts by its colour, not its brightness. Unweighted, the few
+    brightest stars (the ones most likely saturated) set the matrix.
 
     Returns
     -------
@@ -426,9 +433,15 @@ def fit_mixing_matrix(
     keep   = np.ones(len(star_records), dtype=bool)
     A_n    = np.zeros((3, 2), dtype=np.float64)
 
+    # Per-star weight: 1 / (the star's window flux). Dividing a star's
+    # equations by it leaves A unchanged and makes every star count by
+    # its colour; the fractional residual below doesn't depend on it.
+    wt = X_full.sum(axis=1)
+    wt = np.where(np.isfinite(wt) & (wt > 0), 1.0 / np.where(wt > 0, wt, 1.0), 0.0)
+
     for iteration in range(max_iter):
-        X        = X_full[keep]
-        channels = [Rm_n[keep], Gm_n[keep], Bm_n[keep]]
+        X        = X_full[keep] * wt[keep, None]
+        channels = [Rm_n[keep] * wt[keep], Gm_n[keep] * wt[keep], Bm_n[keep] * wt[keep]]
 
         A_iter = np.zeros((3, 2), dtype=np.float64)
         ok = True
@@ -437,7 +450,8 @@ def fit_mixing_matrix(
                 coeffs, _ = nnls(X, y)
                 A_iter[ch_idx] = coeffs
             except Exception as e:
-                print(f"[NBExtract] NNLS failed for channel {ch_idx} iter {iteration}: {e}")
+                if verbose:
+                    print(f"[NBExtract] NNLS failed for channel {ch_idx} iter {iteration}: {e}")
                 ok = False
                 break
         if not ok:
@@ -464,11 +478,13 @@ def fit_mixing_matrix(
         if n_clipped == 0:
             break
 
-        print(f"[NBExtract] Sigma clip iter {iteration+1}: "
-              f"clipped {n_clipped} stars, {int(np.sum(new_keep))} remaining")
+        if verbose:
+            print(f"[NBExtract] Sigma clip iter {iteration+1}: "
+                  f"clipped {n_clipped} stars, {int(np.sum(new_keep))} remaining")
 
         if np.sum(new_keep) < 6:
-            print("[NBExtract] Too few stars after clipping; keeping previous mask.")
+            if verbose:
+                print("[NBExtract] Too few stars after clipping; keeping previous mask.")
             break
 
         keep = new_keep
@@ -482,23 +498,67 @@ def fit_mixing_matrix(
         A[ch, 1] = A_n[ch, 1] * flux_scales[ch] / s2_scale
 
     if np.any(~np.isfinite(A)):
-        print("[NBExtract] Mixing matrix contains non-finite values.")
+        if verbose:
+            print("[NBExtract] Mixing matrix contains non-finite values.")
         return None, 0
 
     try:
         k = float(np.linalg.cond(A))
         if k > 1e8:
-            print(
-                f"[NBExtract] Mixing matrix is numerically singular (cond={k:.2e}).\n"
-                f"  Likely cause: G and B channels are identical (e.g. a synthetic HOO image\n"
-                f"  where G=B=OIII). NBExtract requires a real dual-band OSC image where\n"
-                f"  the green and blue Bayer pixels have genuinely different responses."
-            )
+            if verbose:
+                print(
+                    f"[NBExtract] Mixing matrix is numerically singular (cond={k:.2e}).\n"
+                    f"  Likely cause: G and B channels are identical (e.g. a synthetic HOO image\n"
+                    f"  where G=B=OIII). NBExtract requires a real dual-band OSC image where\n"
+                    f"  the green and blue Bayer pixels have genuinely different responses."
+                )
             return None, 0
     except Exception:
         pass
 
     return A, n_used
+
+
+# A fit is settled when another draw of the same number of stars would move
+# no cross-talk entry by more than this (in units of the line's main channel).
+STABLE_CROSSTALK_SD = 0.02
+
+
+def fit_stability(star_records: List[Dict], *, n_boot: int = 60, seed: int = 0) -> float:
+    """
+    How far the fitted mixing would move with another draw of as many
+    stars: the bootstrap standard deviation of each cross-talk entry
+    (each column of A divided by its strongest channel), the largest of
+    them. 0.01 means a line's leak into another channel is known to about
+    1 % of the line's main channel. inf when the fit fails.
+
+    An unsettled leak is what over- or under-subtracts one line from the
+    other: a leak of Ha into G that is too large leaves dark Ha shapes in
+    the OIII. The seed is fixed so a calibration repeats exactly.
+    """
+    A0, _ = fit_mixing_matrix(star_records, verbose=False)
+    n = len(star_records)
+    if A0 is None or n < 6:
+        return float("inf")
+    dom = [int(np.argmax(A0[:, j])) for j in range(2)]
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(int(n_boot)):
+        pick = rng.integers(0, n, n)
+        A, _ = fit_mixing_matrix([star_records[k] for k in pick], verbose=False)
+        if A is None:
+            continue
+        row = []
+        for j in range(2):
+            d = float(A[dom[j], j])
+            if d <= 0:
+                break
+            row.extend(float(A[r, j]) / d for r in range(3) if r != dom[j])
+        else:
+            vals.append(row)
+    if len(vals) < max(10, int(n_boot) // 2):
+        return float("inf")
+    return float(np.max(np.std(np.asarray(vals, dtype=np.float64), axis=0)))
 
 
 def extract_channels_nnls(
@@ -552,45 +612,103 @@ def extract_channels_nnls(
     return line1, line2
 
 
+def split_weights(
+    A: np.ndarray,
+    q1: Optional[float] = None,
+    q2: Optional[float] = None,
+) -> Tuple[np.ndarray, np.ndarray, Tuple[float, float]]:
+    """The Stacking Suite's per-frame line split as fixed RGB weights.
+
+    Returns (W, Wraw, (q1, q2)), both (2, 3): line j of a frame is
+    W[j] . (rgb - bg) + Wraw[j] . bg, with bg the frame's sky background, and
+
+      W[j] = q_j * P[j] + (1 - q_j) * Wraw[j]
+      P    = pinv(A with each column divided by its dominant channel's entry):
+             a pixel of pure line j unmixes to the level line j puts into its
+             dominant channel, which is the raw prior's scale
+      Wraw = the raw prior raw_prior_from_matrix() takes (the dominant channel,
+             or the average of two within 5 points), read off by applying it to
+             the three unit pixels
+      q    = auto_q_per_channel(A) unless given: the dialog's Q.
+
+    A's overall scale and each column's scale drop out of W, so W is the same
+    whatever units the matrix was fitted in.
+    """
+    A = np.asarray(A, dtype=np.float64)
+    aq1, aq2 = auto_q_per_channel(A)
+    q = np.clip(np.array([aq1 if q1 is None else q1, aq2 if q2 is None else q2],
+                         dtype=np.float64), 0.0, 1.0)
+    ch1, ch2 = dominant_channels_from_matrix(A)
+    top = np.array([A[ch1, 0], A[ch2, 1]], dtype=np.float64)
+    if not np.all(np.isfinite(top) & (top > 0)):
+        raise ValueError(f"mixing matrix has a line with no positive response: {A.tolist()}")
+    P = np.linalg.pinv(A / top[None, :])
+    unit = np.eye(3, dtype=np.float32)[None, :, :]      # pixels (1,0,0), (0,1,0), (0,0,1)
+    Wraw = np.stack([np.asarray(raw_prior_from_matrix(unit, A, j), dtype=np.float64)[0]
+                     for j in (0, 1)])
+    W = q[:, None] * P + (1.0 - q[:, None]) * Wraw
+    return W, Wraw, (float(q[0]), float(q[1]))
+
+
 def extract_channels_regularized(
     img_rgb: np.ndarray,
     A: np.ndarray,
     q1: Optional[float] = None,
     q2: Optional[float] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
+    """The Stacking Suite's per-frame split of a dual-band frame into its two
+    line images, kept LINEAR for normalise / reject / integrate.
+
+    Each line is q * unmix + (1 - q) * raw prior with the weights from
+    split_weights(): the dialog's Q and raw prior, the unmix on the raw
+    prior's scale. Both act on the signal above each channel's sky background
+    (the median of the frame's valid pixels, the stacker's own background
+    measure), and the raw prior's background is added back. So a line image
+    sits on the background the raw R/G split gives, and the sky pedestal,
+    which normalization sets channel by channel and not in A's proportions,
+    never goes through the signed unmix.
+
+    Not clipped at 0: clipping each frame lifts a faint line in the stack
+    (the mean of max(x, 0) over noisy frames is above 0), and the stacker
+    takes negative values as data. Being linear, the stack of the split
+    frames is the split of the stack.
+
+    Until 2026-12-07 the unmix ran on A as fitted, whose entries are in star
+    flux units (27 to 900 on real masters), and was clipped at 0 per frame.
+    Its term came out 1/30 to 1/900 of the raw term, so this split was in
+    effect the raw R/G split.
+
+    No-data: a pixel non-finite in any channel is NaN in both lines; 0.0 in
+    any channel (warp border, clipped trail) is 0.0 in both.
     """
-    Conditioning-aware regularised extraction: q*NNLS + (1-q)*raw_prior per line.
+    from setiastro.saspro.widgets.image_utils import run_row_blocks
 
-    Same Q-blend the interactive NBExtract uses (auto_q_per_channel +
-    raw_prior_from_matrix), but WITHOUT the display median-stretch or unity
-    rescale — the output stays linear so it can be normalised / rejected /
-    integrated by the stacker. Pure NNLS (Q=1) is too aggressive per-frame: it
-    amplifies noise in the faint line and widens sigma-clip thresholds, hurting
-    rejection. q1/q2 default to auto_q_per_channel(A) (clipped to [0.2, 0.9]).
+    W, Wraw, _ = split_weights(A, q1, q2)
+    H, Wd = img_rgb.shape[:2]
 
-    NaN-safe: any pixel non-finite in ANY RGB channel comes out NaN in both
-    lines; finite-0 warp borders stay 0.
-    """
-    line1_nnls, line2_nnls = extract_channels_nnls(img_rgb, A)
+    s = np.asarray(img_rgb[::4, ::4, :3], dtype=np.float32).reshape(-1, 3)
+    ok = np.all(np.isfinite(s) & (s != 0.0), axis=1)
+    bg = np.median(s[ok], axis=0).astype(np.float64) if ok.any() else np.zeros(3)
+    s = None
+    # line j = W[j] . rgb + c[j]  ==  W[j] . (rgb - bg) + Wraw[j] . bg
+    c = (Wraw @ bg - W @ bg).astype(np.float32)
+    w = W.astype(np.float32)
 
-    aq1, aq2 = auto_q_per_channel(A)
-    if q1 is None:
-        q1 = aq1
-    if q2 is None:
-        q2 = aq2
-    q1 = float(np.clip(q1, 0.0, 1.0))
-    q2 = float(np.clip(q2, 0.0, 1.0))
+    line1 = np.empty((H, Wd), dtype=np.float32)
+    line2 = np.empty((H, Wd), dtype=np.float32)
 
-    raw1 = np.asarray(raw_prior_from_matrix(img_rgb, A, 0), dtype=np.float32)
-    raw2 = np.asarray(raw_prior_from_matrix(img_rgb, A, 1), dtype=np.float32)
-
-    with np.errstate(invalid="ignore"):
-        line1 = np.clip(q1 * line1_nnls + (1.0 - q1) * raw1, 0.0, None).astype(np.float32)
-        line2 = np.clip(q2 * line2_nnls + (1.0 - q2) * raw2, 0.0, None).astype(np.float32)
-
-    invalid = ~np.all(np.isfinite(img_rgb[..., :3]), axis=2)
-    line1[invalid] = np.nan
-    line2[invalid] = np.nan
+    def _rows(r0, r1):
+        blk = np.asarray(img_rgb[r0:r1, :, :3], dtype=np.float32)
+        r, g, b = blk[..., 0], blk[..., 1], blk[..., 2]
+        nan = ~(np.isfinite(r) & np.isfinite(g) & np.isfinite(b))
+        zero = ~nan & ((r == 0.0) | (g == 0.0) | (b == 0.0))
+        with np.errstate(invalid="ignore", over="ignore"):     # inf pixels; NaN'd below
+            for out, j in ((line1, 0), (line2, 1)):
+                o = r * w[j, 0] + g * w[j, 1] + b * w[j, 2] + c[j]
+                o[zero] = 0.0
+                o[nan] = np.nan
+                out[r0:r1] = o
+    run_row_blocks(H, _rows)
     return line1, line2
 
 
@@ -751,23 +869,34 @@ def _same_pixels(a, b) -> bool:
         return False
 
 
-def raw_aperture_photometry(img: np.ndarray, xs, ys, rs) -> Tuple[np.ndarray, np.ndarray]:
+def star_aperture_photometry(img: np.ndarray, xs, ys, rs):
     """Calibration photometry for many stars, each on a small window.
 
-    Returns (sums, invalid):
-      sums    (N, 3) float64 -- the R, G, B sums sfcc.measure_star_rgb_raw_aperture
-              gives: SEP sum_circle (subpix=5) of radius r over the working
-              image clip(img [/255 for uint8], 0, 1). NaN where SEP flagged a
-              channel (that call returned None).
+    Returns (sums, invalid, peaks, flat):
+      sums    (N, 3) float64 -- each star's own R, G, B flux: SEP sum_circle
+              (subpix=5) of radius r over clip(img [/255 for uint8], 0, 1),
+              minus pi r^2 times the median of the annulus rin..rout around
+              it (SFCC's radii: rin = clip(3r, 6, 40), rout = clip(5r, rin+2,
+              60)). NaN where SEP flagged a channel or fewer than 20 annulus
+              pixels hold data.
       invalid (N,) bool -- the star's box (ceil(r)+1 around int(x), int(y))
               touches no-data: a pixel non-finite in any channel, or 0.0 in
               all three (registration/warp borders).
+      peaks   (N, 3) float64 -- the highest pixel in the aperture, per channel.
+      flat    (N,) bool -- a flat-topped core in some channel: 4 or more
+              aperture pixels within 0.3 % of that channel's peak. A peaked
+              (unsaturated) PSF can't do that at any usual FWHM; a core clipped
+              below the frame's top (dark-subtracted, flat-divided) does.
 
-    Same numbers as building the full working copy and measuring star by
-    star, which copied all three channels of the frame for every star: 300
-    stars of a 99 Mpx master moved about 350 GB through memory. SEP measures
-    each aperture on its own, and moving the origin by whole pixels is exact,
-    so a window that holds the aperture gives the same sum.
+    The annulus takes out what the star sits on: without it a star on
+    nebulosity brings the nebula's colour into the fit, and the sky adds the
+    same amount to every star, a large share of a faint one's sum. The median
+    keeps neighbouring stars in the annulus out of the background.
+
+    Each star is measured on a window that holds its annulus, not on a copy
+    of the frame (300 stars of a 99 Mpx master would move about 350 GB
+    through memory): SEP measures each aperture on its own, and moving the
+    origin by whole pixels is exact.
     """
     import sep
     xs = np.asarray(xs, dtype=np.float64)
@@ -777,7 +906,9 @@ def raw_aperture_photometry(img: np.ndarray, xs, ys, rs) -> Tuple[np.ndarray, np
     H, W = img.shape[:2]
     scale = 255.0 if img.dtype == np.uint8 else 1.0
     sums = np.full((n, 3), np.nan, dtype=np.float64)
+    peaks = np.full((n, 3), np.nan, dtype=np.float64)
     invalid = np.zeros(n, dtype=bool)
+    flat = np.zeros(n, dtype=bool)
     for i in range(n):
         x, y, r = float(xs[i]), float(ys[i]), float(rs[i])
 
@@ -793,22 +924,40 @@ def raw_aperture_photometry(img: np.ndarray, xs, ys, rs) -> Tuple[np.ndarray, np
             invalid[i] = True
             continue
 
-        # Window for SEP: the aperture plus margin, cut at the frame edge
-        # only where the frame itself ends (so edge truncation flags match).
-        m = int(np.ceil(r)) + 3
+        # Window: the annulus plus margin, cut at the frame edge only where
+        # the frame itself ends (so SEP's truncation flag still fires there).
+        rin = float(np.clip(3.0 * r, 6.0, 40.0))
+        rout = float(np.clip(5.0 * r, rin + 2.0, 60.0))
+        m = int(np.ceil(rout)) + 2
         x0 = max(0, int(x) - m); x1 = min(W, int(x) + m + 1)
         y0 = max(0, int(y) - m); y1 = min(H, int(y) + m + 1)
-        win = np.clip(img[y0:y1, x0:x1, :3].astype(np.float32) / scale, 0.0, 1.0)
+        raw = img[y0:y1, x0:x1, :3].astype(np.float32) / scale
+        win = np.clip(raw, 0.0, 1.0)
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        d = np.hypot(gx - x, gy - y)
+        has_data = np.isfinite(raw).all(axis=2) & ~np.all(raw == 0.0, axis=2)
+        ann = (d >= rin) & (d <= rout) & has_data
+        if int(np.count_nonzero(ann)) < 20:
+            continue
+        bg = np.median(win[ann], axis=0)
+        core = win[d <= r]
+        if core.size:
+            peaks[i] = core.max(axis=0)
+            for c in range(3):
+                top = float(peaks[i, c])
+                if top > 0 and int(np.count_nonzero(core[:, c] >= top * (1.0 - 0.003))) >= 4:
+                    flat[i] = True
         xa = np.array([x - x0], dtype=np.float64)
         ya = np.array([y - y0], dtype=np.float64)
+        area = np.pi * r * r
         for c in range(3):
             out = sep.sum_circle(np.ascontiguousarray(win[..., c], dtype=np.float32),
                                  xa, ya, r, subpix=5)
             if int(out[-1][0]) != 0:
                 sums[i, :] = np.nan
                 break
-            sums[i, c] = float(out[0][0])
-    return sums, invalid
+            sums[i, c] = float(out[0][0]) - float(bg[c]) * area
+    return sums, invalid, peaks, flat
 
 
 def match_median_linear(ch: np.ndarray, target_median: float,
@@ -1063,8 +1212,9 @@ class NBExtractDialog(SFCCDialog):
         self.nb_max_cal_spin.setValue(300)
         self.nb_max_cal_spin.setSingleStep(50)
         self.nb_max_cal_spin.setToolTip(self.tr(
-            "The most Gaia XP stars used to fit how the two lines mix into R, G and B, brightest "
-            "first. 300 is more than enough; raise it only for very sparse fields."
+            "How many Gaia XP stars, brightest first, Calibrate starts with to fit how the two "
+            "lines mix into R, G and B. If the fit isn't settled with that many, it adds the next "
+            "brightest until it is."
         ))
         form.addRow(self.tr("Max cal stars:"), self.nb_max_cal_spin)
         max_cal_lbl = form.labelForField(self.nb_max_cal_spin)
@@ -1534,7 +1684,8 @@ class NBExtractDialog(SFCCDialog):
 
     def _draw_gmag_histogram(self, ax):
         """The Gaia XP stars in the field by G magnitude, and where the
-        Max cal stars cap cuts in."""
+        stars the calibration measured end (Max cal stars, or more when the
+        fit needed them)."""
         gmags = [s["gaia_gmag"] for s in (getattr(self, "star_list", None) or [])
                  if s.get("gaia_source_id") is not None
                  and s.get("gaia_gmag") is not None]
@@ -1544,7 +1695,7 @@ class NBExtractDialog(SFCCDialog):
             ax.set_title("Gaia XP stars in the field (no G magnitudes)")
             return
 
-        max_cal = int(self.nb_max_cal_spin.value())
+        max_cal = int(getattr(self, "_nb_cal_n", 0) or self.nb_max_cal_spin.value())
         gmags_sorted = sorted(gmags)
         if len(gmags_sorted) >= max_cal:
             limiting_mag = gmags_sorted[max_cal - 1]
@@ -2008,7 +2159,7 @@ class NBExtractDialog(SFCCDialog):
 
         # ── Match star_list XP stars to SEP detections ────────────────────
         # Only keep stars with a gaia_source_id that are re-detected by SEP.
-        # Sort by SEP flux descending so we take the 300 brightest/cleanest.
+        # Sorted by SEP flux below: the brightest are measured first.
         candidates = []
         for i_star, star in enumerate(self.star_list):
             sid = star.get("gaia_source_id")
@@ -2036,7 +2187,7 @@ class NBExtractDialog(SFCCDialog):
         n_matched = len(candidates)
         _sfcc_status(self,
             f"NBExtract XP: {n_matched:,} Gaia XP stars re-detected by SEP — "
-            f"selecting 300 brightest for calibration…")
+            f"measuring the brightest for calibration…")
         QApplication.processEvents()
 
         if n_matched == 0:
@@ -2049,89 +2200,171 @@ class NBExtractDialog(SFCCDialog):
                 return self._nb_retry_calibration()      # σ changed: find the stars again
             return
 
-        # Sort brightest first, cap at 300
+        # Brightest first: the cleanest photometry and the best XP spectra.
         candidates.sort(key=lambda c: c["src_flux"], reverse=True)
         MAX_CAL_STARS = int(self.nb_max_cal_spin.value()) \
                         if hasattr(self, "nb_max_cal_spin") else 300
-        candidates = candidates[:MAX_CAL_STARS]
-
-        _sfcc_status(self,
-            f"NBExtract XP: integrating spectra for {len(candidates)} brightest stars "
-            f"over {l1_key} ({center1_nm:.2f} nm ± {bw1_nm/2:.1f}) "
-            f"and {l2_key} ({center2_nm:.2f} nm ± {bw2_nm/2:.1f})…")
-        QApplication.processEvents()
 
         # ── Aperture photometry + spectrum integration ─────────────────────
+        # Max cal stars is where the calibration starts. When the fit isn't
+        # settled with that many (fit_stability: another draw of as many
+        # stars would move a cross-talk entry by more than
+        # STABLE_CROSSTALK_SD), the next brightest are measured too, doubling
+        # the count, until it is or the field runs out. An unsettled leak is
+        # what over-subtracts one line from the other: dark Ha shapes in the
+        # OIII.
         star_records  = []
         n_no_spectrum = 0
         n_xp_used     = 0
+        n_saturated   = 0
         plot_spectra  = []      # the brightest few, for the spectra chart
+        peak_ref      = None    # per channel: the brightest cores, the saturation level
+        ap_r          = None    # one aperture radius for every star
 
-        radii = [float(np.clip(2.0 * c["a"], 2.0, 10.0)) for c in candidates]
-        sums, invalid = raw_aperture_photometry(
-            img, [c["x"] for c in candidates], [c["y"] for c in candidates], radii)
+        def _measure(batch):
+            nonlocal n_no_spectrum, n_xp_used, n_saturated, peak_ref, ap_r
+            if not batch:
+                return
+            if ap_r is None:
+                # One radius for all: the PSF is the same for a faint star as
+                # for a bright one, so every star then loses the same share
+                # of its light outside the aperture in each channel, and the
+                # matrix rows absorb it. A radius from each star's own SEP
+                # size (measured above the detection threshold, so smaller
+                # for fainter stars) loses a share that changes with
+                # brightness and with colour: with all the stars of a field
+                # in, it tilted the fit.
+                a_med = float(np.median([c["a"] for c in batch]))
+                ap_r = float(np.clip(2.5 * a_med, 3.0, 12.0))
+            radii = [ap_r] * len(batch)
+            sums, invalid, peaks, flat = star_aperture_photometry(
+                img, [c["x"] for c in batch], [c["y"] for c in batch], radii)
+            if peak_ref is None:
+                # The first batch holds the brightest stars: their highest
+                # cores stand for the level the frame saturates at.
+                ok_pk = (~invalid) & np.all(np.isfinite(peaks), axis=1)
+                if np.any(ok_pk):
+                    peak_ref = peaks[ok_pk].max(axis=0)
 
-        for k, cand in enumerate(candidates):
-            star = cand["star"]
-            sid  = star.get("gaia_source_id")
-            x    = cand["x"]
-            y    = cand["y"]
+            for k, cand in enumerate(batch):
+                star = cand["star"]
+                sid  = star.get("gaia_source_id")
 
-            # Skip stars whose aperture box touches no-data (warp border / NaN).
-            if invalid[k]:
-                continue
+                # Skip stars whose aperture box touches no-data (warp border / NaN).
+                if invalid[k]:
+                    continue
 
-            Rm, Gm, Bm = (float(v) for v in sums[k])
+                # Saturated, or nearly: a core at the brightest cores' level in
+                # any channel, or a flat-topped one. Its sums fall short of the
+                # star's flux by a different share in each channel, and a few
+                # such stars were enough to tilt the matrix.
+                if flat[k] or (peak_ref is not None and np.all(np.isfinite(peaks[k]))
+                               and bool(np.any(peaks[k] >= 0.95 * peak_ref))):
+                    n_saturated += 1
+                    continue
 
-            if not (np.isfinite(Rm) and np.isfinite(Gm) and np.isfinite(Bm)):
-                continue
-            if Rm <= 0 or Gm <= 0 or Bm <= 0:
-                continue
+                Rm, Gm, Bm = (float(v) for v in sums[k])
+                if not (np.isfinite(Rm) and np.isfinite(Gm) and np.isfinite(Bm)):
+                    continue
+                if Rm <= 0 or Gm <= 0 or Bm <= 0:
+                    continue
 
-            # Load XP spectrum and normalize to unit total flux
-            try:
-                spec = lib.get_spectrum(int(sid))
-                if spec is None:
+                # The XP spectrum as it is: calibrated flux, the star's
+                # brightness included, as in the measured R, G, B. (Scaled to
+                # unit total flux, only the measured side carried the
+                # brightness, and the fit wandered with the star count: 300
+                # and 500 stars gave G 34 % and 10 % Ha on one image.)
+                try:
+                    spec = lib.get_spectrum(int(sid))
+                    if spec is None:
+                        n_no_spectrum += 1
+                        continue
+                    wl_nm = np.asarray(spec.wavelengths, dtype=np.float64)
+                    fl    = np.asarray(spec.flux,        dtype=np.float64)
+                    total = float(_trapz(fl, wl_nm))
+                    if not total > 0:
+                        n_no_spectrum += 1
+                        continue
+                except Exception as e:
+                    print(f"[NBExtract XP] spectrum load failed for {sid}: {e}")
                     n_no_spectrum += 1
                     continue
-                wl_nm = np.asarray(spec.wavelengths, dtype=np.float64)
-                fl    = np.asarray(spec.flux,        dtype=np.float64)
-                total = float(_trapz(fl, wl_nm))
-                if total <= 0:
+
+                S1 = integrate_sed_over_window(wl_nm, fl, center1_nm, bw1_nm)
+                S2 = integrate_sed_over_window(wl_nm, fl, center2_nm, bw2_nm)
+                if not (S1 > 0.0 and S2 > 0.0):
                     n_no_spectrum += 1
                     continue
-                fl = fl / total
-            except Exception as e:
-                print(f"[NBExtract XP] spectrum load failed for {sid}: {e}")
-                n_no_spectrum += 1
-                continue
 
-            S1 = integrate_sed_over_window(wl_nm, fl, center1_nm, bw1_nm)
-            S2 = integrate_sed_over_window(wl_nm, fl, center2_nm, bw2_nm)
+                n_xp_used += 1
+                if len(plot_spectra) < 80:
+                    plot_spectra.append((wl_nm, fl))
+                star_records.append({
+                    "template": f"GaiaXP_{sid}",
+                    "x":       cand["x"],
+                    "y":       cand["y"],
+                    "R_meas":  Rm,
+                    "G_meas":  Gm,
+                    "B_meas":  Bm,
+                    "S_line1": S1,
+                    "S_line2": S2,
+                    "xp_total": total,
+                })
 
-            if S1 <= 0.0 or S2 <= 0.0:
-                n_no_spectrum += 1
-                continue
+        A = None
+        n_clipped_used = 0
+        spread = float("inf")
+        n_measured = 0
+        n_target = min(MAX_CAL_STARS, n_matched)
+        while True:
+            _sfcc_status(self,
+                f"NBExtract XP: integrating spectra for the {n_target:,} brightest stars "
+                f"over {l1_key} ({center1_nm:.2f} nm ± {bw1_nm/2:.1f}) "
+                f"and {l2_key} ({center2_nm:.2f} nm ± {bw2_nm/2:.1f})…")
+            QApplication.processEvents()
+            _measure(candidates[n_measured:n_target])
+            n_measured = n_target
+            if len(star_records) >= 6:
+                _sfcc_status(self,
+                    f"NBExtract XP: fitting {l1_key}/{l2_key} mixing matrix "
+                    f"from {len(star_records)} Gaia XP stars…")
+                QApplication.processEvents()
+                A, n_clipped_used = fit_mixing_matrix(star_records)
+                spread = fit_stability(star_records) if A is not None else float("inf")
+                if spread <= STABLE_CROSSTALK_SD:
+                    break
+            if n_measured >= n_matched:
+                break
+            n_target = min(n_matched, 2 * n_measured)
+            if A is None:
+                print(f"[NBExtract] No fit from {len(star_records)} usable stars; "
+                      f"measuring the {n_target:,} brightest")
+            else:
+                print(f"[NBExtract] Fit not settled with {len(star_records)} stars "
+                      f"(cross-talk ±{100 * spread:.1f} %); measuring the {n_target:,} brightest")
+        self._nb_cal_n = n_measured
+        self._nb_cal_spread = spread
 
-            n_xp_used += 1
-            if len(plot_spectra) < 80:
-                plot_spectra.append((wl_nm, fl))
-            star_records.append({
-                "template": f"GaiaXP_{sid}",
-                "x":       x,
-                "y":       y,
-                "R_meas":  Rm,
-                "G_meas":  Gm,
-                "B_meas":  Bm,
-                "S_line1": S1,
-                "S_line2": S2,
-            })
+        # Window fluxes in units of the median calibration star's whole XP
+        # flux: the median star gets the S it had when each spectrum was
+        # scaled to unit total, so A keeps the numbers it always had (the
+        # Stacking Suite's per-frame Q-blend mixes NNLS and raw on that
+        # scale). One constant for every star, so the fit is unchanged:
+        # R = A S = (A C)(S / C).
+        if A is not None and star_records:
+            C = float(np.median([r["xp_total"] for r in star_records]))
+            if np.isfinite(C) and C > 0:
+                for r in star_records:
+                    r["S_line1"] = r["S_line1"] / C
+                    r["S_line2"] = r["S_line2"] / C
+                A = A * C
 
         n_used = len(star_records)
         _sfcc_status(self,
             f"NBExtract XP: {n_used} calibration stars ready  ·  "
             f"{n_xp_used} XP spectra integrated  ·  "
-            f"{n_no_spectrum} spectra missing from library")
+            f"{n_no_spectrum} spectra missing from library  ·  "
+            f"{n_saturated} saturated skipped")
         QApplication.processEvents()
 
         if n_used < 6:
@@ -2151,13 +2384,7 @@ class NBExtractDialog(SFCCDialog):
             self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
             return
 
-        # ── Fit mixing matrix ─────────────────────────────────────────────
-        _sfcc_status(self,
-            f"NBExtract XP: fitting {l1_key}/{l2_key} mixing matrix "
-            f"from {n_used} Gaia XP stars…")
-        QApplication.processEvents()
-
-        A, n_clipped_used = fit_mixing_matrix(star_records)
+        # ── Mixing matrix (fitted above) ──────────────────────────────────
         if A is None:
             if self._nb_confirm_fallback(
                 self.tr("Matrix Fit Failed — Use Fallback?"),
@@ -2177,9 +2404,15 @@ class NBExtractDialog(SFCCDialog):
 
         k = float(np.linalg.cond(A))
 
+        if spread <= STABLE_CROSSTALK_SD:
+            settled = f"cross-talk settled to ±{100 * spread:.1f} %"
+        elif np.isfinite(spread):     # every matched XP star is in and it still moves
+            settled = f"cross-talk ±{100 * spread:.1f} % (not settled: no more XP stars)"
+        else:
+            settled = "cross-talk not measured"
         _sfcc_status(self,
             f"NBExtract XP: matrix fitted — condition number {k:.2f}  ·  "
-            f"{n_clipped_used}/{n_used} stars used  ·  auto-deriving Q values…")
+            f"{n_clipped_used}/{n_used} stars used  ·  {settled}  ·  auto-deriving Q values…")
         QApplication.processEvents()
 
         self._set_auto_q(A)

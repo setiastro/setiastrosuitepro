@@ -1,6 +1,7 @@
 # src/setiastro/saspro/cosmicclarity_engines/_fastops.py
 # SetiAstro Suite Pro -- faster, bit-identical forms of full-frame numpy steps
-# the Cosmic Clarity engines repeat on every run.
+# the Cosmic Clarity engines repeat on every run, and the tile-overlap floor
+# their stitches share.
 #
 # Copyright (c) 2026 Franklin Marek / SetiAstro
 
@@ -76,3 +77,22 @@ def pad_constant(image: np.ndarray, border_size: int, values) -> np.ndarray:
             out[..., c] = v
     out[b:b + H, b:b + W, ...] = image
     return out
+
+
+# Sharpen and Denoise stitch only each tile's interior: they drop STITCH_BORDER
+# pixels on every side, where a net's output is least reliable.
+STITCH_BORDER = 16
+
+
+def seam_safe_overlap(chunk_size: int, overlap: int, border: int = STITCH_BORDER) -> int:
+    """
+    The tile overlap raised to at least 2 * border, and kept below the tile.
+
+    With less overlap, the interiors of two neighbouring tiles leave a strip
+    that no tile covers, and the stitch leaves it at 0: a black grid along
+    every seam. The Overlap setting's 0, 5 and 10 % choices give under 32 px
+    at a 256 px tile. So did the aberration-correction pass at Chunk 512 /
+    10 %, which re-tiled to 256 px with a 26 px overlap (2026-12-07).
+    """
+    chunk_size = int(chunk_size)
+    return max(0, min(chunk_size - 1, max(int(overlap), 2 * int(border))))
