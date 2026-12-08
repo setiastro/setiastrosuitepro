@@ -106,7 +106,8 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <div class="matheq-hero">O_{\mathrm{px}} = C \cdot (\mathrm{pct} / 100)</div>
 and capped at 50% of the tile (so runtime doesn't explode): 
 <div class="matheq-hero">O_{\mathrm{px}} = \min(C/2,\; \lfloor C \cdot \mathrm{pct}/100 \rfloor)</div>
-Higher overlap = fewer visible seams at tile boundaries, at the cost of more total tiles (runtime climbs steeply above 30%). Lower overlap = fewer tiles, faster, but seams may appear on soft gradients.</li>
+Higher overlap = fewer visible seams at tile boundaries, at the cost of more total tiles (runtime climbs steeply above 30%). Lower overlap = fewer tiles, faster, but seams may appear on soft gradients.<br><br>
+Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are stitched, the outer 16 px of each tile are discarded, because that is where the network's output is least reliable. With a smaller overlap, a strip between two tiles would get no tile at all and come out black. So 0, 5 and 10% at 256 px tiles all run at 32 px, and so does the aberration-correction pass, whose tiles are at most 256 px whatever the Chunk Size. Until December 2026 the correction pass had no such floor: at Chunk Size 512 and Overlap 10% its tiles overlapped by 26 px, and it laid a black grid over the whole image.</li>
 </ul>
 
 <p><b>Temporary Stretch for AI (linear assist)</b> is the second major Advanced control. All of these networks were trained on data that's already been visually stretched — because that's what humans look at. If you hand the model raw linear integration data (median pixel value ~0.001, nothing above 0.05) it has nothing to work with and the output looks almost identical to the input. The temporary stretch applies an MTF stretch to the image before inference, runs the network, then reverses the stretch on the output so the result lands in your original linear space.</p>

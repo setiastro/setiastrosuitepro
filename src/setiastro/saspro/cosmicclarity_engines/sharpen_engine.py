@@ -8,7 +8,7 @@ import os
 import numpy as np
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
-from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch
+from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch, seam_safe_overlap
 from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, sample as _sample
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
@@ -856,7 +856,7 @@ def warm_up(image_hw, *, use_gpu: bool = True, mode: str = "Both", chunk_size: i
     if execution_mode == "compatibility":
         chunk_size = min(int(chunk_size), 256)
     chunk = _cap_chunk_size_for_device(dev, max(64, min(1024, int(chunk_size))))
-    overlap = max(0, min(chunk - 1, int(overlap)))
+    overlap = seam_safe_overlap(chunk, overlap)
     H, W = int(image_hw[0]) + 32, int(image_hw[1]) + 32
     tiles = [(ei - i, ej - j) for (i, j, ei, ej, _) in _chunk_coords_with_overlap(H, W, chunk, overlap)]
 
@@ -869,7 +869,7 @@ def warm_up(image_hw, *, use_gpu: bool = True, mode: str = "Both", chunk_size: i
                 else (models.correct if models.correct is not None else models.correct_v2))
         if corr is not None:
             c_chunk, c_ov = _correct_tiling(chunk, overlap)
-            c_ov = max(0, min(c_chunk - 1, c_ov))
+            c_ov = seam_safe_overlap(c_chunk, c_ov)
             c_tiles = [(ei - i, ej - j) for (i, j, ei, ej, _) in _chunk_coords_with_overlap(H, W, c_chunk, c_ov)]
             nets.append((corr, False, False, c_chunk, c_tiles))
     if scm != "correct_only":
@@ -1295,7 +1295,7 @@ def _correct_rgb_image(
     chunk_size = max(64, min(1024, int(chunk_size)))
     chunk_size = _cap_chunk_size_for_device(models.device, chunk_size)
     chunk_size, overlap = _correct_tiling(chunk_size, overlap)
-    overlap    = max(0, min(chunk_size - 1, int(overlap)))
+    overlap    = seam_safe_overlap(chunk_size, overlap)    # after the re-tiling, which shrinks it
     WHITE_COMPRESS = 0.75 if conservative_compression else 0.95
 
     coords = _chunk_coords_with_overlap(H, W, chunk_size, overlap)
@@ -1702,7 +1702,7 @@ def _sharpen_plane(models: SharpenModels,
     overlap    = int(getattr(params, "overlap", 64))
     chunk_size = max(64, min(1024, chunk_size))
     chunk_size = _cap_chunk_size_for_device(models.device, chunk_size)
-    overlap    = max(0,  min(chunk_size - 1, overlap))
+    overlap    = seam_safe_overlap(chunk_size, overlap)
 
     H, W   = plane.shape
     coords = _chunk_coords_with_overlap(H, W, chunk_size, overlap)

@@ -108,7 +108,7 @@ ACTION_SOURCES = (
     "Align", "Analyze", "Analyze Star", "Analyse Selected Object", "Detect Satellite Trails",
     "Fit Model", "Split Layers to Documents", "Push", "Push Final to New View", "Push LF", "Push HF",
     "Start", "Apply to View Bundle", "Create Collage", "Deconvolve", "Remove Stars", "Denoise",
-    "Sharpen", "Stack", "Stack Now", "Integrate", "Register",
+    "Sharpen", "Stack", "Stack Now", "Integrate", "Register", "3. Apply",
 )
 SOFT_SOURCES = ("Preview", "Show Preview", "Update Preview", "Refresh Preview", "Preview Combine")
 # Windows with a log of their own: activity() stays out of work they start.
