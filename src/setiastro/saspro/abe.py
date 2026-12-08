@@ -684,169 +684,6 @@ def _generate_sample_points(image, num_points=100, exclusion_mask=None, patch_si
 
     return np.asarray(pts, dtype=np.int32)
 
-
-# ---------------------------------------------------------------------------
-# TEMPORARY (2026-12-08) -- RBF thread diagnostic for the macOS red/blue line
-# reports (ADBE and SRGC). Remove this block, and its one call in
-# _fit_rbf_on_small, before merging to main.
-#
-# After every colour RBF fit it also:
-#   1. fits each channel serially, twice (the repeatability floor),
-#   2. compares the shipped one-fit result with that serial reference,
-#   3. repeats the shipped one-fit path N times,
-#   4. reruns the OLD path (three fits on three threads) N times,
-# and reports every contiguous run of grid pixels that came back wrong, with
-# the scipy evaluation chunk it falls in. The shipped result is not changed.
-# Output: stdout and ~/saspro_rbf_diag.txt. N: env SASPRO_RBF_DIAG_TRIALS
-# (default 8; 0 runs only steps 1-2).
-# ---------------------------------------------------------------------------
-_RBF_THREAD_DIAG = True
-_rbf_diag_env_done = False
-
-
-def _rbf_diag_say(msg: str) -> None:
-    line = f"[RBF-DIAG] {msg}"
-    try:
-        print(line, flush=True)
-    except Exception:
-        pass
-    try:
-        from pathlib import Path
-        with open(Path.home() / "saspro_rbf_diag.txt", "a", encoding="utf-8") as fh:
-            fh.write(line + "\n")
-    except Exception:
-        pass
-
-
-def _rbf_diag_env() -> None:
-    global _rbf_diag_env_done
-    if _rbf_diag_env_done:
-        return
-    _rbf_diag_env_done = True
-    import platform
-    import sys
-    import time
-    import scipy
-    _rbf_diag_say("=" * 72)
-    _rbf_diag_say(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {platform.platform()}  "
-                  f"machine={platform.machine()}  cpus={os.cpu_count()}")
-    _rbf_diag_say(f"python {sys.version.split()[0]}  numpy {np.__version__}  "
-                  f"scipy {scipy.__version__}  frozen={bool(getattr(sys, 'frozen', False))}")
-    env = {k: os.environ.get(k) for k in ("VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS",
-                                          "OMP_NUM_THREADS", "NUMBA_NUM_THREADS")}
-    _rbf_diag_say("env " + "  ".join(f"{k}={v}" for k, v in env.items()))
-    for name, mod in (("numpy", np), ("scipy", scipy)):
-        try:
-            deps = (mod.show_config(mode="dicts") or {}).get("Build Dependencies", {})
-            for k in ("blas", "lapack"):
-                d = deps.get(k, {}) or {}
-                _rbf_diag_say(f"{name} built with {k}: {d.get('name')} {d.get('version', '')}")
-        except Exception as e:
-            _rbf_diag_say(f"{name} show_config unavailable ({type(e).__name__})")
-    try:
-        from threadpoolctl import threadpool_info
-        for d in threadpool_info():
-            _rbf_diag_say(f"loaded: {d.get('user_api')} {d.get('internal_api')} "
-                          f"v{d.get('version')} threads={d.get('num_threads')} "
-                          f"{os.path.basename(str(d.get('filepath')))}")
-    except Exception as e:
-        _rbf_diag_say(f"threadpoolctl unavailable ({type(e).__name__})")
-
-
-def _rbf_thread_diag(sample_coords, Z, query_coords, smooth, H_r, W_r, shipped) -> None:
-    import time
-    t_all = time.perf_counter()
-    _rbf_diag_env()
-    try:
-        trials = max(0, int(os.environ.get("SASPRO_RBF_DIAG_TRIALS", "8")))
-    except ValueError:
-        trials = 8
-
-    def make(z):
-        return RBFInterpolator(sample_coords, z, kernel='multiquadric',
-                               smoothing=float(smooth) * len(z), epsilon=1.0)
-
-    def fit_eval(c):
-        # exactly the old per-channel fit
-        z = np.ascontiguousarray(Z[:, c], dtype=np.float32)
-        return make(z)(query_coords).reshape(H_r, W_r).astype(np.float32)
-
-    def fit_one():
-        # exactly the shipped one-fit path
-        vals = make(Z)(query_coords)
-        return [vals[:, c].reshape(H_r, W_r).astype(np.float32) for c in range(3)]
-
-    try:
-        probe = make(np.ascontiguousarray(Z[:, 0]))
-        budget = max(query_coords.size + probe.y.size + probe.d.size, 1000000)
-        chunk = int(budget // (probe.powers.shape[0] + len(probe.y)) + 1)
-    except Exception:
-        chunk = 0
-
-    t0 = time.perf_counter()
-    ref = [fit_eval(c) for c in range(3)]
-    t_ser = time.perf_counter() - t0
-    ref2 = [fit_eval(c) for c in range(3)]
-    span = [float(r.max() - r.min()) for r in ref]
-    # well above float32 rounding (a few ulp), far below a visible line
-    tol = [max(1e-5 * span[c], 8.0 * float(np.spacing(np.float32(np.abs(ref[c]).max()))))
-           for c in range(3)]
-
-    def fmt(v):
-        return "/".join(f"{x:.3g}" for x in v)
-
-    _rbf_diag_say(f"fit: grid {W_r}x{H_r}, {len(Z)} points, eval chunk {chunk} px "
-                  f"(~{chunk / max(1, W_r):.1f} rows); serial 3 fits {t_ser:.2f}s")
-    _rbf_diag_say(f"  channel range R/G/B {fmt(span)}; tolerance {fmt(tol)}")
-    _rbf_diag_say(f"  serial repeat   max|diff| R/G/B {fmt([np.abs(ref2[c] - ref[c]).max() for c in range(3)])}")
-    _rbf_diag_say(f"  shipped vs ref  max|diff| R/G/B "
-                  f"{fmt([np.abs(shipped[..., c] - ref[c]).max() for c in range(3)])}")
-
-    def check(planes, label):
-        wrong = False
-        for c in range(3):
-            d = np.abs(planes[c] - ref[c]).ravel()
-            bad = np.flatnonzero(d > tol[c])
-            if bad.size == 0:
-                continue
-            wrong = True
-            cut = np.flatnonzero(np.diff(bad) > 1)
-            starts = np.concatenate([bad[:1], bad[cut + 1]])
-            ends = np.concatenate([bad[cut], bad[-1:]])
-            _rbf_diag_say(f"  {label}: channel {'RGB'[c]}: {bad.size} wrong px in "
-                          f"{len(starts)} run(s), max|diff| {d.max():.3g}")
-            for s, e in list(zip(starts.tolist(), ends.tolist()))[:6]:
-                where = (f"chunk {s // chunk}..{e // chunk}, offset {s % chunk}"
-                         if chunk else "")
-                _rbf_diag_say(f"    run (row {s // W_r}, col {s % W_r}) -> "
-                              f"(row {e // W_r}, col {e % W_r}), {e - s + 1} px, {where}, "
-                              f"max|diff| {d[s:e + 1].max():.3g}")
-            if len(starts) > 6:
-                _rbf_diag_say(f"    ... {len(starts) - 6} more runs")
-        return wrong
-
-    if check([shipped[..., c] for c in range(3)], "shipped result"):
-        _rbf_diag_say("  !! the result this run USED differs from the serial reference")
-
-    new_bad = 0
-    t0 = time.perf_counter()
-    for t in range(trials):
-        new_bad += bool(check(fit_one(), f"one-fit repeat {t + 1}"))
-    t_new = time.perf_counter() - t0
-
-    old_bad = 0
-    t0 = time.perf_counter()
-    for t in range(trials):
-        with ThreadPoolExecutor(3) as ex:
-            got = list(ex.map(fit_eval, range(3)))
-        old_bad += bool(check(got, f"OLD 3-thread trial {t + 1}"))
-    t_old = time.perf_counter() - t0
-
-    _rbf_diag_say(f"RESULT: shipped one-fit wrong in {new_bad}/{trials} repeats ({t_new:.1f}s); "
-                  f"OLD 3-thread path wrong in {old_bad}/{trials} trials ({t_old:.1f}s); "
-                  f"diag total {time.perf_counter() - t_all:.1f}s")
-
-
 def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1, patch_size: int = 15,
                       info: dict | None = None) -> np.ndarray:
     """
@@ -944,7 +781,8 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
             # (which runs abe_run) do concurrently. On macOS, where numpy's
             # BLAS is Accelerate, a user's M1 and M3 Ultra runs came back with
             # a red or blue line across the image about half the time: a run
-            # of one channel's background grid gone wrong, then upscaled. It
+            # of one channel's background grid gone wrong, then upscaled. Those
+            # concurrent calls are the suspected cause, not a proven one; it
             # never showed on Windows or on Frank's Mac (2026-12-08).
             Z = np.stack(
                 [np.array([_median_patch(small_rbf[..., c], x, y) for x, y in zip(xs, ys)],
@@ -966,11 +804,6 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
             for c in range(3):
                 bg_r[..., c] = vals[:, c].reshape(H_r, W_r)
             del vals
-            if _RBF_THREAD_DIAG:  # TEMPORARY (2026-12-08), see _rbf_thread_diag
-                try:
-                    _rbf_thread_diag(sample_coords, Z, query_coords, smooth, H_r, W_r, bg_r)
-                except Exception as e:
-                    _rbf_diag_say(f"diag failed: {e!r}")
         if info is not None and all(v is not None for v in rms):
             info["rbf_rms"] = list(rms)
         return _upscale_bg(bg_r, (H, W)) if rbf_scale > 1 else bg_r
