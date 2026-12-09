@@ -30,6 +30,8 @@ from PyQt6.QtWidgets import (
     QLineEdit, QApplication, QScrollArea,
 )
 from PyQt6.QtGui import QFont
+
+from setiastro.saspro.widgets.image_utils import blend_with_mask, extract_mask_resized
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -846,8 +848,9 @@ class _SXTPanel(QWidget):
         )
 
         note = QLabel(self.tr(
-            "SASpro will load the starless result into the current document\n"
-            "and push the stars-only image as a new document."))
+            "The active image mask protects pixels in both the starless "
+            "result and the optional stars-only output. "
+            "Input values outside [0, 1] are clipped before processing."))
         note.setWordWrap(True)
         note.setStyleSheet("color:#888; font-size:11px;")
         form.addRow("", note)
@@ -1984,6 +1987,7 @@ class RCAstroDialog(QDialog):
 
         # ── Prepare input array ───────────────────────────────────────────────
         img = np.asarray(doc.image)
+        mask = extract_mask_resized(doc, *img.shape[:2]) if product == "sxt" else None
         is_mono = img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)
 
         if img.ndim == 2:
@@ -2073,7 +2077,7 @@ class RCAstroDialog(QDialog):
                 self, doc, rc, dlg,
                 input_path, output_path, stars_path,
                 product, is_mono, work_dir, self._main,
-                make_stars, unscreen,
+                make_stars, unscreen, mask=mask,
             )
 
         worker.output_signal.connect(_on_out)
@@ -2146,7 +2150,7 @@ def _compute_stars(original: np.ndarray, starless: np.ndarray,
 def _on_finished(main_dlg, doc, return_code, dlg,
                   input_path, output_path, stars_path,
                   product, is_mono, work_dir, main_window,
-                  make_stars=False, unscreen=False):
+                  make_stars=False, unscreen=False, *, mask=None):
     from setiastro.saspro.legacy.image_manager import load_image
 
     label = PRODUCT_LABELS[product]
@@ -2201,15 +2205,33 @@ def _on_finished(main_dlg, doc, return_code, dlg,
 
     result = np.clip(result.astype(np.float32, copy=False), 0.0, 1.0)
 
-    # ── Build stars-only ourselves, while result is still RGB ──────────────
+    original = None
+    if mask is not None:
+        try:
+            original, _, _, _ = load_image(input_path)
+            if original is None or original.shape != result.shape or mask.shape != result.shape[:2]:
+                raise ValueError("The source, starless output, and mask sizes do not match.")
+            if is_mono and result.ndim == 3:
+                # The input TIFF stores the same mono samples in all three channels.
+                original = original[..., 0]
+                result = result.mean(axis=2, dtype=np.float32)
+            result = blend_with_mask(original, result, mask)
+            dlg.append("Applied the active image mask.\n")
+        except Exception as e:
+            QMessageBox.critical(main_dlg, label, _tr("Failed to apply the active mask:\n{0}").format(e))
+            _cleanup()
+            dlg.mark_done()
+            return
+
+    # Derive stars from the final blend so protected pixels contribute zero.
     if product == "sxt" and make_stars:
         try:
             from setiastro.saspro.legacy.image_manager import save_image
-            original_rgb, _, _, _ = load_image(input_path)
-            if original_rgb is None:
+            if original is None:
+                original, _, _, _ = load_image(input_path)
+            if original is None:
                 raise RuntimeError("could not reload original input TIFF")
-            stars_img = _compute_stars(original_rgb, result, unscreen)
-            del original_rgb
+            stars_img = _compute_stars(original, result, unscreen)
             if is_mono and stars_img.ndim == 3:
                 stars_img = stars_img.mean(axis=2).astype(np.float32)
             save_image(
@@ -2222,6 +2244,7 @@ def _on_finished(main_dlg, doc, return_code, dlg,
                        f"({'unscreen' if unscreen else 'subtraction'}).\n")
         except Exception as e:
             dlg.append(f"[warn] could not build stars-only image: {e}\n")
+    del original
 
     # Collapse starless to mono if source was mono
     if is_mono and result.ndim == 3:
@@ -2676,6 +2699,7 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
 
     # Prepare image
     img = np.asarray(doc.image)
+    mask = extract_mask_resized(doc, *img.shape[:2]) if product == "sxt" else None
     is_mono = img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)
     if img.ndim == 2:
         img_rgb = np.stack([img, img, img], axis=-1)
@@ -2756,7 +2780,7 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
             dlg, doc, rc, dlg,
             input_path, output_path, stars_path,
             product, is_mono, work_dir, main,
-            make_stars, unscreen,
+            make_stars, unscreen, mask=mask,
         )
 
     worker.output_signal.connect(_on_out)
