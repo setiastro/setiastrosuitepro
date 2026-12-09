@@ -49,20 +49,14 @@ active mask and applied as a &ldquo;Stars Removed&rdquo; step, and &mdash; if yo
 ask for it &mdash; a stars-only image opens as a new <code>_stars</code>
 document.</p>
 
-<h3>Protecting an area during star removal</h3>
-<p>In <b>Mask Creation</b>, draw around the features you want to keep, choose
-<b>Binary</b>, and apply the mask. Use <b>Masks &rarr; Invert Mask</b> so the
-drawn areas are protected. Turn on <b>Show Mask Overlay</b> to check that
-they appear red. If you are reusing an existing mask, invert it only if the
-areas you want to keep appear clear.</p>
-<p>Black mask pixels preserve the original image, white pixels receive full
-star removal, and gray pixels blend the two at the boundary. Fully protected
-areas also contribute zero to the optional <code>_stars</code> document.</p>
-<p>The same mask works with <b>StarXTerminator</b> in <b>RC-Astro Tools</b>.
-The engine processes the full frame and SASpro applies the mask to its output.
-RC-Astro receives input samples clipped to [0, 1]; mask protection uses that
-normalized input. Values outside this range are not preserved, even in protected
-areas.</p>
+<h3>StarXTerminator masks</h3>
+<p>For StarXTerminator in the separate <b>RC-Astro Tools</b> dialog, the active
+mask is captured when processing starts. Black protects, white applies full
+star removal, and gray blends the result. Invert the mask to swap protected and
+processed areas. Fully protected areas contribute no stars to the optional
+stars-only image.</p>
+<p>RC-Astro clips input to [0, 1]. Protection uses this clipped input, so values
+outside that range are not preserved.</p>
 
 <h3>SyQon Starless</h3>
 <div class="credit">SyQon's starless models (Nadir, Axiom V2 / V2.1 / V2.2 / V3,
