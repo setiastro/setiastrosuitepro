@@ -102967,4 +102967,163 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <translation>डिफ़ॉल्ट पुनर्स्थापित करें</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>पूरी छवि का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है; Split मोड में विभाजक रेखा को खींचें।</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>पूरी छवि को पूर्वावलोकन में फिट करें और विंडो का आकार बदलने पर भी फिट रखें।</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>ऑटो-स्ट्रेच पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>पूर्वावलोकन को स्ट्रेच करें ताकि लीनियर (बिना स्ट्रेच) डेटा दिखाई दे। केवल प्रदर्शन के लिए: छवि स्वयं कभी स्ट्रेच नहीं होती। छवि लीनियर दिखने पर यह चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>वह रंगीन छवि जिसका ल्यूमिनेंस बदला जाता है। किसी दूसरी छवि का उपयोग करने के लिए, उसकी विंडो पर क्लिक करें और 'ल्यूमिनेंस पुन: संयोजित करें' फिर से खोलें।</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>ल्यूमिनेंस भार प्रोफ़ाइल:
+नियंत्रित करता है कि Y की गणना/प्रतिस्थापन करते समय R, G, B को कैसे भारित किया जाए।
+सेंसर डेटा के लिए मेल खाता सेंसर चुनें; Rec.709 एक सुरक्षित डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>ब्लेंड शक्ति  (1.0 = पूर्ण L प्रतिस्थापन):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  उन्नत</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>संतृप्ति बूस्ट  (0.0 = कोई बदलाव नहीं, पुनः संयोजन से पहले लागू):
+L रखे जाने से पहले रंग समृद्ध करता है — नई ल्यूमिनेंस को विकृत नहीं कर सकता।
+ऋणात्मक मान संतृप्ति घटाते हैं।</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>क्रोमिनेंस NR  (σ px, 0.0 = अक्षम, पुनः संयोजन से पहले लागू):
+केवल Cb/Cr को ब्लर करता है — रंग शोर घटाते हुए ल्यूमा विवरण सुरक्षित रखता है।
+सामान्य सीमा: 0.5–3.0 px।</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>शोर-स्तर पेडस्टल  (0.05 = डिफ़ॉल्ट 5% उठान):
+गहरी छाया में लगभग-शून्य ह्यू विकृति रोकता है।
+0.0 = अक्षम (शुद्ध रैखिक स्केलिंग)।</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>हाइलाइट सॉफ़्ट-नी  (0.0 = अक्षम):
+हाइलाइट्स की रक्षा के लिए अत्यधिक-चमकीली स्केलिंग को संपीड़ित करता है।</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>लागू करें</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>पूर्ण-रिज़ॉल्यूशन छवि को पूर्ववत किए जा सकने वाले एक चरण के रूप में पुन: संयोजित करें, फिर बंद करें।</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>लागू किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें एक ल्यूमिनेंस छवि को रंगीन छवि में डालता है, और यह छवि मोनो है। किसी रंगीन (RGB) छवि पर क्लिक करें, फिर इसे फिर से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें को ल्यूमिनेंस (L) के रूप में उपयोग करने के लिए एक दूसरी खुली छवि चाहिए, आमतौर पर मोनो, और कोई खुली नहीं है।</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फिट</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>ल्यूमिनेंस स्रोत:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  उन्नत</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>कोई ल्यूमिनेंस छवि खुली नहीं है। स्रोत के रूप में उपयोग करने के लिए एक खोलें।</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>पूर्वावलोकन अपडेट किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>इस डायलॉग द्वारा उपयोग की जा रही एक छवि बंद कर दी गई है। 'ल्यूमिनेंस पुन: संयोजित करें' को फिर से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>सक्रिय विंडो में कोई छवि नहीं है।</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>लक्ष्य छवि: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>ल्यूमिनेंस छवि खोलें…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>L छवि खोलता है, फिर उसे पुन: संयोजित करने के लिए यहाँ वापस आता है।</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>पूर्वावलोकन विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।
+इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
+    </message>
+  </context>
 </TS>

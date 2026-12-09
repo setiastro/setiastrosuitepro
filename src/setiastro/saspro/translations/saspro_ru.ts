@@ -21837,6 +21837,158 @@ from it.</source>
       <source>Recombine Luminance</source>
       <translation>Рекомбинация яркости</translation>
     </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Предпросмотр всего изображения. Колесо мыши — масштаб, перетаскивание — панорамирование; в режиме «Разделение» перетаскивайте линию раздела.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Уменьшить</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Увеличить</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Вписать все изображение в предпросмотр и сохранять вписывание при изменении размера окна.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Авто-растяжение превью</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Растянуть превью, чтобы были видны линейные (нерастянутые) данные. Только для отображения: само изображение никогда не растягивается. Включено, когда изображение выглядит линейным.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>Цветное изображение, яркость которого заменяется. Чтобы использовать другое, щелкните по его окну и снова откройте «Рекомбинацию яркости».</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Профиль весов яркости:
+Определяет, как взвешиваются R, G, B при вычислении/замене Y.
+Для данных сенсора выберите соответствующий сенсор; Rec.709 — безопасный вариант по умолчанию.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Сила смешивания  (1.0 = полная замена L):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Дополнительно</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Усиление насыщенности  (0.0 = без изменений, применяется до рекомбинации):
+Обогащает цвет до размещения L — не может исказить новую яркость.
+Отрицательные значения уменьшают насыщенность.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Шумоподавление цветности  (σ px, 0.0 = выкл., применяется до рекомбинации):
+Размывает только Cb/Cr — сохраняет детали яркости, уменьшая цветовой шум.
+Типичный диапазон: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Пьедестал уровня шума  (0.05 = по умолчанию, подъем 5%):
+Предотвращает сдвиг оттенка около нуля в глубоких тенях.
+0.0 = выкл. (чисто линейное масштабирование).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Мягкое колено светов  (0.0 = выкл.):
+Сжимает чрезмерно яркое масштабирование, защищая света.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Применить</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Рекомбинировать изображение в полном разрешении одним отменяемым шагом, затем закрыть.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Применение…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>«Рекомбинация яркости» помещает изображение яркости в цветное изображение, а это изображение монохромное. Щелкните по цветному (RGB) изображению, затем запустите снова.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Для «Рекомбинации яркости» нужно второе открытое изображение в качестве яркости (L), обычно монохромное, а такого нет.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписать</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Источник яркости:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Дополнительно</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Ни одно изображение яркости не открыто. Откройте одно, чтобы использовать его как источник.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Обновление превью…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Изображение, которое использовал этот диалог, было закрыто. Запустите «Рекомбинацию яркости» ещё раз.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>В активном окне нет изображения.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Целевое изображение: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Открыть изображение яркости…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Открывает изображение L, затем возвращается сюда для рекомбинации.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Ошибка предпросмотра: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Ошибка: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Перетащите на холст, чтобы создать ярлык «Рекомбинация яркости» с этими настройками, включая источник яркости.
+Перетащите прямо на изображение, чтобы применить их без диалога.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveGreenDialog</name>

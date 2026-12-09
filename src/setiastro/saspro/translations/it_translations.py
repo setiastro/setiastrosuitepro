@@ -26930,3 +26930,57 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'Ricombina luminanza',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': "Anteprima dell'intera immagine. La rotellina del mouse fa lo zoom, il trascinamento sposta la vista; in modalità Divisa, trascina la linea di divisione.",
+        'Zoom Out': 'Riduci',
+        'Zoom In': 'Ingrandisci',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': "Adatta l'intera immagine all'anteprima e mantienila adattata quando la finestra viene ridimensionata.",
+        'Auto-stretch preview': 'Anteprima auto-stretch',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': "Applica uno stretch all'anteprima per rendere visibili i dati lineari (non stirati). Solo visualizzazione: l'immagine stessa non viene mai stirata. Attivo quando l'immagine sembra lineare.",
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': "L'immagine a colori la cui luminanza viene sostituita. Per usarne un'altra, clicca la sua finestra e apri di nuovo Ricombina luminanza.",
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Profilo di ponderazione della luminanza:\nControlla come vengono pesati R, G, B nel calcolo/sostituzione di Y.\nPer i dati da sensore, scegli il sensore corrispondente; Rec.709 è un valore predefinito sicuro.',
+        'Blend strength  (1.0 = full L replacement):': 'Intensità fusione  (1.0 = sostituzione completa di L):',
+        '▶  Advanced': '▶  Avanzate',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Boost saturazione  (0.0 = nessuna modifica, applicato prima della ricombinazione):\nArricchisce il colore prima di inserire L — non può alterare la nuova luminanza.\nI valori negativi desaturano.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Riduzione rumore crominanza  (σ px, 0.0 = disabilitata, applicata prima della ricombinazione):\nSfoca solo Cb/Cr — preserva il dettaglio della luma riducendo il rumore di colore.\nIntervallo tipico: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Piedistallo del livello di rumore  (0.05 = sollevamento predefinito del 5%):\nEvita lo slittamento della tinta vicino allo zero nelle ombre profonde.\n0.0 = disabilitato (scalatura puramente lineare).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Ginocchio morbido alte luci  (0.0 = disabilitato):\nComprime il ridimensionamento eccessivamente luminoso per proteggere le alte luci.',
+        'Apply': 'Applica',
+        'Recombine the full-resolution image as one undoable step, then close.': "Ricombina l'immagine a piena risoluzione come unico passaggio annullabile, poi chiude.",
+        'Close': 'Chiudi',
+        'Applying…': 'Applicazione…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': "Ricombina luminanza inserisce un'immagine di luminanza in un'immagine a colori, e questa immagine è mono. Clicca un'immagine a colori (RGB), poi eseguilo di nuovo.",
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': "Ricombina luminanza richiede una seconda immagine aperta da usare come luminanza (L), di solito mono, e non ce n'è nessuna aperta.",
+        'Fit': 'Adatta',
+        'Luminance source:': 'Sorgente luminanza:',
+        '▼  Advanced': '▼  Avanzate',
+        'No luminance image is open. Open one to use as the source.': 'Nessuna immagine di luminanza è aperta. Aprine una da usare come sorgente.',
+        'Updating preview…': 'Aggiornamento anteprima…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "Un'immagine usata da questa finestra è stata chiusa. Esegui di nuovo Ricombina luminanza.",
+        'Active window has no image.': "La finestra attiva non contiene un'immagine.",
+        'Target image: {0}': 'Immagine di destinazione: {0}',
+        'Open Luminance Image…': 'Apri immagine di luminanza…',
+        'Opens the L image, then comes back here to recombine it.': "Apre l'immagine L, poi torna qui per ricombinarla.",
+        'Preview failed: {0}': 'Anteprima fallita: {0}',
+        'Failed: {0}': 'Fallito: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': "Trascina sull'area di lavoro per creare una scorciatoia Ricombina luminanza con queste impostazioni esatte, sorgente luminanza compresa.\nRilascia direttamente su un'immagine per applicarle senza GUI.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

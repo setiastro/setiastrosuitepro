@@ -103633,4 +103633,163 @@ Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatili
       <translation>Rejesha chaguo-msingi</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>Unganisha Tena Luminance</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Muhtasari wa picha nzima. Gurudumu la kipanya hukuza, kuvuta husogeza; katika hali ya Gawanya, vuta mstari wa kugawanya.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Toshea picha nzima kwenye onyesho la awali na uiweke ikitoshea dirisha linapobadilishwa ukubwa.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Onyesho la awali la auto-stretch</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Nyoosha onyesho la awali ili data ya linear (isiyonyooshwa) ionekane. Kwa kuonyesha tu: picha yenyewe hainyooshwi kamwe. Huwashwa picha inapoonekana kuwa linear.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>Picha ya rangi ambayo luminance yake inabadilishwa. Ili kutumia nyingine, bofya dirisha lake kisha ufungue 'Unganisha Tena Luminance' tena.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Wasifu wa uzito wa luminance:
+Hudhibiti jinsi R, G, B zinavyopimwa uzito wakati wa kukokotoa/kubadilisha Y.
+Kwa data ya sensor, chagua sensor inayolingana; Rec.709 ni chaguo-msingi salama.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Nguvu ya mchanganyiko  (1.0 = kubadilisha L kikamilifu):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Hali ya Juu</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Ongezeko la ukolezi  (0.0 = hakuna mabadiliko, hutumika kabla ya kuunganisha tena):
+Huboresha rangi kabla L haijawekwa — haiwezi kupotosha luminance mpya.
+Thamani hasi hupunguza ukolezi.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Chrominance NR  (σ px, 0.0 = imezimwa, hutumika kabla ya kuunganisha tena):
+Hutia ukungu Cb/Cr pekee — huhifadhi maelezo ya luma huku ikipunguza kelele ya rangi.
+Masafa ya kawaida: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Pedestal ya kiwango cha kelele  (0.05 = chaguo-msingi la kuinua 5%):
+Huzuia upotoshaji wa hue karibu na sifuri kwenye vivuli vya kina.
+0.0 = imezimwa (scaling ya linear tupu).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Highlight soft-knee  (0.0 = imezimwa):
+Hubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Tumia</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Unganisha tena picha ya ubora kamili kama hatua moja inayoweza kutenguliwa, kisha funga.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Inatumia…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>Unganisha Tena Luminance huweka picha ya luminance kwenye picha ya rangi, na picha hii ni mono. Bofya picha ya rangi (RGB), kisha iendeshe tena.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Unganisha Tena Luminance inahitaji picha ya pili iliyo wazi ya kutumia kama luminance (L), kwa kawaida ya mono, na hakuna iliyo wazi.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Chanzo cha luminance:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Hali ya Juu</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Hakuna picha ya luminance iliyofunguliwa. Fungua moja ili itumike kama chanzo.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Inasasisha muhtasari…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>Dirisha amilifu halina picha.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Picha lengwa: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Fungua Picha ya Luminance…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Hufungua picha ya L, kisha hurudi hapa ili kuiunganisha tena.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Muhtasari umeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.
+Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
+    </message>
+  </context>
 </TS>

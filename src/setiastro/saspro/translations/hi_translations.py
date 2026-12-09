@@ -26008,3 +26008,57 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'ल्यूमिनेंस पुन: संयोजित करें',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'पूरी छवि का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है; Split मोड में विभाजक रेखा को खींचें।',
+        'Zoom Out': 'ज़ूम आउट',
+        'Zoom In': 'ज़ूम इन',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'पूरी छवि को पूर्वावलोकन में फिट करें और विंडो का आकार बदलने पर भी फिट रखें।',
+        'Auto-stretch preview': 'ऑटो-स्ट्रेच पूर्वावलोकन',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'पूर्वावलोकन को स्ट्रेच करें ताकि लीनियर (बिना स्ट्रेच) डेटा दिखाई दे। केवल प्रदर्शन के लिए: छवि स्वयं कभी स्ट्रेच नहीं होती। छवि लीनियर दिखने पर यह चालू रहता है।',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': "वह रंगीन छवि जिसका ल्यूमिनेंस बदला जाता है। किसी दूसरी छवि का उपयोग करने के लिए, उसकी विंडो पर क्लिक करें और 'ल्यूमिनेंस पुन: संयोजित करें' फिर से खोलें।",
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'ल्यूमिनेंस भार प्रोफ़ाइल:\nनियंत्रित करता है कि Y की गणना/प्रतिस्थापन करते समय R, G, B को कैसे भारित किया जाए।\nसेंसर डेटा के लिए मेल खाता सेंसर चुनें; Rec.709 एक सुरक्षित डिफ़ॉल्ट है।',
+        'Blend strength  (1.0 = full L replacement):': 'ब्लेंड शक्ति  (1.0 = पूर्ण L प्रतिस्थापन):',
+        '▶  Advanced': '▶  उन्नत',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'संतृप्ति बूस्ट  (0.0 = कोई बदलाव नहीं, पुनः संयोजन से पहले लागू):\nL रखे जाने से पहले रंग समृद्ध करता है — नई ल्यूमिनेंस को विकृत नहीं कर सकता।\nऋणात्मक मान संतृप्ति घटाते हैं।',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'क्रोमिनेंस NR  (σ px, 0.0 = अक्षम, पुनः संयोजन से पहले लागू):\nकेवल Cb/Cr को ब्लर करता है — रंग शोर घटाते हुए ल्यूमा विवरण सुरक्षित रखता है।\nसामान्य सीमा: 0.5–3.0 px।',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'शोर-स्तर पेडस्टल  (0.05 = डिफ़ॉल्ट 5% उठान):\nगहरी छाया में लगभग-शून्य ह्यू विकृति रोकता है।\n0.0 = अक्षम (शुद्ध रैखिक स्केलिंग)।',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'हाइलाइट सॉफ़्ट-नी  (0.0 = अक्षम):\nहाइलाइट्स की रक्षा के लिए अत्यधिक-चमकीली स्केलिंग को संपीड़ित करता है।',
+        'Apply': 'लागू करें',
+        'Recombine the full-resolution image as one undoable step, then close.': 'पूर्ण-रिज़ॉल्यूशन छवि को पूर्ववत किए जा सकने वाले एक चरण के रूप में पुन: संयोजित करें, फिर बंद करें।',
+        'Close': 'बंद करें',
+        'Applying…': 'लागू किया जा रहा है…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'ल्यूमिनेंस पुन: संयोजित करें एक ल्यूमिनेंस छवि को रंगीन छवि में डालता है, और यह छवि मोनो है। किसी रंगीन (RGB) छवि पर क्लिक करें, फिर इसे फिर से चलाएँ।',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'ल्यूमिनेंस पुन: संयोजित करें को ल्यूमिनेंस (L) के रूप में उपयोग करने के लिए एक दूसरी खुली छवि चाहिए, आमतौर पर मोनो, और कोई खुली नहीं है।',
+        'Fit': 'फिट',
+        'Luminance source:': 'ल्यूमिनेंस स्रोत:',
+        '▼  Advanced': '▼  उन्नत',
+        'No luminance image is open. Open one to use as the source.': 'कोई ल्यूमिनेंस छवि खुली नहीं है। स्रोत के रूप में उपयोग करने के लिए एक खोलें।',
+        'Updating preview…': 'पूर्वावलोकन अपडेट किया जा रहा है…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "इस डायलॉग द्वारा उपयोग की जा रही एक छवि बंद कर दी गई है। 'ल्यूमिनेंस पुन: संयोजित करें' को फिर से चलाएँ।",
+        'Active window has no image.': 'सक्रिय विंडो में कोई छवि नहीं है।',
+        'Target image: {0}': 'लक्ष्य छवि: {0}',
+        'Open Luminance Image…': 'ल्यूमिनेंस छवि खोलें…',
+        'Opens the L image, then comes back here to recombine it.': 'L छवि खोलता है, फिर उसे पुन: संयोजित करने के लिए यहाँ वापस आता है।',
+        'Preview failed: {0}': 'पूर्वावलोकन विफल: {0}',
+        'Failed: {0}': 'विफल: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': "ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।\nइन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

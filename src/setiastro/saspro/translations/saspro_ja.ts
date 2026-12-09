@@ -103052,4 +103052,163 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <translation>既定値に戻す</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>輝度を再結合</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>画像全体のプレビュー。マウスホイールでズーム、ドラッグでパンします。分割モードでは境界線をドラッグします。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>画像全体をプレビューに合わせ、ウィンドウのサイズを変えても合わせた状態を保ちます。</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>自動ストレッチ プレビュー</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>線形（未ストレッチ）データが見えるようにプレビューをストレッチします。表示のみで、画像自体はストレッチされません。画像が線形に見えるときはオンになります。</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>輝度が置き換えられるカラー画像です。別の画像を使うには、その画像のウィンドウをクリックしてから「輝度を再結合」をもう一度開いてください。</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>輝度の重み付けプロファイル:
+Y の計算/置換時に R、G、B をどう重み付けするかを制御します。
+センサーのデータには一致するセンサーを選択してください。Rec.709 が無難な既定値です。</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>ブレンド強度  (1.0 = L を完全に置換):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  詳細設定</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>彩度ブースト  (0.0 = 変化なし、再結合の前に適用):
+L を置く前に色を豊かにします — 新しい輝度を歪めることはありません。
+負の値で彩度を下げます。</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>クロミナンス NR  (σ px、0.0 = 無効、再結合の前に適用):
+Cb/Cr のみをぼかします — 輝度のディテールを保ちながらカラーノイズを低減します。
+一般的な範囲: 0.5–3.0 px。</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>ノイズフロアのペデスタル  (0.05 = 既定の 5% 持ち上げ):
+深いシャドウでのゼロ付近の色相の偏りを防ぎます。
+0.0 = 無効 (純粋な線形スケーリング)。</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>ハイライトのソフトニー  (0.0 = 無効):
+明るすぎるスケーリングを圧縮してハイライトを保護します。</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>フル解像度の画像を 1 つの元に戻せるステップとして再結合し、閉じます。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>適用中…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>「輝度を再結合」は輝度画像をカラー画像に組み込むものですが、この画像はモノクロです。カラー (RGB) 画像をクリックしてから、もう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>「輝度を再結合」には輝度 (L) として使う 2 枚目の開いている画像 (通常はモノクロ) が必要ですが、開かれていません。</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>輝度ソース:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  詳細設定</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>輝度画像が開かれていません。ソースとして使う画像を開いてください。</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>プレビューを更新中…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>アクティブなウィンドウに画像がありません。</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>対象画像: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>輝度画像を開く…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>L 画像を開いてから、ここに戻って再結合します。</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>プレビューに失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>失敗: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。
+画像に直接ドロップするとヘッドレスで適用します。</translation>
+    </message>
+  </context>
 </TS>

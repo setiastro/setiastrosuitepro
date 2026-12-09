@@ -4282,396 +4282,12 @@ class AstroSuiteProMainWindow(
                 docs.append((sw.windowTitle(), d))
         return docs
 
-    def _recombine_luminance_ui(self, target_doc=None):
-        """Pick a luminance source and recombine into the target document."""
-        from PyQt6.QtWidgets import (
-            QDialog, QVBoxLayout, QHBoxLayout, QLabel, QSlider,
-            QDoubleSpinBox, QDialogButtonBox, QComboBox, QPushButton,
-            QFrame,
-        )
-        from PyQt6.QtCore import Qt
-
-        # ── Resolve target ────────────────────────────────────────────────────
-        if target_doc is None:
-            sw = self.mdi.activeSubWindow()
-            if not sw:
-                self._prompt_open_image(self.tr("Recombine Luminance"))
-                return
-            target_doc = getattr(sw.widget(), "document", None)
-            if target_doc is None or getattr(target_doc, "image", None) is None:
-                QMessageBox.information(self, self.tr("Recombine Luminance"), self.tr("Active window has no image."))
-                return
-
-        tgt_img = np.asarray(target_doc.image)
-        if tgt_img.ndim != 3 or tgt_img.shape[2] != 3:
-            QMessageBox.warning(self, self.tr("Recombine Luminance"),
-                                self.tr("Recombine Luminance puts a luminance image into a color "
-                                        "image, and this image is mono. Click a color (RGB) image, "
-                                        "then run it again."))
-            return
-
-        # ── Gather candidates ─────────────────────────────────────────────────
-        candidates = []
-        for title, d in self._subwindow_docs():
-            if d is target_doc:
-                continue
-            img = getattr(d, "image", None)
-            if img is None:
-                continue
-            if img.ndim == 2 or (img.ndim == 3 and img.shape[2] in (1, 3)):
-                candidates.append((title, d))
-
-        if not candidates:
-            from setiastro.saspro.widgets.action_prompt import Action, ask_action
-            choice = ask_action(
-                self, self.tr("Recombine Luminance"),
-                self.tr("Recombine Luminance needs a second open image to use as the "
-                        "luminance (L), usually a mono one, and none is open."),
-                [Action("open", self.tr("Open Luminance Image…"), "recommended",
-                        self.tr("Opens the L image, then comes back here to recombine it."))],
-                icon="info")
-            if choice != "open":
-                return
-            n_before = len(self.mdi.subWindowList())
-            self.open_files()
-
-            def _retry(d=target_doc, n=n_before):
-                if len(self.mdi.subWindowList()) > n:     # something opened
-                    self._recombine_luminance_ui(target_doc=d)
-            QTimer.singleShot(0, _retry)
-            return
-
-        # ── Dialog ────────────────────────────────────────────────────────────
-        dlg = QDialog(self)
-        dlg.setWindowTitle(self.tr("Recombine Luminance"))
-        dlg.setMinimumWidth(420)
-        lay = QVBoxLayout(dlg)
-
-        # Source selector
-        lay.addWidget(QLabel(self.tr("Luminance source:")))
-        src_combo = QComboBox()
-        for title, d in candidates:
-            src_combo.addItem(title, d)     # item i is candidates[i]
-        for i, (title, d) in enumerate(candidates):
-            img = getattr(d, "image", None)
-            if img is not None and img.ndim == 2:
-                src_combo.setCurrentIndex(i)
-                break
-        lay.addWidget(src_combo)
-        # an image's ⧉ tab dropped on the list picks it (the dialog is
-        # non-modal for this, see dlg.show() below)
-        from setiastro.saspro.view_drop import install_combo_view_drop
-        install_combo_view_drop(src_combo)
-
-        lay.addSpacing(8)
-
-        # ── Luminance weighting profile ───────────────────────────────────────
-        from setiastro.saspro.luminancerecombine import (
-            iter_luma_profiles_by_category,
-            guess_profile_from_metadata,
-            find_sensor_profile_key_by_display_name,
-        )
-
-        lay.addWidget(QLabel(
-            self.tr("Luminance weighting profile:\n"
-            "Controls how R, G, B are weighted when computing/replacing Y.\n"
-            "For sensor data, pick the matching sensor; Rec.709 is a safe default.")
-        ))
-        profile_combo = QComboBox()
-        # Populate grouped by category, using disabled header rows as separators.
-        _current_category: list[str] = []
-        for category_path, key, description, info in iter_luma_profiles_by_category():
-            if category_path != _current_category:
-                if profile_combo.count() > 0:
-                    profile_combo.insertSeparator(profile_combo.count())
-                cat_label = " / ".join(category_path) if category_path else ""
-                header_idx = profile_combo.count()
-                profile_combo.addItem(f"— {cat_label} —")
-                _model = profile_combo.model()
-                _item = _model.item(header_idx) if hasattr(_model, "item") else None
-                if _item is not None:
-                    _item.setEnabled(False)
-                _current_category = list(category_path)
-            profile_combo.addItem(description, userData=key)
-            if info:
-                profile_combo.setItemData(
-                    profile_combo.count() - 1, info, Qt.ItemDataRole.ToolTipRole
-                )
-
-        # Helpers scoped to this dialog ------------------------------------------------
-        def _profile_key_exists(key: str) -> bool:
-            if not key:
-                return False
-            for i in range(profile_combo.count()):
-                if profile_combo.itemData(i) == key:
-                    return True
-            return False
-
-        def _select_profile_key(key: str) -> bool:
-            for i in range(profile_combo.count()):
-                if profile_combo.itemData(i) == key:
-                    profile_combo.setCurrentIndex(i)
-                    return True
-            return False
-
-        def _pick_default_for_source(src_doc_obj) -> str:
-            """
-            Priority:
-              1. Source doc's luma_method metadata (L was extracted with a known method).
-              2. Legacy recovery: source doc's luma_profile display name (for older
-                 extracted-L docs where luma_method was collapsed to 'rec709' but
-                 the sensor name survived in luma_profile).
-              3. Target doc metadata auto-detect (INSTRUME etc.).
-              4. Global self.luma_method (persisted).
-              5. rec709.
-            """
-            src_meta = dict(getattr(src_doc_obj, "metadata", {}) or {})
-
-            src_method = src_meta.get("luma_method")
-            if src_method and _profile_key_exists(str(src_method)):
-                return str(src_method)
-
-            # Legacy recovery for older extracted-L docs
-            legacy_key = find_sensor_profile_key_by_display_name(src_meta.get("luma_profile"))
-            if legacy_key and _profile_key_exists(legacy_key):
-                return legacy_key
-
-            auto_key = guess_profile_from_metadata(getattr(target_doc, "metadata", {}) or {})
-            if auto_key and _profile_key_exists(auto_key):
-                return auto_key
-
-            global_key = getattr(self, "luma_method", None)
-            if global_key and _profile_key_exists(str(global_key)):
-                return str(global_key)
-
-            return "rec709"
-
-        # Track whether the user has manually overridden the auto-selection; once
-        # they do, we stop clobbering their choice when the source combo changes.
-        _user_override = {"value": False}
-
-        def _on_profile_user_changed(_idx):
-            _user_override["value"] = True
-        profile_combo.activated.connect(_on_profile_user_changed)  # activated = user-only
-
-        def _on_source_changed(idx):
-            if _user_override["value"]:
-                return
-            if 0 <= idx < len(candidates):
-                _, new_src_doc = candidates[idx]
-                _select_profile_key(_pick_default_for_source(new_src_doc))
-        src_combo.currentIndexChanged.connect(_on_source_changed)
-
-        # Initial selection based on the source that's currently chosen
-        _initial_src_doc = candidates[src_combo.currentIndex()][1]
-        _select_profile_key(_pick_default_for_source(_initial_src_doc))
-
-        lay.addWidget(profile_combo)
-
-        lay.addSpacing(8)
-
-        # ── Blend ─────────────────────────────────────────────────────────────
-        lay.addWidget(QLabel(self.tr("Blend strength  (1.0 = full L replacement):")))
-
-        def _linked_row(lo, hi, decimals, step, default, scale=100):
-            """Return (row_layout, slider, spinbox). scale controls slider int range."""
-            row = QHBoxLayout()
-            slider = QSlider(Qt.Orientation.Horizontal)
-            slider.setRange(int(round(lo * scale)), int(round(hi * scale)))
-            slider.setValue(int(round(default * scale)))
-            spin = QDoubleSpinBox()
-            spin.setRange(lo, hi)
-            spin.setSingleStep(step)
-            spin.setDecimals(decimals)
-            spin.setValue(default)
-            spin.setFixedWidth(72)
-            slider.valueChanged.connect(lambda v, s=spin, sc=scale: s.setValue(v / sc))
-            spin.valueChanged.connect(lambda v, sl=slider, sc=scale: sl.setValue(int(round(v * sc))))
-            row.addWidget(slider, 1)
-            row.addWidget(spin)
-            return row, slider, spin
-
-        blend_row, blend_slider, blend_spin = _linked_row(0.0, 1.0, 2, 0.05, 1.0)
-        lay.addLayout(blend_row)
-
-        lay.addSpacing(8)
-
-        # ── Advanced (collapsed by default) ───────────────────────────────────
-        adv_btn = QPushButton(self.tr("▶  Advanced"))
-        adv_btn.setCheckable(True)
-        adv_btn.setChecked(False)
-        adv_btn.setFlat(True)
-        adv_btn.setStyleSheet("text-align:left; font-weight:600;")
-        lay.addWidget(adv_btn)
-
-        adv_frame = QFrame()
-        adv_frame.setFrameShape(QFrame.Shape.StyledPanel)
-        adv_frame.setVisible(False)
-        adv_lay = QVBoxLayout(adv_frame)
-        adv_lay.setContentsMargins(8, 6, 8, 6)
-        adv_lay.setSpacing(6)
-
-        # Saturation boost
-        adv_lay.addWidget(QLabel(
-            self.tr("Saturation boost  (0.0 = no change, applied before recombine):\n"
-            "Enriches colour before L is placed — cannot skew the new luminance.\n"
-            "Negative values desaturate.")
-        ))
-        # Range -1.0..3.0, scale=100 → slider -100..300
-        sat_row, sat_slider, sat_spin = _linked_row(-1.0, 3.0, 2, 0.05, 0.0, scale=100)
-        adv_lay.addLayout(sat_row)
-
-        adv_lay.addSpacing(4)
-
-        # Chrominance NR
-        adv_lay.addWidget(QLabel(
-            self.tr("Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\n"
-            "Blurs only Cb/Cr — preserves luma detail while reducing colour noise.\n"
-            "Typical range: 0.5–3.0 px.")
-        ))
-        # Range 0.0..20.0, scale=10 → slider 0..200 (0.1px steps)
-        cnr_row, cnr_slider, cnr_spin = _linked_row(0.0, 20.0, 1, 0.5, 0.0, scale=10)
-        adv_lay.addLayout(cnr_row)
-
-        adv_lay.addSpacing(4)
-
-        # Pedestal
-        adv_lay.addWidget(QLabel(
-            self.tr("Noise-floor pedestal  (0.05 = default 5% lift):\n"
-            "Prevents near-zero hue skew in deep shadows.\n"
-            "0.0 = disabled (pure linear scaling).")
-        ))
-        ped_row, ped_slider, ped_spin = _linked_row(0.0, 0.5, 3, 0.005, 0.05, scale=1000)
-        adv_lay.addLayout(ped_row)
-
-        adv_lay.addSpacing(4)
-
-        # Soft knee
-        adv_lay.addWidget(QLabel(
-            self.tr("Highlight soft-knee  (0.0 = disabled):\n"
-            "Compresses over-bright scaling to protect highlights.")
-        ))
-        knee_row, knee_slider, knee_spin = _linked_row(0.0, 1.0, 2, 0.05, 0.0)
-        adv_lay.addLayout(knee_row)
-
-        lay.addWidget(adv_frame)
-
-        def _toggle_adv(checked):
-            adv_frame.setVisible(checked)
-            adv_btn.setText(self.tr("▼  Advanced") if checked else self.tr("▶  Advanced"))
-            dlg.adjustSize()
-
-        adv_btn.toggled.connect(_toggle_adv)
-
-        lay.addSpacing(8)
-
-        btns = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        btns.accepted.connect(dlg.accept)
-        btns.rejected.connect(dlg.reject)
-
-        # Reset: the slider defaults above, and the profile this dialog picks
-        # for the chosen source on open. The source and the Advanced fold stay.
-        from setiastro.saspro.widgets.factory_reset import (
-            make_reset_button, snapshot_controls, restore_controls)
-        _factory = snapshot_controls(dlg, exclude=(src_combo, profile_combo, adv_btn))
-
-        def _reset_to_factory():
-            restore_controls(_factory)
-            _user_override["value"] = False
-            _select_profile_key(_pick_default_for_source(candidates[src_combo.currentIndex()][1]))
-
-        btn_reset = make_reset_button(dlg)
-        btn_reset.clicked.connect(_reset_to_factory)
-        btns.addButton(btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
-
-        btn_row = QHBoxLayout()
-        btn_row.setContentsMargins(0, 0, 0, 0)
-        btn_help = make_help_button("luminance_recombine", dlg)
-        btn_row.addWidget(btn_help)
-        btn_row.addStretch(1)
-        btn_row.addWidget(btns)
-        lay.addLayout(btn_row)
-
-        def _still_open(d) -> bool:
-            # non-modal: either image may have been closed meanwhile
-            if getattr(d, "image", None) is None:
-                return False
-            try:
-                from setiastro.saspro.headless_utils import unwrap_docproxy
-                dm = getattr(self, "docman", None) or getattr(self, "doc_manager", None)
-                return dm is None or bool(dm.is_doc_valid(unwrap_docproxy(d)))
-            except Exception:
-                return True
-
-        def _apply():
-            # Persist the chosen profile as the new global default
-            _chosen_key = profile_combo.currentData()
-            if _chosen_key:
-                self.luma_method = _chosen_key
-
-            idx               = src_combo.currentIndex()
-            sel_title, src_doc = candidates[idx]
-            blend             = float(blend_spin.value())
-            pedestal          = float(ped_spin.value())
-            soft_knee         = float(knee_spin.value())
-            saturation_boost  = float(sat_spin.value())
-            chrominance_nr    = float(cnr_spin.value())
-
-            if not (_still_open(target_doc) and _still_open(src_doc)):
-                QMessageBox.information(
-                    self, self.tr("Recombine Luminance"),
-                    self.tr("An image this dialog was using has been closed. "
-                            "Run Recombine Luminance again."))
-                return
-
-            # ── Apply ─────────────────────────────────────────────────────────
-            try:
-                from setiastro.saspro.luminancerecombine import (
-                    apply_recombine_to_doc,
-                    _to_float01_strict,
-                )
-
-                src_img = _to_float01_strict(np.asarray(src_doc.image))
-
-                # Dropdown selection is authoritative. apply_recombine_to_doc
-                # calls resolve_luma_profile_weights internally, which handles
-                # sensor:xxx keys → per-sensor weight vectors automatically.
-                method        = profile_combo.currentData() or "rec709"
-                profile_label = profile_combo.currentText()
-
-                apply_recombine_to_doc(
-                    target_doc,
-                    luminance_source_img=src_img,
-                    method=method,
-                    weights=None,
-                    noise_sigma=None,
-                    blend=blend,
-                    soft_knee=soft_knee,
-                    pedestal=pedestal,
-                    saturation_boost=saturation_boost,
-                    chrominance_nr_sigma=chrominance_nr,
-                )
-
-                try:
-                    self._log(
-                        f"Recombine Luminance: '{sel_title}' → '{target_doc.display_name()}'"
-                        f" [{profile_label}] blend={blend:.2f}  pedestal={pedestal:.3f}"
-                        f"  knee={soft_knee:.2f}  sat={saturation_boost:.2f}"
-                        f"  cnr={chrominance_nr:.1f}px"
-                    )
-                except Exception:
-                    pass
-
-            except Exception as e:
-                QMessageBox.critical(self, self.tr("Recombine Luminance"), self.tr("Failed: {0}").format(e))
-
-        # Non-modal, so an image's ⧉ tab can be dragged onto the source list
-        # while the dialog is open. OK applies; Cancel or closing does nothing.
-        dlg.accepted.connect(_apply)
-        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        dlg.show()
+    def _recombine_luminance_ui(self, target_doc=None, preset=None):
+        """Pick a luminance source and recombine into the target document
+        (live-preview dialog in luminancerecombine_dialog.py), seeded from
+        preset when one is given."""
+        from setiastro.saspro.luminancerecombine_dialog import open_recombine_luminance_dialog
+        open_recombine_luminance_dialog(self, target_doc=target_doc, preset=preset or None)
 
     def _rgb_extract_active(self):
         sw = self.mdi.activeSubWindow()
@@ -8439,7 +8055,7 @@ class AstroSuiteProMainWindow(
             if cid == "extract_luminance":
                 self._extract_luminance(doc=None); return
             if cid == "recombine_luminance":
-                self._recombine_luminance_ui(target_doc=None); return
+                self._recombine_luminance_ui(target_doc=None, preset=preset); return
             if cid == "wavescale_hdr":
                 self._open_wavescale_hdr(); return
             if cid == "wavescale_dark_enhance":
@@ -9108,8 +8724,31 @@ class AstroSuiteProMainWindow(
             return
 
         if cid == "recombine_luminance":
-            self._recombine_luminance_ui(target_doc=doc)     # non-modal; OK applies
-            self._log(f"Recombine Luminance: opened for '{target_sw.windowTitle()}'")
+            if not preset:
+                # a bare tool drop: the dialog on that image (non-modal; Apply applies)
+                self._recombine_luminance_ui(target_doc=doc)
+                self._log(f"Recombine Luminance: opened for '{target_sw.windowTitle()}'")
+                return
+            # settings from the dialog's grip or a shortcut: apply them headlessly
+            try:
+                from setiastro.saspro.luminancerecombine import run_recombine_luminance_via_preset
+                src_doc, md = run_recombine_luminance_via_preset(self, dict(preset), target_doc=doc)
+                try:
+                    src_name = src_doc.display_name()
+                except Exception:
+                    src_name = str(preset.get("source_title") or "?")
+                self._log(
+                    f"Recombine Luminance: '{src_name}' → '{target_sw.windowTitle()}' "
+                    f"[{md.get('luma_profile') or md.get('luma_method')}] "
+                    f"blend={float(preset.get('blend', 1.0)):.2f}"
+                    + ("  (through the active mask)" if md.get("masked") else ""))
+                try:
+                    self._remember_last_headless_command(
+                        "recombine_luminance", dict(preset), description="Recombine Luminance")
+                except Exception:
+                    pass
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Recombine Luminance"), str(e))
             return
 
         if cid == "rgb_extract":

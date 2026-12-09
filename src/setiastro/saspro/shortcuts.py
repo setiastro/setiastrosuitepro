@@ -1259,6 +1259,9 @@ def _preset_opener_for_command(command_id: str):
     if command_id == "banding_blaster":
         from setiastro.saspro.banding_blaster import open_banding_blaster_with_preset
         return open_banding_blaster_with_preset
+    if command_id == "recombine_luminance":
+        from setiastro.saspro.luminancerecombine_dialog import open_recombine_luminance_with_preset
+        return open_recombine_luminance_with_preset
     if command_id == "export_fits":
         from setiastro.saspro.export_fits import open_export_fits_with_preset
         return open_export_fits_with_preset

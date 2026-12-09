@@ -1348,8 +1348,10 @@ register(CommandSpec(
     ui_method="_recombine_luminance_ui",
     notes=(
         "Replaces target RGB luminance using another open view (mono or RGB). "
-        "Headless preset may specify the luminance source by title or doc_ptr. "
-        "If omitted, first eligible non-target open doc is used."
+        "Headless preset may specify the luminance source by title or doc_ptr; "
+        "a named source that is not open is an error. If omitted, the first "
+        "mono open image (else the first other one) is used. An active mask on "
+        "the target limits the change to its white areas."
     ),
     presets=[
         # ---- luminance source selection ----
@@ -1377,16 +1379,17 @@ register(CommandSpec(
         # ---- luminance compute method ----
         PresetSpec(
             key="method",
-            type="enum",
+            type="str",
             default="rec709",
-            enum=["rec709", "rec601", "rec2020", "max", "snr", "equal", "median"],
             desc=(
-                "How to compute luminance if the source is RGB. "
+                "Luminance weighting profile. "
                 "rec709/601/2020 use standard weights; "
                 "max uses channel max (narrowband style); "
                 "snr uses noise-weighted mean; "
                 "equal is average RGB; "
-                "median is per-pixel median."
+                "median is per-pixel median; "
+                "'sensor:<name>' keys (e.g. 'sensor:ZWO Seestar S30') use that "
+                "sensor's weights, also for the recombine itself."
             ),
         ),
 
@@ -1420,9 +1423,40 @@ register(CommandSpec(
                 "0 = off, higher compresses extreme up-scaling."
             ),
         ),
+        PresetSpec(
+            key="pedestal",
+            type="float",
+            default=0.05,
+            min=0.0, max=0.5,
+            desc=(
+                "Noise-floor pedestal: lifts both images by this much before "
+                "recombining so near-zero shadows do not skew hue. 0 = pure "
+                "linear scaling."
+            ),
+        ),
+        PresetSpec(
+            key="saturation_boost",
+            type="float",
+            default=0.0,
+            min=-1.0, max=3.0,
+            desc=(
+                "Saturation change applied to the color image before the "
+                "recombine. 0 = none, 1 = double, -1 = grayscale."
+            ),
+        ),
+        PresetSpec(
+            key="chrominance_nr_sigma",
+            type="float",
+            default=0.0,
+            min=0.0, max=20.0,
+            desc=(
+                "Chrominance noise reduction before the recombine: Gaussian "
+                "sigma in pixels on Cb/Cr only. 0 = off; typical 0.5-3."
+            ),
+        ),
     ],
     examples=[
-        # simplest: auto-pick first eligible luminance view
+        # simplest: auto-pick the first mono luminance view
         "ctx.run_command('recombine_luminance', {'method': 'rec709'})",
         # specify a source by title
         "ctx.run_command('recombine_luminance', {'source_title':'M33 — Luminance', 'method':'rec709'})",
@@ -1430,6 +1464,9 @@ register(CommandSpec(
         "ctx.run_command('recombine_luminance', {'source_title':'NB Stars', 'method':'max', 'blend':1.0})",
         # custom weights + mild highlight protection
         "ctx.run_command('recombine_luminance', {'weights':[0.2,0.7,0.1], 'soft_knee':0.15})",
+        # the Advanced settings: saturation, chroma NR, pedestal
+        "ctx.run_command('recombine_luminance', {'source_title':'Lum', 'saturation_boost':0.3, "
+        "'chrominance_nr_sigma':1.5, 'pedestal':0.05})",
     ],
     supports_mono=False,
     supports_rgb=True,

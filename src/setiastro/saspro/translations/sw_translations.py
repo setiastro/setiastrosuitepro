@@ -26158,3 +26158,57 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'Unganisha Tena Luminance',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'Muhtasari wa picha nzima. Gurudumu la kipanya hukuza, kuvuta husogeza; katika hali ya Gawanya, vuta mstari wa kugawanya.',
+        'Zoom Out': 'Punguza',
+        'Zoom In': 'Kuza',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'Toshea picha nzima kwenye onyesho la awali na uiweke ikitoshea dirisha linapobadilishwa ukubwa.',
+        'Auto-stretch preview': 'Onyesho la awali la auto-stretch',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'Nyoosha onyesho la awali ili data ya linear (isiyonyooshwa) ionekane. Kwa kuonyesha tu: picha yenyewe hainyooshwi kamwe. Huwashwa picha inapoonekana kuwa linear.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': "Picha ya rangi ambayo luminance yake inabadilishwa. Ili kutumia nyingine, bofya dirisha lake kisha ufungue 'Unganisha Tena Luminance' tena.",
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Wasifu wa uzito wa luminance:\nHudhibiti jinsi R, G, B zinavyopimwa uzito wakati wa kukokotoa/kubadilisha Y.\nKwa data ya sensor, chagua sensor inayolingana; Rec.709 ni chaguo-msingi salama.',
+        'Blend strength  (1.0 = full L replacement):': 'Nguvu ya mchanganyiko  (1.0 = kubadilisha L kikamilifu):',
+        '▶  Advanced': '▶  Hali ya Juu',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Ongezeko la ukolezi  (0.0 = hakuna mabadiliko, hutumika kabla ya kuunganisha tena):\nHuboresha rangi kabla L haijawekwa — haiwezi kupotosha luminance mpya.\nThamani hasi hupunguza ukolezi.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Chrominance NR  (σ px, 0.0 = imezimwa, hutumika kabla ya kuunganisha tena):\nHutia ukungu Cb/Cr pekee — huhifadhi maelezo ya luma huku ikipunguza kelele ya rangi.\nMasafa ya kawaida: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Pedestal ya kiwango cha kelele  (0.05 = chaguo-msingi la kuinua 5%):\nHuzuia upotoshaji wa hue karibu na sifuri kwenye vivuli vya kina.\n0.0 = imezimwa (scaling ya linear tupu).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Highlight soft-knee  (0.0 = imezimwa):\nHubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.',
+        'Apply': 'Tumia',
+        'Recombine the full-resolution image as one undoable step, then close.': 'Unganisha tena picha ya ubora kamili kama hatua moja inayoweza kutenguliwa, kisha funga.',
+        'Close': 'Funga',
+        'Applying…': 'Inatumia…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'Unganisha Tena Luminance huweka picha ya luminance kwenye picha ya rangi, na picha hii ni mono. Bofya picha ya rangi (RGB), kisha iendeshe tena.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'Unganisha Tena Luminance inahitaji picha ya pili iliyo wazi ya kutumia kama luminance (L), kwa kawaida ya mono, na hakuna iliyo wazi.',
+        'Fit': 'Toshea',
+        'Luminance source:': 'Chanzo cha luminance:',
+        '▼  Advanced': '▼  Hali ya Juu',
+        'No luminance image is open. Open one to use as the source.': 'Hakuna picha ya luminance iliyofunguliwa. Fungua moja ili itumike kama chanzo.',
+        'Updating preview…': 'Inasasisha muhtasari…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.",
+        'Active window has no image.': 'Dirisha amilifu halina picha.',
+        'Target image: {0}': 'Picha lengwa: {0}',
+        'Open Luminance Image…': 'Fungua Picha ya Luminance…',
+        'Opens the L image, then comes back here to recombine it.': 'Hufungua picha ya L, kisha hurudi hapa ili kuiunganisha tena.',
+        'Preview failed: {0}': 'Muhtasari umeshindwa: {0}',
+        'Failed: {0}': 'Imeshindwa: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.\nIdondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

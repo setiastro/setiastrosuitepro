@@ -104401,4 +104401,163 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <translation>Відновити стандартні</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>Рекомбінувати яскравість</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Перегляд усього зображення. Коліщатко миші змінює масштаб, перетягування панорамує; у режимі «Розділення» перетягуйте лінію роздільника.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Вписати все зображення в перегляд і тримати його вписаним під час зміни розміру вікна.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Авто-стретч перегляду</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Розтягнути попередній перегляд, щоб лінійні (нерозтягнуті) дані було видно. Лише для показу: саме зображення ніколи не розтягується. Увімкнено, коли зображення виглядає лінійним.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>Кольорове зображення, яскравість якого замінюється. Щоб використати інше, клацніть його вікно й відкрийте «Рекомбінувати яскравість» знову.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Профіль зважування яскравості:
+Керує вагами R, G, B під час обчислення/заміни Y.
+Для даних сенсора виберіть відповідний сенсор; Rec.709 — безпечне типове значення.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Сила змішування  (1.0 = повна заміна L):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Додатково</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Підсилення насиченості  (0.0 = без змін, застосовується перед об'єднанням):
+Збагачує колір перед розміщенням L — не може спотворити нову яскравість.
+Від'ємні значення знижують насиченість.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Шумозаглушення колірності  (σ px, 0.0 = вимкнено, застосовується перед об'єднанням):
+Розмиває лише Cb/Cr — зберігає деталі яскравості, зменшуючи кольоровий шум.
+Типовий діапазон: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>П'єдестал рівня шуму  (0.05 = типовий підйом на 5%):
+Запобігає спотворенню відтінку біля нуля в глибоких тінях.
+0.0 = вимкнено (чисто лінійне масштабування).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>М'яке коліно світлих ділянок  (0.0 = вимкнено):
+Стискає надмірно яскраве масштабування, щоб захистити світлі ділянки.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Застосувати</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Рекомбінувати зображення в повній роздільній здатності одним кроком, який можна скасувати, потім закрити.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Застосування…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>«Рекомбінувати яскравість» вставляє зображення яскравості в кольорове зображення, а це зображення монохромне. Клацніть кольорове (RGB) зображення, потім запустіть знову.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>«Рекомбінувати яскравість» потребує другого відкритого зображення для яскравості (L), зазвичай монохромного, а такого не відкрито.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Джерело яскравості:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Додатково</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Жодне зображення яскравості не відкрите. Відкрийте одне, щоб використати як джерело.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Оновлення перегляду…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Зображення, яке використовував цей діалог, закрито. Запустіть «Рекомбінувати яскравість» ще раз.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>Активне вікно не містить зображення.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Цільове зображення: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Відкрити зображення яскравості…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Відкриває зображення L, потім повертається сюди для рекомбінації.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Помилка перегляду: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Помилка: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Перетягніть на робочий стіл, щоб створити ярлик «Рекомбінувати яскравість» з саме цими налаштуваннями, разом із джерелом яскравості.
+Перетягніть прямо на зображення, щоб застосувати їх без інтерфейсу.</translation>
+    </message>
+  </context>
 </TS>

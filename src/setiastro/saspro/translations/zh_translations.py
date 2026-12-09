@@ -26112,3 +26112,57 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': '重新合成亮度',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': '整幅图像的预览。鼠标滚轮缩放，拖动平移；在分屏模式下，拖动分隔线。',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': '使整幅图像适合预览，并在窗口大小改变时保持适合。',
+        'Auto-stretch preview': '自动拉伸预览',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': '拉伸预览，使线性（未拉伸）数据可见。仅用于显示：图像本身不会被拉伸。图像看起来是线性时默认开启。',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': '其亮度将被替换的彩色图像。要使用其他图像，请单击该图像的窗口，然后重新打开“重新合成亮度”。',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': '亮度加权配置：\n控制计算/替换 Y 时 R、G、B 的权重。\n对于传感器数据，请选择匹配的传感器；Rec.709 是安全的默认值。',
+        'Blend strength  (1.0 = full L replacement):': '混合强度  （1.0 = 完全替换 L）：',
+        '▶  Advanced': '▶  高级',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': '饱和度增强  （0.0 = 不变，在重新合成前应用）：\n在放置 L 之前增强颜色——不会使新的亮度产生偏差。\n负值会降低饱和度。',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': '色度降噪  （σ px，0.0 = 禁用，在重新合成前应用）：\n仅模糊 Cb/Cr——在降低色彩噪声的同时保留亮度细节。\n典型范围：0.5–3.0 px。',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': '噪声底基座  （0.05 = 默认提升 5%）：\n防止深暗部中接近零的色相偏移。\n0.0 = 禁用（纯线性缩放）。',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': '高光软拐点  （0.0 = 禁用）：\n压缩过亮的缩放以保护高光。',
+        'Apply': '应用',
+        'Recombine the full-resolution image as one undoable step, then close.': '以一个可撤销步骤对全分辨率图像进行重新合成，然后关闭。',
+        'Close': '关闭',
+        'Applying…': '正在应用…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '重新合成亮度会将亮度图像放入彩色图像中，而此图像为单色。请单击一幅彩色（RGB）图像，然后重新运行。',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': '重新合成亮度需要另一幅已打开的图像作为亮度（L），通常为单色图像，但当前没有打开的图像。',
+        'Fit': '适应',
+        'Luminance source:': '亮度来源：',
+        '▼  Advanced': '▼  高级',
+        'No luminance image is open. Open one to use as the source.': '没有打开的亮度图像。请打开一幅用作来源。',
+        'Updating preview…': '正在更新预览…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': '此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。',
+        'Active window has no image.': '活动窗口中没有图像。',
+        'Target image: {0}': '目标图像：{0}',
+        'Open Luminance Image…': '打开亮度图像…',
+        'Opens the L image, then comes back here to recombine it.': '打开 L 图像，然后返回此处进行重新合成。',
+        'Preview failed: {0}': '预览失败：{0}',
+        'Failed: {0}': '失败：{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': '拖到画布上以使用这些完全相同的设置（包括亮度来源）创建“重新合成亮度”快捷方式。\n直接拖放到图像上即可无头应用。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

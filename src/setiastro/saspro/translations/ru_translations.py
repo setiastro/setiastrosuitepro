@@ -25870,3 +25870,56 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'Предпросмотр всего изображения. Колесо мыши — масштаб, перетаскивание — панорамирование; в режиме «Разделение» перетаскивайте линию раздела.',
+        'Zoom Out': 'Уменьшить',
+        'Zoom In': 'Увеличить',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'Вписать все изображение в предпросмотр и сохранять вписывание при изменении размера окна.',
+        'Auto-stretch preview': 'Авто-растяжение превью',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'Растянуть превью, чтобы были видны линейные (нерастянутые) данные. Только для отображения: само изображение никогда не растягивается. Включено, когда изображение выглядит линейным.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': 'Цветное изображение, яркость которого заменяется. Чтобы использовать другое, щелкните по его окну и снова откройте «Рекомбинацию яркости».',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Профиль весов яркости:\nОпределяет, как взвешиваются R, G, B при вычислении/замене Y.\nДля данных сенсора выберите соответствующий сенсор; Rec.709 — безопасный вариант по умолчанию.',
+        'Blend strength  (1.0 = full L replacement):': 'Сила смешивания  (1.0 = полная замена L):',
+        '▶  Advanced': '▶  Дополнительно',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Усиление насыщенности  (0.0 = без изменений, применяется до рекомбинации):\nОбогащает цвет до размещения L — не может исказить новую яркость.\nОтрицательные значения уменьшают насыщенность.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Шумоподавление цветности  (σ px, 0.0 = выкл., применяется до рекомбинации):\nРазмывает только Cb/Cr — сохраняет детали яркости, уменьшая цветовой шум.\nТипичный диапазон: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Пьедестал уровня шума  (0.05 = по умолчанию, подъем 5%):\nПредотвращает сдвиг оттенка около нуля в глубоких тенях.\n0.0 = выкл. (чисто линейное масштабирование).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Мягкое колено светов  (0.0 = выкл.):\nСжимает чрезмерно яркое масштабирование, защищая света.',
+        'Apply': 'Применить',
+        'Recombine the full-resolution image as one undoable step, then close.': 'Рекомбинировать изображение в полном разрешении одним отменяемым шагом, затем закрыть.',
+        'Close': 'Закрыть',
+        'Applying…': 'Применение…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '«Рекомбинация яркости» помещает изображение яркости в цветное изображение, а это изображение монохромное. Щелкните по цветному (RGB) изображению, затем запустите снова.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'Для «Рекомбинации яркости» нужно второе открытое изображение в качестве яркости (L), обычно монохромное, а такого нет.',
+        'Fit': 'Вписать',
+        'Luminance source:': 'Источник яркости:',
+        '▼  Advanced': '▼  Дополнительно',
+        'No luminance image is open. Open one to use as the source.': 'Ни одно изображение яркости не открыто. Откройте одно, чтобы использовать его как источник.',
+        'Updating preview…': 'Обновление превью…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Изображение, которое использовал этот диалог, было закрыто. Запустите «Рекомбинацию яркости» ещё раз.',
+        'Active window has no image.': 'В активном окне нет изображения.',
+        'Target image: {0}': 'Целевое изображение: {0}',
+        'Open Luminance Image…': 'Открыть изображение яркости…',
+        'Opens the L image, then comes back here to recombine it.': 'Открывает изображение L, затем возвращается сюда для рекомбинации.',
+        'Preview failed: {0}': 'Ошибка предпросмотра: {0}',
+        'Failed: {0}': 'Ошибка: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'Перетащите на холст, чтобы создать ярлык «Рекомбинация яркости» с этими настройками, включая источник яркости.\nПеретащите прямо на изображение, чтобы применить их без диалога.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

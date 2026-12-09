@@ -26040,3 +26040,57 @@ _ADDITIONS_2026_12_09_LUNAR_MARIA = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': '輝度を再結合',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': '画像全体のプレビュー。マウスホイールでズーム、ドラッグでパンします。分割モードでは境界線をドラッグします。',
+        'Zoom Out': 'ズームアウト',
+        'Zoom In': 'ズームイン',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': '画像全体をプレビューに合わせ、ウィンドウのサイズを変えても合わせた状態を保ちます。',
+        'Auto-stretch preview': '自動ストレッチ プレビュー',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': '線形（未ストレッチ）データが見えるようにプレビューをストレッチします。表示のみで、画像自体はストレッチされません。画像が線形に見えるときはオンになります。',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': '輝度が置き換えられるカラー画像です。別の画像を使うには、その画像のウィンドウをクリックしてから「輝度を再結合」をもう一度開いてください。',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': '輝度の重み付けプロファイル:\nY の計算/置換時に R、G、B をどう重み付けするかを制御します。\nセンサーのデータには一致するセンサーを選択してください。Rec.709 が無難な既定値です。',
+        'Blend strength  (1.0 = full L replacement):': 'ブレンド強度  (1.0 = L を完全に置換):',
+        '▶  Advanced': '▶  詳細設定',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': '彩度ブースト  (0.0 = 変化なし、再結合の前に適用):\nL を置く前に色を豊かにします — 新しい輝度を歪めることはありません。\n負の値で彩度を下げます。',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'クロミナンス NR  (σ px、0.0 = 無効、再結合の前に適用):\nCb/Cr のみをぼかします — 輝度のディテールを保ちながらカラーノイズを低減します。\n一般的な範囲: 0.5–3.0 px。',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'ノイズフロアのペデスタル  (0.05 = 既定の 5% 持ち上げ):\n深いシャドウでのゼロ付近の色相の偏りを防ぎます。\n0.0 = 無効 (純粋な線形スケーリング)。',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'ハイライトのソフトニー  (0.0 = 無効):\n明るすぎるスケーリングを圧縮してハイライトを保護します。',
+        'Apply': '適用',
+        'Recombine the full-resolution image as one undoable step, then close.': 'フル解像度の画像を 1 つの元に戻せるステップとして再結合し、閉じます。',
+        'Close': '閉じる',
+        'Applying…': '適用中…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '「輝度を再結合」は輝度画像をカラー画像に組み込むものですが、この画像はモノクロです。カラー (RGB) 画像をクリックしてから、もう一度実行してください。',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': '「輝度を再結合」には輝度 (L) として使う 2 枚目の開いている画像 (通常はモノクロ) が必要ですが、開かれていません。',
+        'Fit': 'フィット',
+        'Luminance source:': '輝度ソース:',
+        '▼  Advanced': '▼  詳細設定',
+        'No luminance image is open. Open one to use as the source.': '輝度画像が開かれていません。ソースとして使う画像を開いてください。',
+        'Updating preview…': 'プレビューを更新中…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。',
+        'Active window has no image.': 'アクティブなウィンドウに画像がありません。',
+        'Target image: {0}': '対象画像: {0}',
+        'Open Luminance Image…': '輝度画像を開く…',
+        'Opens the L image, then comes back here to recombine it.': 'L 画像を開いてから、ここに戻って再結合します。',
+        'Preview failed: {0}': 'プレビューに失敗しました: {0}',
+        'Failed: {0}': '失敗: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。\n画像に直接ドロップするとヘッドレスで適用します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -103237,4 +103237,163 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <translation>恢复默认值</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>重新合成亮度</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>整幅图像的预览。鼠标滚轮缩放，拖动平移；在分屏模式下，拖动分隔线。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>使整幅图像适合预览，并在窗口大小改变时保持适合。</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>自动拉伸预览</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>拉伸预览，使线性（未拉伸）数据可见。仅用于显示：图像本身不会被拉伸。图像看起来是线性时默认开启。</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>其亮度将被替换的彩色图像。要使用其他图像，请单击该图像的窗口，然后重新打开“重新合成亮度”。</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>亮度加权配置：
+控制计算/替换 Y 时 R、G、B 的权重。
+对于传感器数据，请选择匹配的传感器；Rec.709 是安全的默认值。</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>混合强度  （1.0 = 完全替换 L）：</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  高级</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>饱和度增强  （0.0 = 不变，在重新合成前应用）：
+在放置 L 之前增强颜色——不会使新的亮度产生偏差。
+负值会降低饱和度。</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>色度降噪  （σ px，0.0 = 禁用，在重新合成前应用）：
+仅模糊 Cb/Cr——在降低色彩噪声的同时保留亮度细节。
+典型范围：0.5–3.0 px。</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>噪声底基座  （0.05 = 默认提升 5%）：
+防止深暗部中接近零的色相偏移。
+0.0 = 禁用（纯线性缩放）。</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>高光软拐点  （0.0 = 禁用）：
+压缩过亮的缩放以保护高光。</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>应用</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>以一个可撤销步骤对全分辨率图像进行重新合成，然后关闭。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>正在应用…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>重新合成亮度会将亮度图像放入彩色图像中，而此图像为单色。请单击一幅彩色（RGB）图像，然后重新运行。</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>重新合成亮度需要另一幅已打开的图像作为亮度（L），通常为单色图像，但当前没有打开的图像。</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>亮度来源：</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  高级</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>没有打开的亮度图像。请打开一幅用作来源。</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>正在更新预览…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>活动窗口中没有图像。</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>目标图像：{0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>打开亮度图像…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>打开 L 图像，然后返回此处进行重新合成。</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>预览失败：{0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>失败：{0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>拖到画布上以使用这些完全相同的设置（包括亮度来源）创建“重新合成亮度”快捷方式。
+直接拖放到图像上即可无头应用。</translation>
+    </message>
+  </context>
 </TS>

@@ -122,6 +122,18 @@ def _report_startup_crash(tb: str) -> None:
 
 
 def entry(argv: list[str] | None = None) -> int:
+    # matplotlib: a per-user font cache in frozen builds, and a guarded macOS
+    # font listing (config_bootstrap). The one step ahead of freeze_support():
+    # spawned workers stop there, and some import matplotlib (the Magnitude
+    # tool's catalog query) -- on a Mac whose font listing comes back without
+    # "_items" that import used to kill the worker, and SASpro's own start.
+    # Standard library only; it must never stop a start.
+    try:
+        from setiastro.saspro.config_bootstrap import ensure_mpl_config_dir
+        ensure_mpl_config_dir()
+    except Exception:
+        pass
+
     # Catch multiprocessing spawn children FIRST — before anything else runs.
     # In a frozen build, every ProcessPool worker re-execs this EXE and ends
     # up back in entry() (the shim's `raise SystemExit(entry())`). This call

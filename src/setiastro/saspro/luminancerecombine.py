@@ -10,7 +10,10 @@ import numpy as np
 
 # Shared utilities
 from setiastro.saspro.widgets.image_utils import (
+    blend_with_mask as _blend_with_mask,
     extract_mask_from_document as _active_mask_array_from_doc,
+    extract_mask_resized as _extract_mask_resized,
+    run_row_blocks as _run_row_blocks,
     to_float01_strict as _to_float01_strict,
 )
 
@@ -431,48 +434,61 @@ def recombine_luminance_linear_scale(
         0.0 disables the lift entirely (pure linear scaling).
  
     Optional: blend (mix with original) and highlight soft-knee protection.
+
+    Every step is per pixel, so it runs in row blocks on threads (numpy
+    releases the GIL): the same expression per block, the same values as one
+    whole-image pass, several times faster on a large frame.
     """
-    rgb = _to_float01_strict(target_rgb)
-    if rgb.ndim != 3 or rgb.shape[2] != 3:
+    tgt = np.asarray(target_rgb)
+    if tgt.ndim != 3 or tgt.shape[2] != 3:
         raise ValueError("Recombine Luminance requires an RGB target image.")
- 
-    H, W, _ = rgb.shape
-    L = new_L.astype(np.float32)
-    if L.shape[:2] != (H, W):
-        L = cv2.resize(L, (W, H), interpolation=cv2.INTER_LINEAR)
- 
+
+    H, W, _ = tgt.shape
+    L_in = np.asarray(new_L)
+    if L_in.shape[:2] != (H, W):
+        L_in = cv2.resize(L_in.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+
     w = np.asarray(weights, dtype=np.float32)
     if w.shape != (3,):
         raise ValueError("weights must be length-3 for RGB recombine.")
- 
+
     p = float(np.clip(pedestal, 0.0, 0.5))   # clamp to sane range
     denom = 1.0 + p
- 
-    if p > 0.0:
-        rgb_p = (rgb + p) / denom
-        L_p   = (L   + p) / denom
-    else:
-        rgb_p = rgb
-        L_p   = L
- 
-    Y = rgb_p[..., 0]*w[0] + rgb_p[..., 1]*w[1] + rgb_p[..., 2]*w[2]
-    s = L_p / (Y + eps)
- 
-    if highlight_soft_knee > 0.0:
-        k = np.clip(highlight_soft_knee, 0.0, 1.0)
-        s = s / (1.0 + k*(s - 1.0))
- 
-    out = rgb_p * s[..., None]
- 
-    if p > 0.0:
-        out = out * denom - p
- 
-    out = np.clip(out, 0.0, 1.0)
- 
-    if 0.0 <= blend < 1.0:
-        out = rgb*(1.0 - blend) + out*blend
- 
-    return out.astype(np.float32, copy=False)
+    k = np.clip(highlight_soft_knee, 0.0, 1.0) if highlight_soft_knee > 0.0 else None
+    out = np.empty((H, W, 3), dtype=np.float32)
+
+    def _block(r0, r1):
+        rgb = _to_float01_strict(tgt[r0:r1])
+        L = L_in[r0:r1].astype(np.float32)
+
+        if p > 0.0:
+            rgb_p = (rgb + p) / denom
+            L_p   = (L   + p) / denom
+        else:
+            rgb_p = rgb
+            L_p   = L
+
+        Y = rgb_p[..., 0]*w[0] + rgb_p[..., 1]*w[1] + rgb_p[..., 2]*w[2]
+        s = L_p / (Y + eps)
+
+        if k is not None:
+            s = s / (1.0 + k*(s - 1.0))
+
+        o = rgb_p * s[..., None]
+
+        if p > 0.0:
+            o = o * denom - p
+
+        o = np.clip(o, 0.0, 1.0)
+
+        if 0.0 <= blend < 1.0:
+            o = rgb*(1.0 - blend) + o*blend
+
+        out[r0:r1] = o
+
+    # ~256K pixels per block: long numpy chains stay in cache
+    _run_row_blocks(H, _block, block=max(1, (1 << 18) // max(1, W)))
+    return out
 
 
 def _resolve_active_doc_from(main, target_doc=None):
@@ -512,51 +528,51 @@ def _chrominance_nr(rgb: np.ndarray, sigma: float) -> np.ndarray:
     if sigma < 0.1:
         return rgb
 
-    f = np.clip(rgb, 0.0, 1.0).astype(np.float32)
+    # The colour conversions are per pixel and run in row blocks on threads
+    # (same values as one whole-image pass); only the blur is global.
+    src = np.asarray(rgb)
+    H, W = src.shape[:2]
+    blk = max(1, (1 << 18) // max(1, W))
+    Y  = np.empty((H, W), dtype=np.float32)
+    Cb = np.empty((H, W), dtype=np.float32)
+    Cr = np.empty((H, W), dtype=np.float32)
 
-    # YCbCr in float [0,1]: standard matrix (BT.601, good enough for pre-processing)
-    Y  =  0.299*f[...,0] + 0.587*f[...,1] + 0.114*f[...,2]
-    Cb = -0.16875*f[...,0] - 0.33126*f[...,1] + 0.5*f[...,2] + 0.5
-    Cr =  0.5*f[...,0] - 0.41869*f[...,1] - 0.08131*f[...,2] + 0.5
+    def _forward(r0, r1):
+        f = np.clip(src[r0:r1], 0.0, 1.0).astype(np.float32)
+        # YCbCr in float [0,1]: standard matrix (BT.601, good enough for pre-processing)
+        Y[r0:r1]  =  0.299*f[...,0] + 0.587*f[...,1] + 0.114*f[...,2]
+        Cb[r0:r1] = -0.16875*f[...,0] - 0.33126*f[...,1] + 0.5*f[...,2] + 0.5
+        Cr[r0:r1] =  0.5*f[...,0] - 0.41869*f[...,1] - 0.08131*f[...,2] + 0.5
+
+    _run_row_blocks(H, _forward, block=blk)
 
     ksize = int(sigma * 6) | 1   # nearest odd integer ≥ 6σ
     ksize = max(ksize, 3)
     Cb_b = cv2.GaussianBlur(Cb, (ksize, ksize), sigma)
     Cr_b = cv2.GaussianBlur(Cr, (ksize, ksize), sigma)
 
-    # Back to RGB (inverse of the forward matrix above)
-    Cb_s = Cb_b - 0.5
-    Cr_s = Cr_b - 0.5
-    R = Y                   + 1.402   * Cr_s
-    G = Y - 0.34414 * Cb_s - 0.71414 * Cr_s
-    B = Y + 1.772   * Cb_s
+    out = np.empty((H, W, 3), dtype=np.float32)
 
-    return np.clip(np.stack([R, G, B], axis=-1), 0.0, 1.0).astype(np.float32)
+    def _inverse(r0, r1):
+        # Back to RGB (inverse of the forward matrix above)
+        y = Y[r0:r1]
+        Cb_s = Cb_b[r0:r1] - 0.5
+        Cr_s = Cr_b[r0:r1] - 0.5
+        R = y                   + 1.402   * Cr_s
+        G = y - 0.34414 * Cb_s - 0.71414 * Cr_s
+        B = y + 1.772   * Cb_s
+        out[r0:r1] = np.clip(np.stack([R, G, B], axis=-1), 0.0, 1.0)
 
-def apply_recombine_to_doc(
-    target_doc,
-    luminance_source_img: np.ndarray,
-    method: str = "rec709",
-    weights: Optional[np.ndarray] = None,
-    noise_sigma: Optional[np.ndarray] = None,
-    blend: float = 1.0,
-    soft_knee: float = 0.0,
-    pedestal: float = 0.05,
-    saturation_boost: float = 0.0,
-    chrominance_nr_sigma: float = 0.0,
-):
+    _run_row_blocks(H, _inverse, block=blk)
+    return out
+
+def recombine_weights(method: str | None, weights=None):
+    """What a profile key means for the recombine.
+
+    Returns (resolved_method, w, profile_name, recombine_w): w is the profile's
+    (or the caller's) RGB weight vector or None, recombine_w the vector the
+    per-pixel scale uses (w, else the standard matrix the method names).
     """
-    Overwrite target_doc.image by recombining with luminance from source (RGB or mono).
-    Uses linear scaling recombine; honors destination mask if present.
-
-    Pre-recombine pipeline (applied to the target RGB before luma extraction):
-      1. Saturation boost  (saturation_boost > 0 → richer color)
-      2. Chrominance NR   (chrominance_nr_sigma > 0 → blur Cb/Cr only)
-    Both operate on the RGB target before luminance is measured, so they
-    cannot skew the new luma that gets placed.
-    """
-    base = _to_float01_strict(np.asarray(target_doc.image))
-
     # Resolve profile (sensor profiles return weights w)
     resolved_method, w, profile_name = resolve_luma_profile_weights(method)
 
@@ -570,27 +586,6 @@ def apply_recombine_to_doc(
         if w.size != 3:
             w = None
 
-    # ── Pre-recombine colour processing ─────────────────────────────────────
-    # Saturation boost first (changes colour richness, not luminance structure)
-    rgb_pre = _boost_saturation(base, saturation_boost)
-
-    # Chrominance NR second (blurs Cb/Cr, leaving Y untouched)
-    rgb_pre = _chrominance_nr(rgb_pre, chrominance_nr_sigma)
-    # ────────────────────────────────────────────────────────────────────────
-
-    # Build L from source
-    src = _to_float01_strict(luminance_source_img)
-    if src.ndim == 2 or (src.ndim == 3 and src.shape[2] == 1):
-        L = src if src.ndim == 2 else src[..., 0]
-    else:
-        ns = None
-        if resolved_method == "snr":
-            if noise_sigma is not None:
-                ns = np.asarray(noise_sigma, dtype=np.float32).reshape(-1)
-            else:
-                ns = _estimate_noise_sigma_per_channel(src)
-        L = compute_luminance(src, method=resolved_method, weights=w, noise_sigma=ns)
-
     # Recombine weight vector
     if w is not None and w.size == 3:
         recombine_w = w
@@ -601,6 +596,61 @@ def apply_recombine_to_doc(
             recombine_w = _LUMA_REC2020
         else:
             recombine_w = _LUMA_REC709
+    return resolved_method, w, profile_name, recombine_w
+
+
+def source_luminance(luminance_source_img, resolved_method: str, w=None, noise_sigma=None) -> np.ndarray:
+    """The L plane a source gives: a mono image as is, a colour one through
+    compute_luminance with the resolved method (and per-channel noise for
+    "snr", measured on the whole source when not given)."""
+    src = _to_float01_strict(luminance_source_img)
+    if src.ndim == 2 or (src.ndim == 3 and src.shape[2] == 1):
+        return src if src.ndim == 2 else src[..., 0]
+    ns = None
+    if resolved_method == "snr":
+        if noise_sigma is not None:
+            ns = np.asarray(noise_sigma, dtype=np.float32).reshape(-1)
+        else:
+            ns = _estimate_noise_sigma_per_channel(src)
+    return compute_luminance(src, method=resolved_method, weights=w, noise_sigma=ns)
+
+
+def recombine_luminance_compute(
+    base_img: np.ndarray,
+    luminance_source_img: np.ndarray,
+    method: str = "rec709",
+    weights: Optional[np.ndarray] = None,
+    noise_sigma: Optional[np.ndarray] = None,
+    blend: float = 1.0,
+    soft_knee: float = 0.0,
+    pedestal: float = 0.05,
+    saturation_boost: float = 0.0,
+    chrominance_nr_sigma: float = 0.0,
+):
+    """
+    Recombine an RGB image with the luminance of a source (RGB or mono).
+    Returns (float32 RGB result, metadata dict); touches no document.
+
+    Pre-recombine pipeline (applied to the target RGB before luma extraction):
+      1. Saturation boost  (saturation_boost > 0 → richer color)
+      2. Chrominance NR   (chrominance_nr_sigma > 0 → blur Cb/Cr only)
+    Both operate on the RGB target before luminance is measured, so they
+    cannot skew the new luma that gets placed.
+    """
+    resolved_method, w, profile_name, recombine_w = recombine_weights(method, weights)
+
+    # ── Pre-recombine colour processing ─────────────────────────────────────
+    # Saturation boost first (changes colour richness, not luminance structure),
+    # then chrominance NR (blurs Cb/Cr, leaving Y untouched). With both off
+    # the target goes straight to the recombine, which reads it per block.
+    rgb_pre = base_img
+    if abs(saturation_boost) >= 1e-4 or chrominance_nr_sigma >= 0.1:
+        rgb_pre = _to_float01_strict(np.asarray(base_img))
+        rgb_pre = _boost_saturation(rgb_pre, saturation_boost)
+        rgb_pre = _chrominance_nr(rgb_pre, chrominance_nr_sigma)
+    # ────────────────────────────────────────────────────────────────────────
+
+    L = source_luminance(luminance_source_img, resolved_method, w, noise_sigma)
 
     # Recombine against the pre-processed RGB (not the raw base)
     replaced = recombine_luminance_linear_scale(
@@ -622,27 +672,130 @@ def apply_recombine_to_doc(
         md["saturation_boost"] = float(saturation_boost)
     if chrominance_nr_sigma > 0.0:
         md["chrominance_nr_sigma"] = float(chrominance_nr_sigma)
+    return replaced, md
 
+
+def target_mask(doc, H: int, W: int):
+    """The destination's active mask on an (H, W) grid, float32 in [0, 1]
+    (white = recombine, black = leave as is), or None when it has none."""
+    try:
+        # the document as given: view proxies forward the mask attributes,
+        # and unwrapping would take a preview tab's parent mask
+        return _extract_mask_resized(doc, int(H), int(W))
+    except Exception:
+        return None
+
+
+def blend_through_mask(base_img, out: np.ndarray, mask) -> np.ndarray:
+    """base*(1-M) + out*M, the masked blend every SASpro tool uses, in row
+    blocks on threads (same values as one whole-image blend_with_mask).
+    base_img is the untouched target; mask None returns out."""
+    if mask is None:
+        return out
+    base = np.asarray(base_img)
+    out = np.asarray(out, dtype=np.float32)
+    m = np.asarray(mask, dtype=np.float32)
+    H, W = out.shape[:2]
+    if m.shape[:2] != (H, W) or base.shape[:2] != (H, W):
+        raise ValueError("mask, image and result must be the same size")
+    res = np.empty(out.shape, dtype=np.float32)
+
+    def _block(r0, r1):
+        res[r0:r1] = _blend_with_mask(_to_float01_strict(base[r0:r1]), out[r0:r1], m[r0:r1])
+
+    _run_row_blocks(H, _block, block=max(1, (1 << 18) // max(1, W)))
+    return res
+
+
+def source_for_target(target_doc, src_img):
+    """The source on the target's pixel grid. When the target is a preview
+    (ROI) tab of a larger image and the source matches that image's size,
+    the same crop; otherwise the source as is (the recombine resizes it)."""
+    src = np.asarray(src_img)
+    try:
+        # not unwrapped: unwrap_docproxy goes past a preview to its parent.
+        # A view's _DocProxy forwards the attribute to the preview document.
+        info = getattr(target_doc, "_roi_info", None) or {}
+        parent = info.get("parent_doc")
+        x, y, w, h = (int(v) for v in info.get("roi"))
+        pimg = getattr(parent, "image", None)
+        if pimg is not None and tuple(pimg.shape[:2]) == tuple(src.shape[:2]):
+            return src[y:y + h, x:x + w]
+    except Exception:
+        pass
+    return src
+
+
+def apply_recombine_to_doc(
+    target_doc,
+    luminance_source_img: np.ndarray,
+    method: str = "rec709",
+    weights: Optional[np.ndarray] = None,
+    noise_sigma: Optional[np.ndarray] = None,
+    blend: float = 1.0,
+    soft_knee: float = 0.0,
+    pedestal: float = 0.05,
+    saturation_boost: float = 0.0,
+    chrominance_nr_sigma: float = 0.0,
+    replay_preset: dict | None = None,
+):
+    """
+    Overwrite target_doc.image by recombining with luminance from source (RGB or mono),
+    as one undo step. Uses linear scaling recombine (recombine_luminance_compute).
+    An active mask on the target limits the change to its white areas.
+    replay_preset (the headless command's keys) goes into the edit's
+    metadata, so history and preview-tab replay can run it again.
+    Returns the metadata written with the edit.
+    """
+    base = np.asarray(target_doc.image)
+    replaced, md = recombine_luminance_compute(
+        base,
+        source_for_target(target_doc, luminance_source_img),
+        method=method,
+        weights=weights,
+        noise_sigma=noise_sigma,
+        blend=blend,
+        soft_knee=soft_knee,
+        pedestal=pedestal,
+        saturation_boost=saturation_boost,
+        chrominance_nr_sigma=chrominance_nr_sigma,
+    )
+    mask = target_mask(target_doc, base.shape[0], base.shape[1])
+    if mask is not None:
+        replaced = blend_through_mask(base, replaced, mask)
+        md["masked"] = True
+    if replay_preset is not None:
+        md["command_id"] = "recombine_luminance"
+        md["preset"] = dict(replay_preset)
     target_doc.apply_edit(replaced.astype(np.float32, copy=False), metadata=md, step_name="Recombine Luminance")
+    return md
 
 def run_recombine_luminance_via_preset(main_or_ctx, preset=None, target_doc=None):
     """
-    Headless entrypoint for recombine_luminance.
+    Headless entrypoint for recombine_luminance (shortcuts, the dialog's
+    grip, scripts, replay). Takes every setting the dialog has.
 
     preset supports:
       - source_doc_ptr: int (id(doc))  [highest priority]
       - source_title:  str            [next priority]
-      - method, weights, blend, soft_knee (existing)
-    If neither source_* is given, first eligible non-target open doc is used.
+      - method (profile key), weights, blend, soft_knee,
+        pedestal, saturation_boost, chrominance_nr_sigma
+    A source that is named but not open is an error; with neither source_*
+    key, the first mono open image (else the first other one) is used.
+    An active mask on the target limits the change to its white areas.
+    Returns (source document, metadata).
     """
-    from setiastro.saspro.luminancerecombine import apply_recombine_to_doc
-
     p = dict(preset or {})
     main, doc, dm = normalize_headless_main(main_or_ctx, target_doc)
 
     # ---- Validate target ----
     if doc is None or getattr(doc, "image", None) is None:
         raise CommandError("recombine_luminance: no active RGB ImageDocument. Load an image first.")
+    _ti = np.asarray(doc.image)
+    if _ti.ndim != 3 or _ti.shape[2] != 3:
+        raise CommandError(
+            "recombine_luminance: the target image is mono. Recombine Luminance puts "
+            "a luminance image into a color (RGB) image; drop it on a color image.")
 
     # ---- Collect open docs (unwrapped) ----
     open_docs = []
@@ -655,9 +808,12 @@ def run_recombine_luminance_via_preset(main_or_ctx, preset=None, target_doc=None
         except Exception:
             open_docs = []
 
-    # Filter to docs that look like images
+    # Filter to docs that can serve as L: mono or 1/3-channel images
     def _has_image(d):
-        return d is not None and getattr(d, "image", None) is not None
+        img = getattr(d, "image", None) if d is not None else None
+        if img is None:
+            return False
+        return img.ndim == 2 or (img.ndim == 3 and img.shape[2] in (1, 3))
 
     open_docs = [d for d in open_docs if _has_image(d)]
 
@@ -677,45 +833,31 @@ def run_recombine_luminance_via_preset(main_or_ctx, preset=None, target_doc=None
             src_doc = None
 
     # 2) source_title
-    if src_doc is None:
-        st = p.get("source_title", None)
-        if st:
-            st_low = str(st).strip().lower()
-
-            def _title_of(d):
-                # prefer display_name() if available
-                try:
-                    if hasattr(d, "display_name") and callable(d.display_name):
-                        return str(d.display_name())
-                except Exception:
-                    pass
-                # fallback to metadata display_name or file basename
-                try:
-                    md = getattr(d, "metadata", {}) or {}
-                    if md.get("display_name"):
-                        return str(md["display_name"])
-                    fp = md.get("file_path")
-                    if fp:
-                        import os
-                        return os.path.basename(fp)
-                except Exception:
-                    pass
-                return ""
-
-            for d in open_docs:
-                if d is doc:
-                    continue
-                if _title_of(d).lower() == st_low:
-                    src_doc = d
-                    break
-
-    # 3) auto-pick first eligible non-target doc
-    if src_doc is None:
+    st = p.get("source_title", None)
+    st = str(st).strip() if st is not None else ""
+    if src_doc is None and st:
+        st_low = st.lower()
         for d in open_docs:
             if d is doc:
                 continue
-            src_doc = d
-            break
+            if st_low in _source_titles_of(d):
+                src_doc = d
+                break
+
+    # A source that was asked for and is not open is an error: another
+    # image's luminance would be a confident wrong answer
+    if src_doc is None and (st or src_ptr is not None):
+        what = f"'{st}'" if st else f"source_doc_ptr={p.get('source_doc_ptr')}"
+        raise CommandError(
+            f"recombine_luminance: the luminance source {what} is not open. "
+            "Open it, or run Recombine Luminance from the menu to pick another.")
+
+    # 3) auto-pick: the first mono image, else the first other one
+    if src_doc is None:
+        others = [d for d in open_docs if d is not doc]
+        mono = [d for d in others if np.asarray(d.image).ndim == 2
+                or np.asarray(d.image).shape[2] == 1]
+        src_doc = (mono or others or [None])[0]
 
     if src_doc is None:
         raise CommandError(
@@ -727,12 +869,51 @@ def run_recombine_luminance_via_preset(main_or_ctx, preset=None, target_doc=None
     # ---- Execute recombine ----
     src_img = np.asarray(src_doc.image)
 
-    apply_recombine_to_doc(
+    def _f(key, default):
+        v = p.get(key, default)
+        return float(default if v is None else v)
+
+    # what a replay needs: the source by name (a pointer dies with the session)
+    replay = {k: v for k, v in p.items() if k != "source_doc_ptr"}
+    try:
+        replay["source_title"] = str(src_doc.display_name())
+    except Exception:
+        pass
+
+    md = apply_recombine_to_doc(
         doc,
         src_img,
-        method=p.get("method", "rec709"),
+        method=p.get("method") or "rec709",
         weights=p.get("weights", None),
-        blend=float(p.get("blend", 1.0)),
-        soft_knee=float(p.get("soft_knee", 0.0)),
+        blend=_f("blend", 1.0),
+        soft_knee=_f("soft_knee", 0.0),
+        pedestal=_f("pedestal", 0.05),
+        saturation_boost=_f("saturation_boost", 0.0),
+        chrominance_nr_sigma=_f("chrominance_nr_sigma", 0.0),
+        replay_preset=replay,
     )
+    return src_doc, md
+
+
+def _source_titles_of(d) -> set:
+    """Lower-case names a preset's source_title may give for a document:
+    its display name, metadata display_name and the file's base name."""
+    import os
+    names = set()
+    try:
+        if hasattr(d, "display_name") and callable(d.display_name):
+            names.add(str(d.display_name()).strip().lower())
+    except Exception:
+        pass
+    try:
+        md = getattr(d, "metadata", {}) or {}
+        if md.get("display_name"):
+            names.add(str(md["display_name"]).strip().lower())
+        fp = md.get("file_path")
+        if fp:
+            names.add(os.path.basename(str(fp)).strip().lower())
+    except Exception:
+        pass
+    names.discard("")
+    return names
 

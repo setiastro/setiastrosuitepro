@@ -104085,4 +104085,163 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
       <translation>استعادة الافتراضيات</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>إعادة دمج النصوع</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>معاينة الصورة كاملة. عجلة الماوس للتكبير، والسحب للتحريك؛ في وضع «تقسيم»، اسحب الخط الفاصل.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>تصغير</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>تكبير</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>ملاءمة الصورة كاملة في المعاينة وإبقاؤها ملائمة عند تغيير حجم النافذة.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>معاينة تمدد تلقائي</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>تمديد المعاينة كي تظهر البيانات الخطية (غير الممددة). للعرض فقط: لا تُمدَّد الصورة نفسها أبدًا. يكون مفعّلًا عندما تبدو الصورة خطية.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>الصورة الملونة التي يُستبدل نصوعها. لاستخدام صورة أخرى، انقر نافذتها ثم افتح «إعادة دمج النصوع» مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>ملف ترجيح النصوع:
+يتحكم في كيفية ترجيح R وG وB عند حساب/استبدال Y.
+لبيانات المستشعر، اختر المستشعر المطابق؛ وRec.709 خيار افتراضي آمن.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>قوة المزج  (1.0 = استبدال L بالكامل):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  متقدم</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>تعزيز التشبع  (0.0 = بدون تغيير، يُطبَّق قبل إعادة الدمج):
+يُثري اللون قبل وضع L — لا يمكنه إزاحة النصوع الجديد.
+القيم السالبة تقلل التشبع.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>تقليل ضوضاء الصفاء اللوني  (σ px، 0.0 = معطل، يُطبَّق قبل إعادة الدمج):
+يموّه Cb/Cr فقط — يحافظ على تفاصيل النصوع مع تقليل ضوضاء الألوان.
+النطاق المعتاد: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>قاعدة أرضية الضوضاء  (0.05 = رفع افتراضي 5%):
+تمنع انحراف التدرج اللوني قرب الصفر في الظلال العميقة.
+0.0 = معطل (تحجيم خطي بحت).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>الركبة الناعمة للإضاءات العالية  (0.0 = معطل):
+يضغط التحجيم المفرط السطوع لحماية الإضاءات العالية.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>تطبيق</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>إعادة دمج الصورة بدقتها الكاملة كخطوة واحدة قابلة للتراجع، ثم الإغلاق.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>جارِ التطبيق…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>يضع «إعادة دمج النصوع» صورة نصوع في صورة ملونة، وهذه الصورة أحادية اللون. انقر صورة ملونة (RGB)، ثم شغّله مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>يتطلب «إعادة دمج النصوع» صورة مفتوحة ثانية لاستخدامها كنصوع (L)، أحادية اللون عادةً، ولا توجد أي صورة مفتوحة.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>ملاءمة</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>مصدر النصوع:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  متقدم</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>لا توجد صورة نصوع مفتوحة. افتح واحدة لاستخدامها مصدرًا.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>جارِ تحديث المعاينة…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>أُغلقت صورة كان مربع الحوار هذا يستخدمها. شغّل «إعادة دمج النصوع» مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>النافذة النشطة لا تحتوي على صورة.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>الصورة الهدف: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>فتح صورة النصوع…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>يفتح صورة L، ثم يعود إلى هنا لإعادة دمجها.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>فشلت المعاينة: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>فشل: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>اسحب إلى مساحة العمل لإنشاء اختصار لـ «إعادة دمج النصوع» بهذه الإعدادات بالضبط، بما فيها مصدر النصوع.
+أفلت مباشرة على صورة لتطبيقها دون واجهة.</translation>
+    </message>
+  </context>
 </TS>

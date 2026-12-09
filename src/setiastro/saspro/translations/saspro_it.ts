@@ -107251,4 +107251,163 @@ Per rifarne rapidamente lo stack, aprilo qui con Apri clip…, imposta Tracciame
       <translation>Ripristina predefiniti</translation>
     </message>
   </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>Ricombina luminanza</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Anteprima dell'intera immagine. La rotellina del mouse fa lo zoom, il trascinamento sposta la vista; in modalità Divisa, trascina la linea di divisione.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Riduci</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Ingrandisci</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Adatta l'intera immagine all'anteprima e mantienila adattata quando la finestra viene ridimensionata.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Anteprima auto-stretch</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Applica uno stretch all'anteprima per rendere visibili i dati lineari (non stirati). Solo visualizzazione: l'immagine stessa non viene mai stirata. Attivo quando l'immagine sembra lineare.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>L'immagine a colori la cui luminanza viene sostituita. Per usarne un'altra, clicca la sua finestra e apri di nuovo Ricombina luminanza.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Profilo di ponderazione della luminanza:
+Controlla come vengono pesati R, G, B nel calcolo/sostituzione di Y.
+Per i dati da sensore, scegli il sensore corrispondente; Rec.709 è un valore predefinito sicuro.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Intensità fusione  (1.0 = sostituzione completa di L):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Avanzate</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Boost saturazione  (0.0 = nessuna modifica, applicato prima della ricombinazione):
+Arricchisce il colore prima di inserire L — non può alterare la nuova luminanza.
+I valori negativi desaturano.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Riduzione rumore crominanza  (σ px, 0.0 = disabilitata, applicata prima della ricombinazione):
+Sfoca solo Cb/Cr — preserva il dettaglio della luma riducendo il rumore di colore.
+Intervallo tipico: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Piedistallo del livello di rumore  (0.05 = sollevamento predefinito del 5%):
+Evita lo slittamento della tinta vicino allo zero nelle ombre profonde.
+0.0 = disabilitato (scalatura puramente lineare).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Ginocchio morbido alte luci  (0.0 = disabilitato):
+Comprime il ridimensionamento eccessivamente luminoso per proteggere le alte luci.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Applica</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Ricombina l'immagine a piena risoluzione come unico passaggio annullabile, poi chiude.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Chiudi</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Applicazione…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>Ricombina luminanza inserisce un'immagine di luminanza in un'immagine a colori, e questa immagine è mono. Clicca un'immagine a colori (RGB), poi eseguilo di nuovo.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Ricombina luminanza richiede una seconda immagine aperta da usare come luminanza (L), di solito mono, e non ce n'è nessuna aperta.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Adatta</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Sorgente luminanza:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Avanzate</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Nessuna immagine di luminanza è aperta. Aprine una da usare come sorgente.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Aggiornamento anteprima…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Un'immagine usata da questa finestra è stata chiusa. Esegui di nuovo Ricombina luminanza.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>La finestra attiva non contiene un'immagine.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Immagine di destinazione: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Apri immagine di luminanza…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Apre l'immagine L, poi torna qui per ricombinarla.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Anteprima fallita: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Fallito: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Trascina sull'area di lavoro per creare una scorciatoia Ricombina luminanza con queste impostazioni esatte, sorgente luminanza compresa.
+Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
+    </message>
+  </context>
 </TS>
