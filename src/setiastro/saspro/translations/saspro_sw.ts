@@ -36292,6 +36292,66 @@ Ziongezwe vipi?</translation>
       <source>Off · dual-band lights: {0}</source>
       <translation>Imezimwa · lights za bendi mbili: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Kichujio Kimoja au Viwili?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>Je, '{0}' na '{1}' ni kichujio kimoja?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Kichujio Kimoja: Staki Pamoja</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Kikundi kimoja, kinachoitwa '{0}'.</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Vichujio Tofauti: Viweke Tofauti</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Master moja kwa kila jina.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Amua Baadaye</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Onya kuhusu matatizo kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Kabla ya Endesha Pipeline Kamili, Calibrate Lights,
+Sajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, SASpro huorodhesha
+kile ambacho kingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye fremu chache mno,
+hakuna rejection, uzito wa SNR, bias kutolewa mara mbili, master dark au flat isiyolingana
+na lights zake…), kila kimoja na njia ya kukirekebisha.
+
+Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Subs nyekundu zimewekewa alama, na zimeondoka kwenye orodha ya Image Integration. Ili kufanya stack ya moja hata hivyo, ichague na ubofye hapa. Fremu unazohamisha au kufuta kutoka kwenye menyu ya kubofya kulia zinaondoka pia kwenye orodha za Stacking Suite. Kisha endesha stack tena.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Ukaguzi wa subs: chini ya mstari mwekundu</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ otomatiki, kwa kiwango cha dark kilichopimwa</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -84592,6 +84652,76 @@ Vichujio vyote: subs {7} / {8} zimekataliwa</translation>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Andika kikomo kamili; mstari mwekundu husogea kwenda hapo. Hutumika ukibonyeza Enter au unapotoka kwenye kisanduku.</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Subs nyekundu:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Bakiza faili, ziache nje ya stack hii (inapendekezwa)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Zihamishe kwenye folda baada ya stacking</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Zifute kabisa baada ya stacking</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Simamisha stacking na uziangalie kwenye Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Kinachotokea kwa subs nyekundu.
+Bakiza: zinaachwa nje ya stack hii tu; faili zinabaki zilipo.
+Hamisha / Futa: hufanyika stack ikishaandikwa, kwa faili asili za light na nakala zilizosawazishwa za SASpro.
+Blink: husimamisha uendeshaji huu na kufungua kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Simamisha na Ufungue Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Subs nyekundu zinaondoka kwenye orodha ya Image Integration: rudisha unazotaka kwa → Stacking: Integration, kisha endesha tena.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Acha subs nyekundu nje ya stack hii, kisha uzihamishe kwenye folda utakayochagua stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Ghairi hufanya stack ya kila sub.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Acha subs nyekundu nje ya stack hii, kisha uzifute stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa. Ghairi hufanya stack ya kila sub.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Hamisha Subs Nyekundu Kwenda</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Futa Subs Nyekundu</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Futa kabisa subs nyekundu {0} stack hii ikishaandikwa?
+
+Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Futa Baada ya Stacking</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Stack inaziacha nje kwa vyovyote vile.</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -101584,6 +101714,86 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Huondoa alama kwenye "Gawanya bendi mbili za OSC kabla ya integration" na "Advanced Dual NB Split" (huhifadhiwa).</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>'{0}' na '{1}' huenda ni kichujio kimoja</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>'{0}' inasema kichujio ni cha bendi mbili lakini haisemi kinapitisha mistari ipi, kwa hiyo huenda ni kichujio cha {1} kwa jina jingine, au kichujio kingine cha bendi mbili.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Hakuna jina linalosema kichujio chake cha bendi mbili kinapitisha mistari ipi, kwa hiyo huenda ni kichujio kimoja kilichoandikwa kwa njia mbili, au vichujio viwili tofauti.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Majina yote mawili yanataja kichujio cha {0}, kilichoandikwa kwa njia mbili tofauti: kichujio kimoja kilichopewa jina na programu mbili za kunasa, au vichujio viwili tofauti.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Zilizopakiwa: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Zikistakiwa pamoja zinatoa master moja. Zikitenganishwa, kila jina linatoa master yake.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Endesha hata hivyo ili kuziweka tofauti.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Zistaki Pamoja</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Huweka majina yote mawili kama kichujio kimoja, muda wote lights hizi zikiwa zimepakiwa.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>gain {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Master iliyopakiwa inalingana na fremu hizi: ichague kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Hakuna master dark iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa darks zilizopigwa hivyo, au endesha hata hivyo na hii.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Hakuna master flat iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa flats zilizopigwa hivyo, au endesha hata hivyo na hii.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Dark ya muda wa mwangaza, gain au joto tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au yaache kama yalivyo.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au endesha hata hivyo ili ku-stack kama ilivyo.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Onyesha maonyo haya kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Ondoa alama ili kuanza uendeshaji bila dirisha hili. Ukurasa wa Pipeline bado huorodhesha maonyo haya chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking &gt; Jumla.</translation>
     </message>
   </context>
   <context>

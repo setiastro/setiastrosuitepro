@@ -25893,3 +25893,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '“{0}”和“{1}”可能是同一个滤镜',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '“{0}”表明这是双窄带滤镜，但没有说明它通过哪些谱线，所以它可能是换了名字的 {1} 滤镜，也可能是另一种双窄带滤镜。',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': '两个名称都没有说明其双窄带滤镜通过哪些谱线，所以它们可能是同一个滤镜的两种写法，也可能是两个不同的滤镜。',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': '两者都表示 {0} 滤镜，只是写法不同：可能是两个拍摄软件对同一个滤镜的命名，也可能是两个不同的滤镜。',
+        'Loaded: {0}.': '已加载：{0}。',
+        'Stacked together they make one master. Kept apart, each name makes its own.': '合并叠加会得到一个主帧；分开则每个名称各得到一个主帧。',
+        'Run anyway to keep them apart.': '照常运行则保持分开。',
+        'Stack Them Together': '合并叠加',
+        'Groups both names as one filter, for as long as these lights stay loaded.': '只要这些亮场仍处于加载状态，就把两个名称归为同一个滤镜。',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': '一个滤镜还是两个？',
+        "Are '{0}' and '{1}' the same filter?": '“{0}”和“{1}”是同一个滤镜吗？',
+        'Same Filter: Stack Together': '同一滤镜：合并叠加',
+        "One group, named '{0}'.": '一个组，名为“{0}”。',
+        'Different Filters: Keep Apart': '不同滤镜：保持分开',
+        'One master for each name.': '每个名称各一个主帧。',
+        'Decide Later': '稍后决定',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} 秒',
+        'gain {0:g}': '增益 {0:g}',
+        'A loaded master matches these frames: pick it in the list.': '已加载的主帧中有一个与这些帧匹配：请在列表中选择它。',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': '没有已加载的主暗场符合 {0}。请用这样拍摄的暗场生成一个，或者仍用当前这个运行。',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': '没有已加载的主平场符合 {0}。请用这样拍摄的平场生成一个，或者仍用当前这个运行。',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': '曝光、增益或温度不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在下方选择其他主暗场，或者用当前显示的主暗场照常运行。',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': '滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在下方选择其他主平场，或者用当前显示的主平场照常运行。',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': '以下各项可能会降低本次叠加的质量。请在此修复，或保持原样。',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': '以下各项可能会降低本次叠加的质量。请在此修复，或仍然运行，按现状叠加。',
+        'Show these warnings before each run': '每次运行前显示这些警告',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': '取消勾选后，运行将直接开始，不再显示此窗口。“流程”页面仍会在“运行完整流程”下方列出这些警告。可在“叠加设置 > 常规”中重新开启。',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': '每次运行前提示问题',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": '在“运行完整流程”、“校准亮场”、“配准并集成图像”或\n“跳过配准并集成”开始之前，SASpro 会列出可能降低本次叠加\n质量的问题（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、SNR 加权、\n偏置场被减去两次、与亮场不匹配的主暗场或主平场…），\n每项都附带修复方法。\n\n关闭：直接开始运行。“流程”页面仍会列出这些问题。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': '红色子帧：',
+        'Keep the files, leave them out of this stack (recommended)': '保留文件，仅从此次叠加中排除（推荐）',
+        'Move them to a folder after stacking': '叠加完成后移动到文件夹',
+        'Delete them permanently after stacking': '叠加完成后永久删除',
+        'Stop stacking and look at them in Blink': '停止叠加并在 Blink 中查看',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": '红色子帧如何处理。\n保留：仅从此次叠加中排除；文件留在原处。\n移动 / 删除：在叠加结果写出后执行，作用于原始亮场文件及 SASpro 的校准副本。\nBlink：停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。',
+        'Stop and Open Blink': '停止并打开 Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': '停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。红色子帧会离开图像集成列表：用 → 堆叠：整合 把想要的送回，然后重新运行。',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": '将红色子帧排除在此次叠加之外，并在叠加结果写出后移动到您选择的文件夹：原始亮场文件及 SASpro 的校准副本。取消 则叠加所有子帧。',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": '将红色子帧排除在此次叠加之外，并在叠加结果写出后删除：原始亮场文件及 SASpro 的校准副本。此操作无法撤销。取消 则叠加所有子帧。',
+        'Move the Red Subs To': '将红色子帧移动到',
+        'Delete Red Subs': '删除红色子帧',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": '在此次叠加结果写出后永久删除这 {0} 个红色子帧？\n\n原始亮场文件及 SASpro 的校准副本都会被删除。此操作无法撤销。',
+        'Delete After Stacking': '叠加后删除',
+        'The stack leaves them out either way.': '无论如何，此次叠加都会排除它们。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": '红色子帧已标记，并已离开图像集成列表。如仍要叠加其中一个，选中它后点击这里。通过右键菜单移动或删除的帧也会离开 Stacking Suite 的列表。然后重新运行叠加。',
+        'Sub review: below the red line': '子帧审阅：低于红线',
+        '✓ auto, by measured dark level': '✓ 自动，按实测暗场电平',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

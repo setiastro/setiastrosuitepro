@@ -36259,6 +36259,66 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>关闭 · 双窄带亮场：{0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>一个滤镜还是两个？</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>“{0}”和“{1}”是同一个滤镜吗？</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>同一滤镜：合并叠加</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>一个组，名为“{0}”。</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>不同滤镜：保持分开</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>每个名称各一个主帧。</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>稍后决定</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>每次运行前提示问题</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>在“运行完整流程”、“校准亮场”、“配准并集成图像”或
+“跳过配准并集成”开始之前，SASpro 会列出可能降低本次叠加
+质量的问题（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、SNR 加权、
+偏置场被减去两次、与亮场不匹配的主暗场或主平场…），
+每项都附带修复方法。
+
+关闭：直接开始运行。“流程”页面仍会列出这些问题。</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>红色子帧已标记，并已离开图像集成列表。如仍要叠加其中一个，选中它后点击这里。通过右键菜单移动或删除的帧也会离开 Stacking Suite 的列表。然后重新运行叠加。</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>子帧审阅：低于红线</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ 自动，按实测暗场电平</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -84371,6 +84431,76 @@ All filters: {7} / {8} subs rejected</source>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>输入精确的阈值；红线会移动到该位置。按 Enter 或离开输入框时生效。</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>红色子帧：</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>保留文件，仅从此次叠加中排除（推荐）</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>叠加完成后移动到文件夹</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>叠加完成后永久删除</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>停止叠加并在 Blink 中查看</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>红色子帧如何处理。
+保留：仅从此次叠加中排除；文件留在原处。
+移动 / 删除：在叠加结果写出后执行，作用于原始亮场文件及 SASpro 的校准副本。
+Blink：停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>停止并打开 Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。红色子帧会离开图像集成列表：用 → 堆叠：整合 把想要的送回，然后重新运行。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>将红色子帧排除在此次叠加之外，并在叠加结果写出后移动到您选择的文件夹：原始亮场文件及 SASpro 的校准副本。取消 则叠加所有子帧。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>将红色子帧排除在此次叠加之外，并在叠加结果写出后删除：原始亮场文件及 SASpro 的校准副本。此操作无法撤销。取消 则叠加所有子帧。</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>将红色子帧移动到</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>删除红色子帧</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>在此次叠加结果写出后永久删除这 {0} 个红色子帧？
+
+原始亮场文件及 SASpro 的校准副本都会被删除。此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>叠加后删除</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>无论如何，此次叠加都会排除它们。</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -101188,6 +101318,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>取消勾选“集成前拆分双窄带 OSC”和“高级双窄带分离”（会保存）。</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>“{0}”和“{1}”可能是同一个滤镜</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>“{0}”表明这是双窄带滤镜，但没有说明它通过哪些谱线，所以它可能是换了名字的 {1} 滤镜，也可能是另一种双窄带滤镜。</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>两个名称都没有说明其双窄带滤镜通过哪些谱线，所以它们可能是同一个滤镜的两种写法，也可能是两个不同的滤镜。</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>两者都表示 {0} 滤镜，只是写法不同：可能是两个拍摄软件对同一个滤镜的命名，也可能是两个不同的滤镜。</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>已加载：{0}。</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>合并叠加会得到一个主帧；分开则每个名称各得到一个主帧。</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>照常运行则保持分开。</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>合并叠加</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>只要这些亮场仍处于加载状态，就把两个名称归为同一个滤镜。</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>增益 {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>已加载的主帧中有一个与这些帧匹配：请在列表中选择它。</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>没有已加载的主暗场符合 {0}。请用这样拍摄的暗场生成一个，或者仍用当前这个运行。</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>没有已加载的主平场符合 {0}。请用这样拍摄的平场生成一个，或者仍用当前这个运行。</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>曝光、增益或温度不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在下方选择其他主暗场，或者用当前显示的主暗场照常运行。</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在下方选择其他主平场，或者用当前显示的主平场照常运行。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>以下各项可能会降低本次叠加的质量。请在此修复，或保持原样。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>以下各项可能会降低本次叠加的质量。请在此修复，或仍然运行，按现状叠加。</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>每次运行前显示这些警告</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>取消勾选后，运行将直接开始，不再显示此窗口。“流程”页面仍会在“运行完整流程”下方列出这些警告。可在“叠加设置 &gt; 常规”中重新开启。</translation>
     </message>
   </context>
   <context>

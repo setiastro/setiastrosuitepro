@@ -37552,6 +37552,66 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>Вимк. · двосмугові лайти: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Один фільтр чи два?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>«{0}» і «{1}» — той самий фільтр?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Той самий фільтр: скласти разом</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Одна група з назвою «{0}».</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Різні фільтри: залишити окремо</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>По мастеру на кожну назву.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Вирішити пізніше</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Попереджати про проблеми перед кожним запуском</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Перед запуском «Запустити повний конвеєр», «Калібрувати лайти»,
+«Реєстрація та інтеграція зображень» або «Пропустити реєстрацію та інтегрувати» SASpro
+показує, що погіршить якість стеку (ESD чи Kappa-Sigma на замалій кількості кадрів,
+без відхилення, зважування за SNR, подвійне віднімання bias, мастер-дарк чи флет,
+що не відповідає своїм лайтам…), кожне зі способом виправлення.
+
+Вимк.: запуск починається одразу. Сторінка «Конвеєр» і далі їх показує.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Червоні кадри позначені й прибрані зі списку інтеграції зображень. Щоб усе ж скласти кадр, виберіть його й натисніть тут. Кадри, які ви переміщуєте або видаляєте через контекстне меню, зникають і зі списків Stacking Suite. Потім запустіть складання знову.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Перевірка кадрів: нижче червоної лінії</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ авто, за виміряним рівнем дарка</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85360,6 +85420,76 @@ All filters: {7} / {8} subs rejected</source>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Введіть точне значення порогу; червона лінія переміститься до нього. Воно застосовується після натискання Enter або коли ви виходите з поля.</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Червоні кадри:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Залишити файли, виключити з цього стеку (рекомендовано)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Перемістити в теку після складання</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Видалити назавжди після складання</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Зупинити складання й переглянути їх у Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Що відбувається з червоними кадрами.
+Залишити: виключаються лише з цього стеку; файли лишаються на місці.
+Перемістити / Видалити: після запису стеку, для вихідних файлів лайтів і відкаліброваних копій SASpro.
+Blink: зупиняє цей запуск і відкриває в Blink усі показані тут кадри, червоні позначені.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Зупинити й відкрити Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Зупинити цей запуск і відкрити в Blink усі показані тут кадри, червоні позначені. Червоні кадри зникають зі списку інтеграції зображень: поверніть потрібні кнопкою → Складання: Інтеграція і запустіть знову.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Виключити червоні кадри з цього стеку, а після запису стеку перемістити їх у вибрану теку: вихідні файли лайтів і відкалібровані копії SASpro. «Скасувати» складає всі кадри.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Виключити червоні кадри з цього стеку й видалити їх після запису стеку: вихідні файли лайтів і відкалібровані копії SASpro. Скасувати це неможливо. «Скасувати» складає всі кадри.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Перемістити червоні кадри до</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Видалити червоні кадри</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Видалити назавжди червоні кадри ({0}) після запису цього стеку?
+
+Видаляються вихідні файли лайтів і відкалібровані копії SASpro. Скасувати це неможливо.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Видалити після складання</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Стек виключає їх у будь-якому разі.</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -102352,6 +102482,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Знімає позначки «Розділити dual-band OSC перед інтеграцією» та «Розширене розділення Dual NB» (зберігається).</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>«{0}» і «{1}», можливо, один фільтр</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>«{0}» каже, що фільтр двосмуговий, але не каже, які лінії він пропускає, тож це може бути фільтр {1} під іншою назвою або інший двосмуговий фільтр.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Жодна з назв не каже, які лінії пропускає її двосмуговий фільтр, тож це може бути один фільтр, записаний двома способами, або два різні фільтри.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Обидві назви позначають фільтр {0}, записаний по-різному: один фільтр, названий двома програмами зйомки, або два різні фільтри.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Завантажено: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Складені разом, вони дають один мастер. Окремо кожна назва дає свій.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Запустіть усе одно, щоб залишити їх окремо.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Скласти разом</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Об'єднує обидві назви в один фільтр, поки ці лайти завантажені.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} с</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>підсилення {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Один із завантажених мастерів підходить до цих кадрів: виберіть його у списку.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Немає завантаженого мастер-дарка з параметрами {0}. Створіть його з дарків, знятих так само, або запустіть усе одно з цим.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Немає завантаженого мастер-флета з параметрами {0}. Створіть його з флетів, знятих так само, або запустіть усе одно з цим.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Дарк з іншою витримкою, gain або температурою віднімає не той темновий струм: гарячі пікселі та світіння підсилювача залишаються або віднімаються з надлишком. Виберіть інший мастер нижче або запустіть усе одно з показаними.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Флет з іншим фільтром, розміром або gain виправляє не ту віньєтку й не той пил. Виберіть інший мастер нижче або запустіть усе одно з показаними.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Це може погіршити якість цього стеку. Виправте тут або залиште як є.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Це може погіршити якість цього стеку. Виправте тут або все одно запустіть, щоб скласти як є.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Показувати ці попередження перед кожним запуском</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Зніміть позначку, щоб запускати без цього вікна. Сторінка «Конвеєр» і далі показує ці попередження під кнопкою «Запустити повний конвеєр». Знову ввімкнути можна в «Налаштування складання &gt; Загальні».</translation>
     </message>
   </context>
   <context>

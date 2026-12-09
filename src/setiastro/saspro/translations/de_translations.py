@@ -25854,3 +25854,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '„{0}“ und „{1}“ sind vielleicht ein Filter',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '„{0}“ sagt, dass es ein Dualband-Filter ist, aber nicht, welche Linien er durchlässt. Es kann also der Filter {1} unter anderem Namen sein oder ein anderer Dualband-Filter.',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Keiner der beiden Namen sagt, welche Linien sein Dualband-Filter durchlässt. Es kann also ein Filter sein, der auf zwei Arten geschrieben ist, oder es sind zwei verschiedene Filter.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Beide nennen einen {0}-Filter, nur unterschiedlich geschrieben: ein Filter, den zwei Aufnahmeprogramme verschieden benennen, oder zwei verschiedene Filter.',
+        'Loaded: {0}.': 'Geladen: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Zusammen gestackt ergeben sie einen Master. Getrennt ergibt jeder Name seinen eigenen.',
+        'Run anyway to keep them apart.': 'Starten Sie trotzdem, um sie getrennt zu lassen.',
+        'Stack Them Together': 'Zusammen stacken',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Fasst beide Namen als einen Filter zusammen, solange diese Lights geladen bleiben.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Ein Filter oder zwei?',
+        "Are '{0}' and '{1}' the same filter?": 'Sind „{0}“ und „{1}“ derselbe Filter?',
+        'Same Filter: Stack Together': 'Derselbe Filter: zusammen stacken',
+        "One group, named '{0}'.": 'Eine Gruppe mit dem Namen „{0}“.',
+        'Different Filters: Keep Apart': 'Verschiedene Filter: getrennt lassen',
+        'One master for each name.': 'Ein Master pro Name.',
+        'Decide Later': 'Später entscheiden',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'Gain {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Ein geladener Master passt zu diesen Frames: Wählen Sie ihn in der Liste.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Kein geladenes Master-Dark entspricht {0}. Erstellen Sie eines aus so aufgenommenen Darks, oder starten Sie trotzdem mit diesem.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Kein geladenes Master-Flat entspricht {0}. Erstellen Sie eines aus so aufgenommenen Flats, oder starten Sie trotzdem mit diesem.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Ein Dark mit anderer Belichtung, anderem Gain oder anderer Temperatur zieht den falschen Dunkelstrom ab: Hotpixel und Verstärkerglühen bleiben stehen oder werden zu stark abgezogen. Wählen Sie unten einen anderen Master, oder starten Sie trotzdem mit den angezeigten.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Ein Flat mit anderem Filter, anderer Größe oder anderem Gain korrigiert eine Vignettierung und einen Staub, die nicht passen. Wählen Sie unten einen anderen Master, oder starten Sie trotzdem mit den angezeigten.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Diese Punkte könnten die Qualität dieses Stacks mindern. Beheben Sie sie hier, oder lassen Sie sie, wie sie sind.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Diese Punkte könnten die Qualität dieses Stacks mindern. Beheben Sie sie hier, oder führen Sie trotzdem aus, um so zu stacken, wie alles ist.',
+        'Show these warnings before each run': 'Diese Warnungen vor jedem Lauf anzeigen',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Haken entfernen, um Läufe ohne dieses Fenster zu starten. Die Pipeline-Seite listet diese Warnungen weiterhin unter „Vollständige Pipeline ausführen“ auf. Wieder einschalten unter Stacking-Einstellungen > Allgemein.',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Vor jedem Lauf vor Problemen warnen',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Bevor „Vollständige Pipeline ausführen“, „Lights kalibrieren“,\n„Bilder registrieren und integrieren“ oder „Registrierung überspringen und integrieren“\nstartet, listet SASpro auf, was die Qualität dieses Stacks mindern würde (ESD oder\nKappa-Sigma mit zu wenigen Frames, keine Rejektion, SNR-Gewichtung, Bias doppelt abgezogen,\nein Master-Dark oder -Flat, das nicht zu seinen Lights passt…), jeweils mit einer Lösung.\n\nAus: Läufe starten sofort. Die Pipeline-Seite listet sie weiterhin auf.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Rote Subs:',
+        'Keep the files, leave them out of this stack (recommended)': 'Dateien behalten, aus diesem Stack herauslassen (empfohlen)',
+        'Move them to a folder after stacking': 'Nach dem Stacken in einen Ordner verschieben',
+        'Delete them permanently after stacking': 'Nach dem Stacken endgültig löschen',
+        'Stop stacking and look at them in Blink': 'Stacken anhalten und in Blink ansehen',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Was mit den roten Subs geschieht.\nBehalten: nur aus diesem Stack herausgelassen; die Dateien bleiben, wo sie sind.\nVerschieben / Löschen: sobald der Stack geschrieben ist, für die originalen Light-Dateien und SASpros kalibrierte Kopien davon.\nBlink: hält diesen Lauf an und öffnet jedes hier gezeigte Sub in Blink, die roten markiert.',
+        'Stop and Open Blink': 'Anhalten und Blink öffnen',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Diesen Lauf anhalten und jedes hier gezeigte Sub in Blink öffnen, die roten markiert. Die roten Subs verlassen die Bildintegration-Liste: Schicken Sie die gewünschten mit → Stacking: Integration zurück und starten Sie dann erneut.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Die roten Subs aus diesem Stack herauslassen und sie, sobald der Stack geschrieben ist, in einen Ordner Ihrer Wahl verschieben: die originalen Light-Dateien und SASpros kalibrierte Kopien. Abbrechen stackt jedes Sub.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Die roten Subs aus diesem Stack herauslassen und sie löschen, sobald der Stack geschrieben ist: die originalen Light-Dateien und SASpros kalibrierte Kopien. Das lässt sich nicht rückgängig machen. Abbrechen stackt jedes Sub.',
+        'Move the Red Subs To': 'Rote Subs verschieben nach',
+        'Delete Red Subs': 'Rote Subs löschen',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Die {0} roten Subs endgültig löschen, sobald dieser Stack geschrieben ist?\n\nDie originalen Light-Dateien werden gelöscht, und SASpros kalibrierte Kopien davon. Das lässt sich nicht rückgängig machen.',
+        'Delete After Stacking': 'Nach dem Stacken löschen',
+        'The stack leaves them out either way.': 'Der Stack lässt sie so oder so heraus.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Die roten Subs sind markiert und stehen nicht mehr in der Bildintegration-Liste. Um eines doch zu stacken, wählen Sie es aus und klicken Sie hier. Frames, die Sie über das Rechtsklickmenü verschieben oder löschen, verlassen auch die Listen der Stacking Suite. Starten Sie den Stack dann erneut.',
+        'Sub review: below the red line': 'Sub-Prüfung: unter der roten Linie',
+        '✓ auto, by measured dark level': '✓ auto, nach gemessenem Dark-Niveau',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

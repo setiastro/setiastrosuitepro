@@ -25939,3 +25939,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "'{0}' na '{1}' huenda ni kichujio kimoja",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "'{0}' inasema kichujio ni cha bendi mbili lakini haisemi kinapitisha mistari ipi, kwa hiyo huenda ni kichujio cha {1} kwa jina jingine, au kichujio kingine cha bendi mbili.",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Hakuna jina linalosema kichujio chake cha bendi mbili kinapitisha mistari ipi, kwa hiyo huenda ni kichujio kimoja kilichoandikwa kwa njia mbili, au vichujio viwili tofauti.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Majina yote mawili yanataja kichujio cha {0}, kilichoandikwa kwa njia mbili tofauti: kichujio kimoja kilichopewa jina na programu mbili za kunasa, au vichujio viwili tofauti.',
+        'Loaded: {0}.': 'Zilizopakiwa: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Zikistakiwa pamoja zinatoa master moja. Zikitenganishwa, kila jina linatoa master yake.',
+        'Run anyway to keep them apart.': 'Endesha hata hivyo ili kuziweka tofauti.',
+        'Stack Them Together': 'Zistaki Pamoja',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Huweka majina yote mawili kama kichujio kimoja, muda wote lights hizi zikiwa zimepakiwa.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Kichujio Kimoja au Viwili?',
+        "Are '{0}' and '{1}' the same filter?": "Je, '{0}' na '{1}' ni kichujio kimoja?",
+        'Same Filter: Stack Together': 'Kichujio Kimoja: Staki Pamoja',
+        "One group, named '{0}'.": "Kikundi kimoja, kinachoitwa '{0}'.",
+        'Different Filters: Keep Apart': 'Vichujio Tofauti: Viweke Tofauti',
+        'One master for each name.': 'Master moja kwa kila jina.',
+        'Decide Later': 'Amua Baadaye',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'gain {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Master iliyopakiwa inalingana na fremu hizi: ichague kwenye orodha.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Hakuna master dark iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa darks zilizopigwa hivyo, au endesha hata hivyo na hii.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Hakuna master flat iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa flats zilizopigwa hivyo, au endesha hata hivyo na hii.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Dark ya muda wa mwangaza, gain au joto tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au yaache kama yalivyo.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au endesha hata hivyo ili ku-stack kama ilivyo.',
+        'Show these warnings before each run': 'Onyesha maonyo haya kabla ya kila uendeshaji',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Ondoa alama ili kuanza uendeshaji bila dirisha hili. Ukurasa wa Pipeline bado huorodhesha maonyo haya chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking > Jumla.',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Onya kuhusu matatizo kabla ya kila uendeshaji',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Kabla ya Endesha Pipeline Kamili, Calibrate Lights,\nSajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, SASpro huorodhesha\nkile ambacho kingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye fremu chache mno,\nhakuna rejection, uzito wa SNR, bias kutolewa mara mbili, master dark au flat isiyolingana\nna lights zake…), kila kimoja na njia ya kukirekebisha.\n\nImezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Subs nyekundu:',
+        'Keep the files, leave them out of this stack (recommended)': 'Bakiza faili, ziache nje ya stack hii (inapendekezwa)',
+        'Move them to a folder after stacking': 'Zihamishe kwenye folda baada ya stacking',
+        'Delete them permanently after stacking': 'Zifute kabisa baada ya stacking',
+        'Stop stacking and look at them in Blink': 'Simamisha stacking na uziangalie kwenye Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Kinachotokea kwa subs nyekundu.\nBakiza: zinaachwa nje ya stack hii tu; faili zinabaki zilipo.\nHamisha / Futa: hufanyika stack ikishaandikwa, kwa faili asili za light na nakala zilizosawazishwa za SASpro.\nBlink: husimamisha uendeshaji huu na kufungua kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama.',
+        'Stop and Open Blink': 'Simamisha na Ufungue Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Subs nyekundu zinaondoka kwenye orodha ya Image Integration: rudisha unazotaka kwa → Stacking: Integration, kisha endesha tena.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Acha subs nyekundu nje ya stack hii, kisha uzihamishe kwenye folda utakayochagua stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Ghairi hufanya stack ya kila sub.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Acha subs nyekundu nje ya stack hii, kisha uzifute stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa. Ghairi hufanya stack ya kila sub.',
+        'Move the Red Subs To': 'Hamisha Subs Nyekundu Kwenda',
+        'Delete Red Subs': 'Futa Subs Nyekundu',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Futa kabisa subs nyekundu {0} stack hii ikishaandikwa?\n\nFaili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa.',
+        'Delete After Stacking': 'Futa Baada ya Stacking',
+        'The stack leaves them out either way.': 'Stack inaziacha nje kwa vyovyote vile.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Subs nyekundu zimewekewa alama, na zimeondoka kwenye orodha ya Image Integration. Ili kufanya stack ya moja hata hivyo, ichague na ubofye hapa. Fremu unazohamisha au kufuta kutoka kwenye menyu ya kubofya kulia zinaondoka pia kwenye orodha za Stacking Suite. Kisha endesha stack tena.',
+        'Sub review: below the red line': 'Ukaguzi wa subs: chini ya mstari mwekundu',
+        '✓ auto, by measured dark level': '✓ otomatiki, kwa kiwango cha dark kilichopimwa',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

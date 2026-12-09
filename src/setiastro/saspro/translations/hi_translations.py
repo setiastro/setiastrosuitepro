@@ -25789,3 +25789,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "'{0}' और '{1}' शायद एक ही फ़िल्टर हैं",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "'{0}' बताता है कि फ़िल्टर ड्यूल-बैंड है, पर यह नहीं कि वह कौन-सी रेखाएँ गुज़रने देता है, इसलिए यह दूसरे नाम से {1} फ़िल्टर हो सकता है, या कोई दूसरा ड्यूल-बैंड फ़िल्टर।",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'कोई भी नाम यह नहीं बताता कि उसका ड्यूल-बैंड फ़िल्टर कौन-सी रेखाएँ गुज़रने देता है, इसलिए ये दो तरह से लिखा एक ही फ़िल्टर हो सकते हैं, या दो अलग फ़िल्टर।',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'दोनों नाम {0} फ़िल्टर बताते हैं, बस दो अलग तरह से लिखे हुए: दो कैप्चर प्रोग्रामों का दिया एक ही फ़िल्टर का नाम, या दो अलग फ़िल्टर।',
+        'Loaded: {0}.': 'लोड किए गए: {0}।',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'साथ स्टैक करने पर एक मास्टर बनता है। अलग रखने पर हर नाम का अपना मास्टर बनता है।',
+        'Run anyway to keep them apart.': 'इन्हें अलग रखने के लिए फिर भी चलाएँ।',
+        'Stack Them Together': 'साथ स्टैक करें',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'जब तक ये लाइट्स लोड रहें, दोनों नामों को एक फ़िल्टर के रूप में समूहित करता है।',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'एक फ़िल्टर या दो?',
+        "Are '{0}' and '{1}' the same filter?": "क्या '{0}' और '{1}' एक ही फ़िल्टर हैं?",
+        'Same Filter: Stack Together': 'एक ही फ़िल्टर: साथ स्टैक करें',
+        "One group, named '{0}'.": "एक समूह, जिसका नाम '{0}' होगा।",
+        'Different Filters: Keep Apart': 'अलग फ़िल्टर: अलग रखें',
+        'One master for each name.': 'हर नाम का एक मास्टर।',
+        'Decide Later': 'बाद में तय करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'गेन {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'लोड किया गया एक मास्टर इन फ़्रेमों से मेल खाता है: उसे सूची में चुनें।',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'कोई लोड किया गया मास्टर डार्क {0} से मेल नहीं खाता। इसी तरह लिए गए डार्क से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'कोई लोड किया गया मास्टर फ्लैट {0} से मेल नहीं खाता। इसी तरह लिए गए फ्लैट से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'किसी दूसरे एक्सपोज़र, गेन या तापमान का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसी हैं वैसी रहने दें।',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसा है वैसा स्टैक करने के लिए फिर भी चलाएँ।',
+        'Show these warnings before each run': 'हर रन से पहले ये चेतावनियाँ दिखाएँ',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': "इस विंडो के बिना रन शुरू करने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन चेतावनियों को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स > सामान्य में फिर से चालू करें।",
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'हर रन से पहले समस्याओं की चेतावनी दें',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": "'पूर्ण पाइपलाइन चलाएँ', 'लाइट्स कैलिब्रेट करें', 'Register and Integrate Images' या\n'पंजीकरण छोड़ें और एकीकृत करें' शुरू होने से पहले, SASpro वे बातें सूचीबद्ध करता है जो\nइस स्टैक की गुणवत्ता घटाएँगी (बहुत कम फ़्रेम पर ESD या कप्पा-सिग्मा, कोई अस्वीकृति नहीं,\nSNR वेटिंग, दो बार घटाया गया बायस, अपनी लाइट्स से मेल न खाने वाला मास्टर डार्क या फ्लैट…),\nहर एक के साथ उसे ठीक करने का तरीका।\n\nबंद: रन तुरंत शुरू होते हैं। पाइपलाइन पेज फिर भी इन्हें सूचीबद्ध करता है।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'लाल सब-फ़्रेम:',
+        'Keep the files, leave them out of this stack (recommended)': 'फ़ाइलें रखें, इस स्टैक से बाहर रखें (अनुशंसित)',
+        'Move them to a folder after stacking': 'स्टैकिंग के बाद किसी फ़ोल्डर में ले जाएँ',
+        'Delete them permanently after stacking': 'स्टैकिंग के बाद स्थायी रूप से हटाएँ',
+        'Stop stacking and look at them in Blink': 'स्टैकिंग रोकें और उन्हें Blink में देखें',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'लाल सब-फ़्रेम का क्या होता है।\nरखें: सिर्फ़ इस स्टैक से बाहर; फ़ाइलें जहाँ हैं वहीं रहती हैं।\nले जाएँ / हटाएँ: स्टैक लिखे जाने के बाद, मूल लाइट फ़ाइलों और SASpro की कैलिब्रेट की गई प्रतियों पर।\nBlink: यह रन रोकता है और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलता है, लाल वाले चिह्नित।',
+        'Stop and Open Blink': 'रोकें और Blink खोलें',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। लाल सब-फ़्रेम छवि एकीकरण सूची से हट जाते हैं: जो चाहिए उन्हें → स्टैकिंग: एकीकरण से वापस भेजें, फिर दोबारा चलाएँ।',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें आपके चुने फ़ोल्डर में ले जाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। रद्द करें हर सब-फ़्रेम को स्टैक करता है।',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें हटाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। इसे पूर्ववत नहीं किया जा सकता। रद्द करें हर सब-फ़्रेम को स्टैक करता है।',
+        'Move the Red Subs To': 'लाल सब-फ़्रेम यहाँ ले जाएँ',
+        'Delete Red Subs': 'लाल सब-फ़्रेम हटाएँ',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'यह स्टैक लिखे जाने के बाद {0} लाल सब-फ़्रेम स्थायी रूप से हटाएँ?\n\nमूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ हट जाती हैं। इसे पूर्ववत नहीं किया जा सकता।',
+        'Delete After Stacking': 'स्टैकिंग के बाद हटाएँ',
+        'The stack leaves them out either way.': 'स्टैक उन्हें हर हाल में बाहर रखता है।',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'लाल सब-फ़्रेम चिह्नित हैं और छवि एकीकरण सूची से हट गए हैं। फिर भी किसी को स्टैक करना हो तो उसे चुनें और यहाँ क्लिक करें। राइट-क्लिक मेनू से ले जाए या हटाए गए फ़्रेम Stacking Suite की सूचियों से भी हट जाते हैं। फिर स्टैक दोबारा चलाएँ।',
+        'Sub review: below the red line': 'सब-फ़्रेम समीक्षा: लाल रेखा से नीचे',
+        '✓ auto, by measured dark level': '✓ स्वतः, मापे गए डार्क स्तर से',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -199,7 +199,7 @@ from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistra
 from setiastro.saspro.log_bus import LogBus
 from setiastro.saspro.nb_filter_names import (
     DUAL_CLASS_PRESETS, classify_filter_name, filter_name_from_header, filter_name_recognized,
-    norm_filter_key)
+    filter_spelling_key, filters_may_be_same, is_generic_dual, norm_filter_key)
 from setiastro.saspro.stacking_calibrated_scan import (
     CALIBRATED_EXTS,
     CalibratedMeta,
@@ -225,6 +225,7 @@ from setiastro.saspro.stacking_master_picks import (
 from setiastro.saspro import comet_stacking as CS
 from setiastro.saspro import stacking_intake as SI
 from setiastro.saspro import stacking_prerun as PR
+from setiastro.saspro.stacking_dark_level import closest_to_level, estimate_level
 #from setiastro.saspro.remove_stars import starnet_starless_from_array, darkstar_starless_from_array
 from setiastro.saspro.mfdeconv import MultiFrameDeconvWorker
 from setiastro.saspro.mfdeconvcudnn import MultiFrameDeconvWorkercuDNN
@@ -442,6 +443,65 @@ def _cal_out_name(light_file: str, calibrated_dir: str) -> str:
     src_dir = os.path.dirname(os.path.abspath(light_file))
     dir_hash = hashlib.md5(src_dir.encode()).hexdigest()[:6]
     return os.path.join(calibrated_dir, f"{dir_hash}_{root}_c.fit")
+
+
+def _sub_review_sources(listed_paths, light_paths, calibrated_dir) -> dict:
+    """The files that make up each frame listed for integration:
+    ``{listed: [listed, light, calibrated copy]}``, the listed frame first.
+
+    A listed frame that is SASpro's calibrated, normalized or registered copy
+    of a light on the Lights list also brings that light and its calibrated
+    copy. The copies are named after the light (_cal_out_name: a hash of the
+    light's folder, its name, "_c"; later steps add their own hash prefix and
+    suffixes), so the light is the one whose calibrated name is the longest
+    run of the frame's own name parts that starts at a 6-hex part. Paths are
+    not checked on disk."""
+    import re as _re
+    by_stem = {}
+    lights = set()
+    for raw in light_paths or ():
+        if not raw:
+            continue
+        stem = os.path.splitext(os.path.basename(_cal_out_name(raw, "")))[0].lower()
+        by_stem.setdefault(stem, raw)
+        lights.add(os.path.normcase(os.path.abspath(raw)))
+    hex6 = _re.compile(r"^[0-9a-f]{6}$")
+    out = {}
+    for fp in listed_paths or ():
+        files = [fp]
+        key = os.path.normcase(os.path.abspath(fp))
+        best = None
+        if key not in lights and by_stem:
+            parts = os.path.splitext(os.path.basename(fp))[0].lower().split("_")
+            for i, part in enumerate(parts):
+                if not hex6.match(part):
+                    continue
+                for j in range(len(parts), i + 1, -1):
+                    cand = "_".join(parts[i:j])
+                    if cand in by_stem:
+                        if best is None or len(cand) > len(best):
+                            best = cand
+                        break
+        if best is not None:
+            raw = by_stem[best]
+            for p in (raw, _cal_out_name(raw, calibrated_dir or "")):
+                pk = os.path.normcase(os.path.abspath(p))
+                if pk != key and all(os.path.normcase(os.path.abspath(f)) != pk for f in files):
+                    files.append(p)
+        out[fp] = files
+    return out
+
+
+def _unique_dest_path(folder: str, name: str) -> str:
+    """folder/name, or folder/name_1, _2… when that is taken."""
+    dest = os.path.join(folder, name)
+    if not os.path.exists(dest):
+        return dest
+    root, ext = os.path.splitext(name)
+    i = 1
+    while os.path.exists(os.path.join(folder, f"{root}_{i}{ext}")):
+        i += 1
+    return os.path.join(folder, f"{root}_{i}{ext}")
 
 
 def _star_count_ecc_size(preview, **kwargs):
@@ -8082,13 +8142,18 @@ class SubRejectionDialog(QDialog):
         return x
 
     def __init__(self, parent, groups: dict, metrics_data: dict = None,
-                 sigma_k: float = 3.5, start_in_advanced: bool = False):
+                 sigma_k: float = 3.5, start_in_advanced: bool = False,
+                 blink_available: bool = False, move_dir: str = ""):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Review Subs — Interactive Rejection"))
 
         import numpy as _np
 
         self._sigma_k = float(sigma_k)
+        # What happens to the red subs: see _build_fate_row.
+        self._blink_available = bool(blink_available)
+        self._move_dir_start = str(move_dir or "")
+        self._move_dir = ""
 
         # Advanced mode is only offered when the caller passed per-metric
         # data for every filter AND every expected metric (fwhm, ecc, bg,
@@ -8244,6 +8309,8 @@ class SubRejectionDialog(QDialog):
         self._plot_area = QWidget()
         v.addWidget(self._plot_area, 1)
 
+        self._build_fate_row(v)
+
         # Button row
         btn_row = QHBoxLayout()
         self._reset_btn = QPushButton()
@@ -8264,16 +8331,82 @@ class SubRejectionDialog(QDialog):
         bb = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
-        bb.button(QDialogButtonBox.StandardButton.Ok).setText(self.tr("Apply"))
-        bb.button(QDialogButtonBox.StandardButton.Ok).setToolTip(self.tr(
-            "Leave the red subs of every filter out of this stack (weight 0; the files "
-            "stay on disk) and carry on. Cancel stacks every sub."))
+        self._ok_btn = bb.button(QDialogButtonBox.StandardButton.Ok)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         btn_row.addWidget(bb)
         v.addLayout(btn_row)
 
         self._update_mode_chrome()
+        self._on_fate_changed()
+
+    def _build_fate_row(self, v):
+        """The "Red subs:" choice (Frank, 2026-12-08). Keeping the files is the
+        default: a later run can measure them again. Move and Delete act once the
+        stack is written, never mid-run; Blink stops the run so the subs can be
+        looked at first."""
+        row = QHBoxLayout()
+        lbl = QLabel(self.tr("Red subs:"))
+        row.addWidget(lbl)
+        self._fate_combo = QComboBox()
+        self._fate_combo.addItem(
+            self.tr("Keep the files, leave them out of this stack (recommended)"), "keep")
+        self._fate_combo.addItem(self.tr("Move them to a folder after stacking"), "move")
+        self._fate_combo.addItem(self.tr("Delete them permanently after stacking"), "delete")
+        if self._blink_available:
+            self._fate_combo.addItem(self.tr("Stop stacking and look at them in Blink"), "blink")
+        tip = self.tr(
+            "What happens to the red subs.\n"
+            "Keep: left out of this stack only; the files stay where they are.\n"
+            "Move / Delete: done once the stack is written, to the original light files "
+            "and SASpro's calibrated copies of them.\n"
+            "Blink: stops this run and opens every sub shown here in Blink, the red "
+            "ones flagged.")
+        lbl.setToolTip(tip)
+        self._fate_combo.setToolTip(tip)
+        self._fate_combo.currentIndexChanged.connect(self._on_fate_changed)
+        row.addWidget(self._fate_combo)
+        row.addStretch(1)
+        v.addLayout(row)
+
+    def _on_fate_changed(self, *_):
+        btn = getattr(self, "_ok_btn", None)
+        if btn is None:
+            return
+        fate = self.disposition()
+        if fate == "blink":
+            btn.setText(self.tr("Stop and Open Blink"))
+            btn.setToolTip(self.tr(
+                "Stop this run and open every sub shown here in Blink, the red ones "
+                "flagged. The red subs leave the Image Integration list: send back any "
+                "you want with → Stacking: Integration, then run again."))
+            return
+        btn.setText(self.tr("Apply"))
+        if fate == "move":
+            btn.setToolTip(self.tr(
+                "Leave the red subs out of this stack, then move them to a folder you "
+                "pick once the stack is written: the original light files and SASpro's "
+                "calibrated copies. Cancel stacks every sub."))
+        elif fate == "delete":
+            btn.setToolTip(self.tr(
+                "Leave the red subs out of this stack, then delete them once the stack "
+                "is written: the original light files and SASpro's calibrated copies. "
+                "There is no undo. Cancel stacks every sub."))
+        else:
+            btn.setToolTip(self.tr(
+                "Leave the red subs of every filter out of this stack (weight 0; the files "
+                "stay on disk) and carry on. Cancel stacks every sub."))
+
+    def disposition(self) -> str:
+        """"keep", "move", "delete" or "blink": what to do with the red subs."""
+        combo = getattr(self, "_fate_combo", None)
+        if combo is None:
+            return "keep"
+        return str(combo.currentData() or "keep")
+
+    def move_folder(self) -> str:
+        """The folder picked for Move ("" otherwise)."""
+        return self._move_dir
 
     def _update_mode_chrome(self):
         """Refresh the instructions + button labels for the current mode."""
@@ -8351,6 +8484,23 @@ class SubRejectionDialog(QDialog):
 
     def accept(self):
         self._commit_typed_thresholds()
+        fate = self.disposition()
+        if fate in ("move", "delete"):
+            n = len(self.rejected_paths())
+            if n and fate == "move":
+                folder = QFileDialog.getExistingDirectory(
+                    self, self.tr("Move the Red Subs To"), self._move_dir_start)
+                if not folder:
+                    return              # still deciding: stay in the review
+                self._move_dir = folder
+            elif n and ask_action(
+                    self, self.tr("Delete Red Subs"),
+                    self.tr("Delete the {0} red sub(s) permanently once this stack is "
+                            "written?\n\nThe original light files go, and SASpro's "
+                            "calibrated copies of them. There is no undo.").format(n),
+                    [Action("delete", self.tr("Delete After Stacking"), "risky",
+                            self.tr("The stack leaves them out either way."))]) != "delete":
+                return
         super().accept()
 
     def _snapshot_live_thresholds(self):
@@ -9343,6 +9493,11 @@ class StackingSuiteDialog(QDialog):
         self.dark_files = {}
         self.flat_files = {}
         self.light_files = {}
+        # Light filter names the user said are one filter: spelling key ->
+        # the group's name; and every pair asked about, by its two spelling
+        # keys -> "same" / "apart" (_review_light_filter_names).
+        self._filter_same_as = {}
+        self._filter_pair_answers = {}
         self.master_files = {}
         self.master_sizes = {}
         # _norm_path_key(master) -> "dark" / "flat", set where each is added:
@@ -9686,6 +9841,7 @@ class StackingSuiteDialog(QDialog):
                 expected_type="LIGHT",
                 title=self.tr("Adding Blink files to Light tab…")
             )
+            self._review_light_filter_names_safely()
             # same behavior as normal add
             self.assign_best_master_files()
             self.tabs.setCurrentWidget(self.light_tab)
@@ -9694,14 +9850,42 @@ class StackingSuiteDialog(QDialog):
         if target == "integration":
             # A background load would rebuild the tree over these rows later.
             self._ensure_reg_tree_loaded()
-            # treat them as calibrated lights you want to integrate
-            self._ingest_paths_with_progress(
-                paths=paths,
-                tree=self.reg_tree,
-                expected_type="LIGHT",
-                title=self.tr("Adding Blink files to Image Integration…")
-            )
+            # Added the way the tab's own Add Light Files adds them: frames from
+            # outside Calibrated/ join the manual list and the tree is rebuilt
+            # from Calibrated/ plus that list. (process_fits_header files a
+            # LIGHT under the Lights tab's cached group rows whatever tree it
+            # is given, so these frames could land on the Lights tab.) A frame
+            # taken off the list this session (Remove Selected, the sub
+            # review's Blink choice) comes back, or the run would still leave
+            # it out; one already listed is not listed twice.
+            def _k(p):
+                return os.path.normcase(os.path.abspath(p))
+            listed = {_k(p) for p in self._tree_frame_paths(self.reg_tree)}
+            paths = [p for p in dict.fromkeys(paths) if p and _k(p) not in listed]
+            if not paths:
+                self.update_status("ℹ️ Those frames are already on the Image Integration list.")
+                self.tabs.setCurrentWidget(self.image_integration_tab)
+                return
+            self._unexclude_reg_paths({_k(p) for p in paths})
+            caldir = _k(os.path.join(self.stacking_directory or "", "Calibrated"))
+            extra = [p for p in paths if os.path.dirname(_k(p)) != caldir]
+            if extra:
+                self.manual_light_files = list(dict.fromkeys(
+                    list(getattr(self, "manual_light_files", None) or []) + extra))
+                self._missing_filter_policy = {}
+                if getattr(self, "_path_filter_override", None) is None:
+                    self._path_filter_override = {}
+                for f in extra:
+                    try:
+                        header, ok = get_valid_header(f)
+                        if ok and header is not None:
+                            self._resolve_filter_for_path(f, header)
+                    except Exception as e:
+                        self.update_status(f"⚠️ Filter resolve failed for {os.path.basename(f)}: {e}")
+            self.populate_calibrated_lights()
             self._refresh_reg_tree_summaries()
+            self._refresh_quick_stack_summary_later()
+            self.update_status(f"➕ {len(paths)} frame(s) from Blink added to the Image Integration list.")
             self.tabs.setCurrentWidget(self.image_integration_tab)
             return
 
@@ -10995,6 +11179,7 @@ class StackingSuiteDialog(QDialog):
         mdt = getattr(self, "master_dark_tree", None)
         has_darks = bool(getattr(self, "dark_files", None)) or bool(
             mdt is not None and mdt.topLevelItemCount() > 0)
+        filter_groups = self._prerun_filter_groups(prefer_reg_tree)
         return dict(
             stages=tuple(stages), in_run=bool(in_run),
             algo=str(getattr(self, "rejection_algorithm", "") or ""),
@@ -11016,9 +11201,11 @@ class StackingSuiteDialog(QDialog):
             esd_min_frames=_ESD_MIN_USEFUL_FRAMES,
             esd_blind_frames=_ESD_BLIND_FRAMES,
             split_on=self._dual_split_requested(),
-            filter_groups=(self._prerun_filter_groups(prefer_reg_tree)
-                           if self._dual_split_requested() else []),
+            filter_groups=filter_groups if self._dual_split_requested() else [],
             cal_mismatch=dict(getattr(self, "_light_cal_mismatch", None) or {}),
+            cal_rows={k: [s for s in (getattr(self, "_light_row_specs", None) or {}).values()
+                          if s.get("kind") == k] for k in ("dark", "flat")},
+            filter_pairs=self._open_filter_pairs(filter_groups),
         )
 
     def _set_rejection_algorithm(self, key: str):
@@ -11084,6 +11271,8 @@ class StackingSuiteDialog(QDialog):
                 cb = getattr(self, name, None)
                 if cb is not None:
                     cb.setChecked(False)
+        elif fx == "same_filter":
+            self._merge_filter_names(*issue.data)
         else:
             return False
         self.update_status(f"✅ Pre-run check: fixed {issue.key} ({fx}).")
@@ -11102,7 +11291,8 @@ class StackingSuiteDialog(QDialog):
             return True
         if not issues:
             return True
-        proceed, fixed, keep = PR.review_before_run(self, issues, self._prerun_apply_fix)
+        proceed, fixed, keep = PR.review_before_run(self, issues, self._prerun_apply_fix,
+                                                    pick_master=self._prerun_master_pick)
         self.settings.setValue("stacking/prerun_check", bool(keep))
         self._update_prerun_line()
         if not proceed:
@@ -11139,7 +11329,8 @@ class StackingSuiteDialog(QDialog):
         if issues:
             keep = self.settings.value("stacking/prerun_check", True, type=bool)
             _run, _fixed, keep = PR.review_before_run(
-                self, issues, self._prerun_apply_fix, review_only=True, keep_checking=keep)
+                self, issues, self._prerun_apply_fix, review_only=True, keep_checking=keep,
+                pick_master=self._prerun_master_pick)
             self.settings.setValue("stacking/prerun_check", bool(keep))
         self._update_prerun_line()
 
@@ -11216,33 +11407,334 @@ class StackingSuiteDialog(QDialog):
                 "choice. Moved frames leave the Stacking Suite's list too.")) if b.isVisible() else None)
 
     def _drop_light_paths(self, paths):
-        """Frames moved away (Blink's Move All Flagged Images): out of the Lights list."""
-        gone = {os.path.normcase(os.path.abspath(p)) for p in (paths or []) if p}
+        """Frames moved away (Blink's Move All Flagged Images): out of the Lights
+        list. Matched against the Lights tree itself: after a run
+        self.light_files holds the Image Integration list, and rebuilding the
+        tree from it listed calibrated frames as lights."""
+        on_tab = {os.path.normcase(os.path.abspath(p)): p
+                  for p in self._tree_frame_paths(self.light_tree)}
+        keys = dict.fromkeys(os.path.normcase(os.path.abspath(p)) for p in (paths or []) if p)
+        gone = [on_tab[k] for k in keys if k in on_tab]
         if not gone:
             return
-        dropped = []
+        _n_reg, n = self._take_frames_off_lists([], gone)
+        self.update_status(f"🗂️ {n} lights moved away in Blink were taken out of the stack.")
+
+    # ── Sub review: what happens to the red subs ─────────────────────────
+    # The "Red subs:" choice in SubRejectionDialog. Keep needs nothing here.
+    # Move / Delete are queued in _pending_sub_disposition and done once the
+    # stack is written (_on_post_pipeline_finished, or the end of MFDeconv).
+    # Blink stops the run where the review was shown.
+
+    def _blink_host(self):
+        """The main window that can open Blink, or None (Stacking Suite on its own)."""
+        mw = self.parent()
+        while mw is not None and not hasattr(mw, "_open_blink_tool"):
+            mw = mw.parent()
+        return mw
+
+    def _new_run_sub_review_state(self):
+        """A fresh run: forget a Move / Delete or Blink request an earlier run
+        never got to. Follow-up sets of one run keep theirs."""
+        if getattr(self, "_reg_queue", None) and int(getattr(self, "_reg_queue_pos", 0) or 0) > 0:
+            return
+        self._pending_sub_disposition = []
+        self._sub_review_blink = None
+
+    def _stop_for_sub_review_blink(self) -> bool:
+        """True when the review asked to look at the subs in Blink: the caller
+        stops the run, and Blink opens once it has."""
+        if not getattr(self, "_sub_review_blink", None):
+            return False
+        self._pending_sub_disposition = []
+        self.update_status("⏸ Stacking stopped for the sub review in Blink.")
+        QTimer.singleShot(0, self._open_sub_review_in_blink)
+        return True
+
+    def _open_sub_review_in_blink(self):
+        """Every sub the review showed, in Blink, the red ones flagged. The red
+        ones leave the Image Integration list (files untouched): Blink's
+        → Stacking: Integration sends back any to stack after all."""
+        req, self._sub_review_blink = getattr(self, "_sub_review_blink", None), None
+        if not req:
+            return
+        shown, red = req
+        shown = [p for p in dict.fromkeys(shown) if p and os.path.exists(p)]
+        if not shown:
+            return
+        mw = self._blink_host()
+        if mw is None:
+            self.update_status("⚠️ Blink can't be opened from here; the red subs stay listed.")
+            return
+        try:
+            blink = mw._open_blink_tool()
+        except Exception as e:
+            self.update_status(f"⚠️ Could not open Blink: {e}")
+            return
+        if blink is None:
+            return
+        if red:
+            self._take_frames_off_lists(red, [])
+            self.update_status(("🔎 {0} red sub(s) are off the Image Integration list "
+                                "(files untouched). Send back any to stack with Blink's "
+                                "→ Stacking: Integration.").format(len(red)))
+        try:
+            blink.framesMoved.connect(self._drop_reviewed_frames)
+        except Exception:
+            pass
+        self.update_status(f"🔎 Opening {len(shown)} reviewed subs in Blink…")
+        blink.loadImages(shown)
+        self._flag_frames_in_blink(blink, red)
+        btn = getattr(blink, "send_integ_btn", None)
+        if btn is not None:
+            QTimer.singleShot(600, lambda b=btn: point_at(b, self.tr(
+                "The red subs are flagged, and they are off the Image Integration list. "
+                "To stack one after all, select it and click here. Frames you move or "
+                "delete from the right-click menu leave the Stacking Suite's lists too. "
+                "Then run the stack again.")) if b.isVisible() else None)
+
+    def _flag_frames_in_blink(self, blink, paths) -> int:
+        """Flag these frames in Blink (as F would), with why in its Quality column."""
+        want = {os.path.normcase(os.path.abspath(p)) for p in (paths or ()) if p}
+        imgs = getattr(blink, "loaded_images", None) or []
+        loaded = getattr(blink, "image_paths", None) or []
+        why = self.tr("Sub review: below the red line")
+        n = 0
+        for i, p in enumerate(loaded):
+            if i < len(imgs) and os.path.normcase(os.path.abspath(p)) in want:
+                imgs[i]["flagged"] = True
+                if not imgs[i].get("quality_reason"):
+                    imgs[i]["quality_reason"] = why
+                n += 1
+        for name in ("_paint_quality_column", "_update_tree_metrics_columns"):
+            fn = getattr(blink, name, None)
+            if callable(fn):
+                try:
+                    fn()
+                except Exception:
+                    pass
+        panel = getattr(getattr(blink, "metrics_window", None), "metrics_panel", None)
+        if panel is not None:
+            try:
+                panel.flags = [bool(e.get("flagged", False)) for e in imgs]
+                panel._refresh_scatter_colors()
+            except Exception:
+                pass
+        return n
+
+    def _drop_reviewed_frames(self, paths):
+        """Frames moved or deleted in Blink: off the Image Integration list, and
+        their lights off the Lights list (those files are not touched)."""
+        paths = [p for p in (paths or []) if p]
+        if not paths:
+            return
+        try:
+            lights = self._tree_frame_paths(self.light_tree)
+        except Exception:
+            lights = []
+        light_keys = {os.path.normcase(os.path.abspath(p)): p for p in lights}
+        caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+        drop_lights = []
+        for fp, files in _sub_review_sources(paths, lights, caldir).items():
+            for f in files:
+                k = os.path.normcase(os.path.abspath(f))
+                if k in light_keys:
+                    drop_lights.append(light_keys[k])
+        n_reg, n_light = self._take_frames_off_lists(paths, drop_lights)
+        if n_reg or n_light:
+            self.update_status(("🗂️ Frames moved away in Blink: {0} off the Image Integration "
+                                "list, {1} light(s) off the Lights list.").format(n_reg, n_light))
+
+    @staticmethod
+    def _remove_tree_rows(tree, paths) -> list:
+        """Take the frame rows for these paths out of tree, and any group left
+        with no frames. Returns the rows that held removed frames and keep
+        some (their cached path lists need refreshing)."""
+        dead = {os.path.normcase(os.path.abspath(p)) for p in (paths or ()) if isinstance(p, str) and p}
+        if tree is None or not dead:
+            return []
+        doomed = []
+        stack = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        while stack:
+            it = stack.pop()
+            if it.childCount():
+                stack.extend(it.child(j) for j in range(it.childCount()))
+            elif not is_control_item(it):
+                p = it.data(0, Qt.ItemDataRole.UserRole)
+                if isinstance(p, str) and p and os.path.normcase(os.path.abspath(p)) in dead:
+                    doomed.append(it)
+        if not doomed:
+            return []
+
+        def _frames_under(node) -> int:
+            n, st = 0, [node]
+            while st:
+                cur = st.pop()
+                if cur.childCount():
+                    st.extend(cur.child(j) for j in range(cur.childCount()))
+                elif cur is not node and not is_control_item(cur):
+                    n += 1
+            return n
+
+        def _depth(node) -> int:
+            d = 0
+            while node.parent() is not None:
+                node = node.parent()
+                d += 1
+            return d
+
+        direct, ancestors = [], []
+        for it in doomed:
+            par = it.parent()
+            if par is not None and all(par is not q for q in direct):
+                direct.append(par)
+            while par is not None:
+                if all(par is not q for q in ancestors):
+                    ancestors.append(par)
+                par = par.parent()
+        ancestors.sort(key=_depth, reverse=True)   # an exposure row empties before its filter row
+        for it in doomed:
+            par = it.parent()
+            (par if par is not None else tree.invisibleRootItem()).removeChild(it)
+        emptied = []
+        for par in ancestors:
+            if _frames_under(par):
+                continue
+            emptied.append(par)
+            up = par.parent()
+            if up is not None:
+                up.removeChild(par)
+            else:
+                idx = tree.indexOfTopLevelItem(par)
+                if idx >= 0:
+                    tree.takeTopLevelItem(idx)
+        return [p for p in direct if all(p is not q for q in emptied)]
+
+    def _take_frames_off_lists(self, reg_paths, light_paths) -> tuple:
+        """Frames out of the Image Integration list (for this session, like
+        Remove Selected) and lights out of the Lights list. Files are not
+        touched. Returns (integration rows removed, light rows removed)."""
+        reg_paths = [p for p in (reg_paths or []) if p]
+        light_paths = [p for p in (light_paths or []) if p]
+        n_reg = n_light = 0
+        if reg_paths:
+            before = len(self._tree_frame_paths(self.reg_tree))
+            self._exclude_reg_paths(reg_paths)
+            for grp in self._remove_tree_rows(self.reg_tree, reg_paths):
+                self._sync_group_userrole(grp)
+            dead = {os.path.normcase(os.path.abspath(p)) for p in reg_paths}
+            for k, lst in list((getattr(self, "reg_files", None) or {}).items()):
+                if isinstance(lst, list):
+                    keep = [p for p in lst if os.path.normcase(os.path.abspath(p)) not in dead]
+                    if keep:
+                        self.reg_files[k] = keep
+                    else:
+                        self.reg_files.pop(k, None)
+            n_reg = before - len(self._tree_frame_paths(self.reg_tree))
+            try:
+                self._refresh_reg_tree_summaries()
+            except Exception:
+                pass
+        if light_paths:
+            before = len(self._tree_frame_paths(self.light_tree))
+            self._remove_tree_rows(self.light_tree, light_paths)
+            n_light = before - len(self._tree_frame_paths(self.light_tree))
+            self._purge_removed_paths(light_paths)
+            # The add path reuses these rows by name: forget only the rows that
+            # went (clearing it all would give the next add duplicate groups).
+            for attr in ("_light_filter_item", "_light_exp_item"):
+                cache = getattr(self, attr, None)
+                if not isinstance(cache, dict):
+                    continue
+                for k, item in list(cache.items()):
+                    try:
+                        alive = item is not None and item.treeWidget() is self.light_tree
+                    except RuntimeError:
+                        alive = False
+                    if not alive:
+                        cache.pop(k, None)
+            for refresh in (self._refresh_light_tree_summaries, self._refresh_light_master_rows):
+                try:
+                    refresh()       # file counts; "N frames" rows and master picks
+                except Exception as e:
+                    print(f"[Stacking] Lights refresh: {type(e).__name__}: {e}")
+        # self.light_files holds whichever list ran last; drop the paths from
+        # it either way.
+        dead_all = {os.path.normcase(os.path.abspath(p)) for p in reg_paths + light_paths}
         for k, lst in list((self.light_files or {}).items()):
-            keep = [p for p in (lst or []) if os.path.normcase(os.path.abspath(p)) not in gone]
+            keep = [p for p in (lst or []) if os.path.normcase(os.path.abspath(p)) not in dead_all]
             if len(keep) != len(lst or []):
-                dropped += [p for p in lst if p not in keep]
                 if keep:
                     self.light_files[k] = keep
                 else:
                     self.light_files.pop(k, None)
-        if not dropped:
-            return
-        self._purge_removed_paths(dropped)
-        self._normalize_sessioned_files_map(self.light_files)
-        if hasattr(self, "_light_filter_item"):
-            self._light_filter_item.clear()
-        if hasattr(self, "_light_exp_item"):
-            self._light_exp_item.clear()
-        try:
-            self.rebuild_light_tree()
-        except Exception:
-            pass
-        self.update_status(f"🗂️ {len(dropped)} lights moved away in Blink were taken out of the stack.")
         self._refresh_quick_stack_summary_later()
+        return n_reg, n_light
+
+    def _drop_pending_sub_disposition(self, reason: str):
+        pend = getattr(self, "_pending_sub_disposition", None) or []
+        self._pending_sub_disposition = []
+        n = sum(len(item[2]) for item in pend)
+        if n:
+            self.update_status(f"ℹ️ The {n} red sub(s) were not moved or deleted: {reason}.")
+
+    def _apply_pending_sub_disposition(self):
+        """Move or delete the red subs as the sub review asked, now that the
+        stack that left them out is written: each listed frame, and its light
+        and calibrated copy when it is SASpro's copy of a light on the Lights
+        list. Whatever is gone from disk leaves the lists."""
+        pend = list(getattr(self, "_pending_sub_disposition", None) or [])
+        self._pending_sub_disposition = []
+        if not pend:
+            return
+        try:
+            lights = self._tree_frame_paths(self.light_tree)
+        except Exception:
+            lights = []
+        light_keys = {os.path.normcase(os.path.abspath(p)) for p in lights}
+        caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+        gone_reg, gone_lights = [], []
+        for fate, folder, listed in pend:
+            if fate == "move" and not (folder and os.path.isdir(folder)):
+                self.update_status(f"⚠️ Red subs not moved: the folder {folder!r} is not there.")
+                continue
+            n_subs = n_files = 0
+            fails = []
+            for fp, files in _sub_review_sources(listed, lights, caldir).items():
+                done = 0
+                for f in files:
+                    if not os.path.isfile(f):
+                        continue
+                    try:
+                        if fate == "move":
+                            if os.path.normcase(os.path.abspath(os.path.dirname(f))) == \
+                                    os.path.normcase(os.path.abspath(folder)):
+                                continue        # already there
+                            shutil.move(f, _unique_dest_path(folder, os.path.basename(f)))
+                        else:
+                            os.remove(f)
+                        done += 1
+                    except Exception as e:
+                        fails.append((f, e))
+                if done:
+                    n_subs += 1
+                    n_files += done
+                for f in files:
+                    if os.path.exists(f):
+                        continue
+                    if f == fp:
+                        gone_reg.append(f)
+                    elif os.path.normcase(os.path.abspath(f)) in light_keys:
+                        gone_lights.append(f)
+            for f, e in fails:
+                self.update_status(f"⚠️ Could not {fate} {f}: {e}")
+            if fate == "move":
+                self.update_status(f"📦 Sub review: moved {n_subs} red sub(s) ({n_files} file(s)) "
+                                   f"to {folder}.")
+            else:
+                self.update_status(f"🗑️ Sub review: deleted {n_subs} red sub(s) ({n_files} file(s)).")
+        if gone_reg or gone_lights:
+            self._take_frames_off_lists(gone_reg, gone_lights)
 
     def _refresh_quick_stack_summary_later(self):
         try:
@@ -12323,13 +12815,13 @@ class StackingSuiteDialog(QDialog):
         )
         fl_general.addRow(self.auto_show_log_cb)
 
-        self.prerun_check_cb = QCheckBox(self.tr("Check settings before each run"))
+        self.prerun_check_cb = QCheckBox(self.tr("Warn about problems before each run"))
         self.prerun_check_cb.setToolTip(self.tr(
             "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\n"
-            "Skip Registration and Integrate starts, list the settings that would cost\n"
-            "this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\n"
-            "SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\n"
-            "each with a button that fixes it.\n\n"
+            "Skip Registration and Integrate starts, SASpro lists what would cost this\n"
+            "stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\n"
+            "weighting, bias subtracted twice, a master dark or flat that doesn't match\n"
+            "its lights…), each with a way to fix it.\n\n"
             "Off: runs start straight away. The Pipeline page still lists them."
         ))
         self.prerun_check_cb.setChecked(
@@ -14415,6 +14907,16 @@ class StackingSuiteDialog(QDialog):
             s.setValue("stacking/restart_state/manual_light_files", json.dumps(self.manual_light_files))
             s.setValue("stacking/restart_state/session_tags",       json.dumps(self.session_tags))
             s.setValue("stacking/restart_state/session_override",   json.dumps(self.session_override))
+            # Each frame's filter as grouped (a missing FILTER typed in, or
+            # one filter under two names), and the answers that grouped them
+            # while lights stay loaded: the rebuild re-reads every header.
+            s.setValue("stacking/restart_state/path_filter_override",
+                       json.dumps(getattr(self, "_path_filter_override", None) or {}))
+            keep = bool(self.light_files)
+            s.setValue("stacking/restart_state/filter_same_as",
+                       json.dumps(self._filter_same_as if keep else {}))
+            s.setValue("stacking/restart_state/filter_pair_answers", json.dumps(
+                [[sorted(k), v] for k, v in self._filter_pair_answers.items()] if keep else []))
             s.setValue("stacking/restart_state/pending", True)
             s.sync()
 
@@ -14496,6 +14998,7 @@ class StackingSuiteDialog(QDialog):
             expected_type="LIGHT",
             title=self.tr("Adding Light Files…"),
         )
+        self._review_light_filter_names_safely()
         try:
             self.assign_best_master_files()
         except Exception:
@@ -14562,6 +15065,15 @@ class StackingSuiteDialog(QDialog):
 
         if saved_tags: self.session_tags.update(saved_tags)
         if saved_ovr:  self.session_override.update(saved_ovr)
+        try:
+            if getattr(self, "_path_filter_override", None) is None:
+                self._path_filter_override = {}
+            self._path_filter_override.update(_load_dict("path_filter_override"))
+            self._filter_same_as.update(_load_dict("filter_same_as"))
+            for keys, answer in _load_list("filter_pair_answers"):
+                self._filter_pair_answers[frozenset(keys)] = answer
+        except Exception as e:
+            self.update_status(f"⚠️ Filter groupings not restored: {e}")
 
         # Repopulate all four tabs
         try:
@@ -14588,7 +15100,8 @@ class StackingSuiteDialog(QDialog):
 
         # Clean up
         for key in ("pending", "dark_files", "flat_files", "light_files",
-                    "reg_files", "manual_light_files", "session_tags", "session_override"):
+                    "reg_files", "manual_light_files", "session_tags", "session_override",
+                    "path_filter_override", "filter_same_as", "filter_pair_answers"):
             s.remove(f"stacking/restart_state/{key}")
         s.sync()
 
@@ -15040,6 +15553,187 @@ class StackingSuiteDialog(QDialog):
             pol["apply_all"] = name
         self._path_filter_override[path] = name
         return name
+
+    # ── One filter under two names ──────────────────────────────────────────
+    # Light groups are named by their filter. Names that differ only in
+    # spelling (Ha, H-alpha and Hydrogen; SII and S2) join one group as the
+    # lights come in. Names that may or may not be one filter (Duo-Band next
+    # to HO or SO: nb_filter_names.filters_may_be_same) are asked about once
+    # the add is done, and in the pre-run check while unanswered. The answers
+    # last as long as the light list (Clear All forgets them).
+
+    def _grouped_filter_name(self, name, known=()) -> str:
+        """The group a frame whose filter reads `name` belongs to: the name the
+        user said it is, else a name in `known` that is the same filter
+        written another way, else `name`."""
+        key = filter_spelling_key(name)
+        if not key:
+            return name
+        name = str(name)
+        said = (getattr(self, "_filter_same_as", None) or {}).get(key)
+        if said:
+            return said
+        for k in known:
+            if k != name and filter_spelling_key(k) == key:
+                return k
+        return name
+
+    def _light_group_filter(self, path, name) -> str:
+        """`name` as the light group it joins, kept for `path`: calibration
+        writes it into the calibrated frame's FILTER, so registration and
+        integration group the frame the same way."""
+        group = self._grouped_filter_name(name, list((getattr(self, "_light_filter_item", None) or {})))
+        if group != name:
+            self._note_regrouped(path, name)
+            self._path_filter_override[path] = group
+            told = getattr(self, "_filter_alias_told", None)
+            if told is None:
+                told = self._filter_alias_told = set()
+            if (name, group) not in told:
+                told.add((name, group))
+                if (getattr(self, "_filter_same_as", None) or {}).get(filter_spelling_key(name)) == group:
+                    self.update_status(f"🔗 Filter '{name}' grouped as '{group}': you said they are one filter.")
+                else:
+                    self.update_status(f"🔤 Filter '{name}' is '{group}' written another way: grouped with it.")
+        return group
+
+    def _note_regrouped(self, path, name):
+        """Remember the filter `path` had before it was grouped under another
+        name, so Clear All can give it back (_forget_filter_groupings)."""
+        before = getattr(self, "_filter_name_before_group", None)
+        if before is None:
+            before = self._filter_name_before_group = {}
+        before.setdefault(path, name)
+
+    def _forget_filter_groupings(self, paths):
+        """Clear All: the answers go, and each frame's filter is its own again
+        (else adding the same files back would skip the question)."""
+        self._filter_same_as.clear()
+        self._filter_pair_answers.clear()
+        self._filter_alias_told = set()
+        before = getattr(self, "_filter_name_before_group", None) or {}
+        ov = getattr(self, "_path_filter_override", None)
+        for p in paths:
+            if p in before:
+                name = before.pop(p)
+                if ov is not None:
+                    ov[p] = name
+
+    @staticmethod
+    def _filter_pair_key(a, b) -> frozenset:
+        return frozenset((filter_spelling_key(a), filter_spelling_key(b)))
+
+    def _open_filter_pairs(self, groups) -> list:
+        """[(name, frames, name, frames)]: two of `groups` ([(filter name,
+        frames, ...)]) that may be one filter and haven't been answered."""
+        answers = getattr(self, "_filter_pair_answers", None) or {}
+        names = [(str(g[0]), int(g[1])) for g in groups or () if g and g[0]]
+        out = []
+        for i, (a, na) in enumerate(names):
+            for b, nb in names[i + 1:]:
+                if self._filter_pair_key(a, b) not in answers and filters_may_be_same(a, b):
+                    out.append((a, na, b, nb))
+        return out
+
+    @staticmethod
+    def _merged_filter_name(a, na, b, nb) -> str:
+        """The name two groups found to be one filter go by: the one that says
+        which lines it passes (HO, not Duo-Band; the dual-band split reads
+        the lines from it), else the one with more frames."""
+        ga, gb = is_generic_dual(a), is_generic_dual(b)
+        if ga != gb:
+            return b if ga else a
+        return b if int(nb) > int(na) else a
+
+    def _review_light_filter_names(self):
+        """After lights are added: ask about each pair of loaded filter names
+        that may be one filter, and group them as told. Decide Later leaves the
+        pair to the pre-run check; Keep Apart is remembered."""
+        later = set()
+        while True:
+            pairs = [p for p in self._open_filter_pairs(self._prerun_filter_groups())
+                     if self._filter_pair_key(p[0], p[2]) not in later]
+            if not pairs:
+                return
+            a, na, b, nb = pairs[0]
+            _title, text = PR.same_filter_question(a, na, b, nb)
+            choice = ask_action(
+                self, self.tr("One Filter or Two?"),
+                self.tr("Are '{0}' and '{1}' the same filter?").format(a, b) + "\n\n" + text,
+                [Action("same", self.tr("Same Filter: Stack Together"), "neutral",
+                        self.tr("One group, named '{0}'.").format(
+                            self._merged_filter_name(a, na, b, nb))),
+                 Action("apart", self.tr("Different Filters: Keep Apart"), "neutral",
+                        self.tr("One master for each name."))],
+                icon="question", cancel_label=self.tr("Decide Later"))
+            if choice == "same":
+                self._merge_filter_names(a, na, b, nb)
+            elif choice == "apart":
+                self._filter_pair_answers[self._filter_pair_key(a, b)] = "apart"
+                self.update_status(f"↔️ '{a}' and '{b}' kept apart: different filters (your answer).")
+            else:
+                later.add(self._filter_pair_key(a, b))
+                self.update_status(f"⏸️ '{a}' and '{b}': decide later (the pre-run check asks again).")
+
+    def _merge_filter_names(self, a, na, b, nb) -> str:
+        """Group light group `a` and `b` as one filter, named as
+        _merged_filter_name says, on the Lights tab and on the Image
+        Integration tab. Returns the name."""
+        target = self._merged_filter_name(a, na, b, nb)
+        other = b if target == a else a
+        tk, ok = filter_spelling_key(target), filter_spelling_key(other)
+        self._filter_pair_answers[frozenset((tk, ok))] = "same"
+        for k, v in list(self._filter_same_as.items()):
+            if v == other:
+                self._filter_same_as[k] = target
+        self._filter_same_as[ok] = target
+        self._filter_same_as.pop(tk, None)
+        self.update_status(f"🔗 '{other}' and '{target}' are one filter (your answer): "
+                           f"grouped as '{target}'.")
+        self._relabel_light_filter(other, target)
+        try:
+            tree = getattr(self, "reg_tree", None)
+            names = set()
+            if tree is not None:
+                for i in range(tree.topLevelItemCount()):
+                    top = tree.topLevelItem(i)
+                    if not is_control_item(top):
+                        names.add(str(top.text(0)).split(" - ", 1)[0].strip())
+            if other in names:
+                self.populate_calibrated_lights()
+                self._refresh_reg_tree_summaries()
+        except Exception as e:
+            self.update_status(f"⚠️ Image Integration list not regrouped: {e}")
+        try:
+            self._update_prerun_line()
+        except Exception:
+            pass
+        return target
+
+    def _relabel_light_filter(self, old: str, new: str) -> int:
+        """Move the light groups of filter `old` into filter `new` (keys,
+        per-frame filter, the tree). Returns the frames moved."""
+        if not hasattr(self, "_path_filter_override") or self._path_filter_override is None:
+            self._path_filter_override = {}
+        ov = self._path_filter_override
+        regrouped, moved = {}, 0
+        for key, paths in (self.light_files or {}).items():
+            tail = tuple(key[1:]) if isinstance(key, tuple) and key else None
+            label = str(key[0] if tail is not None else key)
+            if label == old or label.startswith(old + " - "):
+                label = new + label[len(old):]
+                for p in paths:
+                    self._note_regrouped(p, ov.get(p, old))
+                    ov[p] = new
+                moved += len(paths)
+            nk = (label,) + tail if tail is not None else label
+            dest = regrouped.setdefault(nk, [])
+            dest.extend(p for p in paths if p not in dest)
+        if moved:
+            self.light_files.clear()
+            self.light_files.update(regrouped)
+            self.rebuild_light_tree()
+        return moved
 
     def _tree_for_type(self, t: str):
         t = (t or "").upper()
@@ -15595,11 +16289,14 @@ class StackingSuiteDialog(QDialog):
     def _auto_pick_dark(self, snap, image_size, exposure, gain=None, offset=None, temp=None,
                         night=None):
         """The master dark Auto gives frames of this size, exposure, gain /
-        offset, temperature and capture night: same size, then matching gain
-        and offset, then nearest exposure, then nearest date, then nearest
-        temperature. Dates count only beyond the dark gap setting: darks
-        within it are one set. None if none is this size."""
-        best, best_score = None, None
+        offset, temperature and capture night. Ranked by the headers: same
+        size, then matching gain and offset, then nearest exposure, then
+        nearest date, then nearest temperature (dates count only beyond the
+        dark gap setting: darks within it are one set). When the best of
+        those does not match both gain / offset and exposure, the measured
+        dark levels decide instead (_dark_level_pick). None if none is this
+        size."""
+        ranked = []
         gap = self._dark_split_days()
         for m in snap["dark"]:
             if (m["size"] or "Unknown") != image_size or m["exposure"] is None:
@@ -15611,10 +16308,102 @@ class StackingSuiteDialog(QDialog):
                 t_unknown, t_diff = 0, abs(float(m["temp"]) - float(temp))
             else:
                 t_unknown, t_diff = 1, 9999.0
-            score = (1 if go else 0, exp_diff, far, t_unknown, t_diff)
-            if best_score is None or score < best_score:
-                best, best_score = m["path"], score
-        return best
+            ranked.append(((1 if go else 0, exp_diff, far, t_unknown, t_diff), m))
+        if not ranked:
+            return None
+        ranked.sort(key=lambda sm: sm[0])
+        best_score, best = ranked[0]
+        if best_score[0] == 0 and best_score[1] <= 0.05 * float(exposure or 0.0) + 1e-6:
+            (getattr(self, "_dark_level_notes", None) or {}).pop(
+                (image_size, round(float(exposure or 0.0), 4), gain, offset), None)
+            return best["path"]
+        picked = self._dark_level_pick([m for _s, m in ranked], image_size, exposure, gain, offset)
+        return picked or best["path"]
+
+    def _master_dark_level(self, path: str):
+        """A master dark's level: its median, read the way calibration reads
+        it (load_image, then the 16-bit units guard) from every third row and
+        column (all four Bayer phases). Cached per file and modification time;
+        None if it can't be read."""
+        try:
+            st = os.stat(path)
+        except OSError:
+            return None
+        cache = getattr(self, "_dark_level_cache", None)
+        if cache is None:
+            cache = self._dark_level_cache = {}
+        n = _norm_path_key(path)
+        hit = cache.get(n)
+        if hit is not None and hit[0] == (st.st_mtime_ns, st.st_size):
+            return hit[1]
+        level = None
+        try:
+            img, _h, _bd, _mono = load_image(path)
+            img = _maybe_normalize_16bit_float(img, name=os.path.basename(path))
+            if img is not None:
+                a = np.asarray(img)[::3, ::3]
+                a = a[np.isfinite(a)]
+                if a.size:
+                    level = float(np.median(a))
+        except Exception as e:
+            print(f"[Stacking] dark level of {os.path.basename(path)}: {type(e).__name__}: {e}")
+        cache[n] = ((st.st_mtime_ns, st.st_size), level)
+        return level
+
+    def _dark_level_pick(self, masters, image_size, exposure, gain, offset):
+        """No loaded master dark matches these frames' gain / offset and
+        exposure: estimate the level a matching one would have from the
+        measured levels of these masters (stacking_dark_level) and return the
+        master closest to it. masters: best header rank first (ties go to it).
+        None without an estimate (fewer than two exposures measured)."""
+        exposure = float(exposure or 0.0)
+        pts, used = [], []
+        for m in masters:
+            lvl = self._master_dark_level(m["path"])
+            if lvl is None:
+                continue
+            group = (None if m["gain"] is None else round(float(m["gain"])),
+                     None if m["offset"] is None else round(float(m["offset"])))
+            same = not self._go_mismatch(gain, offset, m["gain"], m["offset"])
+            pts.append((float(m["exposure"]), lvl, group, same))
+            used.append(m)
+        key = (image_size, round(exposure, 4), gain, offset)
+        notes = getattr(self, "_dark_level_notes", None)
+        if notes is None:
+            notes = self._dark_level_notes = {}
+        est = estimate_level(pts, exposure)
+        if est is None:
+            notes.pop(key, None)
+            return None
+        level, slope, how = est
+        i = closest_to_level([p[1] for p in pts], level)
+        m = used[i]
+        note = {"path": m["path"], "level": pts[i][1], "target": level, "slope": slope,
+                "how": how, "n": len(pts)}
+        old = notes.get(key)
+        notes[key] = note
+        if old is None or old["path"] != note["path"]:
+            frames = f"{exposure:g} s" + (f", gain {gain:g}" if gain is not None else "")
+            basis = {"same": "masters at that gain",
+                     "slope": "the one master at that gain, slope from the other gains",
+                     "all": "a line through every master"}[how]
+            self.update_status(
+                f"📏 Auto dark for {image_size} frames at {frames}: no master matches, so "
+                f"from {len(pts)} measured master dark levels ({basis}; "
+                f"{slope:.3g}/s) a matching dark would sit at {level:.6g}. Closest: "
+                f"{os.path.basename(m['path'])} at {pts[i][1]:.6g}.")
+        return m["path"]
+
+    def _dark_level_note(self, image_size, exposure, gain, offset):
+        """What _dark_level_pick decided for frames like these, or None."""
+        notes = getattr(self, "_dark_level_notes", None) or {}
+        return notes.get((image_size, round(float(exposure or 0.0), 4), gain, offset))
+
+    def _picked_by_dark_level(self, m, image_size, exposure, meta) -> bool:
+        """Auto gave these frames master dark m from the measured levels."""
+        note = self._dark_level_note(image_size, exposure, (meta or {}).get("gain"),
+                                     (meta or {}).get("offset"))
+        return bool(note and m and _norm_path_key(note["path"]) == _norm_path_key(m["path"]))
 
     def _no_dark_reason(self, snap, image_size) -> tuple:
         if not any((m["size"] or "Unknown") == image_size for m in snap["dark"]):
@@ -15762,13 +16551,29 @@ class StackingSuiteDialog(QDialog):
     def _on_master_row_picked(self, key, data):
         """A Dark / Flat row's list was used. The trees are refreshed after,
         never inside, the signal of a list they may delete."""
+        self._apply_row_pick(key, data)
+        QTimer.singleShot(0, self._refresh_master_picks)
+
+    def _prerun_master_pick(self, issue, key, data) -> dict:
+        """A master list in the pre-run window was used: store the pick as the
+        Lights tab's row does, refresh, and return every Lights row spec of
+        that kind by row key (the window shows those that didn't match)."""
+        kind = key[1] if key else (issue.data[0] if issue.data else "dark")
+        if key is not None:
+            self._apply_row_pick(key, data)
+        self._refresh_master_picks()
+        return {k: s for k, s in (getattr(self, "_light_row_specs", None) or {}).items()
+                if s.get("kind") == kind}
+
+    def _apply_row_pick(self, key, data) -> bool:
+        """Store a Dark / Flat row's pick; "Add a master…" loads masters first
+        and picks the first. False when that was cancelled."""
         tab = key[0]
         if data == _PICK_BROWSE:
             kind = "dark" if tab == "flatdark" else key[1]
             added = self._browse_masters_for_row(kind)
             if not added:
-                QTimer.singleShot(0, self._refresh_master_picks)
-                return
+                return False
             data = added[0]
         if tab == "flatdark":
             gk = key[1]
@@ -15785,7 +16590,7 @@ class StackingSuiteDialog(QDialog):
                 self.light_master_choice.pop(ck, None)
             else:
                 self.light_master_choice[ck] = data
-        QTimer.singleShot(0, self._refresh_master_picks)
+        return True
 
     def _browse_masters_for_row(self, kind) -> list:
         """Load master darks or flats from a file dialog, as Load Master Dark /
@@ -15952,6 +16757,9 @@ class StackingSuiteDialog(QDialog):
         # added later start from the automatic picks.
         self.light_master_choice.clear()
         self.light_frame_master.clear()
+        # So do the answers about which filter names are one filter: the
+        # next lights may come from another camera.
+        self._forget_filter_groupings(paths)
         if isinstance(getattr(self, "_light_frames_shown", None), dict):
             self._light_frames_shown.clear()
         self.rebuild_light_tree()
@@ -16133,7 +16941,11 @@ class StackingSuiteDialog(QDialog):
                     if snap["dark"]:
                         parts.append(("info", self.tr("Auto-Select is off: pick a dark, or leave none")))
                 elif path:
-                    parts.append(("ok", self.tr("✓ auto")))
+                    meta = self._light_frame_meta(g["rep"]) if g.get("rep") else {}
+                    parts.append(("ok", self.tr("✓ auto, by measured dark level"))
+                                 if self._picked_by_dark_level(snap["by_path"][_norm_path_key(path)],
+                                                               g["size"], g["e_min"], meta)
+                                 else ("ok", self.tr("✓ auto")))
                 elif snap["dark"]:
                     parts.append(self._no_dark_reason(snap, g["size"]))
                 if path:
@@ -16294,6 +17106,9 @@ class StackingSuiteDialog(QDialog):
             else:
                 used = snap["by_path"][found[0]]
                 note = self._flat_night_note(session, used) if kind == "flat" else None
+                if kind == "dark" and self._picked_by_dark_level(
+                        used, image_size, self._exposure_from_label(exposure_text) or 0.0, meta):
+                    note = ("ok", self.tr("✓ auto, by measured dark level"))
                 parts.append(note or ("ok", self.tr("✓ auto")))
         if used is not None:
             if kind == "dark":
@@ -16305,6 +17120,47 @@ class StackingSuiteDialog(QDialog):
         if own:
             parts.append(("info", self.tr("✎ {0} frame(s) use their own").format(own)))
         row.set_badge(parts, used["path"] if used is not None else "")
+        specs = getattr(self, "_light_row_specs", None)
+        if specs is not None:
+            try:
+                specs[row.key] = self._light_row_spec(row, kind, filter_name, exposure_text, mine,
+                                                      snap, auto_text, current, parts)
+            except Exception as e:
+                print(f"[Stacking] pre-run row: {type(e).__name__}: {e}")
+
+    def _light_row_spec(self, row, kind, filter_name, exposure_text, mine, snap, auto_text,
+                        current, parts) -> dict:
+        """A Lights Dark / Flat row as the pre-run window shows it: its list and
+        badge, what is off about the masters its frames get (the pre-run rules),
+        whether a loaded master would fit them all, and the master that would."""
+        exposure = self._exposure_from_label(exposure_text) or 0.0
+        at = 3 if kind == "dark" else 4
+        probs = []
+        for r in mine:
+            m = snap["by_path"].get(_norm_path_key(r[at][0])) if r[at][0] else None
+            if m is not None:
+                probs += self._cal_mismatch_codes(kind, m, r[2].get("size"), exposure, r[2], filter_name)
+        metas = list({(mt.get("size"), mt.get("gain"), mt.get("offset"), mt.get("temp")): mt
+                      for _l, _s, mt, _d, _f in mine}.values())
+        match = bool(probs) and any(
+            all(not self._cal_mismatch_codes(kind, m, mt.get("size"), exposure, mt, filter_name)
+                for mt in metas)
+            for m in snap[kind])
+        gains = [mt["gain"] for mt in metas if mt.get("gain") is not None]
+        temps = sorted(float(mt["temp"]) for _l, _s, mt, _d, _f in mine if mt.get("temp") is not None)
+        size = mine[0][2].get("size") if mine else None
+        return dict(
+            key=row.key, kind=kind, label="{0} - {1}".format(filter_name, exposure_text),
+            tag=row.tag.text() if row.tag is not None else "",
+            auto_text=auto_text, current=current,
+            masters=self._master_list_items(snap, kind, size),
+            none_text=self.tr("None"),
+            browse_text=self.tr("Add a master dark…") if kind == "dark" else self.tr("Add a master flat…"),
+            empty_text=self.tr("None loaded"),
+            badge=list(parts), problems=list(dict.fromkeys(probs)), match_loaded=match,
+            want=dict(exposure=exposure, filter=filter_name, size=size,
+                      gain=max(set(gains), key=gains.count) if gains else None,
+                      temp=temps[len(temps) // 2] if temps else None))
 
     def _fill_light_group(self, f_item, e_item, snap, frames_default: bool):
         tree = self.light_tree
@@ -16368,6 +17224,7 @@ class StackingSuiteDialog(QDialog):
                 if not is_control_item(e_item):
                     groups.append((f_item, e_item))
         self._light_cal_mismatch = {}   # for the pre-run check (_fill_light_group)
+        self._light_row_specs = {}      # its master lists (_fill_light_row)
         for f_item, e_item in groups:
             self._ensure_light_rows(f_item, e_item)
             self._fill_light_group(f_item, e_item, snap, frames_default=(len(groups) == 1))
@@ -20482,6 +21339,9 @@ class StackingSuiteDialog(QDialog):
         grouped = {}  # key -> list of dicts: {"path", "exp", "size"}
         if getattr(self, "_object_name_cache", None) is None:
             self._object_name_cache = {}
+        # One filter under two names is one group, as on the Lights tab
+        # (_grouped_filter_name: Ha / H-alpha, or what the user answered).
+        filter_names = []
 
         for fp in files:
             meta = metas.get(fp) or self._probe_calibrated_meta(fp)
@@ -20490,7 +21350,10 @@ class StackingSuiteDialog(QDialog):
             if not meta.usable:
                 continue
 
-            key = self._find_or_make_exposure_group_key(grouped, meta.filt, meta.exp, meta.size, gain=meta.gain)
+            filt = self._grouped_filter_name(meta.filt, filter_names)
+            if filt not in filter_names:
+                filter_names.append(filt)
+            key = self._find_or_make_exposure_group_key(grouped, filt, meta.exp, meta.size, gain=meta.gain)
             grouped.setdefault(key, []).append(
                 {"path": fp, "exp": meta.exp, "size": meta.size, "gain": meta.gain}
             )
@@ -21268,8 +22131,16 @@ class StackingSuiteDialog(QDialog):
         b = self._intake_batch
         self._intake_batch = None
         self._last_intake = b
+        if ((b or {}).get("added") or {}).get(SI.LIGHT):
+            self._review_light_filter_names_safely()
         self._refresh_quick_stack_summary_later()
         return b
+
+    def _review_light_filter_names_safely(self):
+        try:
+            self._review_light_filter_names()
+        except Exception as e:
+            self.update_status(f"⚠️ Filter name check skipped: {e}")
 
     def _intake_summary_text(self, b) -> str:
         a = b.get("added") or {}
@@ -22664,7 +23535,8 @@ class StackingSuiteDialog(QDialog):
 
             # === LIGHTs ===
             elif expected_type_u == "LIGHT":
-                filter_name = self._resolve_filter_for_path(path, header)
+                filter_name = self._light_group_filter(
+                    path, self._resolve_filter_for_path(path, header))
 
                 light_key = f"{filter_name} - {exposure_text} ({image_size})"
                 composite_key = (light_key, session_tag)
@@ -28162,12 +29034,14 @@ class StackingSuiteDialog(QDialog):
         return "UNKNOWN"
 
     def _get_filter_name(self, path: str) -> str:
-        # Prefer FITS header 'FILTER'; fall back to filename tokens
+        # Prefer FITS header 'FILTER'; fall back to filename tokens. A name the
+        # user said is another filter reads as that one ("Duo-Band" grouped
+        # as "SO" splits as SII/OIII: _grouped_filter_name).
         try:
             hdr = fits.getheader(path, ext=0)
             for key in ("FILTER", "FILTER1", "HIERARCH INDI FILTER", "HIERARCH ESO INS FILT1 NAME"):
                 if key in hdr and str(hdr[key]).strip():
-                    return str(hdr[key]).strip()
+                    return self._grouped_filter_name(str(hdr[key]).strip())
         except Exception:
             pass
         return os.path.basename(path)
@@ -29711,6 +30585,8 @@ class StackingSuiteDialog(QDialog):
 
         rejected: set = set()
         per_filter_threshold: dict = {}
+        fate = "keep"
+        dlg = None
 
         if interactive:
             # Build per-filter per-metric data for the Advanced view. Each
@@ -29753,11 +30629,24 @@ class StackingSuiteDialog(QDialog):
                 metrics_data=metrics_data,
                 sigma_k=sigma_k,
                 start_in_advanced=start_adv,
+                blink_available=self._blink_host() is not None,
+                move_dir=self.settings.value("stacking/sub_review_move_dir", "", type=str)
+                or self.stacking_directory or "",
             )
             result = dlg.exec()
             if result != QDialog.DialogCode.Accepted:
                 self.update_status("ℹ️ Sub rejection cancelled — keeping all subs.")
                 return 0
+            fate = dlg.disposition()
+            if fate == "blink":
+                # The run stops at the caller (_stop_for_sub_review_blink);
+                # nothing is weighted or moved.
+                shown = [fp for g in candidate_groups.values() for fp in g]
+                red = list(dlg.rejected_paths())
+                self._sub_review_blink = (shown, red)
+                self.update_status(("🔎 Sub review: stopping so the {0} subs ({1} red) can be "
+                                    "looked at in Blink.").format(len(shown), len(red)))
+                return len(red)
             # Persist the "start in advanced?" preference so the view the
             # user actually left in is the view they come back to.
             try:
@@ -29810,6 +30699,22 @@ class StackingSuiteDialog(QDialog):
 
         self.update_status(("🚫 Sub rejection: {0} / {1} subs rejected across {2} filter group(s) "
             "(k = {3:.2f}).").format(len(rejected), total_candidates, len(candidate_groups), sigma_k))
+
+        # Move / Delete wait for the end of the run: the frames are still in
+        # this run's file lists (weight 0) and MFDeconv may read them.
+        if interactive and fate in ("move", "delete"):
+            folder = dlg.move_folder() if fate == "move" else ""
+            if folder:
+                self.settings.setValue("stacking/sub_review_move_dir", folder)
+            if not isinstance(getattr(self, "_pending_sub_disposition", None), list):
+                self._pending_sub_disposition = []
+            self._pending_sub_disposition.append((fate, folder, sorted(rejected)))
+            if fate == "move":
+                self.update_status("📦 The {0} red sub(s) will be moved to {1} once the stack "
+                                   "is written.".format(len(rejected), folder))
+            else:
+                self.update_status("🗑️ The {0} red sub(s) will be deleted once the stack is "
+                                   "written.".format(len(rejected)))
         return len(rejected)
 
     @staticmethod
@@ -30621,9 +31526,10 @@ class StackingSuiteDialog(QDialog):
         if getattr(self, "_registration_busy", False):
             self.update_status("⏸ Registration already running; ignoring extra click.")
             return
-        
+
         self._start_exec_monitor()
         self._reset_cancel()
+        self._new_run_sub_review_state()
         self.update_status("🧹 Doing a little tidying up...")
         user_ref_locked = bool(getattr(self, "_user_ref_locked", False))
 
@@ -31568,6 +32474,8 @@ class StackingSuiteDialog(QDialog):
                     )
                 except Exception as _e:
                     self.update_status(f"⚠️ Sub rejection skipped: {_e}")
+                if self._stop_for_sub_review_blink():
+                    raise StackCancelled()
 
             ref_stats_meas = star_counts.get(self.reference_frame, {"count": 0, "eccentricity": 0.0})
             ref_count = ref_stats_meas["count"]
@@ -35948,6 +36856,13 @@ class StackingSuiteDialog(QDialog):
                     except Exception:
                         pass
             self._set_registration_busy(False)
+            # MFDeconv read the frames too, so the sub review's Move / Delete
+            # waits until now.
+            if not more_sets:
+                if getattr(self, "_mf_cancelled", False):
+                    self._drop_pending_sub_disposition("stacking was stopped")
+                else:
+                    self._apply_pending_sub_disposition()
             self._mf_show_completion(more_sets)
             # Registration-set queue: advance once this set's MF phase is done.
             if getattr(self, "_reg_queue", None):
@@ -37010,6 +37925,7 @@ class StackingSuiteDialog(QDialog):
         if was_cancelled:
             self._cfa_for_this_run = None
             self.update_status("⏹ Stacking stopped by user.")
+            self._drop_pending_sub_disposition("stacking was stopped")
             self._reg_queue_abort()
             try:
                 QMessageBox.information(self, self.tr("Stopped"),
@@ -37089,6 +38005,12 @@ class StackingSuiteDialog(QDialog):
                 self._exec_monitor.finish_all(ok, "")
         except Exception:
             pass
+        # The red subs the sub review said to move or delete: the stack that
+        # left them out is written now (before the popup, which waits).
+        if ok:
+            self._apply_pending_sub_disposition()
+        else:
+            self._drop_pending_sub_disposition("the stack did not finish")
         # ---- popup once, after the last set (or a single-set run) ----
         if ok:
             q = getattr(self, "_reg_queue", None)
@@ -40693,6 +41615,7 @@ class StackingSuiteDialog(QDialog):
         # Rejected subs skipped by an earlier Register and Integrate run;
         # this run sees every aligned frame and rejects for itself.
         self._sub_rejected_skipped_by_group = {}
+        self._new_run_sub_review_state()
 
         try:
             self.update_status("🔄 Integrating Previously Registered Images…")
@@ -41695,6 +42618,15 @@ class StackingSuiteDialog(QDialog):
                 )
             except Exception as _e:
                 self.update_status(f"⚠️ Sub rejection skipped: {_e}")
+            if self._stop_for_sub_review_blink():
+                self._reg_queue_abort()
+                self._set_registration_busy(False)
+                mon = getattr(self, "_exec_monitor", None)
+                if mon is not None:
+                    try: mon.mark_stopped()
+                    except Exception: pass
+                self.update_status("⏹ Integration stopped for the sub review in Blink.")
+                return
 
             # 4) Choose reference (used for MFDeconv masks, autocrop base,
             #    display, and logging). Priority:

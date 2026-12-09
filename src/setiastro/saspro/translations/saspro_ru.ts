@@ -33495,6 +33495,66 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>Выкл · двухполосные лайты: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Один фильтр или два?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>«{0}» и «{1}» — один и тот же фильтр?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Один фильтр: сложить вместе</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Одна группа с именем «{0}».</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Разные фильтры: оставить раздельно</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>По мастеру на каждое имя.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Решить позже</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Предупреждать о проблемах перед каждым запуском</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Перед запуском «Запустить полный конвейер», «Калибровка лайтов»,
+«Регистрация и сложение изображений» или «Пропустить регистрацию и сложить» SASpro
+показывает, что ухудшит качество стека (ESD или Kappa-Sigma при слишком малом числе
+кадров, без реджекции, взвешивание по SNR, двойное вычитание биаса, мастер-дарк или флэт,
+не подходящий к своим лайтам…), каждое со способом исправления.
+
+Выкл: запуск начинается сразу. Страница «Конвейер» по-прежнему их показывает.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Красные кадры помечены и убраны из списка сложения. Чтобы всё же сложить кадр, выберите его и нажмите здесь. Кадры, которые вы перемещаете или удаляете через контекстное меню, уходят и из списков Stacking Suite. Затем запустите сложение снова.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Проверка кадров: ниже красной линии</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ авто, по измеренному уровню дарка</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -83301,6 +83361,76 @@ All filters: {7} / {8} subs rejected</source>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Введите точное значение порога; красная линия переместится к нему. Оно применяется по Enter или при выходе из поля.</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Красные кадры:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Оставить файлы, исключить из этого стека (рекомендуется)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Переместить в папку после сложения</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Удалить навсегда после сложения</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Остановить сложение и посмотреть их в Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Что происходит с красными кадрами.
+Оставить: исключаются только из этого стека; файлы остаются на месте.
+Переместить / Удалить: после записи стека, для исходных файлов лайтов и откалиброванных копий SASpro.
+Blink: останавливает этот запуск и открывает в Blink все показанные здесь кадры, красные помечены.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Остановить и открыть Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Красные кадры уходят из списка сложения: верните нужные кнопкой → Stacking Suite: Сложение и запустите снова.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Исключить красные кадры из этого стека, а после записи стека переместить их в выбранную папку: исходные файлы лайтов и откалиброванные копии SASpro. «Отмена» складывает все кадры.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Исключить красные кадры из этого стека и удалить их после записи стека: исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя. «Отмена» складывает все кадры.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Переместить красные кадры в</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Удалить красные кадры</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Удалить навсегда красные кадры ({0}) после записи этого стека?
+
+Удаляются исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Удалить после сложения</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Стек исключает их в любом случае.</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -100293,6 +100423,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Снимает флажки «Разделять двухполосный OSC перед сложением» и «Расширенное разделение Dual NB» (сохраняется).</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>«{0}» и «{1}», возможно, один фильтр</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>«{0}» говорит, что фильтр двухполосный, но не говорит, какие линии он пропускает, поэтому это может быть фильтр {1} под другим именем или другой двухполосный фильтр.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Ни одно из имён не говорит, какие линии пропускает его двухполосный фильтр, поэтому это может быть один фильтр, записанный двумя способами, или два разных фильтра.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Оба имени обозначают фильтр {0}, записанный по-разному: один фильтр, названный двумя программами съёмки, или два разных фильтра.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Загружено: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Сложенные вместе, они дают один мастер. По отдельности каждое имя даёт свой.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Запустите всё равно, чтобы оставить их раздельно.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Сложить вместе</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Объединяет оба имени в один фильтр, пока эти лайты загружены.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} с</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>усиление {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Один из загруженных мастеров подходит к этим кадрам: выберите его в списке.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Нет загруженного мастер-дарка с параметрами {0}. Создайте его из дарков, снятых так же, или запустите всё равно с этим.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Нет загруженного мастер-флэта с параметрами {0}. Создайте его из флэтов, снятых так же, или запустите всё равно с этим.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Дарк с другой выдержкой, gain или температурой вычитает не тот темновой ток: горячие пиксели и свечение усилителя остаются или вычитаются с избытком. Выберите другой мастер ниже или запустите всё равно с показанными.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Флэт с другим фильтром, размером или gain исправляет не ту виньетку и не ту пыль. Выберите другой мастер ниже или запустите всё равно с показанными.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Это может ухудшить качество этого стека. Исправьте здесь или оставьте как есть.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Это может ухудшить качество этого стека. Исправьте здесь или все равно запустите, чтобы сложить как есть.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Показывать эти предупреждения перед каждым запуском</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Снимите флажок, чтобы запускать без этого окна. Страница «Конвейер» по-прежнему показывает эти предупреждения под кнопкой «Запустить полный конвейер». Снова включить можно в «Настройки сложения &gt; Общие».</translation>
     </message>
   </context>
   <context>

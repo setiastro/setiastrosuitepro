@@ -35989,6 +35989,66 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>बंद · ड्यूल-बैंड लाइट्स: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>एक फ़िल्टर या दो?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>क्या '{0}' और '{1}' एक ही फ़िल्टर हैं?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>एक ही फ़िल्टर: साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>एक समूह, जिसका नाम '{0}' होगा।</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>अलग फ़िल्टर: अलग रखें</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>हर नाम का एक मास्टर।</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>बाद में तय करें</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>हर रन से पहले समस्याओं की चेतावनी दें</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>'पूर्ण पाइपलाइन चलाएँ', 'लाइट्स कैलिब्रेट करें', 'Register and Integrate Images' या
+'पंजीकरण छोड़ें और एकीकृत करें' शुरू होने से पहले, SASpro वे बातें सूचीबद्ध करता है जो
+इस स्टैक की गुणवत्ता घटाएँगी (बहुत कम फ़्रेम पर ESD या कप्पा-सिग्मा, कोई अस्वीकृति नहीं,
+SNR वेटिंग, दो बार घटाया गया बायस, अपनी लाइट्स से मेल न खाने वाला मास्टर डार्क या फ्लैट…),
+हर एक के साथ उसे ठीक करने का तरीका।
+
+बंद: रन तुरंत शुरू होते हैं। पाइपलाइन पेज फिर भी इन्हें सूचीबद्ध करता है।</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>लाल सब-फ़्रेम चिह्नित हैं और छवि एकीकरण सूची से हट गए हैं। फिर भी किसी को स्टैक करना हो तो उसे चुनें और यहाँ क्लिक करें। राइट-क्लिक मेनू से ले जाए या हटाए गए फ़्रेम Stacking Suite की सूचियों से भी हट जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>सब-फ़्रेम समीक्षा: लाल रेखा से नीचे</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ स्वतः, मापे गए डार्क स्तर से</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -84101,6 +84161,76 @@ All filters: {7} / {8} subs rejected</source>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>सटीक थ्रेशोल्ड टाइप करें; लाल रेखा उस पर चली जाती है। यह Enter दबाने पर या बॉक्स से बाहर जाने पर लागू होता है।</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>लाल सब-फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>फ़ाइलें रखें, इस स्टैक से बाहर रखें (अनुशंसित)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>स्टैकिंग के बाद किसी फ़ोल्डर में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>स्टैकिंग के बाद स्थायी रूप से हटाएँ</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>स्टैकिंग रोकें और उन्हें Blink में देखें</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>लाल सब-फ़्रेम का क्या होता है।
+रखें: सिर्फ़ इस स्टैक से बाहर; फ़ाइलें जहाँ हैं वहीं रहती हैं।
+ले जाएँ / हटाएँ: स्टैक लिखे जाने के बाद, मूल लाइट फ़ाइलों और SASpro की कैलिब्रेट की गई प्रतियों पर।
+Blink: यह रन रोकता है और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलता है, लाल वाले चिह्नित।</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>रोकें और Blink खोलें</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। लाल सब-फ़्रेम छवि एकीकरण सूची से हट जाते हैं: जो चाहिए उन्हें → स्टैकिंग: एकीकरण से वापस भेजें, फिर दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें आपके चुने फ़ोल्डर में ले जाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। रद्द करें हर सब-फ़्रेम को स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें हटाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। इसे पूर्ववत नहीं किया जा सकता। रद्द करें हर सब-फ़्रेम को स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>लाल सब-फ़्रेम यहाँ ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>लाल सब-फ़्रेम हटाएँ</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>यह स्टैक लिखे जाने के बाद {0} लाल सब-फ़्रेम स्थायी रूप से हटाएँ?
+
+मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ हट जाती हैं। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>स्टैकिंग के बाद हटाएँ</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>स्टैक उन्हें हर हाल में बाहर रखता है।</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -100918,6 +101048,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>"एकीकरण से पहले डुअल-बैंड OSC को विभाजित करें" और "उन्नत ड्यूल NB विभाजन" को अनटिक करता है (सहेजा जाता है)।</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>'{0}' और '{1}' शायद एक ही फ़िल्टर हैं</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>'{0}' बताता है कि फ़िल्टर ड्यूल-बैंड है, पर यह नहीं कि वह कौन-सी रेखाएँ गुज़रने देता है, इसलिए यह दूसरे नाम से {1} फ़िल्टर हो सकता है, या कोई दूसरा ड्यूल-बैंड फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>कोई भी नाम यह नहीं बताता कि उसका ड्यूल-बैंड फ़िल्टर कौन-सी रेखाएँ गुज़रने देता है, इसलिए ये दो तरह से लिखा एक ही फ़िल्टर हो सकते हैं, या दो अलग फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>दोनों नाम {0} फ़िल्टर बताते हैं, बस दो अलग तरह से लिखे हुए: दो कैप्चर प्रोग्रामों का दिया एक ही फ़िल्टर का नाम, या दो अलग फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>लोड किए गए: {0}।</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>साथ स्टैक करने पर एक मास्टर बनता है। अलग रखने पर हर नाम का अपना मास्टर बनता है।</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>इन्हें अलग रखने के लिए फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>जब तक ये लाइट्स लोड रहें, दोनों नामों को एक फ़िल्टर के रूप में समूहित करता है।</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>गेन {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>लोड किया गया एक मास्टर इन फ़्रेमों से मेल खाता है: उसे सूची में चुनें।</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>कोई लोड किया गया मास्टर डार्क {0} से मेल नहीं खाता। इसी तरह लिए गए डार्क से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>कोई लोड किया गया मास्टर फ्लैट {0} से मेल नहीं खाता। इसी तरह लिए गए फ्लैट से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>किसी दूसरे एक्सपोज़र, गेन या तापमान का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसी हैं वैसी रहने दें।</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसा है वैसा स्टैक करने के लिए फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>हर रन से पहले ये चेतावनियाँ दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>इस विंडो के बिना रन शुरू करने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन चेतावनियों को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स &gt; सामान्य में फिर से चालू करें।</translation>
     </message>
   </context>
   <context>

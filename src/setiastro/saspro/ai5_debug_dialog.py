@@ -134,9 +134,51 @@ def _ai5net_class(torch):
                 x = blk(x, e)
             return x
 
+    # Nebula refiner (research, ai5_model.NebRefiner): a correction to the nonstellar layer, zero on and around
+    # the star head; present only when the checkpoint has refiner.* keys.
+    # the star mask's threshold / growth px are buffers in the checkpoint (mask_thr, mask_r); older ones used 0.004 / 7
+    ref_thr, ref_r = 0.004, 7
+
+    class NebRefiner(nn.Module):
+        def __init__(self, width=24, enc_blk_nums=(1, 1), middle_blk_num=2, feat=32):
+            super().__init__()
+            self.register_buffer("mask_thr", torch.tensor(float(ref_thr)))
+            self.register_buffer("mask_r", torch.tensor(float(ref_r)))
+            self.intro = nn.Conv2d(feat + 9, width, 3, padding=1)
+            self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
+            self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
+            ch = width
+            for n in enc_blk_nums:
+                self.encoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+                self.downs.append(nn.Conv2d(ch, ch * 2, 2, stride=2))
+                ch *= 2
+            self.middle = Stage([NAFBlock(ch) for _ in range(middle_blk_num)])
+            for n in reversed(enc_blk_nums):
+                self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
+                ch //= 2
+                self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+            self.ending = nn.Conv2d(width, 3, 3, padding=1)
+
+        def forward(self, x, out, st, e, feat):
+            thr, r = float(self.mask_thr), int(round(float(self.mask_r)))
+            m = (F.max_pool2d(st.float().amax(1, keepdim=True), 2 * r + 1, 1, r) / thr).clamp(0.0, 1.0)
+            m = F.avg_pool2d(F.avg_pool2d(m, 5, 1, 2, count_include_pad=False), 5, 1, 2, count_include_pad=False)
+            y = self.intro(torch.cat([feat, x, out - st, st], 1))
+            skips = []
+            for enc, down in zip(self.encoders, self.downs):
+                y = enc(y, e)
+                skips.append(y)
+                y = down(y)
+            y = self.middle(y, e)
+            for up, dec in zip(self.ups, self.decoders):
+                y = up(y) + skips.pop()
+                y = dec(y, e)
+            return out + (1.0 - m) * self.ending(y)
+
     class AI5Net(nn.Module):
         def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4):
             super().__init__()
+            self.refiner = None
             self.embed = nn.Sequential(nn.Linear(n_ctrl, emb), nn.SiLU(), nn.Linear(emb, emb), nn.SiLU())
             self.intro = nn.Conv2d(3, width, 3, padding=1)
             self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
@@ -166,7 +208,20 @@ def _ai5net_class(torch):
             for up, dec in zip(self.ups, self.decoders):
                 y = up(y) + skips.pop()
                 y = dec(y, e)
-            return x + self.ending(y), self.ending_stars(y)
+            out, st = x + self.ending(y), self.ending_stars(y)
+            if self.refiner is not None:
+                out = self.refiner(x, out, st, e, y)
+            return out, st
+
+        def load_state_dict(self, state_dict, *args, **kwargs):
+            if any(k.startswith("refiner.") for k in state_dict):
+                if "refiner.mask_thr" not in state_dict:
+                    state_dict = dict(state_dict)
+                    state_dict["refiner.mask_thr"] = torch.tensor(float(ref_thr))
+                    state_dict["refiner.mask_r"] = torch.tensor(float(ref_r))
+                if self.refiner is None:
+                    self.refiner = NebRefiner()
+            return super().load_state_dict(state_dict, *args, **kwargs)
 
     return AI5Net
 

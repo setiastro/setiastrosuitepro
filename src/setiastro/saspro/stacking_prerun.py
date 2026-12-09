@@ -6,8 +6,11 @@ Before a Stacking Suite run: the settings that would cost this stack quality.
 Run Full Pipeline, Register and Integrate, and Integrate show them first, each
 with a button that fixes it, so a choice that hurts the data is seen before an
 hour of stacking rather than after it. The Pipeline page also lists them under
-the Run button. Stacking Settings > General > "Check settings before each run"
-turns the pause off; the Pipeline page line stays.
+the Run button. "Show these warnings before each run" in the window (Stacking
+Settings > General > "Warn about problems before each run") turns the pause
+off; the Pipeline page line stays. A master dark or flat that doesn't match is
+shown with each group's master list, the Lights tab's, so another master can
+be picked, or added, right there.
 
 find_issues() takes a plain dict, so the rules can be tested on their own. Each
 rule rests on something measured or exact:
@@ -30,6 +33,9 @@ rule rests on something measured or exact:
   * A master dark or flat that differs from the frames it calibrates: size,
     exposure, gain, offset, temperature (darks, over 5 C: dark current
     doubles every 5-7 C) or filter (flats).
+  * Two light filter names that may be one filter (Duo-Band next to HO or
+    SO) and that the user hasn't answered when the lights were added
+    (nb_filter_names.filters_may_be_same). Kept apart, each makes a master.
 Star Trail mode picks Max Value on purpose, so the rejection rules stay quiet
 while it is on.
 """
@@ -39,12 +45,13 @@ import math
 from dataclasses import dataclass
 from typing import Callable, Iterable, Optional
 
-from PyQt6.QtCore import QCoreApplication, Qt
+from PyQt6.QtCore import QCoreApplication, Qt, QTimer
 from PyQt6.QtWidgets import (
     QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QSizePolicy, QVBoxLayout, QWidget,
 )
 
+from setiastro.saspro.stacking_master_picks import MasterPickRow
 from setiastro.saspro.widgets.action_prompt import ROLE_COLORS, style_action_button
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -79,6 +86,8 @@ class Issue:
     fix: str = ""         # what the suite does for the fix button (see apply_fix)
     fix_label: str = ""
     fix_detail: str = ""
+    data: tuple = ()      # what the fix needs (same_filter: the two names and their frames)
+    picks: tuple = ()     # master mismatch: the Lights tab's Dark / Flat rows that don't match (row specs)
 
 
 def _to_winsorized() -> dict:
@@ -139,6 +148,37 @@ def split_casualties(filter_groups) -> tuple[list, list]:
     return split_as, left_out
 
 
+_LINES_LABEL = {
+    "MONO_HA": "Hα", "MONO_OIII": "OIII", "MONO_SII": "SII", "MONO_HB": "Hβ",
+    "DUAL_HA_OIII": "Hα + OIII", "DUAL_SII_OIII": "SII + OIII", "DUAL_SII_HB": "SII + Hβ",
+}
+
+
+def same_filter_question(a: str, na: int, b: str, nb: int) -> tuple[str, str]:
+    """(title, text) about light groups `a` and `b`, whose filter names may or
+    may not be one filter (nb_filter_names.filters_may_be_same). The Stacking
+    Suite asks it once lights are added, and here while it is unanswered."""
+    from setiastro.saspro.nb_filter_names import classify_filter_name, is_generic_dual
+    title = _t("'{0}' and '{1}' may be one filter").format(a, b)
+    ga, gb = is_generic_dual(a), is_generic_dual(b)
+    if ga != gb:
+        generic, other = (a, b) if ga else (b, a)
+        why = _t("'{0}' says the filter is dual-band but not which lines it passes, so it "
+                 "may be the {1} filter under another name, or a different dual-band "
+                 "filter.").format(generic, other)
+    elif ga:
+        why = _t("Neither name says which lines its dual-band filter passes, so they may "
+                 "be one filter written two ways, or two different filters.")
+    else:
+        why = _t("Both name a {0} filter, written two different ways: one filter named by "
+                 "two capture programs, or two different filters.").format(
+            _LINES_LABEL.get(classify_filter_name(a), "?"))
+    text = (_t("Loaded: {0}.").format(_groups_text([(a, na), (b, nb)])) + "\n\n" + why
+            + "\n\n" + _t("Stacked together they make one master. Kept apart, each name "
+                          "makes its own."))
+    return title, text
+
+
 def _cal_problem_text(kind: str, code: str, a, b) -> str:
     if code == "size":
         return _t("{0} master, {1} frames").format(a, b)
@@ -155,8 +195,55 @@ def _cal_problem_text(kind: str, code: str, a, b) -> str:
     return str(code)
 
 
-def _cal_issue(kind: str, groups) -> Issue:
-    """groups: [(group label, [(code, master value, frames value), ...])]."""
+def _want_text(kind: str, want: dict, codes) -> str:
+    """The master that would match, from its frames: '30 s, gain 110, -10 °C'."""
+    want = want or {}
+    parts = []
+    if kind == "dark":
+        if want.get("exposure"):
+            parts.append(_t("{0:g} s").format(want["exposure"]))
+    elif want.get("filter") and str(want["filter"]).strip().casefold() != "unknown":
+        parts.append(str(want["filter"]))
+    if want.get("gain") is not None:
+        parts.append(_t("gain {0:g}").format(want["gain"]))
+    if kind == "dark" and want.get("temp") is not None:
+        parts.append("{0:+.0f} °C".format(want["temp"]))
+    if "size" in codes and want.get("size"):
+        parts.append(str(want["size"]))
+    return ", ".join(parts)
+
+
+def pick_hint(kind: str, spec: dict) -> str:
+    """Under a group's master list in the window: what would fix it."""
+    if not spec.get("problems"):
+        return ""
+    if spec.get("match_loaded"):
+        return _t("A loaded master matches these frames: pick it in the list.")
+    want = _want_text(kind, spec.get("want"), {p[0] for p in spec["problems"]})
+    if kind == "dark":
+        return _t("No loaded master dark is {0}. Build one from darks shot that way, or "
+                  "run anyway with this one.").format(want)
+    return _t("No loaded master flat is {0}. Build one from flats shot that way, or "
+              "run anyway with this one.").format(want)
+
+
+def _cal_issue(kind: str, groups, picks=()) -> Issue:
+    """groups: [(group label, [(code, master value, frames value), ...])].
+    picks: the Lights rows (specs) the window shows with their master lists;
+    without them the text lists the groups."""
+    if picks:
+        if kind == "dark":
+            title = (_t("The master dark doesn't match '{0}'").format(groups[0][0]) if len(groups) == 1
+                     else _t("Master darks don't match {0} light groups").format(len(groups)))
+            why = _t("A dark from another exposure, gain or temperature takes off the wrong "
+                     "amount of dark current, so hot pixels and amp glow are left behind or "
+                     "dug out. Pick another master below, or run anyway with the ones shown.")
+        else:
+            title = (_t("The master flat doesn't match '{0}'").format(groups[0][0]) if len(groups) == 1
+                     else _t("Master flats don't match {0} light groups").format(len(groups)))
+            why = _t("A flat from another filter, size or gain corrects the wrong vignetting "
+                     "and dust. Pick another master below, or run anyway with the ones shown.")
+        return Issue(kind + "_mismatch", "advanced", title, why, data=(kind,), picks=tuple(picks))
     lines = []
     for label, probs in groups[:4]:
         texts = list(dict.fromkeys(_cal_problem_text(kind, *p) for p in probs))
@@ -189,14 +276,27 @@ def find_issues(st: dict) -> list[Issue]:
     kappa, sigma_low, sigma_high, trim_fraction, weight_mode, cfa_drizzle,
     drizzle_scale, bias_on, has_darks, esd_min_frames, esd_blind_frames,
     split_on, filter_groups [(filter, frames, colour)], cal_mismatch
-    {"dark" / "flat": [(group label, [(code, master value, frames value)])]}."""
+    {"dark" / "flat": [(group label, [(code, master value, frames value)])]},
+    cal_rows {"dark" / "flat": [Lights row spec]} (the rows that don't match,
+    shown with their master lists), filter_pairs [(name, frames, name, frames)]
+    not yet answered."""
     stages = set(st.get("stages") or ("calibrate", "integrate"))
     out: list[Issue] = []
+    for a, na, b, nb in st.get("filter_pairs") or ():
+        title, text = same_filter_question(a, na, b, nb)
+        out.append(Issue(
+            "same_filter:{0}|{1}".format(a, b), "advanced", title,
+            text + "\n\n" + _t("Run anyway to keep them apart."),
+            fix="same_filter", fix_label=_t("Stack Them Together"),
+            fix_detail=_t("Groups both names as one filter, for as long as these lights "
+                          "stay loaded."),
+            data=(a, na, b, nb)))
     if "calibrate" in stages:
         for kind in ("dark", "flat"):
-            groups = [(g, p) for g, p in ((st.get("cal_mismatch") or {}).get(kind) or ()) if p]
+            groups = [(g[0], g[1]) for g in ((st.get("cal_mismatch") or {}).get(kind) or ()) if g[1]]
             if groups:
-                out.append(_cal_issue(kind, groups))
+                rows = [r for r in ((st.get("cal_rows") or {}).get(kind) or ()) if r.get("problems")]
+                out.append(_cal_issue(kind, groups, rows))
     if "calibrate" in stages and st.get("bias_on") and st.get("has_darks"):
         out.append(Issue(
             "bias_twice", "advanced",
@@ -363,7 +463,8 @@ def find_issues(st: dict) -> list[Issue]:
 
 
 class _IssueRow(QFrame):
-    def __init__(self, issue: Issue, on_fix: Callable[["_IssueRow"], None], parent=None):
+    def __init__(self, issue: Issue, on_fix: Callable[["_IssueRow"], None], parent=None,
+                 on_pick: Optional[Callable[["_IssueRow", object, object], None]] = None):
         super().__init__(parent)
         self.issue = issue
         self.setObjectName("PreRunRow")
@@ -384,6 +485,27 @@ class _IssueRow(QFrame):
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         soft_text(body)
         col.addWidget(body)
+        self.picks = []          # (MasterPickRow, hint label)
+        if issue.picks:
+            col.addSpacing(4)
+            fm = self.fontMetrics()
+            lw = max(fm.horizontalAdvance(s["label"]) for s in issue.picks) + 6
+            tags = [s.get("tag") or "" for s in issue.picks]
+            tw = (max(fm.horizontalAdvance(t) for t in tags) + 8) if any(tags) else 0
+            for spec in issue.picks:
+                pr = MasterPickRow(spec["key"], spec["label"], label_width=lw,
+                                   tag=spec.get("tag") or "", tag_width=tw, parent=self)
+                pr.badge.setWordWrap(True)
+                hint = QLabel(self)
+                hint.setWordWrap(True)
+                hint.setContentsMargins(lw + 10, 0, 0, 2)
+                soft_text(hint)
+                col.addWidget(pr)
+                col.addWidget(hint)
+                self.picks.append((pr, hint))
+                self._show_pick(pr, hint, spec)
+                if on_pick is not None:
+                    pr.picked.connect(lambda key, data: on_pick(self, key, data))
         lay.addLayout(col, 1)
         self.fix_btn = None
         if issue.fix:
@@ -400,20 +522,48 @@ class _IssueRow(QFrame):
     def _paint(self, color: str):
         self.setStyleSheet("QFrame#PreRunRow { border: none; border-left: 4px solid %s; }" % color)
 
+    def _show_pick(self, pr, hint, spec):
+        kind = spec.get("kind") or (self.issue.data[0] if self.issue.data else "dark")
+        pr.set_choices(auto_text=spec["auto_text"], masters=spec["masters"],
+                       current=spec["current"], none_text=spec["none_text"],
+                       browse_text=spec["browse_text"], empty_text=spec["empty_text"])
+        pr.set_badge(spec.get("badge") or ())
+        text = pick_hint(kind, spec)
+        hint.setText(text)
+        hint.setVisible(bool(text))
+
+    def update_picks(self, specs: dict) -> bool:
+        """Show each group's master list as it now stands (specs by row key).
+        True when none of them is off any more."""
+        ok = True
+        for pr, hint in self.picks:
+            spec = specs.get(pr.key)
+            if spec is None:
+                continue
+            self._show_pick(pr, hint, spec)
+            ok = ok and not spec.get("problems")
+        return ok
+
     def mark_fixed(self):
         self._paint(ROLE_COLORS["recommended"][0])
         if self.fix_btn is not None:
             self.fix_btn.setText(_t("✓ Fixed"))
             self.fix_btn.setEnabled(False)
 
+    def mark_open(self):
+        self._paint(ROLE_COLORS.get(self.issue.role, ("#888888", ""))[0])
+
 
 class PreRunDialog(QDialog):
     """The issues, one row each with its fix button, then Run / Cancel.
-    review_only: opened from the Pipeline page; Close instead of Run."""
+    review_only: opened from the Pipeline page; Close instead of Run.
+    pick_master(issue, row key, choice): a master list in a mismatch row was
+    used; store the pick and return every Lights row spec of that kind by key."""
 
     def __init__(self, parent: Optional[QWidget], issues: Iterable[Issue],
                  apply_fix: Callable[[Issue], bool], *, review_only: bool = False,
-                 keep_checking: bool = True):
+                 keep_checking: bool = True,
+                 pick_master: Optional[Callable[[Issue, object, object], dict]] = None):
         super().__init__(parent)
         self.setWindowTitle(_t("Check Before Stacking") if review_only else _t("Before You Run"))
         self.setModal(True)
@@ -421,16 +571,17 @@ class PreRunDialog(QDialog):
         self.fixed: set[str] = set()
         self.proceed = False
         self._apply_fix = apply_fix
+        self._pick_master = pick_master
         self._review_only = review_only
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 14, 16, 12)
         root.setSpacing(10)
         intro = QLabel(
-            _t("These settings may cost this stack quality. Fix them here, or keep "
-               "them if you chose them on purpose.") if review_only else
-            _t("These settings may cost this stack quality. Fix them here, or run "
-               "anyway if you chose them on purpose."), self)
+            _t("These may cost this stack quality. Fix them here, or leave them as "
+               "they are.") if review_only else
+            _t("These may cost this stack quality. Fix them here, or run anyway to "
+               "stack as things are."), self)
         intro.setWordWrap(True)
         root.addWidget(intro)
 
@@ -440,7 +591,8 @@ class PreRunDialog(QDialog):
         rows.setSpacing(8)
         self.rows = []
         for iss in self.issues:
-            r = _IssueRow(iss, self._fix, holder)
+            r = _IssueRow(iss, self._fix, holder,
+                          on_pick=self._picked if pick_master is not None else None)
             rows.addWidget(r)
             self.rows.append(r)
         rows.addStretch(1)
@@ -455,11 +607,12 @@ class PreRunDialog(QDialog):
             root.addWidget(holder, 1)
 
         bottom = QHBoxLayout()
-        self.keep_cb = QCheckBox(_t("Check settings before each run"), self)
+        self.keep_cb = QCheckBox(_t("Show these warnings before each run"), self)
         self.keep_cb.setChecked(bool(keep_checking))
         self.keep_cb.setToolTip(_t(
-            "Untick to run without this pause. The Pipeline page still lists these "
-            "settings under Run Full Pipeline. Turn it back on in Stacking Settings > General."))
+            "Untick to start runs without this window. The Pipeline page still lists "
+            "these warnings under Run Full Pipeline. Turn it back on in Stacking "
+            "Settings > General."))
         bottom.addWidget(self.keep_cb)
         bottom.addStretch(1)
         if review_only:
@@ -479,7 +632,7 @@ class PreRunDialog(QDialog):
             bottom.addWidget(self.run_btn)
             self._update_run_btn()
         root.addLayout(bottom)
-        self.setMinimumWidth(620)
+        self.setMinimumWidth(780 if any(i.picks for i in self.issues) else 620)
 
     def open_issues(self) -> list[Issue]:
         return [i for i in self.issues if i.key not in self.fixed]
@@ -493,6 +646,29 @@ class PreRunDialog(QDialog):
             self.fixed.add(row.issue.key)
             row.mark_fixed()
             self._update_run_btn()
+
+    def _picked(self, row: _IssueRow, key, data):
+        # Later, not inside the list's own signal: the pick refills that list
+        # and "Add a master…" opens a file dialog.
+        QTimer.singleShot(0, lambda: self._apply_pick(row, key, data))
+
+    def _apply_pick(self, row: _IssueRow, key, data):
+        try:
+            specs = self._pick_master(row.issue, key, data) or {}
+        except Exception:
+            specs = {}
+        if not specs:
+            return
+        try:
+            if row.update_picks(specs):
+                self.fixed.add(row.issue.key)
+                row.mark_fixed()
+            else:
+                self.fixed.discard(row.issue.key)
+                row.mark_open()
+            self._update_run_btn()
+        except RuntimeError:
+            pass        # the window closed first
 
     def _update_run_btn(self):
         if self.run_btn is None:
@@ -513,10 +689,11 @@ class PreRunDialog(QDialog):
         self.accept()
 
 
-def review_before_run(parent, issues, apply_fix, *, review_only=False, keep_checking=True):
+def review_before_run(parent, issues, apply_fix, *, review_only=False, keep_checking=True,
+                      pick_master=None):
     """Show the check. Returns (proceed, fixed keys, keep checking)."""
     dlg = PreRunDialog(parent, issues, apply_fix, review_only=review_only,
-                       keep_checking=keep_checking)
+                       keep_checking=keep_checking, pick_master=pick_master)
     dlg.exec()
     result = (bool(dlg.proceed), set(dlg.fixed), bool(dlg.keep_cb.isChecked()))
     dlg.deleteLater()

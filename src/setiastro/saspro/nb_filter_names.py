@@ -12,6 +12,11 @@ classify_filter_name() returns one of
     'MONO_HA', 'MONO_SII', 'MONO_OIII', 'MONO_HB', 'UNKNOWN'.
 The Stacking Suite adds its own fallback on top: with "Split dual-band"
 ticked, an UNKNOWN name is treated as Ha/OIII.
+
+filter_spelling_key() and filters_may_be_same() tell the Stacking Suite which
+light groups are one filter: names that differ only in spelling (Ha, H-alpha,
+Hydrogen; SII, S2) are grouped without asking, and names that may or may not
+be one filter (Duo-Band next to HO or SO) are asked about.
 """
 from __future__ import annotations
 
@@ -47,8 +52,34 @@ _DUAL_MARKERS = (
 # Emission-line tokens (filter_name_recognized).
 _LINE_TOKENS = (
     "ha", "halpha", "sii", "s2", "oiii", "o3", "hb", "hbeta",
-    "sio3", "sioiii", "sihb",
+    "sio3", "sioiii", "sihb", "hydrogen", "oxygen", "sulfur", "sulphur",
 )
+
+# Dual-band names that are the two lines' initials. Dwarf writes HO for its
+# Ha/OIII filter (it wrote "Duo-Band" before) and SO for SII/OIII. Whole words
+# only ("photo", "solar" and "Horsehead" hold the letters), or the whole name
+# written with punctuation ("H-O", "S/O").
+_INITIALS_DUALS = {"ho": ("ha", "oiii"), "so": ("sii", "oiii")}
+
+# "Hydrogen" alone is Ha; "Hydrogen beta" is not.
+_HYDROGEN_ALPHA = re.compile(r"hydrogen(?!b)")
+
+#: Filter names as capture programs and filter makers write them, by line or
+#: colour. A one-letter name counts only when it is the whole name ("H", "R"),
+#: never as a word of a longer one: the L of "L-eXtreme" is not luminance.
+#: Quick Stack matches masters to frames with it (quick_stack_worker.filter_key).
+FILTER_WORDS = {
+    "ha": ("ha", "halpha", "hα", "hydrogen", "hydrogenalpha", "h"),
+    "hb": ("hb", "hbeta", "hβ", "hydrogenbeta"),
+    "oiii": ("oiii", "o3", "oxygen", "oxygeniii", "o"),
+    "sii": ("sii", "s2", "sulfur", "sulphur", "sulfurii", "sulphurii", "s"),
+    "nii": ("nii", "n2"),
+    "l": ("l", "lum", "luminance"),
+    "r": ("r", "red"),
+    "g": ("g", "green"),
+    "b": ("b", "blue"),
+}
+_WORD_ALIAS = {a: k for k, names in FILTER_WORDS.items() for a in names}
 
 # Words that hold a vendor or dual token by accident: "alpha" holds ALP-T's
 # "alp" (so H-alpha read as a Ha/OIII dual), and "individual", "residual"
@@ -62,6 +93,11 @@ def norm_filter_key(s) -> str:
     s = str(s or "").lower()
     s = s.replace("α", "a").replace("β", "b")
     return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def _plain_words(name) -> set:
+    """The words of a name, lower case (letters and digits only)."""
+    return set(re.findall(r"[a-z0-9]+", str(name or "").lower()))
 
 
 def _vendor_key(k: str) -> str:
@@ -79,10 +115,13 @@ def classify_filter_name(name) -> str:
     comps = set()
 
     # explicit component tokens
-    if "ha"    in k or "halpha" in k: comps.add("ha")
-    if "sii"   in k or "s2"     in k: comps.add("sii")
-    if "oiii"  in k or "o3"     in k: comps.add("oiii")
-    if "hb"    in k or "hbeta"  in k: comps.add("hb")
+    if "ha"    in k or "halpha" in k or _HYDROGEN_ALPHA.search(k): comps.add("ha")
+    if "sii"   in k or "s2"     in k or "sulfur" in k or "sulphur" in k: comps.add("sii")
+    if "oiii"  in k or "o3"     in k or "oxygen" in k: comps.add("oiii")
+    if "hb"    in k or "hbeta"  in k or "hydrogenbeta" in k: comps.add("hb")
+    for initials, lines in _INITIALS_DUALS.items():
+        if k == initials or initials in _plain_words(name):
+            comps.update(lines)
 
     # SII written with a single i ("Si", "SiO3", "SiOiii", "SiHb"). Bare "si"
     # is too generic to match blindly (it appears in unrelated words), so we
@@ -137,8 +176,130 @@ def filter_name_recognized(name) -> bool:
         return False
     if any(t in k for t in _LINE_TOKENS):
         return True
+    if k in _INITIALS_DUALS or _plain_words(name) & set(_INITIALS_DUALS):
+        return True
     kv = _vendor_key(k)
     return any(t in kv for t in _VENDOR_ALIASES + _DUAL_MARKERS)
+
+
+# ---------------------------------------------------------------------------
+# Which light groups are one filter
+# ---------------------------------------------------------------------------
+
+_BANDWIDTH = re.compile(r"(\d+(?:[.,]\d+)?)\s*nm")
+_SPELL_WORD = re.compile(r"\d+(?:\.\d+)?nm|[0-9a-zα-ω]+")
+
+# Words that say "dual-band" without saying which lines.
+_GENERIC_DUAL_WORDS = {
+    "duo", "dual", "band", "duoband", "dualband", "bicolor", "bicolour", "bi",
+    "color", "colour", "2band", "two", "dualnb", "duonb", "nb", "narrowband",
+    "narrow", "filter", "line", "lines",
+}
+# A word made of line names only: "ha", "oiii", "haoiii", "sio3", "ho", "so".
+_LINES_ONLY = re.compile(r"(?:halpha|hbeta|hα|hβ|oiii|sii|nii|ha|hb|o3|s2|n2|si|h|o|s)+")
+_LINE_PIECE = re.compile(r"halpha|hbeta|hα|hβ|oiii|sii|nii|ha|hb|o3|s2|n2|si")
+_LINE_NAMES = {"ha", "hb", "oiii", "sii", "nii"}
+_BANDWIDTH_WORD = re.compile(r"\d+(?:\.\d+)?nm")
+
+
+def _line_pieces(w: str):
+    """The lines a word written as their names run together stands for:
+    "haoiii" and "hao3" -> ["ha", "oiii"], "sio3" -> ["sii", "oiii"], the
+    initials "ho" and "so" too. None for any other word."""
+    if w in _INITIALS_DUALS:
+        return list(_INITIALS_DUALS[w])
+    pieces = _LINE_PIECE.findall(w)
+    if len(pieces) > 1 and "".join(pieces) == w:
+        return ["sii" if p == "si" else _WORD_ALIAS.get(p, p) for p in pieces]
+    return None
+
+
+def _spelling_words(name) -> list:
+    """The words of a filter name with every line or colour word written one
+    way (FILTER_WORDS) and every bandwidth as "<n>nm": "H-alpha 7 nm" gives
+    ["ha", "7nm"], "Sulfur II" ["sii"]. A word and the next one are read as
+    one name when they make one ("H alpha", "S II", "O III"). A name of line
+    names only lists them in one order, so Ha/OIII, OIII/Ha, HaO3 and HO all
+    give ["ha", "oiii"]."""
+    text = str(name or "").lower()
+    text = _BANDWIDTH.sub(lambda m: " {0:g}nm ".format(float(m.group(1).replace(",", "."))), text)
+    words = _SPELL_WORD.findall(text)
+    if "".join(words) in _INITIALS_DUALS:          # "H-O", "S/O"
+        words = ["".join(words)]
+    out, i = [], 0
+    while i < len(words):
+        w = words[i]
+        if i + 1 < len(words) and (w + words[i + 1]) in _WORD_ALIAS:
+            out.append(_WORD_ALIAS[w + words[i + 1]])
+            i += 2
+            continue
+        if w in _WORD_ALIAS and (len(w) > 1 or len(words) == 1):
+            out.append(_WORD_ALIAS[w])
+        else:
+            out.extend(_line_pieces(w) or [w])
+        i += 1
+    if out and all(w in _LINE_NAMES or _BANDWIDTH_WORD.fullmatch(w) for w in out):
+        out = sorted({w for w in out if w in _LINE_NAMES}) + [w for w in out if w not in _LINE_NAMES]
+    return out
+
+
+def filter_spelling_key(name) -> str:
+    """Equal for two names of one filter written two ways: Ha, HA, H-alpha,
+    Hα and Hydrogen; SII, S2 and Sulfur; OIII and O3; L, Lum and Luminance;
+    "Ha 7nm" and "H-alpha 7 nm"; "Duo-Band" and "DUO BAND". The bandwidth and
+    any maker's or product name stay in it, so "Ha 3nm" and "Ha 7nm", or
+    "L-eXtreme" and "L-Ultimate", stay apart. "" for no name or "Unknown"."""
+    key = "".join(_spelling_words(name))
+    return "" if key in ("", "unknown") else key
+
+
+def filter_bandwidths(name) -> tuple:
+    """The bandwidths a name gives, in nm, sorted: "Ha 3nm" -> (3.0,)."""
+    return tuple(sorted({float(m.group(1).replace(",", ".")) for m in _BANDWIDTH.finditer(str(name or "").lower())}))
+
+
+def _describes_lines(name) -> bool:
+    """True when a name says only which lines it passes (and maybe its
+    bandwidth): Ha, "Ha 7nm", HO, Ha/OIII, Duo-Band. False for a maker's or
+    product name (L-eXtreme, "Antlia Ha Pro", "Baader Ha"): two such names
+    that differ are two filters."""
+    words = _spelling_words(name)
+    return bool(words) and all(
+        _LINES_ONLY.fullmatch(w) or _BANDWIDTH_WORD.fullmatch(w) or w in _GENERIC_DUAL_WORDS
+        for w in words)
+
+
+def is_generic_dual(name) -> bool:
+    """A dual-band name that doesn't say which lines it passes: Duo-Band,
+    "Dual Band", Bicolor. classify_filter_name reads these as Ha/OIII, as most
+    dual-band filters are, but SII/OIII and SII/Hβ duals exist too."""
+    if not classify_filter_name(name).startswith("DUAL_"):
+        return False
+    words = _spelling_words(name)
+    return bool(words) and all(
+        w in _GENERIC_DUAL_WORDS or _BANDWIDTH_WORD.fullmatch(w) for w in words)
+
+
+def filters_may_be_same(a, b) -> bool:
+    """True when two filter names may or may not be one filter, so the user is
+    asked: a dual-band name that doesn't say its lines next to any dual-band
+    name (Duo-Band and HO, Duo-Band and SO), or two names for the same lines
+    written differently where at least one says only the lines ("Ha" and
+    "Baader Ha 7nm", "HO" and "Ha/OIII"). Never for names that differ only in
+    spelling (they are one filter: filter_spelling_key), for different lines,
+    for two product names, or for two different bandwidths."""
+    ka, kb = filter_spelling_key(a), filter_spelling_key(b)
+    if not ka or not kb or ka == kb:
+        return False
+    if not (_describes_lines(a) or _describes_lines(b)):
+        return False
+    ca, cb = classify_filter_name(a), classify_filter_name(b)
+    if ca.startswith("DUAL_") and cb.startswith("DUAL_") and (is_generic_dual(a) or is_generic_dual(b)):
+        return True
+    if ca == "UNKNOWN" or ca != cb:
+        return False
+    ba, bb = filter_bandwidths(a), filter_bandwidths(b)
+    return not (ba and bb and ba != bb)
 
 
 def _card(h, key):

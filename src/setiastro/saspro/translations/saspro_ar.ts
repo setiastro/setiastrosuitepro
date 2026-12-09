@@ -37215,6 +37215,66 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>إيقاف · Lights ثنائية النطاق: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>مرشح واحد أم اثنان؟</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>هل '{0}' و'{1}' مرشح واحد؟</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>مرشح واحد: تكديسها معًا</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>مجموعة واحدة باسم '{0}'.</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>مرشحات مختلفة: إبقاؤها منفصلة</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Master واحد لكل اسم.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>القرار لاحقًا</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>التحذير من المشكلات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>قبل بدء «تشغيل خط المعالجة الكامل» أو «معايرة Lights» أو «محاذاة وتكامل الصور» أو
+«تخطي المحاذاة والتكامل»، يعرض SASpro ما قد يُنقص جودة هذا التكديس
+(ESD أو كابا-سيجما على عدد قليل جداً من الإطارات، لا رفض، ترجيح SNR،
+طرح Bias مرتين، Master Dark أو Flat لا يطابق إطارات Lights الخاصة به…)،
+مع طريقة لإصلاح كل منها.
+
+متوقف: يبدأ التشغيل فوراً. تظل صفحة خط المعالجة تسردها.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>الإطارات الفرعية الحمراء مُعلَّمة وقد خرجت من قائمة تكامل الصور. لتكديس أحدها رغم ذلك، حدده وانقر هنا. الإطارات التي تنقلها أو تحذفها من قائمة النقر الأيمن تخرج من قوائم Stacking Suite أيضًا. ثم شغّل التكديس مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>مراجعة الإطارات: أسفل الخط الأحمر</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ تلقائي، حسب مستوى الإطار المظلم المقيس</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85219,6 +85279,76 @@ All filters: {7} / {8} subs rejected</source>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>اكتب قيمة عتبة دقيقة؛ ينتقل الخط الأحمر إليها. تُطبَّق عند الضغط على Enter أو عند مغادرة المربع.</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>الإطارات الفرعية الحمراء:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>الإبقاء على الملفات واستبعادها من هذا التكديس (موصى به)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>نقلها إلى مجلد بعد التكديس</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>حذفها نهائيًا بعد التكديس</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>إيقاف التكديس وفحصها في Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>ما يحدث للإطارات الفرعية الحمراء.
+الإبقاء: تُستبعد من هذا التكديس فقط؛ تبقى الملفات في مكانها.
+النقل / الحذف: يتم بعد كتابة التكديس، على ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها.
+Blink: يوقف هذا التشغيل ويفتح في Blink كل إطار فرعي معروض هنا، مع تعليم الحمراء.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>إيقاف وفتح Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. تخرج الإطارات الحمراء من قائمة تكامل الصور: أعد ما تريد منها عبر → التكديس: التكامل، ثم شغّل مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم نقلها بعد كتابة التكديس إلى مجلد تختاره: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. «إلغاء» يكدّس كل الإطارات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم حذفها بعد كتابة التكديس: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. لا يمكن التراجع. «إلغاء» يكدّس كل الإطارات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>نقل الإطارات الفرعية الحمراء إلى</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>حذف الإطارات الفرعية الحمراء</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>حذف الإطارات الفرعية الحمراء ({0}) نهائيًا بعد كتابة هذا التكديس؟
+
+تُحذف ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها. لا يمكن التراجع.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>الحذف بعد التكديس</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>يستبعدها التكديس في كل الأحوال.</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -102036,6 +102166,86 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>يلغي تحديد "فصل OSC ثنائي النطاق قبل التكامل" و"تقسيم NB المزدوج المتقدم" (يُحفظ).</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>قد يكون '{0}' و'{1}' مرشحًا واحدًا</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>يذكر '{0}' أن المرشح ثنائي النطاق دون أن يذكر الخطوط التي يمررها، لذا قد يكون المرشح {1} باسم آخر، أو مرشحًا ثنائي النطاق مختلفًا.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>لا يذكر أي من الاسمين الخطوط التي يمررها مرشحه ثنائي النطاق، لذا قد يكونان مرشحًا واحدًا مكتوبًا بطريقتين، أو مرشحين مختلفين.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>كلا الاسمين يشير إلى مرشح {0} مكتوب بطريقتين مختلفتين: مرشح واحد سمّاه برنامجا التقاط مختلفان، أو مرشحان مختلفان.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>المحمّل: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>عند تكديسها معًا تُنتج Master واحدًا. وإذا بقيت منفصلة، يُنتج كل اسم Master خاصًا به.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>شغّل على أي حال لإبقائها منفصلة.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>تكديسها معًا</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>يجمع الاسمين كمرشح واحد ما دامت هذه الـ Lights محمّلة.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} ث</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>الكسب {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>يوجد Master محمّل يطابق هذه الإطارات: اختره من القائمة.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>لا يوجد Master Dark محمّل يطابق {0}. أنشئ واحدًا من Darks مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>لا يوجد Master Flat محمّل يطابق {0}. أنشئ واحدًا من Flats مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Dark بتعريض أو كسب أو درجة حرارة مختلفة يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو اتركها كما هي.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو شغّل على أي حال للتكديس كما هي.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>عرض هذه التحذيرات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>ألغِ التحديد لبدء التشغيل دون هذه النافذة. تظل صفحة خط المعالجة تسرد هذه التحذيرات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس &gt; عام».</translation>
     </message>
   </context>
   <context>

@@ -26164,3 +26164,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '«{0}» і «{1}», можливо, один фільтр',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '«{0}» каже, що фільтр двосмуговий, але не каже, які лінії він пропускає, тож це може бути фільтр {1} під іншою назвою або інший двосмуговий фільтр.',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Жодна з назв не каже, які лінії пропускає її двосмуговий фільтр, тож це може бути один фільтр, записаний двома способами, або два різні фільтри.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Обидві назви позначають фільтр {0}, записаний по-різному: один фільтр, названий двома програмами зйомки, або два різні фільтри.',
+        'Loaded: {0}.': 'Завантажено: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Складені разом, вони дають один мастер. Окремо кожна назва дає свій.',
+        'Run anyway to keep them apart.': 'Запустіть усе одно, щоб залишити їх окремо.',
+        'Stack Them Together': 'Скласти разом',
+        'Groups both names as one filter, for as long as these lights stay loaded.': "Об'єднує обидві назви в один фільтр, поки ці лайти завантажені.",
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Один фільтр чи два?',
+        "Are '{0}' and '{1}' the same filter?": '«{0}» і «{1}» — той самий фільтр?',
+        'Same Filter: Stack Together': 'Той самий фільтр: скласти разом',
+        "One group, named '{0}'.": 'Одна група з назвою «{0}».',
+        'Different Filters: Keep Apart': 'Різні фільтри: залишити окремо',
+        'One master for each name.': 'По мастеру на кожну назву.',
+        'Decide Later': 'Вирішити пізніше',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} с',
+        'gain {0:g}': 'підсилення {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Один із завантажених мастерів підходить до цих кадрів: виберіть його у списку.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Немає завантаженого мастер-дарка з параметрами {0}. Створіть його з дарків, знятих так само, або запустіть усе одно з цим.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Немає завантаженого мастер-флета з параметрами {0}. Створіть його з флетів, знятих так само, або запустіть усе одно з цим.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Дарк з іншою витримкою, gain або температурою віднімає не той темновий струм: гарячі пікселі та світіння підсилювача залишаються або віднімаються з надлишком. Виберіть інший мастер нижче або запустіть усе одно з показаними.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Флет з іншим фільтром, розміром або gain виправляє не ту віньєтку й не той пил. Виберіть інший мастер нижче або запустіть усе одно з показаними.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Це може погіршити якість цього стеку. Виправте тут або залиште як є.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Це може погіршити якість цього стеку. Виправте тут або все одно запустіть, щоб скласти як є.',
+        'Show these warnings before each run': 'Показувати ці попередження перед кожним запуском',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Зніміть позначку, щоб запускати без цього вікна. Сторінка «Конвеєр» і далі показує ці попередження під кнопкою «Запустити повний конвеєр». Знову ввімкнути можна в «Налаштування складання > Загальні».',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Попереджати про проблеми перед кожним запуском',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Перед запуском «Запустити повний конвеєр», «Калібрувати лайти»,\n«Реєстрація та інтеграція зображень» або «Пропустити реєстрацію та інтегрувати» SASpro\nпоказує, що погіршить якість стеку (ESD чи Kappa-Sigma на замалій кількості кадрів,\nбез відхилення, зважування за SNR, подвійне віднімання bias, мастер-дарк чи флет,\nщо не відповідає своїм лайтам…), кожне зі способом виправлення.\n\nВимк.: запуск починається одразу. Сторінка «Конвеєр» і далі їх показує.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Червоні кадри:',
+        'Keep the files, leave them out of this stack (recommended)': 'Залишити файли, виключити з цього стеку (рекомендовано)',
+        'Move them to a folder after stacking': 'Перемістити в теку після складання',
+        'Delete them permanently after stacking': 'Видалити назавжди після складання',
+        'Stop stacking and look at them in Blink': 'Зупинити складання й переглянути їх у Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Що відбувається з червоними кадрами.\nЗалишити: виключаються лише з цього стеку; файли лишаються на місці.\nПеремістити / Видалити: після запису стеку, для вихідних файлів лайтів і відкаліброваних копій SASpro.\nBlink: зупиняє цей запуск і відкриває в Blink усі показані тут кадри, червоні позначені.',
+        'Stop and Open Blink': 'Зупинити й відкрити Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Зупинити цей запуск і відкрити в Blink усі показані тут кадри, червоні позначені. Червоні кадри зникають зі списку інтеграції зображень: поверніть потрібні кнопкою → Складання: Інтеграція і запустіть знову.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Виключити червоні кадри з цього стеку, а після запису стеку перемістити їх у вибрану теку: вихідні файли лайтів і відкалібровані копії SASpro. «Скасувати» складає всі кадри.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Виключити червоні кадри з цього стеку й видалити їх після запису стеку: вихідні файли лайтів і відкалібровані копії SASpro. Скасувати це неможливо. «Скасувати» складає всі кадри.',
+        'Move the Red Subs To': 'Перемістити червоні кадри до',
+        'Delete Red Subs': 'Видалити червоні кадри',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Видалити назавжди червоні кадри ({0}) після запису цього стеку?\n\nВидаляються вихідні файли лайтів і відкалібровані копії SASpro. Скасувати це неможливо.',
+        'Delete After Stacking': 'Видалити після складання',
+        'The stack leaves them out either way.': 'Стек виключає їх у будь-якому разі.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Червоні кадри позначені й прибрані зі списку інтеграції зображень. Щоб усе ж скласти кадр, виберіть його й натисніть тут. Кадри, які ви переміщуєте або видаляєте через контекстне меню, зникають і зі списків Stacking Suite. Потім запустіть складання знову.',
+        'Sub review: below the red line': 'Перевірка кадрів: нижче червоної лінії',
+        '✓ auto, by measured dark level': '✓ авто, за виміряним рівнем дарка',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

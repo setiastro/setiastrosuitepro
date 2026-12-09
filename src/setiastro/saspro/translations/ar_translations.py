@@ -26142,3 +26142,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "قد يكون '{0}' و'{1}' مرشحًا واحدًا",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "يذكر '{0}' أن المرشح ثنائي النطاق دون أن يذكر الخطوط التي يمررها، لذا قد يكون المرشح {1} باسم آخر، أو مرشحًا ثنائي النطاق مختلفًا.",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'لا يذكر أي من الاسمين الخطوط التي يمررها مرشحه ثنائي النطاق، لذا قد يكونان مرشحًا واحدًا مكتوبًا بطريقتين، أو مرشحين مختلفين.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'كلا الاسمين يشير إلى مرشح {0} مكتوب بطريقتين مختلفتين: مرشح واحد سمّاه برنامجا التقاط مختلفان، أو مرشحان مختلفان.',
+        'Loaded: {0}.': 'المحمّل: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'عند تكديسها معًا تُنتج Master واحدًا. وإذا بقيت منفصلة، يُنتج كل اسم Master خاصًا به.',
+        'Run anyway to keep them apart.': 'شغّل على أي حال لإبقائها منفصلة.',
+        'Stack Them Together': 'تكديسها معًا',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'يجمع الاسمين كمرشح واحد ما دامت هذه الـ Lights محمّلة.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'مرشح واحد أم اثنان؟',
+        "Are '{0}' and '{1}' the same filter?": "هل '{0}' و'{1}' مرشح واحد؟",
+        'Same Filter: Stack Together': 'مرشح واحد: تكديسها معًا',
+        "One group, named '{0}'.": "مجموعة واحدة باسم '{0}'.",
+        'Different Filters: Keep Apart': 'مرشحات مختلفة: إبقاؤها منفصلة',
+        'One master for each name.': 'Master واحد لكل اسم.',
+        'Decide Later': 'القرار لاحقًا',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} ث',
+        'gain {0:g}': 'الكسب {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'يوجد Master محمّل يطابق هذه الإطارات: اختره من القائمة.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'لا يوجد Master Dark محمّل يطابق {0}. أنشئ واحدًا من Darks مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'لا يوجد Master Flat محمّل يطابق {0}. أنشئ واحدًا من Flats مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Dark بتعريض أو كسب أو درجة حرارة مختلفة يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو اتركها كما هي.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو شغّل على أي حال للتكديس كما هي.',
+        'Show these warnings before each run': 'عرض هذه التحذيرات قبل كل تشغيل',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'ألغِ التحديد لبدء التشغيل دون هذه النافذة. تظل صفحة خط المعالجة تسرد هذه التحذيرات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس > عام».',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'التحذير من المشكلات قبل كل تشغيل',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'قبل بدء «تشغيل خط المعالجة الكامل» أو «معايرة Lights» أو «محاذاة وتكامل الصور» أو\n«تخطي المحاذاة والتكامل»، يعرض SASpro ما قد يُنقص جودة هذا التكديس\n(ESD أو كابا-سيجما على عدد قليل جداً من الإطارات، لا رفض، ترجيح SNR،\nطرح Bias مرتين، Master Dark أو Flat لا يطابق إطارات Lights الخاصة به…)،\nمع طريقة لإصلاح كل منها.\n\nمتوقف: يبدأ التشغيل فوراً. تظل صفحة خط المعالجة تسردها.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'الإطارات الفرعية الحمراء:',
+        'Keep the files, leave them out of this stack (recommended)': 'الإبقاء على الملفات واستبعادها من هذا التكديس (موصى به)',
+        'Move them to a folder after stacking': 'نقلها إلى مجلد بعد التكديس',
+        'Delete them permanently after stacking': 'حذفها نهائيًا بعد التكديس',
+        'Stop stacking and look at them in Blink': 'إيقاف التكديس وفحصها في Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'ما يحدث للإطارات الفرعية الحمراء.\nالإبقاء: تُستبعد من هذا التكديس فقط؛ تبقى الملفات في مكانها.\nالنقل / الحذف: يتم بعد كتابة التكديس، على ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها.\nBlink: يوقف هذا التشغيل ويفتح في Blink كل إطار فرعي معروض هنا، مع تعليم الحمراء.',
+        'Stop and Open Blink': 'إيقاف وفتح Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. تخرج الإطارات الحمراء من قائمة تكامل الصور: أعد ما تريد منها عبر → التكديس: التكامل، ثم شغّل مرة أخرى.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم نقلها بعد كتابة التكديس إلى مجلد تختاره: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. «إلغاء» يكدّس كل الإطارات الفرعية.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم حذفها بعد كتابة التكديس: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. لا يمكن التراجع. «إلغاء» يكدّس كل الإطارات الفرعية.',
+        'Move the Red Subs To': 'نقل الإطارات الفرعية الحمراء إلى',
+        'Delete Red Subs': 'حذف الإطارات الفرعية الحمراء',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'حذف الإطارات الفرعية الحمراء ({0}) نهائيًا بعد كتابة هذا التكديس؟\n\nتُحذف ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها. لا يمكن التراجع.',
+        'Delete After Stacking': 'الحذف بعد التكديس',
+        'The stack leaves them out either way.': 'يستبعدها التكديس في كل الأحوال.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'الإطارات الفرعية الحمراء مُعلَّمة وقد خرجت من قائمة تكامل الصور. لتكديس أحدها رغم ذلك، حدده وانقر هنا. الإطارات التي تنقلها أو تحذفها من قائمة النقر الأيمن تخرج من قوائم Stacking Suite أيضًا. ثم شغّل التكديس مرة أخرى.',
+        'Sub review: below the red line': 'مراجعة الإطارات: أسفل الخط الأحمر',
+        '✓ auto, by measured dark level': '✓ تلقائي، حسب مستوى الإطار المظلم المقيس',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

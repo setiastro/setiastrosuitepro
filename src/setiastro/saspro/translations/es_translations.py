@@ -26183,3 +26183,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '«{0}» y «{1}» pueden ser el mismo filtro',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '«{0}» indica que el filtro es de banda dual, pero no qué líneas deja pasar, así que puede ser el filtro {1} con otro nombre o un filtro de banda dual distinto.',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Ninguno de los nombres indica qué líneas deja pasar su filtro de banda dual, así que pueden ser un mismo filtro escrito de dos formas o dos filtros distintos.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Ambos nombran un filtro {0}, escrito de dos formas distintas: un mismo filtro nombrado por dos programas de captura, o dos filtros distintos.',
+        'Loaded: {0}.': 'Cargados: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Apilados juntos forman un solo máster. Por separado, cada nombre forma el suyo.',
+        'Run anyway to keep them apart.': 'Ejecute de todos modos para mantenerlos separados.',
+        'Stack Them Together': 'Apilarlos juntos',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Agrupa ambos nombres como un solo filtro mientras estos lights sigan cargados.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': '¿Un filtro o dos?',
+        "Are '{0}' and '{1}' the same filter?": '¿«{0}» y «{1}» son el mismo filtro?',
+        'Same Filter: Stack Together': 'Mismo filtro: apilar juntos',
+        "One group, named '{0}'.": 'Un grupo, llamado «{0}».',
+        'Different Filters: Keep Apart': 'Filtros distintos: mantener separados',
+        'One master for each name.': 'Un máster por cada nombre.',
+        'Decide Later': 'Decidir más tarde',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'ganancia {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Un máster cargado coincide con estos cuadros: elíjalo en la lista.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Ningún master dark cargado corresponde a {0}. Cree uno con darks tomados así, o ejecute de todos modos con este.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Ningún master flat cargado corresponde a {0}. Cree uno con flats tomados así, o ejecute de todos modos con este.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Un dark de otra exposición, ganancia o temperatura resta una cantidad equivocada de corriente oscura, así que los píxeles calientes y el amp glow quedan sin corregir o se restan de más. Elija otro máster abajo, o ejecute de todos modos con los que se muestran.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Un flat de otro filtro, tamaño o ganancia corrige un viñeteado y un polvo que no son los suyos. Elija otro máster abajo, o ejecute de todos modos con los que se muestran.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Estos puntos pueden restar calidad a este apilado. Corríjalos aquí o déjelos como están.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Estos puntos pueden restar calidad a este apilado. Corríjalos aquí o ejecute de todos modos para apilar tal como está.',
+        'Show these warnings before each run': 'Mostrar estas advertencias antes de cada ejecución',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Desmárquelo para iniciar las ejecuciones sin esta ventana. La página Proceso sigue mostrando estas advertencias bajo Ejecutar proceso completo. Vuelva a activarlo en Configuración de apilamiento > General.',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Avisar de problemas antes de cada ejecución',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Antes de que se inicie Ejecutar proceso completo, Calibrar lights,\nRegistrar e Integrar Imágenes u Omitir registro e integrar, SASpro muestra lo que\nrestaría calidad a este apilado (ESD o Kappa-Sigma con muy pocos cuadros, sin rechazo,\nponderación por SNR, bias restado dos veces, un master dark o flat que no coincide\ncon sus lights…), cada cosa con una forma de corregirla.\n\nDesactivado: las ejecuciones empiezan de inmediato. La página Proceso los sigue mostrando.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Subs en rojo:',
+        'Keep the files, leave them out of this stack (recommended)': 'Conservar los archivos, dejarlos fuera de este apilado (recomendado)',
+        'Move them to a folder after stacking': 'Moverlos a una carpeta después de apilar',
+        'Delete them permanently after stacking': 'Borrarlos definitivamente después de apilar',
+        'Stop stacking and look at them in Blink': 'Detener el apilado y revisarlos en Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Qué pasa con los subs en rojo.\nConservar: fuera de este apilado solamente; los archivos se quedan donde están.\nMover / Borrar: se hace al escribirse el apilado, con los archivos de luz originales y las copias calibradas de SASpro.\nBlink: detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados.',
+        'Stop and Open Blink': 'Detener y abrir Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados. Los subs en rojo salen de la lista de Integración de Imagen: devuelva los que quiera con → Apilado: Integración y vuelva a ejecutar.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Deja los subs en rojo fuera de este apilado y, al escribirse el apilado, los mueve a una carpeta que elija: los archivos de luz originales y las copias calibradas de SASpro. Cancelar apila todos los subs.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Deja los subs en rojo fuera de este apilado y los borra al escribirse el apilado: los archivos de luz originales y las copias calibradas de SASpro. No se puede deshacer. Cancelar apila todos los subs.',
+        'Move the Red Subs To': 'Mover los subs en rojo a',
+        'Delete Red Subs': 'Borrar subs en rojo',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": '¿Borrar definitivamente los {0} subs en rojo cuando se escriba este apilado?\n\nSe borran los archivos de luz originales y las copias calibradas de SASpro. No se puede deshacer.',
+        'Delete After Stacking': 'Borrar después de apilar',
+        'The stack leaves them out either way.': 'El apilado los deja fuera en cualquier caso.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Los subs en rojo están marcados y ya no están en la lista de Integración de Imagen. Para apilar uno de todos modos, selecciónelo y haga clic aquí. Los fotogramas que mueva o borre desde el menú contextual también salen de las listas de la Suite de Apilado. Luego vuelva a ejecutar el apilado.',
+        'Sub review: below the red line': 'Revisión de subs: bajo la línea roja',
+        '✓ auto, by measured dark level': '✓ auto, por nivel de dark medido',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

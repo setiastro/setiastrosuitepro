@@ -25821,3 +25821,86 @@ _ADDITIONS_2026_12_08_ADD_SCRIPT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '「{0}」と「{1}」は同じフィルターかもしれません',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '「{0}」はデュアルバンドフィルターであることは示しますが、どの輝線を通すかは示しません。そのため、別名の {1} フィルターかもしれませんし、別のデュアルバンドフィルターかもしれません。',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'どちらの名前も、そのデュアルバンドフィルターがどの輝線を通すかを示していません。そのため、同じフィルターの 2 通りの書き方かもしれませんし、2 つの別のフィルターかもしれません。',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'どちらも {0} フィルターを表していますが、書き方が異なります。2 つの撮影ソフトが同じフィルターに付けた名前か、2 つの別のフィルターです。',
+        'Loaded: {0}.': '読み込み済み: {0}。',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'まとめてスタックすると 1 枚のマスターになります。分けたままなら、名前ごとにマスターができます。',
+        'Run anyway to keep them apart.': 'そのまま実行すると、分けたままになります。',
+        'Stack Them Together': 'まとめてスタック',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'これらのライトが読み込まれている間、両方の名前を 1 つのフィルターとしてまとめます。',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'フィルターは 1 つ、それとも 2 つ？',
+        "Are '{0}' and '{1}' the same filter?": '「{0}」と「{1}」は同じフィルターですか？',
+        'Same Filter: Stack Together': '同じフィルター: まとめてスタック',
+        "One group, named '{0}'.": '「{0}」という名前の 1 つのグループ。',
+        'Different Filters: Keep Apart': '別のフィルター: 分けたままにする',
+        'One master for each name.': '名前ごとに 1 枚のマスター。',
+        'Decide Later': '後で決める',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} 秒',
+        'gain {0:g}': 'ゲイン {0:g}',
+        'A loaded master matches these frames: pick it in the list.': '読み込み済みのマスターにこれらのフレームに合うものがあります。リストで選んでください。',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': '{0} に合う読み込み済みのマスターダークはありません。その条件で撮ったダークから作成するか、このマスターのまま実行してください。',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': '{0} に合う読み込み済みのマスターフラットはありません。その条件で撮ったフラットから作成するか、このマスターのまま実行してください。',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': '露出、ゲイン、温度の異なるダークは誤った量の暗電流を差し引くため、ホットピクセルやアンプグローが残るか、引かれすぎます。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'フィルター、サイズ、ゲインの異なるフラットは、誤った周辺減光とゴミを補正します。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': '以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、そのままにしてください。',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': '以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、それでも実行して現状のままスタックしてください。',
+        'Show these warnings before each run': '実行のたびにこれらの警告を表示',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'チェックを外すと、このウィンドウを出さずに実行を開始します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの警告が表示されます。「スタッキング設定 > 一般」で再びオンにできます。',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': '実行のたびに問題を警告',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": '「フルパイプラインを実行」、「ライトをキャリブレーション」、\n「画像の位置合わせと統合」または「位置合わせをスキップして統合」の開始前に、\nSASpro はこのスタックの品質を下げるもの (フレームが少なすぎる場合の ESD やカッパシグマ、\n拒否なし、SNR 重み付け、バイアスの二重減算、ライトに合わないマスターダークやフラット…) を、\nそれぞれ修正方法付きで一覧表示します。\n\nオフ: すぐに実行を開始します。「パイプライン」ページには引き続き表示されます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': '赤いサブフレーム:',
+        'Keep the files, leave them out of this stack (recommended)': 'ファイルは残し、このスタックから除外 (推奨)',
+        'Move them to a folder after stacking': 'スタック後にフォルダーへ移動',
+        'Delete them permanently after stacking': 'スタック後に完全に削除',
+        'Stop stacking and look at them in Blink': 'スタックを止めて Blink で確認',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": '赤いサブフレームの扱い。\n保持: このスタックから除外するだけで、ファイルはそのままです。\n移動 / 削除: スタックの書き出し後に、元のライトファイルと SASpro のキャリブレーション済みコピーに対して行います。\nBlink: この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。',
+        'Stop and Open Blink': '停止して Blink を開く',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。赤いサブフレームは画像統合のリストから外れます。使いたいものは → Stacking: 結合 で戻してから、もう一度実行してください。',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": '赤いサブフレームをこのスタックから除外し、スタックの書き出し後に選んだフォルダーへ移動します: 元のライトファイルと SASpro のキャリブレーション済みコピー。「キャンセル」ではすべてのサブフレームをスタックします。',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": '赤いサブフレームをこのスタックから除外し、スタックの書き出し後に削除します: 元のライトファイルと SASpro のキャリブレーション済みコピー。元に戻せません。「キャンセル」ではすべてのサブフレームをスタックします。',
+        'Move the Red Subs To': '赤いサブフレームの移動先',
+        'Delete Red Subs': '赤いサブフレームを削除',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'このスタックの書き出し後に、赤いサブフレーム {0} 枚を完全に削除しますか？\n\n元のライトファイルと SASpro のキャリブレーション済みコピーが削除されます。元に戻せません。',
+        'Delete After Stacking': 'スタック後に削除',
+        'The stack leaves them out either way.': 'どちらにしてもスタックからは除外されます。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": '赤いサブフレームにはフラグが付き、画像統合のリストから外れています。それでもスタックしたいものは、選択してここをクリックしてください。右クリックメニューで移動または削除したフレームは、Stacking Suite のリストからも外れます。その後、スタックをもう一度実行してください。',
+        'Sub review: below the red line': 'サブフレーム確認: 赤い線より下',
+        '✓ auto, by measured dark level': '✓ 自動、測定したダーク レベルで',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

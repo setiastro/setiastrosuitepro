@@ -36068,6 +36068,66 @@ Wie sollen sie hinzugefügt werden?</translation>
       <source>Off · dual-band lights: {0}</source>
       <translation>Aus · Dualband-Lights: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Ein Filter oder zwei?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>Sind „{0}“ und „{1}“ derselbe Filter?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Derselbe Filter: zusammen stacken</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Eine Gruppe mit dem Namen „{0}“.</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Verschiedene Filter: getrennt lassen</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Ein Master pro Name.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Später entscheiden</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Vor jedem Lauf vor Problemen warnen</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Bevor „Vollständige Pipeline ausführen“, „Lights kalibrieren“,
+„Bilder registrieren und integrieren“ oder „Registrierung überspringen und integrieren“
+startet, listet SASpro auf, was die Qualität dieses Stacks mindern würde (ESD oder
+Kappa-Sigma mit zu wenigen Frames, keine Rejektion, SNR-Gewichtung, Bias doppelt abgezogen,
+ein Master-Dark oder -Flat, das nicht zu seinen Lights passt…), jeweils mit einer Lösung.
+
+Aus: Läufe starten sofort. Die Pipeline-Seite listet sie weiterhin auf.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Die roten Subs sind markiert und stehen nicht mehr in der Bildintegration-Liste. Um eines doch zu stacken, wählen Sie es aus und klicken Sie hier. Frames, die Sie über das Rechtsklickmenü verschieben oder löschen, verlassen auch die Listen der Stacking Suite. Starten Sie den Stack dann erneut.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Sub-Prüfung: unter der roten Linie</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ auto, nach gemessenem Dark-Niveau</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -84411,6 +84471,76 @@ Alle Filter: {7} / {8} Subs verworfen</translation>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Geben Sie eine exakte Schwelle ein; die rote Linie springt dorthin. Sie wird mit Enter oder beim Verlassen des Felds angewendet.</translation>
     </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Rote Subs:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Dateien behalten, aus diesem Stack herauslassen (empfohlen)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Nach dem Stacken in einen Ordner verschieben</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Nach dem Stacken endgültig löschen</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Stacken anhalten und in Blink ansehen</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Was mit den roten Subs geschieht.
+Behalten: nur aus diesem Stack herausgelassen; die Dateien bleiben, wo sie sind.
+Verschieben / Löschen: sobald der Stack geschrieben ist, für die originalen Light-Dateien und SASpros kalibrierte Kopien davon.
+Blink: hält diesen Lauf an und öffnet jedes hier gezeigte Sub in Blink, die roten markiert.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Anhalten und Blink öffnen</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Diesen Lauf anhalten und jedes hier gezeigte Sub in Blink öffnen, die roten markiert. Die roten Subs verlassen die Bildintegration-Liste: Schicken Sie die gewünschten mit → Stacking: Integration zurück und starten Sie dann erneut.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Die roten Subs aus diesem Stack herauslassen und sie, sobald der Stack geschrieben ist, in einen Ordner Ihrer Wahl verschieben: die originalen Light-Dateien und SASpros kalibrierte Kopien. Abbrechen stackt jedes Sub.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Die roten Subs aus diesem Stack herauslassen und sie löschen, sobald der Stack geschrieben ist: die originalen Light-Dateien und SASpros kalibrierte Kopien. Das lässt sich nicht rückgängig machen. Abbrechen stackt jedes Sub.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Rote Subs verschieben nach</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Rote Subs löschen</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Die {0} roten Subs endgültig löschen, sobald dieser Stack geschrieben ist?
+
+Die originalen Light-Dateien werden gelöscht, und SASpros kalibrierte Kopien davon. Das lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Nach dem Stacken löschen</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Der Stack lässt sie so oder so heraus.</translation>
+    </message>
   </context>
   <context>
     <name>Subwindow</name>
@@ -101403,6 +101533,86 @@ Pulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).</translation>
     <message>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Entfernt die Haken bei „Dual-Band OSC vor Integration splitten“ und „Erweiterte Dual-NB-Aufteilung“ (gespeichert).</translation>
+    </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>„{0}“ und „{1}“ sind vielleicht ein Filter</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>„{0}“ sagt, dass es ein Dualband-Filter ist, aber nicht, welche Linien er durchlässt. Es kann also der Filter {1} unter anderem Namen sein oder ein anderer Dualband-Filter.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Keiner der beiden Namen sagt, welche Linien sein Dualband-Filter durchlässt. Es kann also ein Filter sein, der auf zwei Arten geschrieben ist, oder es sind zwei verschiedene Filter.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Beide nennen einen {0}-Filter, nur unterschiedlich geschrieben: ein Filter, den zwei Aufnahmeprogramme verschieden benennen, oder zwei verschiedene Filter.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Geladen: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Zusammen gestackt ergeben sie einen Master. Getrennt ergibt jeder Name seinen eigenen.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Starten Sie trotzdem, um sie getrennt zu lassen.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Zusammen stacken</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Fasst beide Namen als einen Filter zusammen, solange diese Lights geladen bleiben.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>Gain {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Ein geladener Master passt zu diesen Frames: Wählen Sie ihn in der Liste.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Kein geladenes Master-Dark entspricht {0}. Erstellen Sie eines aus so aufgenommenen Darks, oder starten Sie trotzdem mit diesem.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Kein geladenes Master-Flat entspricht {0}. Erstellen Sie eines aus so aufgenommenen Flats, oder starten Sie trotzdem mit diesem.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Ein Dark mit anderer Belichtung, anderem Gain oder anderer Temperatur zieht den falschen Dunkelstrom ab: Hotpixel und Verstärkerglühen bleiben stehen oder werden zu stark abgezogen. Wählen Sie unten einen anderen Master, oder starten Sie trotzdem mit den angezeigten.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Ein Flat mit anderem Filter, anderer Größe oder anderem Gain korrigiert eine Vignettierung und einen Staub, die nicht passen. Wählen Sie unten einen anderen Master, oder starten Sie trotzdem mit den angezeigten.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Diese Punkte könnten die Qualität dieses Stacks mindern. Beheben Sie sie hier, oder lassen Sie sie, wie sie sind.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Diese Punkte könnten die Qualität dieses Stacks mindern. Beheben Sie sie hier, oder führen Sie trotzdem aus, um so zu stacken, wie alles ist.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Diese Warnungen vor jedem Lauf anzeigen</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Haken entfernen, um Läufe ohne dieses Fenster zu starten. Die Pipeline-Seite listet diese Warnungen weiterhin unter „Vollständige Pipeline ausführen“ auf. Wieder einschalten unter Stacking-Einstellungen &gt; Allgemein.</translation>
     </message>
   </context>
   <context>
