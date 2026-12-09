@@ -99351,6 +99351,40 @@ Um crescente (menos de um terço iluminado) não pode ser resolvido assim: infor
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Medir distâncias: clique em Medir e arraste sobre a imagem, ou use Shift+arrastar a qualquer momento. Clique com o botão direito em uma formação para ver os detalhes dela.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Colorir os mares de azul</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Pinta os mares de azul-claro, a partir do mapa LROC dos mares lunares (Nelson et al., 2014).
+As falhas na cor são ilhas de terras altas e material ejetado de crateras dentro de um mar.
+Só a parte iluminada é pintada, a menos que 'Rotular também o lado não iluminado' esteja marcado.
+'Criar Imagem Anotada' desenha isso na cópia.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Círculos das crateras</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Desenha a borda de cada cratera rotulada como um círculo amarelo, encurtado em direção ao limbo.
+Desligado: os nomes ficam, sem os círculos. 'Criar Imagem Anotada' também segue esta opção.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Contornos dos mares</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Contorna os mares em azul, a partir do mesmo mapa LROC da cor, com ou sem a cor.
+Só a parte iluminada é contornada, a menos que 'Rotular também o lado não iluminado' esteja marcado.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

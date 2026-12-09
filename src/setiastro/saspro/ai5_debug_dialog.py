@@ -7,10 +7,16 @@ the active view, the way the training evaluations run it.
   AI5 Sharpen     AI5Net = the AI4 Sharpen stellar body + FiLM on the three
                   controls (star amount, nebula amount, correction), from a
                   training checkpoint (stepNNNNNN.pt / last.pt: 'net' and 'ema').
+                  Optional Correct pre-pass (two-net pipeline, 2026-12-09): a
+                  correct-only checkpoint (runs/c1, c2, ...) runs over the whole
+                  image at 0 / 0 / 1 first, then the Sharpen checkpoint at the
+                  star / nebula amounts with correction 0, in one stretch.
   AI5 Dark Star   the AI4 Dark Star layout (darkstar_engine's network);
                   starless = min(net(x), x), so the star layer is never below 0.
                   stepNNNNNN.pt ('model_state'), last.pt ('ema' / 'model') or a
-                  PoC best_ema.pt.
+                  PoC best_ema.pt. Or an AI5Net Dark Star (PoC train_ds5.py:
+                  DS5 = input - star head, DS6 = the image output itself, as the
+                  checkpoint's 'head' says), controls 0 / 0 / 0.
 
 Pipeline (both): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
@@ -24,8 +30,10 @@ view; Dark Star can also open its star layer (input - starless) as a new view.
 Debug only: nothing is replayable, nothing goes into presets, and the strings
 are deliberately not translated.
 """
+import contextlib
 import glob
 import os
+import re
 import time
 import traceback
 
@@ -38,6 +46,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFil
 # Frank's training folders (this mode only exists for his AI5 work)
 SHARPEN_RUNS = r"G:\data\cc_sharpen_ai5\runs"
 DARKSTAR_RUNS = r"G:\data\ai5_darkstar\runs"
+DARKSTAR_POC_RUNS = r"G:\data\darkstar_ai5_poc\runs"     # DS5_a, DS6_a, ... (AI5Net Dark Star trials)
 DARKSTAR_POC = r"G:\data\darkstar_ai5_poc\runs\B2_ft\best_ema.pt"
 PAUSE_FILES = (r"G:\data\cc_sharpen_ai5\PAUSE", r"G:\data\ai5_darkstar\PAUSE")
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
@@ -51,9 +60,20 @@ class Cancelled(Exception):
 
 
 # ----------------------------------------------------------------------------- checkpoints
+def _is_correct_run(path: str) -> bool:
+    """The correct-only nets live in runs/c1, runs/c2, ..."""
+    return re.fullmatch(r"c\d+", os.path.basename(os.path.dirname(path))) is not None
+
+
 def newest_checkpoint(kind: str) -> str:
-    root = SHARPEN_RUNS if kind == "sharpen" else DARKSTAR_RUNS
-    files = glob.glob(os.path.join(root, "*", "step*.pt"))
+    """kind: sharpen (any run but the correct-only ones), correct (runs/c<N>) or darkstar."""
+    if kind in ("sharpen", "correct"):
+        files = [f for f in glob.glob(os.path.join(SHARPEN_RUNS, "*", "step*.pt"))
+                 if _is_correct_run(f) == (kind == "correct") and "_init" not in os.path.basename(f)]
+    else:
+        files = glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt"))
+        files += [f for f in glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "*.pt"))
+                  if not os.path.basename(f).startswith("snap_") and "_smoke" not in f]
     if files:
         return max(files, key=os.path.getmtime)
     if kind == "darkstar" and os.path.isfile(DARKSTAR_POC):
@@ -63,7 +83,8 @@ def newest_checkpoint(kind: str) -> str:
 
 def training_status() -> str:
     """A warning when a trainer looks active (its log written in the last 3 minutes, no PAUSE file)."""
-    logs = glob.glob(os.path.join(SHARPEN_RUNS, "*", "log.txt")) + glob.glob(os.path.join(DARKSTAR_RUNS, "*", "log.txt"))
+    logs = (glob.glob(os.path.join(SHARPEN_RUNS, "*", "log.txt")) + glob.glob(os.path.join(DARKSTAR_RUNS, "*", "log.txt"))
+            + glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "log.txt")))
     if not logs:
         return ""
     newest = max(logs, key=os.path.getmtime)
@@ -240,18 +261,25 @@ def load_net(kind, path, ema, torch, dev):
     else:
         sd = _extract_state_dict(ck)
     sd = _strip_common_prefixes(sd)
-    if kind == "sharpen":
+    head = None                   # Dark Star only: None = AI4 layout; 'star' / 'out' = an AI5Net Dark Star (train_ds5)
+    if kind == "sharpen" or any(k.startswith("embed.") for k in sd):
         net = _ai5net_class(torch)()
+        if kind == "darkstar":
+            head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
     else:
         net = _build_darkstar_nafnet_model(torch)(in_ch=3, out_ch=3, width=32, enc_blk_nums=(2, 4, 6, 8),
                                                   dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4)
     net.load_state_dict(sd, strict=True)
     net = net.eval().to(dev)
     set_tlc(net, TLC)
+    net.ds_head = head
     step = None
     if isinstance(ck, dict):
         step = ck.get("step") or (ck.get("ai5_darkstar") or {}).get("step") or (ck.get("poc") or {}).get("iter")
-    return net, f"{os.path.basename(path)}" + (f", step {step}" if step is not None else "") + f", {which}"
+    # the run folder too (c2, s1, DS6_a ...): every run names its files step*.pt / last.pt
+    run = os.path.basename(os.path.dirname(path))
+    return net, (f"{run}/{os.path.basename(path)}" + (f", step {step}" if step is not None else "") + f", {which}"
+                 + (f", AI5 head '{head}'" if head else ""))
 
 
 # ----------------------------------------------------------------------------- inference
@@ -264,8 +292,9 @@ def _pad16(t):
     return np.pad(t, ((0, ph), (0, pw), (0, 0)), mode=mode), h, w
 
 
-def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False):
-    """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info)."""
+def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None):
+    """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
+    pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch)."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -296,36 +325,51 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         s = x
     s = np.ascontiguousarray(s, np.float32)
 
-    net, desc = load_net(kind, path, ema, torch, dev)
-    try:
-        c = torch.tensor([list(ctrl)], dtype=torch.float32, device=dev) if kind == "sharpen" else None
-        # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
-        # it the image's first row and column come out black), their split, their stitch
-        b = add_border(s, BORDER)
-        chunks = split_image_into_chunks_with_overlap(b, CHUNK, OVERLAP)
-        outs = []
-        for k, (tile, i, j) in enumerate(chunks):
-            if cancelled():
-                raise Cancelled()
-            tp, h, w = _pad16(tile)
-            t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
-            with torch.no_grad():
-                if dev.type == "cuda":
-                    with torch.autocast("cuda", dtype=torch.bfloat16):
-                        y = net(t, c)[0] if kind == "sharpen" else net(t)
-                else:
-                    y = net(t, c)[0] if kind == "sharpen" else net(t)
-            y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w]
-            if kind == "darkstar":
-                y = np.minimum(y, tile)                 # the AI5 rule: the star layer is never below 0
-            outs.append((y, i, j))
-            progress(k + 1, len(chunks))
-        out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=CHUNK, overlap=OVERLAP,
-                                                     border_size=BORDER), BORDER)
-    finally:
-        del net
-        if dev.type == "cuda":
-            torch.cuda.empty_cache()
+    # passes: (network kind, checkpoint, controls); the optional Correct net runs first, the result feeds the next
+    passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
+    passes.append((kind, path, tuple(ctrl)))
+    n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), CHUNK, OVERLAP))
+    descs = []
+    for p, (pkind, ppath, pctrl) in enumerate(passes):
+        net, desc = load_net(pkind, ppath, ema, torch, dev)
+        descs.append(desc)
+        head = getattr(net, "ds_head", None)
+        try:
+            if pkind == "sharpen":
+                c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
+            else:                                       # Dark Star: AI5Net at controls 0 / 0 / 0, AI4 layout none
+                c = torch.zeros(1, 3, dtype=torch.float32, device=dev) if head else None
+            # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
+            # it the image's first row and column come out black), their split, their stitch
+            b = add_border(s, BORDER)
+            chunks = split_image_into_chunks_with_overlap(b, CHUNK, OVERLAP)
+            outs = []
+            for k, (tile, i, j) in enumerate(chunks):
+                if cancelled():
+                    raise Cancelled()
+                tp, h, w = _pad16(tile)
+                t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
+                amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
+                with torch.no_grad(), amp:
+                    if c is None:
+                        y = net(t)                      # AI4-layout Dark Star
+                    else:
+                        y, st = net(t, c)
+                        if head == "star":              # DS5: starless = input - star head
+                            y = t.float() - st.float()
+                y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w]
+                if pkind == "darkstar" and head != "out":
+                    y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
+                outs.append((y, i, j))
+                progress(p * n_tiles + k + 1, len(passes) * n_tiles)
+            s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=CHUNK, overlap=OVERLAP,
+                                                       border_size=BORDER), BORDER)
+        finally:
+            del net
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+    out = s
+    desc = descs[-1] + (f"; after Correct {descs[0]}" if len(descs) > 1 else "")
 
     if linear:                                          # the engine's unstretch: median back, + min, clip
         if kind == "sharpen":
@@ -333,7 +377,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         else:
             out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
     out = np.clip(out, 0.0, 1.0)
-    if kind == "darkstar":
+    if kind == "darkstar" and head != "out":            # DS6 (head 'out'): the starless image as the net made it
         out = np.minimum(out, x)
     out = out.astype(np.float32)
     stars = np.clip(x - out, 0.0, None) if kind == "darkstar" else None
@@ -353,9 +397,10 @@ class _Worker(QThread):
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
+        self.pre = pre
         self._cancel = False
 
     def cancel(self):
@@ -364,7 +409,7 @@ class _Worker(QThread):
     def run(self):
         try:
             out, stars, info = run_model(*self.args, progress=lambda i, n: self.progress.emit(i, n),
-                                         cancelled=lambda: self._cancel)
+                                         cancelled=lambda: self._cancel, pre=self.pre)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -379,7 +424,7 @@ class AI5DebugDialog(QDialog):
     def __init__(self, mw, kind: str):
         super().__init__(mw)
         self.mw, self.kind = mw, kind
-        self._worker, self._closed, self._doc = None, False, None
+        self._worker, self._closed, self._doc, self._pre = None, False, None, None
         self.setWindowTitle(TITLES[kind])
         self.setMinimumWidth(560)
         st = QSettings()
@@ -393,7 +438,7 @@ class AI5DebugDialog(QDialog):
         row = QHBoxLayout()
         self.ed_ckpt = QLineEdit(st.value(f"ai5debug/{kind}_ckpt", "", type=str) or newest_checkpoint(kind))
         b_browse, b_newest = QPushButton("Browse..."), QPushButton("Newest")
-        b_browse.clicked.connect(self._browse)
+        b_browse.clicked.connect(lambda: self._browse(self.ed_ckpt))
         b_newest.clicked.connect(lambda: self.ed_ckpt.setText(newest_checkpoint(kind)))
         row.addWidget(self.ed_ckpt, 1)
         row.addWidget(b_browse)
@@ -413,6 +458,22 @@ class AI5DebugDialog(QDialog):
                 sb.setValue(st.value(f"ai5debug/sharpen_{key}", 0.5, type=float))
                 form.addRow(lab, sb)
                 self.sp.append(sb)
+            # two-net pipeline (2026-12-09): a correct-only net first, then this checkpoint without correction
+            self.cb_pre = QCheckBox("Run a Correct net first (at 0 / 0 / 1); the checkpoint above then runs "
+                                    "with correction 0")
+            self.cb_pre.setChecked(st.value("ai5debug/sharpen_pre_on", False, type=bool))
+            form.addRow("", self.cb_pre)
+            prow = QHBoxLayout()
+            self.ed_pre = QLineEdit(st.value("ai5debug/sharpen_pre_ckpt", "", type=str) or newest_checkpoint("correct"))
+            self.b_pre_browse, self.b_pre_newest = QPushButton("Browse..."), QPushButton("Newest")
+            self.b_pre_browse.clicked.connect(lambda: self._browse(self.ed_pre))
+            self.b_pre_newest.clicked.connect(lambda: self.ed_pre.setText(newest_checkpoint("correct")))
+            prow.addWidget(self.ed_pre, 1)
+            prow.addWidget(self.b_pre_browse)
+            prow.addWidget(self.b_pre_newest)
+            form.addRow("Correct net:", prow)
+            self.cb_pre.toggled.connect(self._pre_toggled)
+            self._pre_toggled(self.cb_pre.isChecked())
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -448,11 +509,17 @@ class AI5DebugDialog(QDialog):
         lay.addLayout(btns)
 
     # ------------------------------------------------------------------ helpers
-    def _browse(self):
-        start = os.path.dirname(self.ed_ckpt.text()) or (SHARPEN_RUNS if self.kind == "sharpen" else DARKSTAR_RUNS)
+    def _browse(self, ed):
+        start = os.path.dirname(ed.text()) or (SHARPEN_RUNS if self.kind == "sharpen" else DARKSTAR_RUNS)
         fn, _ = QFileDialog.getOpenFileName(self, "AI5 checkpoint", start, "Checkpoints (*.pt *.pth);;All files (*)")
         if fn:
-            self.ed_ckpt.setText(fn)
+            ed.setText(fn)
+
+    def _pre_toggled(self, on):
+        for w in (self.ed_pre, self.b_pre_browse, self.b_pre_newest):
+            w.setEnabled(on)
+        self.sp[2].setEnabled(not on)                   # the Sharpen pass runs at correction 0 after a Correct net
+        self.sp[2].setToolTip("Correction is 0 for this checkpoint while a Correct net runs first." if on else "")
 
     def _docman(self):
         return getattr(self.mw, "docman", None) or getattr(self.mw, "doc_manager", None)
@@ -487,14 +554,24 @@ class AI5DebugDialog(QDialog):
         st.setValue(f"ai5debug/{self.kind}_ckpt", path)
         st.setValue(f"ai5debug/{self.kind}_ema", self.cb_ema.isChecked())
         ctrl = tuple(round(sb.value(), 4) for sb in self.sp)
+        pre = None
         if self.kind == "sharpen":
             for key, v in zip(("star", "neb", "corr"), ctrl):
                 st.setValue(f"ai5debug/sharpen_{key}", v)
+            st.setValue("ai5debug/sharpen_pre_on", self.cb_pre.isChecked())
+            if self.cb_pre.isChecked():
+                pre = self.ed_pre.text().strip().strip('"')
+                if not os.path.isfile(pre):
+                    QMessageBox.warning(self, TITLES[self.kind], f"Correct checkpoint not found:\n{pre}")
+                    return
+                st.setValue("ai5debug/sharpen_pre_ckpt", pre)
+                ctrl = (ctrl[0], ctrl[1], 0.0)
         else:
             st.setValue("ai5debug/darkstar_stars", self.cb_stars.isChecked())
         self._doc = doc
         self._ctrl = ctrl
-        w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0)
+        self._pre = pre
+        w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -539,7 +616,8 @@ class AI5DebugDialog(QDialog):
         doc = self._doc
         step = info.split(",")[1].strip() if ", step " in info else ""
         if self.kind == "sharpen":
-            name = "AI5 Sharpen debug {0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f" ({step})" if step else "")
+            name = ("AI5 Correct + Sharpen debug " if self._pre else "AI5 Sharpen debug ")
+            name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f" ({step})" if step else "")
         else:
             name = "AI5 Dark Star debug" + (f" ({step})" if step else "")
         try:

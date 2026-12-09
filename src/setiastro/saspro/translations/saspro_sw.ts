@@ -99514,6 +99514,40 @@ Mwezi mchanga (unaong'aa chini ya theluthi) hauwezi kutatuliwa kwa njia hii: wek
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Pima umbali: bonyeza Pima kisha vuta juu ya picha, au Shift+vuta wakati wowote. Bofya-kulia sifa ili kuona maelezo yake.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Paka bahari (maria) rangi ya buluu</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Hupaka bahari (maria) rangi ya buluu hafifu, kutoka ramani ya LROC ya bahari za mwezi (Nelson et al., 2014).
+Mapengo katika rangi ni visiwa vya nyanda za juu na mabaki yaliyorushwa na kreta ndani ya bahari.
+Sehemu yenye mwanga pekee ndiyo hupakwa rangi, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.
+'Unda Picha yenye Lebo' huichora kwenye nakala.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Duara za kreta</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Huchora ukingo wa kila kreta yenye lebo kama duara la njano, linalobanwa kuelekea ukingo wa mwezi.
+Imezimwa: majina hubaki, bila duara. 'Unda Picha yenye Lebo' pia hufuata hili.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Mipaka ya bahari</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Huchora mipaka ya bahari (maria) kwa buluu, kutoka ramani ileile ya LROC ya rangi, pamoja na rangi au bila rangi.
+Sehemu yenye mwanga pekee ndiyo huchorewa mipaka, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

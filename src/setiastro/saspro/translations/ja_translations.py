@@ -26024,3 +26024,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': '海を青で塗る',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": '月の海を水色で塗ります。LROC による月の海の地図 (Nelson ほか、2014) に基づきます。\n塗りの抜けは、海の中にある高地の島とクレーターの放出物です。\n「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを塗ります。\n「注釈付き画像を作成」では画像に描き込まれます。',
+        'Crater circles': 'クレーターの円',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'ラベル付きの各クレーターの縁を黄色の円で描きます (月の周縁に近いほど扁平に見えます)。\nオフ: 名前は残り、円は描きません。「注釈付き画像を作成」もこれに従います。',
+        'Maria borders': '海の境界線',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": '月の海の境界を青で描きます。塗りと同じ LROC の地図に基づき、塗りの有無にかかわらず使えます。\n「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを描きます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

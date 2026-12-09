@@ -25992,3 +25992,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'सागरों (maria) को नीला रंगें',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "सागरों (maria) को हल्के नीले रंग से रंगता है, चंद्र सागरों के LROC मानचित्र से (Nelson et al., 2014)।\nरंग में खाली स्थान किसी सागर के भीतर उच्चभूमि के द्वीप और क्रेटरों से निकला मलबा हैं।\nजब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग रंगा जाता है।\n'एनोटेटेड छवि बनाएँ' इसे प्रति में अंकित करता है।",
+        'Crater circles': 'क्रेटर वृत्त',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "हर लेबल वाले क्रेटर के किनारे को पीले वृत्त के रूप में दिखाता है, जो चंद्र-किनारे (limb) की ओर छोटा होता जाता है।\nबंद: नाम बने रहते हैं, वृत्तों के बिना। 'एनोटेटेड छवि बनाएँ' भी इसी का पालन करता है।",
+        'Maria borders': 'सागर (maria) सीमाएँ',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "सागरों (maria) की सीमाएँ नीले रंग में खींचता है, रंग वाले उसी LROC मानचित्र से, रंग के साथ या उसके बिना।\nजब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग की सीमा खींची जाती है।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

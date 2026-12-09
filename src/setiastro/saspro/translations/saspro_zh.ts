@@ -99206,6 +99206,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>测量距离：按下“测量”并在图像上拖动，或随时按住 Shift 拖动。右键单击特征可查看详情。</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>将月海着色为蓝色</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>用浅蓝色填充月海，数据来自 LROC 月海分布图（Nelson 等，2014）。
+着色中的空缺是月海内部的高地岛和环形山溅射物。
+除非勾选“同时标注未受光照的一侧”，否则只为受光照的部分着色。
+“创建标注图像”会将其绘入副本。</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>环形山圆圈</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>将每个已标注环形山的边缘绘制为黄色圆圈，越靠近月缘越扁。
+关闭时：保留名称，不画圆圈。“创建标注图像”同样遵循此设置。</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>月海边界</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>用蓝色勾勒月海边界，数据与着色来自同一 LROC 分布图，可与着色一起或单独使用。
+除非勾选“同时标注未受光照的一侧”，否则只勾勒受光照的部分。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

@@ -495,6 +495,29 @@ def load_features():
     return _FEATURES
 
 
+_MARIA = None
+
+
+def load_maria():
+    """Mare boundaries from the LROC global mare map (Nelson et al. 2014,
+    LPSC 45 #2861), touching maria merged: (P (N, 3) unit body vectors,
+    ring_start (R+1,), poly_start (M+1,)). Ring i is P[ring_start[i]:
+    ring_start[i+1]]; polygon j is rings poly_start[j]:poly_start[j+1], its
+    outer ring first, then its holes (highland islands, crater floors)."""
+    global _MARIA
+    if _MARIA is None:
+        from setiastro.saspro.resources import get_data_path
+        p = get_data_path(os.path.join("data", "lunar", "lunar_maria.npz"))
+        with np.load(p, allow_pickle=False) as z:
+            first, delta = z["first"].astype(np.int64), z["delta"].astype(np.int64)
+            rs, ps = z["ring_start"].astype(np.int64), z["poly_start"].astype(np.int64)
+        c = np.cumsum(delta, axis=0)                    # each ring: first vertex + running sum
+        rid = np.repeat(np.arange(len(first)), np.diff(rs))
+        ll = (first[rid] + c - c[rs[:-1]][rid]) / 1e4   # lon, lat degrees
+        _MARIA = (_latlon_vec(ll[:, 1], ll[:, 0]), rs, ps)
+    return _MARIA
+
+
 # --------------------------------------------------------------------------
 # geometry
 # --------------------------------------------------------------------------
@@ -1607,6 +1630,77 @@ def feature_outlines(sol: LunarSolution, lat, lon, diam_km, n=48):
            + np.sin(a)[..., None] * (np.cos(ph) * t1[:, None, :] + np.sin(ph) * t2[:, None, :]))
     uv, Z = sol._project_unit(pts.reshape(-1, 3), relief=False)
     return uv.reshape(-1, n, 2), (Z > 1.0 / sol.d_lunar).reshape(-1, n)
+
+
+def lit_region(sol: LunarSolution, n=720):
+    """Outline of the sunlit part of the visible disc, (K, 2) image px: the
+    lit stretch of the limb, then the visible stretch of the terminator back
+    to where it started. None when the whole visible disc is lit, an empty
+    array when none of it is."""
+    o = np.asarray(sol.B[2], np.float64)
+    o = o / np.linalg.norm(o)
+    S = np.asarray(sol.S, np.float64)
+    S = S / np.linalg.norm(S)
+    zt = 1.0 / sol.d_lunar + 1e-7
+    e1 = np.asarray(sol.B[0], np.float64) - (np.asarray(sol.B[0], np.float64) @ o) * o
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(o, e1)
+    ph = np.linspace(0.0, 2.0 * np.pi, n, endpoint=False)[:, None]
+    limb = zt * o + math.sqrt(1.0 - zt * zt) * (np.cos(ph) * e1 + np.sin(ph) * e2)
+    lit = limb @ S > 0.0
+    if lit.all():
+        return None
+    # a great circle cannot fit inside the visible cap (smaller than a
+    # hemisphere): with no lit limb, the terminator is out of sight too
+    if not lit.any():
+        return np.zeros((0, 2))
+    k = int(np.argmax(lit & ~np.roll(lit, 1)))      # where the lit stretch begins
+    arc = np.roll(limb, -k, axis=0)[:int(lit.sum())]
+    f1 = o - (o @ S) * S                            # the terminator point nearest the viewer
+    nf = float(np.linalg.norm(f1))
+    if nf < 1e-12:
+        return None
+    f1 /= nf
+    f2 = np.cross(S, f1)
+    pm = math.acos(min(1.0, zt / nf))               # it is in view for |psi| < pm (f1 . o = nf)
+    psi = np.linspace(-pm, pm, n)[:, None]
+    term = np.cos(psi) * f1 + np.sin(psi) * f2
+    if np.linalg.norm(term[0] - arc[-1]) > np.linalg.norm(term[-1] - arc[-1]):
+        term = term[::-1]
+    uv, _ = sol._project_unit(np.vstack([arc, term]), relief=False)
+    return uv
+
+
+def maria_outlines(sol: LunarSolution, lit_only=False):
+    """The maria as seen in the image, for a filled overlay: dict with
+    uv (N, 2) px; vis (N,) in view; show (N,) on a boundary worth drawing
+    (in view, and sunlit with lit_only); ring_start / poly_start as in
+    load_maria; region, the sunlit part of the disc to clip to (lit_region)
+    with lit_only, else None.
+
+    Points behind the limb are moved straight in onto it, so a ring that runs
+    out of sight follows the limb and an even-odd fill of each polygon covers
+    only what can be seen. An edge belongs to the outline when both its ends
+    are shown; the stretches along the limb never are."""
+    P, rs, ps = load_maria()
+    o = np.asarray(sol.B[2], np.float64)
+    o = o / np.linalg.norm(o)
+    inv_d = 1.0 / sol.d_lunar
+    z = P @ o
+    vis = z > inv_d
+    Q = P
+    if not vis.all():
+        zt = inv_d + 1e-7
+        Q = P.copy()
+        q = P[~vis] - z[~vis, None] * o
+        q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-12)
+        Q[~vis] = zt * o + math.sqrt(1.0 - zt * zt) * q
+    uv, _ = sol._project_unit(Q, relief=False)
+    show, region = vis, None
+    if lit_only:
+        show = vis & (P @ np.asarray(sol.S, np.float64) > 0.0)
+        region = lit_region(sol)
+    return dict(uv=uv, vis=vis, show=show, ring_start=rs, poly_start=ps, region=region)
 
 
 # --------------------------------------------------------------------------

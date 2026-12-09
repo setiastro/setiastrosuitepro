@@ -99333,6 +99333,40 @@ Eine Sichel (weniger als ein Drittel beleuchtet) lässt sich so nicht lösen: Ge
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Strecken messen: „Messen“ drücken und über das Bild ziehen, oder jederzeit Umschalt+Ziehen. Rechtsklick auf eine Formation zeigt ihre Details.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Maria blau einfärben</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Färbt die Maria hellblau ein, nach der LROC-Karte der Mondmaria (Nelson et al., 2014).
+Lücken in der Färbung sind Hochlandinseln und Kraterauswurf innerhalb eines Mare.
+Nur der beleuchtete Teil wird eingefärbt, außer wenn „Auch die unbeleuchtete Seite beschriften“ aktiviert ist.
+„Beschriftetes Bild erstellen“ zeichnet sie mit ein.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Kraterkreise</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Zeichnet den Rand jedes beschrifteten Kraters als gelben Kreis, zum Mondrand hin verkürzt.
+Aus: Die Namen bleiben, ohne die Kreise. „Beschriftetes Bild erstellen“ richtet sich ebenfalls danach.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Maria-Grenzen</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Umrandet die Maria blau, nach derselben LROC-Karte wie die Färbung, mit oder ohne Färbung.
+Nur der beleuchtete Teil wird umrandet, außer wenn „Auch die unbeleuchtete Seite beschriften“ aktiviert ist.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

@@ -26142,3 +26142,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Paka bahari (maria) rangi ya buluu',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Hupaka bahari (maria) rangi ya buluu hafifu, kutoka ramani ya LROC ya bahari za mwezi (Nelson et al., 2014).\nMapengo katika rangi ni visiwa vya nyanda za juu na mabaki yaliyorushwa na kreta ndani ya bahari.\nSehemu yenye mwanga pekee ndiyo hupakwa rangi, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.\n'Unda Picha yenye Lebo' huichora kwenye nakala.",
+        'Crater circles': 'Duara za kreta',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "Huchora ukingo wa kila kreta yenye lebo kama duara la njano, linalobanwa kuelekea ukingo wa mwezi.\nImezimwa: majina hubaki, bila duara. 'Unda Picha yenye Lebo' pia hufuata hili.",
+        'Maria borders': 'Mipaka ya bahari',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Huchora mipaka ya bahari (maria) kwa buluu, kutoka ramani ileile ya LROC ya rangi, pamoja na rangi au bila rangi.\nSehemu yenye mwanga pekee ndiyo huchorewa mipaka, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

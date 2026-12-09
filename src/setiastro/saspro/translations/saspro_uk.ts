@@ -100282,6 +100282,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Вимірювання відстаней: натисніть «Виміряти» й перетягніть по зображенню або будь-коли Shift+перетягування. Правий клік на деталі рельєфу — подробиці.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Зафарбовувати моря синім</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Зафарбовує моря світло-синім за картою місячних морів LROC (Nelson et al., 2014).
+Пропуски в заливці — це острівці материків і викиди кратерів усередині моря.
+Зафарбовується лише освітлена частина, якщо не ввімкнено «Підписувати й неосвітлений бік».
+«Створити анотоване зображення» наносить це на копію.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Кола кратерів</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Малює вал кожного підписаного кратера жовтим колом, скороченим у бік лімба.
+Вимкнено: назви лишаються, без кіл. «Створити анотоване зображення» теж це враховує.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Межі морів</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Обводить моря синім за тією ж картою LROC, що й заливка, із заливкою чи без неї.
+Обводиться лише освітлена частина, якщо не ввімкнено «Підписувати й неосвітлений бік».</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

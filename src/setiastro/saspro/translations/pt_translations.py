@@ -26072,3 +26072,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Colorir os mares de azul',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Pinta os mares de azul-claro, a partir do mapa LROC dos mares lunares (Nelson et al., 2014).\nAs falhas na cor são ilhas de terras altas e material ejetado de crateras dentro de um mar.\nSó a parte iluminada é pintada, a menos que 'Rotular também o lado não iluminado' esteja marcado.\n'Criar Imagem Anotada' desenha isso na cópia.",
+        'Crater circles': 'Círculos das crateras',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "Desenha a borda de cada cratera rotulada como um círculo amarelo, encurtado em direção ao limbo.\nDesligado: os nomes ficam, sem os círculos. 'Criar Imagem Anotada' também segue esta opção.",
+        'Maria borders': 'Contornos dos mares',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Contorna os mares em azul, a partir do mesmo mapa LROC da cor, com ou sem a cor.\nSó a parte iluminada é contornada, a menos que 'Rotular também o lado não iluminado' esteja marcado.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

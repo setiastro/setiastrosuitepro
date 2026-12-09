@@ -103132,6 +103132,40 @@ Una falce (illuminata meno di un terzo) non può essere risolta così: inserisci
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Misura le distanze: premi Misura e trascina sull'immagine, oppure Maiusc+trascina in qualsiasi momento. Clic destro su una formazione per i dettagli.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Colora i mari di blu</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Colora i mari di azzurro, dalla mappa LROC dei mari lunari (Nelson et al., 2014).
+Le lacune nella tinta sono isole di altopiano ed ejecta di crateri dentro un mare.
+Solo la parte illuminata viene colorata, salvo se è selezionato 'Etichetta anche il lato non illuminato'.
+'Crea immagine annotata' la disegna nella copia.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Cerchi dei crateri</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Disegna il bordo di ogni cratere etichettato come un cerchio giallo, scorciato verso il lembo.
+Disattivato: i nomi restano, senza i cerchi. Anche 'Crea immagine annotata' segue questa scelta.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Bordi dei mari</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Traccia i bordi dei mari in blu, dalla stessa mappa LROC della tinta, con o senza la tinta.
+Solo la parte illuminata viene contornata, salvo se è selezionato 'Etichetta anche il lato non illuminato'.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

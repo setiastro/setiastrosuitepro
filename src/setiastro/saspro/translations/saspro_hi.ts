@@ -98936,6 +98936,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>दूरी मापें: "मापें" दबाकर छवि पर खींचें, या कभी भी Shift+खींचें। किसी संरचना का विवरण देखने के लिए उस पर दायाँ-क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>सागरों (maria) को नीला रंगें</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>सागरों (maria) को हल्के नीले रंग से रंगता है, चंद्र सागरों के LROC मानचित्र से (Nelson et al., 2014)।
+रंग में खाली स्थान किसी सागर के भीतर उच्चभूमि के द्वीप और क्रेटरों से निकला मलबा हैं।
+जब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग रंगा जाता है।
+'एनोटेटेड छवि बनाएँ' इसे प्रति में अंकित करता है।</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>क्रेटर वृत्त</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>हर लेबल वाले क्रेटर के किनारे को पीले वृत्त के रूप में दिखाता है, जो चंद्र-किनारे (limb) की ओर छोटा होता जाता है।
+बंद: नाम बने रहते हैं, वृत्तों के बिना। 'एनोटेटेड छवि बनाएँ' भी इसी का पालन करता है।</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>सागर (maria) सीमाएँ</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>सागरों (maria) की सीमाएँ नीले रंग में खींचता है, रंग वाले उसी LROC मानचित्र से, रंग के साथ या उसके बिना।
+जब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग की सीमा खींची जाती है।</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

@@ -26345,3 +26345,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Teinter les mers en bleu',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Teinte les mers en bleu clair, d'après la carte LROC des mers lunaires (Nelson et al., 2014).\nLes trous dans la teinte sont des îlots de hautes terres et des éjectas de cratères à l'intérieur d'une mer.\nSeule la partie éclairée est teintée, sauf si « Étiqueter aussi la partie non éclairée » est coché.\n« Créer une image annotée » la dessine dans la copie.",
+        'Crater circles': 'Cercles des cratères',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'Trace le rebord de chaque cratère étiqueté sous forme de cercle jaune, raccourci vers le limbe.\nDésactivé: les noms restent, sans les cercles. « Créer une image annotée » suit aussi ce choix.',
+        'Maria borders': 'Contours des mers',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Trace les contours des mers en bleu, d'après la même carte LROC que la teinte, avec ou sans la teinte.\nSeule la partie éclairée est contournée, sauf si « Étiqueter aussi la partie non éclairée » est coché.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

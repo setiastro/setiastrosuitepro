@@ -99021,6 +99021,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>距離の計測: 「計測」を押して画像上をドラッグするか、いつでも Shift+ドラッグします。地形を右クリックすると詳細を表示します。</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>海を青で塗る</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>月の海を水色で塗ります。LROC による月の海の地図 (Nelson ほか、2014) に基づきます。
+塗りの抜けは、海の中にある高地の島とクレーターの放出物です。
+「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを塗ります。
+「注釈付き画像を作成」では画像に描き込まれます。</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>クレーターの円</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>ラベル付きの各クレーターの縁を黄色の円で描きます (月の周縁に近いほど扁平に見えます)。
+オフ: 名前は残り、円は描きません。「注釈付き画像を作成」もこれに従います。</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>海の境界線</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>月の海の境界を青で描きます。塗りと同じ LROC の地図に基づき、塗りの有無にかかわらず使えます。
+「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを描きます。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

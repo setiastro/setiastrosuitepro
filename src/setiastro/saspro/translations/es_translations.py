@@ -26386,3 +26386,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Teñir los mares de azul',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Tiñe los mares de azul claro, a partir del mapa LROC de los mares lunares (Nelson et al., 2014).\nLos huecos en el tinte son islas de tierras altas y eyecta de cráteres dentro de un mar.\nSolo se tiñe la parte iluminada, salvo que esté marcada la opción 'Etiquetar también la parte no iluminada'.\n'Crear imagen anotada' lo dibuja en la copia.",
+        'Crater circles': 'Círculos de cráteres',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "Dibuja el borde de cada cráter etiquetado como un círculo amarillo, escorzado hacia el limbo.\nDesactivado: los nombres se mantienen, sin los círculos. 'Crear imagen anotada' también respeta esta opción.",
+        'Maria borders': 'Bordes de los mares',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Traza los bordes de los mares en azul, a partir del mismo mapa LROC que el tinte, con o sin el tinte.\nSolo se contornea la parte iluminada, salvo que esté marcada la opción 'Etiquetar también la parte no iluminada'.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -26096,3 +26096,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': '将月海着色为蓝色',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": '用浅蓝色填充月海，数据来自 LROC 月海分布图（Nelson 等，2014）。\n着色中的空缺是月海内部的高地岛和环形山溅射物。\n除非勾选“同时标注未受光照的一侧”，否则只为受光照的部分着色。\n“创建标注图像”会将其绘入副本。',
+        'Crater circles': '环形山圆圈',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': '将每个已标注环形山的边缘绘制为黄色圆圈，越靠近月缘越扁。\n关闭时：保留名称，不画圆圈。“创建标注图像”同样遵循此设置。',
+        'Maria borders': '月海边界',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": '用蓝色勾勒月海边界，数据与着色来自同一 LROC 分布图，可与着色一起或单独使用。\n除非勾选“同时标注未受光照的一侧”，否则只勾勒受光照的部分。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

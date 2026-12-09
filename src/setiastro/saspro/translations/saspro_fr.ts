@@ -100029,6 +100029,40 @@ Un croissant (moins d'un tiers éclairé) ne peut pas être résolu ainsi: saisi
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Mesurer des distances: appuyez sur « Mesurer » et faites glisser sur l'image, ou Maj+glisser à tout moment. Clic droit sur une formation pour ses détails.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Teinter les mers en bleu</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Teinte les mers en bleu clair, d'après la carte LROC des mers lunaires (Nelson et al., 2014).
+Les trous dans la teinte sont des îlots de hautes terres et des éjectas de cratères à l'intérieur d'une mer.
+Seule la partie éclairée est teintée, sauf si « Étiqueter aussi la partie non éclairée » est coché.
+« Créer une image annotée » la dessine dans la copie.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Cercles des cratères</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Trace le rebord de chaque cratère étiqueté sous forme de cercle jaune, raccourci vers le limbe.
+Désactivé: les noms restent, sans les cercles. « Créer une image annotée » suit aussi ce choix.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Contours des mers</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Trace les contours des mers en bleu, d'après la même carte LROC que la teinte, avec ou sans la teinte.
+Seule la partie éclairée est contournée, sauf si « Étiqueter aussi la partie non éclairée » est coché.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>

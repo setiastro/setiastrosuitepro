@@ -26345,3 +26345,19 @@ _ADDITIONS_2026_12_09_BLEMISH_HEAL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'تلوين البحار بالأزرق',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": 'يلوّن البحار القمرية بالأزرق الفاتح، من خريطة LROC للبحار القمرية (Nelson et al., 2014).\nالفجوات في التلوين جزر من المرتفعات ومقذوفات فوهات داخل البحر.\nيُلوَّن الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.\n«إنشاء صورة مشروحة» يرسمها في النسخة.',
+        'Crater circles': 'دوائر الفوهات',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'يرسم حافة كل فوهة مسماة دائرةً صفراء، تنضغط باتجاه طرف القرص.\nعند الإيقاف: تبقى الأسماء دون الدوائر. «إنشاء صورة مشروحة» يتبع ذلك أيضًا.',
+        'Maria borders': 'حدود البحار',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": 'يرسم حدود البحار القمرية بالأزرق، من خريطة LROC نفسها المستخدمة في التلوين، مع التلوين أو بدونه.\nتُرسم حدود الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
