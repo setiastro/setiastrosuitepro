@@ -25934,3 +25934,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "चेक करने पर, नए लोड किए गए दृश्यों का नाम FITS हेडर से रखा जाता है,\nजैसे OBJECT=ngc660galaxy + FILTER=G से 'ngc660galaxy_G', बजाय\nरॉ फ़ाइल नाम के, जैसे\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'।\n\nदृश्य शीर्षक के रूप में पूरा फ़ाइल नाम दिखाने के लिए अनचेक करें (पिछला\nव्यवहार)। केवल नए लोड को प्रभावित करता है — मौजूदा खुले दृश्य\nअपने वर्तमान शीर्षक रखते हैं।\n\nनिजीकृत (Customize) करें से चुनें कि नाम में क्या जाए और किस क्रम में।",
+        'Customize...': 'निजीकृत (Customize) करें...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'चुनें कि दृश्य के नाम में क्या जाए (ऑब्जेक्ट, फ़िल्टर, एक्सपोज़र,\nस्टैक किए गए फ़्रेम, तारीख, कैमरा, ...), किस क्रम में, और\nउनके बीच विभाजक।',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'स्मार्ट दृश्य नामकरण',
+        'Frames stacked': 'स्टैक किए गए फ़्रेम',
+        'Total integration': 'कुल इंटीग्रेशन',
+        'Sensor temperature': 'सेंसर तापमान',
+        'Processing tags from the file name': 'फ़ाइल नाम से प्रोसेसिंग टैग',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'दृश्य के नाम में रखे जाने वाले हिस्सों को चेक करें। क्रम तय करने के लिए उन्हें खींचें, या ऊपर ले जाएं और नीचे ले जाएं का उपयोग करें। जो हिस्सा छवि के हेडर में नहीं है, उसे छोड़ दिया जाता है।',
+        'Separator:': 'विभाजक:',
+        'Example:': 'उदाहरण:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'यदि ऑब्जेक्ट चेक है और किसी छवि में ऑब्जेक्ट का नाम नहीं है, तो उसका दृश्य फ़ाइल नाम ही रखता है। नाम अब से खोली गई छवियों के लिए बदलते हैं; खुले दृश्य अपने नाम रखते हैं।',
+        'Tick at least one part besides the processing tags.': 'प्रोसेसिंग टैग के अलावा कम से कम एक हिस्सा चेक करें।',
+        'Underscore ( _ )': 'अंडरस्कोर ( _ )',
+        'Hyphen ( - )': 'हाइफ़न ( - )',
+        'Active image:': 'सक्रिय छवि:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'फ़ाइल नाम में मिले starless, crop, drizzle या mask जैसे शब्द, ताकि starless प्रति को उसके मास्टर का नाम न मिले।',
+        '(not enough in its header: keeps its file name)': '(हेडर में पर्याप्त जानकारी नहीं: फ़ाइल नाम ही रहेगा)',
+        'From the {0} header card.': 'हेडर कार्ड {0} से।',
+        'Object': 'ऑब्जेक्ट',
+        'Filter': 'फ़िल्टर',
+        'Exposure': 'एक्सपोज़र',
+        'Date': 'तारीख',
+        'Telescope': 'टेलीस्कोप',
+        'Camera': 'कैमरा',
+        'Gain': 'लाभ (Gain)',
+        'Binning': 'बिनिंग (Binning)',
+        'Move Up': 'ऊपर ले जाएं',
+        'Move Down': 'नीचे ले जाएं',
+        'Space': 'स्पेस',
+        'OK': 'ठीक है',
+        'Cancel': 'रद्द करें',
+        'Restore Defaults': 'डिफ़ॉल्ट पुनर्स्थापित करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'ब्रश का आकार छवि पिक्सेल में, पूर्वावलोकन पर लाल वृत्त के रूप में दिखाया गया (Blemish और इरेज़र मोड)। Blemish उपचार वृत्त के अंदर सब कुछ फिर से बनाता है। [ और ] कुंजियाँ इसे 2 px बदलती हैं।',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'नरम किनारा, ब्रश के आकार के हिस्से के रूप में। Blemish: लाल वृत्त के अंदर सब कुछ फिर से बनाया जाता है, और बिंदीदार वृत्त तक की एक पट्टी धीरे-धीरे मूल छवि में लौट आती है। जब दोष के चारों ओर की चमक या प्रभामंडल एक दिखाई देने वाली डिस्क छोड़ दे, तो इसे बढ़ाएँ; 0% ठीक वृत्त पर रुकता है। इरेज़र और Linear Blaster: ब्रश या पट्टी का नरम किनारा; 0% = कठोर किनारा, 100% = केंद्र से पूरी तरह फीका होता है।',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

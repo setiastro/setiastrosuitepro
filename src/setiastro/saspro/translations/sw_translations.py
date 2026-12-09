@@ -26084,3 +26084,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Ikiwekwa alama, mionekano mipya inayopakiwa hupewa majina kutoka kwa header ya FITS,\nk.m. 'ngc660galaxy_G' kutoka OBJECT=ngc660galaxy + FILTER=G, badala\nya kutumia jina ghafi la faili kama\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nOndoa alama ili kuonyesha jina kamili la faili kama kichwa cha mwonekano (tabia\nya awali). Huathiri upakiaji mpya tu — mionekano iliyofunguliwa tayari hubaki na\nvichwa vyao vya sasa.\n\nGeuza kukufaa huchagua kinachoingia katika jina na kwa mpangilio upi.",
+        'Customize...': 'Geuza kukufaa...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Chagua kinachoingia katika jina la mwonekano (kitu, kichujio, mfiduo,\nfremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na\nkitenganishi kati yao.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Upeaji majina mahiri wa mionekano',
+        'Frames stacked': 'Fremu zilizorundikwa',
+        'Total integration': 'Jumla ya muda wa mfiduo',
+        'Sensor temperature': 'Joto la sensa',
+        'Processing tags from the file name': 'Lebo za uchakataji kutoka jina la faili',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Weka alama kwenye sehemu za kuweka katika jina la mwonekano. Ziburute, au tumia Sogeza Juu na Sogeza Chini, kupanga mpangilio. Sehemu ambayo header ya picha haina huachwa.',
+        'Separator:': 'Kitenganishi:',
+        'Example:': 'Mfano:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Ikiwa Kitu kimewekwa alama na picha haina jina la kitu, mwonekano wake hubaki na jina la faili. Majina hubadilika kwa picha zitakazofunguliwa kuanzia sasa; mionekano iliyofunguliwa hubaki na majina yao.',
+        'Tick at least one part besides the processing tags.': 'Weka alama kwenye angalau sehemu moja zaidi ya lebo za uchakataji.',
+        'Underscore ( _ )': 'Mstari wa chini ( _ )',
+        'Hyphen ( - )': 'Kistari ( - )',
+        'Active image:': 'Picha amilifu:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Maneno kama starless, crop, drizzle au mask yanayopatikana katika jina la faili, ili nakala ya starless isipate jina la master wake.',
+        '(not enough in its header: keeps its file name)': '(header haina taarifa za kutosha: inabaki na jina la faili)',
+        'From the {0} header card.': 'Kutoka kadi ya header {0}.',
+        'Object': 'Kitu',
+        'Filter': 'Kichujio',
+        'Exposure': 'Mfiduo',
+        'Date': 'Tarehe',
+        'Telescope': 'Darubini',
+        'Camera': 'Kamera',
+        'Gain': 'Gain',
+        'Binning': 'Binning',
+        'Move Up': 'Sogeza Juu',
+        'Move Down': 'Sogeza Chini',
+        'Space': 'Nafasi',
+        'OK': 'Sawa',
+        'Cancel': 'Ghairi',
+        'Restore Defaults': 'Rejesha chaguo-msingi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Ukubwa wa brashi kwa pixel za picha, unaoonyeshwa kama duara jekundu kwenye muhtasari (hali za Blemish na Kifutio). Uponyaji wa Blemish hujenga upya kila kitu ndani ya duara. Vitufe [ na ] huubadilisha kwa 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': "Ukingo laini, kama sehemu ya ukubwa wa brashi. Blemish: kila kitu ndani ya duara jekundu hujengwa upya, na ukanda hadi duara la vitone hufifia kurudi kwenye picha asili. Uongeze wakati mng'ao au halo kuzunguka kasoro inaacha diski inayoonekana; 0% husimama kwenye duara. Kifutio na Linear Blaster: ukingo laini wa brashi au ukanda; 0% = ukingo mkali, 100% = hufifia njia yote kutoka katikati.",
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -7649,6 +7649,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>على المعاينة: انقر عيبًا لمعالجته. حجم الفرشاة: [ و ]. العجلة للتكبير؛ اضغط مع الاستمرار على Space واسحب للتحريك.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>حجم الفرشاة ببكسلات الصورة، ويظهر كدائرة حمراء على المعاينة (وضعا Blemish Blaster والممحاة). معالجة Blemish تعيد بناء كل ما داخل الدائرة. المفتاحان [ و ] يغيّرانه بمقدار 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>حافة ناعمة، كنسبة من حجم الفرشاة. Blemish: يُعاد بناء كل ما داخل الدائرة الحمراء، ويتلاشى شريط يمتد حتى الدائرة المنقطة عائدًا إلى الأصل. ارفع القيمة عندما يترك توهج أو هالة حول العيب قرصًا مرئيًا؛ عند 0% يتوقف عند الدائرة. الممحاة وLinear Blaster: الحافة الناعمة للفرشاة أو الشريط؛ 0% = حافة حادة، 100% = تتلاشى من المركز تمامًا.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>معالجة أي شيء يمكنك إحاطته بدائرة (ذرة غبار أو نجم متبقٍ أو انعكاس أو لطخة أو خط قصير): انقر عليه في المعاينة. يُعاد بناء كل ما داخل الدائرة من الصورة المحيطة بها، مع مطابقة الحافة والملمس والحبيبات.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25895,6 +25907,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>الحالة: غير مكتمل (ملفات النماذج الأساسية: {0} من {1})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>عند التحديد، تُسمّى العروض المحمّلة حديثاً من ترويسة FITS،
+مثل 'ngc660galaxy_G' من OBJECT=ngc660galaxy + FILTER=G، بدلاً
+من استخدام اسم الملف الخام مثل
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+ألغِ التحديد لإظهار اسم الملف الكامل كعنوان للعرض (السلوك
+السابق). يؤثر فقط على التحميلات الجديدة — تحتفظ العروض المفتوحة
+بعناوينها الحالية.
+
+يتيح تخصيص اختيار ما يدخل في الاسم وبأي ترتيب.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>تخصيص...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>اختر ما يدخل في اسم العرض (الجرم، المرشح، التعرض،
+الإطارات المكدسة، التاريخ، الكاميرا، ...)، وبأي ترتيب،
+والفاصل بينها.</translation>
     </message>
   </context>
   <context>
@@ -103880,6 +103926,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>شغّل «تكديس» أولاً: تعرض «النتيجة» التكديس.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>تسمية العروض الذكية</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>الإطارات المكدسة</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>إجمالي زمن التكامل</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>درجة حرارة المستشعر</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>وسوم المعالجة من اسم الملف</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>حدّد الأجزاء التي تريد وضعها في اسم العرض. اسحبها، أو استخدم نقل لأعلى ونقل لأسفل، لتحديد الترتيب. يُحذف أي جزء غير موجود في ترويسة الصورة.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>الفاصل:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>مثال:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>إذا كان الجرم محدداً ولم يكن للصورة اسم جرم، يحتفظ عرضها باسم الملف. تتغير الأسماء للصور التي تُفتح من الآن فصاعداً؛ وتحتفظ العروض المفتوحة بأسمائها.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>حدّد جزءاً واحداً على الأقل إلى جانب وسوم المعالجة.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>شرطة سفلية ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>واصلة ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>الصورة النشطة:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>كلمات مثل starless أو crop أو drizzle أو mask موجودة في اسم الملف، حتى لا تحمل النسخة الخالية من النجوم (starless) اسم الأصل الرئيسي (master).</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(الترويسة غير كافية: يحتفظ باسم الملف)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>من بطاقة الترويسة {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>الجرم</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>مرشح</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>تعرض</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>التاريخ</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>التلسكوب</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>كاميرا</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>الكسب (Gain)</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>تجميع (Binning)</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>نقل لأعلى</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>نقل لأسفل</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>مسافة</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>استعادة الافتراضيات</translation>
     </message>
   </context>
 </TS>

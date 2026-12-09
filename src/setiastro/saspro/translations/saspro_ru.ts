@@ -7433,6 +7433,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>В предпросмотре: щелкните по дефекту, чтобы залечить его. Размер кисти: [ и ]. Колесо — масштаб; удерживайте Пробел и перетаскивайте для панорамирования.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Размер кисти в пикселях изображения, показан красным кругом в предпросмотре (режимы Blemish Blaster и «Ластик»). Лечение Blemish восстанавливает всё внутри круга. Клавиши [ и ] меняют его на 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Мягкий край как доля размера кисти. Blemish: всё внутри красного круга восстанавливается заново, а полоса до пунктирного круга плавно возвращается к оригиналу. Увеличьте значение, если свечение или ореол вокруг дефекта оставляет заметный диск; при 0% обработка заканчивается на круге. «Ластик» и Linear Blaster: мягкий край кисти или полосы; 0% = жесткий край, 100% = затухание от самого центра.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Залечивать всё, что можно обвести кругом (пылинку, оставшуюся звезду, блик, мазок или короткий след): щелкните по нему в предпросмотре. Всё внутри круга восстанавливается по окружающему изображению с совпадением края, текстуры и зерна.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -24107,6 +24119,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Статус: установлено не полностью (основных файлов моделей: {0} из {1})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Если отмечено, новые виды получают имена из заголовка FITS,
+например 'ngc660galaxy_G' из OBJECT=ngc660galaxy + FILTER=G, вместо
+исходного имени файла вроде
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Снимите флажок, чтобы показывать полное имя файла в заголовке вида (прежнее
+поведение). Влияет только на новые загрузки — уже открытые виды сохраняют
+текущие заголовки.
+
+«Настроить» позволяет выбрать, что входит в имя и в каком порядке.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Настроить...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Выберите, что входит в имя вида (объект, фильтр, выдержка,
+кадры в стеке, дата, камера, ...), в каком порядке, и
+разделитель между ними.</translation>
     </message>
   </context>
   <context>
@@ -102137,6 +102183,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Сначала запустите «Сложение»: «Результат» показывает сложенное изображение.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Умное именование видов</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Кадров в стеке</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Суммарная экспозиция</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Температура сенсора</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Теги обработки из имени файла</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Отметьте части, из которых будет состоять имя вида. Перетащите их или используйте кнопки «Вверх» и «Вниз», чтобы задать порядок. Часть, которой нет в заголовке изображения, пропускается.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Разделитель:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Пример:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Если отмечен «Объект», а у изображения нет имени объекта, его вид сохраняет имя файла. Имена меняются для изображений, открытых с этого момента; открытые виды сохраняют свои.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Отметьте хотя бы одну часть, помимо тегов обработки.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Подчёркивание ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Дефис ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Активное изображение:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Слова вроде starless, crop, drizzle или mask в имени файла, чтобы беззвёздная копия не получила имя своего мастера.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(в заголовке мало данных: сохраняет имя файла)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Из ключа заголовка {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Объект</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фильтр</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Выдержка</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Дата</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Телескоп</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Камера</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Gain</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Биннинг</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Вверх</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Вниз</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Пробел</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>По умолчанию</translation>
     </message>
   </context>
 </TS>

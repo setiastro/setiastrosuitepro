@@ -7215,6 +7215,18 @@ Filter nach einem senkrechten Strich: {OBJECT|upper}, |lower, |strip, |slice:0:5
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>In der Vorschau: Klicken Sie auf einen Defekt, um ihn zu heilen. Pinselgröße: [ und ]. Das Mausrad zoomt; Leertaste halten und ziehen verschiebt die Ansicht.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Pinselgröße in Bildpixeln, als roter Kreis in der Vorschau angezeigt (Modi Blemish Blaster und Radierer). Eine Blemish-Heilung baut alles innerhalb des Kreises neu auf. Die Tasten [ und ] ändern sie um 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Weiche Kante, als Anteil der Pinselgröße. Blemish: Alles innerhalb des roten Kreises wird neu aufgebaut, und ein Band bis zum gepunkteten Kreis blendet zurück zum Original über. Erhöhen Sie den Wert, wenn ein Leuchten oder Halo um den Defekt eine sichtbare Scheibe hinterlässt; 0% endet genau am Kreis. Radierer und Linear Blaster: die weiche Kante des Pinsels oder Bands; 0% = harte Kante, 100% = blendet ab der Mitte vollständig aus.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Alles heilen, was sich umkreisen lässt (Staubfleck, übrig gebliebener Stern, Reflex, Schmiere oder kurze Spur): Klicken Sie in der Vorschau darauf. Alles innerhalb des Kreises wird aus dem umgebenden Bild neu aufgebaut, passend zu Rand, Struktur und Körnung.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25779,6 +25791,40 @@ Es wurde nichts geändert: SASpro verwendet weiterhin {1}.</translation>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Status: unvollständig ({0} von {1} Kerndateien der Modelle)</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Wenn aktiviert, werden neu geladene Ansichten anhand des FITS-Headers benannt,
+z. B. 'ngc660galaxy_G' aus OBJECT=ngc660galaxy + FILTER=G, statt
+den rohen Dateinamen zu verwenden, etwa
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Deaktivieren, um den vollständigen Dateinamen als Ansichtstitel anzuzeigen (bisheriges
+Verhalten). Betrifft nur neu geladene Ansichten — bereits geöffnete Ansichten behalten
+ihre aktuellen Titel.
+
+Mit „Anpassen“ wählen Sie, was in den Namen kommt und in welcher Reihenfolge.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Anpassen...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Wählen Sie, was in den Namen einer Ansicht kommt (Objekt, Filter, Belichtung,
+gestapelte Frames, Datum, Kamera, ...), in welcher Reihenfolge, und das
+Trennzeichen dazwischen.</translation>
     </message>
   </context>
   <context>
@@ -103247,6 +103293,129 @@ Um es schnell erneut zu stacken, öffnen Sie es hier mit Clip öffnen…, stelle
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Führen Sie zuerst Stacken aus: Ergebnis zeigt den Stack.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Intelligente Ansichtsbenennung</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Gestapelte Frames</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Gesamtintegration</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Sensortemperatur</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Verarbeitungs-Tags aus dem Dateinamen</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Haken Sie die Teile an, die in den Ansichtsnamen sollen. Ziehen Sie sie oder verwenden Sie „Nach oben verschieben“ und „Nach unten verschieben“, um die Reihenfolge festzulegen. Teile, die im Header des Bildes fehlen, werden weggelassen.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Trennzeichen:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Beispiel:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Ist Objekt angehakt und hat ein Bild keinen Objektnamen, behält seine Ansicht den Dateinamen. Die Namen ändern sich für ab jetzt geöffnete Bilder; geöffnete Ansichten behalten ihren.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Haken Sie neben den Verarbeitungs-Tags mindestens einen Teil an.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Unterstrich ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Bindestrich ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Aktives Bild:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Wörter wie starless, crop, drizzle oder mask aus dem Dateinamen, damit eine starless-Kopie nicht den Namen ihres Masters bekommt.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(zu wenig im Header: behält den Dateinamen)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Aus der Header-Karte {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Objekt</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filter</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Belichtung</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Datum</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Teleskop</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Gain</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Binning</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Nach oben verschieben</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Nach unten verschieben</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Leerzeichen</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Standardwerte wiederherstellen</translation>
     </message>
   </context>
 </TS>

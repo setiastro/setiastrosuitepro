@@ -25966,3 +25966,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "オンにすると、新しくロードしたビューの名前を FITS ヘッダーから付けます。\n例: OBJECT=ngc660galaxy + FILTER=G から 'ngc660galaxy_G' のように\nし、次のような生のファイル名\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked' は使用しません。\n\nオフにするとファイル名全体をビューのタイトルとして表示します (以前の\n動作)。新しくロードしたものにのみ影響します — 既に開いているビューは\n現在のタイトルを保持します。\n\n[カスタマイズ] で、名前に含める項目とその順序を選べます。",
+        'Customize...': 'カスタマイズ...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'ビュー名に含める項目 (天体、フィルター、露出、\nスタック枚数、日付、カメラなど)、その順序、および\n項目間の区切り文字を選びます。',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'スマートなビュー名',
+        'Frames stacked': 'スタック枚数',
+        'Total integration': '総露出時間',
+        'Sensor temperature': 'センサー温度',
+        'Processing tags from the file name': 'ファイル名の処理タグ',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'ビュー名に含める項目にチェックを入れます。ドラッグするか、[上へ移動] と [下へ移動] で順序を設定します。画像のヘッダーにない項目は省かれます。',
+        'Separator:': '区切り文字:',
+        'Example:': '例:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': '[天体] にチェックがあり、画像に天体名がない場合、そのビューはファイル名のままです。名前が変わるのは今後開く画像だけで、開いているビューは現在の名前を保持します。',
+        'Tick at least one part besides the processing tags.': '処理タグ以外に少なくとも 1 つの項目にチェックを入れてください。',
+        'Underscore ( _ )': 'アンダースコア ( _ )',
+        'Hyphen ( - )': 'ハイフン ( - )',
+        'Active image:': 'アクティブな画像:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'ファイル名に含まれる starless、crop、drizzle、mask などの語。スターレスのコピーがマスターと同じ名前にならないようにします。',
+        '(not enough in its header: keeps its file name)': '(ヘッダーの情報が不足: ファイル名のまま)',
+        'From the {0} header card.': 'ヘッダーカード {0} から。',
+        'Object': '天体',
+        'Filter': 'フィルター',
+        'Exposure': '露出',
+        'Date': '日付',
+        'Telescope': '望遠鏡',
+        'Camera': 'カメラ',
+        'Gain': 'ゲイン',
+        'Binning': 'ビニング',
+        'Move Up': '上へ移動',
+        'Move Down': '下へ移動',
+        'Space': 'スペース',
+        'OK': 'OK',
+        'Cancel': 'キャンセル',
+        'Restore Defaults': '既定値に戻す',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'ブラシのサイズ (画像ピクセル)。プレビューに赤い円で表示されます (Blemish Blaster モードと消しゴムモード)。Blemish の修復は円の内側をすべて作り直します。[ と ] キーで 2 px ずつ変更できます。',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': '柔らかい縁 (ブラシサイズに対する割合)。Blemish: 赤い円の内側はすべて作り直され、点線の円までの帯が元の画像へとフェードして戻ります。欠陥の周りのグローやハローが円盤状に見える場合は値を上げてください。0% では円でぴったり止まります。消しゴムと Linear Blaster: ブラシまたは帯の柔らかい縁。0% = 硬い縁、100% = 中心から完全にフェード。',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': '円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

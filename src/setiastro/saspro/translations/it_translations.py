@@ -26856,3 +26856,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Se selezionato, le viste appena caricate prendono il nome dall'intestazione FITS,\nes. 'ngc660galaxy_G' da OBJECT=ngc660galaxy + FILTER=G, invece\ndi usare il nome file grezzo come\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nDeseleziona per mostrare il nome file completo come titolo della vista (comportamento\nprecedente). Influisce solo sui nuovi caricamenti — le viste già aperte mantengono\ni loro titoli attuali.\n\nPersonalizza sceglie cosa entra nel nome e in quale ordine.",
+        'Customize...': 'Personalizza...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Scegli cosa entra nel nome di una vista (oggetto, filtro, esposizione,\nframe impilati, data, camera, ...), in quale ordine e il\nseparatore tra le parti.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Denominazione intelligente delle viste',
+        'Frames stacked': 'Frame impilati',
+        'Total integration': 'Integrazione totale',
+        'Sensor temperature': 'Temperatura del sensore',
+        'Processing tags from the file name': 'Tag di elaborazione dal nome file',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": "Spunta le parti da inserire nel nome della vista. Trascinale, oppure usa Sposta Su e Sposta Giù, per impostarne l'ordine. Una parte che l'intestazione dell'immagine non contiene viene omessa.",
+        'Separator:': 'Separatore:',
+        'Example:': 'Esempio:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': "Se Oggetto è spuntato e un'immagine non ha il nome dell'oggetto, la sua vista mantiene il nome del file. I nomi cambiano per le immagini aperte da ora in poi; le viste già aperte mantengono il proprio.",
+        'Tick at least one part besides the processing tags.': 'Spunta almeno una parte oltre ai tag di elaborazione.',
+        'Underscore ( _ )': 'Trattino basso ( _ )',
+        'Hyphen ( - )': 'Trattino ( - )',
+        'Active image:': 'Immagine attiva:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Parole come starless, crop, drizzle o mask trovate nel nome file, così una copia starless non prende il nome del suo master.',
+        '(not enough in its header: keeps its file name)': '(intestazione insufficiente: mantiene il nome del file)',
+        'From the {0} header card.': "Dalla chiave {0} dell'intestazione.",
+        'Object': 'Oggetto',
+        'Filter': 'Filtro',
+        'Exposure': 'Esposizione',
+        'Date': 'Data',
+        'Telescope': 'Telescopio',
+        'Camera': 'Camera',
+        'Gain': 'Guadagno',
+        'Binning': 'Binning',
+        'Move Up': 'Sposta Su',
+        'Move Down': 'Sposta Giù',
+        'Space': 'Spazio',
+        'OK': 'OK',
+        'Cancel': 'Annulla',
+        'Restore Defaults': 'Ripristina predefiniti',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': "Dimensione del pennello in pixel dell'immagine, mostrata come cerchio rosso sull'anteprima (modalità Blemish e Gomma). Una riparazione Blemish ricostruisce tutto ciò che è dentro il cerchio. I tasti [ e ] la cambiano di 2 px.",
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': "Bordo morbido, come frazione della dimensione del pennello. Blemish: tutto ciò che è dentro il cerchio rosso viene ricostruito, e una fascia fino al cerchio punteggiato sfuma di nuovo verso l'originale. Aumentalo quando un bagliore o un alone attorno al difetto lascia un disco visibile; 0% si ferma al cerchio. Gomma e Linear Blaster: il bordo morbido del pennello o della fascia; 0% = bordo netto, 100% = sfuma completamente dal centro.",
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': "Ripara qualsiasi cosa tu possa cerchiare (un granello di polvere, una stella residua, un riflesso, una sbavatura o una breve scia): cliccala sull'anteprima. Tutto ciò che è dentro il cerchio viene ricostruito dall'immagine circostante, raccordando bordo, trama e grana.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

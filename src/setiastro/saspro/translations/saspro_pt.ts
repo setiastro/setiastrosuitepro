@@ -7227,6 +7227,18 @@ Filtros após uma barra: {OBJECT|upper}, |lower, |strip, |slice:0:5 (primeiros 5
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>Na visualização: clique em um defeito para corrigi-lo. Tamanho do pincel: [ e ]. A roda aplica zoom; segure Espaço e arraste para mover.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Tamanho do pincel em pixels da imagem, mostrado como o círculo vermelho na visualização (modos Blemish e Borracha). Uma correção Blemish reconstrói tudo o que está dentro do círculo. As teclas [ e ] o alteram em 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Borda suave, como fração do tamanho do pincel. Blemish: tudo o que está dentro do círculo vermelho é reconstruído, e uma faixa até o círculo pontilhado esmaece de volta para o original. Aumente-o quando um brilho ou halo em volta do defeito deixar um disco visível; 0% para no círculo. Borracha e Linear Blaster: a borda suave do pincel ou da faixa; 0% = borda dura, 100% = esmaece desde o centro.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Corrige qualquer coisa que você consiga circular (uma mancha de poeira, uma estrela remanescente, um reflexo, um borrão ou um rastro curto): clique nela na visualização. Tudo o que está dentro do círculo é reconstruído a partir da imagem ao redor, combinando a borda, a textura e o grão.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25805,6 +25817,40 @@ Nada mudou: o SASpro continua usando {1}.</translation>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Status: incompleto ({0} de {1} arquivos de modelo essenciais)</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Quando marcado, as visualizações recém-carregadas são nomeadas a partir do cabeçalho FITS,
+ex.: 'ngc660galaxy_G' a partir de OBJECT=ngc660galaxy + FILTER=G, em vez
+de usar o nome de arquivo bruto como
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Desmarque para mostrar o nome de arquivo completo como título da visualização (comportamento
+anterior). Afeta apenas novos carregamentos — as visualizações já abertas mantêm
+seus títulos atuais.
+
+Personalizar escolhe o que entra no nome e em que ordem.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Personalizar...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Escolha o que entra no nome de uma visualização (objeto, filtro, exposição,
+frames empilhados, data, câmera, ...), em que ordem e o
+separador entre as partes.</translation>
     </message>
   </context>
   <context>
@@ -103265,6 +103311,129 @@ Para reempilhá-lo rapidamente, abra-o aqui com Abrir Clipe…, defina Rastreame
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Execute Empilhar primeiro: Resultado mostra o empilhamento.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Nomeação inteligente das visualizações</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Frames empilhados</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Integração total</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Temperatura do sensor</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Tags de processamento do nome do arquivo</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Marque as partes que vão compor o nome da visualização. Arraste-as, ou use Mover para cima e Mover para baixo, para definir a ordem. Uma parte que o cabeçalho da imagem não tiver é omitida.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Separador:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Exemplo:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Se Objeto estiver marcado e uma imagem não tiver nome de objeto, sua visualização mantém o nome do arquivo. Os nomes mudam para as imagens abertas daqui em diante; as visualizações abertas mantêm os seus.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Marque pelo menos uma parte além das tags de processamento.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Sublinhado ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Hífen ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Imagem ativa:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Palavras como starless, crop, drizzle ou mask encontradas no nome do arquivo, para que uma cópia starless não receba o nome do seu master.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(cabeçalho insuficiente: mantém o nome do arquivo)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Do cartão {0} do cabeçalho.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Objeto</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filtro</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Exposição</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Data</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Telescópio</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Câmera</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Ganho</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Binning</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Mover para cima</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Mover para baixo</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Espaço</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Restaurar padrões</translation>
     </message>
   </context>
 </TS>

@@ -25796,3 +25796,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Если отмечено, новые виды получают имена из заголовка FITS,\nнапример 'ngc660galaxy_G' из OBJECT=ngc660galaxy + FILTER=G, вместо\nисходного имени файла вроде\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nСнимите флажок, чтобы показывать полное имя файла в заголовке вида (прежнее\nповедение). Влияет только на новые загрузки — уже открытые виды сохраняют\nтекущие заголовки.\n\n«Настроить» позволяет выбрать, что входит в имя и в каком порядке.",
+        'Customize...': 'Настроить...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Выберите, что входит в имя вида (объект, фильтр, выдержка,\nкадры в стеке, дата, камера, ...), в каком порядке, и\nразделитель между ними.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Умное именование видов',
+        'Frames stacked': 'Кадров в стеке',
+        'Total integration': 'Суммарная экспозиция',
+        'Sensor temperature': 'Температура сенсора',
+        'Processing tags from the file name': 'Теги обработки из имени файла',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Отметьте части, из которых будет состоять имя вида. Перетащите их или используйте кнопки «Вверх» и «Вниз», чтобы задать порядок. Часть, которой нет в заголовке изображения, пропускается.',
+        'Separator:': 'Разделитель:',
+        'Example:': 'Пример:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Если отмечен «Объект», а у изображения нет имени объекта, его вид сохраняет имя файла. Имена меняются для изображений, открытых с этого момента; открытые виды сохраняют свои.',
+        'Tick at least one part besides the processing tags.': 'Отметьте хотя бы одну часть, помимо тегов обработки.',
+        'Underscore ( _ )': 'Подчёркивание ( _ )',
+        'Hyphen ( - )': 'Дефис ( - )',
+        'Active image:': 'Активное изображение:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Слова вроде starless, crop, drizzle или mask в имени файла, чтобы беззвёздная копия не получила имя своего мастера.',
+        '(not enough in its header: keeps its file name)': '(в заголовке мало данных: сохраняет имя файла)',
+        'From the {0} header card.': 'Из ключа заголовка {0}.',
+        'Object': 'Объект',
+        'Filter': 'Фильтр',
+        'Exposure': 'Выдержка',
+        'Date': 'Дата',
+        'Telescope': 'Телескоп',
+        'Camera': 'Камера',
+        'Gain': 'Gain',
+        'Binning': 'Биннинг',
+        'Move Up': 'Вверх',
+        'Move Down': 'Вниз',
+        'Space': 'Пробел',
+        'OK': 'OK',
+        'Cancel': 'Отмена',
+        'Restore Defaults': 'По умолчанию',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Размер кисти в пикселях изображения, показан красным кругом в предпросмотре (режимы Blemish Blaster и «Ластик»). Лечение Blemish восстанавливает всё внутри круга. Клавиши [ и ] меняют его на 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'Мягкий край как доля размера кисти. Blemish: всё внутри красного круга восстанавливается заново, а полоса до пунктирного круга плавно возвращается к оригиналу. Увеличьте значение, если свечение или ореол вокруг дефекта оставляет заметный диск; при 0% обработка заканчивается на круге. «Ластик» и Linear Blaster: мягкий край кисти или полосы; 0% = жесткий край, 100% = затухание от самого центра.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Залечивать всё, что можно обвести кругом (пылинку, оставшуюся звезду, блик, мазок или короткий след): щелкните по нему в предпросмотре. Всё внутри круга восстанавливается по окружающему изображению с совпадением края, текстуры и зерна.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

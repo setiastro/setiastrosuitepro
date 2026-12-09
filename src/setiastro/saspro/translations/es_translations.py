@@ -26328,3 +26328,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Si está marcado, las vistas recién cargadas se nombran a partir de la cabecera FITS,\np. ej. 'ngc660galaxy_G' a partir de OBJECT=ngc660galaxy + FILTER=G, en lugar\nde usar el nombre de archivo en bruto como\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nDesmárquelo para mostrar el nombre de archivo completo como título de la vista (comportamiento\nanterior). Solo afecta a las cargas nuevas: las vistas ya abiertas conservan\nsus títulos actuales.\n\nPersonalizar permite elegir qué entra en el nombre y en qué orden.",
+        'Customize...': 'Personalizar...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Elija qué entra en el nombre de una vista (objeto, filtro, exposición,\ncuadros apilados, fecha, cámara, ...), en qué orden y el\nseparador entre las partes.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Nombres de vista inteligentes',
+        'Frames stacked': 'Cuadros apilados',
+        'Total integration': 'Integración total',
+        'Sensor temperature': 'Temperatura del sensor',
+        'Processing tags from the file name': 'Etiquetas de procesado del nombre de archivo',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Marque las partes que desea incluir en el nombre de la vista. Arrástrelas, o use Mover Arriba y Mover Abajo, para establecer el orden. Se omite cualquier parte que no figure en la cabecera de la imagen.',
+        'Separator:': 'Separador:',
+        'Example:': 'Ejemplo:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Si Objeto está marcado y una imagen no tiene nombre de objeto, su vista conserva el nombre del archivo. Los nombres cambian para las imágenes que se abran a partir de ahora; las vistas abiertas conservan el suyo.',
+        'Tick at least one part besides the processing tags.': 'Marque al menos una parte además de las etiquetas de procesado.',
+        'Underscore ( _ )': 'Guion bajo ( _ )',
+        'Hyphen ( - )': 'Guion ( - )',
+        'Active image:': 'Imagen activa:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Palabras como starless, crop, drizzle o mask encontradas en el nombre de archivo, para que una copia starless no reciba el nombre de su máster.',
+        '(not enough in its header: keeps its file name)': '(cabecera insuficiente: conserva su nombre de archivo)',
+        'From the {0} header card.': 'De la tarjeta {0} de la cabecera.',
+        'Object': 'Objeto',
+        'Filter': 'Filtro',
+        'Exposure': 'Exposición',
+        'Date': 'Fecha',
+        'Telescope': 'Telescopio',
+        'Camera': 'Cámara',
+        'Gain': 'Ganancia',
+        'Binning': 'Binning',
+        'Move Up': 'Mover Arriba',
+        'Move Down': 'Mover Abajo',
+        'Space': 'Espacio',
+        'OK': 'OK',
+        'Cancel': 'Cancelar',
+        'Restore Defaults': 'Restaurar valores predeterminados',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Tamaño del pincel en píxeles de imagen, mostrado como el círculo rojo en la vista previa (modos Blemish y Borrador). Una reparación Blemish reconstruye todo lo que hay dentro del círculo. Las teclas [ y ] lo cambian en 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'Borde suave, como fracción del tamaño del pincel. Blemish: todo lo que hay dentro del círculo rojo se reconstruye, y una banda hasta el círculo punteado se funde de vuelta con el original. Auméntelo cuando un brillo o halo alrededor del defecto deje un disco visible; 0% se detiene en el círculo. Borrador y Linear Blaster: el borde suave del pincel o de la banda; 0% = borde duro, 100% = se desvanece desde el centro.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Repara cualquier cosa que pueda rodear con el círculo (una mota de polvo, una estrella sobrante, un reflejo, una mancha o un trazo corto): haga clic sobre ella en la vista previa. Todo lo que hay dentro del círculo se reconstruye a partir de la imagen que lo rodea, igualando el borde, la textura y el grano.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

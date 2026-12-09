@@ -26309,3 +26309,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Якщо позначено, нові завантажені вікна отримують назву із заголовка FITS,\nнапр. 'ngc660galaxy_G' з OBJECT=ngc660galaxy + FILTER=G, замість\nсирої назви файлу на кшталт\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nЗніміть позначку, щоб показувати повну назву файлу як заголовок вікна (попередня\nповедінка). Стосується лише нових завантажень — уже відкриті вікна зберігають\nсвої поточні заголовки.\n\n«Налаштувати» дає змогу вибрати, що входить до назви і в якому порядку.",
+        'Customize...': 'Налаштувати...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": "Виберіть, що входить до назви вікна (об'єкт, фільтр, експозиція,\nкадри у стеку, дата, камера, ...), у якому порядку, і\nроздільник між ними.",
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Розумне іменування вікон',
+        'Frames stacked': 'Кадрів у стеку',
+        'Total integration': 'Сумарна експозиція',
+        'Sensor temperature': 'Температура сенсора',
+        'Processing tags from the file name': 'Теги обробки з назви файлу',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Позначте частини, які увійдуть до назви вікна. Перетягніть їх або скористайтеся кнопками «Перемістити вгору» та «Перемістити вниз», щоб задати порядок. Частину, якої немає в заголовку зображення, буде пропущено.',
+        'Separator:': 'Роздільник:',
+        'Example:': 'Приклад:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': "Якщо позначено «Об'єкт», а зображення не має назви об'єкта, його вікно зберігає назву файлу. Назви змінюються для зображень, відкритих відтепер; уже відкриті вікна зберігають свої.",
+        'Tick at least one part besides the processing tags.': 'Позначте принаймні одну частину, крім тегів обробки.',
+        'Underscore ( _ )': 'Підкреслення ( _ )',
+        'Hyphen ( - )': 'Дефіс ( - )',
+        'Active image:': 'Активне зображення:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Слова на кшталт starless, crop, drizzle чи mask у назві файлу, щоб беззоряна копія не отримала назву свого мастера.',
+        '(not enough in its header: keeps its file name)': '(у заголовку замало даних: зберігає назву файлу)',
+        'From the {0} header card.': 'З картки заголовка {0}.',
+        'Object': "Об'єкт",
+        'Filter': 'Фільтр',
+        'Exposure': 'Експозиція',
+        'Date': 'Дата',
+        'Telescope': 'Телескоп',
+        'Camera': 'Камера',
+        'Gain': 'Підсилення',
+        'Binning': 'Бінінг',
+        'Move Up': 'Перемістити вгору',
+        'Move Down': 'Перемістити вниз',
+        'Space': 'Пробіл',
+        'OK': 'OK',
+        'Cancel': 'Скасувати',
+        'Restore Defaults': 'Відновити стандартні',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Розмір пензля в пікселях зображення, показаний червоним колом у перегляді (режими Blemish Blaster і «Гумка»). Виправлення Blemish відновлює все всередині кола. Клавіші [ і ] змінюють його на 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': "М'який край як частка розміру пензля. Blemish: усе всередині червоного кола відновлюється заново, а смуга до пунктирного кола плавно повертається до оригіналу. Збільште значення, якщо світіння чи ореол навколо дефекту залишає помітний диск; при 0% обробка закінчується на колі. «Гумка» і Linear Blaster: м'який край пензля або смуги; 0% = різкий край, 100% = згасання від самого центру.",
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Виправляти все, що можна обвести колом (пилинку, залишок зірки, відблиск, мазок чи короткий слід): клацніть по ньому в перегляді. Усе всередині кола відновлюється з навколишнього зображення з узгодженням краю, текстури й зерна.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

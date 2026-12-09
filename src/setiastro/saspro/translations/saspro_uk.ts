@@ -7764,6 +7764,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>У перегляді: клацніть дефект, щоб виправити його. Розмір пензля: [ і ]. Коліщатко змінює масштаб; утримуйте Пробіл і перетягуйте для панорамування.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Розмір пензля в пікселях зображення, показаний червоним колом у перегляді (режими Blemish Blaster і «Гумка»). Виправлення Blemish відновлює все всередині кола. Клавіші [ і ] змінюють його на 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>М'який край як частка розміру пензля. Blemish: усе всередині червоного кола відновлюється заново, а смуга до пунктирного кола плавно повертається до оригіналу. Збільште значення, якщо світіння чи ореол навколо дефекту залишає помітний диск; при 0% обробка закінчується на колі. «Гумка» і Linear Blaster: м'який край пензля або смуги; 0% = різкий край, 100% = згасання від самого центру.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Виправляти все, що можна обвести колом (пилинку, залишок зірки, відблиск, мазок чи короткий слід): клацніть по ньому в перегляді. Усе всередині кола відновлюється з навколишнього зображення з узгодженням краю, текстури й зерна.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorDialog</name>
@@ -28762,6 +28774,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Статус: встановлено не повністю (основних файлів моделей: {0} з {1})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Якщо позначено, нові завантажені вікна отримують назву із заголовка FITS,
+напр. 'ngc660galaxy_G' з OBJECT=ngc660galaxy + FILTER=G, замість
+сирої назви файлу на кшталт
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Зніміть позначку, щоб показувати повну назву файлу як заголовок вікна (попередня
+поведінка). Стосується лише нових завантажень — уже відкриті вікна зберігають
+свої поточні заголовки.
+
+«Налаштувати» дає змогу вибрати, що входить до назви і в якому порядку.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Налаштувати...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Виберіть, що входить до назви вікна (об'єкт, фільтр, експозиція,
+кадри у стеку, дата, камера, ...), у якому порядку, і
+роздільник між ними.</translation>
     </message>
   </context>
   <context>
@@ -104196,6 +104242,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Спершу запустіть «Скласти»: «Результат» показує стек.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Розумне іменування вікон</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Кадрів у стеку</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Сумарна експозиція</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Температура сенсора</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Теги обробки з назви файлу</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Позначте частини, які увійдуть до назви вікна. Перетягніть їх або скористайтеся кнопками «Перемістити вгору» та «Перемістити вниз», щоб задати порядок. Частину, якої немає в заголовку зображення, буде пропущено.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Роздільник:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Приклад:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Якщо позначено «Об'єкт», а зображення не має назви об'єкта, його вікно зберігає назву файлу. Назви змінюються для зображень, відкритих відтепер; уже відкриті вікна зберігають свої.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Позначте принаймні одну частину, крім тегів обробки.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Підкреслення ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Дефіс ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Активне зображення:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Слова на кшталт starless, crop, drizzle чи mask у назві файлу, щоб беззоряна копія не отримала назву свого мастера.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(у заголовку замало даних: зберігає назву файлу)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>З картки заголовка {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Об'єкт</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фільтр</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Експозиція</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Дата</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Телескоп</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Камера</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Підсилення</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Бінінг</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Перемістити вгору</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Перемістити вниз</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Пробіл</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Відновити стандартні</translation>
     </message>
   </context>
 </TS>

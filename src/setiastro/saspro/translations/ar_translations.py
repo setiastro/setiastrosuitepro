@@ -26287,3 +26287,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "عند التحديد، تُسمّى العروض المحمّلة حديثاً من ترويسة FITS،\nمثل 'ngc660galaxy_G' من OBJECT=ngc660galaxy + FILTER=G، بدلاً\nمن استخدام اسم الملف الخام مثل\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nألغِ التحديد لإظهار اسم الملف الكامل كعنوان للعرض (السلوك\nالسابق). يؤثر فقط على التحميلات الجديدة — تحتفظ العروض المفتوحة\nبعناوينها الحالية.\n\nيتيح تخصيص اختيار ما يدخل في الاسم وبأي ترتيب.",
+        'Customize...': 'تخصيص...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'اختر ما يدخل في اسم العرض (الجرم، المرشح، التعرض،\nالإطارات المكدسة، التاريخ، الكاميرا، ...)، وبأي ترتيب،\nوالفاصل بينها.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'تسمية العروض الذكية',
+        'Frames stacked': 'الإطارات المكدسة',
+        'Total integration': 'إجمالي زمن التكامل',
+        'Sensor temperature': 'درجة حرارة المستشعر',
+        'Processing tags from the file name': 'وسوم المعالجة من اسم الملف',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'حدّد الأجزاء التي تريد وضعها في اسم العرض. اسحبها، أو استخدم نقل لأعلى ونقل لأسفل، لتحديد الترتيب. يُحذف أي جزء غير موجود في ترويسة الصورة.',
+        'Separator:': 'الفاصل:',
+        'Example:': 'مثال:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'إذا كان الجرم محدداً ولم يكن للصورة اسم جرم، يحتفظ عرضها باسم الملف. تتغير الأسماء للصور التي تُفتح من الآن فصاعداً؛ وتحتفظ العروض المفتوحة بأسمائها.',
+        'Tick at least one part besides the processing tags.': 'حدّد جزءاً واحداً على الأقل إلى جانب وسوم المعالجة.',
+        'Underscore ( _ )': 'شرطة سفلية ( _ )',
+        'Hyphen ( - )': 'واصلة ( - )',
+        'Active image:': 'الصورة النشطة:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'كلمات مثل starless أو crop أو drizzle أو mask موجودة في اسم الملف، حتى لا تحمل النسخة الخالية من النجوم (starless) اسم الأصل الرئيسي (master).',
+        '(not enough in its header: keeps its file name)': '(الترويسة غير كافية: يحتفظ باسم الملف)',
+        'From the {0} header card.': 'من بطاقة الترويسة {0}.',
+        'Object': 'الجرم',
+        'Filter': 'مرشح',
+        'Exposure': 'تعرض',
+        'Date': 'التاريخ',
+        'Telescope': 'التلسكوب',
+        'Camera': 'كاميرا',
+        'Gain': 'الكسب (Gain)',
+        'Binning': 'تجميع (Binning)',
+        'Move Up': 'نقل لأعلى',
+        'Move Down': 'نقل لأسفل',
+        'Space': 'مسافة',
+        'OK': 'موافق',
+        'Cancel': 'إلغاء',
+        'Restore Defaults': 'استعادة الافتراضيات',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'حجم الفرشاة ببكسلات الصورة، ويظهر كدائرة حمراء على المعاينة (وضعا Blemish Blaster والممحاة). معالجة Blemish تعيد بناء كل ما داخل الدائرة. المفتاحان [ و ] يغيّرانه بمقدار 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'حافة ناعمة، كنسبة من حجم الفرشاة. Blemish: يُعاد بناء كل ما داخل الدائرة الحمراء، ويتلاشى شريط يمتد حتى الدائرة المنقطة عائدًا إلى الأصل. ارفع القيمة عندما يترك توهج أو هالة حول العيب قرصًا مرئيًا؛ عند 0% يتوقف عند الدائرة. الممحاة وLinear Blaster: الحافة الناعمة للفرشاة أو الشريط؛ 0% = حافة حادة، 100% = تتلاشى من المركز تمامًا.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'معالجة أي شيء يمكنك إحاطته بدائرة (ذرة غبار أو نجم متبقٍ أو انعكاس أو لطخة أو خط قصير): انقر عليه في المعاينة. يُعاد بناء كل ما داخل الدائرة من الصورة المحيطة بها، مع مطابقة الحافة والملمس والحبيبات.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

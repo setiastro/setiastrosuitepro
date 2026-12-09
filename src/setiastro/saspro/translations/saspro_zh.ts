@@ -7403,6 +7403,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>在预览上：单击缺陷即可修复。画笔大小：[ 和 ]。滚轮缩放；按住空格键并拖动以平移。</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>画笔大小，以图像像素为单位，在预览上显示为红色圆圈（瑕疵模式和橡皮擦模式）。瑕疵修复会重建圆圈内的一切。按 [ 和 ] 键可按 2 px 调整。</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>柔化边缘，占画笔大小的比例。瑕疵模式：红色圆圈内的一切都会重建，而延伸到虚线圆圈的一圈区域会渐变回原图。如果缺陷周围的辉光或光晕留下可见的圆盘，请调高此值；0% 则恰好止于圆圈。橡皮擦和 Linear Blaster：画笔或线条带的柔化边缘；0% = 硬边，100% = 从中心一直渐隐。</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>修复任何可以圈住的东西（灰尘斑点、残留星点、反射、污迹或短条纹）：在预览上单击它。圆圈内的一切都会根据周围的图像重建，并与边缘、纹理和颗粒相匹配。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25971,6 +25983,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>状态：不完整（核心模型文件 {0}/{1}）</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>勾选后，新加载的视图将根据 FITS 头信息命名，
+例如根据 OBJECT=ngc660galaxy + FILTER=G 命名为 'ngc660galaxy_G'，
+而不是使用原始文件名，如
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'。
+
+取消勾选则以完整文件名作为视图标题（之前的
+行为）。仅影响新加载的视图 — 已打开的视图保持
+其当前标题。
+
+“自定义”用于选择名称包含哪些部分及其顺序。</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>自定义...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>选择视图名称包含哪些部分（天体、滤镜、曝光、
+叠加帧数、日期、相机……）、它们的顺序，以及
+各部分之间的分隔符。</translation>
     </message>
   </context>
   <context>
@@ -103032,6 +103078,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>请先运行“叠加”：“结果”显示叠加结果。</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>智能视图命名</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>叠加帧数</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>总积分时间</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>传感器温度</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>文件名中的处理标签</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>勾选要放入视图名称的部分。拖动它们，或使用“上移”和“下移”来设置顺序。图像头信息中没有的部分会被省略。</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>分隔符：</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>示例：</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>如果勾选了“天体”而图像没有天体名称，其视图将保留文件名。名称更改仅对今后打开的图像生效；已打开的视图保留原名称。</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>除处理标签外，请至少勾选一个部分。</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>下划线 ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>连字符 ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>当前图像：</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>文件名中出现的 starless、crop、drizzle 或 mask 等词，使无星副本不会与其主图像同名。</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>（头信息不足：保留其文件名）</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>来自头信息卡 {0}。</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>天体</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>滤镜</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>曝光</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>日期</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>望远镜</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>相机</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>增益</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>像素合并</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>上移</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>下移</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>空格</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>确定</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>恢复默认值</translation>
     </message>
   </context>
 </TS>

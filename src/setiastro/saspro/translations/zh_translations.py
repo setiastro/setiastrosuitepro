@@ -26038,3 +26038,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "勾选后，新加载的视图将根据 FITS 头信息命名，\n例如根据 OBJECT=ngc660galaxy + FILTER=G 命名为 'ngc660galaxy_G'，\n而不是使用原始文件名，如\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'。\n\n取消勾选则以完整文件名作为视图标题（之前的\n行为）。仅影响新加载的视图 — 已打开的视图保持\n其当前标题。\n\n“自定义”用于选择名称包含哪些部分及其顺序。",
+        'Customize...': '自定义...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": '选择视图名称包含哪些部分（天体、滤镜、曝光、\n叠加帧数、日期、相机……）、它们的顺序，以及\n各部分之间的分隔符。',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': '智能视图命名',
+        'Frames stacked': '叠加帧数',
+        'Total integration': '总积分时间',
+        'Sensor temperature': '传感器温度',
+        'Processing tags from the file name': '文件名中的处理标签',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": '勾选要放入视图名称的部分。拖动它们，或使用“上移”和“下移”来设置顺序。图像头信息中没有的部分会被省略。',
+        'Separator:': '分隔符：',
+        'Example:': '示例：',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': '如果勾选了“天体”而图像没有天体名称，其视图将保留文件名。名称更改仅对今后打开的图像生效；已打开的视图保留原名称。',
+        'Tick at least one part besides the processing tags.': '除处理标签外，请至少勾选一个部分。',
+        'Underscore ( _ )': '下划线 ( _ )',
+        'Hyphen ( - )': '连字符 ( - )',
+        'Active image:': '当前图像：',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": '文件名中出现的 starless、crop、drizzle 或 mask 等词，使无星副本不会与其主图像同名。',
+        '(not enough in its header: keeps its file name)': '（头信息不足：保留其文件名）',
+        'From the {0} header card.': '来自头信息卡 {0}。',
+        'Object': '天体',
+        'Filter': '滤镜',
+        'Exposure': '曝光',
+        'Date': '日期',
+        'Telescope': '望远镜',
+        'Camera': '相机',
+        'Gain': '增益',
+        'Binning': '像素合并',
+        'Move Up': '上移',
+        'Move Down': '下移',
+        'Space': '空格',
+        'OK': '确定',
+        'Cancel': '取消',
+        'Restore Defaults': '恢复默认值',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': '画笔大小，以图像像素为单位，在预览上显示为红色圆圈（瑕疵模式和橡皮擦模式）。瑕疵修复会重建圆圈内的一切。按 [ 和 ] 键可按 2 px 调整。',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': '柔化边缘，占画笔大小的比例。瑕疵模式：红色圆圈内的一切都会重建，而延伸到虚线圆圈的一圈区域会渐变回原图。如果缺陷周围的辉光或光晕留下可见的圆盘，请调高此值；0% 则恰好止于圆圈。橡皮擦和 Linear Blaster：画笔或线条带的柔化边缘；0% = 硬边，100% = 从中心一直渐隐。',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': '修复任何可以圈住的东西（灰尘斑点、残留星点、反射、污迹或短条纹）：在预览上单击它。圆圈内的一切都会根据周围的图像重建，并与边缘、纹理和颗粒相匹配。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

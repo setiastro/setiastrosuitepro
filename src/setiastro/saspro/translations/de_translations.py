@@ -25999,3 +25999,61 @@ _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Wenn aktiviert, werden neu geladene Ansichten anhand des FITS-Headers benannt,\nz. B. 'ngc660galaxy_G' aus OBJECT=ngc660galaxy + FILTER=G, statt\nden rohen Dateinamen zu verwenden, etwa\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nDeaktivieren, um den vollständigen Dateinamen als Ansichtstitel anzuzeigen (bisheriges\nVerhalten). Betrifft nur neu geladene Ansichten — bereits geöffnete Ansichten behalten\nihre aktuellen Titel.\n\nMit „Anpassen“ wählen Sie, was in den Namen kommt und in welcher Reihenfolge.",
+        'Customize...': 'Anpassen...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Wählen Sie, was in den Namen einer Ansicht kommt (Objekt, Filter, Belichtung,\ngestapelte Frames, Datum, Kamera, ...), in welcher Reihenfolge, und das\nTrennzeichen dazwischen.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Intelligente Ansichtsbenennung',
+        'Frames stacked': 'Gestapelte Frames',
+        'Total integration': 'Gesamtintegration',
+        'Sensor temperature': 'Sensortemperatur',
+        'Processing tags from the file name': 'Verarbeitungs-Tags aus dem Dateinamen',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Haken Sie die Teile an, die in den Ansichtsnamen sollen. Ziehen Sie sie oder verwenden Sie „Nach oben verschieben“ und „Nach unten verschieben“, um die Reihenfolge festzulegen. Teile, die im Header des Bildes fehlen, werden weggelassen.',
+        'Separator:': 'Trennzeichen:',
+        'Example:': 'Beispiel:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Ist Objekt angehakt und hat ein Bild keinen Objektnamen, behält seine Ansicht den Dateinamen. Die Namen ändern sich für ab jetzt geöffnete Bilder; geöffnete Ansichten behalten ihren.',
+        'Tick at least one part besides the processing tags.': 'Haken Sie neben den Verarbeitungs-Tags mindestens einen Teil an.',
+        'Underscore ( _ )': 'Unterstrich ( _ )',
+        'Hyphen ( - )': 'Bindestrich ( - )',
+        'Active image:': 'Aktives Bild:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Wörter wie starless, crop, drizzle oder mask aus dem Dateinamen, damit eine starless-Kopie nicht den Namen ihres Masters bekommt.',
+        '(not enough in its header: keeps its file name)': '(zu wenig im Header: behält den Dateinamen)',
+        'From the {0} header card.': 'Aus der Header-Karte {0}.',
+        'Object': 'Objekt',
+        'Filter': 'Filter',
+        'Exposure': 'Belichtung',
+        'Date': 'Datum',
+        'Telescope': 'Teleskop',
+        'Camera': 'Kamera',
+        'Gain': 'Gain',
+        'Binning': 'Binning',
+        'Move Up': 'Nach oben verschieben',
+        'Move Down': 'Nach unten verschieben',
+        'Space': 'Leerzeichen',
+        'OK': 'OK',
+        'Cancel': 'Abbrechen',
+        'Restore Defaults': 'Standardwerte wiederherstellen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Pinselgröße in Bildpixeln, als roter Kreis in der Vorschau angezeigt (Modi Blemish Blaster und Radierer). Eine Blemish-Heilung baut alles innerhalb des Kreises neu auf. Die Tasten [ und ] ändern sie um 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'Weiche Kante, als Anteil der Pinselgröße. Blemish: Alles innerhalb des roten Kreises wird neu aufgebaut, und ein Band bis zum gepunkteten Kreis blendet zurück zum Original über. Erhöhen Sie den Wert, wenn ein Leuchten oder Halo um den Defekt eine sichtbare Scheibe hinterlässt; 0% endet genau am Kreis. Radierer und Linear Blaster: die weiche Kante des Pinsels oder Bands; 0% = harte Kante, 100% = blendet ab der Mitte vollständig aus.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Alles heilen, was sich umkreisen lässt (Staubfleck, übrig gebliebener Stern, Reflex, Schmiere oder kurze Spur): Klicken Sie in der Vorschau darauf. Alles innerhalb des Kreises wird aus dem umgebenden Bild neu aufgebaut, passend zu Rand, Struktur und Körnung.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -7227,6 +7227,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>プレビュー上: 欠陥をクリックして修復します。ブラシサイズ: [ と ]。ホイールでズーム、スペースキーを押しながらドラッグでパンします。</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>ブラシのサイズ (画像ピクセル)。プレビューに赤い円で表示されます (Blemish Blaster モードと消しゴムモード)。Blemish の修復は円の内側をすべて作り直します。[ と ] キーで 2 px ずつ変更できます。</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>柔らかい縁 (ブラシサイズに対する割合)。Blemish: 赤い円の内側はすべて作り直され、点線の円までの帯が元の画像へとフェードして戻ります。欠陥の周りのグローやハローが円盤状に見える場合は値を上げてください。0% では円でぴったり止まります。消しゴムと Linear Blaster: ブラシまたは帯の柔らかい縁。0% = 硬い縁、100% = 中心から完全にフェード。</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25791,6 +25803,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>ステータス: 不完全 (コアモデルファイル {0}/{1})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>オンにすると、新しくロードしたビューの名前を FITS ヘッダーから付けます。
+例: OBJECT=ngc660galaxy + FILTER=G から 'ngc660galaxy_G' のように
+し、次のような生のファイル名
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked' は使用しません。
+
+オフにするとファイル名全体をビューのタイトルとして表示します (以前の
+動作)。新しくロードしたものにのみ影響します — 既に開いているビューは
+現在のタイトルを保持します。
+
+[カスタマイズ] で、名前に含める項目とその順序を選べます。</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>カスタマイズ...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>ビュー名に含める項目 (天体、フィルター、露出、
+スタック枚数、日付、カメラなど)、その順序、および
+項目間の区切り文字を選びます。</translation>
     </message>
   </context>
   <context>
@@ -102847,6 +102893,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>先に「スタック」を実行してください: 「結果」にはスタック結果が表示されます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>スマートなビュー名</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>スタック枚数</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>総露出時間</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>センサー温度</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>ファイル名の処理タグ</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>ビュー名に含める項目にチェックを入れます。ドラッグするか、[上へ移動] と [下へ移動] で順序を設定します。画像のヘッダーにない項目は省かれます。</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>区切り文字:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>例:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>[天体] にチェックがあり、画像に天体名がない場合、そのビューはファイル名のままです。名前が変わるのは今後開く画像だけで、開いているビューは現在の名前を保持します。</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>処理タグ以外に少なくとも 1 つの項目にチェックを入れてください。</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>アンダースコア ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>ハイフン ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>アクティブな画像:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>ファイル名に含まれる starless、crop、drizzle、mask などの語。スターレスのコピーがマスターと同じ名前にならないようにします。</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(ヘッダーの情報が不足: ファイル名のまま)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>ヘッダーカード {0} から。</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>天体</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>露出</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>日付</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>望遠鏡</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>ゲイン</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>ビニング</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>上へ移動</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>下へ移動</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>スペース</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>既定値に戻す</translation>
     </message>
   </context>
 </TS>

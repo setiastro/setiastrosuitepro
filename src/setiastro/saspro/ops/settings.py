@@ -3476,6 +3476,12 @@ class SmartNamingDialog(QDialog):
         self.list.setDefaultDropAction(Qt.DropAction.MoveAction)
         self.list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._fill(parts)
+        # Wide enough for its longest row, so long translations don't scroll sideways,
+        # and tall enough to show every part without scrolling.
+        self.list.setMinimumWidth(self.list.sizeHintForColumn(0) + 2 * self.list.frameWidth()
+                                  + self.list.verticalScrollBar().sizeHint().width())
+        self.list.setMinimumHeight(sum(self.list.sizeHintForRow(i) for i in range(self.list.count()))
+                                   + 2 * self.list.frameWidth() + 4)
 
         self.btn_up = QPushButton(self.tr("Move Up"))
         self.btn_down = QPushButton(self.tr("Move Down"))
@@ -3520,6 +3526,12 @@ class SmartNamingDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel
             | QDialogButtonBox.StandardButton.RestoreDefaults)
+        # SASpro loads no qtbase .qm, so Qt's own button texts stay English.
+        for which, text in ((QDialogButtonBox.StandardButton.Ok, self.tr("OK")),
+                            (QDialogButtonBox.StandardButton.Cancel, self.tr("Cancel")),
+                            (QDialogButtonBox.StandardButton.RestoreDefaults,
+                             self.tr("Restore Defaults"))):
+            self.buttons.button(which).setText(text)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         self.buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(

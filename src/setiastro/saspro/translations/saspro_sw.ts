@@ -7403,6 +7403,18 @@ Vichujio baada ya mstari wima: {OBJECT|upper}, |lower, |strip, |slice:0:5 (heruf
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>Kwenye muhtasari: bofya kasoro ili kuiponya. Ukubwa wa brashi: [ na ]. Gurudumu hukuza; shikilia Space na uvute kusogeza.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Ukubwa wa brashi kwa pixel za picha, unaoonyeshwa kama duara jekundu kwenye muhtasari (hali za Blemish na Kifutio). Uponyaji wa Blemish hujenga upya kila kitu ndani ya duara. Vitufe [ na ] huubadilisha kwa 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Ukingo laini, kama sehemu ya ukubwa wa brashi. Blemish: kila kitu ndani ya duara jekundu hujengwa upya, na ukanda hadi duara la vitone hufifia kurudi kwenye picha asili. Uongeze wakati mng'ao au halo kuzunguka kasoro inaacha diski inayoonekana; 0% husimama kwenye duara. Kifutio na Linear Blaster: ukingo laini wa brashi au ukanda; 0% = ukingo mkali, 100% = hufifia njia yote kutoka katikati.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25939,6 +25951,40 @@ Hakuna kilichobadilika: SASpro bado inatumia {1}.</translation>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Hali: haijakamilika (faili {0} kati ya {1} za modeli za msingi)</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Ikiwekwa alama, mionekano mipya inayopakiwa hupewa majina kutoka kwa header ya FITS,
+k.m. 'ngc660galaxy_G' kutoka OBJECT=ngc660galaxy + FILTER=G, badala
+ya kutumia jina ghafi la faili kama
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Ondoa alama ili kuonyesha jina kamili la faili kama kichwa cha mwonekano (tabia
+ya awali). Huathiri upakiaji mpya tu — mionekano iliyofunguliwa tayari hubaki na
+vichwa vyao vya sasa.
+
+Geuza kukufaa huchagua kinachoingia katika jina na kwa mpangilio upi.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Geuza kukufaa...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Chagua kinachoingia katika jina la mwonekano (kitu, kichujio, mfiduo,
+fremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na
+kitenganishi kati yao.</translation>
     </message>
   </context>
   <context>
@@ -103428,6 +103474,129 @@ Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatili
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Endesha Stack kwanza: Matokeo huonyesha stack.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Upeaji majina mahiri wa mionekano</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Fremu zilizorundikwa</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Jumla ya muda wa mfiduo</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Joto la sensa</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Lebo za uchakataji kutoka jina la faili</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Weka alama kwenye sehemu za kuweka katika jina la mwonekano. Ziburute, au tumia Sogeza Juu na Sogeza Chini, kupanga mpangilio. Sehemu ambayo header ya picha haina huachwa.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Kitenganishi:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Mfano:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Ikiwa Kitu kimewekwa alama na picha haina jina la kitu, mwonekano wake hubaki na jina la faili. Majina hubadilika kwa picha zitakazofunguliwa kuanzia sasa; mionekano iliyofunguliwa hubaki na majina yao.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Weka alama kwenye angalau sehemu moja zaidi ya lebo za uchakataji.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Mstari wa chini ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Kistari ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Picha amilifu:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Maneno kama starless, crop, drizzle au mask yanayopatikana katika jina la faili, ili nakala ya starless isipate jina la master wake.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(header haina taarifa za kutosha: inabaki na jina la faili)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Kutoka kadi ya header {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Kitu</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Mfiduo</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Tarehe</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Darubini</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Gain</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Binning</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Sogeza Juu</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Sogeza Chini</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Nafasi</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Sawa</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Rejesha chaguo-msingi</translation>
     </message>
   </context>
 </TS>

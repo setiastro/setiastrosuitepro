@@ -7391,6 +7391,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>पूर्वावलोकन पर: किसी दोष को ठीक करने के लिए उस पर क्लिक करें। ब्रश आकार: [ और ]। व्हील ज़ूम करता है; पैन के लिए Space दबाए रखें और खींचें।</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>ब्रश का आकार छवि पिक्सेल में, पूर्वावलोकन पर लाल वृत्त के रूप में दिखाया गया (Blemish और इरेज़र मोड)। Blemish उपचार वृत्त के अंदर सब कुछ फिर से बनाता है। [ और ] कुंजियाँ इसे 2 px बदलती हैं।</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>नरम किनारा, ब्रश के आकार के हिस्से के रूप में। Blemish: लाल वृत्त के अंदर सब कुछ फिर से बनाया जाता है, और बिंदीदार वृत्त तक की एक पट्टी धीरे-धीरे मूल छवि में लौट आती है। जब दोष के चारों ओर की चमक या प्रभामंडल एक दिखाई देने वाली डिस्क छोड़ दे, तो इसे बढ़ाएँ; 0% ठीक वृत्त पर रुकता है। इरेज़र और Linear Blaster: ब्रश या पट्टी का नरम किनारा; 0% = कठोर किनारा, 100% = केंद्र से पूरी तरह फीका होता है।</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -25959,6 +25971,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>स्थिति: अधूरा (मुख्य मॉडल फ़ाइलें: {1} में से {0})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>चेक करने पर, नए लोड किए गए दृश्यों का नाम FITS हेडर से रखा जाता है,
+जैसे OBJECT=ngc660galaxy + FILTER=G से 'ngc660galaxy_G', बजाय
+रॉ फ़ाइल नाम के, जैसे
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'।
+
+दृश्य शीर्षक के रूप में पूरा फ़ाइल नाम दिखाने के लिए अनचेक करें (पिछला
+व्यवहार)। केवल नए लोड को प्रभावित करता है — मौजूदा खुले दृश्य
+अपने वर्तमान शीर्षक रखते हैं।
+
+निजीकृत (Customize) करें से चुनें कि नाम में क्या जाए और किस क्रम में।</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>निजीकृत (Customize) करें...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>चुनें कि दृश्य के नाम में क्या जाए (ऑब्जेक्ट, फ़िल्टर, एक्सपोज़र,
+स्टैक किए गए फ़्रेम, तारीख, कैमरा, ...), किस क्रम में, और
+उनके बीच विभाजक।</translation>
     </message>
   </context>
   <context>
@@ -102762,6 +102808,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>पहले स्टैक चलाएं: परिणाम स्टैक दिखाता है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>स्मार्ट दृश्य नामकरण</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>स्टैक किए गए फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>कुल इंटीग्रेशन</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>सेंसर तापमान</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>फ़ाइल नाम से प्रोसेसिंग टैग</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>दृश्य के नाम में रखे जाने वाले हिस्सों को चेक करें। क्रम तय करने के लिए उन्हें खींचें, या ऊपर ले जाएं और नीचे ले जाएं का उपयोग करें। जो हिस्सा छवि के हेडर में नहीं है, उसे छोड़ दिया जाता है।</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>विभाजक:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>उदाहरण:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>यदि ऑब्जेक्ट चेक है और किसी छवि में ऑब्जेक्ट का नाम नहीं है, तो उसका दृश्य फ़ाइल नाम ही रखता है। नाम अब से खोली गई छवियों के लिए बदलते हैं; खुले दृश्य अपने नाम रखते हैं।</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>प्रोसेसिंग टैग के अलावा कम से कम एक हिस्सा चेक करें।</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>अंडरस्कोर ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>हाइफ़न ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>सक्रिय छवि:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>फ़ाइल नाम में मिले starless, crop, drizzle या mask जैसे शब्द, ताकि starless प्रति को उसके मास्टर का नाम न मिले।</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(हेडर में पर्याप्त जानकारी नहीं: फ़ाइल नाम ही रहेगा)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>हेडर कार्ड {0} से।</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>ऑब्जेक्ट</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>फ़िल्टर</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>तारीख</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>टेलीस्कोप</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>कैमरा</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>लाभ (Gain)</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>बिनिंग (Binning)</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>ऊपर ले जाएं</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>नीचे ले जाएं</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>स्पेस</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>ठीक है</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>डिफ़ॉल्ट पुनर्स्थापित करें</translation>
     </message>
   </context>
 </TS>
