@@ -25952,3 +25952,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Para esta execução e abre no Blink todos os subs mostrados aqui, com os vermelhos marcados. Marque ou remova lá os subs que não quiser e envie o resto de volta com → Stacking: Integração: para cada filtro enviado, os subs enviados são os que serão empilhados. Depois execute de novo.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Os subs vermelhos estão marcados. Marque (F) ou remova os subs que não quiser e clique aqui: sem nada selecionado, cada sub não marcado volta, ou selecione os que quer enviar. Para cada filtro enviado, os subs enviados são os empilhados e os demais saem das listas do Stacking Suite (arquivos intactos). Enviar só subs vermelhos apenas os adiciona. Depois execute o empilhamento de novo.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Light. Sem seleção, todos os frames não marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Integração de Imagem. Sem seleção, todos os frames não marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada para enviar: todos os frames aqui estão marcados. Selecione os frames a enviar ou desmarque alguns (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Light. Sem seleção, todos os frames não marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Integração de Imagem. Sem seleção, todos os frames não marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada para enviar: todos os frames aqui estão marcados. Selecione os frames a enviar ou desmarque alguns (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Somente lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Selecionar diretório carrega somente lights: flats, darks, bias e masters da pasta ficam de fora. O tipo de um frame vem do cabeçalho (IMAGETYP), depois do nome de uma subpasta em que ele está (Lights, Flats, Darks, Bias) e depois do nome do arquivo. Um frame que nada identifica é carregado.',
+        'No Light Frames': 'Nenhum light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Nenhum dos {0} frames desta pasta é um light: são flats, darks, bias ou masters, e Somente lights está ativado. Carregar mesmo assim?',
+        'Load Them': 'Carregar',
+        'Loads these frames this time. Lights only stays on.': 'Carrega estes frames desta vez. Somente lights continua ativado.',
+        'No light frames in that folder.': 'Nenhum light nessa pasta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Somente lights: 1 frame que não é light foi ignorado.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Somente lights: {0} frames que não são lights foram ignorados.',
+        'Checking frame types…': 'Verificando os tipos de frame…',
+        '{0} — 1 frame': '{0} — 1 frame',
+        '{0} — {1} frames': '{0} — {1} frames',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.\nClique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Somente lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Selecionar diretório carrega somente lights: flats, darks, bias e masters da pasta ficam de fora. O tipo de um frame vem do cabeçalho (IMAGETYP), depois do nome de uma subpasta em que ele está (Lights, Flats, Darks, Bias) e depois do nome do arquivo. Um frame que nada identifica é carregado.',
+        'No Light Frames': 'Nenhum light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Nenhum dos {0} frames desta pasta é um light: são flats, darks, bias ou masters, e Somente lights está ativado. Carregar mesmo assim?',
+        'Load Them': 'Carregar',
+        'Loads these frames this time. Lights only stays on.': 'Carrega estes frames desta vez. Somente lights continua ativado.',
+        'No light frames in that folder.': 'Nenhum light nessa pasta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Somente lights: 1 frame que não é light foi ignorado.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Somente lights: {0} frames que não são lights foram ignorados.',
+        'Checking frame types…': 'Verificando os tipos de frame…',
+        '{0} — 1 frame': '{0} — 1 frame',
+        '{0} — {1} frames': '{0} — {1} frames',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.\nClique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

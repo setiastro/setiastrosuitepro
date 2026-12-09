@@ -8744,6 +8744,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>चयनित फ़ाइलें हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>केवल लाइट्स</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>कोई लाइट फ़्रेम नहीं</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>इन्हें लोड करें</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>फ़्रेम प्रकार जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
+नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10750,6 +10816,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>चयनित फ़ाइलें हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>केवल लाइट्स</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>कोई लाइट फ़्रेम नहीं</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>इन्हें लोड करें</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>फ़्रेम प्रकार जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
+नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
     </message>
   </context>
   <context>
@@ -36048,6 +36180,10 @@ SNR वेटिंग, दो बार घटाया गया बायस,
     <message>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ स्वतः, मापे गए डार्क स्तर से</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
     </message>
   </context>
   <context>
@@ -84230,6 +84366,10 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>स्टैक उन्हें हर हाल में बाहर रखता है।</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। वहाँ जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें या हटाएँ, फिर बाकी को → स्टैकिंग: एकीकरण से वापस भेजें: भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं। फिर दोबारा चलाएँ।</translation>
     </message>
   </context>
   <context>

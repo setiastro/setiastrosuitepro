@@ -65,13 +65,27 @@ state.</p>
       <code>.fits.gz</code>, <code>.fz</code>), XISF, and raw camera
       formats (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF).</li>
   <li><b>Select Directory</b> &mdash; pick a folder and Blink walks it
-      recursively, loading everything with a supported extension.</li>
+      recursively, loading everything with a supported extension. With
+      <b>Lights only</b> ticked (the default, at the end of the
+      <b>Load at:</b> row) it loads only light frames, see below.</li>
   <li><b>Add Additional</b> &mdash; append to the current session rather
       than replacing it. Duplicates (by path) are skipped.</li>
 </ul>
 <p>Files are sorted <i>naturally</i> &mdash; <code>frame_2.fits</code>
 comes before <code>frame_10.fits</code>, not after. The last-used
 folder is remembered across sessions.</p>
+<p><b>Lights only</b> keeps a session folder's calibration frames out of
+Blink: flats, darks, bias frames, dark flats and master darks / flats
+are skipped, and the status line says how many. Blink reads each file's
+header first (nothing is decoded) and decides the way the Stacking Suite
+does: <code>IMAGETYP</code>, then the name of a subfolder below the one
+you picked (<code>Lights</code>, <code>Flats</code>, <code>Darks</code>,
+<code>Bias</code>&hellip;), then the file name (<code>MasterFlat_Ha</code>,
+<code>FLAT_0001</code>). A frame nothing identifies is loaded, and so is a
+finished stack. If a folder holds nothing but calibration frames, Blink
+asks whether to load them anyway. Untick it to load everything, as
+before. It applies to Select Directory only; files you pick by hand are
+always loaded.</p>
 
 <h3>1.1 Load scale (1:1 / 1:2 / 1:4 / 1:8)</h3>
 <p>Choose how much to downsample on load. 1:1 keeps full resolution and
@@ -498,13 +512,20 @@ suspects.</p>
 <p>Three buttons under the metrics / sat row push the current session
 to the Stacking Suite:</p>
 <ul>
-  <li><b>&rarr; Stacking: Lights</b> &mdash; sends the selected tree
-      entries (or everything, if nothing is selected) to the Stacking
-      Suite's <b>Light</b> tab. The usual workflow: cull in Blink, then
-      send only the keepers.</li>
+  <li><b>&rarr; Stacking: Lights</b> &mdash; sends the selected frames to
+      the Stacking Suite's <b>Light</b> tab. A selected Object, Filter or
+      Exposure heading sends its frames that are not flagged; with nothing
+      selected, every frame that is not flagged goes. A frame row you
+      select yourself goes even if it is flagged. The usual workflow: cull
+      in Blink (flag with <b>F</b>), then send the keepers.</li>
   <li><b>&rarr; Stacking: Integration</b> &mdash; same, but to the
       Image Integration tab. Use when you have calibrated frames you
-      want to integrate straight through.</li>
+      want to integrate straight through. After the Stacking Suite's sub
+      review sent its subs here (<i>Stop stacking and look at them in
+      Blink</i>), a send decides each filter it covers: the subs you send
+      are the ones stacked, and that filter's other reviewed subs leave
+      the Stacking Suite's lists (files untouched). A send of only red
+      subs just adds them back.</li>
   <li><b>&#9881; Stacking Settings</b> &mdash; opens the Stacking Suite's
       preferences dialog without launching the full Stacking Suite.
       Useful for setting the stacking directory or precision before
@@ -537,7 +558,12 @@ memory-bound.</p>
 
 <h2>9. Right-click menu</h2>
 <p>Right-clicking any leaf (file) in the tree opens a context menu with
-these actions:</p>
+these actions. Right-click an <b>Object</b>, <b>Filter</b> or
+<b>Exposure</b> heading instead and the same menu (less Open and Rename)
+works on every frame under it, collapsed or not; its first line says
+how many. A selected heading counts the same way for the Remove Selected
+button and Export only selected frames. Frames the Show filter hides are
+left out.</p>
 <ul>
   <li><b>Open in Document Window</b> &mdash; push this frame to the main
       SASpro document manager as a new document, preserving the full
@@ -557,7 +583,8 @@ these actions:</p>
   <li><b>Rename Flagged Images&hellip;</b> &mdash; add a prefix (default
       <code>Bad_</code>) to every flagged frame's filename, so you can
       cull later via a filename filter in your stacker of choice without
-      losing anything.</li>
+      losing anything. SASpro's Stacking Suite leaves <code>Bad_</code>
+      files out of folder adds and its Calibrated folder.</li>
   <li><b>Flag All Satellite Detections</b> &mdash; convert all Sat
       &#9888; entries to flags.</li>
   <li><b>Send to Stacking &rarr; Lights / Integration</b> &mdash; same
@@ -565,8 +592,17 @@ these actions:</p>
   <li><b>Remove Selected from List</b> &mdash; drop these frames from
       the current session without touching the files on disk.</li>
 </ul>
-<p>After deleting rows, Blink selects the next surviving frame and keeps
-your place in the list rather than jumping back to the top.</p>
+<p>Frames you move, delete or rename here also leave the Stacking Suite's
+Lights and Image Integration lists, when the Stacking Suite opened this
+Blink session (<i>Check Subs in Blink</i> or the sub review). A renamed
+frame counts as culled, whatever the new name.</p>
+<p>When frames leave the list (moved, deleted or removed), their rows are
+taken out where they are and headings left empty go with them. The list
+keeps its scroll position, collapsed headings stay collapsed and the
+Show filter stays as it was. If the frame you were viewing left, Blink
+shows the next frame on screen after it. Renaming works the same way:
+the rows take their new names where they are (re-sorted if you sort by
+name) and the list stays put.</p>
 
 <p class="warn"><b>Delete is permanent.</b> &ldquo;Delete Selected
 Items&rdquo; and &ldquo;Delete All Flagged Images&rdquo; both call
@@ -605,6 +641,8 @@ The named settings keys are:</p>
       <td>How much decoded imagery Stream mode keeps resident.</td></tr>
   <tr><td><code>blink/cfa_color</code></td><td>true</td>
       <td>Keep colour on CFA frames (&sect;&nbsp;1.3).</td></tr>
+  <tr><td><code>blink/dir_lights_only</code></td><td>true</td>
+      <td>Select Directory skips calibration frames (&sect;&nbsp;1).</td></tr>
   <tr><td><code>blink/fast_read</code></td><td>true</td>
       <td>Kill switch for the strided reader (&sect;&nbsp;13.10).</td></tr>
   <tr><td><code>blink/aggressive_stretch</code></td><td>false</td>

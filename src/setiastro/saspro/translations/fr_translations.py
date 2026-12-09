@@ -26225,3 +26225,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Arrête ce traitement et ouvre dans Blink chaque sous-pose affichée ici, les rouges marquées. Marquez ou retirez-y les sous-poses dont vous ne voulez pas, puis renvoyez le reste avec → Empilement: Intégration : pour chaque filtre envoyé, les sous-poses envoyées sont celles qui sont empilées. Relancez ensuite.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": "Les sous-poses rouges sont marquées. Marquez (F) ou retirez celles dont vous ne voulez pas, puis cliquez ici : sans sélection, chaque sous-pose non marquée est renvoyée, ou sélectionnez celles à envoyer. Pour chaque filtre envoyé, les sous-poses envoyées sont celles qui sont empilées et les autres quittent les listes du Stacking Suite (fichiers intacts). N'envoyer que des sous-poses rouges ne fait que les ajouter. Relancez ensuite l'empilement.",
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Envoyer les images sélectionnées vers Stacking Suite → onglet Brutes. Sans sélection, toutes les images non marquées.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": "Envoyer les images sélectionnées vers Stacking Suite → onglet Intégration d'Image. Sans sélection, toutes les images non marquées.",
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Rien à envoyer : toutes les images ici sont marquées. Sélectionnez les images à envoyer ou retirez la marque de certaines (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Envoyer les images sélectionnées vers Stacking Suite → onglet Brutes. Sans sélection, toutes les images non marquées.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": "Envoyer les images sélectionnées vers Stacking Suite → onglet Intégration d'Image. Sans sélection, toutes les images non marquées.",
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Rien à envoyer : toutes les images ici sont marquées. Sélectionnez les images à envoyer ou retirez la marque de certaines (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Brutes uniquement',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": "Sélectionner Dossier ne charge que les images brutes: les flats, darks, biais et masters du dossier sont laissés de côté. Le type d'une image vient de son en-tête (IMAGETYP), puis du nom d'un sous-dossier qui la contient (Lights, Flats, Darks, Bias), puis de son nom de fichier. Une image que rien n'identifie est chargée.",
+        'No Light Frames': 'Aucune image brute',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': "Aucune des {0} images de ce dossier n'est une brute: ce sont des flats, darks, biais ou masters, et Brutes uniquement est coché. Les charger quand même?",
+        'Load Them': 'Les charger',
+        'Loads these frames this time. Lights only stays on.': 'Charge ces images cette fois-ci. Brutes uniquement reste coché.',
+        'No light frames in that folder.': 'Aucune image brute dans ce dossier.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Brutes uniquement: 1 image non brute ignorée.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Brutes uniquement: {0} images non brutes ignorées.',
+        'Checking frame types…': "Vérification des types d'images…",
+        '{0} — 1 frame': '{0} — 1 image',
+        '{0} — {1} frames': '{0} — {1} images',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': "Cliquez sur une image de la liste pour l'afficher. Appuyez sur F pour la marquer ou la démarquer; Espace lance et met en pause la lecture.\nClic droit sur une image pour renommer, déplacer, supprimer et plus, ou sur un en-tête pour le faire sur toutes ses images.",
+    },
+    'BlinkTab': {
+        'Lights only': 'Brutes uniquement',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": "Sélectionner Dossier ne charge que les images brutes: les flats, darks, biais et masters du dossier sont laissés de côté. Le type d'une image vient de son en-tête (IMAGETYP), puis du nom d'un sous-dossier qui la contient (Lights, Flats, Darks, Bias), puis de son nom de fichier. Une image que rien n'identifie est chargée.",
+        'No Light Frames': 'Aucune image brute',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': "Aucune des {0} images de ce dossier n'est une brute: ce sont des flats, darks, biais ou masters, et Brutes uniquement est coché. Les charger quand même?",
+        'Load Them': 'Les charger',
+        'Loads these frames this time. Lights only stays on.': 'Charge ces images cette fois-ci. Brutes uniquement reste coché.',
+        'No light frames in that folder.': 'Aucune image brute dans ce dossier.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Brutes uniquement: 1 image non brute ignorée.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Brutes uniquement: {0} images non brutes ignorées.',
+        'Checking frame types…': "Vérification des types d'images…",
+        '{0} — 1 frame': '{0} — 1 image',
+        '{0} — {1} frames': '{0} — {1} images',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': "Cliquez sur une image de la liste pour l'afficher. Appuyez sur F pour la marquer ou la démarquer; Espace lance et met en pause la lecture.\nClic droit sur une image pour renommer, déplacer, supprimer et plus, ou sur un en-tête pour le faire sur toutes ses images.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

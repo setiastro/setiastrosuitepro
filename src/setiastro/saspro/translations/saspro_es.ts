@@ -9168,6 +9168,72 @@ Haga clic derecho en un cuadro de la lista para renombrar, mover, eliminar y má
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Elimina los archivos seleccionados. Esto no se puede deshacer.</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Solo lights</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>No hay lights</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Cargarlos</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Carga estos cuadros esta vez. Solo lights sigue activado.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>No hay lights en esa carpeta.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Solo lights: se omitió 1 cuadro que no es un light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Solo lights: se omitieron {0} cuadros que no son lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Comprobando los tipos de cuadro…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 cuadro</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} cuadros</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
+Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11054,6 +11120,72 @@ Haga clic derecho en un cuadro de la lista para renombrar, mover, eliminar y má
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Elimina los archivos seleccionados. Esto no se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Solo lights</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>No hay lights</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Cargarlos</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Carga estos cuadros esta vez. Solo lights sigue activado.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>No hay lights en esa carpeta.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Solo lights: se omitió 1 cuadro que no es un light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Solo lights: se omitieron {0} cuadros que no son lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Comprobando los tipos de cuadro…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 cuadro</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} cuadros</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
+Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
     </message>
   </context>
   <context>
@@ -37614,6 +37746,10 @@ Desactivado: las ejecuciones empiezan de inmediato. La página Proceso los sigue
     <message>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ auto, por nivel de dark medido</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Los subs en rojo están marcados. Marque (F) o quite los subs que no quiera y haga clic aquí: sin nada seleccionado vuelve cada sub sin marcar, o seleccione los que quiere enviar. Para cada filtro que envíe, los subs enviados son los que se apilan y el resto sale de las listas de la Suite de Apilado (archivos intactos). Enviar solo subs en rojo únicamente los añade. Luego vuelva a ejecutar el apilado.</translation>
     </message>
   </context>
   <context>
@@ -85544,6 +85680,10 @@ Se borran los archivos de luz originales y las copias calibradas de SASpro. No s
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>El apilado los deja fuera en cualquier caso.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados. Marque o quite allí los subs que no quiera y devuelva el resto con → Apilado: Integración: para cada filtro que envíe, los subs enviados son los que se apilan. Luego vuelva a ejecutar.</translation>
     </message>
   </context>
   <context>

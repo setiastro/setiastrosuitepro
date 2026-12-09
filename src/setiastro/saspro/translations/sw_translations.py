@@ -26022,3 +26022,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Huko, wekea alama au ondoa subs usizotaka, kisha rudisha zilizobaki kwa → Stacking: Integration: kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack. Kisha endesha tena.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Lights pekee',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.',
+        'No Light Frames': 'Hakuna Fremu za Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?',
+        'Load Them': 'Zipakie',
+        'Loads these frames this time. Lights only stays on.': 'Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.',
+        'No light frames in that folder.': 'Hakuna fremu za light kwenye folda hiyo.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights pekee: imeruka fremu 1 ambayo si light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights pekee: imeruka fremu {0} ambazo si lights.',
+        'Checking frame types…': 'Inakagua aina za fremu…',
+        '{0} — 1 frame': '{0} — fremu 1',
+        '{0} — {1} frames': '{0} — fremu {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.\nBofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Lights pekee',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.',
+        'No Light Frames': 'Hakuna Fremu za Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?',
+        'Load Them': 'Zipakie',
+        'Loads these frames this time. Lights only stays on.': 'Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.',
+        'No light frames in that folder.': 'Hakuna fremu za light kwenye folda hiyo.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights pekee: imeruka fremu 1 ambayo si light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights pekee: imeruka fremu {0} ambazo si lights.',
+        'Checking frame types…': 'Inakagua aina za fremu…',
+        '{0} — 1 frame': '{0} — fremu 1',
+        '{0} — {1} frames': '{0} — fremu {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.\nBofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

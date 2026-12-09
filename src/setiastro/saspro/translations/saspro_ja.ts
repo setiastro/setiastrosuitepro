@@ -8580,6 +8580,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>選択したファイルを削除します。この操作は元に戻せません。</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>ライトのみ</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>ライトフレームがありません</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>読み込む</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>そのフォルダーにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>ライトのみ: ライトではないフレーム 1 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>ライトのみ: ライトではないフレーム {0} 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>フレームの種類を確認しています…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 フレーム</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} フレーム</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
+フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10582,6 +10648,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>選択したファイルを削除します。この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>ライトのみ</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>ライトフレームがありません</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>読み込む</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>そのフォルダーにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>ライトのみ: ライトではないフレーム 1 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>ライトのみ: ライトではないフレーム {0} 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>フレームの種類を確認しています…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 フレーム</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} フレーム</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
+フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
     </message>
   </context>
   <context>
@@ -36102,6 +36234,10 @@ SASpro はこのスタックの品質を下げるもの (フレームが少な�
     <message>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ 自動、測定したダーク レベルで</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。</translation>
     </message>
   </context>
   <context>
@@ -84315,6 +84451,10 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>どちらにしてもスタックからは除外されます。</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。不要なサブフレームはそこでフラグを付けるかリストから外し、残りを → Stacking: 結合 で戻してください。戻したフィルターごとに、戻したサブフレームだけがスタックされます。その後、もう一度実行してください。</translation>
     </message>
   </context>
   <context>

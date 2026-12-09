@@ -9002,6 +9002,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>يحذف الملفات المحددة. لا يمكن التراجع عن ذلك.</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights فقط</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>لا توجد إطارات Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>تحميلها</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>لا توجد إطارات Light في ذلك المجلد.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights فقط: تم تخطي 1 إطار ليس Light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>جارٍ التحقق من أنواع الإطارات…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 إطار</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — الإطارات: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.
+انقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10686,6 +10752,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>يحذف الملفات المحددة. لا يمكن التراجع عن ذلك.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights فقط</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>لا توجد إطارات Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>تحميلها</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>لا توجد إطارات Light في ذلك المجلد.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights فقط: تم تخطي 1 إطار ليس Light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>جارٍ التحقق من أنواع الإطارات…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 إطار</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — الإطارات: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.
+انقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.</translation>
     </message>
   </context>
   <context>
@@ -37274,6 +37406,10 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
     <message>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ تلقائي، حسب مستوى الإطار المظلم المقيس</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.</translation>
     </message>
   </context>
   <context>
@@ -85348,6 +85484,10 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>يستبعدها التكديس في كل الأحوال.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. علّم هناك الإطارات التي لا تريدها أو أزلها، ثم أعد الباقي عبر → التكديس: التكامل: لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس. ثم شغّل مرة أخرى.</translation>
     </message>
   </context>
   <context>

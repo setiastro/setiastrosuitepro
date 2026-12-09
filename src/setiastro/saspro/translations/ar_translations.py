@@ -26225,3 +26225,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. علّم هناك الإطارات التي لا تريدها أو أزلها، ثم أعد الباقي عبر → التكديس: التكامل: لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس. ثم شغّل مرة أخرى.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Lights فقط',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.',
+        'No Light Frames': 'لا توجد إطارات Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟',
+        'Load Them': 'تحميلها',
+        'Loads these frames this time. Lights only stays on.': 'يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.',
+        'No light frames in that folder.': 'لا توجد إطارات Light في ذلك المجلد.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights فقط: تم تخطي 1 إطار ليس Light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).',
+        'Checking frame types…': 'جارٍ التحقق من أنواع الإطارات…',
+        '{0} — 1 frame': '{0} — 1 إطار',
+        '{0} — {1} frames': '{0} — الإطارات: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.\nانقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Lights فقط',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.',
+        'No Light Frames': 'لا توجد إطارات Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟',
+        'Load Them': 'تحميلها',
+        'Loads these frames this time. Lights only stays on.': 'يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.',
+        'No light frames in that folder.': 'لا توجد إطارات Light في ذلك المجلد.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights فقط: تم تخطي 1 إطار ليس Light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).',
+        'Checking frame types…': 'جارٍ التحقق من أنواع الإطارات…',
+        '{0} — 1 frame': '{0} — 1 إطار',
+        '{0} — {1} frames': '{0} — الإطارات: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.\nانقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

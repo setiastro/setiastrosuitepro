@@ -25976,3 +25976,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": '停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。在那里标记或移除不需要的子帧，然后用 → 堆叠：整合 把其余的送回：对每个送回的滤镜，送回的子帧就是要叠加的子帧。然后重新运行。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": '红色子帧已标记。标记 (F) 或移除不需要的子帧，然后点击这里：未选中任何项时，所有未标记的子帧都会送回；也可以选中要送回的子帧。对每个送回的滤镜，送回的子帧就是要叠加的子帧，其余的会离开 Stacking Suite 的列表（文件不受影响）。只送回红色子帧只会把它们加回列表。然后重新运行叠加。',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': '仅亮场',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。',
+        'No Light Frames': '没有亮场帧',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': '此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？',
+        'Load Them': '加载它们',
+        'Loads these frames this time. Lights only stays on.': '仅本次加载这些帧。“仅亮场”保持勾选。',
+        'No light frames in that folder.': '该文件夹中没有亮场帧。',
+        "Lights only: skipped 1 frame that isn't a light.": '仅亮场：跳过了 1 个非亮场帧。',
+        "Lights only: skipped {0} frames that aren't lights.": '仅亮场：跳过了 {0} 个非亮场帧。',
+        'Checking frame types…': '正在检查帧类型…',
+        '{0} — 1 frame': '{0} — 1 帧',
+        '{0} — {1} frames': '{0} — {1} 帧',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': '单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。\n右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。',
+    },
+    'BlinkTab': {
+        'Lights only': '仅亮场',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。',
+        'No Light Frames': '没有亮场帧',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': '此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？',
+        'Load Them': '加载它们',
+        'Loads these frames this time. Lights only stays on.': '仅本次加载这些帧。“仅亮场”保持勾选。',
+        'No light frames in that folder.': '该文件夹中没有亮场帧。',
+        "Lights only: skipped 1 frame that isn't a light.": '仅亮场：跳过了 1 个非亮场帧。',
+        "Lights only: skipped {0} frames that aren't lights.": '仅亮场：跳过了 {0} 个非亮场帧。',
+        'Checking frame types…': '正在检查帧类型…',
+        '{0} — 1 frame': '{0} — 1 帧',
+        '{0} — {1} frames': '{0} — {1} 帧',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': '单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。\n右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

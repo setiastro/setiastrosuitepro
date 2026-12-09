@@ -24,7 +24,7 @@ import psutil          # used in bytes_available / compute_safe_chunk
 from typing import List
 from setiastro.saspro.legacy.numba_utils import *
 from setiastro.saspro.debayer import debayer_array
-from setiastro.saspro.file_utils import is_appledouble
+from setiastro.saspro.file_utils import is_appledouble, is_culled_name
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -8378,8 +8378,9 @@ class SubRejectionDialog(QDialog):
             btn.setText(self.tr("Stop and Open Blink"))
             btn.setToolTip(self.tr(
                 "Stop this run and open every sub shown here in Blink, the red ones "
-                "flagged. The red subs leave the Image Integration list: send back any "
-                "you want with → Stacking: Integration, then run again."))
+                "flagged. Flag or remove the subs you don't want there, then send the "
+                "rest back with → Stacking: Integration: for each filter you send, the "
+                "subs sent are the ones stacked. Then run again."))
             return
         btn.setText(self.tr("Apply"))
         if fate == "move":
@@ -9857,13 +9858,17 @@ class StackingSuiteDialog(QDialog):
             # is given, so these frames could land on the Lights tab.) A frame
             # taken off the list this session (Remove Selected, the sub
             # review's Blink choice) comes back, or the run would still leave
-            # it out; one already listed is not listed twice.
+            # it out; one already listed is not listed twice. After the sub
+            # review's Blink choice a send decides each reviewed filter it
+            # covers (_apply_blink_review_send): reviewed subs not sent leave.
             def _k(p):
                 return os.path.normcase(os.path.abspath(p))
+            _kept, n_left_out = self._apply_blink_review_send(paths)
             listed = {_k(p) for p in self._tree_frame_paths(self.reg_tree)}
             paths = [p for p in dict.fromkeys(paths) if p and _k(p) not in listed]
             if not paths:
-                self.update_status("ℹ️ Those frames are already on the Image Integration list.")
+                if not n_left_out:
+                    self.update_status("ℹ️ Those frames are already on the Image Integration list.")
                 self.tabs.setCurrentWidget(self.image_integration_tab)
                 return
             self._unexclude_reg_paths({_k(p) for p in paths})
@@ -11418,7 +11423,7 @@ class StackingSuiteDialog(QDialog):
         if not gone:
             return
         _n_reg, n = self._take_frames_off_lists([], gone)
-        self.update_status(f"🗂️ {n} lights moved away in Blink were taken out of the stack.")
+        self.update_status(f"🗂️ {n} lights moved, deleted or renamed in Blink were taken out of the stack.")
 
     # ── Sub review: what happens to the red subs ─────────────────────────
     # The "Red subs:" choice in SubRejectionDialog. Keep needs nothing here.
@@ -11440,6 +11445,7 @@ class StackingSuiteDialog(QDialog):
             return
         self._pending_sub_disposition = []
         self._sub_review_blink = None
+        self._blink_review_groups = None      # Blink's send-back no longer decides
 
     def _stop_for_sub_review_blink(self) -> bool:
         """True when the review asked to look at the subs in Blink: the caller
@@ -11453,13 +11459,19 @@ class StackingSuiteDialog(QDialog):
 
     def _open_sub_review_in_blink(self):
         """Every sub the review showed, in Blink, the red ones flagged. The red
-        ones leave the Image Integration list (files untouched): Blink's
-        → Stacking: Integration sends back any to stack after all."""
+        ones leave the Image Integration list (files untouched). What Blink's
+        → Stacking: Integration sends back then decides each filter group the
+        review showed (_apply_blink_review_send)."""
         req, self._sub_review_blink = getattr(self, "_sub_review_blink", None), None
         if not req:
             return
-        shown, red = req
-        shown = [p for p in dict.fromkeys(shown) if p and os.path.exists(p)]
+        groups, red = req
+        if not isinstance(groups, dict):
+            groups = {"": list(groups or [])}
+        groups = {g: [p for p in dict.fromkeys(ps or []) if p and os.path.exists(p)]
+                  for g, ps in groups.items()}
+        groups = {g: ps for g, ps in groups.items() if ps}
+        shown = [p for ps in groups.values() for p in ps]
         if not shown:
             return
         mw = self._blink_host()
@@ -11476,8 +11488,8 @@ class StackingSuiteDialog(QDialog):
         if red:
             self._take_frames_off_lists(red, [])
             self.update_status(("🔎 {0} red sub(s) are off the Image Integration list "
-                                "(files untouched). Send back any to stack with Blink's "
-                                "→ Stacking: Integration.").format(len(red)))
+                                "(files untouched).").format(len(red)))
+        self._blink_review_groups = groups
         try:
             blink.framesMoved.connect(self._drop_reviewed_frames)
         except Exception:
@@ -11488,10 +11500,51 @@ class StackingSuiteDialog(QDialog):
         btn = getattr(blink, "send_integ_btn", None)
         if btn is not None:
             QTimer.singleShot(600, lambda b=btn: point_at(b, self.tr(
-                "The red subs are flagged, and they are off the Image Integration list. "
-                "To stack one after all, select it and click here. Frames you move or "
-                "delete from the right-click menu leave the Stacking Suite's lists too. "
-                "Then run the stack again.")) if b.isVisible() else None)
+                "The red subs are flagged. Flag (F) or remove the subs you don't want, "
+                "then click here: with nothing selected every unflagged sub goes back, "
+                "or select the ones to send. For each filter you send, the subs sent "
+                "are the ones stacked and the rest leave the Stacking Suite's lists "
+                "(files untouched). Sending only red subs just adds them. Then run the "
+                "stack again.")) if b.isVisible() else None)
+
+    def _apply_blink_review_send(self, paths) -> tuple:
+        """Blink opened by the sub review sends frames back. For each filter
+        group the review showed:
+          - the send holds a sub of the group that is on the Image Integration
+            list: it is the group's full answer. The subs sent are the ones
+            stacked; the group's other subs leave the Image Integration list
+            and their lights the Lights list (files untouched), as a move from
+            Blink does. Culling more and sending again decides it again.
+          - the send holds only subs that are off the list (a red one picked
+            by hand): they are added, nothing leaves. Rescuing one red sub
+            must not cut its group down to that sub.
+          - nothing of the group in the send: it stays as it is, so filters
+            can be sent one at a time.
+        Returns (kept, left out)."""
+        groups = getattr(self, "_blink_review_groups", None) or {}
+        if not groups:
+            return 0, 0
+
+        def _k(p):
+            return os.path.normcase(os.path.abspath(p))
+        sent = {_k(p) for p in (paths or []) if p}
+        listed = {_k(p) for p in self._tree_frame_paths(self.reg_tree)}
+        kept, left_out, decided = 0, [], []
+        for g, members in groups.items():
+            hits = [m for m in members if _k(m) in sent]
+            if not hits or not any(_k(m) in listed for m in hits):
+                continue
+            decided.append(g or "?")
+            kept += len(hits)
+            left_out += [m for m in members if _k(m) not in sent]
+        if not decided:
+            return 0, 0
+        self.update_status(("✂️ Sub review in Blink, {0}: {1} sub(s) sent back are stacked, "
+                            "{2} left out (files untouched).").format(
+                                ", ".join(decided), kept, len(left_out)))
+        if left_out:
+            self._drop_reviewed_frames(left_out, why="left out")
+        return kept, len(left_out)
 
     def _flag_frames_in_blink(self, blink, paths) -> int:
         """Flag these frames in Blink (as F would), with why in its Quality column."""
@@ -11522,9 +11575,10 @@ class StackingSuiteDialog(QDialog):
                 pass
         return n
 
-    def _drop_reviewed_frames(self, paths):
-        """Frames moved or deleted in Blink: off the Image Integration list, and
-        their lights off the Lights list (those files are not touched)."""
+    def _drop_reviewed_frames(self, paths, why: str = "moved, deleted or renamed"):
+        """Frames moved or deleted in Blink (framesMoved), or left out of what
+        Blink sent back after the sub review: off the Image Integration list,
+        and their lights off the Lights list (files this does not touch)."""
         paths = [p for p in (paths or []) if p]
         if not paths:
             return
@@ -11542,8 +11596,8 @@ class StackingSuiteDialog(QDialog):
                     drop_lights.append(light_keys[k])
         n_reg, n_light = self._take_frames_off_lists(paths, drop_lights)
         if n_reg or n_light:
-            self.update_status(("🗂️ Frames moved away in Blink: {0} off the Image Integration "
-                                "list, {1} light(s) off the Lights list.").format(n_reg, n_light))
+            self.update_status(("🗂️ Frames {0} in Blink: {1} off the Image Integration "
+                                "list, {2} light(s) off the Lights list.").format(why, n_reg, n_light))
 
     @staticmethod
     def _remove_tree_rows(tree, paths) -> list:
@@ -21190,7 +21244,9 @@ class StackingSuiteDialog(QDialog):
         files, minus frames removed this session, without duplicate paths.
         """
         calibrated_folder = os.path.join(self.stacking_directory or "", "Calibrated")
-        entries = list_folder_entries(calibrated_folder, CALIBRATED_EXTS)
+        # A calibrated frame renamed "Bad_..." in Blink was culled: not listed.
+        entries = [e for e in list_folder_entries(calibrated_folder, CALIBRATED_EXTS)
+                   if not is_culled_name(e.path)]
 
         # include manual files, but only if valid extension
         for fp in self.manual_light_files:
@@ -22393,6 +22449,12 @@ class StackingSuiteDialog(QDialog):
             for f in os.listdir(root):
                 if f.lower().endswith(exts) and not is_appledouble(f):
                     paths.append(os.path.join(root, f))
+        # Frames culled by name in Blink (Rename Flagged Images: "Bad_...").
+        culled = [p for p in paths if is_culled_name(p)]
+        if culled:
+            paths = [p for p in paths if not is_culled_name(p)]
+            self.update_status(("⏭️ Left out {0} file(s) named Bad_… (culled in Blink), "
+                                "e.g. {1}.").format(len(culled), os.path.basename(culled[0])))
         # stable order (helps reproducibility + nice UX)
         paths.sort(key=lambda p: (os.path.dirname(p).lower(), os.path.basename(p).lower()))
 
@@ -30640,12 +30702,14 @@ class StackingSuiteDialog(QDialog):
             fate = dlg.disposition()
             if fate == "blink":
                 # The run stops at the caller (_stop_for_sub_review_blink);
-                # nothing is weighted or moved.
-                shown = [fp for g in candidate_groups.values() for fp in g]
+                # nothing is weighted or moved. Kept per filter group: what
+                # Blink sends back decides each group (_apply_blink_review_send).
+                shown = {fname: list(scores_map) for fname, scores_map in candidate_groups.items()}
                 red = list(dlg.rejected_paths())
                 self._sub_review_blink = (shown, red)
                 self.update_status(("🔎 Sub review: stopping so the {0} subs ({1} red) can be "
-                                    "looked at in Blink.").format(len(shown), len(red)))
+                                    "looked at in Blink.").format(
+                                        sum(len(g) for g in shown.values()), len(red)))
                 return len(red)
             # Persist the "start in advanced?" preference so the view the
             # user actually left in is the view they come back to.

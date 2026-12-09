@@ -8756,6 +8756,72 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Hufuta faili zilizochaguliwa. Hili haliwezi kutenduliwa.</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights pekee</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Hakuna Fremu za Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Zipakie</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>Hakuna fremu za light kwenye folda hiyo.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights pekee: imeruka fremu 1 ambayo si light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights pekee: imeruka fremu {0} ambazo si lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Inakagua aina za fremu…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — fremu 1</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — fremu {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
+Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10726,6 +10792,72 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Hufuta faili zilizochaguliwa. Hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights pekee</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Hakuna Fremu za Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Zipakie</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>Hakuna fremu za light kwenye folda hiyo.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights pekee: imeruka fremu 1 ambayo si light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights pekee: imeruka fremu {0} ambazo si lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Inakagua aina za fremu…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — fremu 1</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — fremu {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
+Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
     </message>
   </context>
   <context>
@@ -36351,6 +36483,10 @@ Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</
     <message>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ otomatiki, kwa kiwango cha dark kilichopimwa</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.</translation>
     </message>
   </context>
   <context>
@@ -84721,6 +84857,10 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>Stack inaziacha nje kwa vyovyote vile.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Huko, wekea alama au ondoa subs usizotaka, kisha rudisha zilizobaki kwa → Stacking: Integration: kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack. Kisha endesha tena.</translation>
     </message>
   </context>
   <context>

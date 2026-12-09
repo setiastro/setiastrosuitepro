@@ -25734,3 +25734,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Пометьте или уберите там ненужные кадры, затем верните остальные кнопкой → Stacking Suite: Сложение: для каждого отправленного фильтра складываются именно отправленные кадры. Затем запустите снова.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Красные кадры помечены. Пометьте (F) или уберите ненужные кадры, затем нажмите здесь: без выделения возвращаются все непомеченные кадры, или выберите те, что нужно отправить. Для каждого отправленного фильтра складываются отправленные кадры, а остальные уходят из списков Stacking Suite (файлы не трогаются). Если отправить только красные кадры, они просто добавятся. Затем запустите сложение снова.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Только лайты',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.',
+        'No Light Frames': 'Нет лайтов',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?',
+        'Load Them': 'Загрузить их',
+        'Loads these frames this time. Lights only stays on.': 'Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.',
+        'No light frames in that folder.': 'В этой папке нет лайтов.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Только лайты: пропущен 1 кадр, не являющийся лайтом.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Только лайты: пропущено кадров, не являющихся лайтами: {0}.',
+        'Checking frame types…': 'Проверка типов кадров…',
+        '{0} — 1 frame': '{0} — 1 кадр',
+        '{0} — {1} frames': '{0} — кадров: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.\nПравый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Только лайты',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.',
+        'No Light Frames': 'Нет лайтов',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?',
+        'Load Them': 'Загрузить их',
+        'Loads these frames this time. Lights only stays on.': 'Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.',
+        'No light frames in that folder.': 'В этой папке нет лайтов.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Только лайты: пропущен 1 кадр, не являющийся лайтом.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Только лайты: пропущено кадров, не являющихся лайтами: {0}.',
+        'Checking frame types…': 'Проверка типов кадров…',
+        '{0} — 1 frame': '{0} — 1 кадр',
+        '{0} — {1} frames': '{0} — кадров: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.\nПравый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

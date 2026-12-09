@@ -25904,3 +25904,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。不要なサブフレームはそこでフラグを付けるかリストから外し、残りを → Stacking: 結合 で戻してください。戻したフィルターごとに、戻したサブフレームだけがスタックされます。その後、もう一度実行してください。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": '赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'ライトのみ',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。',
+        'No Light Frames': 'ライトフレームがありません',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？',
+        'Load Them': '読み込む',
+        'Loads these frames this time. Lights only stays on.': '今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。',
+        'No light frames in that folder.': 'そのフォルダーにライトフレームはありません。',
+        "Lights only: skipped 1 frame that isn't a light.": 'ライトのみ: ライトではないフレーム 1 枚をスキップしました。',
+        "Lights only: skipped {0} frames that aren't lights.": 'ライトのみ: ライトではないフレーム {0} 枚をスキップしました。',
+        'Checking frame types…': 'フレームの種類を確認しています…',
+        '{0} — 1 frame': '{0} — 1 フレーム',
+        '{0} — {1} frames': '{0} — {1} フレーム',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。\nフレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。',
+    },
+    'BlinkTab': {
+        'Lights only': 'ライトのみ',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。',
+        'No Light Frames': 'ライトフレームがありません',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？',
+        'Load Them': '読み込む',
+        'Loads these frames this time. Lights only stays on.': '今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。',
+        'No light frames in that folder.': 'そのフォルダーにライトフレームはありません。',
+        "Lights only: skipped 1 frame that isn't a light.": 'ライトのみ: ライトではないフレーム 1 枚をスキップしました。',
+        "Lights only: skipped {0} frames that aren't lights.": 'ライトのみ: ライトではないフレーム {0} 枚をスキップしました。',
+        'Checking frame types…': 'フレームの種類を確認しています…',
+        '{0} — 1 frame': '{0} — 1 フレーム',
+        '{0} — {1} frames': '{0} — {1} フレーム',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。\nフレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

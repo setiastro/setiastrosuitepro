@@ -26266,3 +26266,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados. Marque o quite allí los subs que no quiera y devuelva el resto con → Apilado: Integración: para cada filtro que envíe, los subs enviados son los que se apilan. Luego vuelva a ejecutar.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Los subs en rojo están marcados. Marque (F) o quite los subs que no quiera y haga clic aquí: sin nada seleccionado vuelve cada sub sin marcar, o seleccione los que quiere enviar. Para cada filtro que envíe, los subs enviados son los que se apilan y el resto sale de las listas de la Suite de Apilado (archivos intactos). Enviar solo subs en rojo únicamente los añade. Luego vuelva a ejecutar el apilado.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Solo lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.',
+        'No Light Frames': 'No hay lights',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?',
+        'Load Them': 'Cargarlos',
+        'Loads these frames this time. Lights only stays on.': 'Carga estos cuadros esta vez. Solo lights sigue activado.',
+        'No light frames in that folder.': 'No hay lights en esa carpeta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Solo lights: se omitió 1 cuadro que no es un light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Solo lights: se omitieron {0} cuadros que no son lights.',
+        'Checking frame types…': 'Comprobando los tipos de cuadro…',
+        '{0} — 1 frame': '{0} — 1 cuadro',
+        '{0} — {1} frames': '{0} — {1} cuadros',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.\nHaga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Solo lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.',
+        'No Light Frames': 'No hay lights',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?',
+        'Load Them': 'Cargarlos',
+        'Loads these frames this time. Lights only stays on.': 'Carga estos cuadros esta vez. Solo lights sigue activado.',
+        'No light frames in that folder.': 'No hay lights en esa carpeta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Solo lights: se omitió 1 cuadro que no es un light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Solo lights: se omitieron {0} cuadros que no son lights.',
+        'Checking frame types…': 'Comprobando los tipos de cuadro…',
+        '{0} — 1 frame': '{0} — 1 cuadro',
+        '{0} — {1} frames': '{0} — {1} cuadros',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.\nHaga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

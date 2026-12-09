@@ -8834,6 +8834,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Удаляет выбранные файлы. Это действие нельзя отменить.</translation>
     </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Только лайты</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Нет лайтов</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Загрузить их</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>В этой папке нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Только лайты: пропущен 1 кадр, не являющийся лайтом.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Только лайты: пропущено кадров, не являющихся лайтами: {0}.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Проверка типов кадров…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 кадр</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — кадров: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
+Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -33555,6 +33621,10 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>✓ auto, by measured dark level</source>
       <translation>✓ авто, по измеренному уровню дарка</translation>
     </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Красные кадры помечены. Пометьте (F) или уберите ненужные кадры, затем нажмите здесь: без выделения возвращаются все непомеченные кадры, или выберите те, что нужно отправить. Для каждого отправленного фильтра складываются отправленные кадры, а остальные уходят из списков Stacking Suite (файлы не трогаются). Если отправить только красные кадры, они просто добавятся. Затем запустите сложение снова.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -44354,6 +44424,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Удаляет выбранные файлы. Это действие нельзя отменить.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Только лайты</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Нет лайтов</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Загрузить их</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>В этой папке нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Только лайты: пропущен 1 кадр, не являющийся лайтом.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Только лайты: пропущено кадров, не являющихся лайтами: {0}.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Проверка типов кадров…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 кадр</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — кадров: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
+Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
     </message>
   </context>
   <context>
@@ -83430,6 +83566,10 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>The stack leaves them out either way.</source>
       <translation>Стек исключает их в любом случае.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Пометьте или уберите там ненужные кадры, затем верните остальные кнопкой → Stacking Suite: Сложение: для каждого отправленного фильтра складываются именно отправленные кадры. Затем запустите снова.</translation>
     </message>
   </context>
   <context>

@@ -25872,3 +25872,65 @@ _ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। वहाँ जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें या हटाएँ, फिर बाकी को → स्टैकिंग: एकीकरण से वापस भेजें: भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं। फिर दोबारा चलाएँ।',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'केवल लाइट्स',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।',
+        'No Light Frames': 'कोई लाइट फ़्रेम नहीं',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?',
+        'Load Them': 'इन्हें लोड करें',
+        'Loads these frames this time. Lights only stays on.': 'इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।',
+        'No light frames in that folder.': 'उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।',
+        "Lights only: skipped 1 frame that isn't a light.": 'केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।',
+        "Lights only: skipped {0} frames that aren't lights.": 'केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।',
+        'Checking frame types…': 'फ़्रेम प्रकार जाँचे जा रहे हैं…',
+        '{0} — 1 frame': '{0} — 1 फ़्रेम',
+        '{0} — {1} frames': '{0} — {1} फ़्रेम',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।\nनाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।',
+    },
+    'BlinkTab': {
+        'Lights only': 'केवल लाइट्स',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।',
+        'No Light Frames': 'कोई लाइट फ़्रेम नहीं',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?',
+        'Load Them': 'इन्हें लोड करें',
+        'Loads these frames this time. Lights only stays on.': 'इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।',
+        'No light frames in that folder.': 'उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।',
+        "Lights only: skipped 1 frame that isn't a light.": 'केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।',
+        "Lights only: skipped {0} frames that aren't lights.": 'केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।',
+        'Checking frame types…': 'फ़्रेम प्रकार जाँचे जा रहे हैं…',
+        '{0} — 1 frame': '{0} — 1 फ़्रेम',
+        '{0} — {1} frames': '{0} — {1} फ़्रेम',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।\nनाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
