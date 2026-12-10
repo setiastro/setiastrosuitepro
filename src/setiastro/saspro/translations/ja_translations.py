@@ -25778,3 +25778,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "スクリプトメニューは名前が '_' または '.' で始まるファイルをスキップします",
+        "Python can't read it (line {0}: {1})": 'Python で読み込めません（{0} 行目: {1}）',
+        'it could not be read ({0})': '読み込めませんでした（{0}）',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'スクリプトメニューが呼び出す run(ctx) 関数がありません',
+        'Add Script': 'スクリプトを追加',
+        'it is not a file': 'ファイルではありません',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': '何も追加されませんでした。SASpro のスクリプトは run(ctx) 関数を持つ .py ファイルです。\n\n{0}',
+        'Add {0} to the Scripts menu?': '{0} をスクリプトメニューに追加しますか？',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'これら {0} 個のスクリプトをスクリプトメニューに追加しますか？\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけを追加してください。',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'スクリプトフォルダには既に別の {0} があります。追加すると置き換えられます。',
+        'Not added:\n{0}': '追加されなかったもの:\n{0}',
+        'Add and Run': '追加して実行',
+        'Copies it to your Scripts folder, then runs it.': 'スクリプトフォルダにコピーしてから実行します。',
+        'Add': '追加',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'スクリプトフォルダにコピーします。スクリプトメニューからいつでも実行できます。',
+        'Add Scripts': 'スクリプトを追加',
+        'Copies them to your Scripts folder.': 'スクリプトフォルダにコピーします。',
+        'Cancel': 'キャンセル',
+        'These could not be copied to your Scripts folder:\n{0}': '次のファイルをスクリプトフォルダにコピーできませんでした:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} はスクリプトフォルダにありますが、SASpro で読み込めませんでした。エラーはログにあります。',
+        'Added to Scripts & Workflows > Scripts: {0}': 'スクリプトとワークフロー > スクリプト に追加しました: {0}',
+        'They are in the Scripts menu, under Samples.': 'スクリプトメニューの Samples にあります。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'スクリプトを追加...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。',
+        'Add Script': 'スクリプトを追加',
+        'Python scripts (*.py)': 'Python スクリプト (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'スクリプトを追加...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '「{0}」と「{1}」は同じフィルターかもしれません',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '「{0}」はデュアルバンドフィルターであることは示しますが、どの輝線を通すかは示しません。そのため、別名の {1} フィルターかもしれませんし、別のデュアルバンドフィルターかもしれません。',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'どちらの名前も、そのデュアルバンドフィルターがどの輝線を通すかを示していません。そのため、同じフィルターの 2 通りの書き方かもしれませんし、2 つの別のフィルターかもしれません。',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'どちらも {0} フィルターを表していますが、書き方が異なります。2 つの撮影ソフトが同じフィルターに付けた名前か、2 つの別のフィルターです。',
+        'Loaded: {0}.': '読み込み済み: {0}。',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'まとめてスタックすると 1 枚のマスターになります。分けたままなら、名前ごとにマスターができます。',
+        'Run anyway to keep them apart.': 'そのまま実行すると、分けたままになります。',
+        'Stack Them Together': 'まとめてスタック',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'これらのライトが読み込まれている間、両方の名前を 1 つのフィルターとしてまとめます。',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'フィルターは 1 つ、それとも 2 つ？',
+        "Are '{0}' and '{1}' the same filter?": '「{0}」と「{1}」は同じフィルターですか？',
+        'Same Filter: Stack Together': '同じフィルター: まとめてスタック',
+        "One group, named '{0}'.": '「{0}」という名前の 1 つのグループ。',
+        'Different Filters: Keep Apart': '別のフィルター: 分けたままにする',
+        'One master for each name.': '名前ごとに 1 枚のマスター。',
+        'Decide Later': '後で決める',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} 秒',
+        'gain {0:g}': 'ゲイン {0:g}',
+        'A loaded master matches these frames: pick it in the list.': '読み込み済みのマスターにこれらのフレームに合うものがあります。リストで選んでください。',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': '{0} に合う読み込み済みのマスターダークはありません。その条件で撮ったダークから作成するか、このマスターのまま実行してください。',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': '{0} に合う読み込み済みのマスターフラットはありません。その条件で撮ったフラットから作成するか、このマスターのまま実行してください。',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': '露出、ゲイン、温度の異なるダークは誤った量の暗電流を差し引くため、ホットピクセルやアンプグローが残るか、引かれすぎます。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'フィルター、サイズ、ゲインの異なるフラットは、誤った周辺減光とゴミを補正します。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': '以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、そのままにしてください。',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': '以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、それでも実行して現状のままスタックしてください。',
+        'Show these warnings before each run': '実行のたびにこれらの警告を表示',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'チェックを外すと、このウィンドウを出さずに実行を開始します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの警告が表示されます。「スタッキング設定 > 一般」で再びオンにできます。',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': '実行のたびに問題を警告',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": '「フルパイプラインを実行」、「ライトをキャリブレーション」、\n「画像の位置合わせと統合」または「位置合わせをスキップして統合」の開始前に、\nSASpro はこのスタックの品質を下げるもの (フレームが少なすぎる場合の ESD やカッパシグマ、\n拒否なし、SNR 重み付け、バイアスの二重減算、ライトに合わないマスターダークやフラット…) を、\nそれぞれ修正方法付きで一覧表示します。\n\nオフ: すぐに実行を開始します。「パイプライン」ページには引き続き表示されます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': '赤いサブフレーム:',
+        'Keep the files, leave them out of this stack (recommended)': 'ファイルは残し、このスタックから除外 (推奨)',
+        'Move them to a folder after stacking': 'スタック後にフォルダーへ移動',
+        'Delete them permanently after stacking': 'スタック後に完全に削除',
+        'Stop stacking and look at them in Blink': 'スタックを止めて Blink で確認',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": '赤いサブフレームの扱い。\n保持: このスタックから除外するだけで、ファイルはそのままです。\n移動 / 削除: スタックの書き出し後に、元のライトファイルと SASpro のキャリブレーション済みコピーに対して行います。\nBlink: この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。',
+        'Stop and Open Blink': '停止して Blink を開く',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。赤いサブフレームは画像統合のリストから外れます。使いたいものは → Stacking: 結合 で戻してから、もう一度実行してください。',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": '赤いサブフレームをこのスタックから除外し、スタックの書き出し後に選んだフォルダーへ移動します: 元のライトファイルと SASpro のキャリブレーション済みコピー。「キャンセル」ではすべてのサブフレームをスタックします。',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": '赤いサブフレームをこのスタックから除外し、スタックの書き出し後に削除します: 元のライトファイルと SASpro のキャリブレーション済みコピー。元に戻せません。「キャンセル」ではすべてのサブフレームをスタックします。',
+        'Move the Red Subs To': '赤いサブフレームの移動先',
+        'Delete Red Subs': '赤いサブフレームを削除',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'このスタックの書き出し後に、赤いサブフレーム {0} 枚を完全に削除しますか？\n\n元のライトファイルと SASpro のキャリブレーション済みコピーが削除されます。元に戻せません。',
+        'Delete After Stacking': 'スタック後に削除',
+        'The stack leaves them out either way.': 'どちらにしてもスタックからは除外されます。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": '赤いサブフレームにはフラグが付き、画像統合のリストから外れています。それでもスタックしたいものは、選択してここをクリックしてください。右クリックメニューで移動または削除したフレームは、Stacking Suite のリストからも外れます。その後、スタックをもう一度実行してください。',
+        'Sub review: below the red line': 'サブフレーム確認: 赤い線より下',
+        '✓ auto, by measured dark level': '✓ 自動、測定したダーク レベルで',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。不要なサブフレームはそこでフラグを付けるかリストから外し、残りを → Stacking: 結合 で戻してください。戻したフィルターごとに、戻したサブフレームだけがスタックされます。その後、もう一度実行してください。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": '赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'ライトのみ',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。',
+        'No Light Frames': 'ライトフレームがありません',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？',
+        'Load Them': '読み込む',
+        'Loads these frames this time. Lights only stays on.': '今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。',
+        'No light frames in that folder.': 'そのフォルダーにライトフレームはありません。',
+        "Lights only: skipped 1 frame that isn't a light.": 'ライトのみ: ライトではないフレーム 1 枚をスキップしました。',
+        "Lights only: skipped {0} frames that aren't lights.": 'ライトのみ: ライトではないフレーム {0} 枚をスキップしました。',
+        'Checking frame types…': 'フレームの種類を確認しています…',
+        '{0} — 1 frame': '{0} — 1 フレーム',
+        '{0} — {1} frames': '{0} — {1} フレーム',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。\nフレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。',
+    },
+    'BlinkTab': {
+        'Lights only': 'ライトのみ',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。',
+        'No Light Frames': 'ライトフレームがありません',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？',
+        'Load Them': '読み込む',
+        'Loads these frames this time. Lights only stays on.': '今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。',
+        'No light frames in that folder.': 'そのフォルダーにライトフレームはありません。',
+        "Lights only: skipped 1 frame that isn't a light.": 'ライトのみ: ライトではないフレーム 1 枚をスキップしました。',
+        "Lights only: skipped {0} frames that aren't lights.": 'ライトのみ: ライトではないフレーム {0} 枚をスキップしました。',
+        'Checking frame types…': 'フレームの種類を確認しています…',
+        '{0} — 1 frame': '{0} — 1 フレーム',
+        '{0} — {1} frames': '{0} — {1} フレーム',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。\nフレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "オンにすると、新しくロードしたビューの名前を FITS ヘッダーから付けます。\n例: OBJECT=ngc660galaxy + FILTER=G から 'ngc660galaxy_G' のように\nし、次のような生のファイル名\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked' は使用しません。\n\nオフにするとファイル名全体をビューのタイトルとして表示します (以前の\n動作)。新しくロードしたものにのみ影響します — 既に開いているビューは\n現在のタイトルを保持します。\n\n[カスタマイズ] で、名前に含める項目とその順序を選べます。",
+        'Customize...': 'カスタマイズ...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'ビュー名に含める項目 (天体、フィルター、露出、\nスタック枚数、日付、カメラなど)、その順序、および\n項目間の区切り文字を選びます。',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'スマートなビュー名',
+        'Frames stacked': 'スタック枚数',
+        'Total integration': '総露出時間',
+        'Sensor temperature': 'センサー温度',
+        'Processing tags from the file name': 'ファイル名の処理タグ',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'ビュー名に含める項目にチェックを入れます。ドラッグするか、[上へ移動] と [下へ移動] で順序を設定します。画像のヘッダーにない項目は省かれます。',
+        'Separator:': '区切り文字:',
+        'Example:': '例:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': '[天体] にチェックがあり、画像に天体名がない場合、そのビューはファイル名のままです。名前が変わるのは今後開く画像だけで、開いているビューは現在の名前を保持します。',
+        'Tick at least one part besides the processing tags.': '処理タグ以外に少なくとも 1 つの項目にチェックを入れてください。',
+        'Underscore ( _ )': 'アンダースコア ( _ )',
+        'Hyphen ( - )': 'ハイフン ( - )',
+        'Active image:': 'アクティブな画像:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'ファイル名に含まれる starless、crop、drizzle、mask などの語。スターレスのコピーがマスターと同じ名前にならないようにします。',
+        '(not enough in its header: keeps its file name)': '(ヘッダーの情報が不足: ファイル名のまま)',
+        'From the {0} header card.': 'ヘッダーカード {0} から。',
+        'Object': '天体',
+        'Filter': 'フィルター',
+        'Exposure': '露出',
+        'Date': '日付',
+        'Telescope': '望遠鏡',
+        'Camera': 'カメラ',
+        'Gain': 'ゲイン',
+        'Binning': 'ビニング',
+        'Move Up': '上へ移動',
+        'Move Down': '下へ移動',
+        'Space': 'スペース',
+        'OK': 'OK',
+        'Cancel': 'キャンセル',
+        'Restore Defaults': '既定値に戻す',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'ブラシのサイズ (画像ピクセル)。プレビューに赤い円で表示されます (Blemish Blaster モードと消しゴムモード)。Blemish の修復は円の内側をすべて作り直します。[ と ] キーで 2 px ずつ変更できます。',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': '柔らかい縁 (ブラシサイズに対する割合)。Blemish: 赤い円の内側はすべて作り直され、点線の円までの帯が元の画像へとフェードして戻ります。欠陥の周りのグローやハローが円盤状に見える場合は値を上げてください。0% では円でぴったり止まります。消しゴムと Linear Blaster: ブラシまたは帯の柔らかい縁。0% = 硬い縁、100% = 中心から完全にフェード。',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': '円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': '海を青で塗る',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": '月の海を水色で塗ります。LROC による月の海の地図 (Nelson ほか、2014) に基づきます。\n塗りの抜けは、海の中にある高地の島とクレーターの放出物です。\n「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを塗ります。\n「注釈付き画像を作成」では画像に描き込まれます。',
+        'Crater circles': 'クレーターの円',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'ラベル付きの各クレーターの縁を黄色の円で描きます (月の周縁に近いほど扁平に見えます)。\nオフ: 名前は残り、円は描きません。「注釈付き画像を作成」もこれに従います。',
+        'Maria borders': '海の境界線',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": '月の海の境界を青で描きます。塗りと同じ LROC の地図に基づき、塗りの有無にかかわらず使えます。\n「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを描きます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': '輝度を再結合',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': '画像全体のプレビュー。マウスホイールでズーム、ドラッグでパンします。分割モードでは境界線をドラッグします。',
+        'Zoom Out': 'ズームアウト',
+        'Zoom In': 'ズームイン',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': '画像全体をプレビューに合わせ、ウィンドウのサイズを変えても合わせた状態を保ちます。',
+        'Auto-stretch preview': '自動ストレッチ プレビュー',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': '線形（未ストレッチ）データが見えるようにプレビューをストレッチします。表示のみで、画像自体はストレッチされません。画像が線形に見えるときはオンになります。',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': '輝度が置き換えられるカラー画像です。別の画像を使うには、その画像のウィンドウをクリックしてから「輝度を再結合」をもう一度開いてください。',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': '輝度の重み付けプロファイル:\nY の計算/置換時に R、G、B をどう重み付けするかを制御します。\nセンサーのデータには一致するセンサーを選択してください。Rec.709 が無難な既定値です。',
+        'Blend strength  (1.0 = full L replacement):': 'ブレンド強度  (1.0 = L を完全に置換):',
+        '▶  Advanced': '▶  詳細設定',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': '彩度ブースト  (0.0 = 変化なし、再結合の前に適用):\nL を置く前に色を豊かにします — 新しい輝度を歪めることはありません。\n負の値で彩度を下げます。',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'クロミナンス NR  (σ px、0.0 = 無効、再結合の前に適用):\nCb/Cr のみをぼかします — 輝度のディテールを保ちながらカラーノイズを低減します。\n一般的な範囲: 0.5–3.0 px。',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'ノイズフロアのペデスタル  (0.05 = 既定の 5% 持ち上げ):\n深いシャドウでのゼロ付近の色相の偏りを防ぎます。\n0.0 = 無効 (純粋な線形スケーリング)。',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'ハイライトのソフトニー  (0.0 = 無効):\n明るすぎるスケーリングを圧縮してハイライトを保護します。',
+        'Apply': '適用',
+        'Recombine the full-resolution image as one undoable step, then close.': 'フル解像度の画像を 1 つの元に戻せるステップとして再結合し、閉じます。',
+        'Close': '閉じる',
+        'Applying…': '適用中…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '「輝度を再結合」は輝度画像をカラー画像に組み込むものですが、この画像はモノクロです。カラー (RGB) 画像をクリックしてから、もう一度実行してください。',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': '「輝度を再結合」には輝度 (L) として使う 2 枚目の開いている画像 (通常はモノクロ) が必要ですが、開かれていません。',
+        'Fit': 'フィット',
+        'Luminance source:': '輝度ソース:',
+        '▼  Advanced': '▼  詳細設定',
+        'No luminance image is open. Open one to use as the source.': '輝度画像が開かれていません。ソースとして使う画像を開いてください。',
+        'Updating preview…': 'プレビューを更新中…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。',
+        'Active window has no image.': 'アクティブなウィンドウに画像がありません。',
+        'Target image: {0}': '対象画像: {0}',
+        'Open Luminance Image…': '輝度画像を開く…',
+        'Opens the L image, then comes back here to recombine it.': 'L 画像を開いてから、ここに戻って再結合します。',
+        'Preview failed: {0}': 'プレビューに失敗しました: {0}',
+        'Failed: {0}': '失敗: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。\n画像に直接ドロップするとヘッドレスで適用します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

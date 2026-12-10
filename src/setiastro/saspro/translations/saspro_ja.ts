@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>ソース A はモノクロ画像のプレビューで、ソース B はカラーです。結果はカラーになるため、プレビューには戻せません。プリセットは画像全体にドロップしてください。</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>スクリプトを追加...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python スクリプト (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7211,6 +7227,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>プレビュー上: 欠陥をクリックして修復します。ブラシサイズ: [ と ]。ホイールでズーム、スペースキーを押しながらドラッグでパンします。</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>ブラシのサイズ (画像ピクセル)。プレビューに赤い円で表示されます (Blemish Blaster モードと消しゴムモード)。Blemish の修復は円の内側をすべて作り直します。[ と ] キーで 2 px ずつ変更できます。</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>柔らかい縁 (ブラシサイズに対する割合)。Blemish: 赤い円の内側はすべて作り直され、点線の円までの帯が元の画像へとフェードして戻ります。欠陥の周りのグローやハローが円盤状に見える場合は値を上げてください。0% では円でぴったり止まります。消しゴムと Linear Blaster: ブラシまたは帯の柔らかい縁。0% = 硬い縁、100% = 中心から完全にフェード。</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8563,6 +8591,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>選択したファイルを削除します。この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>ライトのみ</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>ライトフレームがありません</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>読み込む</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>そのフォルダーにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>ライトのみ: ライトではないフレーム 1 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>ライトのみ: ライトではないフレーム {0} 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>フレームの種類を確認しています…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 フレーム</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} フレーム</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
+フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
     </message>
   </context>
   <context>
@@ -10566,6 +10660,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>選択したファイルを削除します。この操作は元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → ライトタブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>選択したフレームを Stacking Suite → 画像結合タブへ送ります。何も選択していない場合は、フラグの付いていないすべてのフレームを送ります。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>送るものがありません: ここのフレームはすべてフラグ付きです。送るフレームを選択するか、いくつかのフラグを外してください (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>ライトのみ</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>「ディレクトリを選択」はライトフレームだけを読み込みます。フォルダー内のフラット、ダーク、バイアス、マスターは除外されます。フレームの種類は、まずヘッダー (IMAGETYP)、次にそのフレームがあるサブフォルダーの名前 (Lights、Flats、Darks、Bias)、最後にファイル名で判断します。どれでも判別できないフレームは読み込まれます。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>ライトフレームがありません</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>このフォルダーの {0} 枚のフレームはどれもライトではありません (フラット、ダーク、バイアス、マスターのいずれか)。「ライトのみ」がオンになっています。それでも読み込みますか？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>読み込む</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>今回だけこれらのフレームを読み込みます。「ライトのみ」はオンのままです。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>そのフォルダーにライトフレームはありません。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>ライトのみ: ライトではないフレーム 1 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>ライトのみ: ライトではないフレーム {0} 枚をスキップしました。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>フレームの種類を確認しています…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 フレーム</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} フレーム</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
+フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
     </message>
   </context>
   <context>
@@ -25644,6 +25804,40 @@ Nothing changed: SASpro still uses {1}.</source>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>ステータス: 不完全 (コアモデルファイル {0}/{1})</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>オンにすると、新しくロードしたビューの名前を FITS ヘッダーから付けます。
+例: OBJECT=ngc660galaxy + FILTER=G から 'ngc660galaxy_G' のように
+し、次のような生のファイル名
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked' は使用しません。
+
+オフにするとファイル名全体をビューのタイトルとして表示します (以前の
+動作)。新しくロードしたものにのみ影響します — 既に開いているビューは
+現在のタイトルを保持します。
+
+[カスタマイズ] で、名前に含める項目とその順序を選べます。</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>カスタマイズ...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>ビュー名に含める項目 (天体、フィルター、露出、
+スタック枚数、日付、カメラなど)、その順序、および
+項目間の区切り文字を選びます。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -36027,6 +36221,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>オフ · デュアルバンドのライト: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>フィルターは 1 つ、それとも 2 つ？</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>「{0}」と「{1}」は同じフィルターですか？</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>同じフィルター: まとめてスタック</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>「{0}」という名前の 1 つのグループ。</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>別のフィルター: 分けたままにする</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>名前ごとに 1 枚のマスター。</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>後で決める</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>実行のたびに問題を警告</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>「フルパイプラインを実行」、「ライトをキャリブレーション」、
+「画像の位置合わせと統合」または「位置合わせをスキップして統合」の開始前に、
+SASpro はこのスタックの品質を下げるもの (フレームが少なすぎる場合の ESD やカッパシグマ、
+拒否なし、SNR 重み付け、バイアスの二重減算、ライトに合わないマスターダークやフラット…) を、
+それぞれ修正方法付きで一覧表示します。
+
+オフ: すぐに実行を開始します。「パイプライン」ページには引き続き表示されます。</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>赤いサブフレームにはフラグが付き、画像統合のリストから外れています。それでもスタックしたいものは、選択してここをクリックしてください。右クリックメニューで移動または削除したフレームは、Stacking Suite のリストからも外れます。その後、スタックをもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>サブフレーム確認: 赤い線より下</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ 自動、測定したダーク レベルで</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -39409,6 +39667,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>時系列サブから変光星と系外惑星のトランジットを探す</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>スクリプトを追加...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>このメニューにスクリプト（.py ファイル）を追加します。.py ファイルを SASpro にドロップしても同じです。</translation>
     </message>
   </context>
   <context>
@@ -76210,6 +76476,108 @@ Already existed:
       <source>Later</source>
       <translation>後で</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>スクリプトメニューは名前が '_' または '.' で始まるファイルをスキップします</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python で読み込めません（{0} 行目: {1}）</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>読み込めませんでした（{0}）</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>スクリプトメニューが呼び出す run(ctx) 関数がありません</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>ファイルではありません</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>何も追加されませんでした。SASpro のスクリプトは run(ctx) 関数を持つ .py ファイルです。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>{0} をスクリプトメニューに追加しますか？</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>これら {0} 個のスクリプトをスクリプトメニューに追加しますか？
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>スクリプトは Python プログラムで、SASpro がこのコンピューターでできることは何でも実行できます。信頼できる人のスクリプトだけを追加してください。</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>スクリプトフォルダには既に別の {0} があります。追加すると置き換えられます。</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>追加されなかったもの:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>追加して実行</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>スクリプトフォルダにコピーしてから実行します。</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>スクリプトフォルダにコピーします。スクリプトメニューからいつでも実行できます。</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>スクリプトを追加</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>スクリプトフォルダにコピーします。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>次のファイルをスクリプトフォルダにコピーできませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} はスクリプトフォルダにありますが、SASpro で読み込めませんでした。エラーはログにあります。</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>スクリプトとワークフロー &gt; スクリプト に追加しました: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>スクリプトメニューの Samples にあります。</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -84059,6 +84427,80 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>しきい値を正確に入力します。赤い線がその位置に移動します。Enter キーを押すか、ボックスからフォーカスが外れると適用されます。</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>赤いサブフレーム:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>ファイルは残し、このスタックから除外 (推奨)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>スタック後にフォルダーへ移動</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>スタック後に完全に削除</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>スタックを止めて Blink で確認</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>赤いサブフレームの扱い。
+保持: このスタックから除外するだけで、ファイルはそのままです。
+移動 / 削除: スタックの書き出し後に、元のライトファイルと SASpro のキャリブレーション済みコピーに対して行います。
+Blink: この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>停止して Blink を開く</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。赤いサブフレームは画像統合のリストから外れます。使いたいものは → Stacking: 結合 で戻してから、もう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>赤いサブフレームをこのスタックから除外し、スタックの書き出し後に選んだフォルダーへ移動します: 元のライトファイルと SASpro のキャリブレーション済みコピー。「キャンセル」ではすべてのサブフレームをスタックします。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>赤いサブフレームをこのスタックから除外し、スタックの書き出し後に削除します: 元のライトファイルと SASpro のキャリブレーション済みコピー。元に戻せません。「キャンセル」ではすべてのサブフレームをスタックします。</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>赤いサブフレームの移動先</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>赤いサブフレームを削除</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>このスタックの書き出し後に、赤いサブフレーム {0} 枚を完全に削除しますか？
+
+元のライトファイルと SASpro のキャリブレーション済みコピーが削除されます。元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>スタック後に削除</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>どちらにしてもスタックからは除外されます。</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>この実行を止め、ここに表示されたすべてのサブフレームを Blink で開きます (赤いものにはフラグ付き)。不要なサブフレームはそこでフラグを付けるかリストから外し、残りを → Stacking: 結合 で戻してください。戻したフィルターごとに、戻したサブフレームだけがスタックされます。その後、もう一度実行してください。</translation>
     </message>
   </context>
   <context>
@@ -98579,6 +99021,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>距離の計測: 「計測」を押して画像上をドラッグするか、いつでも Shift+ドラッグします。地形を右クリックすると詳細を表示します。</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>海を青で塗る</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>月の海を水色で塗ります。LROC による月の海の地図 (Nelson ほか、2014) に基づきます。
+塗りの抜けは、海の中にある高地の島とクレーターの放出物です。
+「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを塗ります。
+「注釈付き画像を作成」では画像に描き込まれます。</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>クレーターの円</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>ラベル付きの各クレーターの縁を黄色の円で描きます (月の周縁に近いほど扁平に見えます)。
+オフ: 名前は残り、円は描きません。「注釈付き画像を作成」もこれに従います。</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>海の境界線</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>月の海の境界を青で描きます。塗りと同じ LROC の地図に基づき、塗りの有無にかかわらず使えます。
+「夜側にもラベルを表示」をオンにしない限り、日の当たる部分だけを描きます。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -100878,6 +101354,86 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>「統合前にデュアルバンド OSC を分割」と「高度なデュアル NB 分離」のチェックを外します (保存されます)。</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>「{0}」と「{1}」は同じフィルターかもしれません</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>「{0}」はデュアルバンドフィルターであることは示しますが、どの輝線を通すかは示しません。そのため、別名の {1} フィルターかもしれませんし、別のデュアルバンドフィルターかもしれません。</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>どちらの名前も、そのデュアルバンドフィルターがどの輝線を通すかを示していません。そのため、同じフィルターの 2 通りの書き方かもしれませんし、2 つの別のフィルターかもしれません。</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>どちらも {0} フィルターを表していますが、書き方が異なります。2 つの撮影ソフトが同じフィルターに付けた名前か、2 つの別のフィルターです。</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>読み込み済み: {0}。</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>まとめてスタックすると 1 枚のマスターになります。分けたままなら、名前ごとにマスターができます。</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>そのまま実行すると、分けたままになります。</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>まとめてスタック</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>これらのライトが読み込まれている間、両方の名前を 1 つのフィルターとしてまとめます。</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>ゲイン {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>読み込み済みのマスターにこれらのフレームに合うものがあります。リストで選んでください。</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>{0} に合う読み込み済みのマスターダークはありません。その条件で撮ったダークから作成するか、このマスターのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>{0} に合う読み込み済みのマスターフラットはありません。その条件で撮ったフラットから作成するか、このマスターのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>露出、ゲイン、温度の異なるダークは誤った量の暗電流を差し引くため、ホットピクセルやアンプグローが残るか、引かれすぎます。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>フィルター、サイズ、ゲインの異なるフラットは、誤った周辺減光とゴミを補正します。下で別のマスターを選ぶか、表示されているマスターのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、そのままにしてください。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>以下の項目は、このスタックの品質を下げる可能性があります。ここで修正するか、それでも実行して現状のままスタックしてください。</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>実行のたびにこれらの警告を表示</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>チェックを外すと、このウィンドウを出さずに実行を開始します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの警告が表示されます。「スタッキング設定 &gt; 一般」で再びオンにできます。</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -102371,6 +102927,288 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>先に「スタック」を実行してください: 「結果」にはスタック結果が表示されます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>スマートなビュー名</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>スタック枚数</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>総露出時間</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>センサー温度</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>ファイル名の処理タグ</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>ビュー名に含める項目にチェックを入れます。ドラッグするか、[上へ移動] と [下へ移動] で順序を設定します。画像のヘッダーにない項目は省かれます。</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>区切り文字:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>例:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>[天体] にチェックがあり、画像に天体名がない場合、そのビューはファイル名のままです。名前が変わるのは今後開く画像だけで、開いているビューは現在の名前を保持します。</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>処理タグ以外に少なくとも 1 つの項目にチェックを入れてください。</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>アンダースコア ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>ハイフン ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>アクティブな画像:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>ファイル名に含まれる starless、crop、drizzle、mask などの語。スターレスのコピーがマスターと同じ名前にならないようにします。</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(ヘッダーの情報が不足: ファイル名のまま)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>ヘッダーカード {0} から。</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>天体</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>露出</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>日付</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>望遠鏡</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>ゲイン</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>ビニング</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>上へ移動</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>下へ移動</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>スペース</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>既定値に戻す</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>輝度を再結合</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>画像全体のプレビュー。マウスホイールでズーム、ドラッグでパンします。分割モードでは境界線をドラッグします。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>画像全体をプレビューに合わせ、ウィンドウのサイズを変えても合わせた状態を保ちます。</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>自動ストレッチ プレビュー</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>線形（未ストレッチ）データが見えるようにプレビューをストレッチします。表示のみで、画像自体はストレッチされません。画像が線形に見えるときはオンになります。</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>輝度が置き換えられるカラー画像です。別の画像を使うには、その画像のウィンドウをクリックしてから「輝度を再結合」をもう一度開いてください。</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>輝度の重み付けプロファイル:
+Y の計算/置換時に R、G、B をどう重み付けするかを制御します。
+センサーのデータには一致するセンサーを選択してください。Rec.709 が無難な既定値です。</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>ブレンド強度  (1.0 = L を完全に置換):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  詳細設定</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>彩度ブースト  (0.0 = 変化なし、再結合の前に適用):
+L を置く前に色を豊かにします — 新しい輝度を歪めることはありません。
+負の値で彩度を下げます。</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>クロミナンス NR  (σ px、0.0 = 無効、再結合の前に適用):
+Cb/Cr のみをぼかします — 輝度のディテールを保ちながらカラーノイズを低減します。
+一般的な範囲: 0.5–3.0 px。</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>ノイズフロアのペデスタル  (0.05 = 既定の 5% 持ち上げ):
+深いシャドウでのゼロ付近の色相の偏りを防ぎます。
+0.0 = 無効 (純粋な線形スケーリング)。</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>ハイライトのソフトニー  (0.0 = 無効):
+明るすぎるスケーリングを圧縮してハイライトを保護します。</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>フル解像度の画像を 1 つの元に戻せるステップとして再結合し、閉じます。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>適用中…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>「輝度を再結合」は輝度画像をカラー画像に組み込むものですが、この画像はモノクロです。カラー (RGB) 画像をクリックしてから、もう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>「輝度を再結合」には輝度 (L) として使う 2 枚目の開いている画像 (通常はモノクロ) が必要ですが、開かれていません。</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>輝度ソース:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  詳細設定</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>輝度画像が開かれていません。ソースとして使う画像を開いてください。</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>プレビューを更新中…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>アクティブなウィンドウに画像がありません。</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>対象画像: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>輝度画像を開く…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>L 画像を開いてから、ここに戻って再結合します。</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>プレビューに失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>失敗: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。
+画像に直接ドロップするとヘッドレスで適用します。</translation>
     </message>
   </context>
 </TS>

@@ -123,6 +123,21 @@ if getattr(sys, "frozen", False) and not os.environ.get("SASPRO_SKIP_PYTHON_PREF
         # A preflight must never be the reason the app fails to start.
         pass
 
+# ── macOS: hold OpenBLAS to one thread ───────────────────────────────────────
+# MUST run before ANY numpy / scipy import: OpenBLAS reads this variable once,
+# when the library loads. The Mac release builds ship numpy and scipy on
+# scipy-openblas (0.3.29), and on Apple Silicon its multithreaded path hung on
+# a single matrix-vector product (M2 Pro, 2026-12-08; also hung an M1 Ultra),
+# taking the whole Mac down. Held to one thread, every run came back clean and
+# none hung. It is also the suspected source of the red/blue lines after
+# ADBE / SRGC. The cost is small: SASpro's heavy work runs on numba, cv2 and
+# torch, and the BLAS calls here are as fast on one thread at these sizes.
+# setdefault, so a user can still override it; star_alignment's later
+# setdefault of the same variable then finds it set and leaves it alone.
+# Spawned worker processes inherit it. An Accelerate build ignores it.
+if sys.platform == "darwin":
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 # ── Numba threading-layer bootstrap ──────────────────────────────────────────
 # MUST run before ANY `import numba` in this process. astroalign and
 # numba_warmup both import numba, and numba locks its threading layer at first

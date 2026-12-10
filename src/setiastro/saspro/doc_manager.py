@@ -205,22 +205,6 @@ def _descriptors_from_title(title: str) -> list[str]:
     found.sort(key=lambda t: t[0])
     return [c for _, c in found[:_MAX_DISPLAY_DESCRIPTORS]]
 
-
-def _append_descriptors(name: str, descriptors) -> str:
-    """
-    Append descriptors to a derived name, skipping any whose word is already
-    a token of it (so an OBJECT of 'ngc660_starless' doesn't become
-    'ngc660_starless_G_starless').
-    """
-    have = {t for t in re.split(r"[^a-z0-9]+", name.lower()) if t}
-    out = name
-    for d in descriptors:
-        if d in have:
-            continue
-        out = f"{out}_{d}"
-        have.add(d)
-    return out
-
 # ---------------------------------------------------------------------
 # Display-name collision handling
 # ---------------------------------------------------------------------
@@ -254,25 +238,179 @@ def _unique_display_name(desired: str, taken: set[str]) -> str:
             return cand
     return f"{base}_{uuid.uuid4().hex[:6]}"  # pathological; never collide
 
+# ---------------------------------------------------------------------
+# Smart view naming: which parts, in what order
+# ---------------------------------------------------------------------
+# Settings > Smart view naming > Customize. The chosen parts are stored in
+# order as a comma list in files/smart_naming_parts, and the joiner in
+# files/smart_naming_separator. The keys are what is stored, so never rename
+# one; add new parts at the end. "processing" is the processing-state words
+# taken from the FILE NAME (_descriptors_from_title); every other part reads
+# header cards, first card with a value wins:
+#   object       OBJECT / TARGET / OBJNAME          M31
+#   filter       FILTER / FILTNAM / FILTNAME        Ha
+#   exposure     EXPTIME / EXPOSURE                 180s
+#   frames       NCOMBINE / STACKCNT / NSTACK       65x   (2 or more only)
+#   integration  LIVETIME, else frames x exposure   3h15m
+#   date         DATE-OBS (date part)               2025-12-01
+#   telescope    TELESCOP                           RedCat_51
+#   camera       INSTRUME                           ZWO_ASI2600MM_Pro
+#   gain         GAIN                               gain100
+#   temp         CCD-TEMP / SET-TEMP / DET-TEMP     -10C
+#   binning      XBINNING / YBINNING (XBIN, ...)    bin2, bin2x1
+# The default is the name smart naming always built: object, filter,
+# processing, joined with '_'.
+SMART_NAME_PARTS: tuple[str, ...] = (
+    "object", "filter", "exposure", "frames", "integration", "date",
+    "telescope", "camera", "gain", "temp", "binning", "processing",
+)
+SMART_NAME_DEFAULT_PARTS: tuple[str, ...] = ("object", "filter", "processing")
+SMART_NAME_SEPARATORS: tuple[str, ...] = ("_", "-", " ")
+SMART_NAME_DEFAULT_SEPARATOR = "_"
+
+_FRAME_COUNT_KEYS = ("NCOMBINE", "STACKCNT", "NSTACK")
+
+
+def clean_smart_name_parts(parts) -> list[str]:
+    """Known part keys only, each once, order kept."""
+    out: list[str] = []
+    for p in parts or ():
+        k = str(p).strip().lower()
+        if k in SMART_NAME_PARTS and k not in out:
+            out.append(k)
+    return out
+
+
+def smart_naming_config(settings=None) -> tuple[list[str], str]:
+    """(parts, separator) as saved in Settings, or the defaults."""
+    parts = list(SMART_NAME_DEFAULT_PARTS)
+    sep = SMART_NAME_DEFAULT_SEPARATOR
+    try:
+        if settings is None:
+            from PyQt6.QtCore import QSettings
+            settings = QSettings()
+        raw = settings.value("files/smart_naming_parts", "", type=str) or ""
+        got = clean_smart_name_parts(raw.split(","))
+        if got:
+            parts = got
+        s = settings.value("files/smart_naming_separator", sep, type=str)
+        if s in SMART_NAME_SEPARATORS:
+            sep = s
+    except Exception:
+        pass
+    return parts, sep
+
+
+def _fmt_plain_number(f: float) -> str:
+    """121.0 -> '121', 0.5 -> '0.5'."""
+    if abs(f - round(f)) < 1e-6:
+        return str(int(round(f)))
+    return f"{f:.4g}"
+
+
+def _fmt_duration(seconds: float) -> str:
+    """45 -> '45s', 2700 -> '45m', 11700 -> '3h15m'."""
+    if seconds < 60:
+        return f"{int(round(seconds))}s"
+    minutes = int(round(seconds / 60.0))
+    if minutes < 60:
+        return f"{minutes}m"
+    h, m = divmod(minutes, 60)
+    return f"{h}h{m:02d}m"
+
+
+def _smart_part_value(key: str, get) -> str | None:
+    """The unsanitised text of one header part, or None if the header lacks it.
+
+    `get(card)` returns a stripped string or None.
+    """
+    import math
+
+    def first(*cards):
+        for c in cards:
+            v = get(c)
+            if v:
+                return v
+        return None
+
+    def num(*cards):
+        v = first(*cards)
+        if v is None:
+            return None
+        try:
+            f = float(str(v).strip())
+        except (TypeError, ValueError):
+            return None
+        return f if math.isfinite(f) else None
+
+    if key == "object":
+        return first("OBJECT", "TARGET", "OBJNAME")
+    if key == "filter":
+        return first("FILTER", "FILTNAM", "FILTNAME")
+    if key == "exposure":
+        f = num("EXPTIME", "EXPOSURE")
+        return f"{_fmt_plain_number(f)}s" if f is not None and f > 0 else None
+    if key == "frames":
+        f = num(*_FRAME_COUNT_KEYS)
+        return f"{int(round(f))}x" if f is not None and f >= 2 else None
+    if key == "integration":
+        live = num("LIVETIME")
+        if live is not None and live > 0:
+            return _fmt_duration(live)
+        n = num(*_FRAME_COUNT_KEYS)
+        e = num("EXPTIME", "EXPOSURE")
+        if n is not None and n >= 2 and e is not None and e > 0:
+            return _fmt_duration(n * e)
+        return None
+    if key == "date":
+        m = re.match(r"\s*(\d{4}-\d{2}-\d{2})", str(first("DATE-OBS") or ""))
+        return m.group(1) if m else None
+    if key == "telescope":
+        return first("TELESCOP")
+    if key == "camera":
+        return first("INSTRUME")
+    if key == "gain":
+        f = num("GAIN")
+        return None if f is None else f"gain{_fmt_plain_number(f)}"
+    if key == "temp":
+        f = num("CCD-TEMP", "SET-TEMP", "DET-TEMP")
+        return None if f is None else f"{int(round(f))}C"
+    if key == "binning":
+        x = num("XBINNING", "XBIN", "CCDXBIN")
+        if x is None or x < 1:
+            return None
+        y = num("YBINNING", "YBIN", "CCDYBIN")
+        xi = int(round(x))
+        yi = int(round(y)) if y is not None and y >= 1 else xi
+        return f"bin{xi}" if xi == yi else f"bin{xi}x{yi}"
+    return None
+
+
 def _derive_display_name_from_header(header, fallback: str | None = None,
-                                     *, path: str | None = None) -> str | None:
+                                     *, path: str | None = None,
+                                     parts=None, sep: str | None = None) -> str | None:
     """
     Build a short descriptive display name from a FITS-like header,
     e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G.
 
-    Priority:
-      subject = OBJECT / TARGET / OBJNAME
-      filter  = FILTER / FILTNAM / FILTNAME
+    The user chooses the parts and their order (SMART_NAME_PARTS; Settings >
+    Smart view naming > Customize). The default is object, filter and
+    processing joined with '_':
+      object     = OBJECT / TARGET / OBJNAME
+      filter     = FILTER / FILTNAM / FILTNAME
+      processing = processing-state words found in the FILENAME ('starless',
+                   'crop', 'crop_mask', 'drizzle', ...) when `path` is given:
+                   'ngc660galaxy_G_starless'. Without them a master and every
+                   derivative cut from it collapse to the same view title,
+                   because they all carry identical OBJECT and FILTER cards.
+    A part the header has no value for is left out.
 
-    When `path` is supplied, processing-state words found in the FILENAME
-    ('starless', 'crop', 'crop_mask', 'drizzle', ...) are appended as further
-    suffixes: 'ngc660galaxy_G_starless'. Without it a master and every
-    derivative cut from it collapse to the same view title, because they all
-    carry identical OBJECT and FILTER cards.
-
-    Returns 'SUBJECT_FILTER[_DESCRIPTOR...]', or 'SUBJECT' if no filter, or
-    `fallback` if no usable subject. Accepts astropy fits.Header, plain dict,
-    or XISF-style [{"value": ..., "comment": ...}] entries.
+    Returns the joined name. Returns `fallback` when Object is a chosen part
+    and the header has none (the long-standing rule: no subject, no smart
+    name), or when no header part has a value at all. `parts` / `sep`
+    override the saved choice; the Settings preview uses them. Accepts
+    astropy fits.Header, plain dict, or XISF-style
+    [{"value": ..., "comment": ...}] entries.
     """
     if header is None:
         return fallback
@@ -291,36 +429,58 @@ def _derive_display_name_from_header(header, fallback: str | None = None,
         except Exception:
             return None
 
-    subject = next((_get(k) for k in ("OBJECT", "TARGET", "OBJNAME") if _get(k)), None)
-    if not subject:
-        return fallback
-
-    filt = next((_get(k) for k in ("FILTER", "FILTNAM", "FILTNAME") if _get(k)), None)
-
     def _san(s: str) -> str:
         s = re.sub(r"\s+", "_", s.strip())
         s = re.sub(r"[^\w\-.]", "", s)
         return s
 
-    subject = _san(subject)
-    if not subject:
+    if parts is None or sep is None:
+        saved_parts, saved_sep = smart_naming_config()
+        parts = saved_parts if parts is None else parts
+        sep = saved_sep if sep is None else sep
+    parts = clean_smart_name_parts(parts) or list(SMART_NAME_DEFAULT_PARTS)
+    if sep not in SMART_NAME_SEPARATORS:
+        sep = SMART_NAME_DEFAULT_SEPARATOR
+
+    values: dict[str, str] = {}
+    for key in parts:
+        if key == "processing":
+            continue
+        try:
+            v = _smart_part_value(key, _get)
+        except Exception:
+            v = None  # naming is cosmetic - never let it break a file load
+        v = _san(v) if v else ""
+        if v:
+            values[key] = v
+
+    if "object" in parts and "object" not in values:
+        return fallback
+    if not values:
         return fallback
 
-    name = subject
-    if filt:
-        filt = _san(filt)
-        if filt:
-            name = f"{subject}_{filt}"
-
-    # Filename-derived processing descriptors, e.g. '_starless', '_crop'.
-    if path:
+    # Filename-derived processing descriptors, e.g. 'starless', 'crop',
+    # skipping any word another part already says (an OBJECT of
+    # 'ngc660_starless' must not become 'ngc660_starless_G_starless').
+    descriptors: list[str] = []
+    if "processing" in parts and path:
         try:
-            name = _append_descriptors(
-                name, _descriptors_from_title(os.path.basename(str(path)))
-            )
+            have = {t for v in values.values()
+                    for t in re.split(r"[^a-z0-9]+", v.lower()) if t}
+            for d in _descriptors_from_title(os.path.basename(str(path))):
+                if d not in have:
+                    descriptors.append(d)
+                    have.add(d)
         except Exception:
             pass  # naming is cosmetic - never let it break a file load
-    return name
+
+    out: list[str] = []
+    for key in parts:
+        if key == "processing":
+            out.extend(descriptors)
+        elif key in values:
+            out.append(values[key])
+    return sep.join(out)
 
 class _ChainedHeader:
     """Read-only .get() across several headers; first non-empty hit wins.
@@ -368,7 +528,7 @@ class _XisfHeader:
     scalar.
     """
 
-    # Only the cards that can affect a view title.
+    # Only the cards that can affect a view title (see SMART_NAME_PARTS).
     _PROPS = {
         "OBJECT":   ("Observation:Object:Name",),
         "TARGET":   ("Observation:Object:Name",),
@@ -376,6 +536,12 @@ class _XisfHeader:
         "TELESCOP": ("Instrument:Telescope:Name",),
         "INSTRUME": ("Instrument:Camera:Name",),
         "DATE-OBS": ("Observation:Time:Start",),
+        "EXPTIME":  ("Instrument:ExposureTime",),
+        "EXPOSURE": ("Instrument:ExposureTime",),
+        "GAIN":     ("Instrument:Camera:Gain",),
+        "CCD-TEMP": ("Instrument:Sensor:Temperature",),
+        "XBINNING": ("Instrument:Camera:XBinning",),
+        "YBINNING": ("Instrument:Camera:YBinning",),
     }
 
     __slots__ = ("_fk", "_props")

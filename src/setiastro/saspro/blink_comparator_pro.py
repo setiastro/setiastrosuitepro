@@ -2149,8 +2149,10 @@ class _BlinkSortItem(QTreeWidgetItem):
 class BlinkTab(QWidget):
     imagesChanged = pyqtSignal(int)
     sendToStacking = pyqtSignal(list, str)
-    # Source paths of frames moved to another folder (Move Flagged / Move
-    # Selected): the Stacking Suite drops them from its Lights list.
+    # Paths that leave the stack: frames moved (Move Flagged / Move Selected)
+    # or deleted (Delete Flagged / Delete Selected), and renamed frames (Rename,
+    # Rename Flagged with its Bad_ prefix, Batch Rename), old name AND new: a
+    # renamed frame is culled. The Stacking Suite drops them from its lists.
     framesMoved = pyqtSignal(list)
     def __init__(self, image_manager=None, doc_manager=None, parent=None):
         super().__init__(parent)
@@ -2243,6 +2245,11 @@ class BlinkTab(QWidget):
         try:
             self.rb_stream.setChecked(
                 bool(s.value("blink/stream", self._stream_mode, type=bool)))
+        except Exception:
+            pass
+        try:
+            self.chk_dir_lights_only.setChecked(bool(s.value(
+                "blink/dir_lights_only", self.chk_dir_lights_only.isChecked(), type=bool)))
         except Exception:
             pass
         try:
@@ -2836,7 +2843,8 @@ class BlinkTab(QWidget):
         # --------------------
         instruction_text = self.tr(
             "Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\n"
-            "Right-click a frame in the list for rename, move, delete and more.")
+            "Right-click a frame for rename, move, delete and more, or a heading to do it "
+            "to all of its frames.")
         self.instruction_label = QLabel(instruction_text, self)
         self.instruction_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.instruction_label.setWordWrap(True)
@@ -2907,6 +2915,19 @@ class BlinkTab(QWidget):
             )
         )
         res_layout.addStretch(1)
+
+        # Select Directory: skip flats, darks, bias frames and masters. The
+        # saved state is applied in _load_saved_options.
+        self.chk_dir_lights_only = QCheckBox(self.tr("Lights only"), self)
+        self.chk_dir_lights_only.setChecked(True)
+        self.chk_dir_lights_only.setToolTip(self.tr(
+            "Select Directory loads only light frames: flats, darks, bias frames and "
+            "masters in the folder are left out. A frame's type comes from its header "
+            "(IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, "
+            "Bias), then its file name. A frame nothing identifies is loaded."))
+        self.chk_dir_lights_only.toggled.connect(
+            lambda on: QSettings().setValue("blink/dir_lights_only", bool(on)))
+        res_layout.addWidget(self.chk_dir_lights_only)
         left_layout.addLayout(res_layout)
 
         # PreLoad | Stream
@@ -3015,12 +3036,16 @@ class BlinkTab(QWidget):
         left_layout.addLayout(sat_row)
         push_row = QHBoxLayout()
         self.send_lights_btn = QPushButton(self.tr("→ Stacking: Lights"), self)
-        self.send_lights_btn.setToolTip(self.tr("Send selected (or all) blink files to the Stacking Suite → Light tab"))
+        self.send_lights_btn.setToolTip(self.tr(
+            "Send the selected frames to the Stacking Suite → Light tab. With none "
+            "selected, every frame that isn't flagged."))
         self.send_lights_btn.clicked.connect(self._send_to_stacking_lights)
         push_row.addWidget(self.send_lights_btn)
 
         self.send_integ_btn = QPushButton(self.tr("→ Stacking: Integration"), self)
-        self.send_integ_btn.setToolTip(self.tr("Send selected (or all) blink files to the Stacking Suite → Image Integration tab"))
+        self.send_integ_btn.setToolTip(self.tr(
+            "Send the selected frames to the Stacking Suite → Image Integration tab. "
+            "With none selected, every frame that isn't flagged."))
         self.send_integ_btn.clicked.connect(self._send_to_stacking_integration)
         push_row.addWidget(self.send_integ_btn)
 
@@ -3791,25 +3816,44 @@ class BlinkTab(QWidget):
     # --------------------------------------------
     def _collect_paths_for_stacking(self) -> list[str]:
         """
-        Priority:
-        1) if user has rows selected in the tree → use those
-        2) else → use all loaded image_paths
+        What the → Stacking buttons send:
+        1) selected frame rows → those frames, flagged or not (picked by hand)
+        2) a selected group row (object / filter / exposure) → its frames
+           that aren't flagged
+        3) nothing selected → every loaded frame that isn't flagged
+        Flagged means culled here; sending everything with the flags in it
+        undid a cull (the Stacking Suite's sub review hands its red subs to
+        Blink flagged).
         """
         paths: list[str] = []
+        flagged = {p for p, e in zip(self.image_paths, self.loaded_images)
+                   if p and isinstance(e, dict) and e.get("flagged", False)}
+
+        def _leaves(node):
+            out, stack = [], [node]
+            while stack:
+                cur = stack.pop()
+                if cur.childCount():
+                    stack.extend(cur.child(i) for i in range(cur.childCount() - 1, -1, -1))
+                else:
+                    out.append(cur)
+            return out
 
         selected_items = self.fileTree.selectedItems()
         if selected_items:
             for it in selected_items:
-                p = it.data(0, Qt.ItemDataRole.UserRole)
-                if not p:
-                    # some code uses text as path, fall back
-                    p = it.text(0)
-                if p:
-                    paths.append(p)
+                if it.childCount() == 0:
+                    p = self._leaf_path(it)
+                    if p:
+                        paths.append(p)
+                    continue
+                for leaf in _leaves(it):
+                    p = self._leaf_path(leaf)
+                    if p and p not in flagged:
+                        paths.append(p)
         else:
-            # no selection → send all
             for p in self.image_paths:
-                if p:
+                if p and p not in flagged:
                     paths.append(p)
 
         # de-dup, keep order
@@ -3842,17 +3886,26 @@ class BlinkTab(QWidget):
         point_at(self.fileTree, self.tr(
             "No frames are flagged yet. Click a frame and press F to flag it, or use Pre-flag quality."))
 
+    def _point_at_nothing_to_send(self):
+        """A → Stacking button found nothing to send."""
+        if not self.image_paths:
+            self._point_at_load_buttons()
+            return
+        point_at(self.fileTree, self.tr(
+            "Nothing to send: every frame here is flagged. Select the frames to send, "
+            "or unflag some (F)."))
+
     def _send_to_stacking_lights(self):
         paths = self._collect_paths_for_stacking()
         if not paths:
-            self._point_at_load_buttons()
+            self._point_at_nothing_to_send()
             return
         self.sendToStacking.emit(paths, "lights")
 
     def _send_to_stacking_integration(self):
         paths = self._collect_paths_for_stacking()
         if not paths:
-            self._point_at_load_buttons()
+            self._point_at_nothing_to_send()
             return
         self.sendToStacking.emit(paths, "integration")
 
@@ -3875,7 +3928,7 @@ class BlinkTab(QWidget):
 
         # Decide frame order
         if only_selected:
-            sel_leaves = [it for it in self.fileTree.selectedItems() if it.childCount() == 0]
+            sel_leaves = self._selected_leaf_items()
             if not sel_leaves:
                 point_at(self.fileTree, self.tr(
                     "Select the frames to export in this list first (Ctrl+click or Shift+click for "
@@ -5671,7 +5724,26 @@ class BlinkTab(QWidget):
     def _after_list_changed(self, removed_indices: List[int] | None = None):
         if self._stream_cache is not None:
             self._stream_cache.retain(self.image_paths)
-        self._rebuild_tree_from_loaded()
+        view = None
+        if removed_indices:
+            # Frames left the list (removed, moved, deleted): take their rows
+            # out where they are. A full rebuild scrolled the list to the top,
+            # re-expanded every heading and reset the Show filter.
+            view = self._hold_tree_view()
+            self._prune_tree_to_loaded()
+        elif self._tree_matches_list():
+            # Every row already carries its frame's path (a rename updates
+            # its row in place): leave the list as it is and only re-sort for
+            # the new names. A rebuild would lose the scroll position, the
+            # collapsed headings, the Show filter and the current frame.
+            try:
+                hdr = self.fileTree.header()
+                self.fileTree.sortItems(hdr.sortIndicatorSection(),
+                                        hdr.sortIndicatorOrder())
+            except Exception:
+                pass
+        else:
+            self._rebuild_tree_from_loaded()
         self.imagesChanged.emit(len(self.loaded_images))
 
         if self.metrics_window and self.metrics_window.isVisible():
@@ -5686,11 +5758,183 @@ class BlinkTab(QWidget):
                 self.metrics_window.update_metrics(self.loaded_images, order=order)
 
             self._sync_metrics_flags()
+        elif self.metrics_window and removed_indices:
+            # Hidden metrics window: its arrays are still indexed by the old
+            # list, and the tree's metric columns read them by index.
+            self.metrics_window.metrics_panel.remove_frames(list(removed_indices))
 
         # ← Move this to AFTER metrics are updated so arrays are aligned
         self._update_tree_metrics_columns()
         if hasattr(self, "tree_filter_combo"):
             self._apply_tree_filter()
+        if view is not None:
+            # After the metrics push and the sort pass have landed.
+            QTimer.singleShot(0, lambda v=view: self._restore_tree_view(v))
+
+    # ---- keeping the list where it was when frames leave it ----------------
+    def _tree_matches_list(self) -> bool:
+        """Every frame has exactly one row and every row is a frame in the
+        list, by path. Headings with no rows under them count as a mismatch."""
+        paths = []
+        stack = [self.fileTree.invisibleRootItem()]
+        while stack:
+            node = stack.pop()
+            for i in range(node.childCount()):
+                child = node.child(i)
+                if child.childCount():
+                    stack.append(child)
+                elif child.parent() is None:
+                    return False        # a top-level row is always a heading
+                else:
+                    p = child.data(0, Qt.ItemDataRole.UserRole)
+                    if not p:
+                        return False    # an emptied heading, or a legacy row
+                    paths.append(p)
+        return len(paths) == len(self.image_paths) and set(paths) == set(self.image_paths)
+
+    def _row_on_screen(self, item) -> bool:
+        """The row is in the list the user sees: not hidden by the Show
+        filter and no heading above it collapsed."""
+        if item is None or item.isHidden():
+            return False
+        parent = item.parent()
+        while parent is not None:
+            if parent.isHidden() or not parent.isExpanded():
+                return False
+            parent = parent.parent()
+        return True
+
+    def _row_key(self, item):
+        """A key that finds the same row after rows around it are taken out:
+        a frame's path, or the texts of a heading and the headings above it."""
+        if item.childCount() == 0:
+            p = item.data(0, Qt.ItemDataRole.UserRole) or self._leaf_path(item)
+            if p:
+                return ("frame", p)
+        texts = []
+        while item is not None:
+            texts.append(item.text(0))
+            item = item.parent()
+        return ("heading",) + tuple(reversed(texts))
+
+    def _row_for_key(self, key):
+        if not key:
+            return None
+        if key[0] == "frame":
+            for leaf in self.get_all_leaf_items():
+                if (leaf.data(0, Qt.ItemDataRole.UserRole) or self._leaf_path(leaf)) == key[1]:
+                    return leaf
+            return None
+        parent, item = self.fileTree.invisibleRootItem(), None
+        for text in key[1:]:
+            item = next((parent.child(i) for i in range(parent.childCount())
+                         if parent.child(i).text(0) == text), None)
+            if item is None:
+                return None
+            parent = item
+        return item
+
+    def _hold_tree_view(self):
+        """Call after frames left image_paths, before their rows leave the
+        tree. Notes the row at the top of the view that stays and where it
+        sits, and the frame to show afterwards: the current one if it stays,
+        else the nearest frame on screen after (or before) the ones leaving.
+        Then clears the selection, so Qt does not pick a new current row of
+        its own (which could expand a collapsed heading) and no heading of the
+        removed frames stays selected."""
+        tree = self.fileTree
+        keep = set(self.image_paths)
+
+        def stays(it):
+            if it.childCount() == 0:
+                return (it.data(0, Qt.ItemDataRole.UserRole) or self._leaf_path(it)) in keep
+            return any(stays(it.child(i)) for i in range(it.childCount()))
+
+        view = {"anchor": None, "anchor_y": 0, "focus": None, "focus_is_current": False}
+        try:
+            it = tree.itemAt(QPoint(2, 2))
+            while it is not None and not stays(it):
+                it = tree.itemBelow(it)
+            if it is not None:
+                view["anchor"] = self._row_key(it)
+                view["anchor_y"] = tree.visualItemRect(it).top()
+
+            cur = tree.currentItem()
+            cur_path = self._leaf_path(cur) if self._is_leaf(cur) else None
+            if cur_path and cur_path in keep:
+                view["focus"] = ("frame", cur_path)
+                view["focus_is_current"] = True
+            else:
+                leaving = [p for p in (self._leaf_path(l) for l in self.get_all_leaf_items())
+                           if p and p not in keep]
+                nxt = self._pick_focus_after_removal(leaving)
+                if nxt:
+                    view["focus"] = ("frame", nxt)
+
+            tree.clearSelection()
+            tree.setCurrentItem(None)
+        except Exception:
+            pass
+        return view
+
+    def _prune_tree_to_loaded(self):
+        """Take out the rows of frames no longer in the list, and headings
+        left empty. Rows that stay keep their order, flags, columns, and
+        whether their headings are expanded."""
+        keep = set(self.image_paths)
+
+        def prune(parent):
+            for i in range(parent.childCount() - 1, -1, -1):
+                child = parent.child(i)
+                if child.childCount():
+                    prune(child)
+                    if child.childCount() == 0:
+                        parent.removeChild(child)
+                elif (child.data(0, Qt.ItemDataRole.UserRole)
+                      or self._leaf_path(child)) not in keep:
+                    parent.removeChild(child)
+
+        with self._tree_bulk_update():
+            prune(self.fileTree.invisibleRootItem())
+
+    def _restore_tree_view(self, view):
+        """Put the list back where _hold_tree_view found it and show the
+        frame it picked."""
+        tree = self.fileTree
+        try:
+            anchor = self._row_for_key(view.get("anchor"))
+            if anchor is not None and self._row_on_screen(anchor):
+                tree.scrollToItem(anchor, QAbstractItemView.ScrollHint.PositionAtTop)
+                if tree.verticalScrollMode() == QAbstractItemView.ScrollMode.ScrollPerPixel:
+                    dy = tree.visualItemRect(anchor).top() - int(view.get("anchor_y", 0))
+                    if dy:
+                        sb = tree.verticalScrollBar()
+                        sb.setValue(sb.value() + dy)
+
+            focus = self._row_for_key(view.get("focus"))
+            if focus is None:
+                self.preview_label.clear()
+                self.preview_label.setText(self.tr("No image selected."))
+                self.current_pixmap = None
+                return
+            # A new current row scrolls the list to itself twice over: Qt's
+            # autoScroll and our currentItemChanged handler. Either would undo
+            # the anchor, and scrolling to a row expands a collapsed heading.
+            # The preview name is set first so the selection change does not
+            # queue a second render of the same frame.
+            self._last_preview_name = focus.text(0).lstrip("⚠️ ").strip()
+            auto = tree.hasAutoScroll()
+            tree.setAutoScroll(False)
+            tree.blockSignals(True)
+            try:
+                tree.setCurrentItem(focus)
+            finally:
+                tree.blockSignals(False)
+                tree.setAutoScroll(auto)
+            if not view.get("focus_is_current") or self.current_pixmap is None:
+                self.on_item_clicked(focus, 0)
+        except RuntimeError:
+            pass                        # the window closed first
 
     def get_tree_item_for_index(self, idx):
         target_path = self.image_paths[idx]
@@ -5774,10 +6018,81 @@ class BlinkTab(QWidget):
                         if full_path not in self.image_paths:  # Avoid duplicates
                             new_file_paths.append(full_path)
 
-            if new_file_paths:
-                self.loadImages(new_file_paths)
-            else:
+            if not new_file_paths:
                 QMessageBox.information(self, self.tr("No Images Found"), self.tr("No supported image files were found in the selected directory."))
+                return
+
+            skipped = []
+            if self.chk_dir_lights_only.isChecked():
+                kept, skipped = self._split_lights(new_file_paths, directory)
+                if kept is None:
+                    return                      # the window closed mid-scan
+                if not kept:
+                    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                    choice = ask_action(
+                        self,
+                        self.tr("No Light Frames"),
+                        self.tr("None of the {0} frames in this folder is a light: they are "
+                                "flats, darks, bias frames or masters, and Lights only is on. "
+                                "Load them anyway?").format(len(skipped)),
+                        [Action("load", self.tr("Load Them"), "neutral",
+                                self.tr("Loads these frames this time. Lights only stays on."))],
+                        icon="question", cancel_label=self.tr("Cancel"))
+                    if choice != "load":
+                        self.loading_label.setText(self.tr("No light frames in that folder."))
+                        return
+                    kept, skipped = new_file_paths, []
+                new_file_paths = kept
+
+            self.loadImages(new_file_paths)
+            if skipped and new_file_paths[0] in self.image_paths:
+                note = (self.tr("Lights only: skipped 1 frame that isn't a light.")
+                        if len(skipped) == 1 else
+                        self.tr("Lights only: skipped {0} frames that aren't lights.")
+                        ).format(len(skipped))
+                self.loading_label.setText(f"{self.loading_label.text()} {note}")
+
+    # Frame kinds Select Directory leaves out when Lights only is ticked.
+    # A finished stack (MASTER_LIGHT) is still a light, and a frame nothing
+    # identifies ("") is loaded.
+    _NOT_LIGHT_KINDS = frozenset({"DARK", "FLAT", "MASTER_DARK", "MASTER_FLAT", "NOT_A_FRAME"})
+
+    def _split_lights(self, paths, root):
+        """(lights, others) for Select Directory's Lights only. A frame's kind
+        comes from the Stacking Suite's intake rules: IMAGETYP, then a folder
+        below `root` (Lights / Flats / Darks / Bias), then the file name.
+        Headers only, nothing is decoded. (None, None) if the window closed
+        while the headers were read."""
+        from setiastro.saspro import stacking_intake as SI
+
+        total = len(paths)
+        self.loading_label.setText(self.tr("Checking frame types…"))
+        self.progress_bar.setRange(0, max(1, total))
+        self.progress_bar.setValue(0)
+        QApplication.processEvents()
+        step = max(1, total // 100)
+
+        kept, others, counts = [], [], {}
+        for i, p in enumerate(paths):
+            try:
+                hdr, _wh = probe_header(p)
+                kind = SI.classify(p, hdr, SI.kind_of_folders(p, root)).kind
+            except Exception:
+                kind = ""
+            if kind in self._NOT_LIGHT_KINDS:
+                others.append(p)
+                counts[kind] = counts.get(kind, 0) + 1
+            else:
+                kept.append(p)
+            if (i + 1) % step == 0 or i + 1 == total:
+                self.progress_bar.setValue(i + 1)
+                QApplication.processEvents()
+                if getattr(self, "_memory_released", False):
+                    return None, None
+        if others:
+            print(f"[Blink] Lights only: kept {len(kept)}, skipped {len(others)} "
+                  + ", ".join(f"{k}={n}" for k, n in sorted(counts.items())))
+        return kept, others
 
 
     def clearImages(self):
@@ -6822,21 +7137,57 @@ class BlinkTab(QWidget):
     def _is_leaf(self, item: Optional[QTreeWidgetItem]) -> bool:
         return bool(item and item.childCount() == 0)
 
+    def _selected_leaf_items(self) -> list:
+        """The frame rows the selection covers, in tree order: selected frame
+        rows, plus every frame under a selected Object / Filter / Exposure
+        heading, collapsed or not. Frames the Show filter hides are left out
+        of a heading."""
+        out = []
+        for leaf in self.get_all_leaf_items():
+            if leaf.isSelected():
+                out.append(leaf)
+                continue
+            if leaf.isHidden():
+                continue
+            parent = leaf.parent()
+            while parent is not None:
+                if parent.isSelected():
+                    out.append(leaf)
+                    break
+                parent = parent.parent()
+        return out
+
     def on_right_click(self, pos):
         item = self.fileTree.itemAt(pos)
-        if not self._is_leaf(item):
-            # Optional: expand/collapse-only menu, or just ignore
+        if item is None:
             return
+        is_heading = item.childCount() > 0
+        # The actions work on the selection. A right-click on a row outside it
+        # makes that row the selection, as a right-press normally does.
+        if not item.isSelected():
+            self.fileTree.setCurrentItem(item)
 
         menu = QMenu(self)
 
-        push_action = QAction(self.tr("Open in Document Window"), self)
-        push_action.triggered.connect(lambda: self.push_to_docs(item))
-        menu.addAction(push_action)
+        if is_heading:
+            # Right-click on a heading: the actions below take all of its frames.
+            sel = self.fileTree.selectedItems()
+            if len(sel) == 1 and sel[0] is item:
+                n = len(self._selected_leaf_items())
+                head = item.text(0)
+                title = QAction((self.tr("{0} — 1 frame").format(head) if n == 1
+                                 else self.tr("{0} — {1} frames").format(head, n)), self)
+                title.setEnabled(False)
+                menu.addAction(title)
+                menu.addSeparator()
+        else:
+            push_action = QAction(self.tr("Open in Document Window"), self)
+            push_action.triggered.connect(lambda: self.push_to_docs(item))
+            menu.addAction(push_action)
 
-        rename_action = QAction(self.tr("Rename"), self)
-        rename_action.triggered.connect(lambda: self.rename_item(item))
-        menu.addAction(rename_action)
+            rename_action = QAction(self.tr("Rename"), self)
+            rename_action.triggered.connect(lambda: self.rename_item(item))
+            menu.addAction(rename_action)
 
         # 🔹 NEW: batch rename selected
         batch_rename_action = QAction(self.tr("Batch Rename Selected…"), self)
@@ -6925,7 +7276,7 @@ class BlinkTab(QWidget):
 
     def remove_items_from_list(self):
         """Remove selected images from the blink session without touching files on disk."""
-        selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
+        selected_items = self._selected_leaf_items()
         if not selected_items:
             self._point_at_tree_selection()
             return
@@ -6945,24 +7296,16 @@ class BlinkTab(QWidget):
         if not triplets:
             return
 
-        removed_indices = []
-        for idx, path, it in triplets:
-            removed_indices.append(idx)
-            # Remove leaf from tree immediately
-            parent = it.parent() or self.fileTree.invisibleRootItem()
-            parent.removeChild(it)
+        removed_indices = [idx for idx, _path, _it in triplets]
 
-        # Purge arrays descending so indices stay valid
+        # Purge arrays descending so indices stay valid. The rows leave the
+        # tree in _after_list_changed, which keeps the list where it was and
+        # moves the preview to the next frame.
         for idx in sorted(set(removed_indices), reverse=True):
             if 0 <= idx < len(self.image_paths):
                 del self.image_paths[idx]
             if 0 <= idx < len(self.loaded_images):
                 del self.loaded_images[idx]
-
-        # Clear preview if it was showing one of the removed images
-        self.preview_label.clear()
-        self.preview_label.setText(self.tr("No image selected."))
-        self.current_pixmap = None
 
         self._after_list_changed(sorted(set(removed_indices)))
 
@@ -7144,9 +7487,12 @@ class BlinkTab(QWidget):
         flagged = bool(self.loaded_images[idx].get("flagged", False))
         self._set_leaf_display(item, base_name=new_name, flagged=flagged, full_path=new_path)
 
-        # Rebuild so natural sort stays correct and groups update
+        # Rows are already renamed in place: this re-sorts and keeps the list where it was
         self._after_list_changed()
         self._sync_metrics_flags()
+        # Renamed = culled: both names leave the Stacking Suite's lists (the new
+        # one would come back with the next scan of its folder).
+        self.framesMoved.emit([old_path, new_path])
 
 
     def rename_flagged_images(self):
@@ -7200,6 +7546,7 @@ class BlinkTab(QWidget):
 
         successes = 0
         failures = []
+        renamed_from = []
 
         for idx in flagged_indices:
             old_path = self.image_paths[idx]
@@ -7223,6 +7570,10 @@ class BlinkTab(QWidget):
                 failures.append((old_path, str(e)))
                 continue
 
+            # Find the row while it still matches: get_tree_item_for_index
+            # looks it up by image_paths[idx], which is about to change.
+            item = self.get_tree_item_for_index(idx)
+
             # Update internal paths
             if self._stream_cache is not None:
                 self._stream_cache.invalidate(old_path)
@@ -7230,7 +7581,6 @@ class BlinkTab(QWidget):
             self.loaded_images[idx]["file_path"] = new_path
 
             # Update tree item text + UserRole data
-            item = self.get_tree_item_for_index(idx)
             if item is not None:
                 # preserve ⚠️ prefix
                 disp_name = new_base
@@ -7240,11 +7590,15 @@ class BlinkTab(QWidget):
                 item.setData(0, Qt.ItemDataRole.UserRole, new_path)
 
             successes += 1
+            renamed_from += [old_path, new_path]
 
-        # Rebuild tree so new names are naturally re-sorted, keep flags
+        # Rows are already renamed in place: this re-sorts and keeps the list where it was
         self._after_list_changed()
         # Also sync the metrics panel flags/colors
         self._sync_metrics_flags()
+        if renamed_from:
+            # Renamed = culled: old and new names leave the Stacking Suite's lists.
+            self.framesMoved.emit(renamed_from)
 
         msg = (self.tr("Renamed {0} flagged image.") if successes == 1
                else self.tr("Renamed {0} flagged images.")).format(successes)
@@ -7258,7 +7612,7 @@ class BlinkTab(QWidget):
 
     def batch_rename_items(self):
         """Batch rename selected leaf items by adding a prefix and/or suffix."""
-        selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
+        selected_items = self._selected_leaf_items()
         if not selected_items:
             self._point_at_tree_selection()
             return
@@ -7304,6 +7658,7 @@ class BlinkTab(QWidget):
 
         renamed = 0
         failures = []
+        renamed_from = []
 
         # Work on indices so we can update lists safely
         indices = []
@@ -7343,10 +7698,14 @@ class BlinkTab(QWidget):
             self._set_leaf_display(it, base_name=new_base, flagged=flagged, full_path=new_path)
 
             renamed += 1
+            renamed_from += [old_path, new_path]
 
-        # Rebuild so group headers + natural order stay correct
+        # Rows are already renamed in place: this re-sorts and keeps the list where it was
         self._after_list_changed()
         self._sync_metrics_flags()
+        if renamed_from:
+            # Renamed = culled: old and new names leave the Stacking Suite's lists.
+            self.framesMoved.emit(renamed_from)
 
         msg = (self.tr("Batch renamed {0} file.") if renamed == 1
                else self.tr("Batch renamed {0} files.")).format(renamed)
@@ -7401,12 +7760,16 @@ class BlinkTab(QWidget):
                     self.image_paths.remove(file_path)
                 if img in self.loaded_images:
                     self.loaded_images.remove(img)
-                self.remove_item_from_tree(file_path)
+
+            # 🔁 refresh tree + metrics (no recompute); the rows leave the
+            # tree there, with the list kept where it was
+            self._after_list_changed(removed_indices)
+            gone = [img['file_path'] for img in flagged_images
+                    if img.get('file_path') and not os.path.exists(img['file_path'])]
+            if gone:
+                self.framesMoved.emit(gone)     # the Stacking Suite drops them too
 
             QMessageBox.information(self, self.tr("Batch Deletion"), self.tr("Deleted {0} flagged images.").format(len(removed_indices)))
-
-            # 🔁 refresh tree + metrics (no recompute)
-            self._after_list_changed(removed_indices)
 
     def batch_move_flagged_images(self):
         """Move all flagged images to a selected directory AND remove them from the blink list."""
@@ -7458,7 +7821,7 @@ class BlinkTab(QWidget):
 
     def move_items(self):
         """Move selected leaf images to a selected directory AND remove them from the blink list."""
-        selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
+        selected_items = self._selected_leaf_items()
         if not selected_items:
             self._point_at_tree_selection()
             return
@@ -7494,10 +7857,8 @@ class BlinkTab(QWidget):
 
             removed_indices.append(idx)
             moved_paths.append(old_path)
-
-            # remove leaf from tree immediately (optional; _after_list_changed will rebuild anyway)
-            #parent = it.parent() or self.fileTree.invisibleRootItem()
-            #parent.removeChild(it)
+            # The row stays until _after_list_changed: it has to see the
+            # rows that are leaving to keep the list where it was.
 
         # Purge arrays descending
         removed_indices = sorted(set(removed_indices), reverse=True)
@@ -7522,10 +7883,11 @@ class BlinkTab(QWidget):
     def _pick_focus_after_removal(self, removed_paths):
         """Pick a leaf path to focus after `removed_paths` are deleted.
 
-        Looks at the CURRENT tree order (before rebuild), finds the first
+        Looks at the CURRENT tree order (before the rows go), finds the first
         surviving leaf after the last removed one, and falls back to the
-        last surviving leaf before the first removed one. Returns None if
-        the entire tree would be empty.
+        last surviving leaf before the first removed one. Only rows on
+        screen count as survivors: moving to a frame under a collapsed
+        heading would expand it. Returns None if there is no such row.
         """
         try:
             all_leaves = self.get_all_leaf_items()
@@ -7537,8 +7899,12 @@ class BlinkTab(QWidget):
                 if not p:
                     # fall back to _leaf_path if UserRole isn't set
                     p = self._leaf_path(leaf)
-                if p:
-                    ordered.append((p, p in removed_set))
+                if not p:
+                    continue
+                if p in removed_set:
+                    ordered.append((p, True))
+                elif self._row_on_screen(leaf):
+                    ordered.append((p, False))
             if not ordered:
                 return None
             # Index of the last removed one in tree order.
@@ -7567,7 +7933,7 @@ class BlinkTab(QWidget):
 
     def delete_items(self):
         """Delete selected leaf images from disk and remove them from the blink list."""
-        selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
+        selected_items = self._selected_leaf_items()
         if not selected_items:
             self._point_at_tree_selection()
             return
@@ -7604,19 +7970,7 @@ class BlinkTab(QWidget):
                 continue
             triplets.append((idx, p, it))
 
-        # Snapshot the paths we're about to remove and the scroll state,
-        # BEFORE the tree is cleared and rebuilt. _after_list_changed()
-        # calls fileTree.clear() which otherwise snaps the view to the
-        # top and loses the current item.
-        selected_paths = [p for (_, p, _) in triplets]
-        focus_target_path = self._pick_focus_after_removal(selected_paths)
-        try:
-            saved_vscroll = self.fileTree.verticalScrollBar().value()
-            saved_hscroll = self.fileTree.horizontalScrollBar().value()
-        except Exception:
-            saved_vscroll = 0
-            saved_hscroll = 0
-
+        deleted_paths = []
         for idx, path, it in triplets:
             try:
                 os.remove(path)
@@ -7625,12 +7979,11 @@ class BlinkTab(QWidget):
                 continue
 
             removed_indices.append(idx)
+            deleted_paths.append(path)
 
-            # remove from tree immediately (optional)
-            parent = it.parent() or self.fileTree.invisibleRootItem()
-            parent.removeChild(it)
-
-        # Purge arrays descending
+        # Purge arrays descending. The rows stay in the tree until
+        # _after_list_changed, which notes the list's scroll position and the
+        # frame to show next before it takes them out.
         removed_indices = sorted(set(removed_indices), reverse=True)
         for idx in removed_indices:
             if 0 <= idx < len(self.image_paths):
@@ -7638,42 +7991,10 @@ class BlinkTab(QWidget):
             if 0 <= idx < len(self.loaded_images):
                 del self.loaded_images[idx]
 
-        # Clear preview safely (we may replace it below with the new current)
-        self.preview_label.clear()
-        self.preview_label.setText(self.tr("No image selected."))
-        self.current_pixmap = None
-
         if removed_indices:
             self._after_list_changed(removed_indices)
-
-        # Restore the view: select the next surviving neighbor (which
-        # also updates the preview), and scroll it into view. If no
-        # survivors, just restore the raw scroll position. Deferred so
-        # the rebuild's deferred metrics push and sort pass have landed.
-        def _restore_view():
-            try:
-                new_item = None
-                if focus_target_path:
-                    for leaf in self.get_all_leaf_items():
-                        p = leaf.data(0, Qt.ItemDataRole.UserRole) \
-                            or self._leaf_path(leaf)
-                        if p == focus_target_path:
-                            new_item = leaf
-                            break
-                if new_item is not None:
-                    self.fileTree.setCurrentItem(new_item)
-                    self.on_item_clicked(new_item, 0)
-                    self.fileTree.scrollToItem(
-                        new_item,
-                        QAbstractItemView.ScrollHint.PositionAtCenter,
-                    )
-                else:
-                    # Fallback: at least restore raw scroll position.
-                    self.fileTree.verticalScrollBar().setValue(saved_vscroll)
-                    self.fileTree.horizontalScrollBar().setValue(saved_hscroll)
-            except Exception:
-                pass
-        QTimer.singleShot(0, _restore_view)
+        if deleted_paths:
+            self.framesMoved.emit(deleted_paths)    # the Stacking Suite drops them too
 
         if failures:
             msg = self.tr("Deleted {0} file(s). {1} failed:").format(len(removed_indices), len(failures))

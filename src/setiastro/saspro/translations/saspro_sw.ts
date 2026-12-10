@@ -5291,6 +5291,22 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>Chanzo A ni onyesho la awali la picha ya mono na Chanzo B ni ya rangi, kwa hivyo matokeo ni ya rangi na hayawezi kurudi kwenye onyesho la awali. Dondosha preset kwenye picha kamili badala yake.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ongeza Hati...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Hati za Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7387,6 +7403,18 @@ Vichujio baada ya mstari wima: {OBJECT|upper}, |lower, |strip, |slice:0:5 (heruf
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>Kwenye muhtasari: bofya kasoro ili kuiponya. Ukubwa wa brashi: [ na ]. Gurudumu hukuza; shikilia Space na uvute kusogeza.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Ukubwa wa brashi kwa pixel za picha, unaoonyeshwa kama duara jekundu kwenye muhtasari (hali za Blemish na Kifutio). Uponyaji wa Blemish hujenga upya kila kitu ndani ya duara. Vitufe [ na ] huubadilisha kwa 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Ukingo laini, kama sehemu ya ukubwa wa brashi. Blemish: kila kitu ndani ya duara jekundu hujengwa upya, na ukanda hadi duara la vitone hufifia kurudi kwenye picha asili. Uongeze wakati mng'ao au halo kuzunguka kasoro inaacha diski inayoonekana; 0% husimama kwenye duara. Kifutio na Linear Blaster: ukingo laini wa brashi au ukanda; 0% = ukingo mkali, 100% = hufifia njia yote kutoka katikati.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8739,6 +8767,72 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Hufuta faili zilizochaguliwa. Hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights pekee</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Hakuna Fremu za Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Zipakie</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>Hakuna fremu za light kwenye folda hiyo.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights pekee: imeruka fremu 1 ambayo si light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights pekee: imeruka fremu {0} ambazo si lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Inakagua aina za fremu…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — fremu 1</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — fremu {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
+Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
     </message>
   </context>
   <context>
@@ -10710,6 +10804,72 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Hufuta faili zilizochaguliwa. Hili haliwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights pekee</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Hakuna Fremu za Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Zipakie</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>Hakuna fremu za light kwenye folda hiyo.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights pekee: imeruka fremu 1 ambayo si light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights pekee: imeruka fremu {0} ambazo si lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Inakagua aina za fremu…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — fremu 1</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — fremu {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
+Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
     </message>
   </context>
   <context>
@@ -25792,6 +25952,40 @@ Hakuna kilichobadilika: SASpro bado inatumia {1}.</translation>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Hali: haijakamilika (faili {0} kati ya {1} za modeli za msingi)</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Ikiwekwa alama, mionekano mipya inayopakiwa hupewa majina kutoka kwa header ya FITS,
+k.m. 'ngc660galaxy_G' kutoka OBJECT=ngc660galaxy + FILTER=G, badala
+ya kutumia jina ghafi la faili kama
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Ondoa alama ili kuonyesha jina kamili la faili kama kichwa cha mwonekano (tabia
+ya awali). Huathiri upakiaji mpya tu — mionekano iliyofunguliwa tayari hubaki na
+vichwa vyao vya sasa.
+
+Geuza kukufaa huchagua kinachoingia katika jina na kwa mpangilio upi.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Geuza kukufaa...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Chagua kinachoingia katika jina la mwonekano (kitu, kichujio, mfiduo,
+fremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na
+kitenganishi kati yao.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -36276,6 +36470,70 @@ Ziongezwe vipi?</translation>
       <source>Off · dual-band lights: {0}</source>
       <translation>Imezimwa · lights za bendi mbili: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Kichujio Kimoja au Viwili?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>Je, '{0}' na '{1}' ni kichujio kimoja?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Kichujio Kimoja: Staki Pamoja</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Kikundi kimoja, kinachoitwa '{0}'.</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Vichujio Tofauti: Viweke Tofauti</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Master moja kwa kila jina.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Amua Baadaye</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Onya kuhusu matatizo kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Kabla ya Endesha Pipeline Kamili, Calibrate Lights,
+Sajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, SASpro huorodhesha
+kile ambacho kingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye fremu chache mno,
+hakuna rejection, uzito wa SNR, bias kutolewa mara mbili, master dark au flat isiyolingana
+na lights zake…), kila kimoja na njia ya kukirekebisha.
+
+Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Subs nyekundu zimewekewa alama, na zimeondoka kwenye orodha ya Image Integration. Ili kufanya stack ya moja hata hivyo, ichague na ubofye hapa. Fremu unazohamisha au kufuta kutoka kwenye menyu ya kubofya kulia zinaondoka pia kwenye orodha za Stacking Suite. Kisha endesha stack tena.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Ukaguzi wa subs: chini ya mstari mwekundu</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ otomatiki, kwa kiwango cha dark kilichopimwa</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -39627,6 +39885,14 @@ Picha zilizofunguliwa, mipangilio ya zana, presets na njia za mkato hazibadilish
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Tafuta nyota zinazobadilika na transit za exoplanet katika subs za mfululizo wa muda</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Ongeza Hati...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.</translation>
     </message>
   </context>
   <context>
@@ -76604,6 +76870,108 @@ Zilikuwepo tayari:
       <source>Later</source>
       <translation>Baadaye</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>menyu ya Hati huruka faili ambazo majina yake huanza na '_' au '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python haiwezi kuisoma (mstari {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>haikuweza kusomwa ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>si faili</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Hakuna kilichoongezwa. Hati ya SASpro ni faili la .py lenye kitendakazi run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Ongeza {0} kwenye menyu ya Hati?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Ongeza hati hizi {0} kwenye menyu ya Hati?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Ongeza hati kutoka kwa watu unaowaamini tu.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>Folda yako ya hati tayari ina {0} tofauti. Kuongeza kutaibadilisha.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Hazikuongezwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Ongeza na Uendeshe</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Inainakili kwenye folda yako ya hati, kisha inaiendesha.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ongeza</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Inainakili kwenye folda yako ya hati. Iendeshe wakati wowote kutoka kwenye menyu ya Hati.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Ongeza Hati</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Inazinakili kwenye folda yako ya hati.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Hizi hazikuweza kunakiliwa kwenye folda yako ya hati:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} iko kwenye folda yako ya hati, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Imeongezwa kwenye Hati na Mitiririko ya Kazi &gt; Hati: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Ziko kwenye menyu ya Hati, chini ya Samples.</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -84465,6 +84833,80 @@ Vichujio vyote: subs {7} / {8} zimekataliwa</translation>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Andika kikomo kamili; mstari mwekundu husogea kwenda hapo. Hutumika ukibonyeza Enter au unapotoka kwenye kisanduku.</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Subs nyekundu:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Bakiza faili, ziache nje ya stack hii (inapendekezwa)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Zihamishe kwenye folda baada ya stacking</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Zifute kabisa baada ya stacking</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Simamisha stacking na uziangalie kwenye Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Kinachotokea kwa subs nyekundu.
+Bakiza: zinaachwa nje ya stack hii tu; faili zinabaki zilipo.
+Hamisha / Futa: hufanyika stack ikishaandikwa, kwa faili asili za light na nakala zilizosawazishwa za SASpro.
+Blink: husimamisha uendeshaji huu na kufungua kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Simamisha na Ufungue Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Subs nyekundu zinaondoka kwenye orodha ya Image Integration: rudisha unazotaka kwa → Stacking: Integration, kisha endesha tena.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Acha subs nyekundu nje ya stack hii, kisha uzihamishe kwenye folda utakayochagua stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Ghairi hufanya stack ya kila sub.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Acha subs nyekundu nje ya stack hii, kisha uzifute stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa. Ghairi hufanya stack ya kila sub.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Hamisha Subs Nyekundu Kwenda</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Futa Subs Nyekundu</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Futa kabisa subs nyekundu {0} stack hii ikishaandikwa?
+
+Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Futa Baada ya Stacking</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Stack inaziacha nje kwa vyovyote vile.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Huko, wekea alama au ondoa subs usizotaka, kisha rudisha zilizobaki kwa → Stacking: Integration: kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack. Kisha endesha tena.</translation>
     </message>
   </context>
   <context>
@@ -99072,6 +99514,40 @@ Mwezi mchanga (unaong'aa chini ya theluthi) hauwezi kutatuliwa kwa njia hii: wek
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Pima umbali: bonyeza Pima kisha vuta juu ya picha, au Shift+vuta wakati wowote. Bofya-kulia sifa ili kuona maelezo yake.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Paka bahari (maria) rangi ya buluu</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Hupaka bahari (maria) rangi ya buluu hafifu, kutoka ramani ya LROC ya bahari za mwezi (Nelson et al., 2014).
+Mapengo katika rangi ni visiwa vya nyanda za juu na mabaki yaliyorushwa na kreta ndani ya bahari.
+Sehemu yenye mwanga pekee ndiyo hupakwa rangi, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.
+'Unda Picha yenye Lebo' huichora kwenye nakala.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Duara za kreta</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Huchora ukingo wa kila kreta yenye lebo kama duara la njano, linalobanwa kuelekea ukingo wa mwezi.
+Imezimwa: majina hubaki, bila duara. 'Unda Picha yenye Lebo' pia hufuata hili.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Mipaka ya bahari</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Huchora mipaka ya bahari (maria) kwa buluu, kutoka ramani ileile ya LROC ya rangi, pamoja na rangi au bila rangi.
+Sehemu yenye mwanga pekee ndiyo huchorewa mipaka, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -101459,6 +101935,86 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Huondoa alama kwenye "Gawanya bendi mbili za OSC kabla ya integration" na "Advanced Dual NB Split" (huhifadhiwa).</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>'{0}' na '{1}' huenda ni kichujio kimoja</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>'{0}' inasema kichujio ni cha bendi mbili lakini haisemi kinapitisha mistari ipi, kwa hiyo huenda ni kichujio cha {1} kwa jina jingine, au kichujio kingine cha bendi mbili.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Hakuna jina linalosema kichujio chake cha bendi mbili kinapitisha mistari ipi, kwa hiyo huenda ni kichujio kimoja kilichoandikwa kwa njia mbili, au vichujio viwili tofauti.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Majina yote mawili yanataja kichujio cha {0}, kilichoandikwa kwa njia mbili tofauti: kichujio kimoja kilichopewa jina na programu mbili za kunasa, au vichujio viwili tofauti.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Zilizopakiwa: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Zikistakiwa pamoja zinatoa master moja. Zikitenganishwa, kila jina linatoa master yake.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Endesha hata hivyo ili kuziweka tofauti.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Zistaki Pamoja</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Huweka majina yote mawili kama kichujio kimoja, muda wote lights hizi zikiwa zimepakiwa.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>gain {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Master iliyopakiwa inalingana na fremu hizi: ichague kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Hakuna master dark iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa darks zilizopigwa hivyo, au endesha hata hivyo na hii.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Hakuna master flat iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa flats zilizopigwa hivyo, au endesha hata hivyo na hii.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Dark ya muda wa mwangaza, gain au joto tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au yaache kama yalivyo.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au endesha hata hivyo ili ku-stack kama ilivyo.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Onyesha maonyo haya kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Ondoa alama ili kuanza uendeshaji bila dirisha hili. Ukurasa wa Pipeline bado huorodhesha maonyo haya chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking &gt; Jumla.</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -102952,6 +103508,288 @@ Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatili
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Endesha Stack kwanza: Matokeo huonyesha stack.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Upeaji majina mahiri wa mionekano</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Fremu zilizorundikwa</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Jumla ya muda wa mfiduo</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Joto la sensa</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Lebo za uchakataji kutoka jina la faili</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Weka alama kwenye sehemu za kuweka katika jina la mwonekano. Ziburute, au tumia Sogeza Juu na Sogeza Chini, kupanga mpangilio. Sehemu ambayo header ya picha haina huachwa.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Kitenganishi:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Mfano:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Ikiwa Kitu kimewekwa alama na picha haina jina la kitu, mwonekano wake hubaki na jina la faili. Majina hubadilika kwa picha zitakazofunguliwa kuanzia sasa; mionekano iliyofunguliwa hubaki na majina yao.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Weka alama kwenye angalau sehemu moja zaidi ya lebo za uchakataji.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Mstari wa chini ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Kistari ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Picha amilifu:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Maneno kama starless, crop, drizzle au mask yanayopatikana katika jina la faili, ili nakala ya starless isipate jina la master wake.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(header haina taarifa za kutosha: inabaki na jina la faili)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Kutoka kadi ya header {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Kitu</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Mfiduo</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Tarehe</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Darubini</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Gain</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Binning</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Sogeza Juu</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Sogeza Chini</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Nafasi</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Sawa</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Rejesha chaguo-msingi</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>Unganisha Tena Luminance</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Muhtasari wa picha nzima. Gurudumu la kipanya hukuza, kuvuta husogeza; katika hali ya Gawanya, vuta mstari wa kugawanya.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Toshea picha nzima kwenye onyesho la awali na uiweke ikitoshea dirisha linapobadilishwa ukubwa.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Onyesho la awali la auto-stretch</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Nyoosha onyesho la awali ili data ya linear (isiyonyooshwa) ionekane. Kwa kuonyesha tu: picha yenyewe hainyooshwi kamwe. Huwashwa picha inapoonekana kuwa linear.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>Picha ya rangi ambayo luminance yake inabadilishwa. Ili kutumia nyingine, bofya dirisha lake kisha ufungue 'Unganisha Tena Luminance' tena.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Wasifu wa uzito wa luminance:
+Hudhibiti jinsi R, G, B zinavyopimwa uzito wakati wa kukokotoa/kubadilisha Y.
+Kwa data ya sensor, chagua sensor inayolingana; Rec.709 ni chaguo-msingi salama.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Nguvu ya mchanganyiko  (1.0 = kubadilisha L kikamilifu):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Hali ya Juu</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Ongezeko la ukolezi  (0.0 = hakuna mabadiliko, hutumika kabla ya kuunganisha tena):
+Huboresha rangi kabla L haijawekwa — haiwezi kupotosha luminance mpya.
+Thamani hasi hupunguza ukolezi.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Chrominance NR  (σ px, 0.0 = imezimwa, hutumika kabla ya kuunganisha tena):
+Hutia ukungu Cb/Cr pekee — huhifadhi maelezo ya luma huku ikipunguza kelele ya rangi.
+Masafa ya kawaida: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Pedestal ya kiwango cha kelele  (0.05 = chaguo-msingi la kuinua 5%):
+Huzuia upotoshaji wa hue karibu na sifuri kwenye vivuli vya kina.
+0.0 = imezimwa (scaling ya linear tupu).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Highlight soft-knee  (0.0 = imezimwa):
+Hubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Tumia</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Unganisha tena picha ya ubora kamili kama hatua moja inayoweza kutenguliwa, kisha funga.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Inatumia…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>Unganisha Tena Luminance huweka picha ya luminance kwenye picha ya rangi, na picha hii ni mono. Bofya picha ya rangi (RGB), kisha iendeshe tena.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Unganisha Tena Luminance inahitaji picha ya pili iliyo wazi ya kutumia kama luminance (L), kwa kawaida ya mono, na hakuna iliyo wazi.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Chanzo cha luminance:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Hali ya Juu</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Hakuna picha ya luminance iliyofunguliwa. Fungua moja ili itumike kama chanzo.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Inasasisha muhtasari…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>Dirisha amilifu halina picha.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Picha lengwa: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Fungua Picha ya Luminance…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Hufungua picha ya L, kisha hurudi hapa ili kuiunganisha tena.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Muhtasari umeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.
+Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     </message>
   </context>
 </TS>

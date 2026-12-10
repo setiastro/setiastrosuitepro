@@ -120,6 +120,41 @@ def kind_of_name(path: str) -> str:
             "flat": FLAT}.get(k, UNKNOWN)
 
 
+# Folder names that say what a frame is: "Darks_2024-10", "DarkFlat_subs" and
+# "biasframes" are DARK, "Flats_Lum" and "FlatField" are FLAT, "Lights" and
+# "LIGHT_curves" are LIGHT. Prefix match, case ignored; the first pattern that
+# matches wins, so "darkflat" and "biasflat" are DARKs, not FLATs. Bias, offset
+# and dark-flat folders are DARK for the same reason as in kind_of_imagetyp.
+FOLDER_PATTERNS = (
+    (re.compile(r"^(darkflat|dark_flat|biasflat|bias_flat)", re.I), DARK),
+    (re.compile(r"^(bias|offset)", re.I), DARK),
+    (re.compile(r"^dark", re.I), DARK),
+    (re.compile(r"^flat", re.I), FLAT),
+    (re.compile(r"^light", re.I), LIGHT),
+)
+
+
+def kind_of_folders(path: str, root: str | None = None) -> str:
+    """LIGHT, DARK or FLAT from the folders `path` sits in, nearest first
+    ("" when none says). With `root`, only the folders below it count: a
+    library under D:\\DarkSkies\\ is not a folder of darks. Never touches disk."""
+    try:
+        folder = os.path.dirname(os.path.abspath(str(path)))
+        if root:
+            rel = os.path.relpath(folder, os.path.abspath(str(root)))
+            if rel == os.curdir or rel.startswith(os.pardir):
+                return UNKNOWN
+            folder = rel
+        parts = [p for p in re.split(r"[\\/]+", folder) if p]
+    except (TypeError, ValueError):
+        return UNKNOWN
+    for name in reversed(parts):
+        for rx, kind in FOLDER_PATTERNS:
+            if rx.match(name.strip()):
+                return kind
+    return UNKNOWN
+
+
 def name_says_master(path: str) -> bool:
     stem = os.path.splitext(os.path.basename(str(path)))[0]
     return bool(_MASTER_NAME_RX.search(stem))

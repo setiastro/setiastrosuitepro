@@ -229,6 +229,20 @@ def is_appledouble(path) -> bool:
     return os.path.basename(str(path)).startswith("._")
 
 
+# The prefix Blink's Rename Flagged Images puts on the frames it culls.
+CULLED_NAME_PREFIX = "bad_"
+
+
+def is_culled_name(path) -> bool:
+    """
+    True for a frame culled by name: "Bad_<name>" (any case), the prefix
+    Blink's Rename Flagged Images adds by default. The Stacking Suite's folder
+    scans (Add Light Folder / Add Directory, the Calibrated folder) leave these
+    out; a file picked by hand still goes in.
+    """
+    return os.path.basename(str(path)).lower().startswith(CULLED_NAME_PREFIX)
+
+
 def sqlite_uri(path, query: str = "") -> str:
     """
     A file: URI that sqlite3.connect(uri, uri=True) opens, for a file on a

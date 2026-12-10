@@ -12,8 +12,9 @@ install folder:
   * PyInstaller's PyQt6 hook sets QT_PLUGIN_PATH and QML2_IMPORT_PATH to the
     bundled Qt plugins and puts _internal at the front of PATH;
   * ssl_bootstrap points SSL_CERT_FILE / REQUESTS_CA_BUNDLE at the bundled
-    certifi file, config_bootstrap points MPLCONFIGDIR at <exe dir>/mpl_config,
-    and the bootloader exports its _PYI_* bookkeeping variables.
+    certifi file, config_bootstrap points MPLCONFIGDIR at the per-user
+    SASpro/matplotlib folder, and the bootloader exports its _PYI_*
+    bookkeeping variables.
 
 Every child process inherits all of it. The DLL directory too: checked
 directly, a SetDllDirectoryW made in a parent is what GetDllDirectoryW reports
@@ -63,6 +64,12 @@ def _bundle_roots() -> list[str]:
     # of them: a portable copy unzipped into Downloads would make every PATH
     # entry under Downloads look like part of the install.
     roots.append(os.path.join(exe_dir, "mpl_config"))
+    # MPLCONFIGDIR: our per-user matplotlib folder is for SAS Pro's own processes
+    try:
+        from setiastro.saspro.config_bootstrap import frozen_mpl_cache_dir
+        roots.append(frozen_mpl_cache_dir())
+    except Exception:
+        pass
     if sys.platform == "darwin" and os.path.basename(exe_dir) == "MacOS":
         # .app bundle: _MEIPASS is Contents/Frameworks, but the Qt hook also
         # points QML2_IMPORT_PATH into Contents/Resources.

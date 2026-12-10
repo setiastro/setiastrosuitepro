@@ -7,6 +7,7 @@ from PyQt6.QtGui import QAction, QGuiApplication
 from setiastro.saspro.accel_installer import current_backend
 import sys, platform
 from PyQt6.QtWidgets import QToolButton, QProgressDialog
+from PyQt6.QtWidgets import QListWidget, QListWidgetItem, QAbstractItemView
 from PyQt6.QtCore import QThread
 # i18n support
 from setiastro.saspro.i18n import get_available_languages, get_saved_language, save_language
@@ -285,8 +286,21 @@ class SettingsDialog(QDialog):
             "'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\n"
             "Uncheck to show the full filename as the view title (previous\n"
             "behaviour). Only affects new loads — existing open views keep\n"
-            "their current titles."
+            "their current titles.\n\n"
+            "Customize chooses what goes into the name and in what order."
         ))
+        # The naming choice is held here until Settings is accepted, like
+        # every other field; refresh_ui loads it, _save_and_accept writes it.
+        self._smart_naming_parts = None
+        self._smart_naming_sep = None
+        self.btn_smart_naming = QPushButton(self.tr("Customize..."))
+        self.btn_smart_naming.setToolTip(self.tr(
+            "Choose what goes into a view's name (object, filter, exposure,\n"
+            "frames stacked, date, camera, ...), in what order, and the\n"
+            "separator between them."
+        ))
+        self.btn_smart_naming.clicked.connect(self._open_smart_naming)
+        self.chk_smart_view_naming.toggled.connect(self.btn_smart_naming.setEnabled)
 
         self.cb_theme = QComboBox()
         # Order: Dark, Gray, Light, System, Custom (save/load go by index).
@@ -528,7 +542,14 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.chk_save_shortcuts)
         left_col.addRow(self.chk_confirm_exit)
         left_col.addRow(self.chk_open_all_hdus)
-        left_col.addRow(self.chk_smart_view_naming)
+        row_naming = QHBoxLayout()
+        row_naming.setContentsMargins(0, 0, 0, 0)
+        row_naming.addWidget(self.chk_smart_view_naming)
+        row_naming.addWidget(self.btn_smart_naming)
+        row_naming.addStretch(1)
+        w_naming = QWidget()
+        w_naming.setLayout(row_naming)
+        left_col.addRow(w_naming)
 
         row_theme = QHBoxLayout()
         row_theme.setContentsMargins(0, 0, 0, 0)
@@ -2690,6 +2711,39 @@ class SettingsDialog(QDialog):
         self._accel_thread.start()
 
 
+    # ---- Smart view naming -------------------------------------------------
+    def _active_image_naming_sample(self):
+        """(header, path) of the active image for the naming preview, or None."""
+        try:
+            mw = self.parent()
+            while mw is not None and not (hasattr(mw, "docman") or hasattr(mw, "doc_manager")):
+                mw = mw.parent()
+            if mw is None:
+                return None
+            docman = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+            doc = docman.get_active_document() if docman is not None else None
+            meta = getattr(doc, "metadata", None)
+            if not isinstance(meta, dict):
+                return None
+            hdr = meta.get("fits_header") or meta.get("original_header")
+            if hdr is None:
+                return None
+            return hdr, meta.get("file_path")
+        except Exception:
+            return None
+
+    def _open_smart_naming(self):
+        parts, sep = self._smart_naming_parts, self._smart_naming_sep
+        if not parts:
+            from setiastro.saspro.doc_manager import smart_naming_config
+            parts, sep = smart_naming_config(self.settings)
+        dlg = SmartNamingDialog(self, parts, sep, sample=self._active_image_naming_sample())
+        try:
+            if dlg.exec() == QDialog.DialogCode.Accepted:
+                self._smart_naming_parts, self._smart_naming_sep = dlg.chosen()
+        finally:
+            dlg.deleteLater()
+
     def refresh_ui(self):
         """
         Reloads all settings from self.settings and updates the UI widgets.
@@ -2728,6 +2782,12 @@ class SettingsDialog(QDialog):
         self.chk_smart_view_naming.setChecked(
             self.settings.value("files/smart_view_naming", True, type=bool)
         )
+        try:
+            from setiastro.saspro.doc_manager import smart_naming_config
+            self._smart_naming_parts, self._smart_naming_sep = smart_naming_config(self.settings)
+        except Exception:
+            self._smart_naming_parts, self._smart_naming_sep = None, None
+        self.btn_smart_naming.setEnabled(self.chk_smart_view_naming.isChecked())
         
         # Theme
         theme_val = (self.settings.value("ui/theme", "system", type=str) or "system").lower()
@@ -3019,6 +3079,9 @@ class SettingsDialog(QDialog):
         self.settings.setValue("ui/confirm_exit", self.chk_confirm_exit.isChecked())
         self.settings.setValue("files/open_auxiliary_images", self.chk_open_all_hdus.isChecked())
         self.settings.setValue("files/smart_view_naming", self.chk_smart_view_naming.isChecked())
+        if self._smart_naming_parts:
+            self.settings.setValue("files/smart_naming_parts", ",".join(self._smart_naming_parts))
+            self.settings.setValue("files/smart_naming_separator", self._smart_naming_sep or "_")
         self.settings.setValue("api/astrometry_key", self.le_astrometry.text().strip())
 
         # Changes that only take effect on the next start: one restart offer
@@ -3344,3 +3407,233 @@ class ThemeEditorDialog(QDialog):
 
         self.settings.sync()
         self.accept()
+
+
+class SmartNamingDialog(QDialog):
+    """
+    Settings > Smart view naming > Customize: which parts make up a view's
+    name, in what order, and what goes between them.
+
+    The naming itself lives in doc_manager (SMART_NAME_PARTS and
+    _derive_display_name_from_header); this dialog only edits the choice.
+    The Settings dialog holds it and saves it when Settings is accepted.
+    """
+
+    # A made-up light master, so the example always has every part to show.
+    _EXAMPLE_HEADER = {
+        "OBJECT": "M31", "FILTER": "Ha", "EXPTIME": 180.0, "NCOMBINE": 65,
+        "DATE-OBS": "2025-12-01T06:37:17", "TELESCOP": "RedCat 51",
+        "INSTRUME": "ZWO ASI2600MM Pro", "GAIN": 100, "CCD-TEMP": -10.0,
+        "XBINNING": 1, "YBINNING": 1,
+    }
+    _EXAMPLE_PATH = "MasterLight_M31_Ha_starless.fit"
+
+    # Header cards each part reads (card names, so never translated).
+    _CARDS = {
+        "object": "OBJECT", "filter": "FILTER", "exposure": "EXPTIME",
+        "frames": "NCOMBINE", "integration": "LIVETIME, NCOMBINE x EXPTIME",
+        "date": "DATE-OBS", "telescope": "TELESCOP", "camera": "INSTRUME",
+        "gain": "GAIN", "temp": "CCD-TEMP", "binning": "XBINNING, YBINNING",
+    }
+
+    def __init__(self, parent, parts, sep, sample=None):
+        super().__init__(parent)
+        from setiastro.saspro import doc_manager as _dm
+        self._dm = _dm
+        self._sample = sample
+        self.setWindowTitle(self.tr("Smart View Naming"))
+        self.setMinimumWidth(480)
+
+        self._labels = {
+            "object": self.tr("Object"),
+            "filter": self.tr("Filter"),
+            "exposure": self.tr("Exposure"),
+            "frames": self.tr("Frames stacked"),
+            "integration": self.tr("Total integration"),
+            "date": self.tr("Date"),
+            "telescope": self.tr("Telescope"),
+            "camera": self.tr("Camera"),
+            "gain": self.tr("Gain"),
+            "temp": self.tr("Sensor temperature"),
+            "binning": self.tr("Binning"),
+            "processing": self.tr("Processing tags from the file name"),
+        }
+        self._examples = {
+            "object": "M31", "filter": "Ha", "exposure": "180s", "frames": "65x",
+            "integration": "3h15m", "date": "2025-12-01", "telescope": "RedCat_51",
+            "camera": "ZWO_ASI2600MM_Pro", "gain": "gain100", "temp": "-10C",
+            "binning": "bin2", "processing": "starless, crop",
+        }
+
+        intro = QLabel(self.tr(
+            "Tick the parts to put in a view's name. Drag them, or use Move Up "
+            "and Move Down, to set the order. A part the image's header doesn't "
+            "have is left out."))
+        intro.setWordWrap(True)
+
+        self.list = QListWidget()
+        self.list.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.list.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self._fill(parts)
+        # Wide enough for its longest row, so long translations don't scroll sideways,
+        # and tall enough to show every part without scrolling.
+        self.list.setMinimumWidth(self.list.sizeHintForColumn(0) + 2 * self.list.frameWidth()
+                                  + self.list.verticalScrollBar().sizeHint().width())
+        self.list.setMinimumHeight(sum(self.list.sizeHintForRow(i) for i in range(self.list.count()))
+                                   + 2 * self.list.frameWidth() + 4)
+
+        self.btn_up = QPushButton(self.tr("Move Up"))
+        self.btn_down = QPushButton(self.tr("Move Down"))
+        self.btn_up.clicked.connect(lambda: self._move(-1))
+        self.btn_down.clicked.connect(lambda: self._move(+1))
+        col_btns = QVBoxLayout()
+        col_btns.addWidget(self.btn_up)
+        col_btns.addWidget(self.btn_down)
+        col_btns.addStretch(1)
+        row_list = QHBoxLayout()
+        row_list.addWidget(self.list, 1)
+        row_list.addLayout(col_btns)
+
+        self.cb_sep = QComboBox()
+        for text, value in ((self.tr("Underscore ( _ )"), "_"),
+                            (self.tr("Hyphen ( - )"), "-"),
+                            (self.tr("Space"), " ")):
+            self.cb_sep.addItem(text, value)
+        idx = self.cb_sep.findData(sep if sep in ("_", "-", " ") else "_")
+        self.cb_sep.setCurrentIndex(max(0, idx))
+
+        self.lbl_example = QLabel()
+        self.lbl_active = QLabel()
+        for lbl in (self.lbl_example, self.lbl_active):
+            lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        form = QFormLayout()
+        form.addRow(self.tr("Separator:"), self.cb_sep)
+        form.addRow(self.tr("Example:"), self.lbl_example)
+        if self._sample is not None:
+            form.addRow(self.tr("Active image:"), self.lbl_active)
+
+        note = QLabel(self.tr(
+            "If Object is ticked and an image has no object name, its view "
+            "keeps the file name. Names change for images opened from now on; "
+            "open views keep theirs."))
+        note.setWordWrap(True)
+        self.lbl_warn = QLabel(self.tr(
+            "Tick at least one part besides the processing tags."))
+        self.lbl_warn.setStyleSheet("color: #d9534f;")
+
+        self.buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel
+            | QDialogButtonBox.StandardButton.RestoreDefaults)
+        # SASpro loads no qtbase .qm, so Qt's own button texts stay English.
+        for which, text in ((QDialogButtonBox.StandardButton.Ok, self.tr("OK")),
+                            (QDialogButtonBox.StandardButton.Cancel, self.tr("Cancel")),
+                            (QDialogButtonBox.StandardButton.RestoreDefaults,
+                             self.tr("Restore Defaults"))):
+            self.buttons.button(which).setText(text)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        self.buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
+            self._restore_defaults)
+
+        lay = QVBoxLayout(self)
+        lay.addWidget(intro)
+        lay.addLayout(row_list, 1)
+        lay.addLayout(form)
+        lay.addWidget(note)
+        lay.addWidget(self.lbl_warn)
+        lay.addWidget(self.buttons)
+
+        self.list.itemChanged.connect(self._schedule_update)
+        self.list.model().rowsMoved.connect(self._schedule_update)
+        self.list.model().rowsInserted.connect(self._schedule_update)
+        self.list.currentRowChanged.connect(self._update_move_buttons)
+        self.cb_sep.currentIndexChanged.connect(self._schedule_update)
+        self._update_preview()
+        self._update_move_buttons()
+
+    # ---- list ----------------------------------------------------------
+    def _fill(self, parts):
+        chosen = self._dm.clean_smart_name_parts(parts) or list(self._dm.SMART_NAME_DEFAULT_PARTS)
+        order = chosen + [k for k in self._dm.SMART_NAME_PARTS if k not in chosen]
+        self.list.blockSignals(True)
+        self.list.clear()
+        for key in order:
+            item = QListWidgetItem(f"{self._labels[key]}    ({self._examples[key]})")
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+                          | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsDragEnabled)
+            item.setCheckState(Qt.CheckState.Checked if key in chosen
+                               else Qt.CheckState.Unchecked)
+            if key == "processing":
+                item.setToolTip(self.tr(
+                    "Words such as starless, crop, drizzle or mask found in the "
+                    "file name, so a starless copy doesn't get its master's name."))
+            else:
+                item.setToolTip(self.tr("From the {0} header card.").format(self._CARDS[key]))
+            self.list.addItem(item)
+        self.list.blockSignals(False)
+
+    def _move(self, step: int):
+        row = self.list.currentRow()
+        dest = row + step
+        if row < 0 or not (0 <= dest < self.list.count()):
+            return
+        item = self.list.takeItem(row)
+        self.list.insertItem(dest, item)
+        self.list.setCurrentRow(dest)
+        self._schedule_update()
+
+    def _update_move_buttons(self, *_):
+        row = self.list.currentRow()
+        self.btn_up.setEnabled(row > 0)
+        self.btn_down.setEnabled(0 <= row < self.list.count() - 1)
+
+    def _restore_defaults(self):
+        self._fill(self._dm.SMART_NAME_DEFAULT_PARTS)
+        self.cb_sep.setCurrentIndex(max(0, self.cb_sep.findData(
+            self._dm.SMART_NAME_DEFAULT_SEPARATOR)))
+        self._update_preview()
+
+    # ---- result + preview ------------------------------------------------
+    def chosen(self) -> tuple[list[str], str]:
+        parts = []
+        for i in range(self.list.count()):
+            item = self.list.item(i)
+            if item.checkState() == Qt.CheckState.Checked:
+                parts.append(item.data(Qt.ItemDataRole.UserRole))
+        return parts, (self.cb_sep.currentData() or "_")
+
+    def _schedule_update(self, *_):
+        # A drag-and-drop move is still under way when rowsInserted fires.
+        QTimer.singleShot(0, self._update_preview)
+
+    def _update_preview(self):
+        parts, sep = self.chosen()
+        ok = any(p != "processing" for p in parts)
+        self.lbl_warn.setVisible(not ok)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(ok)
+        self._update_move_buttons()
+        if not ok:
+            self.lbl_example.setText("—")
+            self.lbl_active.setText("—")
+            return
+        derive = self._dm._derive_display_name_from_header
+        ex = derive(self._EXAMPLE_HEADER, None, path=self._EXAMPLE_PATH, parts=parts, sep=sep)
+        self.lbl_example.setText(f"<b>{_html_escape(ex or '')}</b>")
+        if self._sample is not None:
+            hdr, path = self._sample
+            try:
+                name = derive(hdr, None, path=path, parts=parts, sep=sep)
+            except Exception:
+                name = None
+            if name:
+                self.lbl_active.setText(f"<b>{_html_escape(name)}</b>")
+            else:
+                self.lbl_active.setText(self.tr("(not enough in its header: keeps its file name)"))
+
+
+def _html_escape(s: str) -> str:
+    import html
+    return html.escape(str(s))

@@ -37,138 +37,61 @@ class BlemishOp:
 class _BBWorkerSignals(QObject):
     finished = pyqtSignal(np.ndarray)
 
+class _BBHealSignals(QObject):
+    finished = pyqtSignal(object)   # (y0, x0, patch), or None if the heal failed
+
+
 class _BlemishWorker(QRunnable):
-    def __init__(self, image: np.ndarray, x: int, y: int, radius: int, feather: float, opacity: float,
-                 channels_to_process: list[int]):
+    """One Blemish heal (blemish_heal.heal_disc): every pixel inside the
+    circle is rebuilt from the image around it, none of them is read.
+
+    Reads the dialog's working image without copying it: the dialog is
+    disabled until `finished` arrives, so nothing writes to it meanwhile.
+    Emits only the circle's bounding box; the dialog pastes it in place.
+    """
+
+    def __init__(self, image: np.ndarray, x: int, y: int, radius: int, opacity: float,
+                 channels_to_process: list[int], mono: bool = False, feather: float = 0.0):
         super().__init__()
-        self.image = image.copy()
+        self.image = image
         self.x, self.y = int(x), int(y)
         self.radius = int(radius)
-        self.feather = float(feather)
         self.opacity = float(opacity)
-        self.channels_to_process = channels_to_process
-        self.signals = _BBWorkerSignals()
-        try:
-            self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        except Exception:
-            pass  # older PyQt6 versions
+        self.feather = float(feather)   # soft band OUTSIDE the circle, share of r
+        self.channels_to_process = list(channels_to_process)
+        self.mono = bool(mono)       # 3 identical planes: heal one, copy it
+        self.signals = _BBHealSignals()
+
     @pyqtSlot()
     def run(self):
-        out = self._remove_blemish(
-            self.image, self.x, self.y, self.radius, self.feather, self.opacity, self.channels_to_process
-        )
-        self.image = None  # drop the full-frame working copy ASAP
-        self.signals.finished.emit(out)
+        result = None
+        try:
+            from setiastro.saspro.blemish_heal import heal_disc
+            chans = [0] if self.mono else self.channels_to_process
+            y0, x0, patch = heal_disc(self.image, self.x, self.y, self.radius,
+                                      chans, self.opacity, feather=self.feather)
+            if self.mono and patch.ndim == 3 and patch.shape[2] > 1:
+                patch[..., 1:] = patch[..., :1]
+            result = (y0, x0, patch)
+        except Exception:
+            import logging
+            logging.exception("Blemish Blaster: heal failed")
+        finally:
+            self.image = None        # drop the reference ASAP
+        self.signals.finished.emit(result)
 
-    # ── the exact SASv2 logic (minor tidy) ────────────────────────────────────
-    def _remove_blemish(self, image, x, y, radius, feather, opacity, channels_to_process):
-        # # === SASpro Blaster speedup v1 ===
-        # Vectorised replacement for the original per-pixel Python loop.
-        # Behaviour differences from the original:
-        #  - Out-of-bounds sample positions are REPLICATE-clipped to the
-        #    nearest in-bounds pixel instead of being dropped.  For a
-        #    healing operation this is arguably better (blemishes near
-        #    the edge still get corrected using the border pixels).
-        h, w = image.shape[:2]
-        corrected_image = image.copy()
 
-        # 6 candidate neighbour centres at 1.5r offsets
-        angles = [0, 60, 120, 180, 240, 300]
-        centers = []
-        for ang in angles:
-            r = math.radians(ang)
-            dxo = int(math.cos(r) * (radius * 1.5))
-            dyo = int(math.sin(r) * (radius * 1.5))
-            centers.append((x + dxo, y + dyo))
+class _BBWarmUp(QRunnable):
+    """Load the heal's numba kernels off the GUI thread when the dialog
+    opens.  The first compiled call in a process costs about a second."""
 
-        # Pick the 3 neighbours whose median matches the target region best
-        tgt_median = self._median_circle(image, x, y, radius, channels_to_process)
-        neigh_medians = [self._median_circle(image, cx, cy, radius, channels_to_process)
-                         for (cx, cy) in centers]
-        diffs = np.abs(np.array(neigh_medians, dtype=np.float64) - float(tgt_median))
-        idxs = np.argsort(diffs)[:3]
-        sel_centers = [centers[i] for i in idxs]
-
-        # Bounding box of the working patch, clipped to image
-        y0 = max(0, y - radius); y1 = min(h, y + radius + 1)
-        x0 = max(0, x - radius); x1 = min(w, x + radius + 1)
-        if y1 <= y0 or x1 <= x0:
-            return corrected_image
-        ph, pw = y1 - y0, x1 - x0
-
-        # Distance grid + circular mask + feathered weight, all vectorised
-        ys = (np.arange(y0, y1, dtype=np.float32) - float(y))[:, None]
-        xs = (np.arange(x0, x1, dtype=np.float32) - float(x))[None, :]
-        dist = np.sqrt(xs * xs + ys * ys)
-        circle = dist <= float(radius)
-        if feather <= 0:
-            weight = circle.astype(np.float32)
-        else:
-            weight = np.clip((float(radius) - dist) / (float(radius) * float(feather)),
-                             0.0, 1.0).astype(np.float32) * circle
-        alpha = (float(opacity) * weight).astype(np.float32)
-
-        # Precompute source-index grids for the 3 selected neighbour patches.
-        # Out-of-bounds source coords are clipped (REPLICATE border).
-        src_y = np.empty((3, ph, pw), dtype=np.intp)
-        src_x = np.empty((3, ph, pw), dtype=np.intp)
-        for k, (cx, cy) in enumerate(sel_centers):
-            sy = np.clip(np.arange(y0, y1) + (cy - y), 0, h - 1)
-            sx = np.clip(np.arange(x0, x1) + (cx - x), 0, w - 1)
-            src_y[k] = sy[:, None]
-            src_x[k] = sx[None, :]
-
-        is_mono = (image.ndim == 2)
-        n_ch = 1 if is_mono else image.shape[2]
-
-        for c in channels_to_process:
-            if is_mono:
-                plane = image
-            elif n_ch == 1:
-                plane = image[..., 0]
-            elif c < n_ch:
-                plane = image[..., c]
-            else:
-                continue
-            # 3 gathered samples per pixel -> median across axis 0
-            samples = plane[src_y, src_x]           # (3, ph, pw)
-            healed = np.median(samples, axis=0)     # (ph, pw)
-            orig = plane[y0:y1, x0:x1]
-            blended = (1.0 - alpha) * orig + alpha * healed
-            if is_mono:
-                corrected_image[y0:y1, x0:x1] = blended
-            elif n_ch == 1:
-                corrected_image[y0:y1, x0:x1, 0] = blended
-            else:
-                corrected_image[y0:y1, x0:x1, c] = blended
-
-        return corrected_image
-
-    def _median_circle(self, image, cx, cy, radius, channels):
-        vals = []
-        y0 = max(cy - radius, 0); y1 = min(cy + radius + 1, image.shape[0])
-        x0 = max(cx - radius, 0); x1 = min(cx + radius + 1, image.shape[1])
-        if y0 >= y1 or x0 >= x1:
-            return 0.0
-
-        for c in channels:
-            if image.ndim == 2:
-                roi = image[y0:y1, x0:x1]
-            elif image.ndim == 3:
-                if image.shape[2] == 1:
-                    roi = image[y0:y1, x0:x1, 0]
-                elif c < image.shape[2]:
-                    roi = image[y0:y1, x0:x1, c]
-                else:
-                    continue
-            else:
-                continue
-
-            yy, xx = np.ogrid[:roi.shape[0], :roi.shape[1]]
-            mask = (xx - (cx - x0))**2 + (yy - (cy - y0))**2 <= radius**2
-            vals.extend(roi[mask].ravel())
-
-        return float(np.median(vals)) if len(vals) else 0.0
+    @pyqtSlot()
+    def run(self):
+        try:
+            from setiastro.saspro.blemish_heal import warm_up
+            warm_up()
+        except Exception:
+            pass
 
 
 class _LineDefectWorker(QRunnable):
@@ -536,6 +459,15 @@ class BlemishBlasterDialogPro(QDialog):
         self.circle.setBrush(QBrush(Qt.BrushStyle.NoBrush))
         self.circle.setVisible(False)
         self.scene.addItem(self.circle)
+        # Blemish mode: outer edge of the feather band (fainter, dotted)
+        self.circle_outer = QGraphicsEllipseItem()
+        _pen = QPen(QColor(255, 0, 0, 190), 1.5)
+        _pen.setDashPattern([2.0, 3.0])  # short dashes; DotLine breaks up
+        _pen.setCosmetic(True)           # same on-screen width at any zoom
+        self.circle_outer.setPen(_pen)
+        self.circle_outer.setBrush(QBrush(Qt.BrushStyle.NoBrush))
+        self.circle_outer.setVisible(False)
+        self.scene.addItem(self.circle_outer)
 
         # ── Linear Blaster overlay items ──────────────────────────
         from PyQt6.QtWidgets import QGraphicsLineItem, QGraphicsPathItem
@@ -606,12 +538,15 @@ class BlemishBlasterDialogPro(QDialog):
         for _sl, _sb, _tip in (
             (self.s_radius, self.sb_radius, self.tr(
                 "Brush size in image pixels, shown as the red circle on the preview "
-                "(Blemish and Eraser modes). Make it a little larger than the defect. "
-                "Keys [ and ] change it by 2 px.")),
+                "(Blemish and Eraser modes). A Blemish heal rebuilds everything inside "
+                "the circle. Keys [ and ] change it by 2 px.")),
             (self.s_feather, self.sb_feather, self.tr(
-                "Soft edge of the brush or line band, as a share of its size. "
-                "0% = hard edge, 100% = fades all the way from the center. "
-                "50% hides the seam on most backgrounds.")),
+                "Soft edge, as a share of the brush size. Blemish: everything inside "
+                "the red circle is rebuilt, and a band out to the dotted circle fades "
+                "back to the original. Raise it when a glow or halo around the defect "
+                "leaves a visible disc; 0% stops at the circle. Eraser and Linear "
+                "Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = "
+                "fades all the way from the center.")),
             (self.s_opacity, self.sb_opacity, self.tr(
                 "How strongly the result replaces the original. 100% replaces it "
                 "fully; 50-70% lets some of the structure underneath show through.")),
@@ -620,6 +555,11 @@ class BlemishBlasterDialogPro(QDialog):
             for _w in (_sl, _sb, _lbl):
                 if _w is not None:
                     _w.setToolTip(_tip)
+        # Feather: Blemish = soft band OUTSIDE the circle (the circle itself is
+        # always fully rebuilt); Eraser / Linear = soft edge inside the brush or
+        # band.  Banding works on the whole frame and hides it.
+        self._feather_row = self.s_feather.parentWidget()
+        self.lbl_feather = form.labelForField(self._feather_row)
 
         # ── Mode + Linear Blaster controls ────────────────────────
         from PyQt6.QtWidgets import QRadioButton, QButtonGroup
@@ -631,8 +571,10 @@ class BlemishBlasterDialogPro(QDialog):
             "Paint black, the image median or a chosen color with the brush, "
             "e.g. to remove nebula left in a stars-only image."))
         self.rb_blemish.setToolTip(self.tr(
-            "Heal round defects such as dust motes, hot pixels or leftover stars: "
-            "click each one on the preview. It is rebuilt from matching background nearby."))
+            "Heal anything you can circle (a dust mote, leftover star, reflection, "
+            "smudge or short streak): click it on the preview. Everything inside the "
+            "circle is rebuilt from the image around it, matching the edge, texture "
+            "and grain."))
         self.rb_linear.setToolTip(self.tr(
             "Heal a straight or curved line, such as a satellite or airplane trail: "
             "click both ends on the preview, then click Blast Line."))
@@ -793,6 +735,7 @@ class BlemishBlasterDialogPro(QDialog):
                    self.lbl_band_sigma, self.sb_band_sigma,
                    self.btn_blast_banding, self.lbl_band_credit):
             _w.setVisible(False)
+        self._set_feather_visible(True)     # Blemish mode uses it too
 
         self.btn_blast_banding.clicked.connect(self._blast_banding)
         self.rb_blemish.toggled.connect(self._on_mode_changed)
@@ -945,6 +888,8 @@ class BlemishBlasterDialogPro(QDialog):
 
         # behavior
         self._threadpool = QThreadPool.globalInstance()
+        self._heal_pre_patch = None
+        self._threadpool.start(_BBWarmUp())   # numba kernels, before the first click
         self.view.setMouseTracking(True)
         self.view.viewport().installEventFilter(self)
 
@@ -1134,9 +1079,7 @@ class BlemishBlasterDialogPro(QDialog):
             if getattr(self, "_mode", 0) == 3:
                 if et == QEvent.Type.MouseMove:
                     pos = self.view.mapToScene(ev.position().toPoint())
-                    r = self.s_radius.value()
-                    self.circle.setRect(pos.x()-r, pos.y()-r, 2*r, 2*r)
-                    self.circle.setVisible(True)
+                    self._place_brush_circle(pos)
                     if self._erasing:
                         if ev.buttons() & Qt.MouseButton.LeftButton:
                             self._erase_to(pos)
@@ -1155,10 +1098,7 @@ class BlemishBlasterDialogPro(QDialog):
 
             # ── Blemish Blaster mode (original behavior) ─────────
             if et == QEvent.Type.MouseMove:
-                pos = self.view.mapToScene(ev.position().toPoint())
-                r = self.s_radius.value()
-                self.circle.setRect(pos.x()-r, pos.y()-r, 2*r, 2*r)
-                self.circle.setVisible(True)
+                self._place_brush_circle(self.view.mapToScene(ev.position().toPoint()))
             elif et == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
                 pos = self.view.mapToScene(ev.position().toPoint())
                 self._heal_at(pos)
@@ -1198,7 +1138,7 @@ class BlemishBlasterDialogPro(QDialog):
             self._space_prev_drag = self.view.dragMode()
             self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
             self.view.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
-            self.circle.setVisible(False)
+            self._hide_brush_circle()
         except Exception:
             pass
 
@@ -1221,23 +1161,43 @@ class BlemishBlasterDialogPro(QDialog):
         if not (0 <= x < self._image.shape[1] and 0 <= y < self._image.shape[0]):
             return
         radius  = int(self.s_radius.value())
-        feather = float(self.s_feather.value()) / 100.0
         opacity = float(self.s_opacity.value()) / 100.0
+        feather = float(self.s_feather.value()) / 100.0
 
-        # Snapshot only the affected region before healing
+        # Snapshot only the heal's box: heal_disc changes nothing beyond the
+        # feather band's outer edge
+        from setiastro.saspro.blemish_heal import outer_radius
         h, w = self._image.shape[:2]
-        pad = int(radius * 1.5) + radius + 2
+        pad = outer_radius(radius, feather) + 2
         py0 = max(0, y - pad)
         px0 = max(0, x - pad)
         py1 = min(h, y + pad + 1)
         px1 = min(w, x + pad + 1)
-        pre_patch = (py0, px0, self._image[py0:py1, px0:px1].copy())
+        self._heal_pre_patch = (py0, px0, self._image[py0:py1, px0:px1].copy())
 
         chans = [0, 1, 2]
-        worker = _BlemishWorker(self._image, x, y, radius, feather, opacity, chans)
-        worker.signals.finished.connect(lambda corrected: self._on_worker_done(corrected, pre_patch))
+        worker = _BlemishWorker(self._image, x, y, radius, opacity, chans,
+                                mono=self._orig_mono, feather=feather)
+        # bound method: the connection dies with the dialog if it closes mid-heal
+        worker.signals.finished.connect(self._on_heal_done)
         self.setEnabled(False)
         self._threadpool.start(worker)
+
+    def _on_heal_done(self, result):
+        if getattr(self, "_memory_released", False) or self._image is None:
+            return
+        pre_patch, self._heal_pre_patch = getattr(self, "_heal_pre_patch", None), None
+        if result is not None and pre_patch is not None:
+            y0, x0, patch = result
+            ph, pw = patch.shape[:2]
+            self._image[y0:y0 + ph, x0:x0 + pw] = patch
+            self._undo.append(pre_patch)
+            if len(self._undo) > 20:
+                self._undo.pop(0)
+            self._redo.clear()
+            self._update_display_autostretch()
+        self.setEnabled(True)
+        self._update_undo_redo_buttons()
 
     # ── Linear Blaster ────────────────────────────────────────────
     def _mk_slider_spin(self, slider: QSlider, *, suffix: str = ""):
@@ -1289,6 +1249,7 @@ class BlemishBlasterDialogPro(QDialog):
         erase = (self._mode == 3)
         self.lbl_fill.setVisible(erase)
         self.eraser_fill.setVisible(erase)
+        self._set_feather_visible(not band)
 
         # Linear controls
         for lbl, fld in ((self.lbl_thickness, self._thickness_row),
@@ -1310,7 +1271,7 @@ class BlemishBlasterDialogPro(QDialog):
             self.lbl_band_sigma.setEnabled(en)
 
         # Blemish brush circle: only in blemish mode
-        self.circle.setVisible(False)
+        self._hide_brush_circle()
         try:
             self.lbl_bracket_help.setText(self._preview_hint())
         except Exception:
@@ -1327,6 +1288,11 @@ class BlemishBlasterDialogPro(QDialog):
                 self.view.setDragMode(QGraphicsView.DragMode.NoDrag)
         except Exception:
             pass
+
+    def _set_feather_visible(self, on: bool):
+        for w in (self.lbl_feather, self._feather_row):
+            if w is not None:
+                w.setVisible(bool(on))
 
     def _preview_hint(self) -> str:
         """What to do on the preview in the current mode (the line under Zoom)."""
@@ -1794,12 +1760,27 @@ class BlemishBlasterDialogPro(QDialog):
             global_pos = vp.mapFromGlobal(self.cursor().pos())
             if not vp.rect().contains(global_pos):
                 return
-            pos = self.view.mapToScene(global_pos)
-            r = int(self.s_radius.value())
-            self.circle.setRect(pos.x() - r, pos.y() - r, 2 * r, 2 * r)
-            self.circle.setVisible(True)
+            self._place_brush_circle(self.view.mapToScene(global_pos))
         except Exception:
             pass
+
+    def _place_brush_circle(self, pos: QPointF):
+        """Red circle = the brush.  In Blemish mode a fainter dotted circle
+        marks where the feather band ends (the heal changes nothing past it)."""
+        r = int(self.s_radius.value())
+        self.circle.setRect(pos.x() - r, pos.y() - r, 2 * r, 2 * r)
+        self.circle.setVisible(True)
+        R = r
+        if getattr(self, "_mode", 0) == 0:
+            from setiastro.saspro.blemish_heal import outer_radius
+            R = outer_radius(r, float(self.s_feather.value()) / 100.0)
+        if R > r:
+            self.circle_outer.setRect(pos.x() - R, pos.y() - R, 2 * R, 2 * R)
+        self.circle_outer.setVisible(R > r)
+
+    def _hide_brush_circle(self):
+        self.circle.setVisible(False)
+        self.circle_outer.setVisible(False)
 
     # ── Commit back to the document
     def _commit_to_doc(self):
@@ -1857,7 +1838,7 @@ class BlemishBlasterDialogPro(QDialog):
 
     def _refresh_pix(self):
         self.pix.setPixmap(self._np_to_qpix(self._display))
-        self.circle.setVisible(False)
+        self._hide_brush_circle()
 
         if not getattr(self, "_did_initial_fit", False):
             self._did_initial_fit = True

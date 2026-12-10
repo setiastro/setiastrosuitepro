@@ -762,11 +762,8 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
             _note_rms(c, interp, z)
             return interp(query_coords).reshape(H_r, W_r).astype(np.float32)
 
-        # The channels are independent fits; scipy's evaluation kernel releases
-        # the GIL, so three threads run them together. Each channel is the very
-        # same call as before, so the result is unchanged. A mono image comes
-        # in stacked three times: identical channels give identical fits, so
-        # one fit is copied.
+        # A mono image comes in stacked three times: identical channels give
+        # identical fits, so one fit is copied.
         if (np.array_equal(small_rbf[..., 0], small_rbf[..., 1])
                 and np.array_equal(small_rbf[..., 0], small_rbf[..., 2])):
             plane = _fit_channel(0)
@@ -774,9 +771,39 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
                 bg_r[..., c] = plane
             rms[1] = rms[2] = rms[0]
         else:
-            with ThreadPoolExecutor(_abe_threads(3)) as ex:
-                for c, plane in enumerate(ex.map(_fit_channel, range(3))):
-                    bg_r[..., c] = plane
+            # One fit with three columns. The channels share the sample points,
+            # kernel, epsilon and smoothing (it scales with the point count),
+            # so this solves the same system for three right-hand sides and
+            # builds the kernel matrix once instead of three times.
+            #
+            # It used to be three single-channel fits on three threads: three
+            # BLAS calls in flight at once, the only BLAS work ADBE and SRGC
+            # (which runs abe_run) do concurrently. On macOS, where numpy's
+            # BLAS is Accelerate, a user's M1 and M3 Ultra runs came back with
+            # a red or blue line across the image about half the time: a run
+            # of one channel's background grid gone wrong, then upscaled. Those
+            # concurrent calls are the suspected cause, not a proven one; it
+            # never showed on Windows or on Frank's Mac (2026-12-08).
+            Z = np.stack(
+                [np.array([_median_patch(small_rbf[..., c], x, y) for x, y in zip(xs, ys)],
+                          dtype=np.float32) for c in range(3)],
+                axis=1)
+            interp = RBFInterpolator(
+                sample_coords, Z,
+                kernel='multiquadric',
+                smoothing=float(smooth) * len(Z),
+                epsilon=1.0
+            )
+            if info is not None:
+                try:
+                    d = np.asarray(interp(sample_coords), dtype=np.float64) - Z
+                    rms[:] = [float(v) for v in np.sqrt(np.mean(d * d, axis=0))]
+                except Exception:
+                    pass
+            vals = interp(query_coords)
+            for c in range(3):
+                bg_r[..., c] = vals[:, c].reshape(H_r, W_r)
+            del vals
         if info is not None and all(v is not None for v in rms):
             info["rbf_rms"] = list(rms)
         return _upscale_bg(bg_r, (H, W)) if rbf_scale > 1 else bg_r

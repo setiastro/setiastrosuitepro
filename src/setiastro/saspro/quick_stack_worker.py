@@ -164,20 +164,11 @@ def _sizes_of(masters: list, frame: FrameInfo) -> str:
 same_size = _same_size
 
 
-# Filter names as capture programs and filter makers write them. A one-letter
+# Filter names as capture programs and filter makers write them, kept with the
+# Stacking Suite's light grouping (nb_filter_names.FILTER_WORDS). A one-letter
 # name counts only when it is the whole name ("H", "R"), never as a word of a
 # longer one: the L of "L-eXtreme" is not luminance.
-_FILTER_NAMES = {
-    "ha": ("ha", "halpha", "hα", "hydrogenalpha", "h"),
-    "hb": ("hb", "hbeta", "hβ"),
-    "oiii": ("oiii", "o3", "oxygen", "oxygeniii", "o"),
-    "sii": ("sii", "s2", "sulfur", "sulphur", "sulfurii", "sulphurii", "s"),
-    "nii": ("nii", "n2"),
-    "l": ("l", "lum", "luminance"),
-    "r": ("r", "red"),
-    "g": ("g", "green"),
-    "b": ("b", "blue"),
-}
+from setiastro.saspro.nb_filter_names import FILTER_WORDS as _FILTER_NAMES  # noqa: E402
 _FILTER_ALIAS = {a: k for k, names in _FILTER_NAMES.items() for a in names}
 FILTER_LABEL = {"ha": "Ha", "hb": "Hβ", "oiii": "OIII", "sii": "SII", "nii": "NII",
                 "l": "L", "r": "R", "g": "G", "b": "B"}

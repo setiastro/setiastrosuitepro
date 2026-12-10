@@ -5289,6 +5289,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>المصدر A معاينة لصورة أحادية والمصدر B ملوّن، لذا تكون النتيجة ملوّنة ولا يمكن إعادتها إلى المعاينة. أفلت الإعداد المسبق على الصورة الكاملة بدلًا من ذلك.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>إضافة نص برمجي...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>إضافة نص برمجي</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>نصوص Python البرمجية (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7633,6 +7649,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>على المعاينة: انقر عيبًا لمعالجته. حجم الفرشاة: [ و ]. العجلة للتكبير؛ اضغط مع الاستمرار على Space واسحب للتحريك.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>حجم الفرشاة ببكسلات الصورة، ويظهر كدائرة حمراء على المعاينة (وضعا Blemish Blaster والممحاة). معالجة Blemish تعيد بناء كل ما داخل الدائرة. المفتاحان [ و ] يغيّرانه بمقدار 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>حافة ناعمة، كنسبة من حجم الفرشاة. Blemish: يُعاد بناء كل ما داخل الدائرة الحمراء، ويتلاشى شريط يمتد حتى الدائرة المنقطة عائدًا إلى الأصل. ارفع القيمة عندما يترك توهج أو هالة حول العيب قرصًا مرئيًا؛ عند 0% يتوقف عند الدائرة. الممحاة وLinear Blaster: الحافة الناعمة للفرشاة أو الشريط؛ 0% = حافة حادة، 100% = تتلاشى من المركز تمامًا.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>معالجة أي شيء يمكنك إحاطته بدائرة (ذرة غبار أو نجم متبقٍ أو انعكاس أو لطخة أو خط قصير): انقر عليه في المعاينة. يُعاد بناء كل ما داخل الدائرة من الصورة المحيطة بها، مع مطابقة الحافة والملمس والحبيبات.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8985,6 +9013,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>يحذف الملفات المحددة. لا يمكن التراجع عن ذلك.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights فقط</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>لا توجد إطارات Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>تحميلها</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>لا توجد إطارات Light في ذلك المجلد.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights فقط: تم تخطي 1 إطار ليس Light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>جارٍ التحقق من أنواع الإطارات…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 إطار</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — الإطارات: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.
+انقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.</translation>
     </message>
   </context>
   <context>
@@ -10670,6 +10764,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>يحذف الملفات المحددة. لا يمكن التراجع عن ذلك.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Lights فقط</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>لا توجد إطارات Light</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>تحميلها</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>لا توجد إطارات Light في ذلك المجلد.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Lights فقط: تم تخطي 1 إطار ليس Light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>جارٍ التحقق من أنواع الإطارات…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 إطار</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — الإطارات: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.
+انقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.</translation>
     </message>
   </context>
   <context>
@@ -25748,6 +25908,40 @@ Nothing changed: SASpro still uses {1}.</source>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>الحالة: غير مكتمل (ملفات النماذج الأساسية: {0} من {1})</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>عند التحديد، تُسمّى العروض المحمّلة حديثاً من ترويسة FITS،
+مثل 'ngc660galaxy_G' من OBJECT=ngc660galaxy + FILTER=G، بدلاً
+من استخدام اسم الملف الخام مثل
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+ألغِ التحديد لإظهار اسم الملف الكامل كعنوان للعرض (السلوك
+السابق). يؤثر فقط على التحميلات الجديدة — تحتفظ العروض المفتوحة
+بعناوينها الحالية.
+
+يتيح تخصيص اختيار ما يدخل في الاسم وبأي ترتيب.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>تخصيص...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>اختر ما يدخل في اسم العرض (الجرم، المرشح، التعرض،
+الإطارات المكدسة، التاريخ، الكاميرا، ...)، وبأي ترتيب،
+والفاصل بينها.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -37199,6 +37393,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>إيقاف · Lights ثنائية النطاق: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>مرشح واحد أم اثنان؟</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>هل '{0}' و'{1}' مرشح واحد؟</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>مرشح واحد: تكديسها معًا</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>مجموعة واحدة باسم '{0}'.</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>مرشحات مختلفة: إبقاؤها منفصلة</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Master واحد لكل اسم.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>القرار لاحقًا</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>التحذير من المشكلات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>قبل بدء «تشغيل خط المعالجة الكامل» أو «معايرة Lights» أو «محاذاة وتكامل الصور» أو
+«تخطي المحاذاة والتكامل»، يعرض SASpro ما قد يُنقص جودة هذا التكديس
+(ESD أو كابا-سيجما على عدد قليل جداً من الإطارات، لا رفض، ترجيح SNR،
+طرح Bias مرتين، Master Dark أو Flat لا يطابق إطارات Lights الخاصة به…)،
+مع طريقة لإصلاح كل منها.
+
+متوقف: يبدأ التشغيل فوراً. تظل صفحة خط المعالجة تسردها.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>الإطارات الفرعية الحمراء مُعلَّمة وقد خرجت من قائمة تكامل الصور. لتكديس أحدها رغم ذلك، حدده وانقر هنا. الإطارات التي تنقلها أو تحذفها من قائمة النقر الأيمن تخرج من قوائم Stacking Suite أيضًا. ثم شغّل التكديس مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>مراجعة الإطارات: أسفل الخط الأحمر</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ تلقائي، حسب مستوى الإطار المظلم المقيس</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40550,6 +40808,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>العثور على النجوم المتغيرة وعبور الكواكب الخارجية في سلاسل زمنية من الإطارات</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>إضافة نص برمجي...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.</translation>
     </message>
   </context>
   <context>
@@ -77261,6 +77527,108 @@ Already existed:
       <source>Later</source>
       <translation>لاحقًا</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>تتخطى قائمة النصوص البرمجية الملفات التي تبدأ أسماؤها بـ '_' أو '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>لا يستطيع Python قراءته (السطر {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>تعذّرت قراءته ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>لا يحتوي على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>إضافة نص برمجي</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>ليس ملفًا</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>لم تتم إضافة أي شيء. النص البرمجي لـ SASpro هو ملف .py يحتوي على الدالة run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>إضافة {0} إلى قائمة النصوص البرمجية؟</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>إضافة هذه النصوص البرمجية ({0}) إلى قائمة النصوص البرمجية؟
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تُضف إلا نصوصًا برمجية من أشخاص تثق بهم.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>يحتوي مجلد النصوص البرمجية بالفعل على ملف {0} مختلف. ستؤدي الإضافة إلى استبداله.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>لم تتم إضافتها:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>إضافة وتشغيل</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>ينسخه إلى مجلد النصوص البرمجية، ثم يشغّله.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>إضافة</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>ينسخه إلى مجلد النصوص البرمجية. شغّله في أي وقت من قائمة النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>إضافة النصوص البرمجية</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>ينسخها إلى مجلد النصوص البرمجية.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>تعذّر نسخ هذه الملفات إلى مجلد النصوص البرمجية:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} موجود في مجلد النصوص البرمجية، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>تمت الإضافة إلى نصوص برمجية وسير العمل &gt; نصوص برمجية: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>تجدها في قائمة النصوص البرمجية، تحت Samples.</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -85092,6 +85460,80 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>اكتب قيمة عتبة دقيقة؛ ينتقل الخط الأحمر إليها. تُطبَّق عند الضغط على Enter أو عند مغادرة المربع.</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>الإطارات الفرعية الحمراء:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>الإبقاء على الملفات واستبعادها من هذا التكديس (موصى به)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>نقلها إلى مجلد بعد التكديس</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>حذفها نهائيًا بعد التكديس</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>إيقاف التكديس وفحصها في Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>ما يحدث للإطارات الفرعية الحمراء.
+الإبقاء: تُستبعد من هذا التكديس فقط؛ تبقى الملفات في مكانها.
+النقل / الحذف: يتم بعد كتابة التكديس، على ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها.
+Blink: يوقف هذا التشغيل ويفتح في Blink كل إطار فرعي معروض هنا، مع تعليم الحمراء.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>إيقاف وفتح Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. تخرج الإطارات الحمراء من قائمة تكامل الصور: أعد ما تريد منها عبر → التكديس: التكامل، ثم شغّل مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم نقلها بعد كتابة التكديس إلى مجلد تختاره: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. «إلغاء» يكدّس كل الإطارات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم حذفها بعد كتابة التكديس: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. لا يمكن التراجع. «إلغاء» يكدّس كل الإطارات الفرعية.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>نقل الإطارات الفرعية الحمراء إلى</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>حذف الإطارات الفرعية الحمراء</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>حذف الإطارات الفرعية الحمراء ({0}) نهائيًا بعد كتابة هذا التكديس؟
+
+تُحذف ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها. لا يمكن التراجع.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>الحذف بعد التكديس</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>يستبعدها التكديس في كل الأحوال.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. علّم هناك الإطارات التي لا تريدها أو أزلها، ثم أعد الباقي عبر → التكديس: التكامل: لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس. ثم شغّل مرة أخرى.</translation>
     </message>
   </context>
   <context>
@@ -99612,6 +100054,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>لقياس المسافات: اضغط «قياس» واسحب عبر الصورة، أو استخدم Shift+السحب في أي وقت. انقر معلمًا بالزر الأيمن لعرض تفاصيله.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>تلوين البحار بالأزرق</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>يلوّن البحار القمرية بالأزرق الفاتح، من خريطة LROC للبحار القمرية (Nelson et al., 2014).
+الفجوات في التلوين جزر من المرتفعات ومقذوفات فوهات داخل البحر.
+يُلوَّن الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.
+«إنشاء صورة مشروحة» يرسمها في النسخة.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>دوائر الفوهات</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>يرسم حافة كل فوهة مسماة دائرةً صفراء، تنضغط باتجاه طرف القرص.
+عند الإيقاف: تبقى الأسماء دون الدوائر. «إنشاء صورة مشروحة» يتبع ذلك أيضًا.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>حدود البحار</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>يرسم حدود البحار القمرية بالأزرق، من خريطة LROC نفسها المستخدمة في التلوين، مع التلوين أو بدونه.
+تُرسم حدود الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -101911,6 +102387,86 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>يلغي تحديد "فصل OSC ثنائي النطاق قبل التكامل" و"تقسيم NB المزدوج المتقدم" (يُحفظ).</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>قد يكون '{0}' و'{1}' مرشحًا واحدًا</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>يذكر '{0}' أن المرشح ثنائي النطاق دون أن يذكر الخطوط التي يمررها، لذا قد يكون المرشح {1} باسم آخر، أو مرشحًا ثنائي النطاق مختلفًا.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>لا يذكر أي من الاسمين الخطوط التي يمررها مرشحه ثنائي النطاق، لذا قد يكونان مرشحًا واحدًا مكتوبًا بطريقتين، أو مرشحين مختلفين.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>كلا الاسمين يشير إلى مرشح {0} مكتوب بطريقتين مختلفتين: مرشح واحد سمّاه برنامجا التقاط مختلفان، أو مرشحان مختلفان.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>المحمّل: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>عند تكديسها معًا تُنتج Master واحدًا. وإذا بقيت منفصلة، يُنتج كل اسم Master خاصًا به.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>شغّل على أي حال لإبقائها منفصلة.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>تكديسها معًا</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>يجمع الاسمين كمرشح واحد ما دامت هذه الـ Lights محمّلة.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} ث</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>الكسب {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>يوجد Master محمّل يطابق هذه الإطارات: اختره من القائمة.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>لا يوجد Master Dark محمّل يطابق {0}. أنشئ واحدًا من Darks مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>لا يوجد Master Flat محمّل يطابق {0}. أنشئ واحدًا من Flats مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Dark بتعريض أو كسب أو درجة حرارة مختلفة يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو اتركها كما هي.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو شغّل على أي حال للتكديس كما هي.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>عرض هذه التحذيرات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>ألغِ التحديد لبدء التشغيل دون هذه النافذة. تظل صفحة خط المعالجة تسرد هذه التحذيرات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس &gt; عام».</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -103404,6 +103960,288 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>شغّل «تكديس» أولاً: تعرض «النتيجة» التكديس.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>تسمية العروض الذكية</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>الإطارات المكدسة</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>إجمالي زمن التكامل</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>درجة حرارة المستشعر</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>وسوم المعالجة من اسم الملف</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>حدّد الأجزاء التي تريد وضعها في اسم العرض. اسحبها، أو استخدم نقل لأعلى ونقل لأسفل، لتحديد الترتيب. يُحذف أي جزء غير موجود في ترويسة الصورة.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>الفاصل:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>مثال:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>إذا كان الجرم محدداً ولم يكن للصورة اسم جرم، يحتفظ عرضها باسم الملف. تتغير الأسماء للصور التي تُفتح من الآن فصاعداً؛ وتحتفظ العروض المفتوحة بأسمائها.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>حدّد جزءاً واحداً على الأقل إلى جانب وسوم المعالجة.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>شرطة سفلية ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>واصلة ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>الصورة النشطة:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>كلمات مثل starless أو crop أو drizzle أو mask موجودة في اسم الملف، حتى لا تحمل النسخة الخالية من النجوم (starless) اسم الأصل الرئيسي (master).</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(الترويسة غير كافية: يحتفظ باسم الملف)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>من بطاقة الترويسة {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>الجرم</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>مرشح</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>تعرض</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>التاريخ</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>التلسكوب</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>كاميرا</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>الكسب (Gain)</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>تجميع (Binning)</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>نقل لأعلى</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>نقل لأسفل</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>مسافة</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>استعادة الافتراضيات</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>إعادة دمج النصوع</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>معاينة الصورة كاملة. عجلة الماوس للتكبير، والسحب للتحريك؛ في وضع «تقسيم»، اسحب الخط الفاصل.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>تصغير</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>تكبير</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>ملاءمة الصورة كاملة في المعاينة وإبقاؤها ملائمة عند تغيير حجم النافذة.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>معاينة تمدد تلقائي</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>تمديد المعاينة كي تظهر البيانات الخطية (غير الممددة). للعرض فقط: لا تُمدَّد الصورة نفسها أبدًا. يكون مفعّلًا عندما تبدو الصورة خطية.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>الصورة الملونة التي يُستبدل نصوعها. لاستخدام صورة أخرى، انقر نافذتها ثم افتح «إعادة دمج النصوع» مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>ملف ترجيح النصوع:
+يتحكم في كيفية ترجيح R وG وB عند حساب/استبدال Y.
+لبيانات المستشعر، اختر المستشعر المطابق؛ وRec.709 خيار افتراضي آمن.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>قوة المزج  (1.0 = استبدال L بالكامل):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  متقدم</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>تعزيز التشبع  (0.0 = بدون تغيير، يُطبَّق قبل إعادة الدمج):
+يُثري اللون قبل وضع L — لا يمكنه إزاحة النصوع الجديد.
+القيم السالبة تقلل التشبع.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>تقليل ضوضاء الصفاء اللوني  (σ px، 0.0 = معطل، يُطبَّق قبل إعادة الدمج):
+يموّه Cb/Cr فقط — يحافظ على تفاصيل النصوع مع تقليل ضوضاء الألوان.
+النطاق المعتاد: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>قاعدة أرضية الضوضاء  (0.05 = رفع افتراضي 5%):
+تمنع انحراف التدرج اللوني قرب الصفر في الظلال العميقة.
+0.0 = معطل (تحجيم خطي بحت).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>الركبة الناعمة للإضاءات العالية  (0.0 = معطل):
+يضغط التحجيم المفرط السطوع لحماية الإضاءات العالية.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>تطبيق</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>إعادة دمج الصورة بدقتها الكاملة كخطوة واحدة قابلة للتراجع، ثم الإغلاق.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>جارِ التطبيق…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>يضع «إعادة دمج النصوع» صورة نصوع في صورة ملونة، وهذه الصورة أحادية اللون. انقر صورة ملونة (RGB)، ثم شغّله مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>يتطلب «إعادة دمج النصوع» صورة مفتوحة ثانية لاستخدامها كنصوع (L)، أحادية اللون عادةً، ولا توجد أي صورة مفتوحة.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>ملاءمة</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>مصدر النصوع:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  متقدم</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>لا توجد صورة نصوع مفتوحة. افتح واحدة لاستخدامها مصدرًا.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>جارِ تحديث المعاينة…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>أُغلقت صورة كان مربع الحوار هذا يستخدمها. شغّل «إعادة دمج النصوع» مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>النافذة النشطة لا تحتوي على صورة.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>الصورة الهدف: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>فتح صورة النصوع…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>يفتح صورة L، ثم يعود إلى هنا لإعادة دمجها.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>فشلت المعاينة: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>فشل: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>اسحب إلى مساحة العمل لإنشاء اختصار لـ «إعادة دمج النصوع» بهذه الإعدادات بالضبط، بما فيها مصدر النصوع.
+أفلت مباشرة على صورة لتطبيقها دون واجهة.</translation>
     </message>
   </context>
 </TS>

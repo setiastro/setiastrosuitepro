@@ -5582,6 +5582,22 @@ Se quitan las herramientas que usted añadió, vuelven las que quitó y el orden
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>La Fuente A es una vista previa de una imagen mono y la Fuente B es en color, así que el resultado es en color y no puede volver a la vista previa. Suelte el preajuste sobre la imagen completa.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Añadir script...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Añade un script (archivo .py) a este menú. Soltar un archivo .py sobre SASpro hace lo mismo.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Añadir script</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Scripts de Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7748,6 +7764,18 @@ Filtros tras una barra: {OBJECT|upper}, |lower, |strip, |slice:0:5 (primeros 5 c
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>En la vista previa: haga clic en un defecto para repararlo. Tamaño del pincel: [ y ]. La rueda hace zoom; mantenga Espacio y arrastre para desplazar.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Tamaño del pincel en píxeles de imagen, mostrado como el círculo rojo en la vista previa (modos Blemish y Borrador). Una reparación Blemish reconstruye todo lo que hay dentro del círculo. Las teclas [ y ] lo cambian en 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Borde suave, como fracción del tamaño del pincel. Blemish: todo lo que hay dentro del círculo rojo se reconstruye, y una banda hasta el círculo punteado se funde de vuelta con el original. Auméntelo cuando un brillo o halo alrededor del defecto deje un disco visible; 0% se detiene en el círculo. Borrador y Linear Blaster: el borde suave del pincel o de la banda; 0% = borde duro, 100% = se desvanece desde el centro.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Repara cualquier cosa que pueda rodear con el círculo (una mota de polvo, una estrella sobrante, un reflejo, una mancha o un trazo corto): haga clic sobre ella en la vista previa. Todo lo que hay dentro del círculo se reconstruye a partir de la imagen que lo rodea, igualando el borde, la textura y el grano.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorDialog</name>
@@ -9151,6 +9179,72 @@ Haga clic derecho en un cuadro de la lista para renombrar, mover, eliminar y má
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Elimina los archivos seleccionados. Esto no se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Solo lights</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>No hay lights</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Cargarlos</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Carga estos cuadros esta vez. Solo lights sigue activado.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>No hay lights en esa carpeta.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Solo lights: se omitió 1 cuadro que no es un light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Solo lights: se omitieron {0} cuadros que no son lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Comprobando los tipos de cuadro…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 cuadro</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} cuadros</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
+Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
     </message>
   </context>
   <context>
@@ -11038,6 +11132,72 @@ Haga clic derecho en un cuadro de la lista para renombrar, mover, eliminar y má
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Elimina los archivos seleccionados. Esto no se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Light. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Enviar los cuadros seleccionados a Stacking Suite → pestaña Integración de Imagen. Sin selección, todos los cuadros que no estén marcados.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Nada que enviar: todos los cuadros están marcados. Seleccione los cuadros que quiere enviar o desmarque algunos (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Solo lights</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>Seleccionar Directorio carga solo los lights: los flats, darks, bias y masters de la carpeta se dejan fuera. El tipo de un cuadro sale de su cabecera (IMAGETYP), luego del nombre de una subcarpeta en la que esté (Lights, Flats, Darks, Bias) y luego de su nombre de archivo. Un cuadro que nada identifica se carga.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>No hay lights</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ninguno de los {0} cuadros de esta carpeta es un light: son flats, darks, bias o masters, y Solo lights está activado. ¿Cargarlos de todos modos?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Cargarlos</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Carga estos cuadros esta vez. Solo lights sigue activado.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>No hay lights en esa carpeta.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Solo lights: se omitió 1 cuadro que no es un light.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Solo lights: se omitieron {0} cuadros que no son lights.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Comprobando los tipos de cuadro…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 cuadro</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} cuadros</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
+Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
     </message>
   </context>
   <context>
@@ -28615,6 +28775,40 @@ No ha cambiado nada: SASpro sigue usando {1}.</translation>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Estado: incompleto ({0} de {1} archivos de modelos principales)</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Si está marcado, las vistas recién cargadas se nombran a partir de la cabecera FITS,
+p. ej. 'ngc660galaxy_G' a partir de OBJECT=ngc660galaxy + FILTER=G, en lugar
+de usar el nombre de archivo en bruto como
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Desmárquelo para mostrar el nombre de archivo completo como título de la vista (comportamiento
+anterior). Solo afecta a las cargas nuevas: las vistas ya abiertas conservan
+sus títulos actuales.
+
+Personalizar permite elegir qué entra en el nombre y en qué orden.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Personalizar...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Elija qué entra en el nombre de una vista (objeto, filtro, exposición,
+cuadros apilados, fecha, cámara, ...), en qué orden y el
+separador entre las partes.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -37539,6 +37733,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>Desactivado · lights de banda dual: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>¿Un filtro o dos?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>¿«{0}» y «{1}» son el mismo filtro?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Mismo filtro: apilar juntos</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Un grupo, llamado «{0}».</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Filtros distintos: mantener separados</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>Un máster por cada nombre.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Decidir más tarde</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Avisar de problemas antes de cada ejecución</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Antes de que se inicie Ejecutar proceso completo, Calibrar lights,
+Registrar e Integrar Imágenes u Omitir registro e integrar, SASpro muestra lo que
+restaría calidad a este apilado (ESD o Kappa-Sigma con muy pocos cuadros, sin rechazo,
+ponderación por SNR, bias restado dos veces, un master dark o flat que no coincide
+con sus lights…), cada cosa con una forma de corregirla.
+
+Desactivado: las ejecuciones empiezan de inmediato. La página Proceso los sigue mostrando.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Los subs en rojo están marcados y ya no están en la lista de Integración de Imagen. Para apilar uno de todos modos, selecciónelo y haga clic aquí. Los fotogramas que mueva o borre desde el menú contextual también salen de las listas de la Suite de Apilado. Luego vuelva a ejecutar el apilado.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Revisión de subs: bajo la línea roja</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ auto, por nivel de dark medido</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Los subs en rojo están marcados. Marque (F) o quite los subs que no quiera y haga clic aquí: sin nada seleccionado vuelve cada sub sin marcar, o seleccione los que quiere enviar. Para cada filtro que envíe, los subs enviados son los que se apilan y el resto sale de las listas de la Suite de Apilado (archivos intactos). Enviar solo subs en rojo únicamente los añade. Luego vuelva a ejecutar el apilado.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40890,6 +41148,14 @@ Las imágenes abiertas, la configuración de las herramientas, los preajustes y 
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Encontrar estrellas variables y tránsitos de exoplanetas en series temporales de subs</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Añadir script...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Añade un script (archivo .py) a este menú. Soltar un archivo .py sobre SASpro hace lo mismo.</translation>
     </message>
   </context>
   <context>
@@ -77427,6 +77693,108 @@ Ya existían:
       <source>Later</source>
       <translation>Más tarde</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>el menú Scripts omite los archivos cuyo nombre empieza por '_' o '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python no puede leerlo (línea {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>no se pudo leer ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>no tiene una función run(ctx), que es la que llama el menú Scripts</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Añadir script</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>no es un archivo</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>No se añadió nada. Un script de SASpro es un archivo .py con una función run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>¿Añadir {0} al menú Scripts?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>¿Añadir estos {0} scripts al menú Scripts?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Un script es un programa de Python: puede hacer en este equipo todo lo que puede hacer SASpro. Añada solo scripts de personas de confianza.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>Su carpeta de scripts ya tiene otro {0}. Al añadirlo, se reemplaza.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>No añadidos:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Añadir y ejecutar</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Lo copia en su carpeta de scripts y luego lo ejecuta.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Añadir</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Lo copia en su carpeta de scripts. Ejecútelo cuando quiera desde el menú Scripts.</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Añadir scripts</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Los copia en su carpeta de scripts.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>No se pudieron copiar en su carpeta de scripts:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} está en su carpeta de scripts, pero SASpro no pudo cargarlo. El error está en el registro.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Añadido en Scripts &amp; flujos de trabajo &gt; Scripts: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Están en el menú Scripts, en Samples.</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -85288,6 +85656,80 @@ Todos los filtros: {7} / {8} subs rechazados</translation>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Escriba un umbral exacto; la línea roja se mueve a él. Se aplica al pulsar Intro o al salir del cuadro.</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Subs en rojo:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Conservar los archivos, dejarlos fuera de este apilado (recomendado)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Moverlos a una carpeta después de apilar</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Borrarlos definitivamente después de apilar</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Detener el apilado y revisarlos en Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Qué pasa con los subs en rojo.
+Conservar: fuera de este apilado solamente; los archivos se quedan donde están.
+Mover / Borrar: se hace al escribirse el apilado, con los archivos de luz originales y las copias calibradas de SASpro.
+Blink: detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Detener y abrir Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados. Los subs en rojo salen de la lista de Integración de Imagen: devuelva los que quiera con → Apilado: Integración y vuelva a ejecutar.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Deja los subs en rojo fuera de este apilado y, al escribirse el apilado, los mueve a una carpeta que elija: los archivos de luz originales y las copias calibradas de SASpro. Cancelar apila todos los subs.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Deja los subs en rojo fuera de este apilado y los borra al escribirse el apilado: los archivos de luz originales y las copias calibradas de SASpro. No se puede deshacer. Cancelar apila todos los subs.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Mover los subs en rojo a</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Borrar subs en rojo</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>¿Borrar definitivamente los {0} subs en rojo cuando se escriba este apilado?
+
+Se borran los archivos de luz originales y las copias calibradas de SASpro. No se puede deshacer.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Borrar después de apilar</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>El apilado los deja fuera en cualquier caso.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Detiene esta ejecución y abre en Blink todos los subs mostrados aquí, con los rojos marcados. Marque o quite allí los subs que no quiera y devuelva el resto con → Apilado: Integración: para cada filtro que envíe, los subs enviados son los que se apilan. Luego vuelva a ejecutar.</translation>
     </message>
   </context>
   <context>
@@ -99895,6 +100337,40 @@ Una fase creciente o menguante fina (menos de un tercio iluminado) no se puede r
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Medir distancias: pulse Medir y arrastre sobre la imagen, o Mayús+arrastrar en cualquier momento. Clic derecho en una formación para ver sus detalles.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Teñir los mares de azul</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Tiñe los mares de azul claro, a partir del mapa LROC de los mares lunares (Nelson et al., 2014).
+Los huecos en el tinte son islas de tierras altas y eyecta de cráteres dentro de un mar.
+Solo se tiñe la parte iluminada, salvo que esté marcada la opción 'Etiquetar también la parte no iluminada'.
+'Crear imagen anotada' lo dibuja en la copia.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Círculos de cráteres</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Dibuja el borde de cada cráter etiquetado como un círculo amarillo, escorzado hacia el limbo.
+Desactivado: los nombres se mantienen, sin los círculos. 'Crear imagen anotada' también respeta esta opción.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Bordes de los mares</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Traza los bordes de los mares en azul, a partir del mismo mapa LROC que el tinte, con o sin el tinte.
+Solo se contornea la parte iluminada, salvo que esté marcada la opción 'Etiquetar también la parte no iluminada'.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -102282,6 +102758,86 @@ estrella pulsante, mínimo para una binaria eclipsante).</translation>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Desmarca Separar OSC dual-band antes de integración y División NB dual avanzada (se guarda).</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>«{0}» y «{1}» pueden ser el mismo filtro</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>«{0}» indica que el filtro es de banda dual, pero no qué líneas deja pasar, así que puede ser el filtro {1} con otro nombre o un filtro de banda dual distinto.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Ninguno de los nombres indica qué líneas deja pasar su filtro de banda dual, así que pueden ser un mismo filtro escrito de dos formas o dos filtros distintos.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Ambos nombran un filtro {0}, escrito de dos formas distintas: un mismo filtro nombrado por dos programas de captura, o dos filtros distintos.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Cargados: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Apilados juntos forman un solo máster. Por separado, cada nombre forma el suyo.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Ejecute de todos modos para mantenerlos separados.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Apilarlos juntos</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Agrupa ambos nombres como un solo filtro mientras estos lights sigan cargados.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>ganancia {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Un máster cargado coincide con estos cuadros: elíjalo en la lista.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Ningún master dark cargado corresponde a {0}. Cree uno con darks tomados así, o ejecute de todos modos con este.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Ningún master flat cargado corresponde a {0}. Cree uno con flats tomados así, o ejecute de todos modos con este.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Un dark de otra exposición, ganancia o temperatura resta una cantidad equivocada de corriente oscura, así que los píxeles calientes y el amp glow quedan sin corregir o se restan de más. Elija otro máster abajo, o ejecute de todos modos con los que se muestran.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Un flat de otro filtro, tamaño o ganancia corrige un viñeteado y un polvo que no son los suyos. Elija otro máster abajo, o ejecute de todos modos con los que se muestran.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Estos puntos pueden restar calidad a este apilado. Corríjalos aquí o déjelos como están.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Estos puntos pueden restar calidad a este apilado. Corríjalos aquí o ejecute de todos modos para apilar tal como está.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Mostrar estas advertencias antes de cada ejecución</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Desmárquelo para iniciar las ejecuciones sin esta ventana. La página Proceso sigue mostrando estas advertencias bajo Ejecutar proceso completo. Vuelva a activarlo en Configuración de apilamiento &gt; General.</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -103775,6 +104331,288 @@ Para volver a apilarlo rápido, ábralo aquí con Abrir clip…, ponga Seguimien
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Ejecute primero Apilar: Resultado muestra el apilado.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Nombres de vista inteligentes</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Cuadros apilados</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Integración total</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Temperatura del sensor</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Etiquetas de procesado del nombre de archivo</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Marque las partes que desea incluir en el nombre de la vista. Arrástrelas, o use Mover Arriba y Mover Abajo, para establecer el orden. Se omite cualquier parte que no figure en la cabecera de la imagen.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Separador:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Ejemplo:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Si Objeto está marcado y una imagen no tiene nombre de objeto, su vista conserva el nombre del archivo. Los nombres cambian para las imágenes que se abran a partir de ahora; las vistas abiertas conservan el suyo.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Marque al menos una parte además de las etiquetas de procesado.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Guion bajo ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Guion ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Imagen activa:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Palabras como starless, crop, drizzle o mask encontradas en el nombre de archivo, para que una copia starless no reciba el nombre de su máster.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(cabecera insuficiente: conserva su nombre de archivo)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>De la tarjeta {0} de la cabecera.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Objeto</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filtro</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Exposición</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Fecha</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Telescopio</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Cámara</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Ganancia</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Binning</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Mover Arriba</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Mover Abajo</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Espacio</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>Restaurar valores predeterminados</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>Recombinar luminancia</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Vista previa de toda la imagen. La rueda del ratón hace zoom y arrastrar desplaza; en modo Dividido, arrastre la línea divisoria.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Alejar</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Acercar</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Ajusta toda la imagen a la vista previa y la mantiene ajustada al redimensionar la ventana.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Previsualización auto-estiramiento</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Estira la previsualización para que se vean los datos lineales (sin estirar). Solo visualización: la imagen en sí nunca se estira. Activado cuando la imagen parece lineal.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>La imagen en color cuya luminancia se reemplaza. Para usar otra, haga clic en su ventana y vuelva a abrir Recombinar luminancia.</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Perfil de ponderación de luminancia:
+Controla cómo se ponderan R, G, B al calcular/sustituir Y.
+Para datos de sensor, elige el sensor correspondiente; Rec.709 es un valor por defecto seguro.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Intensidad de mezcla  (1.0 = sustitución completa de L):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Avanzado</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Aumento de saturación  (0.0 = sin cambios, se aplica antes de recombinar):
+Enriquece el color antes de colocar L — no puede desviar la nueva luminancia.
+Los valores negativos desaturan.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>RR de crominancia  (σ px, 0.0 = desactivado, se aplica antes de recombinar):
+Desenfoca solo Cb/Cr — conserva el detalle de luma mientras reduce el ruido de color.
+Rango típico: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Pedestal de suelo de ruido  (0.05 = elevación del 5% por defecto):
+Evita la desviación de tono cerca de cero en las sombras profundas.
+0.0 = desactivado (escalado lineal puro).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Rodilla suave de altas luces  (0.0 = desactivado):
+Comprime el escalado excesivamente brillante para proteger las altas luces.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Aplicar</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Recombina la imagen a resolución completa como un único paso que se puede deshacer y luego cierra.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Aplicando…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>Recombinar luminancia pone una imagen de luminancia en una imagen en color, y esta imagen es mono. Haga clic en una imagen en color (RGB) y vuelva a ejecutarlo.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Recombinar luminancia necesita una segunda imagen abierta que usar como luminancia (L), normalmente una mono, y no hay ninguna abierta.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajustar</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Origen de luminancia:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Avanzado</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>No hay ninguna imagen de luminancia abierta. Abra una para usarla como origen.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Actualizando vista previa…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Se ha cerrado una imagen que usaba este cuadro de diálogo. Vuelva a ejecutar Recombinar luminancia.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>La ventana activa no tiene imagen.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Imagen de destino: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Abrir imagen de luminancia…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Abre la imagen L y luego vuelve aquí para recombinarla.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Error en la vista previa: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Error: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Arrastre al lienzo para crear un acceso directo de Recombinar luminancia con esta configuración exacta, incluido el origen de luminancia.
+Suéltelo directamente sobre una imagen para aplicarla sin interfaz.</translation>
     </message>
   </context>
 </TS>

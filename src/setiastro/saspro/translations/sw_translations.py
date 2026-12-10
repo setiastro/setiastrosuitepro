@@ -25896,3 +25896,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "menyu ya Hati huruka faili ambazo majina yake huanza na '_' au '.'",
+        "Python can't read it (line {0}: {1})": 'Python haiwezi kuisoma (mstari {0}: {1})',
+        'it could not be read ({0})': 'haikuweza kusomwa ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'haina kitendakazi run(ctx), ambacho ndicho menyu ya Hati huita',
+        'Add Script': 'Ongeza Hati',
+        'it is not a file': 'si faili',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'Hakuna kilichoongezwa. Hati ya SASpro ni faili la .py lenye kitendakazi run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'Ongeza {0} kwenye menyu ya Hati?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'Ongeza hati hizi {0} kwenye menyu ya Hati?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'Hati ni programu ya Python: inaweza kufanya chochote ambacho SASpro inaweza kufanya kwenye kompyuta hii. Ongeza hati kutoka kwa watu unaowaamini tu.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'Folda yako ya hati tayari ina {0} tofauti. Kuongeza kutaibadilisha.',
+        'Not added:\n{0}': 'Hazikuongezwa:\n{0}',
+        'Add and Run': 'Ongeza na Uendeshe',
+        'Copies it to your Scripts folder, then runs it.': 'Inainakili kwenye folda yako ya hati, kisha inaiendesha.',
+        'Add': 'Ongeza',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'Inainakili kwenye folda yako ya hati. Iendeshe wakati wowote kutoka kwenye menyu ya Hati.',
+        'Add Scripts': 'Ongeza Hati',
+        'Copies them to your Scripts folder.': 'Inazinakili kwenye folda yako ya hati.',
+        'Cancel': 'Ghairi',
+        'These could not be copied to your Scripts folder:\n{0}': 'Hizi hazikuweza kunakiliwa kwenye folda yako ya hati:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} iko kwenye folda yako ya hati, lakini SASpro haikuweza kuipakia. Hitilafu iko kwenye kumbukumbu.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'Imeongezwa kwenye Hati na Mitiririko ya Kazi > Hati: {0}',
+        'They are in the Scripts menu, under Samples.': 'Ziko kwenye menyu ya Hati, chini ya Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'Ongeza Hati...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.',
+        'Add Script': 'Ongeza Hati',
+        'Python scripts (*.py)': 'Hati za Python (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'Ongeza Hati...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Ongeza hati (faili la .py) kwenye menyu hii. Kudondosha faili la .py kwenye SASpro hufanya vivyo hivyo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "'{0}' na '{1}' huenda ni kichujio kimoja",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "'{0}' inasema kichujio ni cha bendi mbili lakini haisemi kinapitisha mistari ipi, kwa hiyo huenda ni kichujio cha {1} kwa jina jingine, au kichujio kingine cha bendi mbili.",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Hakuna jina linalosema kichujio chake cha bendi mbili kinapitisha mistari ipi, kwa hiyo huenda ni kichujio kimoja kilichoandikwa kwa njia mbili, au vichujio viwili tofauti.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Majina yote mawili yanataja kichujio cha {0}, kilichoandikwa kwa njia mbili tofauti: kichujio kimoja kilichopewa jina na programu mbili za kunasa, au vichujio viwili tofauti.',
+        'Loaded: {0}.': 'Zilizopakiwa: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Zikistakiwa pamoja zinatoa master moja. Zikitenganishwa, kila jina linatoa master yake.',
+        'Run anyway to keep them apart.': 'Endesha hata hivyo ili kuziweka tofauti.',
+        'Stack Them Together': 'Zistaki Pamoja',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Huweka majina yote mawili kama kichujio kimoja, muda wote lights hizi zikiwa zimepakiwa.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Kichujio Kimoja au Viwili?',
+        "Are '{0}' and '{1}' the same filter?": "Je, '{0}' na '{1}' ni kichujio kimoja?",
+        'Same Filter: Stack Together': 'Kichujio Kimoja: Staki Pamoja',
+        "One group, named '{0}'.": "Kikundi kimoja, kinachoitwa '{0}'.",
+        'Different Filters: Keep Apart': 'Vichujio Tofauti: Viweke Tofauti',
+        'One master for each name.': 'Master moja kwa kila jina.',
+        'Decide Later': 'Amua Baadaye',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'gain {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Master iliyopakiwa inalingana na fremu hizi: ichague kwenye orodha.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Hakuna master dark iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa darks zilizopigwa hivyo, au endesha hata hivyo na hii.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Hakuna master flat iliyopakiwa inayolingana na {0}. Tengeneza moja kutoka kwa flats zilizopigwa hivyo, au endesha hata hivyo na hii.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Dark ya muda wa mwangaza, gain au joto tofauti huondoa kiasi kisicho sahihi cha dark current, kwa hiyo pikseli moto na amp glow hubaki au huondolewa kupita kiasi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Flat ya kichujio, ukubwa au gain tofauti husahihisha vignetting na vumbi visivyo sahihi. Chagua master nyingine hapa chini, au endesha hata hivyo na zilizoonyeshwa.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au yaache kama yalivyo.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Haya yanaweza kupunguza ubora wa stack hii. Yarekebishe hapa, au endesha hata hivyo ili ku-stack kama ilivyo.',
+        'Show these warnings before each run': 'Onyesha maonyo haya kabla ya kila uendeshaji',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Ondoa alama ili kuanza uendeshaji bila dirisha hili. Ukurasa wa Pipeline bado huorodhesha maonyo haya chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking > Jumla.',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Onya kuhusu matatizo kabla ya kila uendeshaji',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Kabla ya Endesha Pipeline Kamili, Calibrate Lights,\nSajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, SASpro huorodhesha\nkile ambacho kingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye fremu chache mno,\nhakuna rejection, uzito wa SNR, bias kutolewa mara mbili, master dark au flat isiyolingana\nna lights zake…), kila kimoja na njia ya kukirekebisha.\n\nImezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Subs nyekundu:',
+        'Keep the files, leave them out of this stack (recommended)': 'Bakiza faili, ziache nje ya stack hii (inapendekezwa)',
+        'Move them to a folder after stacking': 'Zihamishe kwenye folda baada ya stacking',
+        'Delete them permanently after stacking': 'Zifute kabisa baada ya stacking',
+        'Stop stacking and look at them in Blink': 'Simamisha stacking na uziangalie kwenye Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Kinachotokea kwa subs nyekundu.\nBakiza: zinaachwa nje ya stack hii tu; faili zinabaki zilipo.\nHamisha / Futa: hufanyika stack ikishaandikwa, kwa faili asili za light na nakala zilizosawazishwa za SASpro.\nBlink: husimamisha uendeshaji huu na kufungua kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama.',
+        'Stop and Open Blink': 'Simamisha na Ufungue Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Subs nyekundu zinaondoka kwenye orodha ya Image Integration: rudisha unazotaka kwa → Stacking: Integration, kisha endesha tena.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Acha subs nyekundu nje ya stack hii, kisha uzihamishe kwenye folda utakayochagua stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Ghairi hufanya stack ya kila sub.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Acha subs nyekundu nje ya stack hii, kisha uzifute stack ikishaandikwa: faili asili za light na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa. Ghairi hufanya stack ya kila sub.',
+        'Move the Red Subs To': 'Hamisha Subs Nyekundu Kwenda',
+        'Delete Red Subs': 'Futa Subs Nyekundu',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Futa kabisa subs nyekundu {0} stack hii ikishaandikwa?\n\nFaili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Haiwezi kutenduliwa.',
+        'Delete After Stacking': 'Futa Baada ya Stacking',
+        'The stack leaves them out either way.': 'Stack inaziacha nje kwa vyovyote vile.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Subs nyekundu zimewekewa alama, na zimeondoka kwenye orodha ya Image Integration. Ili kufanya stack ya moja hata hivyo, ichague na ubofye hapa. Fremu unazohamisha au kufuta kutoka kwenye menyu ya kubofya kulia zinaondoka pia kwenye orodha za Stacking Suite. Kisha endesha stack tena.',
+        'Sub review: below the red line': 'Ukaguzi wa subs: chini ya mstari mwekundu',
+        '✓ auto, by measured dark level': '✓ otomatiki, kwa kiwango cha dark kilichopimwa',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Simamisha uendeshaji huu na ufungue kwenye Blink kila sub inayoonyeshwa hapa, nyekundu zikiwa zimewekewa alama. Huko, wekea alama au ondoa subs usizotaka, kisha rudisha zilizobaki kwa → Stacking: Integration: kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack. Kisha endesha tena.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Light. Bila uteuzi, kila fremu isiyowekewa alama.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Tuma fremu zilizochaguliwa kwa Stacking Suite → kichupo cha Image Integration. Bila uteuzi, kila fremu isiyowekewa alama.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Hakuna cha kutuma: kila fremu hapa imewekewa alama. Chagua fremu za kutuma, au ondoa alama kwenye baadhi (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Lights pekee',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.',
+        'No Light Frames': 'Hakuna Fremu za Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?',
+        'Load Them': 'Zipakie',
+        'Loads these frames this time. Lights only stays on.': 'Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.',
+        'No light frames in that folder.': 'Hakuna fremu za light kwenye folda hiyo.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights pekee: imeruka fremu 1 ambayo si light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights pekee: imeruka fremu {0} ambazo si lights.',
+        'Checking frame types…': 'Inakagua aina za fremu…',
+        '{0} — 1 frame': '{0} — fremu 1',
+        '{0} — {1} frames': '{0} — fremu {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.\nBofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Lights pekee',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Select Directory hupakia fremu za light pekee: flats, darks, fremu za bias na masters zilizo kwenye folda huachwa. Aina ya fremu hutoka kwenye kichwa chake (IMAGETYP), kisha jina la folda ndogo iliyomo (Lights, Flats, Darks, Bias), kisha jina la faili lake. Fremu isiyotambuliwa na chochote hupakiwa.',
+        'No Light Frames': 'Hakuna Fremu za Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Hakuna kati ya fremu {0} kwenye folda hii iliyo light: ni flats, darks, fremu za bias au masters, na Lights pekee imewashwa. Zipakie hata hivyo?',
+        'Load Them': 'Zipakie',
+        'Loads these frames this time. Lights only stays on.': 'Hupakia fremu hizi kwa mara hii. Lights pekee inabaki imewashwa.',
+        'No light frames in that folder.': 'Hakuna fremu za light kwenye folda hiyo.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights pekee: imeruka fremu 1 ambayo si light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights pekee: imeruka fremu {0} ambazo si lights.',
+        'Checking frame types…': 'Inakagua aina za fremu…',
+        '{0} — 1 frame': '{0} — fremu 1',
+        '{0} — {1} frames': '{0} — fremu {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.\nBofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Ikiwekwa alama, mionekano mipya inayopakiwa hupewa majina kutoka kwa header ya FITS,\nk.m. 'ngc660galaxy_G' kutoka OBJECT=ngc660galaxy + FILTER=G, badala\nya kutumia jina ghafi la faili kama\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nOndoa alama ili kuonyesha jina kamili la faili kama kichwa cha mwonekano (tabia\nya awali). Huathiri upakiaji mpya tu — mionekano iliyofunguliwa tayari hubaki na\nvichwa vyao vya sasa.\n\nGeuza kukufaa huchagua kinachoingia katika jina na kwa mpangilio upi.",
+        'Customize...': 'Geuza kukufaa...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Chagua kinachoingia katika jina la mwonekano (kitu, kichujio, mfiduo,\nfremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na\nkitenganishi kati yao.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Upeaji majina mahiri wa mionekano',
+        'Frames stacked': 'Fremu zilizorundikwa',
+        'Total integration': 'Jumla ya muda wa mfiduo',
+        'Sensor temperature': 'Joto la sensa',
+        'Processing tags from the file name': 'Lebo za uchakataji kutoka jina la faili',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Weka alama kwenye sehemu za kuweka katika jina la mwonekano. Ziburute, au tumia Sogeza Juu na Sogeza Chini, kupanga mpangilio. Sehemu ambayo header ya picha haina huachwa.',
+        'Separator:': 'Kitenganishi:',
+        'Example:': 'Mfano:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Ikiwa Kitu kimewekwa alama na picha haina jina la kitu, mwonekano wake hubaki na jina la faili. Majina hubadilika kwa picha zitakazofunguliwa kuanzia sasa; mionekano iliyofunguliwa hubaki na majina yao.',
+        'Tick at least one part besides the processing tags.': 'Weka alama kwenye angalau sehemu moja zaidi ya lebo za uchakataji.',
+        'Underscore ( _ )': 'Mstari wa chini ( _ )',
+        'Hyphen ( - )': 'Kistari ( - )',
+        'Active image:': 'Picha amilifu:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Maneno kama starless, crop, drizzle au mask yanayopatikana katika jina la faili, ili nakala ya starless isipate jina la master wake.',
+        '(not enough in its header: keeps its file name)': '(header haina taarifa za kutosha: inabaki na jina la faili)',
+        'From the {0} header card.': 'Kutoka kadi ya header {0}.',
+        'Object': 'Kitu',
+        'Filter': 'Kichujio',
+        'Exposure': 'Mfiduo',
+        'Date': 'Tarehe',
+        'Telescope': 'Darubini',
+        'Camera': 'Kamera',
+        'Gain': 'Gain',
+        'Binning': 'Binning',
+        'Move Up': 'Sogeza Juu',
+        'Move Down': 'Sogeza Chini',
+        'Space': 'Nafasi',
+        'OK': 'Sawa',
+        'Cancel': 'Ghairi',
+        'Restore Defaults': 'Rejesha chaguo-msingi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Ukubwa wa brashi kwa pixel za picha, unaoonyeshwa kama duara jekundu kwenye muhtasari (hali za Blemish na Kifutio). Uponyaji wa Blemish hujenga upya kila kitu ndani ya duara. Vitufe [ na ] huubadilisha kwa 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': "Ukingo laini, kama sehemu ya ukubwa wa brashi. Blemish: kila kitu ndani ya duara jekundu hujengwa upya, na ukanda hadi duara la vitone hufifia kurudi kwenye picha asili. Uongeze wakati mng'ao au halo kuzunguka kasoro inaacha diski inayoonekana; 0% husimama kwenye duara. Kifutio na Linear Blaster: ukingo laini wa brashi au ukanda; 0% = ukingo mkali, 100% = hufifia njia yote kutoka katikati.",
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Paka bahari (maria) rangi ya buluu',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Hupaka bahari (maria) rangi ya buluu hafifu, kutoka ramani ya LROC ya bahari za mwezi (Nelson et al., 2014).\nMapengo katika rangi ni visiwa vya nyanda za juu na mabaki yaliyorushwa na kreta ndani ya bahari.\nSehemu yenye mwanga pekee ndiyo hupakwa rangi, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.\n'Unda Picha yenye Lebo' huichora kwenye nakala.",
+        'Crater circles': 'Duara za kreta',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "Huchora ukingo wa kila kreta yenye lebo kama duara la njano, linalobanwa kuelekea ukingo wa mwezi.\nImezimwa: majina hubaki, bila duara. 'Unda Picha yenye Lebo' pia hufuata hili.",
+        'Maria borders': 'Mipaka ya bahari',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Huchora mipaka ya bahari (maria) kwa buluu, kutoka ramani ileile ya LROC ya rangi, pamoja na rangi au bila rangi.\nSehemu yenye mwanga pekee ndiyo huchorewa mipaka, isipokuwa 'Weka lebo pia kwenye upande usio na mwanga' imechaguliwa.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'Unganisha Tena Luminance',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'Muhtasari wa picha nzima. Gurudumu la kipanya hukuza, kuvuta husogeza; katika hali ya Gawanya, vuta mstari wa kugawanya.',
+        'Zoom Out': 'Punguza',
+        'Zoom In': 'Kuza',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'Toshea picha nzima kwenye onyesho la awali na uiweke ikitoshea dirisha linapobadilishwa ukubwa.',
+        'Auto-stretch preview': 'Onyesho la awali la auto-stretch',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'Nyoosha onyesho la awali ili data ya linear (isiyonyooshwa) ionekane. Kwa kuonyesha tu: picha yenyewe hainyooshwi kamwe. Huwashwa picha inapoonekana kuwa linear.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': "Picha ya rangi ambayo luminance yake inabadilishwa. Ili kutumia nyingine, bofya dirisha lake kisha ufungue 'Unganisha Tena Luminance' tena.",
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Wasifu wa uzito wa luminance:\nHudhibiti jinsi R, G, B zinavyopimwa uzito wakati wa kukokotoa/kubadilisha Y.\nKwa data ya sensor, chagua sensor inayolingana; Rec.709 ni chaguo-msingi salama.',
+        'Blend strength  (1.0 = full L replacement):': 'Nguvu ya mchanganyiko  (1.0 = kubadilisha L kikamilifu):',
+        '▶  Advanced': '▶  Hali ya Juu',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Ongezeko la ukolezi  (0.0 = hakuna mabadiliko, hutumika kabla ya kuunganisha tena):\nHuboresha rangi kabla L haijawekwa — haiwezi kupotosha luminance mpya.\nThamani hasi hupunguza ukolezi.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Chrominance NR  (σ px, 0.0 = imezimwa, hutumika kabla ya kuunganisha tena):\nHutia ukungu Cb/Cr pekee — huhifadhi maelezo ya luma huku ikipunguza kelele ya rangi.\nMasafa ya kawaida: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Pedestal ya kiwango cha kelele  (0.05 = chaguo-msingi la kuinua 5%):\nHuzuia upotoshaji wa hue karibu na sifuri kwenye vivuli vya kina.\n0.0 = imezimwa (scaling ya linear tupu).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Highlight soft-knee  (0.0 = imezimwa):\nHubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.',
+        'Apply': 'Tumia',
+        'Recombine the full-resolution image as one undoable step, then close.': 'Unganisha tena picha ya ubora kamili kama hatua moja inayoweza kutenguliwa, kisha funga.',
+        'Close': 'Funga',
+        'Applying…': 'Inatumia…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'Unganisha Tena Luminance huweka picha ya luminance kwenye picha ya rangi, na picha hii ni mono. Bofya picha ya rangi (RGB), kisha iendeshe tena.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'Unganisha Tena Luminance inahitaji picha ya pili iliyo wazi ya kutumia kama luminance (L), kwa kawaida ya mono, na hakuna iliyo wazi.',
+        'Fit': 'Toshea',
+        'Luminance source:': 'Chanzo cha luminance:',
+        '▼  Advanced': '▼  Hali ya Juu',
+        'No luminance image is open. Open one to use as the source.': 'Hakuna picha ya luminance iliyofunguliwa. Fungua moja ili itumike kama chanzo.',
+        'Updating preview…': 'Inasasisha muhtasari…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.",
+        'Active window has no image.': 'Dirisha amilifu halina picha.',
+        'Target image: {0}': 'Picha lengwa: {0}',
+        'Open Luminance Image…': 'Fungua Picha ya Luminance…',
+        'Opens the L image, then comes back here to recombine it.': 'Hufungua picha ya L, kisha hurudi hapa ili kuiunganisha tena.',
+        'Preview failed: {0}': 'Muhtasari umeshindwa: {0}',
+        'Failed: {0}': 'Imeshindwa: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.\nIdondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

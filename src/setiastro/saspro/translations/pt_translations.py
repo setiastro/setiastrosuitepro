@@ -25826,3 +25826,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "o menu Scripts ignora arquivos cujo nome começa com '_' ou '.'",
+        "Python can't read it (line {0}: {1})": 'o Python não consegue lê-lo (linha {0}: {1})',
+        'it could not be read ({0})': 'não foi possível lê-lo ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'não tem uma função run(ctx), que é a que o menu Scripts chama',
+        'Add Script': 'Adicionar Script',
+        'it is not a file': 'não é um arquivo',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'Nada foi adicionado. Um script do SASpro é um arquivo .py com uma função run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'Adicionar {0} ao menu Scripts?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'Adicionar estes {0} scripts ao menu Scripts?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'Um script é um programa Python: ele pode fazer neste computador tudo o que o SASpro pode fazer. Adicione apenas scripts de pessoas em quem você confia.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'Sua pasta de scripts já tem um {0} diferente. Adicionar substitui o existente.',
+        'Not added:\n{0}': 'Não adicionados:\n{0}',
+        'Add and Run': 'Adicionar e Executar',
+        'Copies it to your Scripts folder, then runs it.': 'Copia-o para sua pasta de scripts e depois o executa.',
+        'Add': 'Adicionar',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'Copia-o para sua pasta de scripts. Execute-o quando quiser pelo menu Scripts.',
+        'Add Scripts': 'Adicionar Scripts',
+        'Copies them to your Scripts folder.': 'Copia-os para sua pasta de scripts.',
+        'Cancel': 'Cancelar',
+        'These could not be copied to your Scripts folder:\n{0}': 'Não foi possível copiar para sua pasta de scripts:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} está na sua pasta de scripts, mas o SASpro não conseguiu carregá-lo. O erro está no log.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'Adicionado em Scripts & fluxos de trabalho > Scripts: {0}',
+        'They are in the Scripts menu, under Samples.': 'Eles estão no menu Scripts, em Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'Adicionar Script...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Adiciona um script (arquivo .py) a este menu. Soltar um arquivo .py no SASpro faz o mesmo.',
+        'Add Script': 'Adicionar Script',
+        'Python scripts (*.py)': 'Scripts Python (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'Adicionar Script...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Adiciona um script (arquivo .py) a este menu. Soltar um arquivo .py no SASpro faz o mesmo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "'{0}' e '{1}' podem ser o mesmo filtro",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "'{0}' diz que o filtro é de banda dupla, mas não quais linhas deixa passar; pode ser o filtro {1} com outro nome ou outro filtro de banda dupla.",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Nenhum dos nomes diz quais linhas o seu filtro de banda dupla deixa passar; pode ser um só filtro escrito de duas formas ou dois filtros diferentes.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Ambos indicam um filtro {0}, escrito de duas formas: um só filtro nomeado por dois programas de captura, ou dois filtros diferentes.',
+        'Loaded: {0}.': 'Carregados: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Empilhados juntos, formam um só master. Separados, cada nome forma o seu.',
+        'Run anyway to keep them apart.': 'Execute mesmo assim para mantê-los separados.',
+        'Stack Them Together': 'Empilhar juntos',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Agrupa os dois nomes como um só filtro enquanto estes lights estiverem carregados.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Um filtro ou dois?',
+        "Are '{0}' and '{1}' the same filter?": "'{0}' e '{1}' são o mesmo filtro?",
+        'Same Filter: Stack Together': 'Mesmo filtro: empilhar juntos',
+        "One group, named '{0}'.": "Um grupo, chamado '{0}'.",
+        'Different Filters: Keep Apart': 'Filtros diferentes: manter separados',
+        'One master for each name.': 'Um master para cada nome.',
+        'Decide Later': 'Decidir depois',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'ganho {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Um master carregado corresponde a estes frames: escolha-o na lista.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Nenhum master dark carregado corresponde a {0}. Crie um a partir de darks feitos assim, ou execute mesmo assim com este.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Nenhum master flat carregado corresponde a {0}. Crie um a partir de flats feitos assim, ou execute mesmo assim com este.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Um dark de outra exposição, ganho ou temperatura subtrai a quantidade errada de corrente escura, e os pixels quentes e o amp glow ficam ou são subtraídos demais. Escolha outro master abaixo, ou execute mesmo assim com os mostrados.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Um flat de outro filtro, tamanho ou ganho corrige a vinheta e a poeira erradas. Escolha outro master abaixo, ou execute mesmo assim com os mostrados.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Estes pontos podem custar qualidade a este empilhamento. Corrija-os aqui ou deixe-os como estão.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Estes pontos podem custar qualidade a este empilhamento. Corrija-os aqui ou execute mesmo assim para empilhar como está.',
+        'Show these warnings before each run': 'Mostrar estes avisos antes de cada execução',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Desmarque para iniciar as execuções sem esta janela. A página Pipeline continua listando estes avisos abaixo de Executar pipeline completo. Ative de novo em Configurações de Empilhamento > Geral.',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Avisar sobre problemas antes de cada execução',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Antes que Executar pipeline completo, Calibrar Lights,\nRegistrar e Integrar Imagens ou Pular registro e integrar comece, o SASpro lista o que\ncustaria qualidade a este empilhamento (ESD ou Kappa-Sigma com poucos frames demais,\nsem rejeição, ponderação por SNR, bias subtraído duas vezes, um master dark ou flat que\nnão corresponde aos seus lights…), cada item com uma forma de corrigi-lo.\n\nDesligado: as execuções começam imediatamente. A página Pipeline continua listando-os.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Subs vermelhos:',
+        'Keep the files, leave them out of this stack (recommended)': 'Manter os arquivos, deixá-los fora deste empilhamento (recomendado)',
+        'Move them to a folder after stacking': 'Movê-los para uma pasta após o empilhamento',
+        'Delete them permanently after stacking': 'Excluí-los permanentemente após o empilhamento',
+        'Stop stacking and look at them in Blink': 'Parar o empilhamento e examiná-los no Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'O que acontece com os subs vermelhos.\nManter: fora deste empilhamento apenas; os arquivos ficam onde estão.\nMover / Excluir: feito quando o empilhamento é gravado, nos arquivos de luz originais e nas cópias calibradas do SASpro.\nBlink: para esta execução e abre no Blink todos os subs mostrados aqui, com os vermelhos marcados.',
+        'Stop and Open Blink': 'Parar e abrir o Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Para esta execução e abre no Blink todos os subs mostrados aqui, com os vermelhos marcados. Os subs vermelhos saem da lista de Integração de Imagem: envie de volta os que quiser com → Stacking: Integração e execute de novo.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Deixa os subs vermelhos fora deste empilhamento e, quando ele é gravado, move-os para uma pasta que você escolher: os arquivos de luz originais e as cópias calibradas do SASpro. Cancelar empilha todos os subs.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Deixa os subs vermelhos fora deste empilhamento e os exclui quando ele é gravado: os arquivos de luz originais e as cópias calibradas do SASpro. Não há como desfazer. Cancelar empilha todos os subs.',
+        'Move the Red Subs To': 'Mover os subs vermelhos para',
+        'Delete Red Subs': 'Excluir subs vermelhos',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Excluir permanentemente os {0} subs vermelhos quando este empilhamento for gravado?\n\nOs arquivos de luz originais são excluídos, e as cópias calibradas do SASpro também. Não há como desfazer.',
+        'Delete After Stacking': 'Excluir após o empilhamento',
+        'The stack leaves them out either way.': 'O empilhamento os deixa de fora de qualquer forma.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Os subs vermelhos estão marcados e saíram da lista de Integração de Imagem. Para empilhar um mesmo assim, selecione-o e clique aqui. Os quadros que você mover ou excluir pelo menu do botão direito também saem das listas do Stacking Suite. Depois execute o empilhamento de novo.',
+        'Sub review: below the red line': 'Revisão de subs: abaixo da linha vermelha',
+        '✓ auto, by measured dark level': '✓ auto, pelo nível de dark medido',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Para esta execução e abre no Blink todos os subs mostrados aqui, com os vermelhos marcados. Marque ou remova lá os subs que não quiser e envie o resto de volta com → Stacking: Integração: para cada filtro enviado, os subs enviados são os que serão empilhados. Depois execute de novo.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Os subs vermelhos estão marcados. Marque (F) ou remova os subs que não quiser e clique aqui: sem nada selecionado, cada sub não marcado volta, ou selecione os que quer enviar. Para cada filtro enviado, os subs enviados são os empilhados e os demais saem das listas do Stacking Suite (arquivos intactos). Enviar só subs vermelhos apenas os adiciona. Depois execute o empilhamento de novo.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Light. Sem seleção, todos os frames não marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Integração de Imagem. Sem seleção, todos os frames não marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada para enviar: todos os frames aqui estão marcados. Selecione os frames a enviar ou desmarque alguns (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Light. Sem seleção, todos os frames não marcados.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Enviar os frames selecionados para a aba Stacking Suite → Integração de Imagem. Sem seleção, todos os frames não marcados.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Nada para enviar: todos os frames aqui estão marcados. Selecione os frames a enviar ou desmarque alguns (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Somente lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Selecionar diretório carrega somente lights: flats, darks, bias e masters da pasta ficam de fora. O tipo de um frame vem do cabeçalho (IMAGETYP), depois do nome de uma subpasta em que ele está (Lights, Flats, Darks, Bias) e depois do nome do arquivo. Um frame que nada identifica é carregado.',
+        'No Light Frames': 'Nenhum light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Nenhum dos {0} frames desta pasta é um light: são flats, darks, bias ou masters, e Somente lights está ativado. Carregar mesmo assim?',
+        'Load Them': 'Carregar',
+        'Loads these frames this time. Lights only stays on.': 'Carrega estes frames desta vez. Somente lights continua ativado.',
+        'No light frames in that folder.': 'Nenhum light nessa pasta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Somente lights: 1 frame que não é light foi ignorado.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Somente lights: {0} frames que não são lights foram ignorados.',
+        'Checking frame types…': 'Verificando os tipos de frame…',
+        '{0} — 1 frame': '{0} — 1 frame',
+        '{0} — {1} frames': '{0} — {1} frames',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.\nClique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Somente lights',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'Selecionar diretório carrega somente lights: flats, darks, bias e masters da pasta ficam de fora. O tipo de um frame vem do cabeçalho (IMAGETYP), depois do nome de uma subpasta em que ele está (Lights, Flats, Darks, Bias) e depois do nome do arquivo. Um frame que nada identifica é carregado.',
+        'No Light Frames': 'Nenhum light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Nenhum dos {0} frames desta pasta é um light: são flats, darks, bias ou masters, e Somente lights está ativado. Carregar mesmo assim?',
+        'Load Them': 'Carregar',
+        'Loads these frames this time. Lights only stays on.': 'Carrega estes frames desta vez. Somente lights continua ativado.',
+        'No light frames in that folder.': 'Nenhum light nessa pasta.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Somente lights: 1 frame que não é light foi ignorado.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Somente lights: {0} frames que não são lights foram ignorados.',
+        'Checking frame types…': 'Verificando os tipos de frame…',
+        '{0} — 1 frame': '{0} — 1 frame',
+        '{0} — {1} frames': '{0} — {1} frames',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.\nClique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Quando marcado, as visualizações recém-carregadas são nomeadas a partir do cabeçalho FITS,\nex.: 'ngc660galaxy_G' a partir de OBJECT=ngc660galaxy + FILTER=G, em vez\nde usar o nome de arquivo bruto como\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nDesmarque para mostrar o nome de arquivo completo como título da visualização (comportamento\nanterior). Afeta apenas novos carregamentos — as visualizações já abertas mantêm\nseus títulos atuais.\n\nPersonalizar escolhe o que entra no nome e em que ordem.",
+        'Customize...': 'Personalizar...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Escolha o que entra no nome de uma visualização (objeto, filtro, exposição,\nframes empilhados, data, câmera, ...), em que ordem e o\nseparador entre as partes.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Nomeação inteligente das visualizações',
+        'Frames stacked': 'Frames empilhados',
+        'Total integration': 'Integração total',
+        'Sensor temperature': 'Temperatura do sensor',
+        'Processing tags from the file name': 'Tags de processamento do nome do arquivo',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Marque as partes que vão compor o nome da visualização. Arraste-as, ou use Mover para cima e Mover para baixo, para definir a ordem. Uma parte que o cabeçalho da imagem não tiver é omitida.',
+        'Separator:': 'Separador:',
+        'Example:': 'Exemplo:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Se Objeto estiver marcado e uma imagem não tiver nome de objeto, sua visualização mantém o nome do arquivo. Os nomes mudam para as imagens abertas daqui em diante; as visualizações abertas mantêm os seus.',
+        'Tick at least one part besides the processing tags.': 'Marque pelo menos uma parte além das tags de processamento.',
+        'Underscore ( _ )': 'Sublinhado ( _ )',
+        'Hyphen ( - )': 'Hífen ( - )',
+        'Active image:': 'Imagem ativa:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Palavras como starless, crop, drizzle ou mask encontradas no nome do arquivo, para que uma cópia starless não receba o nome do seu master.',
+        '(not enough in its header: keeps its file name)': '(cabeçalho insuficiente: mantém o nome do arquivo)',
+        'From the {0} header card.': 'Do cartão {0} do cabeçalho.',
+        'Object': 'Objeto',
+        'Filter': 'Filtro',
+        'Exposure': 'Exposição',
+        'Date': 'Data',
+        'Telescope': 'Telescópio',
+        'Camera': 'Câmera',
+        'Gain': 'Ganho',
+        'Binning': 'Binning',
+        'Move Up': 'Mover para cima',
+        'Move Down': 'Mover para baixo',
+        'Space': 'Espaço',
+        'OK': 'OK',
+        'Cancel': 'Cancelar',
+        'Restore Defaults': 'Restaurar padrões',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Tamanho do pincel em pixels da imagem, mostrado como o círculo vermelho na visualização (modos Blemish e Borracha). Uma correção Blemish reconstrói tudo o que está dentro do círculo. As teclas [ e ] o alteram em 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'Borda suave, como fração do tamanho do pincel. Blemish: tudo o que está dentro do círculo vermelho é reconstruído, e uma faixa até o círculo pontilhado esmaece de volta para o original. Aumente-o quando um brilho ou halo em volta do defeito deixar um disco visível; 0% para no círculo. Borracha e Linear Blaster: a borda suave do pincel ou da faixa; 0% = borda dura, 100% = esmaece desde o centro.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Corrige qualquer coisa que você consiga circular (uma mancha de poeira, uma estrela remanescente, um reflexo, um borrão ou um rastro curto): clique nela na visualização. Tudo o que está dentro do círculo é reconstruído a partir da imagem ao redor, combinando a borda, a textura e o grão.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Colorir os mares de azul',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "Pinta os mares de azul-claro, a partir do mapa LROC dos mares lunares (Nelson et al., 2014).\nAs falhas na cor são ilhas de terras altas e material ejetado de crateras dentro de um mar.\nSó a parte iluminada é pintada, a menos que 'Rotular também o lado não iluminado' esteja marcado.\n'Criar Imagem Anotada' desenha isso na cópia.",
+        'Crater circles': 'Círculos das crateras',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "Desenha a borda de cada cratera rotulada como um círculo amarelo, encurtado em direção ao limbo.\nDesligado: os nomes ficam, sem os círculos. 'Criar Imagem Anotada' também segue esta opção.",
+        'Maria borders': 'Contornos dos mares',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "Contorna os mares em azul, a partir do mesmo mapa LROC da cor, com ou sem a cor.\nSó a parte iluminada é contornada, a menos que 'Rotular também o lado não iluminado' esteja marcado.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'Recombinar Luminância',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'Visualização da imagem inteira. A roda do mouse aplica zoom, arrastar move; no modo Dividir, arraste a linha divisória.',
+        'Zoom Out': 'Diminuir Zoom',
+        'Zoom In': 'Aumentar Zoom',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'Ajusta a imagem inteira na visualização e a mantém ajustada quando a janela é redimensionada.',
+        'Auto-stretch preview': 'Visualização com auto-stretch',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'Estica a visualização para que dados lineares (não esticados) fiquem visíveis. Apenas exibição: a imagem em si nunca é esticada. Ativado quando a imagem parece linear.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': 'A imagem colorida cuja luminância é substituída. Para usar outra, clique na janela dela e abra Recombinar Luminância novamente.',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Perfil de ponderação da luminância:\nControla como R, G e B são ponderados ao calcular/substituir Y.\nPara dados de sensor, escolha o sensor correspondente; Rec.709 é um padrão seguro.',
+        'Blend strength  (1.0 = full L replacement):': 'Intensidade da mesclagem  (1.0 = substituição total de L):',
+        '▶  Advanced': '▶  Avançado',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Reforço de saturação  (0.0 = sem alteração, aplicado antes da recombinação):\nEnriquece a cor antes de L ser aplicada — não pode distorcer a nova luminância.\nValores negativos dessaturam.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Redução de ruído de crominância  (σ px, 0.0 = desativado, aplicada antes da recombinação):\nDesfoca apenas Cb/Cr — preserva o detalhe de luma enquanto reduz o ruído de cor.\nFaixa típica: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Pedestal de piso de ruído  (0.05 = elevação padrão de 5%):\nEvita desvio de matiz perto de zero nas sombras profundas.\n0.0 = desativado (escala linear pura).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Joelho suave de realces  (0.0 = desativado):\nComprime a escala excessivamente clara para proteger os realces.',
+        'Apply': 'Aplicar',
+        'Recombine the full-resolution image as one undoable step, then close.': 'Recombina a imagem em resolução total como uma única etapa que pode ser desfeita e fecha.',
+        'Close': 'Fechar',
+        'Applying…': 'Aplicando…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'Recombinar Luminância coloca uma imagem de luminância em uma imagem colorida, e esta imagem é mono. Clique em uma imagem colorida (RGB) e execute de novo.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'Recombinar Luminância precisa de uma segunda imagem aberta para usar como luminância (L), normalmente uma mono, e nenhuma está aberta.',
+        'Fit': 'Ajustar',
+        'Luminance source:': 'Origem da luminância:',
+        '▼  Advanced': '▼  Avançado',
+        'No luminance image is open. Open one to use as the source.': 'Nenhuma imagem de luminância está aberta. Abra uma para usar como origem.',
+        'Updating preview…': 'Atualizando visualização…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Uma imagem que esta janela estava usando foi fechada. Execute Recombinar Luminância novamente.',
+        'Active window has no image.': 'A janela ativa não tem imagem.',
+        'Target image: {0}': 'Imagem de destino: {0}',
+        'Open Luminance Image…': 'Abrir imagem de luminância…',
+        'Opens the L image, then comes back here to recombine it.': 'Abre a imagem L e depois volta aqui para recombiná-la.',
+        'Preview failed: {0}': 'Falha na visualização: {0}',
+        'Failed: {0}': 'Falha: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'Arraste para a área de trabalho para criar um atalho de Recombinar Luminância com estas configurações exatas, incluindo a origem da luminância.\nSolte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

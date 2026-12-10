@@ -40,9 +40,9 @@
 
 <h1>Blemish Blaster</h1>
 <p class="sub">Three healing tools and an eraser in one interactive dialog. The
-<b>Blemish Blaster</b> fixes round defects (dust motes, bad pixels,
-satellite flashes, residual stars after StarNet) with a one-click
-median-of-median heal. <b>Linear Blaster</b> paints out straight or
+<b>Blemish Blaster</b> rebuilds anything you can circle (dust motes, bad
+pixels, satellite flashes, residual stars after StarNet, reflections,
+smudges) with a one-click heal from the image around it. <b>Linear Blaster</b> paints out straight or
 bent line defects (satellite trails, cosmic rays, airplane trails)
 with a draggable path. <b>Banding Blaster</b> suppresses horizontal
 or vertical row/column banding across the entire frame.
@@ -70,19 +70,23 @@ dialog opens the preview is auto-fit to its viewport; after that your
 zoom and pan state is preserved across mode switches.</p>
 
 <h3>Radius / Feather / Opacity</h3>
-<p>These three sliders are shared by Blemish, Linear and Eraser modes (Banding
-uses its own set). Each has a live numeric spinbox alongside the
-slider that stays in sync.</p>
+<p>Radius, Feather and Opacity are shared by Blemish, Linear and Eraser
+modes (Banding uses its own set and hides them). Each has a live numeric
+spinbox alongside the slider that stays in sync.</p>
 <ul>
   <li><b>Radius</b> &mdash; 1&ndash;900&nbsp;px. In Blemish and Eraser
       modes this is the brush radius (and the preview circle size). In
       Linear mode it has no effect; use Thickness instead.</li>
-  <li><b>Feather</b> &mdash; 0&ndash;100&nbsp;%. The soft edge of the
-      heal, as a fraction of the radius. 0 is a hard edge; 100 ramps
-      the heal weight linearly from the brush center to zero at the
-      edge. 50 is a reasonable default &mdash; soft enough to hide
-      transitions, firm enough that the center of the brush fully
-      replaces the defect.</li>
+  <li><b>Feather</b> &mdash; 0&ndash;100&nbsp;%, default 50. A soft
+      edge, as a share of the brush size. In <b>Blemish</b> mode it
+      grows <i>outward</i>: everything inside the red circle is still
+      rebuilt in full, and a band out to the dotted circle, at
+      radius &times;&nbsp;(1&nbsp;+&nbsp;feather), fades from the heal
+      back to the original. Raise it when a glow or halo around the
+      defect leaves a visible disc; 0 stops exactly at the circle. In
+      <b>Eraser</b> and <b>Linear</b> modes it is the soft edge inside
+      the brush or band: 0 is a hard edge, and 100 ramps the weight
+      linearly from the center to zero at the edge.</li>
   <li><b>Opacity</b> &mdash; 0&ndash;100&nbsp;%. The final blend
       strength. 100 fully replaces the defect; lower values let some
       of the original leak through, useful when you want to soften
@@ -132,7 +136,8 @@ without reaching for the slider.</p>
 <ul>
   <li><b>Hover</b> &mdash; a red dashed circle at the current brush
       radius follows the cursor so you can judge coverage before
-      clicking.</li>
+      clicking. With Feather above 0, a fainter dotted circle shows
+      where the feather band ends; nothing past it changes.</li>
   <li><b>Left-click</b> &mdash; heals under the circle. The dialog
       disables briefly while the worker thread runs, then re-enables
       with the result in place.</li>
@@ -140,21 +145,21 @@ without reaching for the slider.</p>
 </ul>
 
 <h3>Workflow</h3>
-<p>Set the radius just slightly larger than the defect itself (not
-larger than the defect <i>plus</i> its surroundings &mdash; the
-healer samples the surroundings, so leave them visible). Feather
-around 50% hides the transition on most backgrounds. Click once;
-if the result looks off, undo and try at a different radius or
-offset the click a few pixels to pick a different hex arrangement
-of sampling patches. The algorithm itself is described in
-&sect;&nbsp;7.1.</p>
+<p>Everything inside the red circle is treated as bad and rebuilt, and
+none of it is read. Draw the circle around the whole defect. The heal
+matches the image's level at the edge, but not its slope: a glow or
+halo that runs on past the circle keeps falling outside while the
+healed inside stays flat, and the eye sees that bend as a faint disc.
+Feather (default 50&nbsp;%) fades the heal out across a band beyond
+the circle, which hides it. Click once; if a disc still shows, undo
+and click again with more Feather or a larger circle. The algorithm
+is described in &sect;&nbsp;7.1.</p>
 
-<div class="tip"><b>Tip:</b> for a tiny defect against complex
-background (nebula filaments, galaxy spiral arms), reduce opacity to
-50&ndash;70% so the real structure around the defect bleeds
-through, then click twice &mdash; each click re-runs the median-of-median
-selection so you get a different hex arrangement if you've nudged
-slightly.</div>
+<div class="tip"><b>Tip:</b> in busy nebulosity, keep Feather low
+and the circle tight: the feather band is partly rebuilt too, so a
+wide one smooths away real detail around the defect. In smooth sky a
+wide feather costs nothing. To soften a feature rather than remove
+it, lower Opacity to 50&ndash;70%.</div>
 
 <h2>4. Linear Blaster mode</h2>
 <p>Draws a path that gets stroked at the current Thickness with
@@ -309,44 +314,87 @@ depth; on Apply, mono originals are collapsed back to a single
 plane.</p>
 
 <h3>7.1 Blemish healing algorithm</h3>
-<p>For a click at pixel <code>p&nbsp;=&nbsp;(x,&nbsp;y)</code> and
-brush radius <code>r</code>, six candidate neighbour centres are
-placed on a hexagon at 1.5&times; the radius:</p>
-<div class="matheq-hero">\mathbf{c}_k \;=\; \mathbf{p} \;+\; 1.5\,r\,(\cos\theta_k,\;\sin\theta_k)\,,\quad \theta_k = 60^{\circ}k\,,\;k=0,\dots,5</div>
-<p>The median brightness is computed inside the circular mask of
-radius <code>r</code> at the target position and at each of the six
-candidates. The three candidates whose medians are closest to the
-target's are selected:</p>
-<div class="matheq-hero">\{\Delta_1,\Delta_2,\Delta_3\} \;=\; \mathrm{argmin}_{\{3\}\subset K}\;|\mathrm{median}(I\|_{\mathrm{patch}_k}) - \mathrm{median}(I\|_{\mathrm{target}})|</div>
-<p>For every pixel <code>q</code> inside the brush, the healed value
-is the median of three samples at the matching offsets:</p>
-<div class="matheq-hero">\mathrm{healed}(\mathbf{q}) \;=\; \mathrm{median}\!\left(I(\mathbf{q}+\Delta_1),\;I(\mathbf{q}+\Delta_2),\;I(\mathbf{q}+\Delta_3)\right)</div>
-<p>This two-level median (medians across patches to pick, then median
-across the three samples to synthesise) is what gives the heal its
-resistance to local features. A bright star in one neighbour patch
-would be flagged by its high median and excluded at the pick step;
-and even if a bright pixel slips through, the per-pixel median across
-three samples throws it out. The &ldquo;match the median&rdquo; pick
-is also what makes the heal look seamless on gradients &mdash; it
-automatically prefers neighbours of the same local brightness level
-as the defect's own surroundings.</p>
-<p>The feathered mask is built from the Euclidean distance
-<code>d</code> from the brush centre, inside the circular support
-<code>d&nbsp;&le;&nbsp;r</code>:</p>
-<div class="matheq">w(\mathbf{q}) \;=\; \mathrm{clip}\!\left(\frac{r - d}{r\,f},\;0,\;1\right)</div>
-<p>where <code>f</code> is the feather fraction. At
-<code>f&nbsp;=&nbsp;0</code> the mask is a hard disk; at
-<code>f&nbsp;=&nbsp;1</code> it ramps linearly from the centre.
-The final blend uses the opacity slider as a scaling factor on this
-weight:</p>
-<div class="matheq">\alpha \;=\; \mathrm{opacity}\,\cdot\,w\,,\qquad \mathrm{out} \;=\; (1 - \alpha)\,\mathrm{orig} \;+\; \alpha\,\mathrm{healed}</div>
-<p>Sample positions that would fall outside the image are REPLICATE-clipped
-to the nearest in-bounds pixel &mdash; a blemish near the edge still
-gets corrected, using the border rather than being skipped.</p>
-<p>Per-click the operation is tiled to the bounding box
-<code>[x&nbsp;&plusmn;&nbsp;r,&nbsp;y&nbsp;&plusmn;&nbsp;r]</code>
-and runs on a background thread so the GUI stays responsive during
-larger brushes.</p>
+<p>Every pixel inside the circle is rewritten, and none of them is
+ever read: whatever is in there (a star, a streak, a smudge, a
+reflection, a gradient line) is treated as bad. Let
+<code>&Omega;</code> be the disk of radius <code>r</code> at the
+click, <code>T</code> the image, and <code>S</code> the image shifted
+by a source offset, i.e. one disk copied from elsewhere. The heal
+is</p>
+<div class="matheq-hero">\mathrm{out} \;=\; S \;+\; M\,,\qquad \nabla^{2} M \;=\; 0\;\;\mathrm{in}\;\Omega\,,\qquad M \;=\; T - S\;\;\mathrm{on}\;\partial\Omega</div>
+<p>The membrane <code>M</code> is the smoothest surface that bends
+the copied disk's edge onto the image's own edge values. The result
+therefore equals the image exactly at the circle's edge, with no
+seam, no ring and no level step. Inside, the
+copy keeps its own texture and grain, and the healed disk is not
+smoother than its surroundings. This is gradient-domain
+(&ldquo;healing brush&rdquo;) cloning, after P&eacute;rez, Gangnet
+&amp; Blake (2003). <code>M</code> is solved by multigrid (red-black
+Gauss&ndash;Seidel V-cycles) to 10<sup>&minus;6</sup> of the edge
+values' range, about 0.05&nbsp;s for a 142&nbsp;px circle.</p>
+
+<h4>Choosing the source</h4>
+<p>112 candidate sources sit on four rings at 2.3, 3, 4 and 5.5 times
+the radius from the click. Neither a copied disk nor its edge band can
+overlap the circle, and candidates that would leave the image are
+skipped. Before scoring, the circle in the scoring image is pre-filled
+with the membrane of its own edge values, so no filter can drag the
+defect out of the circle. Each candidate is then scored from pixels
+outside the circle only, on a grid reduced so the circle is about
+20&nbsp;px in radius:</p>
+<ul>
+  <li><b>Edge band</b> &mdash; the ring just outside the edge,
+      smoothed, target against source, after removing a plane (the
+      membrane absorbs a level and a tilt for free): how far the
+      membrane would have to bend.</li>
+  <li><b>Structure</b> &mdash; mid-scale structure inside the source
+      disk against the structure the surroundings predict at each
+      spot, which is the edge band's local structure energy
+      interpolated into the circle. A quiet spot must not receive a
+      blob, a filament or a star.</li>
+  <li><b>Grain</b> &mdash; fine-scale noise inside the source disk
+      against the edge band, at full resolution, for the best six.</li>
+</ul>
+<p>Colour images use one source for all three channels, scored on
+their mean. If no candidate fits in the image (a circle that is a
+large part of the frame), the circle is filled with the membrane of
+its own edge values alone: smooth, without grain.</p>
+
+<h4>Feather and opacity</h4>
+<p>The membrane matches the edge's level but not its slope. When the
+defect's glow runs on past the circle, the image outside keeps falling
+while the healed inside stays flat, and that bend in the profile reads
+as a disc. Feather <code>f</code> therefore grows outward: the disk of
+radius <code>R</code> is healed as above (source search included), and
+the heal's weight <code>w</code> is the opacity <code>o</code> inside
+the circle, falling smoothly to zero at <code>R</code>:</p>
+<div class="matheq">R \;=\; r\,(1 + f)\,,\qquad w(d) \;=\; o\;\mathrm{smoothstep}\left(\frac{R - d}{R - r}\right)</div>
+<p>A feather inside the circle would blend the defect back in, which
+was the old heal's main source of rings. A plain cross-fade of two
+independent noise fields also lowers the grain, by up to
+1/&radic;2 at <code>w&nbsp;=&nbsp;0.5</code>, which shows as a smooth
+ring. So only the smooth part (a 1.5&nbsp;px Gaussian blur, marked
+with a bar) is cross-faded, and the fine part (the rest, marked with
+a tilde) is mixed with weights normalised to keep its variance:</p>
+<div class="matheq">\mathrm{out} \;=\; \bar{T} + w\,(\bar{H} - \bar{T}) \;+\; \frac{(1 - w)\,\tilde{T} + w\,\tilde{H}}{\sqrt{(1 - w)^{2} + w^{2}}}</div>
+<p>where <code>H</code> is the heal. Where the heal is used in full,
+<code>T</code> is replaced by <code>H</code> before blurring, so even
+the blur never reads the circle's contents. Opacity uses the same
+blend. On a real SII master, a star whose halo ran to about twice the
+circle left a visible disc at Feather 0 and none at 50&ndash;100&nbsp;%.
+With synthetic junk that spills past the circle, the smooth-scale error
+fell from 4.3&nbsp;&sigma; (Feather 0) to 2.9 (50&nbsp;%) and 2.2
+(100&nbsp;%); with junk contained inside the circle it rose from 0.9 to
+1.7 and 2.0, because good pixels in the band are partly rebuilt. The
+grain in the band stays at 0.99 of the surroundings.</p>
+<p>A circle that runs off the image is healed with the image border
+treated as a free (zero-slope) edge. Each heal touches only the
+bounding box of the disk out to <code>R</code>, which is also what
+undo stores, and runs on a background thread.</p>
+<p>Patch-based synthesis (PatchMatch, as in Photoshop's Content-Aware
+Fill) was tested on real data and lost. Noise dominates its patch
+distances, so it prefers the quietest, darkest patches and fills with
+flat discs.</p>
 
 <h3>7.2 Linear healing algorithm</h3>
 <p>The user's path (two endpoints and an optional bend handle) is
@@ -383,9 +431,11 @@ source &mdash; the same two-level median idea as the blemish mode,
 but applied column-wise along the segment so a curved path can heal
 differently at each t.</p>
 <div class="matheq">\mathrm{offsets} \;=\; \{\pm T,\;\pm 2T,\;\pm 3T\}</div>
-<p>The feather/opacity blend is identical to &sect;&nbsp;7.1 using
-<code>|s|/T</code> as the distance variable instead of radial
-<code>d</code>. When sub-segments overlap at joints, a
+<p>The heal is blended in with a weight that is the opacity
+<code>o</code> in the middle of the band and ramps linearly to zero
+at its edges over the feather share <code>f</code> of the half-width:</p>
+<div class="matheq">\alpha \;=\; o\;\mathrm{clip}\left(\frac{T/2 - |s|}{f\,T/2},\;0,\;1\right)\,,\qquad \mathrm{out} \;=\; \mathrm{orig} \;+\; \alpha\,(\mathrm{heal} - \mathrm{orig})</div>
+<p>When sub-segments overlap at joints, a
 &ldquo;keep-strongest&rdquo; rule writes to the output only where
 the current sub-segment's &alpha; exceeds whatever a previous
 sub-segment already wrote &mdash; so the heal doesn't double-blend
@@ -455,13 +505,14 @@ there (the tiles never overlap). Undo and redo walk the list.</p>
 row-median-subtraction method with robust-sigma highlight rejection
 goes to Georg; SASpro's port is a straight translation to Python/NumPy
 with a sort-based masked-median speedup and vertical-direction support
-added. The port is also GPLv3. The <b>Blemish Blaster</b>
-(hex-neighbour median-of-median heal with feathered circular blend)
-and the <b>Linear Blaster</b> (perpendicular-offset band heal with
-B&eacute;zier bending, full-line extension, and column-wise match
-selection via <code>cv2.remap</code>) are SetiAstro's own designs and
-implementation, originally for SetiAstro Suite v2 and extended for
-SASpro.
+added. The port is also GPLv3. The <b>Linear Blaster</b>
+(perpendicular-offset band heal with B&eacute;zier bending, full-line
+extension, and column-wise match selection via <code>cv2.remap</code>)
+is SetiAstro's own design and implementation, originally for SetiAstro
+Suite v2 and extended for SASpro. The <b>Blemish Blaster</b> heal is
+SASpro's own implementation of gradient-domain cloning (P&eacute;rez,
+Gangnet &amp; Blake 2003), with its own source scoring and multigrid
+solver. It replaced the SetiAstro Suite v2 hex-neighbour median heal.
 </div>
 
 </body>

@@ -165,6 +165,7 @@ class _OverlayView(QWidget):
         self._full = None                   # full resolution, for zooming in
         self._iw = self._ih = 0
         self._items = []
+        self._rims = True                   # draw the crater circles
         self._zoom = 1.0                    # times the fit scale
         self._cx = self._cy = 0.0           # image point at the widget centre
         self._drag = None
@@ -176,6 +177,8 @@ class _OverlayView(QWidget):
         self._ruler_drag = None
         self._ctx_ruler = None              # the ruler under the last right-click
         self._elev = None                   # _ElevationDraw: height colours, contours, legend
+        self._maria = None                  # _MariaDraw: the maria tinted blue
+        self._maria_fill = self._maria_border = True
         self._profile = None                # the current ruler's height profile panel (see _paint_profile)
 
     def set_image(self, qimg: QImage | None, full_w: int = 0, full_h: int = 0, full: QImage | None = None):
@@ -183,6 +186,7 @@ class _OverlayView(QWidget):
         self._full = full
         self._iw, self._ih = int(full_w), int(full_h)
         self._elev = None                   # heights belong to the old pixels too
+        self._maria = None                  # ... and so does the placement
         self._profile = None
         self.clear_rulers()                 # a new or edited image: old pixels mean nothing
         self.fit()
@@ -191,6 +195,13 @@ class _OverlayView(QWidget):
         """The elevation overlay to draw (an _ElevationDraw), or None."""
         self._elev = draw
         self.update()
+
+    def set_maria(self, draw, fill=True, border=True):
+        """The maria overlay to draw (a _MariaDraw), or None: its tint, its
+        borders or both."""
+        if (draw, fill, border) != (self._maria, self._maria_fill, self._maria_border):
+            self._maria, self._maria_fill, self._maria_border = draw, bool(fill), bool(border)
+            self.update()
 
     def set_profile(self, spec):
         """The current ruler's height-profile panel (a _paint_profile spec), or None."""
@@ -287,8 +298,9 @@ class _OverlayView(QWidget):
             self.unsetCursor()
         return hit
 
-    def set_items(self, items):
+    def set_items(self, items, rims=True):
         self._items = items or []
+        self._rims = bool(rims)
         self.update()
 
     # ---- geometry ----
@@ -381,8 +393,11 @@ class _OverlayView(QWidget):
         el = self._elev
         if el is not None:
             el.paint_under(p, s, ox, oy, bounds=vis)
+        if self._maria is not None:
+            self._maria.paint(p, s, ox, oy, bounds=vis, fill=self._maria_fill, border=self._maria_border)
         taken = []
-        _paint_items(p, self._items, s, ox, oy, font_px=11, min_disp_px=_PREVIEW_MIN_PX, bounds=vis, taken=taken)
+        _paint_items(p, self._items, s, ox, oy, font_px=11, min_disp_px=_PREVIEW_MIN_PX, bounds=vis, taken=taken,
+                     rims=self._rims)
         if el is not None:
             el.paint_labels(p, s, ox, oy, k=1.0, bounds=vis, taken=taken)
         if self._rulers:
@@ -542,13 +557,14 @@ def _maps_height_km(lat, lon):
         return None
 
 
-def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds=None, taken=None):
+def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds=None, taken=None, rims=True):
     """Shared by the preview and the annotated export. s/ox/oy map image px to
     the paint device. Items are drawn largest first; a label that would
     overlap one already drawn is skipped with its outline, so the big
     features stay readable. Craters smaller than min_disp_px on the device
     are left out. taken (a list) collects the boxes drawn, for contour
-    labels to keep clear of."""
+    labels to keep clear of. rims=False leaves out the crater circles and
+    keeps their names where they were."""
     rim = QPen(QColor(255, 196, 40, 230), max(1.0, font_px / 9.0))
     area_pen = QColor(120, 220, 255)
     name_pen = QColor(110, 255, 140)
@@ -613,7 +629,7 @@ def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds
             continue
         taken.append(box)
         poly = it.get("poly")
-        if poly is not None:
+        if rims and poly is not None:
             p.setPen(rim)
             p.setBrush(Qt.BrushStyle.NoBrush)
             path = QPainterPath()
@@ -933,6 +949,28 @@ class _ElevWorker(QThread):
             self.sol = None
 
 
+def _widen(mask, width):
+    """A thin anti-aliased cv2 line mask widened to about width px."""
+    import cv2
+    wpx = max(1, int(round(width)))
+    if wpx > 1:
+        mask = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (wpx, wpx)))
+        mask = cv2.convertScaleAbs(mask, alpha=1.8)        # a thin AA line seldom reaches full cover
+    return mask
+
+
+def _blend_ink(out, mask, rgba):
+    """uint8 RGB out with colour rgba[:3] laid over it where mask (uint8
+    coverage) says, at opacity rgba[3]."""
+    import cv2
+    a8 = cv2.convertScaleAbs(mask, alpha=rgba[3] / 255.0)
+    inv = cv2.subtract(np.full_like(a8, 255), a8)
+    ink = np.empty_like(out)
+    ink[:] = np.array(rgba[:3], np.uint8)
+    return cv2.add(cv2.multiply(out, cv2.merge([inv, inv, inv]), scale=1.0 / 255.0),
+                   cv2.multiply(ink, cv2.merge([a8, a8, a8]), scale=1.0 / 255.0))
+
+
 def _release_elev_worker(w):
     """Drop a finished height worker (connected to its finished signal, so it
     runs even after the window is gone). finished comes just before the thread
@@ -1036,16 +1074,7 @@ class _ElevationDraw:
                 continue
             mask = np.zeros((H, W), np.uint8)
             cv2.polylines(mask, pts, False, 255, 1, cv2.LINE_AA, shift=3)
-            wpx = max(1, int(round(w * k)))
-            if wpx > 1:
-                mask = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (wpx, wpx)))
-                mask = cv2.convertScaleAbs(mask, alpha=1.8)        # a thin AA line seldom reaches full cover
-            a8 = cv2.convertScaleAbs(mask, alpha=rgba[3] / 255.0)
-            inv = cv2.subtract(np.full_like(a8, 255), a8)
-            ink = np.empty_like(out)
-            ink[:] = np.array(rgba[:3], np.uint8)
-            out = cv2.add(cv2.multiply(out, cv2.merge([inv, inv, inv]), scale=1.0 / 255.0),
-                          cv2.multiply(ink, cv2.merge([a8, a8, a8]), scale=1.0 / 255.0))
+            out = _blend_ink(out, _widen(mask, w * k), rgba)
         return out
 
     @staticmethod
@@ -1212,6 +1241,206 @@ class _ElevationDraw:
         return box
 
 
+def _shown_runs(q, shown):
+    """The shown stretches of a closed ring as open polylines: edge i -> i+1
+    (wrapping round) belongs to one when both its ends are shown."""
+    n = len(q)
+    if n < 2:
+        return []
+    if shown.all():
+        return [np.vstack([q, q[:1]])]
+    e = shown & np.roll(shown, -1)
+    if not e.any():
+        return []
+    k = int(np.argmin(e)) + 1               # start just after an edge left out: no run wraps
+    e = np.roll(e, -k)
+    idx = np.roll(np.arange(n), -k)
+    d = np.diff(np.r_[0, e.astype(np.int8), 0])
+    return [q[idx[a:b + 1]] for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0])]
+
+
+def _clip_ring(q, x0, y0, x1, y1):
+    """A closed ring clipped to a rectangle (Sutherland-Hodgman). Inside the
+    rectangle every point is inside the result exactly when it was inside
+    the ring, so an even-odd fill of clipped rings is unchanged there; off
+    the frame, a close-up's huge maria would cost Qt tens of ms a paint."""
+    for axis, bound, keep_ge in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
+        v = q[:, axis] - bound
+        ins = v >= 0 if keep_ge else v <= 0
+        if ins.all():
+            continue
+        if not ins.any():
+            return q[:0]
+        nxt = np.roll(q, -1, axis=0)
+        vn = np.roll(v, -1)
+        cross = ins != np.roll(ins, -1)
+        t = v / np.where(cross, v - vn, 1.0)
+        X = q + t[:, None] * (nxt - q)
+        X[:, axis] = bound
+        q = np.stack([q, X], 1).reshape(-1, 2)[np.stack([ins, cross], 1).reshape(-1)]
+    return q
+
+
+def _clip_run(q, x0, y0, x1, y1):
+    """An open polyline cut to the stretches whose segments come near a
+    rectangle (by their bounding boxes)."""
+    a, b = q[:-1], q[1:]
+    seg = ((np.minimum(a[:, 0], b[:, 0]) <= x1) & (np.maximum(a[:, 0], b[:, 0]) >= x0)
+           & (np.minimum(a[:, 1], b[:, 1]) <= y1) & (np.maximum(a[:, 1], b[:, 1]) >= y0))
+    if seg.all():
+        return [q]
+    d = np.diff(np.r_[0, seg.astype(np.int8), 0])       # segments s..e-1 join points s..e
+    return [q[s:e + 1] for s, e in zip(np.where(d == 1)[0], np.where(d == -1)[0])]
+
+
+class _MariaDraw:
+    """The maria overlay: a light blue tint and a thin blue border from the
+    LROC mare map (LS.maria_outlines), built once per solution and options.
+    Each polygon keeps its holes (highland islands, crater ejecta) in the
+    same even-odd fill. Polygons are grouped in tiles like the contours: the
+    preview draws the tiles in view at the detail its zoom can show (1 px
+    cosmetic border, Qt's fast path), the annotated export burns them in at
+    full resolution with cv2. With lit_only everything is clipped to the
+    sunlit part of the disc."""
+
+    TILE = 512.0
+    FILL_RGBA = (60, 140, 255, 56)
+    LINE_RGBA = (90, 170, 255, 225)
+
+    def __init__(self, m, shape):
+        H, W = shape[:2]
+        uv = np.asarray(m["uv"], np.float64) + 0.5      # image px, pixel centres at +0.5 (as the contours)
+        rs, ps, vis, show = m["ring_start"], m["poly_start"], m["vis"], m["show"]
+        reg = m["region"]
+        self.empty = reg is not None and len(reg) == 0  # none of the disc is lit
+        self.region = None if reg is None or self.empty else np.asarray(reg, np.float64) + 0.5
+        self._polys = []                    # (rings [(ring, size px)], border runs [(run, size px)])
+        tiles = {}
+        fr = (-2.0, -2.0, W + 2.0, H + 2.0)     # the frame, just past its edges
+        for j in range(0 if self.empty else len(ps) - 1):
+            a, b = int(rs[ps[j]]), int(rs[ps[j + 1]])
+            if not vis[a:b].any():
+                continue                    # all behind the limb
+            mn, mx = uv[a:b].min(axis=0), uv[a:b].max(axis=0)
+            if mx[0] < fr[0] or mx[1] < fr[1] or mn[0] > fr[2] or mn[1] > fr[3]:
+                continue                    # off the frame
+            rings, runs = [], []
+            for i in range(int(ps[j]), int(ps[j + 1])):
+                r = uv[rs[i]:rs[i + 1]]
+                size = float(np.max(r.max(axis=0) - r.min(axis=0)))
+                c = _clip_ring(r, *fr)
+                if len(c) < 3:
+                    if i == ps[j]:
+                        break               # the outer ring misses the frame: so do its holes
+                    continue
+                rings.append((c.astype(np.float32), size))
+                for q in _shown_runs(r, show[rs[i]:rs[i + 1]]):
+                    runs += [(s.astype(np.float32), size) for s in _clip_run(q, *fr)]
+            if not rings:
+                continue
+            mn, mx = rings[0][0].min(axis=0), rings[0][0].max(axis=0)    # the outer ring, in frame
+            i = len(self._polys)
+            self._polys.append((rings, runs))
+            key = (int((mn[0] + mx[0]) / 2.0 // self.TILE), int((mn[1] + mx[1]) / 2.0 // self.TILE))
+            t = tiles.setdefault(key, [np.inf, np.inf, -np.inf, -np.inf, []])
+            t[0], t[1] = min(t[0], mn[0]), min(t[1], mn[1])
+            t[2], t[3] = max(t[2], mx[0]), max(t[3], mx[1])
+            t[4].append(i)
+        self._tiles = list(tiles.values())  # [x0, y0, x1, y1, polygon indices]
+        self._lod = {}                      # (zoom octave, tile) -> (fill path, border path)
+        self._clip = _ElevationDraw._qpath([self.region], 0.0) if self.region is not None else None
+
+    @staticmethod
+    def _simplified(q, eps, closed):
+        import cv2
+        return cv2.approxPolyDP(q.reshape(-1, 1, 2), eps, closed).reshape(-1, 2)
+
+    def _tile_paths(self, ti, octave):
+        key = (octave, ti)
+        got = self._lod.get(key)
+        if got is None:
+            sl = 2.0 ** octave              # the smallest scale of this octave
+            eps = 0.5 / sl
+            fills, lines = [], []
+            for i in self._tiles[ti][4]:
+                rings, runs = self._polys[i]
+                fills += [self._simplified(r, eps, True) for r, size in rings if size * sl >= 1.5]
+                lines += [self._simplified(r, eps, False) for r, size in runs if size * sl >= 1.5]
+            fill = _ElevationDraw._qpath(fills, 0.0)
+            fill.setFillRule(Qt.FillRule.OddEvenFill)
+            got = self._lod[key] = (fill, _ElevationDraw._qpath(lines, 0.0))
+        return got
+
+    def paint(self, p: QPainter, s, ox, oy, bounds=None, fill=True, border=True):
+        """Preview: tint and/or border of the tiles in view."""
+        if self.empty or not self._tiles or not (fill or border):
+            return
+        octave = int(math.floor(math.log2(max(s, 1e-6))))
+        vis = None
+        if bounds is not None:              # the view in image px
+            vis = ((bounds.left() - ox) / s, (bounds.top() - oy) / s, (bounds.right() - ox) / s,
+                   (bounds.bottom() - oy) / s)
+        tiles = [ti for ti, t in enumerate(self._tiles)
+                 if vis is None or not (t[2] < vis[0] or t[0] > vis[2] or t[3] < vis[1] or t[1] > vis[3])]
+        if not tiles:
+            return
+        p.save()
+        p.translate(ox, oy)
+        p.scale(s, s)
+        if self._clip is not None:
+            p.setClipPath(self._clip, Qt.ClipOperation.IntersectClip)
+        if fill:
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(*self.FILL_RGBA))
+            aa = p.testRenderHint(QPainter.RenderHint.Antialiasing)
+            # without antialiasing it is 5x faster, and the border covers the edge
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, aa and not border)
+            for ti in tiles:
+                path = self._tile_paths(ti, octave)[0]
+                if not path.isEmpty():
+                    p.drawPath(path)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, aa)
+        if border:
+            pen = QPen(QColor(*self.LINE_RGBA), 1.0)
+            pen.setCosmetic(True)           # 1 device px at any zoom
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            for ti in tiles:
+                path = self._tile_paths(ti, octave)[1]
+                if not path.isEmpty():
+                    p.drawPath(path)
+        p.restore()
+
+    def burn(self, u8, k, fill=True, border=True):
+        """Tint and/or border drawn into a full-resolution uint8 RGB image,
+        the border sized with it (k = the labels' scale)."""
+        import cv2
+        out = np.ascontiguousarray(u8, np.uint8)
+        if self.empty or not self._polys or not (fill or border):
+            return out
+        H, W = out.shape[:2]
+
+        def fixed(q, closed):               # 1/8 px (shift=3); cv2 centres pixels on integers
+            return np.round((self._simplified(q, 0.25, closed) - 0.5) * 8.0).astype(np.int32)
+
+        clip = None
+        if self.region is not None:
+            clip = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(clip, [np.round((self.region - 0.5) * 8.0).astype(np.int32)], 255, cv2.LINE_AA, shift=3)
+        if fill:
+            tint = np.zeros((H, W), np.uint8)
+            for rings, _runs in self._polys:    # one call per polygon: its holes cut by the even-odd rule
+                cv2.fillPoly(tint, [fixed(r, True) for r, _s in rings], 255, cv2.LINE_AA, shift=3)
+            out = _blend_ink(out, tint if clip is None else cv2.min(tint, clip), self.FILL_RGBA)
+        pts = [fixed(r, False) for _rings, runs in self._polys for r, _s in runs] if border else []
+        if pts:
+            lines = np.zeros((H, W), np.uint8)
+            cv2.polylines(lines, pts, False, 255, 1, cv2.LINE_AA, shift=3)
+            lines = _widen(lines, k)
+            out = _blend_ink(out, lines if clip is None else cv2.min(lines, clip), self.LINE_RGBA)
+        return out
+
+
 class LunarSolverDialog(QDialog):
     """Standalone Lunar Solver. Follows the active view."""
 
@@ -1228,6 +1457,7 @@ class LunarSolverDialog(QDialog):
         self._follow_conn = None
         self._base_u8 = None
         self._lit_cache = None
+        self._maria_cache = None        # (solution, {lit only: _MariaDraw})
         self._doc_conn = None           # the document whose edits refresh the preview
         self._shown_img = None          # weakref to the image array the preview shows
         self._copy_uids = set()         # annotated copies made here: output, never followed
@@ -1435,6 +1665,26 @@ class LunarSolverDialog(QDialog):
         self.btn_annotate.setToolTip(self.tr("Open a copy of the image with the labels and rulers drawn in, as a new view"))
         self.btn_annotate.setEnabled(False)
 
+        # outlines and the maria tint: overlays like the elevation colours,
+        # beside them (the label column has no height to spare at 1080p)
+        self.chk_rims = QCheckBox(self.tr("Crater circles"))
+        self.chk_rims.setChecked(True)
+        self.chk_rims.setToolTip(self.tr(
+            "Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\n"
+            "Off: the names stay, without the circles. Create Annotated Image follows this too."))
+        self.chk_maria_lines = QCheckBox(self.tr("Maria borders"))
+        self.chk_maria_lines.setChecked(True)
+        self.chk_maria_lines.setToolTip(self.tr(
+            "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\n"
+            "Only the sunlit part is outlined unless 'Label the unlit side too' is checked."))
+        self.chk_maria = QCheckBox(self.tr("Tint the maria blue"))
+        self.chk_maria.setChecked(True)
+        self.chk_maria.setToolTip(self.tr(
+            "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\n"
+            "Gaps in the tint are highland islands and crater ejecta inside a mare.\n"
+            "Only the sunlit part is tinted unless 'Label the unlit side too' is checked.\n"
+            "Create Annotated Image draws it in."))
+
         # elevation: colours and contour lines from LOLA, read off under the cursor
         self.gb_elev = QGroupBox(self.tr("Elevation"))
         self.gb_elev.setCheckable(True)
@@ -1546,6 +1796,12 @@ class LunarSolverDialog(QDialog):
         results = QVBoxLayout()
         results.addWidget(gb_res)
         results.addWidget(self.btn_annotate)
+        outline_row = QHBoxLayout()
+        outline_row.addWidget(self.chk_rims)
+        outline_row.addWidget(self.chk_maria_lines)
+        outline_row.addStretch(1)
+        results.addLayout(outline_row)
+        results.addWidget(self.chk_maria)
         results.addWidget(self.gb_elev)
         results.addStretch(1)
         results.addWidget(self.gb_maps)       # reference data: bottom of the right column, out of the way
@@ -1567,8 +1823,8 @@ class LunarSolverDialog(QDialog):
         self.btn_annotate.clicked.connect(self._create_annotated)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.chk_unknown.toggled.connect(lambda on: self.dt_edit.setEnabled(not on))
-        for w in (self.chk_craters, self.chk_areas, self.chk_linear, self.chk_lettered, self.chk_sites,
-                  self.chk_night):
+        for w in (self.chk_craters, self.chk_areas, self.chk_maria, self.chk_linear, self.chk_lettered,
+                  self.chk_sites, self.chk_night, self.chk_rims, self.chk_maria_lines):
             w.toggled.connect(self._on_label_options)
         self.spin_min_px.valueChanged.connect(self._on_label_options)
         self.gb_elev.toggled.connect(self._on_elev_options)
@@ -1834,6 +2090,9 @@ class LunarSolverDialog(QDialog):
             w.blockSignals(False)
         self.chk_craters.setChecked(s.value("lunar_solver/labels_craters", True, type=bool))
         self.chk_areas.setChecked(s.value("lunar_solver/labels_areas", True, type=bool))
+        self.chk_maria.setChecked(s.value("lunar_solver/labels_maria", True, type=bool))
+        self.chk_maria_lines.setChecked(s.value("lunar_solver/maria_borders", True, type=bool))
+        self.chk_rims.setChecked(s.value("lunar_solver/crater_circles", True, type=bool))
         self.chk_lettered.setChecked(s.value("lunar_solver/labels_lettered", False, type=bool))
         self.chk_linear.setChecked(s.value("lunar_solver/labels_linear", False, type=bool))
         self.chk_night.setChecked(s.value("lunar_solver/labels_night", False, type=bool))
@@ -1866,6 +2125,9 @@ class LunarSolverDialog(QDialog):
         s = self._settings
         s.setValue("lunar_solver/labels_craters", bool(self.chk_craters.isChecked()))
         s.setValue("lunar_solver/labels_areas", bool(self.chk_areas.isChecked()))
+        s.setValue("lunar_solver/labels_maria", bool(self.chk_maria.isChecked()))
+        s.setValue("lunar_solver/maria_borders", bool(self.chk_maria_lines.isChecked()))
+        s.setValue("lunar_solver/crater_circles", bool(self.chk_rims.isChecked()))
         s.setValue("lunar_solver/labels_lettered", bool(self.chk_lettered.isChecked()))
         s.setValue("lunar_solver/labels_linear", bool(self.chk_linear.isChecked()))
         s.setValue("lunar_solver/labels_night", bool(self.chk_night.isChecked()))
@@ -2237,9 +2499,32 @@ class LunarSolverDialog(QDialog):
     def _refresh_items(self):
         sol = self._solution
         if sol is None:
+            self.view.set_maria(None)
             self.view.set_items([])
             return
-        self.view.set_items(self._feature_items(sol, self.spin_min_px.value()))
+        self.view.set_maria(self._maria_draw(sol), fill=self.chk_maria.isChecked(),
+                            border=self.chk_maria_lines.isChecked())
+        self.view.set_items(self._feature_items(sol, self.spin_min_px.value()), rims=self.chk_rims.isChecked())
+
+    def _maria_draw(self, sol):
+        """The maria overlay for this solution and the label options (None when
+        both its tint and its borders are off). Cached: the label options
+        refresh often. With an undated solve's approximate Sun the whole
+        visible disc is tinted, as that only happens when the photo shows too
+        little shading to place the terminator."""
+        if not (self.chk_maria.isChecked() or self.chk_maria_lines.isChecked()):
+            return None
+        lit_only = not self.chk_night.isChecked() and not getattr(sol, "sun_approximate", False)
+        c = self._maria_cache
+        if c is None or c[0] is not sol:
+            c = self._maria_cache = (sol, {})       # holds sol: no id() reuse
+        if lit_only not in c[1]:
+            try:
+                c[1][lit_only] = _MariaDraw(LS.maria_outlines(sol, lit_only=lit_only), sol.shape)
+            except Exception:
+                traceback.print_exc()       # e.g. a build without the data file: the labels still work
+                c[1][lit_only] = None
+        return c[1][lit_only]
 
     def _on_hover(self, x, y):
         sol = self._solution
@@ -2779,13 +3064,16 @@ class LunarSolverDialog(QDialog):
         k = font_px / 11.0
         if el is not None and el.has_lines():
             u8 = el.burn_lines(np.ascontiguousarray(u8), k)
+        md = self._maria_draw(sol)
+        if md is not None:
+            u8 = md.burn(u8, k, fill=self.chk_maria.isChecked(), border=self.chk_maria_lines.isChecked())
         qimg = _qimage_rgb(u8).convertToFormat(QImage.Format.Format_RGB888)
         bounds = QRectF(0, 0, w, h)
         p = QPainter(qimg)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         taken = []
         _paint_items(p, self._feature_items(sol, self.spin_min_px.value()), 1.0, 0.0, 0.0,
-                     font_px=font_px, bounds=bounds, taken=taken)
+                     font_px=font_px, bounds=bounds, taken=taken, rims=self.chk_rims.isChecked())
         if el is not None:
             el.paint_labels(p, 1.0, 0.0, 0.0, k=k, bounds=bounds, taken=taken)
         # the rulers are part of the annotation: drawn on top, all alike, sized

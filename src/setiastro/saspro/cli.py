@@ -2,8 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+# macOS: hold OpenBLAS to one thread, as gui_entry.py does for the GUI.
+# Multithreaded OpenBLAS in the Mac builds hangs, crashes, and draws red/blue
+# lines after ADBE / SRGC (fixed for Mike 2026-12-09). This module is the
+# headless entry for both `setiastrosuitepro <command>` and the `cosmicclarity`
+# script, and nothing above this line loads numpy, so the setting is read when
+# OpenBLAS loads. setdefault, so a user's own value still wins.
+if sys.platform == "darwin":
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 
 # ───────────────────────────────────────────────────────────────

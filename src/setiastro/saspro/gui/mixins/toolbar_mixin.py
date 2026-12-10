@@ -2289,6 +2289,11 @@ class ToolbarMixin:
         self.act_wimi.triggered.connect(self._open_wimi)
 
         # --- Scripts actions ---
+        self.act_add_script = QAction(self.tr("Add Script..."), self)
+        self.act_add_script.setStatusTip(self.tr(
+            "Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same."))
+        self.act_add_script.triggered.connect(self._add_script)
+
         self.act_open_scripts_folder = QAction(self.tr("Open Scripts Folder..."), self)
         self.act_open_scripts_folder.setStatusTip(self.tr("Open the SASpro user scripts folder"))
         self.act_open_scripts_folder.triggered.connect(self._open_scripts_folder)

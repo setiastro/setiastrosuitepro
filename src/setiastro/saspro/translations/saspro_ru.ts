@@ -5289,6 +5289,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>Источник A — предпросмотр монохромного изображения, а источник B цветной, поэтому результат цветной и не может вернуться в предпросмотр. Перетащите пресет на полное изображение.</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Добавить скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Добавить скрипт</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Скрипты Python (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7417,6 +7433,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>В предпросмотре: щелкните по дефекту, чтобы залечить его. Размер кисти: [ и ]. Колесо — масштаб; удерживайте Пробел и перетаскивайте для панорамирования.</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>Размер кисти в пикселях изображения, показан красным кругом в предпросмотре (режимы Blemish Blaster и «Ластик»). Лечение Blemish восстанавливает всё внутри круга. Клавиши [ и ] меняют его на 2 px.</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>Мягкий край как доля размера кисти. Blemish: всё внутри красного круга восстанавливается заново, а полоса до пунктирного круга плавно возвращается к оригиналу. Увеличьте значение, если свечение или ореол вокруг дефекта оставляет заметный диск; при 0% обработка заканчивается на круге. «Ластик» и Linear Blaster: мягкий край кисти или полосы; 0% = жесткий край, 100% = затухание от самого центра.</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>Залечивать всё, что можно обвести кругом (пылинку, оставшуюся звезду, блик, мазок или короткий след): щелкните по нему в предпросмотре. Всё внутри круга восстанавливается по окружающему изображению с совпадением края, текстуры и зерна.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -8817,6 +8845,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Удаляет выбранные файлы. Это действие нельзя отменить.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Только лайты</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Нет лайтов</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Загрузить их</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>В этой папке нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Только лайты: пропущен 1 кадр, не являющийся лайтом.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Только лайты: пропущено кадров, не являющихся лайтами: {0}.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Проверка типов кадров…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 кадр</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — кадров: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
+Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
     </message>
   </context>
   <context>
@@ -21743,6 +21837,158 @@ from it.</source>
       <source>Recombine Luminance</source>
       <translation>Рекомбинация яркости</translation>
     </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>Предпросмотр всего изображения. Колесо мыши — масштаб, перетаскивание — панорамирование; в режиме «Разделение» перетаскивайте линию раздела.</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Уменьшить</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Увеличить</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>Вписать все изображение в предпросмотр и сохранять вписывание при изменении размера окна.</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>Авто-растяжение превью</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>Растянуть превью, чтобы были видны линейные (нерастянутые) данные. Только для отображения: само изображение никогда не растягивается. Включено, когда изображение выглядит линейным.</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>Цветное изображение, яркость которого заменяется. Чтобы использовать другое, щелкните по его окну и снова откройте «Рекомбинацию яркости».</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>Профиль весов яркости:
+Определяет, как взвешиваются R, G, B при вычислении/замене Y.
+Для данных сенсора выберите соответствующий сенсор; Rec.709 — безопасный вариант по умолчанию.</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>Сила смешивания  (1.0 = полная замена L):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  Дополнительно</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>Усиление насыщенности  (0.0 = без изменений, применяется до рекомбинации):
+Обогащает цвет до размещения L — не может исказить новую яркость.
+Отрицательные значения уменьшают насыщенность.</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>Шумоподавление цветности  (σ px, 0.0 = выкл., применяется до рекомбинации):
+Размывает только Cb/Cr — сохраняет детали яркости, уменьшая цветовой шум.
+Типичный диапазон: 0.5–3.0 px.</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>Пьедестал уровня шума  (0.05 = по умолчанию, подъем 5%):
+Предотвращает сдвиг оттенка около нуля в глубоких тенях.
+0.0 = выкл. (чисто линейное масштабирование).</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>Мягкое колено светов  (0.0 = выкл.):
+Сжимает чрезмерно яркое масштабирование, защищая света.</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Применить</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>Рекомбинировать изображение в полном разрешении одним отменяемым шагом, затем закрыть.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Применение…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>«Рекомбинация яркости» помещает изображение яркости в цветное изображение, а это изображение монохромное. Щелкните по цветному (RGB) изображению, затем запустите снова.</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>Для «Рекомбинации яркости» нужно второе открытое изображение в качестве яркости (L), обычно монохромное, а такого нет.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписать</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>Источник яркости:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  Дополнительно</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>Ни одно изображение яркости не открыто. Откройте одно, чтобы использовать его как источник.</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>Обновление превью…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Изображение, которое использовал этот диалог, было закрыто. Запустите «Рекомбинацию яркости» ещё раз.</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>В активном окне нет изображения.</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>Целевое изображение: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>Открыть изображение яркости…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>Открывает изображение L, затем возвращается сюда для рекомбинации.</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>Ошибка предпросмотра: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Ошибка: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Перетащите на холст, чтобы создать ярлык «Рекомбинация яркости» с этими настройками, включая источник яркости.
+Перетащите прямо на изображение, чтобы применить их без диалога.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveGreenDialog</name>
@@ -24025,6 +24271,40 @@ Nothing changed: SASpro still uses {1}.</source>
     <message>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>Статус: установлено не полностью (основных файлов моделей: {0} из {1})</translation>
+    </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>Если отмечено, новые виды получают имена из заголовка FITS,
+например 'ngc660galaxy_G' из OBJECT=ngc660galaxy + FILTER=G, вместо
+исходного имени файла вроде
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Снимите флажок, чтобы показывать полное имя файла в заголовке вида (прежнее
+поведение). Влияет только на новые загрузки — уже открытые виды сохраняют
+текущие заголовки.
+
+«Настроить» позволяет выбрать, что входит в имя и в каком порядке.</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>Настроить...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>Выберите, что входит в имя вида (объект, фильтр, выдержка,
+кадры в стеке, дата, камера, ...), в каком порядке, и
+разделитель между ними.</translation>
     </message>
   </context>
   <context>
@@ -33479,6 +33759,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>Выкл · двухполосные лайты: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>Один фильтр или два?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>«{0}» и «{1}» — один и тот же фильтр?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>Один фильтр: сложить вместе</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>Одна группа с именем «{0}».</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>Разные фильтры: оставить раздельно</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>По мастеру на каждое имя.</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>Решить позже</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>Предупреждать о проблемах перед каждым запуском</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Перед запуском «Запустить полный конвейер», «Калибровка лайтов»,
+«Регистрация и сложение изображений» или «Пропустить регистрацию и сложить» SASpro
+показывает, что ухудшит качество стека (ESD или Kappa-Sigma при слишком малом числе
+кадров, без реджекции, взвешивание по SNR, двойное вычитание биаса, мастер-дарк или флэт,
+не подходящий к своим лайтам…), каждое со способом исправления.
+
+Выкл: запуск начинается сразу. Страница «Конвейер» по-прежнему их показывает.</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>Красные кадры помечены и убраны из списка сложения. Чтобы всё же сложить кадр, выберите его и нажмите здесь. Кадры, которые вы перемещаете или удаляете через контекстное меню, уходят и из списков Stacking Suite. Затем запустите сложение снова.</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>Проверка кадров: ниже красной линии</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ авто, по измеренному уровню дарка</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>Красные кадры помечены. Пометьте (F) или уберите ненужные кадры, затем нажмите здесь: без выделения возвращаются все непомеченные кадры, или выберите те, что нужно отправить. Для каждого отправленного фильтра складываются отправленные кадры, а остальные уходят из списков Stacking Suite (файлы не трогаются). Если отправить только красные кадры, они просто добавятся. Затем запустите сложение снова.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -36828,6 +37172,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>Поиск переменных звёзд и транзитов экзопланет во временных рядах кадров</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>Добавить скрипт...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.</translation>
     </message>
   </context>
   <context>
@@ -44270,6 +44622,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>Удаляет выбранные файлы. Это действие нельзя отменить.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>Только лайты</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>Нет лайтов</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>Загрузить их</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>В этой папке нет лайтов.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>Только лайты: пропущен 1 кадр, не являющийся лайтом.</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>Только лайты: пропущено кадров, не являющихся лайтами: {0}.</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>Проверка типов кадров…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 кадр</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — кадров: {1}</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
+Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
     </message>
   </context>
   <context>
@@ -75313,6 +75731,108 @@ Already existed:
       <source>Later</source>
       <translation>Позже</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>меню «Скрипты» пропускает файлы, имена которых начинаются с '_' или '.'</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python не может его прочитать (строка {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>не удалось прочитать ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>в нём нет функции run(ctx), которую вызывает меню «Скрипты»</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>Добавить скрипт</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>это не файл</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>Ничего не добавлено. Скрипт SASpro — это файл .py с функцией run(ctx).
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>Добавить {0} в меню «Скрипты»?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>Добавить эти скрипты ({0}) в меню «Скрипты»?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>Скрипт — это программа на Python: на этом компьютере он может делать всё, что может SASpro. Добавляйте скрипты только от тех, кому доверяете.</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>В вашей папке скриптов уже есть другой {0}. Добавление заменит его.</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>Не добавлены:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>Добавить и запустить</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>Копирует его в папку скриптов, затем запускает.</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Добавить</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>Копирует его в папку скриптов. Запускайте его в любое время из меню «Скрипты».</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>Добавить скрипты</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>Копирует их в папку скриптов.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>Не удалось скопировать в папку скриптов:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} находится в папке скриптов, но SASpro не смог его загрузить. Ошибка записана в журнал.</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>Добавлено в Скрипты и рабочие процессы &gt; Скрипты: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>Они находятся в меню «Скрипты», в разделе Samples.</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -83174,6 +83694,80 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>Введите точное значение порога; красная линия переместится к нему. Оно применяется по Enter или при выходе из поля.</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>Красные кадры:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>Оставить файлы, исключить из этого стека (рекомендуется)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>Переместить в папку после сложения</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>Удалить навсегда после сложения</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>Остановить сложение и посмотреть их в Blink</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>Что происходит с красными кадрами.
+Оставить: исключаются только из этого стека; файлы остаются на месте.
+Переместить / Удалить: после записи стека, для исходных файлов лайтов и откалиброванных копий SASpro.
+Blink: останавливает этот запуск и открывает в Blink все показанные здесь кадры, красные помечены.</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>Остановить и открыть Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Красные кадры уходят из списка сложения: верните нужные кнопкой → Stacking Suite: Сложение и запустите снова.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>Исключить красные кадры из этого стека, а после записи стека переместить их в выбранную папку: исходные файлы лайтов и откалиброванные копии SASpro. «Отмена» складывает все кадры.</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>Исключить красные кадры из этого стека и удалить их после записи стека: исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя. «Отмена» складывает все кадры.</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>Переместить красные кадры в</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>Удалить красные кадры</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>Удалить навсегда красные кадры ({0}) после записи этого стека?
+
+Удаляются исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя.</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>Удалить после сложения</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>Стек исключает их в любом случае.</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Пометьте или уберите там ненужные кадры, затем верните остальные кнопкой → Stacking Suite: Сложение: для каждого отправленного фильтра складываются именно отправленные кадры. Затем запустите снова.</translation>
     </message>
   </context>
   <context>
@@ -97781,6 +98375,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>Измерение расстояний: нажмите «Измерить» и протащите по изображению или в любой момент используйте Shift+перетаскивание. Правый щелчок по детали — ее подробности.</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>Закрашивать моря синим</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>Закрашивает моря светло-синим по карте лунных морей LROC (Nelson et al., 2014).
+Пропуски в заливке — это островки материков и выбросы кратеров внутри моря.
+Закрашивается только освещенная часть, если не включено «Подписывать и неосвещенную сторону».
+«Создать аннотированное изображение» наносит это на копию.</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>Круги кратеров</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>Рисует вал каждого подписанного кратера желтым кругом, сокращенным к лимбу.
+Выкл.: названия остаются, без кругов. «Создать аннотированное изображение» тоже это учитывает.</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>Границы морей</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>Обводит моря синим по той же карте LROC, что и заливка, с заливкой или без нее.
+Обводится только освещенная часть, если не включено «Подписывать и неосвещенную сторону».</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -100168,6 +100796,86 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>Снимает флажки «Разделять двухполосный OSC перед сложением» и «Расширенное разделение Dual NB» (сохраняется).</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>«{0}» и «{1}», возможно, один фильтр</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>«{0}» говорит, что фильтр двухполосный, но не говорит, какие линии он пропускает, поэтому это может быть фильтр {1} под другим именем или другой двухполосный фильтр.</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>Ни одно из имён не говорит, какие линии пропускает его двухполосный фильтр, поэтому это может быть один фильтр, записанный двумя способами, или два разных фильтра.</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>Оба имени обозначают фильтр {0}, записанный по-разному: один фильтр, названный двумя программами съёмки, или два разных фильтра.</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>Загружено: {0}.</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>Сложенные вместе, они дают один мастер. По отдельности каждое имя даёт свой.</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>Запустите всё равно, чтобы оставить их раздельно.</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>Сложить вместе</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>Объединяет оба имени в один фильтр, пока эти лайты загружены.</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} с</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>усиление {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>Один из загруженных мастеров подходит к этим кадрам: выберите его в списке.</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>Нет загруженного мастер-дарка с параметрами {0}. Создайте его из дарков, снятых так же, или запустите всё равно с этим.</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>Нет загруженного мастер-флэта с параметрами {0}. Создайте его из флэтов, снятых так же, или запустите всё равно с этим.</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Дарк с другой выдержкой, gain или температурой вычитает не тот темновой ток: горячие пиксели и свечение усилителя остаются или вычитаются с избытком. Выберите другой мастер ниже или запустите всё равно с показанными.</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>Флэт с другим фильтром, размером или gain исправляет не ту виньетку и не ту пыль. Выберите другой мастер ниже или запустите всё равно с показанными.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>Это может ухудшить качество этого стека. Исправьте здесь или оставьте как есть.</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>Это может ухудшить качество этого стека. Исправьте здесь или все равно запустите, чтобы сложить как есть.</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>Показывать эти предупреждения перед каждым запуском</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Снимите флажок, чтобы запускать без этого окна. Страница «Конвейер» по-прежнему показывает эти предупреждения под кнопкой «Запустить полный конвейер». Снова включить можно в «Настройки сложения &gt; Общие».</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -101661,6 +102369,129 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>Сначала запустите «Сложение»: «Результат» показывает сложенное изображение.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>Умное именование видов</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>Кадров в стеке</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>Суммарная экспозиция</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>Температура сенсора</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>Теги обработки из имени файла</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>Отметьте части, из которых будет состоять имя вида. Перетащите их или используйте кнопки «Вверх» и «Вниз», чтобы задать порядок. Часть, которой нет в заголовке изображения, пропускается.</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>Разделитель:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Пример:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>Если отмечен «Объект», а у изображения нет имени объекта, его вид сохраняет имя файла. Имена меняются для изображений, открытых с этого момента; открытые виды сохраняют свои.</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>Отметьте хотя бы одну часть, помимо тегов обработки.</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>Подчёркивание ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>Дефис ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>Активное изображение:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>Слова вроде starless, crop, drizzle или mask в имени файла, чтобы беззвёздная копия не получила имя своего мастера.</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(в заголовке мало данных: сохраняет имя файла)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>Из ключа заголовка {0}.</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>Объект</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фильтр</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Выдержка</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Дата</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>Телескоп</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Камера</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>Gain</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>Биннинг</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Вверх</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Вниз</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>Пробел</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>По умолчанию</translation>
     </message>
   </context>
 </TS>

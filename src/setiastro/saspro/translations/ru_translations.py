@@ -25608,3 +25608,318 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "меню «Скрипты» пропускает файлы, имена которых начинаются с '_' или '.'",
+        "Python can't read it (line {0}: {1})": 'Python не может его прочитать (строка {0}: {1})',
+        'it could not be read ({0})': 'не удалось прочитать ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'в нём нет функции run(ctx), которую вызывает меню «Скрипты»',
+        'Add Script': 'Добавить скрипт',
+        'it is not a file': 'это не файл',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'Ничего не добавлено. Скрипт SASpro — это файл .py с функцией run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'Добавить {0} в меню «Скрипты»?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'Добавить эти скрипты ({0}) в меню «Скрипты»?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'Скрипт — это программа на Python: на этом компьютере он может делать всё, что может SASpro. Добавляйте скрипты только от тех, кому доверяете.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'В вашей папке скриптов уже есть другой {0}. Добавление заменит его.',
+        'Not added:\n{0}': 'Не добавлены:\n{0}',
+        'Add and Run': 'Добавить и запустить',
+        'Copies it to your Scripts folder, then runs it.': 'Копирует его в папку скриптов, затем запускает.',
+        'Add': 'Добавить',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'Копирует его в папку скриптов. Запускайте его в любое время из меню «Скрипты».',
+        'Add Scripts': 'Добавить скрипты',
+        'Copies them to your Scripts folder.': 'Копирует их в папку скриптов.',
+        'Cancel': 'Отмена',
+        'These could not be copied to your Scripts folder:\n{0}': 'Не удалось скопировать в папку скриптов:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} находится в папке скриптов, но SASpro не смог его загрузить. Ошибка записана в журнал.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'Добавлено в Скрипты и рабочие процессы > Скрипты: {0}',
+        'They are in the Scripts menu, under Samples.': 'Они находятся в меню «Скрипты», в разделе Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'Добавить скрипт...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.',
+        'Add Script': 'Добавить скрипт',
+        'Python scripts (*.py)': 'Скрипты Python (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'Добавить скрипт...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'Добавляет скрипт (файл .py) в это меню. Перетаскивание файла .py на SASpro делает то же самое.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '«{0}» и «{1}», возможно, один фильтр',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '«{0}» говорит, что фильтр двухполосный, но не говорит, какие линии он пропускает, поэтому это может быть фильтр {1} под другим именем или другой двухполосный фильтр.',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'Ни одно из имён не говорит, какие линии пропускает его двухполосный фильтр, поэтому это может быть один фильтр, записанный двумя способами, или два разных фильтра.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'Оба имени обозначают фильтр {0}, записанный по-разному: один фильтр, названный двумя программами съёмки, или два разных фильтра.',
+        'Loaded: {0}.': 'Загружено: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'Сложенные вместе, они дают один мастер. По отдельности каждое имя даёт свой.',
+        'Run anyway to keep them apart.': 'Запустите всё равно, чтобы оставить их раздельно.',
+        'Stack Them Together': 'Сложить вместе',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'Объединяет оба имени в один фильтр, пока эти лайты загружены.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'Один фильтр или два?',
+        "Are '{0}' and '{1}' the same filter?": '«{0}» и «{1}» — один и тот же фильтр?',
+        'Same Filter: Stack Together': 'Один фильтр: сложить вместе',
+        "One group, named '{0}'.": 'Одна группа с именем «{0}».',
+        'Different Filters: Keep Apart': 'Разные фильтры: оставить раздельно',
+        'One master for each name.': 'По мастеру на каждое имя.',
+        'Decide Later': 'Решить позже',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} с',
+        'gain {0:g}': 'усиление {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'Один из загруженных мастеров подходит к этим кадрам: выберите его в списке.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'Нет загруженного мастер-дарка с параметрами {0}. Создайте его из дарков, снятых так же, или запустите всё равно с этим.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'Нет загруженного мастер-флэта с параметрами {0}. Создайте его из флэтов, снятых так же, или запустите всё равно с этим.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Дарк с другой выдержкой, gain или температурой вычитает не тот темновой ток: горячие пиксели и свечение усилителя остаются или вычитаются с избытком. Выберите другой мастер ниже или запустите всё равно с показанными.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Флэт с другим фильтром, размером или gain исправляет не ту виньетку и не ту пыль. Выберите другой мастер ниже или запустите всё равно с показанными.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'Это может ухудшить качество этого стека. Исправьте здесь или оставьте как есть.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'Это может ухудшить качество этого стека. Исправьте здесь или все равно запустите, чтобы сложить как есть.',
+        'Show these warnings before each run': 'Показывать эти предупреждения перед каждым запуском',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Снимите флажок, чтобы запускать без этого окна. Страница «Конвейер» по-прежнему показывает эти предупреждения под кнопкой «Запустить полный конвейер». Снова включить можно в «Настройки сложения > Общие».',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'Предупреждать о проблемах перед каждым запуском',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'Перед запуском «Запустить полный конвейер», «Калибровка лайтов»,\n«Регистрация и сложение изображений» или «Пропустить регистрацию и сложить» SASpro\nпоказывает, что ухудшит качество стека (ESD или Kappa-Sigma при слишком малом числе\nкадров, без реджекции, взвешивание по SNR, двойное вычитание биаса, мастер-дарк или флэт,\nне подходящий к своим лайтам…), каждое со способом исправления.\n\nВыкл: запуск начинается сразу. Страница «Конвейер» по-прежнему их показывает.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'Красные кадры:',
+        'Keep the files, leave them out of this stack (recommended)': 'Оставить файлы, исключить из этого стека (рекомендуется)',
+        'Move them to a folder after stacking': 'Переместить в папку после сложения',
+        'Delete them permanently after stacking': 'Удалить навсегда после сложения',
+        'Stop stacking and look at them in Blink': 'Остановить сложение и посмотреть их в Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'Что происходит с красными кадрами.\nОставить: исключаются только из этого стека; файлы остаются на месте.\nПереместить / Удалить: после записи стека, для исходных файлов лайтов и откалиброванных копий SASpro.\nBlink: останавливает этот запуск и открывает в Blink все показанные здесь кадры, красные помечены.',
+        'Stop and Open Blink': 'Остановить и открыть Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Красные кадры уходят из списка сложения: верните нужные кнопкой → Stacking Suite: Сложение и запустите снова.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'Исключить красные кадры из этого стека, а после записи стека переместить их в выбранную папку: исходные файлы лайтов и откалиброванные копии SASpro. «Отмена» складывает все кадры.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'Исключить красные кадры из этого стека и удалить их после записи стека: исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя. «Отмена» складывает все кадры.',
+        'Move the Red Subs To': 'Переместить красные кадры в',
+        'Delete Red Subs': 'Удалить красные кадры',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'Удалить навсегда красные кадры ({0}) после записи этого стека?\n\nУдаляются исходные файлы лайтов и откалиброванные копии SASpro. Отменить это нельзя.',
+        'Delete After Stacking': 'Удалить после сложения',
+        'The stack leaves them out either way.': 'Стек исключает их в любом случае.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'Красные кадры помечены и убраны из списка сложения. Чтобы всё же сложить кадр, выберите его и нажмите здесь. Кадры, которые вы перемещаете или удаляете через контекстное меню, уходят и из списков Stacking Suite. Затем запустите сложение снова.',
+        'Sub review: below the red line': 'Проверка кадров: ниже красной линии',
+        '✓ auto, by measured dark level': '✓ авто, по измеренному уровню дарка',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'Остановить этот запуск и открыть в Blink все показанные здесь кадры, красные помечены. Пометьте или уберите там ненужные кадры, затем верните остальные кнопкой → Stacking Suite: Сложение: для каждого отправленного фильтра складываются именно отправленные кадры. Затем запустите снова.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'Красные кадры помечены. Пометьте (F) или уберите ненужные кадры, затем нажмите здесь: без выделения возвращаются все непомеченные кадры, или выберите те, что нужно отправить. Для каждого отправленного фильтра складываются отправленные кадры, а остальные уходят из списков Stacking Suite (файлы не трогаются). Если отправить только красные кадры, они просто добавятся. Затем запустите сложение снова.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Лайты». Без выделения — все неотмеченные кадры.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'Отправить выбранные кадры в Stacking Suite → вкладка «Сложение изображений». Без выделения — все неотмеченные кадры.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'Нечего отправлять: все кадры здесь отмечены. Выберите кадры для отправки или снимите отметку с некоторых (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Только лайты',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.',
+        'No Light Frames': 'Нет лайтов',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?',
+        'Load Them': 'Загрузить их',
+        'Loads these frames this time. Lights only stays on.': 'Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.',
+        'No light frames in that folder.': 'В этой папке нет лайтов.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Только лайты: пропущен 1 кадр, не являющийся лайтом.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Только лайты: пропущено кадров, не являющихся лайтами: {0}.',
+        'Checking frame types…': 'Проверка типов кадров…',
+        '{0} — 1 frame': '{0} — 1 кадр',
+        '{0} — {1} frames': '{0} — кадров: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.\nПравый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Только лайты',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '«Выбрать папку» загружает только лайты: флэты, дарки, биасы и мастер-кадры из папки пропускаются. Тип кадра определяется по заголовку (IMAGETYP), затем по имени подпапки, в которой он лежит (Lights, Flats, Darks, Bias), затем по имени файла. Кадр, который ничем не определяется, загружается.',
+        'No Light Frames': 'Нет лайтов',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'Ни один кадр в этой папке (всего: {0}) не является лайтом: это флэты, дарки, биасы или мастер-кадры, а «Только лайты» включено. Всё равно загрузить?',
+        'Load Them': 'Загрузить их',
+        'Loads these frames this time. Lights only stays on.': 'Загружает эти кадры в этот раз. «Только лайты» остаётся включённым.',
+        'No light frames in that folder.': 'В этой папке нет лайтов.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Только лайты: пропущен 1 кадр, не являющийся лайтом.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Только лайты: пропущено кадров, не являющихся лайтами: {0}.',
+        'Checking frame types…': 'Проверка типов кадров…',
+        '{0} — 1 frame': '{0} — 1 кадр',
+        '{0} — {1} frames': '{0} — кадров: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.\nПравый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "Если отмечено, новые виды получают имена из заголовка FITS,\nнапример 'ngc660galaxy_G' из OBJECT=ngc660galaxy + FILTER=G, вместо\nисходного имени файла вроде\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nСнимите флажок, чтобы показывать полное имя файла в заголовке вида (прежнее\nповедение). Влияет только на новые загрузки — уже открытые виды сохраняют\nтекущие заголовки.\n\n«Настроить» позволяет выбрать, что входит в имя и в каком порядке.",
+        'Customize...': 'Настроить...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'Выберите, что входит в имя вида (объект, фильтр, выдержка,\nкадры в стеке, дата, камера, ...), в каком порядке, и\nразделитель между ними.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'Умное именование видов',
+        'Frames stacked': 'Кадров в стеке',
+        'Total integration': 'Суммарная экспозиция',
+        'Sensor temperature': 'Температура сенсора',
+        'Processing tags from the file name': 'Теги обработки из имени файла',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'Отметьте части, из которых будет состоять имя вида. Перетащите их или используйте кнопки «Вверх» и «Вниз», чтобы задать порядок. Часть, которой нет в заголовке изображения, пропускается.',
+        'Separator:': 'Разделитель:',
+        'Example:': 'Пример:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'Если отмечен «Объект», а у изображения нет имени объекта, его вид сохраняет имя файла. Имена меняются для изображений, открытых с этого момента; открытые виды сохраняют свои.',
+        'Tick at least one part besides the processing tags.': 'Отметьте хотя бы одну часть, помимо тегов обработки.',
+        'Underscore ( _ )': 'Подчёркивание ( _ )',
+        'Hyphen ( - )': 'Дефис ( - )',
+        'Active image:': 'Активное изображение:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'Слова вроде starless, crop, drizzle или mask в имени файла, чтобы беззвёздная копия не получила имя своего мастера.',
+        '(not enough in its header: keeps its file name)': '(в заголовке мало данных: сохраняет имя файла)',
+        'From the {0} header card.': 'Из ключа заголовка {0}.',
+        'Object': 'Объект',
+        'Filter': 'Фильтр',
+        'Exposure': 'Выдержка',
+        'Date': 'Дата',
+        'Telescope': 'Телескоп',
+        'Camera': 'Камера',
+        'Gain': 'Gain',
+        'Binning': 'Биннинг',
+        'Move Up': 'Вверх',
+        'Move Down': 'Вниз',
+        'Space': 'Пробел',
+        'OK': 'OK',
+        'Cancel': 'Отмена',
+        'Restore Defaults': 'По умолчанию',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'Размер кисти в пикселях изображения, показан красным кругом в предпросмотре (режимы Blemish Blaster и «Ластик»). Лечение Blemish восстанавливает всё внутри круга. Клавиши [ и ] меняют его на 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'Мягкий край как доля размера кисти. Blemish: всё внутри красного круга восстанавливается заново, а полоса до пунктирного круга плавно возвращается к оригиналу. Увеличьте значение, если свечение или ореол вокруг дефекта оставляет заметный диск; при 0% обработка заканчивается на круге. «Ластик» и Linear Blaster: мягкий край кисти или полосы; 0% = жесткий край, 100% = затухание от самого центра.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'Залечивать всё, что можно обвести кругом (пылинку, оставшуюся звезду, блик, мазок или короткий след): щелкните по нему в предпросмотре. Всё внутри круга восстанавливается по окружающему изображению с совпадением края, текстуры и зерна.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'Закрашивать моря синим',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": 'Закрашивает моря светло-синим по карте лунных морей LROC (Nelson et al., 2014).\nПропуски в заливке — это островки материков и выбросы кратеров внутри моря.\nЗакрашивается только освещенная часть, если не включено «Подписывать и неосвещенную сторону».\n«Создать аннотированное изображение» наносит это на копию.',
+        'Crater circles': 'Круги кратеров',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'Рисует вал каждого подписанного кратера желтым кругом, сокращенным к лимбу.\nВыкл.: названия остаются, без кругов. «Создать аннотированное изображение» тоже это учитывает.',
+        'Maria borders': 'Границы морей',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": 'Обводит моря синим по той же карте LROC, что и заливка, с заливкой или без нее.\nОбводится только освещенная часть, если не включено «Подписывать и неосвещенную сторону».',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'Предпросмотр всего изображения. Колесо мыши — масштаб, перетаскивание — панорамирование; в режиме «Разделение» перетаскивайте линию раздела.',
+        'Zoom Out': 'Уменьшить',
+        'Zoom In': 'Увеличить',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'Вписать все изображение в предпросмотр и сохранять вписывание при изменении размера окна.',
+        'Auto-stretch preview': 'Авто-растяжение превью',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'Растянуть превью, чтобы были видны линейные (нерастянутые) данные. Только для отображения: само изображение никогда не растягивается. Включено, когда изображение выглядит линейным.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': 'Цветное изображение, яркость которого заменяется. Чтобы использовать другое, щелкните по его окну и снова откройте «Рекомбинацию яркости».',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'Профиль весов яркости:\nОпределяет, как взвешиваются R, G, B при вычислении/замене Y.\nДля данных сенсора выберите соответствующий сенсор; Rec.709 — безопасный вариант по умолчанию.',
+        'Blend strength  (1.0 = full L replacement):': 'Сила смешивания  (1.0 = полная замена L):',
+        '▶  Advanced': '▶  Дополнительно',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'Усиление насыщенности  (0.0 = без изменений, применяется до рекомбинации):\nОбогащает цвет до размещения L — не может исказить новую яркость.\nОтрицательные значения уменьшают насыщенность.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'Шумоподавление цветности  (σ px, 0.0 = выкл., применяется до рекомбинации):\nРазмывает только Cb/Cr — сохраняет детали яркости, уменьшая цветовой шум.\nТипичный диапазон: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'Пьедестал уровня шума  (0.05 = по умолчанию, подъем 5%):\nПредотвращает сдвиг оттенка около нуля в глубоких тенях.\n0.0 = выкл. (чисто линейное масштабирование).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'Мягкое колено светов  (0.0 = выкл.):\nСжимает чрезмерно яркое масштабирование, защищая света.',
+        'Apply': 'Применить',
+        'Recombine the full-resolution image as one undoable step, then close.': 'Рекомбинировать изображение в полном разрешении одним отменяемым шагом, затем закрыть.',
+        'Close': 'Закрыть',
+        'Applying…': 'Применение…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '«Рекомбинация яркости» помещает изображение яркости в цветное изображение, а это изображение монохромное. Щелкните по цветному (RGB) изображению, затем запустите снова.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'Для «Рекомбинации яркости» нужно второе открытое изображение в качестве яркости (L), обычно монохромное, а такого нет.',
+        'Fit': 'Вписать',
+        'Luminance source:': 'Источник яркости:',
+        '▼  Advanced': '▼  Дополнительно',
+        'No luminance image is open. Open one to use as the source.': 'Ни одно изображение яркости не открыто. Откройте одно, чтобы использовать его как источник.',
+        'Updating preview…': 'Обновление превью…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Изображение, которое использовал этот диалог, было закрыто. Запустите «Рекомбинацию яркости» ещё раз.',
+        'Active window has no image.': 'В активном окне нет изображения.',
+        'Target image: {0}': 'Целевое изображение: {0}',
+        'Open Luminance Image…': 'Открыть изображение яркости…',
+        'Opens the L image, then comes back here to recombine it.': 'Открывает изображение L, затем возвращается сюда для рекомбинации.',
+        'Preview failed: {0}': 'Ошибка предпросмотра: {0}',
+        'Failed: {0}': 'Ошибка: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'Перетащите на холст, чтобы создать ярлык «Рекомбинация яркости» с этими настройками, включая источник яркости.\nПеретащите прямо на изображение, чтобы применить их без диалога.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

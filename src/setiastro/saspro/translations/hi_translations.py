@@ -25746,3 +25746,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "स्क्रिप्ट मेनू उन फ़ाइलों को छोड़ देता है जिनके नाम '_' या '.' से शुरू होते हैं",
+        "Python can't read it (line {0}: {1})": 'Python इसे पढ़ नहीं सकता (पंक्ति {0}: {1})',
+        'it could not be read ({0})': 'इसे पढ़ा नहीं जा सका ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'इसमें run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है',
+        'Add Script': 'स्क्रिप्ट जोड़ें',
+        'it is not a file': 'यह फ़ाइल नहीं है',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'कुछ भी नहीं जोड़ा गया। SASpro स्क्रिप्ट run(ctx) फ़ंक्शन वाली एक .py फ़ाइल होती है।\n\n{0}',
+        'Add {0} to the Scripts menu?': '{0} को स्क्रिप्ट मेनू में जोड़ें?',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'इन {0} स्क्रिप्ट को स्क्रिप्ट मेनू में जोड़ें?\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'स्क्रिप्ट एक Python प्रोग्राम है: SASpro इस कंप्यूटर पर जो कुछ भी कर सकता है, वह सब यह कर सकती है। केवल उन लोगों की स्क्रिप्ट जोड़ें जिन पर आप भरोसा करते हैं।',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'आपके स्क्रिप्ट फ़ोल्डर में पहले से एक अलग {0} है। जोड़ने पर वह बदल जाएगी।',
+        'Not added:\n{0}': 'नहीं जोड़ी गईं:\n{0}',
+        'Add and Run': 'जोड़ें और चलाएँ',
+        'Copies it to your Scripts folder, then runs it.': 'इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है, फिर चलाता है।',
+        'Add': 'जोड़ें',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है। इसे कभी भी स्क्रिप्ट मेनू से चलाएँ।',
+        'Add Scripts': 'स्क्रिप्ट जोड़ें',
+        'Copies them to your Scripts folder.': 'इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है।',
+        'Cancel': 'रद्द करें',
+        'These could not be copied to your Scripts folder:\n{0}': 'इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी नहीं किया जा सका:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} आपके स्क्रिप्ट फ़ोल्डर में है, लेकिन SASpro इसे लोड नहीं कर सका। त्रुटि लॉग में है।',
+        'Added to Scripts & Workflows > Scripts: {0}': 'स्क्रिप्ट और वर्कफ़्लो > स्क्रिप्ट में जोड़ा गया: {0}',
+        'They are in the Scripts menu, under Samples.': 'ये स्क्रिप्ट मेनू में Samples के अंतर्गत हैं।',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'स्क्रिप्ट जोड़ें...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।',
+        'Add Script': 'स्क्रिप्ट जोड़ें',
+        'Python scripts (*.py)': 'Python स्क्रिप्ट (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'स्क्रिप्ट जोड़ें...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "'{0}' और '{1}' शायद एक ही फ़िल्टर हैं",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "'{0}' बताता है कि फ़िल्टर ड्यूल-बैंड है, पर यह नहीं कि वह कौन-सी रेखाएँ गुज़रने देता है, इसलिए यह दूसरे नाम से {1} फ़िल्टर हो सकता है, या कोई दूसरा ड्यूल-बैंड फ़िल्टर।",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'कोई भी नाम यह नहीं बताता कि उसका ड्यूल-बैंड फ़िल्टर कौन-सी रेखाएँ गुज़रने देता है, इसलिए ये दो तरह से लिखा एक ही फ़िल्टर हो सकते हैं, या दो अलग फ़िल्टर।',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'दोनों नाम {0} फ़िल्टर बताते हैं, बस दो अलग तरह से लिखे हुए: दो कैप्चर प्रोग्रामों का दिया एक ही फ़िल्टर का नाम, या दो अलग फ़िल्टर।',
+        'Loaded: {0}.': 'लोड किए गए: {0}।',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'साथ स्टैक करने पर एक मास्टर बनता है। अलग रखने पर हर नाम का अपना मास्टर बनता है।',
+        'Run anyway to keep them apart.': 'इन्हें अलग रखने के लिए फिर भी चलाएँ।',
+        'Stack Them Together': 'साथ स्टैक करें',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'जब तक ये लाइट्स लोड रहें, दोनों नामों को एक फ़िल्टर के रूप में समूहित करता है।',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'एक फ़िल्टर या दो?',
+        "Are '{0}' and '{1}' the same filter?": "क्या '{0}' और '{1}' एक ही फ़िल्टर हैं?",
+        'Same Filter: Stack Together': 'एक ही फ़िल्टर: साथ स्टैक करें',
+        "One group, named '{0}'.": "एक समूह, जिसका नाम '{0}' होगा।",
+        'Different Filters: Keep Apart': 'अलग फ़िल्टर: अलग रखें',
+        'One master for each name.': 'हर नाम का एक मास्टर।',
+        'Decide Later': 'बाद में तय करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} s',
+        'gain {0:g}': 'गेन {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'लोड किया गया एक मास्टर इन फ़्रेमों से मेल खाता है: उसे सूची में चुनें।',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'कोई लोड किया गया मास्टर डार्क {0} से मेल नहीं खाता। इसी तरह लिए गए डार्क से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'कोई लोड किया गया मास्टर फ्लैट {0} से मेल नहीं खाता। इसी तरह लिए गए फ्लैट से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'किसी दूसरे एक्सपोज़र, गेन या तापमान का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसी हैं वैसी रहने दें।',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसा है वैसा स्टैक करने के लिए फिर भी चलाएँ।',
+        'Show these warnings before each run': 'हर रन से पहले ये चेतावनियाँ दिखाएँ',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': "इस विंडो के बिना रन शुरू करने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन चेतावनियों को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स > सामान्य में फिर से चालू करें।",
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'हर रन से पहले समस्याओं की चेतावनी दें',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": "'पूर्ण पाइपलाइन चलाएँ', 'लाइट्स कैलिब्रेट करें', 'Register and Integrate Images' या\n'पंजीकरण छोड़ें और एकीकृत करें' शुरू होने से पहले, SASpro वे बातें सूचीबद्ध करता है जो\nइस स्टैक की गुणवत्ता घटाएँगी (बहुत कम फ़्रेम पर ESD या कप्पा-सिग्मा, कोई अस्वीकृति नहीं,\nSNR वेटिंग, दो बार घटाया गया बायस, अपनी लाइट्स से मेल न खाने वाला मास्टर डार्क या फ्लैट…),\nहर एक के साथ उसे ठीक करने का तरीका।\n\nबंद: रन तुरंत शुरू होते हैं। पाइपलाइन पेज फिर भी इन्हें सूचीबद्ध करता है।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'लाल सब-फ़्रेम:',
+        'Keep the files, leave them out of this stack (recommended)': 'फ़ाइलें रखें, इस स्टैक से बाहर रखें (अनुशंसित)',
+        'Move them to a folder after stacking': 'स्टैकिंग के बाद किसी फ़ोल्डर में ले जाएँ',
+        'Delete them permanently after stacking': 'स्टैकिंग के बाद स्थायी रूप से हटाएँ',
+        'Stop stacking and look at them in Blink': 'स्टैकिंग रोकें और उन्हें Blink में देखें',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'लाल सब-फ़्रेम का क्या होता है।\nरखें: सिर्फ़ इस स्टैक से बाहर; फ़ाइलें जहाँ हैं वहीं रहती हैं।\nले जाएँ / हटाएँ: स्टैक लिखे जाने के बाद, मूल लाइट फ़ाइलों और SASpro की कैलिब्रेट की गई प्रतियों पर।\nBlink: यह रन रोकता है और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलता है, लाल वाले चिह्नित।',
+        'Stop and Open Blink': 'रोकें और Blink खोलें',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। लाल सब-फ़्रेम छवि एकीकरण सूची से हट जाते हैं: जो चाहिए उन्हें → स्टैकिंग: एकीकरण से वापस भेजें, फिर दोबारा चलाएँ।',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें आपके चुने फ़ोल्डर में ले जाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। रद्द करें हर सब-फ़्रेम को स्टैक करता है।',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें हटाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। इसे पूर्ववत नहीं किया जा सकता। रद्द करें हर सब-फ़्रेम को स्टैक करता है।',
+        'Move the Red Subs To': 'लाल सब-फ़्रेम यहाँ ले जाएँ',
+        'Delete Red Subs': 'लाल सब-फ़्रेम हटाएँ',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'यह स्टैक लिखे जाने के बाद {0} लाल सब-फ़्रेम स्थायी रूप से हटाएँ?\n\nमूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ हट जाती हैं। इसे पूर्ववत नहीं किया जा सकता।',
+        'Delete After Stacking': 'स्टैकिंग के बाद हटाएँ',
+        'The stack leaves them out either way.': 'स्टैक उन्हें हर हाल में बाहर रखता है।',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'लाल सब-फ़्रेम चिह्नित हैं और छवि एकीकरण सूची से हट गए हैं। फिर भी किसी को स्टैक करना हो तो उसे चुनें और यहाँ क्लिक करें। राइट-क्लिक मेनू से ले जाए या हटाए गए फ़्रेम Stacking Suite की सूचियों से भी हट जाते हैं। फिर स्टैक दोबारा चलाएँ।',
+        'Sub review: below the red line': 'सब-फ़्रेम समीक्षा: लाल रेखा से नीचे',
+        '✓ auto, by measured dark level': '✓ स्वतः, मापे गए डार्क स्तर से',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। वहाँ जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें या हटाएँ, फिर बाकी को → स्टैकिंग: एकीकरण से वापस भेजें: भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं। फिर दोबारा चलाएँ।',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'केवल लाइट्स',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।',
+        'No Light Frames': 'कोई लाइट फ़्रेम नहीं',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?',
+        'Load Them': 'इन्हें लोड करें',
+        'Loads these frames this time. Lights only stays on.': 'इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।',
+        'No light frames in that folder.': 'उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।',
+        "Lights only: skipped 1 frame that isn't a light.": 'केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।',
+        "Lights only: skipped {0} frames that aren't lights.": 'केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।',
+        'Checking frame types…': 'फ़्रेम प्रकार जाँचे जा रहे हैं…',
+        '{0} — 1 frame': '{0} — 1 फ़्रेम',
+        '{0} — {1} frames': '{0} — {1} फ़्रेम',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।\nनाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।',
+    },
+    'BlinkTab': {
+        'Lights only': 'केवल लाइट्स',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।',
+        'No Light Frames': 'कोई लाइट फ़्रेम नहीं',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?',
+        'Load Them': 'इन्हें लोड करें',
+        'Loads these frames this time. Lights only stays on.': 'इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।',
+        'No light frames in that folder.': 'उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।',
+        "Lights only: skipped 1 frame that isn't a light.": 'केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।',
+        "Lights only: skipped {0} frames that aren't lights.": 'केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।',
+        'Checking frame types…': 'फ़्रेम प्रकार जाँचे जा रहे हैं…',
+        '{0} — 1 frame': '{0} — 1 फ़्रेम',
+        '{0} — {1} frames': '{0} — {1} फ़्रेम',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।\nनाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "चेक करने पर, नए लोड किए गए दृश्यों का नाम FITS हेडर से रखा जाता है,\nजैसे OBJECT=ngc660galaxy + FILTER=G से 'ngc660galaxy_G', बजाय\nरॉ फ़ाइल नाम के, जैसे\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'।\n\nदृश्य शीर्षक के रूप में पूरा फ़ाइल नाम दिखाने के लिए अनचेक करें (पिछला\nव्यवहार)। केवल नए लोड को प्रभावित करता है — मौजूदा खुले दृश्य\nअपने वर्तमान शीर्षक रखते हैं।\n\nनिजीकृत (Customize) करें से चुनें कि नाम में क्या जाए और किस क्रम में।",
+        'Customize...': 'निजीकृत (Customize) करें...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'चुनें कि दृश्य के नाम में क्या जाए (ऑब्जेक्ट, फ़िल्टर, एक्सपोज़र,\nस्टैक किए गए फ़्रेम, तारीख, कैमरा, ...), किस क्रम में, और\nउनके बीच विभाजक।',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'स्मार्ट दृश्य नामकरण',
+        'Frames stacked': 'स्टैक किए गए फ़्रेम',
+        'Total integration': 'कुल इंटीग्रेशन',
+        'Sensor temperature': 'सेंसर तापमान',
+        'Processing tags from the file name': 'फ़ाइल नाम से प्रोसेसिंग टैग',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'दृश्य के नाम में रखे जाने वाले हिस्सों को चेक करें। क्रम तय करने के लिए उन्हें खींचें, या ऊपर ले जाएं और नीचे ले जाएं का उपयोग करें। जो हिस्सा छवि के हेडर में नहीं है, उसे छोड़ दिया जाता है।',
+        'Separator:': 'विभाजक:',
+        'Example:': 'उदाहरण:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'यदि ऑब्जेक्ट चेक है और किसी छवि में ऑब्जेक्ट का नाम नहीं है, तो उसका दृश्य फ़ाइल नाम ही रखता है। नाम अब से खोली गई छवियों के लिए बदलते हैं; खुले दृश्य अपने नाम रखते हैं।',
+        'Tick at least one part besides the processing tags.': 'प्रोसेसिंग टैग के अलावा कम से कम एक हिस्सा चेक करें।',
+        'Underscore ( _ )': 'अंडरस्कोर ( _ )',
+        'Hyphen ( - )': 'हाइफ़न ( - )',
+        'Active image:': 'सक्रिय छवि:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'फ़ाइल नाम में मिले starless, crop, drizzle या mask जैसे शब्द, ताकि starless प्रति को उसके मास्टर का नाम न मिले।',
+        '(not enough in its header: keeps its file name)': '(हेडर में पर्याप्त जानकारी नहीं: फ़ाइल नाम ही रहेगा)',
+        'From the {0} header card.': 'हेडर कार्ड {0} से।',
+        'Object': 'ऑब्जेक्ट',
+        'Filter': 'फ़िल्टर',
+        'Exposure': 'एक्सपोज़र',
+        'Date': 'तारीख',
+        'Telescope': 'टेलीस्कोप',
+        'Camera': 'कैमरा',
+        'Gain': 'लाभ (Gain)',
+        'Binning': 'बिनिंग (Binning)',
+        'Move Up': 'ऊपर ले जाएं',
+        'Move Down': 'नीचे ले जाएं',
+        'Space': 'स्पेस',
+        'OK': 'ठीक है',
+        'Cancel': 'रद्द करें',
+        'Restore Defaults': 'डिफ़ॉल्ट पुनर्स्थापित करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'ब्रश का आकार छवि पिक्सेल में, पूर्वावलोकन पर लाल वृत्त के रूप में दिखाया गया (Blemish और इरेज़र मोड)। Blemish उपचार वृत्त के अंदर सब कुछ फिर से बनाता है। [ और ] कुंजियाँ इसे 2 px बदलती हैं।',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'नरम किनारा, ब्रश के आकार के हिस्से के रूप में। Blemish: लाल वृत्त के अंदर सब कुछ फिर से बनाया जाता है, और बिंदीदार वृत्त तक की एक पट्टी धीरे-धीरे मूल छवि में लौट आती है। जब दोष के चारों ओर की चमक या प्रभामंडल एक दिखाई देने वाली डिस्क छोड़ दे, तो इसे बढ़ाएँ; 0% ठीक वृत्त पर रुकता है। इरेज़र और Linear Blaster: ब्रश या पट्टी का नरम किनारा; 0% = कठोर किनारा, 100% = केंद्र से पूरी तरह फीका होता है।',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'सागरों (maria) को नीला रंगें',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": "सागरों (maria) को हल्के नीले रंग से रंगता है, चंद्र सागरों के LROC मानचित्र से (Nelson et al., 2014)।\nरंग में खाली स्थान किसी सागर के भीतर उच्चभूमि के द्वीप और क्रेटरों से निकला मलबा हैं।\nजब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग रंगा जाता है।\n'एनोटेटेड छवि बनाएँ' इसे प्रति में अंकित करता है।",
+        'Crater circles': 'क्रेटर वृत्त',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': "हर लेबल वाले क्रेटर के किनारे को पीले वृत्त के रूप में दिखाता है, जो चंद्र-किनारे (limb) की ओर छोटा होता जाता है।\nबंद: नाम बने रहते हैं, वृत्तों के बिना। 'एनोटेटेड छवि बनाएँ' भी इसी का पालन करता है।",
+        'Maria borders': 'सागर (maria) सीमाएँ',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": "सागरों (maria) की सीमाएँ नीले रंग में खींचता है, रंग वाले उसी LROC मानचित्र से, रंग के साथ या उसके बिना।\nजब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग की सीमा खींची जाती है।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'ल्यूमिनेंस पुन: संयोजित करें',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'पूरी छवि का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है; Split मोड में विभाजक रेखा को खींचें।',
+        'Zoom Out': 'ज़ूम आउट',
+        'Zoom In': 'ज़ूम इन',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'पूरी छवि को पूर्वावलोकन में फिट करें और विंडो का आकार बदलने पर भी फिट रखें।',
+        'Auto-stretch preview': 'ऑटो-स्ट्रेच पूर्वावलोकन',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'पूर्वावलोकन को स्ट्रेच करें ताकि लीनियर (बिना स्ट्रेच) डेटा दिखाई दे। केवल प्रदर्शन के लिए: छवि स्वयं कभी स्ट्रेच नहीं होती। छवि लीनियर दिखने पर यह चालू रहता है।',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': "वह रंगीन छवि जिसका ल्यूमिनेंस बदला जाता है। किसी दूसरी छवि का उपयोग करने के लिए, उसकी विंडो पर क्लिक करें और 'ल्यूमिनेंस पुन: संयोजित करें' फिर से खोलें।",
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'ल्यूमिनेंस भार प्रोफ़ाइल:\nनियंत्रित करता है कि Y की गणना/प्रतिस्थापन करते समय R, G, B को कैसे भारित किया जाए।\nसेंसर डेटा के लिए मेल खाता सेंसर चुनें; Rec.709 एक सुरक्षित डिफ़ॉल्ट है।',
+        'Blend strength  (1.0 = full L replacement):': 'ब्लेंड शक्ति  (1.0 = पूर्ण L प्रतिस्थापन):',
+        '▶  Advanced': '▶  उन्नत',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'संतृप्ति बूस्ट  (0.0 = कोई बदलाव नहीं, पुनः संयोजन से पहले लागू):\nL रखे जाने से पहले रंग समृद्ध करता है — नई ल्यूमिनेंस को विकृत नहीं कर सकता।\nऋणात्मक मान संतृप्ति घटाते हैं।',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'क्रोमिनेंस NR  (σ px, 0.0 = अक्षम, पुनः संयोजन से पहले लागू):\nकेवल Cb/Cr को ब्लर करता है — रंग शोर घटाते हुए ल्यूमा विवरण सुरक्षित रखता है।\nसामान्य सीमा: 0.5–3.0 px।',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'शोर-स्तर पेडस्टल  (0.05 = डिफ़ॉल्ट 5% उठान):\nगहरी छाया में लगभग-शून्य ह्यू विकृति रोकता है।\n0.0 = अक्षम (शुद्ध रैखिक स्केलिंग)।',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'हाइलाइट सॉफ़्ट-नी  (0.0 = अक्षम):\nहाइलाइट्स की रक्षा के लिए अत्यधिक-चमकीली स्केलिंग को संपीड़ित करता है।',
+        'Apply': 'लागू करें',
+        'Recombine the full-resolution image as one undoable step, then close.': 'पूर्ण-रिज़ॉल्यूशन छवि को पूर्ववत किए जा सकने वाले एक चरण के रूप में पुन: संयोजित करें, फिर बंद करें।',
+        'Close': 'बंद करें',
+        'Applying…': 'लागू किया जा रहा है…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'ल्यूमिनेंस पुन: संयोजित करें एक ल्यूमिनेंस छवि को रंगीन छवि में डालता है, और यह छवि मोनो है। किसी रंगीन (RGB) छवि पर क्लिक करें, फिर इसे फिर से चलाएँ।',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'ल्यूमिनेंस पुन: संयोजित करें को ल्यूमिनेंस (L) के रूप में उपयोग करने के लिए एक दूसरी खुली छवि चाहिए, आमतौर पर मोनो, और कोई खुली नहीं है।',
+        'Fit': 'फिट',
+        'Luminance source:': 'ल्यूमिनेंस स्रोत:',
+        '▼  Advanced': '▼  उन्नत',
+        'No luminance image is open. Open one to use as the source.': 'कोई ल्यूमिनेंस छवि खुली नहीं है। स्रोत के रूप में उपयोग करने के लिए एक खोलें।',
+        'Updating preview…': 'पूर्वावलोकन अपडेट किया जा रहा है…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "इस डायलॉग द्वारा उपयोग की जा रही एक छवि बंद कर दी गई है। 'ल्यूमिनेंस पुन: संयोजित करें' को फिर से चलाएँ।",
+        'Active window has no image.': 'सक्रिय विंडो में कोई छवि नहीं है।',
+        'Target image: {0}': 'लक्ष्य छवि: {0}',
+        'Open Luminance Image…': 'ल्यूमिनेंस छवि खोलें…',
+        'Opens the L image, then comes back here to recombine it.': 'L छवि खोलता है, फिर उसे पुन: संयोजित करने के लिए यहाँ वापस आता है।',
+        'Preview failed: {0}': 'पूर्वावलोकन विफल: {0}',
+        'Failed: {0}': 'विफल: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': "ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।\nइन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

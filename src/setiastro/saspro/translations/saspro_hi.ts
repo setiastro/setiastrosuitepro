@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>स्रोत A एक मोनो छवि का पूर्वावलोकन है और स्रोत B रंगीन है, इसलिए परिणाम रंगीन है और पूर्वावलोकन में वापस नहीं जा सकता। इसके बजाय प्रीसेट को पूरी छवि पर छोड़ें।</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>स्क्रिप्ट जोड़ें...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python स्क्रिप्ट (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7375,6 +7391,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>पूर्वावलोकन पर: किसी दोष को ठीक करने के लिए उस पर क्लिक करें। ब्रश आकार: [ और ]। व्हील ज़ूम करता है; पैन के लिए Space दबाए रखें और खींचें।</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>ब्रश का आकार छवि पिक्सेल में, पूर्वावलोकन पर लाल वृत्त के रूप में दिखाया गया (Blemish और इरेज़र मोड)। Blemish उपचार वृत्त के अंदर सब कुछ फिर से बनाता है। [ और ] कुंजियाँ इसे 2 px बदलती हैं।</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>नरम किनारा, ब्रश के आकार के हिस्से के रूप में। Blemish: लाल वृत्त के अंदर सब कुछ फिर से बनाया जाता है, और बिंदीदार वृत्त तक की एक पट्टी धीरे-धीरे मूल छवि में लौट आती है। जब दोष के चारों ओर की चमक या प्रभामंडल एक दिखाई देने वाली डिस्क छोड़ दे, तो इसे बढ़ाएँ; 0% ठीक वृत्त पर रुकता है। इरेज़र और Linear Blaster: ब्रश या पट्टी का नरम किनारा; 0% = कठोर किनारा, 100% = केंद्र से पूरी तरह फीका होता है।</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8727,6 +8755,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>चयनित फ़ाइलें हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>केवल लाइट्स</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>कोई लाइट फ़्रेम नहीं</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>इन्हें लोड करें</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>फ़्रेम प्रकार जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
+नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
     </message>
   </context>
   <context>
@@ -10734,6 +10828,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>चयनित फ़ाइलें हटाता है। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → लाइट टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>चयनित फ़्रेम Stacking Suite → छवि एकीकरण टैब पर भेजें। कुछ न चुना हो तो हर वह फ़्रेम जो फ़्लैग नहीं है।</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>भेजने को कुछ नहीं: यहाँ हर फ़्रेम फ़्लैग है। भेजने वाले फ़्रेम चुनें, या कुछ का फ़्लैग हटाएँ (F)।</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>केवल लाइट्स</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>निर्देशिका चुनें केवल लाइट फ़्रेम लोड करता है: फ़ोल्डर के फ्लैट, डार्क, बायस फ़्रेम और मास्टर छोड़ दिए जाते हैं। फ़्रेम का प्रकार पहले उसके हेडर (IMAGETYP) से, फिर उस सबफ़ोल्डर के नाम से जिसमें वह है (Lights, Flats, Darks, Bias), फिर उसके फ़ाइल नाम से तय होता है। जिस फ़्रेम की पहचान किसी से नहीं होती, वह लोड किया जाता है।</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>कोई लाइट फ़्रेम नहीं</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>इस फ़ोल्डर के {0} फ़्रेमों में से कोई भी लाइट नहीं है: वे फ्लैट, डार्क, बायस फ़्रेम या मास्टर हैं, और केवल लाइट्स चालू है। फिर भी इन्हें लोड करें?</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>इन्हें लोड करें</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>इस बार ये फ़्रेम लोड करता है। केवल लाइट्स चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>उस फ़ोल्डर में कोई लाइट फ़्रेम नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>केवल लाइट्स: 1 फ़्रेम छोड़ा गया जो लाइट नहीं है।</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>केवल लाइट्स: {0} फ़्रेम छोड़े गए जो लाइट नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>फ़्रेम प्रकार जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
+नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
     </message>
   </context>
   <context>
@@ -25812,6 +25972,40 @@ Nothing changed: SASpro still uses {1}.</source>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>स्थिति: अधूरा (मुख्य मॉडल फ़ाइलें: {1} में से {0})</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>चेक करने पर, नए लोड किए गए दृश्यों का नाम FITS हेडर से रखा जाता है,
+जैसे OBJECT=ngc660galaxy + FILTER=G से 'ngc660galaxy_G', बजाय
+रॉ फ़ाइल नाम के, जैसे
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'।
+
+दृश्य शीर्षक के रूप में पूरा फ़ाइल नाम दिखाने के लिए अनचेक करें (पिछला
+व्यवहार)। केवल नए लोड को प्रभावित करता है — मौजूदा खुले दृश्य
+अपने वर्तमान शीर्षक रखते हैं।
+
+निजीकृत (Customize) करें से चुनें कि नाम में क्या जाए और किस क्रम में।</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>निजीकृत (Customize) करें...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>चुनें कि दृश्य के नाम में क्या जाए (ऑब्जेक्ट, फ़िल्टर, एक्सपोज़र,
+स्टैक किए गए फ़्रेम, तारीख, कैमरा, ...), किस क्रम में, और
+उनके बीच विभाजक।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -35973,6 +36167,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>बंद · ड्यूल-बैंड लाइट्स: {0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>एक फ़िल्टर या दो?</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>क्या '{0}' और '{1}' एक ही फ़िल्टर हैं?</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>एक ही फ़िल्टर: साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>एक समूह, जिसका नाम '{0}' होगा।</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>अलग फ़िल्टर: अलग रखें</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>हर नाम का एक मास्टर।</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>बाद में तय करें</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>हर रन से पहले समस्याओं की चेतावनी दें</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>'पूर्ण पाइपलाइन चलाएँ', 'लाइट्स कैलिब्रेट करें', 'Register and Integrate Images' या
+'पंजीकरण छोड़ें और एकीकृत करें' शुरू होने से पहले, SASpro वे बातें सूचीबद्ध करता है जो
+इस स्टैक की गुणवत्ता घटाएँगी (बहुत कम फ़्रेम पर ESD या कप्पा-सिग्मा, कोई अस्वीकृति नहीं,
+SNR वेटिंग, दो बार घटाया गया बायस, अपनी लाइट्स से मेल न खाने वाला मास्टर डार्क या फ्लैट…),
+हर एक के साथ उसे ठीक करने का तरीका।
+
+बंद: रन तुरंत शुरू होते हैं। पाइपलाइन पेज फिर भी इन्हें सूचीबद्ध करता है।</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>लाल सब-फ़्रेम चिह्नित हैं और छवि एकीकरण सूची से हट गए हैं। फिर भी किसी को स्टैक करना हो तो उसे चुनें और यहाँ क्लिक करें। राइट-क्लिक मेनू से ले जाए या हटाए गए फ़्रेम Stacking Suite की सूचियों से भी हट जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>सब-फ़्रेम समीक्षा: लाल रेखा से नीचे</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ स्वतः, मापे गए डार्क स्तर से</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -39324,6 +39582,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>टाइम-सीरीज़ सब्स में परिवर्ती तारे और एक्सोप्लैनेट ट्रांज़िट खोजें</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>स्क्रिप्ट जोड़ें...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>इस मेनू में एक स्क्रिप्ट (.py फ़ाइल) जोड़ें। SASpro पर .py फ़ाइल छोड़ने से भी यही होता है।</translation>
     </message>
   </context>
   <context>
@@ -76125,6 +76391,108 @@ Already existed:
       <source>Later</source>
       <translation>बाद में</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>स्क्रिप्ट मेनू उन फ़ाइलों को छोड़ देता है जिनके नाम '_' या '.' से शुरू होते हैं</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python इसे पढ़ नहीं सकता (पंक्ति {0}: {1})</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>इसे पढ़ा नहीं जा सका ({0})</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>इसमें run(ctx) फ़ंक्शन नहीं है, जिसे स्क्रिप्ट मेनू कॉल करता है</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>यह फ़ाइल नहीं है</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>कुछ भी नहीं जोड़ा गया। SASpro स्क्रिप्ट run(ctx) फ़ंक्शन वाली एक .py फ़ाइल होती है।
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>{0} को स्क्रिप्ट मेनू में जोड़ें?</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>इन {0} स्क्रिप्ट को स्क्रिप्ट मेनू में जोड़ें?
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>स्क्रिप्ट एक Python प्रोग्राम है: SASpro इस कंप्यूटर पर जो कुछ भी कर सकता है, वह सब यह कर सकती है। केवल उन लोगों की स्क्रिप्ट जोड़ें जिन पर आप भरोसा करते हैं।</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>आपके स्क्रिप्ट फ़ोल्डर में पहले से एक अलग {0} है। जोड़ने पर वह बदल जाएगी।</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>नहीं जोड़ी गईं:
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>जोड़ें और चलाएँ</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है, फिर चलाता है।</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>जोड़ें</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>इसे आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है। इसे कभी भी स्क्रिप्ट मेनू से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>स्क्रिप्ट जोड़ें</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी करता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>इन्हें आपके स्क्रिप्ट फ़ोल्डर में कॉपी नहीं किया जा सका:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} आपके स्क्रिप्ट फ़ोल्डर में है, लेकिन SASpro इसे लोड नहीं कर सका। त्रुटि लॉग में है।</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>स्क्रिप्ट और वर्कफ़्लो &gt; स्क्रिप्ट में जोड़ा गया: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>ये स्क्रिप्ट मेनू में Samples के अंतर्गत हैं।</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -83974,6 +84342,80 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>सटीक थ्रेशोल्ड टाइप करें; लाल रेखा उस पर चली जाती है। यह Enter दबाने पर या बॉक्स से बाहर जाने पर लागू होता है।</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>लाल सब-फ़्रेम:</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>फ़ाइलें रखें, इस स्टैक से बाहर रखें (अनुशंसित)</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>स्टैकिंग के बाद किसी फ़ोल्डर में ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>स्टैकिंग के बाद स्थायी रूप से हटाएँ</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>स्टैकिंग रोकें और उन्हें Blink में देखें</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>लाल सब-फ़्रेम का क्या होता है।
+रखें: सिर्फ़ इस स्टैक से बाहर; फ़ाइलें जहाँ हैं वहीं रहती हैं।
+ले जाएँ / हटाएँ: स्टैक लिखे जाने के बाद, मूल लाइट फ़ाइलों और SASpro की कैलिब्रेट की गई प्रतियों पर।
+Blink: यह रन रोकता है और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलता है, लाल वाले चिह्नित।</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>रोकें और Blink खोलें</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। लाल सब-फ़्रेम छवि एकीकरण सूची से हट जाते हैं: जो चाहिए उन्हें → स्टैकिंग: एकीकरण से वापस भेजें, फिर दोबारा चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें आपके चुने फ़ोल्डर में ले जाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। रद्द करें हर सब-फ़्रेम को स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>लाल सब-फ़्रेम इस स्टैक से बाहर रखें, फिर स्टैक लिखे जाने के बाद उन्हें हटाएँ: मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ। इसे पूर्ववत नहीं किया जा सकता। रद्द करें हर सब-फ़्रेम को स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>लाल सब-फ़्रेम यहाँ ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>लाल सब-फ़्रेम हटाएँ</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>यह स्टैक लिखे जाने के बाद {0} लाल सब-फ़्रेम स्थायी रूप से हटाएँ?
+
+मूल लाइट फ़ाइलें और SASpro की कैलिब्रेट की गई प्रतियाँ हट जाती हैं। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>स्टैकिंग के बाद हटाएँ</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>स्टैक उन्हें हर हाल में बाहर रखता है।</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>यह रन रोकें और यहाँ दिखाया हर सब-फ़्रेम Blink में खोलें, लाल वाले चिह्नित। वहाँ जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें या हटाएँ, फिर बाकी को → स्टैकिंग: एकीकरण से वापस भेजें: भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं। फिर दोबारा चलाएँ।</translation>
     </message>
   </context>
   <context>
@@ -98494,6 +98936,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>दूरी मापें: "मापें" दबाकर छवि पर खींचें, या कभी भी Shift+खींचें। किसी संरचना का विवरण देखने के लिए उस पर दायाँ-क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>सागरों (maria) को नीला रंगें</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>सागरों (maria) को हल्के नीले रंग से रंगता है, चंद्र सागरों के LROC मानचित्र से (Nelson et al., 2014)।
+रंग में खाली स्थान किसी सागर के भीतर उच्चभूमि के द्वीप और क्रेटरों से निकला मलबा हैं।
+जब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग रंगा जाता है।
+'एनोटेटेड छवि बनाएँ' इसे प्रति में अंकित करता है।</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>क्रेटर वृत्त</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>हर लेबल वाले क्रेटर के किनारे को पीले वृत्त के रूप में दिखाता है, जो चंद्र-किनारे (limb) की ओर छोटा होता जाता है।
+बंद: नाम बने रहते हैं, वृत्तों के बिना। 'एनोटेटेड छवि बनाएँ' भी इसी का पालन करता है।</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>सागर (maria) सीमाएँ</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>सागरों (maria) की सीमाएँ नीले रंग में खींचता है, रंग वाले उसी LROC मानचित्र से, रंग के साथ या उसके बिना।
+जब तक 'अप्रकाशित भाग पर भी लेबल लगाएँ' चुना न हो, केवल प्रकाशित भाग की सीमा खींची जाती है।</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -100793,6 +101269,86 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>"एकीकरण से पहले डुअल-बैंड OSC को विभाजित करें" और "उन्नत ड्यूल NB विभाजन" को अनटिक करता है (सहेजा जाता है)।</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>'{0}' और '{1}' शायद एक ही फ़िल्टर हैं</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>'{0}' बताता है कि फ़िल्टर ड्यूल-बैंड है, पर यह नहीं कि वह कौन-सी रेखाएँ गुज़रने देता है, इसलिए यह दूसरे नाम से {1} फ़िल्टर हो सकता है, या कोई दूसरा ड्यूल-बैंड फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>कोई भी नाम यह नहीं बताता कि उसका ड्यूल-बैंड फ़िल्टर कौन-सी रेखाएँ गुज़रने देता है, इसलिए ये दो तरह से लिखा एक ही फ़िल्टर हो सकते हैं, या दो अलग फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>दोनों नाम {0} फ़िल्टर बताते हैं, बस दो अलग तरह से लिखे हुए: दो कैप्चर प्रोग्रामों का दिया एक ही फ़िल्टर का नाम, या दो अलग फ़िल्टर।</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>लोड किए गए: {0}।</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>साथ स्टैक करने पर एक मास्टर बनता है। अलग रखने पर हर नाम का अपना मास्टर बनता है।</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>इन्हें अलग रखने के लिए फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>जब तक ये लाइट्स लोड रहें, दोनों नामों को एक फ़िल्टर के रूप में समूहित करता है।</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} s</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>गेन {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>लोड किया गया एक मास्टर इन फ़्रेमों से मेल खाता है: उसे सूची में चुनें।</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>कोई लोड किया गया मास्टर डार्क {0} से मेल नहीं खाता। इसी तरह लिए गए डार्क से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>कोई लोड किया गया मास्टर फ्लैट {0} से मेल नहीं खाता। इसी तरह लिए गए फ्लैट से एक बनाएँ, या इसी के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>किसी दूसरे एक्सपोज़र, गेन या तापमान का डार्क गलत मात्रा में डार्क करंट घटाता है, इसलिए हॉट पिक्सेल और ऐम्प ग्लो बचे रह जाते हैं या ज़रूरत से ज़्यादा घट जाते हैं। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>किसी दूसरे फ़िल्टर, आकार या गेन का फ्लैट गलत विग्नेटिंग और धूल को ठीक करता है। नीचे दूसरा मास्टर चुनें, या दिखाए गए मास्टरों के साथ फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसी हैं वैसी रहने दें।</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>ये बातें इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या जैसा है वैसा स्टैक करने के लिए फिर भी चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>हर रन से पहले ये चेतावनियाँ दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>इस विंडो के बिना रन शुरू करने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन चेतावनियों को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स &gt; सामान्य में फिर से चालू करें।</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -102286,6 +102842,288 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>पहले स्टैक चलाएं: परिणाम स्टैक दिखाता है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>स्मार्ट दृश्य नामकरण</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>स्टैक किए गए फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>कुल इंटीग्रेशन</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>सेंसर तापमान</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>फ़ाइल नाम से प्रोसेसिंग टैग</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>दृश्य के नाम में रखे जाने वाले हिस्सों को चेक करें। क्रम तय करने के लिए उन्हें खींचें, या ऊपर ले जाएं और नीचे ले जाएं का उपयोग करें। जो हिस्सा छवि के हेडर में नहीं है, उसे छोड़ दिया जाता है।</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>विभाजक:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>उदाहरण:</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>यदि ऑब्जेक्ट चेक है और किसी छवि में ऑब्जेक्ट का नाम नहीं है, तो उसका दृश्य फ़ाइल नाम ही रखता है। नाम अब से खोली गई छवियों के लिए बदलते हैं; खुले दृश्य अपने नाम रखते हैं।</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>प्रोसेसिंग टैग के अलावा कम से कम एक हिस्सा चेक करें।</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>अंडरस्कोर ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>हाइफ़न ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>सक्रिय छवि:</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>फ़ाइल नाम में मिले starless, crop, drizzle या mask जैसे शब्द, ताकि starless प्रति को उसके मास्टर का नाम न मिले।</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>(हेडर में पर्याप्त जानकारी नहीं: फ़ाइल नाम ही रहेगा)</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>हेडर कार्ड {0} से।</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>ऑब्जेक्ट</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>फ़िल्टर</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>तारीख</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>टेलीस्कोप</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>कैमरा</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>लाभ (Gain)</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>बिनिंग (Binning)</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>ऊपर ले जाएं</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>नीचे ले जाएं</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>स्पेस</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>ठीक है</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>डिफ़ॉल्ट पुनर्स्थापित करें</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>पूरी छवि का पूर्वावलोकन। माउस व्हील ज़ूम करता है, खींचने से पैन होता है; Split मोड में विभाजक रेखा को खींचें।</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>पूरी छवि को पूर्वावलोकन में फिट करें और विंडो का आकार बदलने पर भी फिट रखें।</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>ऑटो-स्ट्रेच पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>पूर्वावलोकन को स्ट्रेच करें ताकि लीनियर (बिना स्ट्रेच) डेटा दिखाई दे। केवल प्रदर्शन के लिए: छवि स्वयं कभी स्ट्रेच नहीं होती। छवि लीनियर दिखने पर यह चालू रहता है।</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>वह रंगीन छवि जिसका ल्यूमिनेंस बदला जाता है। किसी दूसरी छवि का उपयोग करने के लिए, उसकी विंडो पर क्लिक करें और 'ल्यूमिनेंस पुन: संयोजित करें' फिर से खोलें।</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>ल्यूमिनेंस भार प्रोफ़ाइल:
+नियंत्रित करता है कि Y की गणना/प्रतिस्थापन करते समय R, G, B को कैसे भारित किया जाए।
+सेंसर डेटा के लिए मेल खाता सेंसर चुनें; Rec.709 एक सुरक्षित डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>ब्लेंड शक्ति  (1.0 = पूर्ण L प्रतिस्थापन):</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  उन्नत</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>संतृप्ति बूस्ट  (0.0 = कोई बदलाव नहीं, पुनः संयोजन से पहले लागू):
+L रखे जाने से पहले रंग समृद्ध करता है — नई ल्यूमिनेंस को विकृत नहीं कर सकता।
+ऋणात्मक मान संतृप्ति घटाते हैं।</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>क्रोमिनेंस NR  (σ px, 0.0 = अक्षम, पुनः संयोजन से पहले लागू):
+केवल Cb/Cr को ब्लर करता है — रंग शोर घटाते हुए ल्यूमा विवरण सुरक्षित रखता है।
+सामान्य सीमा: 0.5–3.0 px।</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>शोर-स्तर पेडस्टल  (0.05 = डिफ़ॉल्ट 5% उठान):
+गहरी छाया में लगभग-शून्य ह्यू विकृति रोकता है।
+0.0 = अक्षम (शुद्ध रैखिक स्केलिंग)।</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>हाइलाइट सॉफ़्ट-नी  (0.0 = अक्षम):
+हाइलाइट्स की रक्षा के लिए अत्यधिक-चमकीली स्केलिंग को संपीड़ित करता है।</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>लागू करें</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>पूर्ण-रिज़ॉल्यूशन छवि को पूर्ववत किए जा सकने वाले एक चरण के रूप में पुन: संयोजित करें, फिर बंद करें।</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>लागू किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें एक ल्यूमिनेंस छवि को रंगीन छवि में डालता है, और यह छवि मोनो है। किसी रंगीन (RGB) छवि पर क्लिक करें, फिर इसे फिर से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>ल्यूमिनेंस पुन: संयोजित करें को ल्यूमिनेंस (L) के रूप में उपयोग करने के लिए एक दूसरी खुली छवि चाहिए, आमतौर पर मोनो, और कोई खुली नहीं है।</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फिट</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>ल्यूमिनेंस स्रोत:</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  उन्नत</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>कोई ल्यूमिनेंस छवि खुली नहीं है। स्रोत के रूप में उपयोग करने के लिए एक खोलें।</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>पूर्वावलोकन अपडेट किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>इस डायलॉग द्वारा उपयोग की जा रही एक छवि बंद कर दी गई है। 'ल्यूमिनेंस पुन: संयोजित करें' को फिर से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>सक्रिय विंडो में कोई छवि नहीं है।</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>लक्ष्य छवि: {0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>ल्यूमिनेंस छवि खोलें…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>L छवि खोलता है, फिर उसे पुन: संयोजित करने के लिए यहाँ वापस आता है।</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>पूर्वावलोकन विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।
+इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
     </message>
   </context>
 </TS>

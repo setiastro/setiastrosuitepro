@@ -26099,3 +26099,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "تتخطى قائمة النصوص البرمجية الملفات التي تبدأ أسماؤها بـ '_' أو '.'",
+        "Python can't read it (line {0}: {1})": 'لا يستطيع Python قراءته (السطر {0}: {1})',
+        'it could not be read ({0})': 'تعذّرت قراءته ({0})',
+        'it has no run(ctx) function, which is what the Scripts menu calls': 'لا يحتوي على الدالة run(ctx)، وهي ما تستدعيه قائمة النصوص البرمجية',
+        'Add Script': 'إضافة نص برمجي',
+        'it is not a file': 'ليس ملفًا',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': 'لم تتم إضافة أي شيء. النص البرمجي لـ SASpro هو ملف .py يحتوي على الدالة run(ctx).\n\n{0}',
+        'Add {0} to the Scripts menu?': 'إضافة {0} إلى قائمة النصوص البرمجية؟',
+        'Add these {0} scripts to the Scripts menu?\n{1}': 'إضافة هذه النصوص البرمجية ({0}) إلى قائمة النصوص البرمجية؟\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': 'النص البرمجي برنامج Python: يمكنه فعل أي شيء يستطيع SASpro فعله على هذا الكمبيوتر. لا تُضف إلا نصوصًا برمجية من أشخاص تثق بهم.',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': 'يحتوي مجلد النصوص البرمجية بالفعل على ملف {0} مختلف. ستؤدي الإضافة إلى استبداله.',
+        'Not added:\n{0}': 'لم تتم إضافتها:\n{0}',
+        'Add and Run': 'إضافة وتشغيل',
+        'Copies it to your Scripts folder, then runs it.': 'ينسخه إلى مجلد النصوص البرمجية، ثم يشغّله.',
+        'Add': 'إضافة',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': 'ينسخه إلى مجلد النصوص البرمجية. شغّله في أي وقت من قائمة النصوص البرمجية.',
+        'Add Scripts': 'إضافة النصوص البرمجية',
+        'Copies them to your Scripts folder.': 'ينسخها إلى مجلد النصوص البرمجية.',
+        'Cancel': 'إلغاء',
+        'These could not be copied to your Scripts folder:\n{0}': 'تعذّر نسخ هذه الملفات إلى مجلد النصوص البرمجية:\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} موجود في مجلد النصوص البرمجية، لكن SASpro لم يتمكن من تحميله. الخطأ مسجّل في السجل.',
+        'Added to Scripts & Workflows > Scripts: {0}': 'تمت الإضافة إلى نصوص برمجية وسير العمل > نصوص برمجية: {0}',
+        'They are in the Scripts menu, under Samples.': 'تجدها في قائمة النصوص البرمجية، تحت Samples.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': 'إضافة نص برمجي...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.',
+        'Add Script': 'إضافة نص برمجي',
+        'Python scripts (*.py)': 'نصوص Python البرمجية (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': 'إضافة نص برمجي...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': 'يضيف نصًا برمجيًا (ملف .py) إلى هذه القائمة. إفلات ملف .py على SASpro يفعل الشيء نفسه.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": "قد يكون '{0}' و'{1}' مرشحًا واحدًا",
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": "يذكر '{0}' أن المرشح ثنائي النطاق دون أن يذكر الخطوط التي يمررها، لذا قد يكون المرشح {1} باسم آخر، أو مرشحًا ثنائي النطاق مختلفًا.",
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': 'لا يذكر أي من الاسمين الخطوط التي يمررها مرشحه ثنائي النطاق، لذا قد يكونان مرشحًا واحدًا مكتوبًا بطريقتين، أو مرشحين مختلفين.',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': 'كلا الاسمين يشير إلى مرشح {0} مكتوب بطريقتين مختلفتين: مرشح واحد سمّاه برنامجا التقاط مختلفان، أو مرشحان مختلفان.',
+        'Loaded: {0}.': 'المحمّل: {0}.',
+        'Stacked together they make one master. Kept apart, each name makes its own.': 'عند تكديسها معًا تُنتج Master واحدًا. وإذا بقيت منفصلة، يُنتج كل اسم Master خاصًا به.',
+        'Run anyway to keep them apart.': 'شغّل على أي حال لإبقائها منفصلة.',
+        'Stack Them Together': 'تكديسها معًا',
+        'Groups both names as one filter, for as long as these lights stay loaded.': 'يجمع الاسمين كمرشح واحد ما دامت هذه الـ Lights محمّلة.',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': 'مرشح واحد أم اثنان؟',
+        "Are '{0}' and '{1}' the same filter?": "هل '{0}' و'{1}' مرشح واحد؟",
+        'Same Filter: Stack Together': 'مرشح واحد: تكديسها معًا',
+        "One group, named '{0}'.": "مجموعة واحدة باسم '{0}'.",
+        'Different Filters: Keep Apart': 'مرشحات مختلفة: إبقاؤها منفصلة',
+        'One master for each name.': 'Master واحد لكل اسم.',
+        'Decide Later': 'القرار لاحقًا',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} ث',
+        'gain {0:g}': 'الكسب {0:g}',
+        'A loaded master matches these frames: pick it in the list.': 'يوجد Master محمّل يطابق هذه الإطارات: اختره من القائمة.',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': 'لا يوجد Master Dark محمّل يطابق {0}. أنشئ واحدًا من Darks مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': 'لا يوجد Master Flat محمّل يطابق {0}. أنشئ واحدًا من Flats مصوّرة بهذه الطريقة، أو شغّل على أي حال بهذا.',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': 'Dark بتعريض أو كسب أو درجة حرارة مختلفة يطرح مقدارًا خاطئًا من التيار المظلم، فتبقى البكسلات الساخنة وتوهج المضخم أو تُطرح أكثر من اللازم. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': 'Flat من مرشح أو حجم أو كسب مختلف يصحح تظليل الحواف والغبار الخطأ. اختر Master آخر أدناه، أو شغّل على أي حال بالمعروضة.',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': 'قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو اتركها كما هي.',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': 'قد تُنقص هذه الأمور جودة هذا التكديس. أصلحها هنا، أو شغّل على أي حال للتكديس كما هي.',
+        'Show these warnings before each run': 'عرض هذه التحذيرات قبل كل تشغيل',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'ألغِ التحديد لبدء التشغيل دون هذه النافذة. تظل صفحة خط المعالجة تسرد هذه التحذيرات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس > عام».',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': 'التحذير من المشكلات قبل كل تشغيل',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": 'قبل بدء «تشغيل خط المعالجة الكامل» أو «معايرة Lights» أو «محاذاة وتكامل الصور» أو\n«تخطي المحاذاة والتكامل»، يعرض SASpro ما قد يُنقص جودة هذا التكديس\n(ESD أو كابا-سيجما على عدد قليل جداً من الإطارات، لا رفض، ترجيح SNR،\nطرح Bias مرتين، Master Dark أو Flat لا يطابق إطارات Lights الخاصة به…)،\nمع طريقة لإصلاح كل منها.\n\nمتوقف: يبدأ التشغيل فوراً. تظل صفحة خط المعالجة تسردها.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': 'الإطارات الفرعية الحمراء:',
+        'Keep the files, leave them out of this stack (recommended)': 'الإبقاء على الملفات واستبعادها من هذا التكديس (موصى به)',
+        'Move them to a folder after stacking': 'نقلها إلى مجلد بعد التكديس',
+        'Delete them permanently after stacking': 'حذفها نهائيًا بعد التكديس',
+        'Stop stacking and look at them in Blink': 'إيقاف التكديس وفحصها في Blink',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": 'ما يحدث للإطارات الفرعية الحمراء.\nالإبقاء: تُستبعد من هذا التكديس فقط؛ تبقى الملفات في مكانها.\nالنقل / الحذف: يتم بعد كتابة التكديس، على ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها.\nBlink: يوقف هذا التشغيل ويفتح في Blink كل إطار فرعي معروض هنا، مع تعليم الحمراء.',
+        'Stop and Open Blink': 'إيقاف وفتح Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': 'إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. تخرج الإطارات الحمراء من قائمة تكامل الصور: أعد ما تريد منها عبر → التكديس: التكامل، ثم شغّل مرة أخرى.',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": 'استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم نقلها بعد كتابة التكديس إلى مجلد تختاره: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. «إلغاء» يكدّس كل الإطارات الفرعية.',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": 'استبعاد الإطارات الفرعية الحمراء من هذا التكديس، ثم حذفها بعد كتابة التكديس: ملفات الضوء الأصلية ونسخ SASpro المُعايرة. لا يمكن التراجع. «إلغاء» يكدّس كل الإطارات الفرعية.',
+        'Move the Red Subs To': 'نقل الإطارات الفرعية الحمراء إلى',
+        'Delete Red Subs': 'حذف الإطارات الفرعية الحمراء',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": 'حذف الإطارات الفرعية الحمراء ({0}) نهائيًا بعد كتابة هذا التكديس؟\n\nتُحذف ملفات الضوء الأصلية ونسخ SASpro المُعايرة منها. لا يمكن التراجع.',
+        'Delete After Stacking': 'الحذف بعد التكديس',
+        'The stack leaves them out either way.': 'يستبعدها التكديس في كل الأحوال.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": 'الإطارات الفرعية الحمراء مُعلَّمة وقد خرجت من قائمة تكامل الصور. لتكديس أحدها رغم ذلك، حدده وانقر هنا. الإطارات التي تنقلها أو تحذفها من قائمة النقر الأيمن تخرج من قوائم Stacking Suite أيضًا. ثم شغّل التكديس مرة أخرى.',
+        'Sub review: below the red line': 'مراجعة الإطارات: أسفل الخط الأحمر',
+        '✓ auto, by measured dark level': '✓ تلقائي، حسب مستوى الإطار المظلم المقيس',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": 'إيقاف هذا التشغيل وفتح كل إطار فرعي معروض هنا في Blink، مع تعليم الحمراء. علّم هناك الإطارات التي لا تريدها أو أزلها، ثم أعد الباقي عبر → التكديس: التكامل: لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس. ثم شغّل مرة أخرى.',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": 'الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب Light. دون تحديد: كل إطار غير مُعلَّم.',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": 'إرسال الإطارات المحددة إلى Stacking Suite → علامة تبويب تكامل الصور. دون تحديد: كل إطار غير مُعلَّم.',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': 'لا شيء لإرساله: كل الإطارات هنا مُعلَّمة. حدد الإطارات المراد إرسالها، أو أزل التعليم عن بعضها (F).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': 'Lights فقط',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.',
+        'No Light Frames': 'لا توجد إطارات Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟',
+        'Load Them': 'تحميلها',
+        'Loads these frames this time. Lights only stays on.': 'يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.',
+        'No light frames in that folder.': 'لا توجد إطارات Light في ذلك المجلد.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights فقط: تم تخطي 1 إطار ليس Light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).',
+        'Checking frame types…': 'جارٍ التحقق من أنواع الإطارات…',
+        '{0} — 1 frame': '{0} — 1 إطار',
+        '{0} — {1} frames': '{0} — الإطارات: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.\nانقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.',
+    },
+    'BlinkTab': {
+        'Lights only': 'Lights فقط',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": 'يحمّل «تحديد دليل» إطارات Light فقط: تُستبعد إطارات Flat وDark وBias والإطارات الرئيسية (Master) الموجودة في المجلد. يُحدَّد نوع الإطار من ترويسته (IMAGETYP)، ثم من اسم المجلد الفرعي الذي يوجد فيه (Lights وFlats وDarks وBias)، ثم من اسم ملفه. يُحمَّل الإطار الذي لا يحدد نوعَه شيء.',
+        'No Light Frames': 'لا توجد إطارات Light',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': 'لا يوجد بين إطارات هذا المجلد (العدد: {0}) أي إطار Light: إنها إطارات Flat أو Dark أو Bias أو إطارات رئيسية، وخيار «Lights فقط» مفعّل. هل تريد تحميلها على أي حال؟',
+        'Load Them': 'تحميلها',
+        'Loads these frames this time. Lights only stays on.': 'يحمّل هذه الإطارات هذه المرة فقط. يبقى «Lights فقط» مفعّلًا.',
+        'No light frames in that folder.': 'لا توجد إطارات Light في ذلك المجلد.',
+        "Lights only: skipped 1 frame that isn't a light.": 'Lights فقط: تم تخطي 1 إطار ليس Light.',
+        "Lights only: skipped {0} frames that aren't lights.": 'Lights فقط: تم تخطي إطارات ليست Light (العدد: {0}).',
+        'Checking frame types…': 'جارٍ التحقق من أنواع الإطارات…',
+        '{0} — 1 frame': '{0} — 1 إطار',
+        '{0} — {1} frames': '{0} — الإطارات: {1}',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': 'انقر إطارًا في القائمة لعرضه. اضغط F لتعليمه أو إلغاء تعليمه؛ وSpace للتشغيل والإيقاف المؤقت.\nانقر إطارًا بالزر الأيمن لإعادة التسمية والنقل والحذف وغير ذلك، أو انقر عنوانًا بالزر الأيمن لتطبيق ذلك على كل إطاراته.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "عند التحديد، تُسمّى العروض المحمّلة حديثاً من ترويسة FITS،\nمثل 'ngc660galaxy_G' من OBJECT=ngc660galaxy + FILTER=G، بدلاً\nمن استخدام اسم الملف الخام مثل\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nألغِ التحديد لإظهار اسم الملف الكامل كعنوان للعرض (السلوك\nالسابق). يؤثر فقط على التحميلات الجديدة — تحتفظ العروض المفتوحة\nبعناوينها الحالية.\n\nيتيح تخصيص اختيار ما يدخل في الاسم وبأي ترتيب.",
+        'Customize...': 'تخصيص...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": 'اختر ما يدخل في اسم العرض (الجرم، المرشح، التعرض،\nالإطارات المكدسة، التاريخ، الكاميرا، ...)، وبأي ترتيب،\nوالفاصل بينها.',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': 'تسمية العروض الذكية',
+        'Frames stacked': 'الإطارات المكدسة',
+        'Total integration': 'إجمالي زمن التكامل',
+        'Sensor temperature': 'درجة حرارة المستشعر',
+        'Processing tags from the file name': 'وسوم المعالجة من اسم الملف',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": 'حدّد الأجزاء التي تريد وضعها في اسم العرض. اسحبها، أو استخدم نقل لأعلى ونقل لأسفل، لتحديد الترتيب. يُحذف أي جزء غير موجود في ترويسة الصورة.',
+        'Separator:': 'الفاصل:',
+        'Example:': 'مثال:',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': 'إذا كان الجرم محدداً ولم يكن للصورة اسم جرم، يحتفظ عرضها باسم الملف. تتغير الأسماء للصور التي تُفتح من الآن فصاعداً؛ وتحتفظ العروض المفتوحة بأسمائها.',
+        'Tick at least one part besides the processing tags.': 'حدّد جزءاً واحداً على الأقل إلى جانب وسوم المعالجة.',
+        'Underscore ( _ )': 'شرطة سفلية ( _ )',
+        'Hyphen ( - )': 'واصلة ( - )',
+        'Active image:': 'الصورة النشطة:',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": 'كلمات مثل starless أو crop أو drizzle أو mask موجودة في اسم الملف، حتى لا تحمل النسخة الخالية من النجوم (starless) اسم الأصل الرئيسي (master).',
+        '(not enough in its header: keeps its file name)': '(الترويسة غير كافية: يحتفظ باسم الملف)',
+        'From the {0} header card.': 'من بطاقة الترويسة {0}.',
+        'Object': 'الجرم',
+        'Filter': 'مرشح',
+        'Exposure': 'تعرض',
+        'Date': 'التاريخ',
+        'Telescope': 'التلسكوب',
+        'Camera': 'كاميرا',
+        'Gain': 'الكسب (Gain)',
+        'Binning': 'تجميع (Binning)',
+        'Move Up': 'نقل لأعلى',
+        'Move Down': 'نقل لأسفل',
+        'Space': 'مسافة',
+        'OK': 'موافق',
+        'Cancel': 'إلغاء',
+        'Restore Defaults': 'استعادة الافتراضيات',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': 'حجم الفرشاة ببكسلات الصورة، ويظهر كدائرة حمراء على المعاينة (وضعا Blemish Blaster والممحاة). معالجة Blemish تعيد بناء كل ما داخل الدائرة. المفتاحان [ و ] يغيّرانه بمقدار 2 px.',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': 'حافة ناعمة، كنسبة من حجم الفرشاة. Blemish: يُعاد بناء كل ما داخل الدائرة الحمراء، ويتلاشى شريط يمتد حتى الدائرة المنقطة عائدًا إلى الأصل. ارفع القيمة عندما يترك توهج أو هالة حول العيب قرصًا مرئيًا؛ عند 0% يتوقف عند الدائرة. الممحاة وLinear Blaster: الحافة الناعمة للفرشاة أو الشريط؛ 0% = حافة حادة، 100% = تتلاشى من المركز تمامًا.',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': 'معالجة أي شيء يمكنك إحاطته بدائرة (ذرة غبار أو نجم متبقٍ أو انعكاس أو لطخة أو خط قصير): انقر عليه في المعاينة. يُعاد بناء كل ما داخل الدائرة من الصورة المحيطة بها، مع مطابقة الحافة والملمس والحبيبات.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': 'تلوين البحار بالأزرق',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": 'يلوّن البحار القمرية بالأزرق الفاتح، من خريطة LROC للبحار القمرية (Nelson et al., 2014).\nالفجوات في التلوين جزر من المرتفعات ومقذوفات فوهات داخل البحر.\nيُلوَّن الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.\n«إنشاء صورة مشروحة» يرسمها في النسخة.',
+        'Crater circles': 'دوائر الفوهات',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': 'يرسم حافة كل فوهة مسماة دائرةً صفراء، تنضغط باتجاه طرف القرص.\nعند الإيقاف: تبقى الأسماء دون الدوائر. «إنشاء صورة مشروحة» يتبع ذلك أيضًا.',
+        'Maria borders': 'حدود البحار',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": 'يرسم حدود البحار القمرية بالأزرق، من خريطة LROC نفسها المستخدمة في التلوين، مع التلوين أو بدونه.\nتُرسم حدود الجزء المضاء فقط ما لم يكن «تسمية الجانب غير المضاء أيضًا» محددًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': 'إعادة دمج النصوع',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': 'معاينة الصورة كاملة. عجلة الماوس للتكبير، والسحب للتحريك؛ في وضع «تقسيم»، اسحب الخط الفاصل.',
+        'Zoom Out': 'تصغير',
+        'Zoom In': 'تكبير',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': 'ملاءمة الصورة كاملة في المعاينة وإبقاؤها ملائمة عند تغيير حجم النافذة.',
+        'Auto-stretch preview': 'معاينة تمدد تلقائي',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': 'تمديد المعاينة كي تظهر البيانات الخطية (غير الممددة). للعرض فقط: لا تُمدَّد الصورة نفسها أبدًا. يكون مفعّلًا عندما تبدو الصورة خطية.',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': 'الصورة الملونة التي يُستبدل نصوعها. لاستخدام صورة أخرى، انقر نافذتها ثم افتح «إعادة دمج النصوع» مرة أخرى.',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': 'ملف ترجيح النصوع:\nيتحكم في كيفية ترجيح R وG وB عند حساب/استبدال Y.\nلبيانات المستشعر، اختر المستشعر المطابق؛ وRec.709 خيار افتراضي آمن.',
+        'Blend strength  (1.0 = full L replacement):': 'قوة المزج  (1.0 = استبدال L بالكامل):',
+        '▶  Advanced': '▶  متقدم',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': 'تعزيز التشبع  (0.0 = بدون تغيير، يُطبَّق قبل إعادة الدمج):\nيُثري اللون قبل وضع L — لا يمكنه إزاحة النصوع الجديد.\nالقيم السالبة تقلل التشبع.',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': 'تقليل ضوضاء الصفاء اللوني  (σ px، 0.0 = معطل، يُطبَّق قبل إعادة الدمج):\nيموّه Cb/Cr فقط — يحافظ على تفاصيل النصوع مع تقليل ضوضاء الألوان.\nالنطاق المعتاد: 0.5–3.0 px.',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': 'قاعدة أرضية الضوضاء  (0.05 = رفع افتراضي 5%):\nتمنع انحراف التدرج اللوني قرب الصفر في الظلال العميقة.\n0.0 = معطل (تحجيم خطي بحت).',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': 'الركبة الناعمة للإضاءات العالية  (0.0 = معطل):\nيضغط التحجيم المفرط السطوع لحماية الإضاءات العالية.',
+        'Apply': 'تطبيق',
+        'Recombine the full-resolution image as one undoable step, then close.': 'إعادة دمج الصورة بدقتها الكاملة كخطوة واحدة قابلة للتراجع، ثم الإغلاق.',
+        'Close': 'إغلاق',
+        'Applying…': 'جارِ التطبيق…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': 'يضع «إعادة دمج النصوع» صورة نصوع في صورة ملونة، وهذه الصورة أحادية اللون. انقر صورة ملونة (RGB)، ثم شغّله مرة أخرى.',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': 'يتطلب «إعادة دمج النصوع» صورة مفتوحة ثانية لاستخدامها كنصوع (L)، أحادية اللون عادةً، ولا توجد أي صورة مفتوحة.',
+        'Fit': 'ملاءمة',
+        'Luminance source:': 'مصدر النصوع:',
+        '▼  Advanced': '▼  متقدم',
+        'No luminance image is open. Open one to use as the source.': 'لا توجد صورة نصوع مفتوحة. افتح واحدة لاستخدامها مصدرًا.',
+        'Updating preview…': 'جارِ تحديث المعاينة…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'أُغلقت صورة كان مربع الحوار هذا يستخدمها. شغّل «إعادة دمج النصوع» مرة أخرى.',
+        'Active window has no image.': 'النافذة النشطة لا تحتوي على صورة.',
+        'Target image: {0}': 'الصورة الهدف: {0}',
+        'Open Luminance Image…': 'فتح صورة النصوع…',
+        'Opens the L image, then comes back here to recombine it.': 'يفتح صورة L، ثم يعود إلى هنا لإعادة دمجها.',
+        'Preview failed: {0}': 'فشلت المعاينة: {0}',
+        'Failed: {0}': 'فشل: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': 'اسحب إلى مساحة العمل لإنشاء اختصار لـ «إعادة دمج النصوع» بهذه الإعدادات بالضبط، بما فيها مصدر النصوع.\nأفلت مباشرة على صورة لتطبيقها دون واجهة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

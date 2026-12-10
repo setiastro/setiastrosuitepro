@@ -5291,6 +5291,22 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
       <translation>源 A 是单色图像的预览，而源 B 是彩色的，因此结果为彩色，无法写回预览。请将预设拖放到完整图像上。</translation>
     </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>添加脚本...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation>Python 脚本 (*.py)</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -7387,6 +7403,18 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: click a defect to heal it. Brush size: [ and ]. Wheel zooms; hold Space and drag to pan.</source>
       <translation>在预览上：单击缺陷即可修复。画笔大小：[ 和 ]。滚轮缩放；按住空格键并拖动以平移。</translation>
     </message>
+    <message>
+      <source>Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.</source>
+      <translation>画笔大小，以图像像素为单位，在预览上显示为红色圆圈（瑕疵模式和橡皮擦模式）。瑕疵修复会重建圆圈内的一切。按 [ 和 ] 键可按 2 px 调整。</translation>
+    </message>
+    <message>
+      <source>Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.</source>
+      <translation>柔化边缘，占画笔大小的比例。瑕疵模式：红色圆圈内的一切都会重建，而延伸到虚线圆圈的一圈区域会渐变回原图。如果缺陷周围的辉光或光晕留下可见的圆盘，请调高此值；0% 则恰好止于圆圈。橡皮擦和 Linear Blaster：画笔或线条带的柔化边缘；0% = 硬边，100% = 从中心一直渐隐。</translation>
+    </message>
+    <message>
+      <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
+      <translation>修复任何可以圈住的东西（灰尘斑点、残留星点、反射、污迹或短条纹）：在预览上单击它。圆圈内的一切都会根据周围的图像重建，并与边缘、纹理和颗粒相匹配。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8739,6 +8767,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>删除选定的文件。此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>仅亮场</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>没有亮场帧</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>加载它们</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>仅本次加载这些帧。“仅亮场”保持勾选。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>该文件夹中没有亮场帧。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>仅亮场：跳过了 1 个非亮场帧。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>仅亮场：跳过了 {0} 个非亮场帧。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>正在检查帧类型…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 帧</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} 帧</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。
+右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。</translation>
     </message>
   </context>
   <context>
@@ -10746,6 +10840,72 @@ Right-click a frame in the list for rename, move, delete and more.</source>
     <message>
       <source>Deletes the selected files. This cannot be undone.</source>
       <translation>删除选定的文件。此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.</source>
+      <translation>将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。</translation>
+    </message>
+    <message>
+      <source>Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.</source>
+      <translation>将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。</translation>
+    </message>
+    <message>
+      <source>Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).</source>
+      <translation>没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。</translation>
+    </message>
+    <message>
+      <source>Lights only</source>
+      <translation>仅亮场</translation>
+    </message>
+    <message>
+      <source>Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.</source>
+      <translation>“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。</translation>
+    </message>
+    <message>
+      <source>No Light Frames</source>
+      <translation>没有亮场帧</translation>
+    </message>
+    <message>
+      <source>None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?</source>
+      <translation>此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？</translation>
+    </message>
+    <message>
+      <source>Load Them</source>
+      <translation>加载它们</translation>
+    </message>
+    <message>
+      <source>Loads these frames this time. Lights only stays on.</source>
+      <translation>仅本次加载这些帧。“仅亮场”保持勾选。</translation>
+    </message>
+    <message>
+      <source>No light frames in that folder.</source>
+      <translation>该文件夹中没有亮场帧。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped 1 frame that isn't a light.</source>
+      <translation>仅亮场：跳过了 1 个非亮场帧。</translation>
+    </message>
+    <message>
+      <source>Lights only: skipped {0} frames that aren't lights.</source>
+      <translation>仅亮场：跳过了 {0} 个非亮场帧。</translation>
+    </message>
+    <message>
+      <source>Checking frame types…</source>
+      <translation>正在检查帧类型…</translation>
+    </message>
+    <message>
+      <source>{0} — 1 frame</source>
+      <translation>{0} — 1 帧</translation>
+    </message>
+    <message>
+      <source>{0} — {1} frames</source>
+      <translation>{0} — {1} 帧</translation>
+    </message>
+    <message>
+      <source>Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.
+Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
+      <translation>单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。
+右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。</translation>
     </message>
   </context>
   <context>
@@ -25824,6 +25984,40 @@ Nothing changed: SASpro still uses {1}.</source>
       <source>Status: incomplete ({0} of {1} core model files)</source>
       <translation>状态：不完整（核心模型文件 {0}/{1}）</translation>
     </message>
+    <message>
+      <source>When checked, newly loaded views are named from the FITS header,
+e.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead
+of using the raw filename like
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.
+
+Uncheck to show the full filename as the view title (previous
+behaviour). Only affects new loads — existing open views keep
+their current titles.
+
+Customize chooses what goes into the name and in what order.</source>
+      <translation>勾选后，新加载的视图将根据 FITS 头信息命名，
+例如根据 OBJECT=ngc660galaxy + FILTER=G 命名为 'ngc660galaxy_G'，
+而不是使用原始文件名，如
+'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'。
+
+取消勾选则以完整文件名作为视图标题（之前的
+行为）。仅影响新加载的视图 — 已打开的视图保持
+其当前标题。
+
+“自定义”用于选择名称包含哪些部分及其顺序。</translation>
+    </message>
+    <message>
+      <source>Customize...</source>
+      <translation>自定义...</translation>
+    </message>
+    <message>
+      <source>Choose what goes into a view's name (object, filter, exposure,
+frames stacked, date, camera, ...), in what order, and the
+separator between them.</source>
+      <translation>选择视图名称包含哪些部分（天体、滤镜、曝光、
+叠加帧数、日期、相机……）、它们的顺序，以及
+各部分之间的分隔符。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -36243,6 +36437,70 @@ How should they be added?</source>
       <source>Off · dual-band lights: {0}</source>
       <translation>关闭 · 双窄带亮场：{0}</translation>
     </message>
+    <message>
+      <source>One Filter or Two?</source>
+      <translation>一个滤镜还是两个？</translation>
+    </message>
+    <message>
+      <source>Are '{0}' and '{1}' the same filter?</source>
+      <translation>“{0}”和“{1}”是同一个滤镜吗？</translation>
+    </message>
+    <message>
+      <source>Same Filter: Stack Together</source>
+      <translation>同一滤镜：合并叠加</translation>
+    </message>
+    <message>
+      <source>One group, named '{0}'.</source>
+      <translation>一个组，名为“{0}”。</translation>
+    </message>
+    <message>
+      <source>Different Filters: Keep Apart</source>
+      <translation>不同滤镜：保持分开</translation>
+    </message>
+    <message>
+      <source>One master for each name.</source>
+      <translation>每个名称各一个主帧。</translation>
+    </message>
+    <message>
+      <source>Decide Later</source>
+      <translation>稍后决定</translation>
+    </message>
+    <message>
+      <source>Warn about problems before each run</source>
+      <translation>每次运行前提示问题</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, SASpro lists what would cost this
+stack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR
+weighting, bias subtracted twice, a master dark or flat that doesn't match
+its lights…), each with a way to fix it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>在“运行完整流程”、“校准亮场”、“配准并集成图像”或
+“跳过配准并集成”开始之前，SASpro 会列出可能降低本次叠加
+质量的问题（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、SNR 加权、
+偏置场被减去两次、与亮场不匹配的主暗场或主平场…），
+每项都附带修复方法。
+
+关闭：直接开始运行。“流程”页面仍会列出这些问题。</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.</source>
+      <translation>红色子帧已标记，并已离开图像集成列表。如仍要叠加其中一个，选中它后点击这里。通过右键菜单移动或删除的帧也会离开 Stacking Suite 的列表。然后重新运行叠加。</translation>
+    </message>
+    <message>
+      <source>Sub review: below the red line</source>
+      <translation>子帧审阅：低于红线</translation>
+    </message>
+    <message>
+      <source>✓ auto, by measured dark level</source>
+      <translation>✓ 自动，按实测暗场电平</translation>
+    </message>
+    <message>
+      <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
+      <translation>红色子帧已标记。标记 (F) 或移除不需要的子帧，然后点击这里：未选中任何项时，所有未标记的子帧都会送回；也可以选中要送回的子帧。对每个送回的滤镜，送回的子帧就是要叠加的子帧，其余的会离开 Stacking Suite 的列表（文件不受影响）。只送回红色子帧只会把它们加回列表。然后重新运行叠加。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -39594,6 +39852,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>Find variable stars and exoplanet transits in time-series subs</source>
       <translation>在时间序列子帧中寻找变星和系外行星凌日</translation>
+    </message>
+    <message>
+      <source>Add Script...</source>
+      <translation>添加脚本...</translation>
+    </message>
+    <message>
+      <source>Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.</source>
+      <translation>将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。</translation>
     </message>
   </context>
   <context>
@@ -76395,6 +76661,108 @@ Already existed:
       <source>Later</source>
       <translation>稍后</translation>
     </message>
+    <message>
+      <source>the Scripts menu skips files whose names start with '_' or '.'</source>
+      <translation>“脚本”菜单会跳过文件名以 '_' 或 '.' 开头的文件</translation>
+    </message>
+    <message>
+      <source>Python can't read it (line {0}: {1})</source>
+      <translation>Python 无法读取（第 {0} 行：{1}）</translation>
+    </message>
+    <message>
+      <source>it could not be read ({0})</source>
+      <translation>无法读取（{0}）</translation>
+    </message>
+    <message>
+      <source>it has no run(ctx) function, which is what the Scripts menu calls</source>
+      <translation>其中没有 run(ctx) 函数，而“脚本”菜单调用的正是它</translation>
+    </message>
+    <message>
+      <source>Add Script</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>it is not a file</source>
+      <translation>不是文件</translation>
+    </message>
+    <message>
+      <source>Nothing was added. A SASpro script is a .py file with a run(ctx) function.
+
+{0}</source>
+      <translation>未添加任何内容。SASpro 脚本是带有 run(ctx) 函数的 .py 文件。
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Add {0} to the Scripts menu?</source>
+      <translation>将 {0} 添加到“脚本”菜单？</translation>
+    </message>
+    <message>
+      <source>Add these {0} scripts to the Scripts menu?
+{1}</source>
+      <translation>将这 {0} 个脚本添加到“脚本”菜单？
+{1}</translation>
+    </message>
+    <message>
+      <source>A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.</source>
+      <translation>脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只添加你信任的人提供的脚本。</translation>
+    </message>
+    <message>
+      <source>Your Scripts folder already has a different {0}. Adding replaces it.</source>
+      <translation>你的脚本文件夹中已有另一个 {0}。添加后将替换它。</translation>
+    </message>
+    <message>
+      <source>Not added:
+{0}</source>
+      <translation>未添加：
+{0}</translation>
+    </message>
+    <message>
+      <source>Add and Run</source>
+      <translation>添加并运行</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder, then runs it.</source>
+      <translation>将其复制到脚本文件夹，然后运行。</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
+    <message>
+      <source>Copies it to your Scripts folder. Run it any time from the Scripts menu.</source>
+      <translation>将其复制到脚本文件夹。之后可随时从“脚本”菜单运行。</translation>
+    </message>
+    <message>
+      <source>Add Scripts</source>
+      <translation>添加脚本</translation>
+    </message>
+    <message>
+      <source>Copies them to your Scripts folder.</source>
+      <translation>将它们复制到脚本文件夹。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>These could not be copied to your Scripts folder:
+{0}</source>
+      <translation>以下文件无法复制到脚本文件夹：
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.</source>
+      <translation>{0} 已在脚本文件夹中，但 SASpro 无法加载它。错误信息见日志。</translation>
+    </message>
+    <message>
+      <source>Added to Scripts &amp; Workflows &gt; Scripts: {0}</source>
+      <translation>已添加到 脚本与工作流程 &gt; 脚本：{0}</translation>
+    </message>
+    <message>
+      <source>They are in the Scripts menu, under Samples.</source>
+      <translation>它们位于“脚本”菜单的 Samples 下。</translation>
+    </message>
   </context>
   <context>
     <name>SelectViewDialog</name>
@@ -84244,6 +84612,80 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>Type an exact threshold; the red line moves to it. It applies on Enter or when you leave the box.</source>
       <translation>输入精确的阈值；红线会移动到该位置。按 Enter 或离开输入框时生效。</translation>
+    </message>
+    <message>
+      <source>Red subs:</source>
+      <translation>红色子帧：</translation>
+    </message>
+    <message>
+      <source>Keep the files, leave them out of this stack (recommended)</source>
+      <translation>保留文件，仅从此次叠加中排除（推荐）</translation>
+    </message>
+    <message>
+      <source>Move them to a folder after stacking</source>
+      <translation>叠加完成后移动到文件夹</translation>
+    </message>
+    <message>
+      <source>Delete them permanently after stacking</source>
+      <translation>叠加完成后永久删除</translation>
+    </message>
+    <message>
+      <source>Stop stacking and look at them in Blink</source>
+      <translation>停止叠加并在 Blink 中查看</translation>
+    </message>
+    <message>
+      <source>What happens to the red subs.
+Keep: left out of this stack only; the files stay where they are.
+Move / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.
+Blink: stops this run and opens every sub shown here in Blink, the red ones flagged.</source>
+      <translation>红色子帧如何处理。
+保留：仅从此次叠加中排除；文件留在原处。
+移动 / 删除：在叠加结果写出后执行，作用于原始亮场文件及 SASpro 的校准副本。
+Blink：停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。</translation>
+    </message>
+    <message>
+      <source>Stop and Open Blink</source>
+      <translation>停止并打开 Blink</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.</source>
+      <translation>停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。红色子帧会离开图像集成列表：用 → 堆叠：整合 把想要的送回，然后重新运行。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.</source>
+      <translation>将红色子帧排除在此次叠加之外，并在叠加结果写出后移动到您选择的文件夹：原始亮场文件及 SASpro 的校准副本。取消 则叠加所有子帧。</translation>
+    </message>
+    <message>
+      <source>Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.</source>
+      <translation>将红色子帧排除在此次叠加之外，并在叠加结果写出后删除：原始亮场文件及 SASpro 的校准副本。此操作无法撤销。取消 则叠加所有子帧。</translation>
+    </message>
+    <message>
+      <source>Move the Red Subs To</source>
+      <translation>将红色子帧移动到</translation>
+    </message>
+    <message>
+      <source>Delete Red Subs</source>
+      <translation>删除红色子帧</translation>
+    </message>
+    <message>
+      <source>Delete the {0} red sub(s) permanently once this stack is written?
+
+The original light files go, and SASpro's calibrated copies of them. There is no undo.</source>
+      <translation>在此次叠加结果写出后永久删除这 {0} 个红色子帧？
+
+原始亮场文件及 SASpro 的校准副本都会被删除。此操作无法撤销。</translation>
+    </message>
+    <message>
+      <source>Delete After Stacking</source>
+      <translation>叠加后删除</translation>
+    </message>
+    <message>
+      <source>The stack leaves them out either way.</source>
+      <translation>无论如何，此次叠加都会排除它们。</translation>
+    </message>
+    <message>
+      <source>Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.</source>
+      <translation>停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。在那里标记或移除不需要的子帧，然后用 → 堆叠：整合 把其余的送回：对每个送回的滤镜，送回的子帧就是要叠加的子帧。然后重新运行。</translation>
     </message>
   </context>
   <context>
@@ -98764,6 +99206,40 @@ A crescent (under a third lit) can't be solved this way: enter its capture date.
       <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time. Right-click a feature for its details.</source>
       <translation>测量距离：按下“测量”并在图像上拖动，或随时按住 Shift 拖动。右键单击特征可查看详情。</translation>
     </message>
+    <message>
+      <source>Tint the maria blue</source>
+      <translation>将月海着色为蓝色</translation>
+    </message>
+    <message>
+      <source>Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).
+Gaps in the tint are highland islands and crater ejecta inside a mare.
+Only the sunlit part is tinted unless 'Label the unlit side too' is checked.
+Create Annotated Image draws it in.</source>
+      <translation>用浅蓝色填充月海，数据来自 LROC 月海分布图（Nelson 等，2014）。
+着色中的空缺是月海内部的高地岛和环形山溅射物。
+除非勾选“同时标注未受光照的一侧”，否则只为受光照的部分着色。
+“创建标注图像”会将其绘入副本。</translation>
+    </message>
+    <message>
+      <source>Crater circles</source>
+      <translation>环形山圆圈</translation>
+    </message>
+    <message>
+      <source>Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.
+Off: the names stay, without the circles. Create Annotated Image follows this too.</source>
+      <translation>将每个已标注环形山的边缘绘制为黄色圆圈，越靠近月缘越扁。
+关闭时：保留名称，不画圆圈。“创建标注图像”同样遵循此设置。</translation>
+    </message>
+    <message>
+      <source>Maria borders</source>
+      <translation>月海边界</translation>
+    </message>
+    <message>
+      <source>Outline the maria in blue, from the same LROC map as the tint, with or without the tint.
+Only the sunlit part is outlined unless 'Label the unlit side too' is checked.</source>
+      <translation>用蓝色勾勒月海边界，数据与着色来自同一 LROC 分布图，可与着色一起或单独使用。
+除非勾选“同时标注未受光照的一侧”，否则只勾勒受光照的部分。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -101063,6 +101539,86 @@ pulsator, minimum for an eclipsing binary).</source>
       <source>Unticks Split dual-band OSC before integration, and Advanced Dual NB Split (saved).</source>
       <translation>取消勾选“集成前拆分双窄带 OSC”和“高级双窄带分离”（会保存）。</translation>
     </message>
+    <message>
+      <source>'{0}' and '{1}' may be one filter</source>
+      <translation>“{0}”和“{1}”可能是同一个滤镜</translation>
+    </message>
+    <message>
+      <source>'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.</source>
+      <translation>“{0}”表明这是双窄带滤镜，但没有说明它通过哪些谱线，所以它可能是换了名字的 {1} 滤镜，也可能是另一种双窄带滤镜。</translation>
+    </message>
+    <message>
+      <source>Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.</source>
+      <translation>两个名称都没有说明其双窄带滤镜通过哪些谱线，所以它们可能是同一个滤镜的两种写法，也可能是两个不同的滤镜。</translation>
+    </message>
+    <message>
+      <source>Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.</source>
+      <translation>两者都表示 {0} 滤镜，只是写法不同：可能是两个拍摄软件对同一个滤镜的命名，也可能是两个不同的滤镜。</translation>
+    </message>
+    <message>
+      <source>Loaded: {0}.</source>
+      <translation>已加载：{0}。</translation>
+    </message>
+    <message>
+      <source>Stacked together they make one master. Kept apart, each name makes its own.</source>
+      <translation>合并叠加会得到一个主帧；分开则每个名称各得到一个主帧。</translation>
+    </message>
+    <message>
+      <source>Run anyway to keep them apart.</source>
+      <translation>照常运行则保持分开。</translation>
+    </message>
+    <message>
+      <source>Stack Them Together</source>
+      <translation>合并叠加</translation>
+    </message>
+    <message>
+      <source>Groups both names as one filter, for as long as these lights stay loaded.</source>
+      <translation>只要这些亮场仍处于加载状态，就把两个名称归为同一个滤镜。</translation>
+    </message>
+    <message>
+      <source>{0:g} s</source>
+      <translation>{0:g} 秒</translation>
+    </message>
+    <message>
+      <source>gain {0:g}</source>
+      <translation>增益 {0:g}</translation>
+    </message>
+    <message>
+      <source>A loaded master matches these frames: pick it in the list.</source>
+      <translation>已加载的主帧中有一个与这些帧匹配：请在列表中选择它。</translation>
+    </message>
+    <message>
+      <source>No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.</source>
+      <translation>没有已加载的主暗场符合 {0}。请用这样拍摄的暗场生成一个，或者仍用当前这个运行。</translation>
+    </message>
+    <message>
+      <source>No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.</source>
+      <translation>没有已加载的主平场符合 {0}。请用这样拍摄的平场生成一个，或者仍用当前这个运行。</translation>
+    </message>
+    <message>
+      <source>A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>曝光、增益或温度不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在下方选择其他主暗场，或者用当前显示的主暗场照常运行。</translation>
+    </message>
+    <message>
+      <source>A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.</source>
+      <translation>滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在下方选择其他主平场，或者用当前显示的主平场照常运行。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or leave them as they are.</source>
+      <translation>以下各项可能会降低本次叠加的质量。请在此修复，或保持原样。</translation>
+    </message>
+    <message>
+      <source>These may cost this stack quality. Fix them here, or run anyway to stack as things are.</source>
+      <translation>以下各项可能会降低本次叠加的质量。请在此修复，或仍然运行，按现状叠加。</translation>
+    </message>
+    <message>
+      <source>Show these warnings before each run</source>
+      <translation>每次运行前显示这些警告</translation>
+    </message>
+    <message>
+      <source>Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>取消勾选后，运行将直接开始，不再显示此窗口。“流程”页面仍会在“运行完整流程”下方列出这些警告。可在“叠加设置 &gt; 常规”中重新开启。</translation>
+    </message>
   </context>
   <context>
     <name>WIMIStarSpectra</name>
@@ -102556,6 +103112,288 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Run Stack first: Result shows the stack.</source>
       <translation>请先运行“叠加”：“结果”显示叠加结果。</translation>
+    </message>
+  </context>
+  <context>
+    <name>SmartNamingDialog</name>
+    <message>
+      <source>Smart View Naming</source>
+      <translation>智能视图命名</translation>
+    </message>
+    <message>
+      <source>Frames stacked</source>
+      <translation>叠加帧数</translation>
+    </message>
+    <message>
+      <source>Total integration</source>
+      <translation>总积分时间</translation>
+    </message>
+    <message>
+      <source>Sensor temperature</source>
+      <translation>传感器温度</translation>
+    </message>
+    <message>
+      <source>Processing tags from the file name</source>
+      <translation>文件名中的处理标签</translation>
+    </message>
+    <message>
+      <source>Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.</source>
+      <translation>勾选要放入视图名称的部分。拖动它们，或使用“上移”和“下移”来设置顺序。图像头信息中没有的部分会被省略。</translation>
+    </message>
+    <message>
+      <source>Separator:</source>
+      <translation>分隔符：</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>示例：</translation>
+    </message>
+    <message>
+      <source>If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.</source>
+      <translation>如果勾选了“天体”而图像没有天体名称，其视图将保留文件名。名称更改仅对今后打开的图像生效；已打开的视图保留原名称。</translation>
+    </message>
+    <message>
+      <source>Tick at least one part besides the processing tags.</source>
+      <translation>除处理标签外，请至少勾选一个部分。</translation>
+    </message>
+    <message>
+      <source>Underscore ( _ )</source>
+      <translation>下划线 ( _ )</translation>
+    </message>
+    <message>
+      <source>Hyphen ( - )</source>
+      <translation>连字符 ( - )</translation>
+    </message>
+    <message>
+      <source>Active image:</source>
+      <translation>当前图像：</translation>
+    </message>
+    <message>
+      <source>Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.</source>
+      <translation>文件名中出现的 starless、crop、drizzle 或 mask 等词，使无星副本不会与其主图像同名。</translation>
+    </message>
+    <message>
+      <source>(not enough in its header: keeps its file name)</source>
+      <translation>（头信息不足：保留其文件名）</translation>
+    </message>
+    <message>
+      <source>From the {0} header card.</source>
+      <translation>来自头信息卡 {0}。</translation>
+    </message>
+    <message>
+      <source>Object</source>
+      <translation>天体</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>滤镜</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>曝光</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>日期</translation>
+    </message>
+    <message>
+      <source>Telescope</source>
+      <translation>望远镜</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>相机</translation>
+    </message>
+    <message>
+      <source>Gain</source>
+      <translation>增益</translation>
+    </message>
+    <message>
+      <source>Binning</source>
+      <translation>像素合并</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>上移</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>下移</translation>
+    </message>
+    <message>
+      <source>Space</source>
+      <translation>空格</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>确定</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Restore Defaults</source>
+      <translation>恢复默认值</translation>
+    </message>
+  </context>
+  <context>
+    <name>RecombineLuminanceDialog</name>
+    <message>
+      <source>Recombine Luminance</source>
+      <translation>重新合成亮度</translation>
+    </message>
+    <message>
+      <source>Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.</source>
+      <translation>整幅图像的预览。鼠标滚轮缩放，拖动平移；在分屏模式下，拖动分隔线。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the preview and keep it fitted as the window is resized.</source>
+      <translation>使整幅图像适合预览，并在窗口大小改变时保持适合。</translation>
+    </message>
+    <message>
+      <source>Auto-stretch preview</source>
+      <translation>自动拉伸预览</translation>
+    </message>
+    <message>
+      <source>Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.</source>
+      <translation>拉伸预览，使线性（未拉伸）数据可见。仅用于显示：图像本身不会被拉伸。图像看起来是线性时默认开启。</translation>
+    </message>
+    <message>
+      <source>The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.</source>
+      <translation>其亮度将被替换的彩色图像。要使用其他图像，请单击该图像的窗口，然后重新打开“重新合成亮度”。</translation>
+    </message>
+    <message>
+      <source>Luminance weighting profile:
+Controls how R, G, B are weighted when computing/replacing Y.
+For sensor data, pick the matching sensor; Rec.709 is a safe default.</source>
+      <translation>亮度加权配置：
+控制计算/替换 Y 时 R、G、B 的权重。
+对于传感器数据，请选择匹配的传感器；Rec.709 是安全的默认值。</translation>
+    </message>
+    <message>
+      <source>Blend strength  (1.0 = full L replacement):</source>
+      <translation>混合强度  （1.0 = 完全替换 L）：</translation>
+    </message>
+    <message>
+      <source>▶  Advanced</source>
+      <translation>▶  高级</translation>
+    </message>
+    <message>
+      <source>Saturation boost  (0.0 = no change, applied before recombine):
+Enriches colour before L is placed — cannot skew the new luminance.
+Negative values desaturate.</source>
+      <translation>饱和度增强  （0.0 = 不变，在重新合成前应用）：
+在放置 L 之前增强颜色——不会使新的亮度产生偏差。
+负值会降低饱和度。</translation>
+    </message>
+    <message>
+      <source>Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):
+Blurs only Cb/Cr — preserves luma detail while reducing colour noise.
+Typical range: 0.5–3.0 px.</source>
+      <translation>色度降噪  （σ px，0.0 = 禁用，在重新合成前应用）：
+仅模糊 Cb/Cr——在降低色彩噪声的同时保留亮度细节。
+典型范围：0.5–3.0 px。</translation>
+    </message>
+    <message>
+      <source>Noise-floor pedestal  (0.05 = default 5% lift):
+Prevents near-zero hue skew in deep shadows.
+0.0 = disabled (pure linear scaling).</source>
+      <translation>噪声底基座  （0.05 = 默认提升 5%）：
+防止深暗部中接近零的色相偏移。
+0.0 = 禁用（纯线性缩放）。</translation>
+    </message>
+    <message>
+      <source>Highlight soft-knee  (0.0 = disabled):
+Compresses over-bright scaling to protect highlights.</source>
+      <translation>高光软拐点  （0.0 = 禁用）：
+压缩过亮的缩放以保护高光。</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>应用</translation>
+    </message>
+    <message>
+      <source>Recombine the full-resolution image as one undoable step, then close.</source>
+      <translation>以一个可撤销步骤对全分辨率图像进行重新合成，然后关闭。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>正在应用…</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.</source>
+      <translation>重新合成亮度会将亮度图像放入彩色图像中，而此图像为单色。请单击一幅彩色（RGB）图像，然后重新运行。</translation>
+    </message>
+    <message>
+      <source>Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.</source>
+      <translation>重新合成亮度需要另一幅已打开的图像作为亮度（L），通常为单色图像，但当前没有打开的图像。</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Luminance source:</source>
+      <translation>亮度来源：</translation>
+    </message>
+    <message>
+      <source>▼  Advanced</source>
+      <translation>▼  高级</translation>
+    </message>
+    <message>
+      <source>No luminance image is open. Open one to use as the source.</source>
+      <translation>没有打开的亮度图像。请打开一幅用作来源。</translation>
+    </message>
+    <message>
+      <source>Updating preview…</source>
+      <translation>正在更新预览…</translation>
+    </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。</translation>
+    </message>
+    <message>
+      <source>Active window has no image.</source>
+      <translation>活动窗口中没有图像。</translation>
+    </message>
+    <message>
+      <source>Target image: {0}</source>
+      <translation>目标图像：{0}</translation>
+    </message>
+    <message>
+      <source>Open Luminance Image…</source>
+      <translation>打开亮度图像…</translation>
+    </message>
+    <message>
+      <source>Opens the L image, then comes back here to recombine it.</source>
+      <translation>打开 L 图像，然后返回此处进行重新合成。</translation>
+    </message>
+    <message>
+      <source>Preview failed: {0}</source>
+      <translation>预览失败：{0}</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>失败：{0}</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>拖到画布上以使用这些完全相同的设置（包括亮度来源）创建“重新合成亮度”快捷方式。
+直接拖放到图像上即可无头应用。</translation>
     </message>
   </context>
 </TS>

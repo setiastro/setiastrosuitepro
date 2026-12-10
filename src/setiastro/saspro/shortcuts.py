@@ -1259,6 +1259,9 @@ def _preset_opener_for_command(command_id: str):
     if command_id == "banding_blaster":
         from setiastro.saspro.banding_blaster import open_banding_blaster_with_preset
         return open_banding_blaster_with_preset
+    if command_id == "recombine_luminance":
+        from setiastro.saspro.luminancerecombine_dialog import open_recombine_luminance_with_preset
+        return open_recombine_luminance_with_preset
     if command_id == "export_fits":
         from setiastro.saspro.export_fits import open_export_fits_with_preset
         return open_export_fits_with_preset
@@ -2189,18 +2192,43 @@ class ShortcutCanvas(QWidget):
 
     def open_dropped_files(self, md) -> bool:
         """Open the image files in a drop (and those inside dropped folders),
-        through File > Open's own routine. Views send their file drops here
-        too (subwindow.ImageSubWindow). False if nothing could be opened."""
+        through File > Open's own routine, and offer to add dropped .py files
+        to the Scripts menu (Scripts > Add Script...'s routine). Views send
+        their file drops here too (subwindow.ImageSubWindow). False if nothing
+        could be opened."""
         paths = self._collect_openable_files_from_urls(md)
-        opener = getattr(self._mgr.mw, "_open_image_paths", None)
-        if not paths or not callable(opener):
-            return False
+        scripts = self._dropped_scripts(md)
+        mw = self._mgr.mw
+        opener = getattr(mw, "_open_image_paths", None)
+        adder = getattr(getattr(mw, "scriptman", None), "add_script_files", None)
+        handled = False
         # Opened after the drop returns: Explorer and Finder wait inside the
         # drop until it does, so a big file or an error box would freeze them.
         # (Opening inline here also let one unreadable file raise out of the
         # drop -- a crash box -- and skip every file after it.)
-        QTimer.singleShot(0, lambda: opener(paths))
-        return True
+        if paths and callable(opener):
+            QTimer.singleShot(0, lambda: opener(paths))
+            handled = True
+        if scripts and callable(adder):
+            QTimer.singleShot(0, lambda: adder(scripts))
+            handled = True
+        return handled
+
+    @staticmethod
+    def _dropped_scripts(md) -> list[str]:
+        """.py files dropped themselves (a dropped folder's .py files are not
+        scripts someone meant to add)."""
+        if not md.hasUrls():
+            return []
+        out = []
+        for u in md.urls():
+            if not u.isLocalFile():
+                continue
+            p = u.toLocalFile()
+            if (p.lower().endswith(".py") and os.path.isfile(p)
+                    and not is_appledouble(p)):
+                out.append(p)
+        return out
 
     def contextMenuEvent(self, e):
         menu = QMenu(self)
@@ -2285,6 +2313,8 @@ class ShortcutCanvas(QWidget):
                 return True  # we'll scan it on drop
             if self._is_openable_path(p):
                 return True
+            if p.lower().endswith(".py") and not is_appledouble(p):
+                return True  # a script: offered for the Scripts menu
         return False
 
     def _collect_openable_files_from_urls(self, md) -> list[str]:

@@ -25850,3 +25850,319 @@ _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_08_STACKING_FILTER_CHECKS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# Scripts > Add Script..., .py drops, sample-script message (2026-12-08)
+_ADDITIONS_2026_12_08_ADD_SCRIPT = {
+    'ScriptManager': {
+        "the Scripts menu skips files whose names start with '_' or '.'": "“脚本”菜单会跳过文件名以 '_' 或 '.' 开头的文件",
+        "Python can't read it (line {0}: {1})": 'Python 无法读取（第 {0} 行：{1}）',
+        'it could not be read ({0})': '无法读取（{0}）',
+        'it has no run(ctx) function, which is what the Scripts menu calls': '其中没有 run(ctx) 函数，而“脚本”菜单调用的正是它',
+        'Add Script': '添加脚本',
+        'it is not a file': '不是文件',
+        'Nothing was added. A SASpro script is a .py file with a run(ctx) function.\n\n{0}': '未添加任何内容。SASpro 脚本是带有 run(ctx) 函数的 .py 文件。\n\n{0}',
+        'Add {0} to the Scripts menu?': '将 {0} 添加到“脚本”菜单？',
+        'Add these {0} scripts to the Scripts menu?\n{1}': '将这 {0} 个脚本添加到“脚本”菜单？\n{1}',
+        'A script is a Python program: it can do anything SASpro can do on this computer. Add scripts only from people you trust.': '脚本是 Python 程序：凡是 SASpro 能在这台计算机上做的事，它都能做。只添加你信任的人提供的脚本。',
+        'Your Scripts folder already has a different {0}. Adding replaces it.': '你的脚本文件夹中已有另一个 {0}。添加后将替换它。',
+        'Not added:\n{0}': '未添加：\n{0}',
+        'Add and Run': '添加并运行',
+        'Copies it to your Scripts folder, then runs it.': '将其复制到脚本文件夹，然后运行。',
+        'Add': '添加',
+        'Copies it to your Scripts folder. Run it any time from the Scripts menu.': '将其复制到脚本文件夹。之后可随时从“脚本”菜单运行。',
+        'Add Scripts': '添加脚本',
+        'Copies them to your Scripts folder.': '将它们复制到脚本文件夹。',
+        'Cancel': '取消',
+        'These could not be copied to your Scripts folder:\n{0}': '以下文件无法复制到脚本文件夹：\n{0}',
+        '{0} is in your Scripts folder, but SASpro could not load it. The error is in the log.': '{0} 已在脚本文件夹中，但 SASpro 无法加载它。错误信息见日志。',
+        'Added to Scripts & Workflows > Scripts: {0}': '已添加到 脚本与工作流程 > 脚本：{0}',
+        'They are in the Scripts menu, under Samples.': '它们位于“脚本”菜单的 Samples 下。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Add Script...': '添加脚本...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': '将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。',
+        'Add Script': '添加脚本',
+        'Python scripts (*.py)': 'Python 脚本 (*.py)',
+    },
+    'ToolbarMixin': {
+        'Add Script...': '添加脚本...',
+        'Add a script (.py file) to this menu. Dropping a .py file on SASpro does the same.': '将脚本（.py 文件）添加到此菜单。把 .py 文件拖放到 SASpro 上也可以。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_ADD_SCRIPT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking Suite - one filter under two names (question after adding lights, pre-run check).
+_ADDITIONS_2026_12_08_FILTER_GROUPING = {
+    'StackingPreRun': {
+        "'{0}' and '{1}' may be one filter": '“{0}”和“{1}”可能是同一个滤镜',
+        "'{0}' says the filter is dual-band but not which lines it passes, so it may be the {1} filter under another name, or a different dual-band filter.": '“{0}”表明这是双窄带滤镜，但没有说明它通过哪些谱线，所以它可能是换了名字的 {1} 滤镜，也可能是另一种双窄带滤镜。',
+        'Neither name says which lines its dual-band filter passes, so they may be one filter written two ways, or two different filters.': '两个名称都没有说明其双窄带滤镜通过哪些谱线，所以它们可能是同一个滤镜的两种写法，也可能是两个不同的滤镜。',
+        'Both name a {0} filter, written two different ways: one filter named by two capture programs, or two different filters.': '两者都表示 {0} 滤镜，只是写法不同：可能是两个拍摄软件对同一个滤镜的命名，也可能是两个不同的滤镜。',
+        'Loaded: {0}.': '已加载：{0}。',
+        'Stacked together they make one master. Kept apart, each name makes its own.': '合并叠加会得到一个主帧；分开则每个名称各得到一个主帧。',
+        'Run anyway to keep them apart.': '照常运行则保持分开。',
+        'Stack Them Together': '合并叠加',
+        'Groups both names as one filter, for as long as these lights stay loaded.': '只要这些亮场仍处于加载状态，就把两个名称归为同一个滤镜。',
+    },
+    'StackingSuiteDialog': {
+        'One Filter or Two?': '一个滤镜还是两个？',
+        "Are '{0}' and '{1}' the same filter?": '“{0}”和“{1}”是同一个滤镜吗？',
+        'Same Filter: Stack Together': '同一滤镜：合并叠加',
+        "One group, named '{0}'.": '一个组，名为“{0}”。',
+        'Different Filters: Keep Apart': '不同滤镜：保持分开',
+        'One master for each name.': '每个名称各一个主帧。',
+        'Decide Later': '稍后决定',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_FILTER_GROUPING.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Stacking pre-run window - master lists for mismatched darks / flats, warnings checkbox wording.
+_ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS = {
+    'StackingPreRun': {
+        '{0:g} s': '{0:g} 秒',
+        'gain {0:g}': '增益 {0:g}',
+        'A loaded master matches these frames: pick it in the list.': '已加载的主帧中有一个与这些帧匹配：请在列表中选择它。',
+        'No loaded master dark is {0}. Build one from darks shot that way, or run anyway with this one.': '没有已加载的主暗场符合 {0}。请用这样拍摄的暗场生成一个，或者仍用当前这个运行。',
+        'No loaded master flat is {0}. Build one from flats shot that way, or run anyway with this one.': '没有已加载的主平场符合 {0}。请用这样拍摄的平场生成一个，或者仍用当前这个运行。',
+        'A dark from another exposure, gain or temperature takes off the wrong amount of dark current, so hot pixels and amp glow are left behind or dug out. Pick another master below, or run anyway with the ones shown.': '曝光、增益或温度不同的暗场会减去错误的暗电流，热像素和放大器辉光会残留或被过度减去。请在下方选择其他主暗场，或者用当前显示的主暗场照常运行。',
+        'A flat from another filter, size or gain corrects the wrong vignetting and dust. Pick another master below, or run anyway with the ones shown.': '滤镜、尺寸或增益不同的平场会校正错误的暗角和灰尘。请在下方选择其他主平场，或者用当前显示的主平场照常运行。',
+        'These may cost this stack quality. Fix them here, or leave them as they are.': '以下各项可能会降低本次叠加的质量。请在此修复，或保持原样。',
+        'These may cost this stack quality. Fix them here, or run anyway to stack as things are.': '以下各项可能会降低本次叠加的质量。请在此修复，或仍然运行，按现状叠加。',
+        'Show these warnings before each run': '每次运行前显示这些警告',
+        'Untick to start runs without this window. The Pipeline page still lists these warnings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': '取消勾选后，运行将直接开始，不再显示此窗口。“流程”页面仍会在“运行完整流程”下方列出这些警告。可在“叠加设置 > 常规”中重新开启。',
+    },
+    'StackingSuiteDialog': {
+        'Warn about problems before each run': '每次运行前提示问题',
+        "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, SASpro lists what would cost this\nstack quality (ESD or Kappa-Sigma on too few frames, no rejection, SNR\nweighting, bias subtracted twice, a master dark or flat that doesn't match\nits lights…), each with a way to fix it.\n\nOff: runs start straight away. The Pipeline page still lists them.": '在“运行完整流程”、“校准亮场”、“配准并集成图像”或\n“跳过配准并集成”开始之前，SASpro 会列出可能降低本次叠加\n质量的问题（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、SNR 加权、\n偏置场被减去两次、与亮场不匹配的主暗场或主平场…），\n每项都附带修复方法。\n\n关闭：直接开始运行。“流程”页面仍会列出这些问题。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_PRERUN_MASTER_PICKS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-08: Sub review - what happens to the red subs (keep / move / delete / Blink); Auto dark by measured level badge.
+_ADDITIONS_2026_12_08_SUB_REVIEW_FATE = {
+    'SubRejectionDialog': {
+        'Red subs:': '红色子帧：',
+        'Keep the files, leave them out of this stack (recommended)': '保留文件，仅从此次叠加中排除（推荐）',
+        'Move them to a folder after stacking': '叠加完成后移动到文件夹',
+        'Delete them permanently after stacking': '叠加完成后永久删除',
+        'Stop stacking and look at them in Blink': '停止叠加并在 Blink 中查看',
+        "What happens to the red subs.\nKeep: left out of this stack only; the files stay where they are.\nMove / Delete: done once the stack is written, to the original light files and SASpro's calibrated copies of them.\nBlink: stops this run and opens every sub shown here in Blink, the red ones flagged.": '红色子帧如何处理。\n保留：仅从此次叠加中排除；文件留在原处。\n移动 / 删除：在叠加结果写出后执行，作用于原始亮场文件及 SASpro 的校准副本。\nBlink：停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。',
+        'Stop and Open Blink': '停止并打开 Blink',
+        'Stop this run and open every sub shown here in Blink, the red ones flagged. The red subs leave the Image Integration list: send back any you want with → Stacking: Integration, then run again.': '停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。红色子帧会离开图像集成列表：用 → 堆叠：整合 把想要的送回，然后重新运行。',
+        "Leave the red subs out of this stack, then move them to a folder you pick once the stack is written: the original light files and SASpro's calibrated copies. Cancel stacks every sub.": '将红色子帧排除在此次叠加之外，并在叠加结果写出后移动到您选择的文件夹：原始亮场文件及 SASpro 的校准副本。取消 则叠加所有子帧。',
+        "Leave the red subs out of this stack, then delete them once the stack is written: the original light files and SASpro's calibrated copies. There is no undo. Cancel stacks every sub.": '将红色子帧排除在此次叠加之外，并在叠加结果写出后删除：原始亮场文件及 SASpro 的校准副本。此操作无法撤销。取消 则叠加所有子帧。',
+        'Move the Red Subs To': '将红色子帧移动到',
+        'Delete Red Subs': '删除红色子帧',
+        "Delete the {0} red sub(s) permanently once this stack is written?\n\nThe original light files go, and SASpro's calibrated copies of them. There is no undo.": '在此次叠加结果写出后永久删除这 {0} 个红色子帧？\n\n原始亮场文件及 SASpro 的校准副本都会被删除。此操作无法撤销。',
+        'Delete After Stacking': '叠加后删除',
+        'The stack leaves them out either way.': '无论如何，此次叠加都会排除它们。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged, and they are off the Image Integration list. To stack one after all, select it and click here. Frames you move or delete from the right-click menu leave the Stacking Suite's lists too. Then run the stack again.": '红色子帧已标记，并已离开图像集成列表。如仍要叠加其中一个，选中它后点击这里。通过右键菜单移动或删除的帧也会离开 Stacking Suite 的列表。然后重新运行叠加。',
+        'Sub review: below the red line': '子帧审阅：低于红线',
+        '✓ auto, by measured dark level': '✓ 自动，按实测暗场电平',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_08_SUB_REVIEW_FATE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink send-back after the sub review decides each filter; Blink sends skip flagged frames when nothing is selected.
+_ADDITIONS_2026_12_09_BLINK_SEND_BACK = {
+    'SubRejectionDialog': {
+        "Stop this run and open every sub shown here in Blink, the red ones flagged. Flag or remove the subs you don't want there, then send the rest back with → Stacking: Integration: for each filter you send, the subs sent are the ones stacked. Then run again.": '停止本次运行，并在 Blink 中打开此处显示的所有子帧，红色的已标记。在那里标记或移除不需要的子帧，然后用 → 堆叠：整合 把其余的送回：对每个送回的滤镜，送回的子帧就是要叠加的子帧。然后重新运行。',
+    },
+    'StackingSuiteDialog': {
+        "The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.": '红色子帧已标记。标记 (F) 或移除不需要的子帧，然后点击这里：未选中任何项时，所有未标记的子帧都会送回；也可以选中要送回的子帧。对每个送回的滤镜，送回的子帧就是要叠加的子帧，其余的会离开 Stacking Suite 的列表（文件不受影响）。只送回红色子帧只会把它们加回列表。然后重新运行叠加。',
+    },
+    'BlinkComparatorPro': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。',
+    },
+    'BlinkTab': {
+        "Send the selected frames to the Stacking Suite → Light tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 亮场选项卡。未选中任何项时，发送所有未标记的帧。',
+        "Send the selected frames to the Stacking Suite → Image Integration tab. With none selected, every frame that isn't flagged.": '将所选帧发送到 Stacking Suite → 图像集成选项卡。未选中任何项时，发送所有未标记的帧。',
+        'Nothing to send: every frame here is flagged. Select the frames to send, or unflag some (F).': '没有可发送的帧：这里的每一帧都已标记。请选择要发送的帧，或取消部分帧的标记 (F)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_SEND_BACK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blink Select Directory 'Lights only'; right-click a heading acts on all of its frames (instruction line reworded).
+_ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS = {
+    'BlinkComparatorPro': {
+        'Lights only': '仅亮场',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。',
+        'No Light Frames': '没有亮场帧',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': '此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？',
+        'Load Them': '加载它们',
+        'Loads these frames this time. Lights only stays on.': '仅本次加载这些帧。“仅亮场”保持勾选。',
+        'No light frames in that folder.': '该文件夹中没有亮场帧。',
+        "Lights only: skipped 1 frame that isn't a light.": '仅亮场：跳过了 1 个非亮场帧。',
+        "Lights only: skipped {0} frames that aren't lights.": '仅亮场：跳过了 {0} 个非亮场帧。',
+        'Checking frame types…': '正在检查帧类型…',
+        '{0} — 1 frame': '{0} — 1 帧',
+        '{0} — {1} frames': '{0} — {1} 帧',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': '单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。\n右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。',
+    },
+    'BlinkTab': {
+        'Lights only': '仅亮场',
+        "Select Directory loads only light frames: flats, darks, bias frames and masters in the folder are left out. A frame's type comes from its header (IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, Bias), then its file name. A frame nothing identifies is loaded.": '“选择目录”只加载亮场帧：文件夹中的平场、暗场、偏置场和主校准帧会被跳过。帧的类型先看文件头 (IMAGETYP)，再看它所在子文件夹的名称 (Lights、Flats、Darks、Bias)，最后看文件名。无法识别类型的帧会被加载。',
+        'No Light Frames': '没有亮场帧',
+        'None of the {0} frames in this folder is a light: they are flats, darks, bias frames or masters, and Lights only is on. Load them anyway?': '此文件夹中的 {0} 帧都不是亮场：它们是平场、暗场、偏置场或主校准帧，而“仅亮场”已勾选。仍要加载吗？',
+        'Load Them': '加载它们',
+        'Loads these frames this time. Lights only stays on.': '仅本次加载这些帧。“仅亮场”保持勾选。',
+        'No light frames in that folder.': '该文件夹中没有亮场帧。',
+        "Lights only: skipped 1 frame that isn't a light.": '仅亮场：跳过了 1 个非亮场帧。',
+        "Lights only: skipped {0} frames that aren't lights.": '仅亮场：跳过了 {0} 个非亮场帧。',
+        'Checking frame types…': '正在检查帧类型…',
+        '{0} — 1 frame': '{0} — 1 帧',
+        '{0} — {1} frames': '{0} — {1} 帧',
+        'Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\nRight-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.': '单击列表中的帧即可查看。按 F 标记或取消标记；空格键播放和暂停。\n右键单击帧可进行重命名、移动、删除等操作；右键单击标题则对其下所有帧执行这些操作。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLINK_LIGHTS_HEADINGS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Smart view naming - Customize dialog (parts, order, separator).
+_ADDITIONS_2026_12_09_SMART_NAMING = {
+    'SettingsDialog': {
+        "When checked, newly loaded views are named from the FITS header,\ne.g. 'ngc660galaxy_G' from OBJECT=ngc660galaxy + FILTER=G, instead\nof using the raw filename like\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'.\n\nUncheck to show the full filename as the view title (previous\nbehaviour). Only affects new loads — existing open views keep\ntheir current titles.\n\nCustomize chooses what goes into the name and in what order.": "勾选后，新加载的视图将根据 FITS 头信息命名，\n例如根据 OBJECT=ngc660galaxy + FILTER=G 命名为 'ngc660galaxy_G'，\n而不是使用原始文件名，如\n'MasterLight_ngc660galaxy_G_-_180s_G121_8307x5657_65stacked'。\n\n取消勾选则以完整文件名作为视图标题（之前的\n行为）。仅影响新加载的视图 — 已打开的视图保持\n其当前标题。\n\n“自定义”用于选择名称包含哪些部分及其顺序。",
+        'Customize...': '自定义...',
+        "Choose what goes into a view's name (object, filter, exposure,\nframes stacked, date, camera, ...), in what order, and the\nseparator between them.": '选择视图名称包含哪些部分（天体、滤镜、曝光、\n叠加帧数、日期、相机……）、它们的顺序，以及\n各部分之间的分隔符。',
+    },
+    'SmartNamingDialog': {
+        'Smart View Naming': '智能视图命名',
+        'Frames stacked': '叠加帧数',
+        'Total integration': '总积分时间',
+        'Sensor temperature': '传感器温度',
+        'Processing tags from the file name': '文件名中的处理标签',
+        "Tick the parts to put in a view's name. Drag them, or use Move Up and Move Down, to set the order. A part the image's header doesn't have is left out.": '勾选要放入视图名称的部分。拖动它们，或使用“上移”和“下移”来设置顺序。图像头信息中没有的部分会被省略。',
+        'Separator:': '分隔符：',
+        'Example:': '示例：',
+        'If Object is ticked and an image has no object name, its view keeps the file name. Names change for images opened from now on; open views keep theirs.': '如果勾选了“天体”而图像没有天体名称，其视图将保留文件名。名称更改仅对今后打开的图像生效；已打开的视图保留原名称。',
+        'Tick at least one part besides the processing tags.': '除处理标签外，请至少勾选一个部分。',
+        'Underscore ( _ )': '下划线 ( _ )',
+        'Hyphen ( - )': '连字符 ( - )',
+        'Active image:': '当前图像：',
+        "Words such as starless, crop, drizzle or mask found in the file name, so a starless copy doesn't get its master's name.": '文件名中出现的 starless、crop、drizzle 或 mask 等词，使无星副本不会与其主图像同名。',
+        '(not enough in its header: keeps its file name)': '（头信息不足：保留其文件名）',
+        'From the {0} header card.': '来自头信息卡 {0}。',
+        'Object': '天体',
+        'Filter': '滤镜',
+        'Exposure': '曝光',
+        'Date': '日期',
+        'Telescope': '望远镜',
+        'Camera': '相机',
+        'Gain': '增益',
+        'Binning': '像素合并',
+        'Move Up': '上移',
+        'Move Down': '下移',
+        'Space': '空格',
+        'OK': '确定',
+        'Cancel': '取消',
+        'Restore Defaults': '恢复默认值',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_SMART_NAMING.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Blemish Blaster's new heal rebuilds everything inside the circle; in Blemish mode Feather is a soft band outside it.
+_ADDITIONS_2026_12_09_BLEMISH_HEAL = {
+    'BlemishBlasterDialogPro': {
+        'Brush size in image pixels, shown as the red circle on the preview (Blemish and Eraser modes). A Blemish heal rebuilds everything inside the circle. Keys [ and ] change it by 2 px.': '画笔大小，以图像像素为单位，在预览上显示为红色圆圈（瑕疵模式和橡皮擦模式）。瑕疵修复会重建圆圈内的一切。按 [ 和 ] 键可按 2 px 调整。',
+        'Soft edge, as a share of the brush size. Blemish: everything inside the red circle is rebuilt, and a band out to the dotted circle fades back to the original. Raise it when a glow or halo around the defect leaves a visible disc; 0% stops at the circle. Eraser and Linear Blaster: the soft edge of the brush or band; 0% = hard edge, 100% = fades all the way from the center.': '柔化边缘，占画笔大小的比例。瑕疵模式：红色圆圈内的一切都会重建，而延伸到虚线圆圈的一圈区域会渐变回原图。如果缺陷周围的辉光或光晕留下可见的圆盘，请调高此值；0% 则恰好止于圆圈。橡皮擦和 Linear Blaster：画笔或线条带的柔化边缘；0% = 硬边，100% = 从中心一直渐隐。',
+        'Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.': '修复任何可以圈住的东西（灰尘斑点、残留星点、反射、污迹或短条纹）：在预览上单击它。圆圈内的一切都会根据周围的图像重建，并与边缘、纹理和颗粒相匹配。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_BLEMISH_HEAL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Lunar Solver tints the maria blue (LROC mare map).
+_ADDITIONS_2026_12_09_LUNAR_MARIA = {
+    'LunarSolverDialog': {
+        'Tint the maria blue': '将月海着色为蓝色',
+        "Tint the maria light blue, from the LROC map of the lunar maria (Nelson et al., 2014).\nGaps in the tint are highland islands and crater ejecta inside a mare.\nOnly the sunlit part is tinted unless 'Label the unlit side too' is checked.\nCreate Annotated Image draws it in.": '用浅蓝色填充月海，数据来自 LROC 月海分布图（Nelson 等，2014）。\n着色中的空缺是月海内部的高地岛和环形山溅射物。\n除非勾选“同时标注未受光照的一侧”，否则只为受光照的部分着色。\n“创建标注图像”会将其绘入副本。',
+        'Crater circles': '环形山圆圈',
+        'Draw the rim of each labelled crater as a yellow circle, foreshortened toward the limb.\nOff: the names stay, without the circles. Create Annotated Image follows this too.': '将每个已标注环形山的边缘绘制为黄色圆圈，越靠近月缘越扁。\n关闭时：保留名称，不画圆圈。“创建标注图像”同样遵循此设置。',
+        'Maria borders': '月海边界',
+        "Outline the maria in blue, from the same LROC map as the tint, with or without the tint.\nOnly the sunlit part is outlined unless 'Label the unlit side too' is checked.": '用蓝色勾勒月海边界，数据与着色来自同一 LROC 分布图，可与着色一起或单独使用。\n除非勾选“同时标注未受光照的一侧”，否则只勾勒受光照的部分。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_LUNAR_MARIA.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance gets its own dialog with a live preview.
+_ADDITIONS_2026_12_09_RECOMBINE_PREVIEW = {
+    'RecombineLuminanceDialog': {
+        'Recombine Luminance': '重新合成亮度',
+        'Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, drag the divider line.': '整幅图像的预览。鼠标滚轮缩放，拖动平移；在分屏模式下，拖动分隔线。',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Fit the whole image in the preview and keep it fitted as the window is resized.': '使整幅图像适合预览，并在窗口大小改变时保持适合。',
+        'Auto-stretch preview': '自动拉伸预览',
+        'Stretch the preview so linear (unstretched) data is visible. Display only: the image itself is never stretched. On when the image looks linear.': '拉伸预览，使线性（未拉伸）数据可见。仅用于显示：图像本身不会被拉伸。图像看起来是线性时默认开启。',
+        'The color image whose luminance is replaced. To use another one, click its window and open Recombine Luminance again.': '其亮度将被替换的彩色图像。要使用其他图像，请单击该图像的窗口，然后重新打开“重新合成亮度”。',
+        'Luminance weighting profile:\nControls how R, G, B are weighted when computing/replacing Y.\nFor sensor data, pick the matching sensor; Rec.709 is a safe default.': '亮度加权配置：\n控制计算/替换 Y 时 R、G、B 的权重。\n对于传感器数据，请选择匹配的传感器；Rec.709 是安全的默认值。',
+        'Blend strength  (1.0 = full L replacement):': '混合强度  （1.0 = 完全替换 L）：',
+        '▶  Advanced': '▶  高级',
+        'Saturation boost  (0.0 = no change, applied before recombine):\nEnriches colour before L is placed — cannot skew the new luminance.\nNegative values desaturate.': '饱和度增强  （0.0 = 不变，在重新合成前应用）：\n在放置 L 之前增强颜色——不会使新的亮度产生偏差。\n负值会降低饱和度。',
+        'Chrominance NR  (σ px, 0.0 = disabled, applied before recombine):\nBlurs only Cb/Cr — preserves luma detail while reducing colour noise.\nTypical range: 0.5–3.0 px.': '色度降噪  （σ px，0.0 = 禁用，在重新合成前应用）：\n仅模糊 Cb/Cr——在降低色彩噪声的同时保留亮度细节。\n典型范围：0.5–3.0 px。',
+        'Noise-floor pedestal  (0.05 = default 5% lift):\nPrevents near-zero hue skew in deep shadows.\n0.0 = disabled (pure linear scaling).': '噪声底基座  （0.05 = 默认提升 5%）：\n防止深暗部中接近零的色相偏移。\n0.0 = 禁用（纯线性缩放）。',
+        'Highlight soft-knee  (0.0 = disabled):\nCompresses over-bright scaling to protect highlights.': '高光软拐点  （0.0 = 禁用）：\n压缩过亮的缩放以保护高光。',
+        'Apply': '应用',
+        'Recombine the full-resolution image as one undoable step, then close.': '以一个可撤销步骤对全分辨率图像进行重新合成，然后关闭。',
+        'Close': '关闭',
+        'Applying…': '正在应用…',
+        'Recombine Luminance puts a luminance image into a color image, and this image is mono. Click a color (RGB) image, then run it again.': '重新合成亮度会将亮度图像放入彩色图像中，而此图像为单色。请单击一幅彩色（RGB）图像，然后重新运行。',
+        'Recombine Luminance needs a second open image to use as the luminance (L), usually a mono one, and none is open.': '重新合成亮度需要另一幅已打开的图像作为亮度（L），通常为单色图像，但当前没有打开的图像。',
+        'Fit': '适应',
+        'Luminance source:': '亮度来源：',
+        '▼  Advanced': '▼  高级',
+        'No luminance image is open. Open one to use as the source.': '没有打开的亮度图像。请打开一幅用作来源。',
+        'Updating preview…': '正在更新预览…',
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': '此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。',
+        'Active window has no image.': '活动窗口中没有图像。',
+        'Target image: {0}': '目标图像：{0}',
+        'Open Luminance Image…': '打开亮度图像…',
+        'Opens the L image, then comes back here to recombine it.': '打开 L 图像，然后返回此处进行重新合成。',
+        'Preview failed: {0}': '预览失败：{0}',
+        'Failed: {0}': '失败：{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_PREVIEW.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: Recombine Luminance preset grip.
+_ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
+    'RecombineLuminanceDialog': {
+        'Drag to the canvas to create a Recombine Luminance shortcut with these exact settings, including the luminance source.\nDrop directly on an image to apply them headlessly.': '拖到画布上以使用这些完全相同的设置（包括亮度来源）创建“重新合成亮度”快捷方式。\n直接拖放到图像上即可无头应用。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
