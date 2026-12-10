@@ -1,10 +1,10 @@
 {
-  "version": "2.2.2",
+  "version": "2.2.3",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.2/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.2.2\nMostly bug fixes, led by Cosmic Clarity: Sharpen and Denoise could lay a black grid over the whole image when tiles overlapped by less than 32 px, and Stellar Correction did it at any Overlap of 10 % or less. The Narrowband Channel Extractor's Calibrate and the Stacking Suite's Advanced Dual NB Split are rebuilt: Calibrate's matrix moved with the star count, and the advanced split was in effect the plain R/G split. The Stacking Suite now warns when a dual-band split would mis-stack some lights, and when master darks or flats don't match their lights. Image windows show the image's filter. Variable Stars & Exoplanets debayers with Bilinear by default and checks the target before transforming a band. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.2.3\nFixes three Mac problems: SASpro closing at every start on some Macs with a font error, and on Apple Silicon, hangs, crashes and red or blue lines after ADBE and Survey Gradient. The installed apps start faster on every platform. In the Stacking Suite, the sub review can move, delete or hand the subs below its red line to Blink, one filter written two ways (Ha and H-alpha) stacks as one, and Auto picks master darks by measured dark level. Blink skips calibration frames when loading a folder, and its culls carry over to the Stacking Suite. Blemish Blaster has a new heal that keeps the grain, Recombine Luminance has a live preview, and the Lunar Solver outlines the maria. Scripts can be added from the menu or by dropping a .py file, and Smart view naming can be customized. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
