@@ -49,6 +49,15 @@ active mask and applied as a &ldquo;Stars Removed&rdquo; step, and &mdash; if yo
 ask for it &mdash; a stars-only image opens as a new <code>_stars</code>
 document.</p>
 
+<h3>StarXTerminator masks</h3>
+<p>For StarXTerminator in the separate <b>RC-Astro Tools</b> dialog, the active
+mask is captured when processing starts. Black protects, white applies full
+star removal, and gray blends the result. Invert the mask to swap protected and
+processed areas. Fully protected areas contribute no stars to the optional
+stars-only image.</p>
+<p>RC-Astro clips input to [0, 1]. Protection uses this clipped input, so values
+outside that range are not preserved.</p>
+
 <h3>SyQon Starless</h3>
 <div class="credit">SyQon's starless models (Nadir, Axiom V2 / V2.1 / V2.2 / V3,
 Signal 1.0) are SyQon's own, obtained from SyQon &mdash; SASpro integrates them.
