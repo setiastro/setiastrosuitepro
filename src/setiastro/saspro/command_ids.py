@@ -18,7 +18,7 @@ so tools that are NOT replayable steps are intentionally omitted here:
     project_new/save/load, view_bundles, function_bundles, zoom_1_1, autostretch
     (export_fits IS a replayable bundle step — see aliases below)
   - masks / interactive: create_mask, invert_mask, remove_mask, show_mask,
-    hide_mask, blemish_blaster, clone_stamp, signature positioning, star_spikes,
+    hide_mask, blemish_blaster, halo_blaster, clone_stamp, signature positioning, star_spikes,
     astrospike, slap, mosaic_master, surface_mosaic, planet_projection, flythrough
   - not-yet-headless single-image edits (add when they gain a headless path):
     ppp, freqsep, selective_color, selective_lum, mono_to_rgb, nbtorgb,

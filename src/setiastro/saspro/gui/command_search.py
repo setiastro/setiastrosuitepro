@@ -17,6 +17,7 @@ MAX_QUERY_LENGTH = 256
 SEARCH_ALIASES = {
     "act_srgc": ("SRGC",),
     "act_ghs": ("GHS", "UHS"),
+    "act_halo_blaster": ("halo removal", "star halo", "ghost reflection"),
 }
 
 

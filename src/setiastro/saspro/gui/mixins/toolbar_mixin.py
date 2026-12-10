@@ -36,7 +36,7 @@ from setiastro.saspro.resources import (
     signature_icon_path, livestacking_path, quickstack_path, convoicon_path, spcc_icon_path, atlas_path,flythrough_path, unwarp_path,
     exoicon_path, peeker_icon, dse_icon_path, isophote_path, statstretch_path,resizecanvas_path,nbextract_icon,
     starstretch_path, curves_path, disk_path, uhs_path, blink_path, ppp_path, narrowbandnormalization_path,
-    nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
+    nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, haloblaster_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wims_path, wimi_path, linearfit_path, snr_path,
     debayer_path, aberration_path, functionbundles_path, viewbundles_path, planetarystacker_path,syqon_path,rcastro_path,sssc_path,
     workflowassistant_path, runworkflow_path,
@@ -255,6 +255,7 @@ class ToolbarMixin:
         tb_fn.addAction(self.act_pixelmath)
         tb_fn.addAction(self.act_signature)
         tb_fn.addAction(self.act_halobgon)
+        tb_fn.addAction(self.act_halo_blaster)
         tb_fn.addAction(self.act_star_spikes)      # on Star Stuff until 1.24.8
         tb_fn.addAction(self.act_astrospike)
 
@@ -1980,6 +1981,11 @@ class ToolbarMixin:
         self.act_halobgon.setStatusTip(self.tr("Remove those pesky halos around your stars"))
         self.act_halobgon.triggered.connect(self._open_halo_b_gon)
 
+        self.act_halo_blaster = QAction(QIcon(haloblaster_path), self.tr("Halo Blaster..."), self)
+        self.act_halo_blaster.setIconVisibleInMenu(True)
+        self.act_halo_blaster.setStatusTip(self.tr("Measure a star halo under an ellipse and subtract it, with live preview"))
+        self.act_halo_blaster.triggered.connect(self._open_halo_blaster)
+
         self.act_image_combine = QAction(QIcon(imagecombine_path), self.tr("Image Combine..."), self)
         self.act_image_combine.setIconVisibleInMenu(True)
         self.act_image_combine.setStatusTip(self.tr("Blend two open images (replace A or create new)"))
@@ -2510,6 +2516,7 @@ class ToolbarMixin:
         reg("pixel_math", self.act_pixelmath)
         reg("signature_insert", self.act_signature) 
         reg("halo_b_gon", self.act_halobgon)
+        reg("halo_blaster", self.act_halo_blaster)
         reg("planetary_stacker", self.act_planetary_stacker)
         reg("multiscale_decomp", self.act_multiscale_decomp)        
         reg("geom_invert",                 self.act_geom_invert)

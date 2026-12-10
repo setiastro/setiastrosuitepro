@@ -182,7 +182,7 @@ from setiastro.saspro.resources import (
     convoicon_path, spcc_icon_path, sasp_data_path, exoicon_path, peeker_icon,rotatearbitrary_path,
     dse_icon_path, astrobin_filters_csv_path, isophote_path, statstretch_path,
     starstretch_path, curves_path, disk_path, uhs_path, blink_path, ppp_path,gaia_path, unwarp_path,
-    nbtorgb_path, freqsep_path, contsub_path, halo_path, cosmic_path,dithericon_path,flythrough_path,
+    nbtorgb_path, freqsep_path, contsub_path, halo_path, haloblaster_path, cosmic_path,dithericon_path,flythrough_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wrench_path, eye_icon_path,multiscale_decomp_path, nbi_path,surfacemosaic_path,
     lunarsolver_path,
     disk_icon_path, nuke_path, hubble_path, collage_path, annotated_path, atlas_path, slap_path, satchroma_path, fx_path,
@@ -4446,6 +4446,28 @@ class AstroSuiteProMainWindow(
         except Exception:
             pass
         dlg.resize(900, 650)
+        dlg.show()
+
+    def _open_halo_blaster(self, doc=None):
+        from setiastro.saspro.halo_blaster import HaloBlasterDialog
+        # QAction.triggered passes its `checked` bool as the first argument
+        if isinstance(doc, bool):
+            doc = None
+        if doc is None:
+            sw = self.mdi.activeSubWindow()
+            if not sw:
+                self._prompt_open_image(self.tr("Halo Blaster"))
+                return
+            doc = getattr(sw.widget(), "document", None)
+        if doc is None or getattr(doc, "image", None) is None:
+            QMessageBox.information(self, self.tr("Halo Blaster"), self.tr("Active document has no image."))
+            return
+        dlg = HaloBlasterDialog(self, doc)
+        try:
+            dlg.setWindowIcon(QIcon(haloblaster_path))
+        except Exception:
+            pass
+        dlg.resize(1280, 860)
         dlg.show()
 
     def _open_banding_blaster(self, preset: dict | None = None):
@@ -8765,6 +8787,10 @@ class AstroSuiteProMainWindow(
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
             dlg.resize(900, 650)
             dlg.show()
+            return
+
+        if cid == "halo_blaster":
+            self._open_halo_blaster(doc)
             return
 
         if cid == "banding_blaster":

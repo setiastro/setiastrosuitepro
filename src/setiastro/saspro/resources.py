@@ -245,6 +245,7 @@ class Icons:
     CONT_SUB = property(lambda self: _resource_path('contsub.png'))
     NBI = property(lambda self: _resource_path('contadd.png'))
     HALO = property(lambda self: _resource_path('halo.png'))
+    HALO_BLASTER = property(lambda self: _resource_path('haloblaster.png'))
     ABERRATION = property(lambda self: _resource_path('aberration.png'))
     SYQON = property(lambda self: _resource_path('syqon.png'))
     RCASTRO = property(lambda self: _resource_path('rcastro.png'))
@@ -494,6 +495,7 @@ _LEGACY_ICON_MAP = {
     'contsub_path': 'contsub.png',
     'nbi_path': 'contadd.png',
     'halo_path': 'halo.png',
+    'haloblaster_path': 'haloblaster.png',
     'cosmic_path': 'cosmic.png',
     'satellite_path': 'cosmicsat.png',
     'imagecombine_path': 'imagecombine.png',

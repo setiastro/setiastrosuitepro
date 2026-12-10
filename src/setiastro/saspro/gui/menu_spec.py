@@ -58,7 +58,7 @@ MENU_CONTENTS: dict[str, List[str]] = {
         "act_banding_blaster", "act_blemish",
         "act_clahe", "act_clone_stamp", "act_convo", "act_cosmetic_correction",
         "act_crop", "act_curves", "act_extract_luma", "act_fx", "act_graxpert",
-        "act_ghs", "act_halobgon", "act_histogram", "act_hist_transform",
+        "act_ghs", "act_halobgon", "act_halo_blaster", "act_histogram", "act_hist_transform",
         "act_linear_fit", "act_morphology", "act_nbextract", "act_pedestal",
         "act_pixelmath", "act_recombine_luma", "act_remove_green",
         "act_remove_stars", "act_rgb_combine", "act_rgb_extract",
@@ -166,7 +166,7 @@ SUBMENUS: dict[str, List[Tuple[str, List[str]]]] = {
             "act_wavescale_de", "act_clahe", "act_morphology",
         ]),
         (QT_TRANSLATE_NOOP("AstroSuiteProMainWindow", "Stars"), [
-            "act_remove_stars", "act_add_stars", "act_halobgon",
+            "act_remove_stars", "act_add_stars", "act_halobgon", "act_halo_blaster",
             "act_star_spikes", "act_astrospike",
         ]),
         (QT_TRANSLATE_NOOP("AstroSuiteProMainWindow", "Channels && Luminance"), [
