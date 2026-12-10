@@ -322,8 +322,8 @@ def _init_splash():
     # Keep these exactly (QSettings/defaults depend on org/app names)
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
     # macOS: Qt's native file dialog drops files from large selections, so on a
-    # Mac every dialog is Qt's own (widgets/file_dialogs.py). Windows and Linux
-    # keep their native dialogs.
+    # Mac with Qt 6.10+ every dialog is Qt's own (widgets/file_dialogs.py; older
+    # Qt keeps the native panel). Windows and Linux keep their native dialogs.
     try:
         from setiastro.saspro.widgets.file_dialogs import use_qt_file_dialogs_on_macos
         use_qt_file_dialogs_on_macos()

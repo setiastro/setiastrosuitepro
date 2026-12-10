@@ -20,13 +20,17 @@ Tested 2026-12-02 on a Mac mini M2, macOS 15.7.3, Qt 6.10.1, 250 frames:
   delegate (untested).
 
 So on macOS every file dialog in SASpro is Qt's own: open, save and folder
-pickers alike, so the app never mixes the two looks.
+pickers alike, so the app never mixes the two looks. That needs Qt 6.10 or
+later; older Qt (the Intel Mac build's 6.6.1) keeps the native panel,
+because Qt's own dialog can crash there (see _QT_OWN_DIALOGS_FROM).
 use_qt_file_dialogs_on_macos() sets Qt::AA_DontUseNativeDialogs once at
 start-up. That flag also covers Qt's colour, font and message dialogs.
 finish_macos_file_dialog_setup() then adds Desktop, Documents, Downloads,
 Pictures and every mounted drive to the sidebar of Qt's dialog, which doesn't
 show Finder's.
-SASPRO_NATIVE_FILE_DIALOG=1 keeps the native panel, for testing.
+SASPRO_NATIVE_FILE_DIALOG=1 keeps the native panel on any Qt, and
+SASPRO_QT_FILE_DIALOG=1 uses Qt's own dialogs on any Qt. Both are for
+testing; the native setting wins if both are set.
 
 offer_whole_folder() is a safety net for when the native panel is in use.
 If the list is short of the folder, it asks whether to load the whole folder.
@@ -40,7 +44,7 @@ import logging
 import os
 import sys
 
-from PyQt6.QtCore import QCoreApplication, QDir, QSettings, Qt, QUrl
+from PyQt6.QtCore import QCoreApplication, QDir, QSettings, Qt, QUrl, qVersion
 from PyQt6.QtWidgets import QMessageBox
 
 _log = logging.getLogger(__name__)
@@ -95,10 +99,11 @@ def _merge_sidebar_shortcuts() -> int:
 
     Qt keeps it in QSettings(UserScope, "QtProject"), group FileDialog, key
     "shortcuts" (shared by Qt apps for this user), and writes the whole group
-    back when a dialog is destroyed. Measured on Qt 6.11: Qt ignores the list
-    unless the rest of the group (sidebarWidth, treeViewHeader, ...) is there
-    too, and it keeps folders that no longer exist. So the caller seeds a
-    missing group first, and this drops top-level /Volumes/<name> entries
+    back when a dialog is destroyed. Qt ignores the list unless the group also
+    has a sidebarWidth (qfiledialog.cpp restoreWidgetState(), 6.10 and 6.11:
+    without one it tries the splitter state and gives up before setUrls), and
+    it keeps folders that no longer exist. So the caller writes a sidebarWidth
+    first on a fresh machine, and this drops top-level /Volumes/<name> entries
     whose drive isn't mounted (they come back when it is). Otherwise it only
     adds, keeping the user's own entries and their order. Returns how many
     folders were added."""
@@ -135,18 +140,52 @@ def _merge_sidebar_shortcuts() -> int:
     return added
 
 
+# Qt's own dialog is used only from this Qt version on. On Qt 6.6.1 (the
+# Intel Mac build) it killed SASpro at every launch on a Mac Pro, macOS 15.8
+# (2.2.3, 2026-12-10): NSRangeException "index 0 beyond bounds for empty
+# array", thrown by Qt's macOS accessibility code when a list view's current
+# row changes while an accessibility client (VoiceOver, a window manager,
+# Stream Deck, automation tools) is attached. Qt's own dialog does that while
+# it is built: its file-type combo box and its sidebar both refill.
+# Reproduced 2026-12-10 on a Mac mini M2 (macOS 15.7.3) with a bare PyQt6
+# script and System Events as the client: QFileDialog() aborted on Qt 6.6.1
+# x86_64 under Rosetta and was fine on Qt 6.10.1 arm64; so was a QComboBox
+# clear() + addItems() loop (same report on the PyQt list, 2024-02,
+# QTBUG-120469). The native panel builds no Qt list views, so older Qt keeps
+# it. Combo boxes elsewhere can still hit this on 6.6.1; the cure there is a
+# newer Qt in the Intel build.
+_QT_OWN_DIALOGS_FROM = (6, 10)
+
+
+def _qt_version() -> tuple:
+    try:
+        return tuple(int(p) for p in qVersion().split(".")[:2])
+    except Exception:
+        return (0, 0)
+
+
 def use_qt_file_dialogs_on_macos() -> None:
     """Call once at start-up, before any dialog exists (before QApplication is
-    fine). On macOS, every file dialog becomes Qt's own, unless
-    SASPRO_NATIVE_FILE_DIALOG=1. Does nothing on Windows and Linux."""
+    fine). On macOS with Qt 6.10 or later, every file dialog becomes Qt's
+    own, unless SASPRO_NATIVE_FILE_DIALOG=1. SASPRO_QT_FILE_DIALOG=1 forces
+    Qt's own on older Qt too, to test a candidate Qt for the Intel build.
+    The version checked is the Qt the app runs with (qVersion()), not
+    PyQt's QT_VERSION_STR, which is the Qt it was compiled against. Does
+    nothing on Windows and Linux."""
     global _state
     if not _is_mac():
         return
     if os.environ.get("SASPRO_NATIVE_FILE_DIALOG", "") == "1":
         _state = "macOS native panel (SASPRO_NATIVE_FILE_DIALOG=1)"
         return
+    forced = os.environ.get("SASPRO_QT_FILE_DIALOG", "") == "1"
+    if _qt_version() < _QT_OWN_DIALOGS_FROM and not forced:
+        _state = (f"macOS native panel (Qt {qVersion()}; Qt's own dialogs need "
+                  f"{_QT_OWN_DIALOGS_FROM[0]}.{_QT_OWN_DIALOGS_FROM[1]} or later)")
+        return
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeDialogs, True)
-    _state = "Qt's own dialogs on macOS"
+    _state = (f"Qt's own dialogs on macOS (SASPRO_QT_FILE_DIALOG=1, Qt {qVersion()})"
+              if forced else "Qt's own dialogs on macOS")
 
 
 def finish_macos_file_dialog_setup() -> None:
@@ -161,12 +200,12 @@ def finish_macos_file_dialog_setup() -> None:
         seeded = s.value("sidebarWidth") is None
         s.endGroup()
         if seeded:
-            # a fresh Mac: let Qt write its full FileDialog group, or it
-            # ignores the shortcuts list below
-            from PyQt6 import sip
-            from PyQt6.QtWidgets import QFileDialog
-            sip.delete(QFileDialog())     # destroyed now: its destructor saves
-            # a never-shown dialog saves a ~47 px sidebar; give it a usable width
+            # A fresh Mac. Qt only restores the shortcuts list below when
+            # the group also has a sidebarWidth (see _merge_sidebar_shortcuts),
+            # so write one. Earlier builds built and deleted a QFileDialog here
+            # to make Qt save its whole group; on Qt 6.6.1 that crashed in
+            # the constructor, the key was never saved, and every launch
+            # crashed again. Qt saves the rest when a real dialog closes.
             s = QSettings(QSettings.Scope.UserScope, "QtProject")
             s.setValue("FileDialog/sidebarWidth", 160)
             s.sync()
