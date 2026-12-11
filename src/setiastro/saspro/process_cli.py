@@ -983,37 +983,6 @@ _register(Tool(
     notes="Mono images are refused: there is no colour to adjust."))
 
 
-def _run_white_balance(doc, p, ctx):
-    _need_colour(doc, "White Balance")
-    doc.metadata.pop("white_balance_fallback", None)
-    from setiastro.saspro.whitebalance import apply_white_balance_to_doc
-    apply_white_balance_to_doc(doc, p)
-    note = (doc.metadata or {}).pop("white_balance_fallback", None)
-    if note:
-        ctx.warn(f"White Balance: {note}")
-
-
-_register(Tool(
-    "white_balance", "White Balance",
-    "star-based (default), gray-world or manual white balance.",
-    _run_white_balance, [
-        Param("mode", "choice", "star", "star: make the median star neutral (the background is neutralised "
-              "too); auto: gray world; manual: --r-gain/--g-gain/--b-gain.",
-              choices=["star", "auto", "manual"]),
-        Param("auto_sigma", "bool", True, "Star mode: choose the detection threshold automatically."),
-        Param("threshold", "float", 50.0, "Star mode: detection threshold in sigmas, used when "
-              "--auto-sigma is false.", min=0.5),
-        Param("auto_sigma_min_stars", "int", 1200, "Star mode: stars the automatic threshold aims for.",
-              min=1),
-        Param("use_color_matrix", "bool", False, "Star mode: also fit a 3x3 colour matrix to the stars."),
-        Param("matrix_strength", "float", 0.7, "How much of the colour matrix to apply.", min=0.0, max=1.0),
-        Param("r_gain", "float", 1.0, "Manual mode: red gain.", min=0.0),
-        Param("g_gain", "float", 1.0, "Manual mode: green gain.", min=0.0),
-        Param("b_gain", "float", 1.0, "Manual mode: blue gain.", min=0.0),
-    ], aliases=["wb", "whitebalance", "star_white_balance"],
-    notes="If star detection fails, the tool falls back to gray world and the run reports a warning."))
-
-
 def _run_remove_green(doc, p, ctx):
     _need_colour(doc, "Remove Green")
     from setiastro.saspro.remove_green import apply_remove_green_preset_to_doc

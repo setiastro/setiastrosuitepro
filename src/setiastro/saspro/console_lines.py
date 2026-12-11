@@ -13,6 +13,7 @@ A tool's commit adds its own `_describe_*` helpers below (moved out of its dialo
 from __future__ import annotations
 
 import sys
+from typing import Dict
 
 import numpy as np
 
@@ -259,3 +260,83 @@ def _describe_bn(info: dict, how: str, masked: bool) -> None:
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_wb(mode: str, p: Dict, *, gains=None, auto_info=None, sigma=None,
+                 auto_sigma=False, star_count=None, raw=None, after=None,
+                 masked=False, fallback=None) -> None:
+    """Write what a committed White Balance computed to the process console.
+    Never raises."""
+    try:
+        from setiastro.saspro.imageops.starbasedwhitebalance import DEFAULT_AUTO_SIGMA_MIN_STARS
+        lines = []
+        if fallback:
+            lines.append(str(fallback))
+        if mode == "manual":
+            g = [float(v) for v in gains]
+            lines.append("x' = clip(x · k_c)   (manual gains)")
+            lines.append(f"R ×{g[0]:.4f}   G ×{g[1]:.4f}   B ×{g[2]:.4f}")
+        elif mode == "auto":
+            lines.append("x' = clip(x · k_c),   k_c = mean(all) / mean_c   (gray world)")
+            if auto_info:
+                mu = auto_info["means"]; k = auto_info["gains"]
+                for c, nm in enumerate("RGB"):
+                    lines.append(f"{nm}: mean {float(mu[c]):.5f} → k = {float(k[c]):.4f}")
+                lines.append(f"mean(all) = {float(auto_info['overall']):.5f}")
+        else:
+            use_cm = bool(p.get("use_color_matrix", False))
+            lines.append("x' = clip((x_BN − p)·k_c + p),   k_c = max(s) / s_c")
+            lines.append("x_BN: per-channel pedestal removed and the darkest 50×50 sky box "
+                         "neutralized; p = that box's median; s = median colour of the "
+                         "unclipped stars (r = 3 px circle medians)")
+            if sigma is not None:
+                sg = (f"σ = {float(sigma):g} (auto, picked for ≥ "
+                      f"{int(p.get('auto_sigma_min_stars', DEFAULT_AUTO_SIGMA_MIN_STARS)):,} stars)"
+                      if auto_sigma else f"σ = {float(sigma):g}")
+            else:
+                sg = "σ auto" if auto_sigma else f"σ = {float(p.get('threshold', 50.0)):g}"
+            cm = (f"then 3×3 colour matrix toward the blackbody locus, strength "
+                  f"{float(p.get('matrix_strength', 0.70)) * 100:.0f} %"
+                  if use_cm else "colour matrix off")
+            lines.append(f"{sg} · {cm}")
+            if star_count is not None:
+                lines.append(f"{int(star_count):,} stars sampled")
+            if not use_cm and raw is not None and after is not None:
+                res = _wb_star_gains(raw, after)
+                if res is not None:
+                    k, n = res
+                    lines.append(f"gain on star signal above the sky ({n:,} stars unclipped in "
+                                 f"every channel): R ×{k[0]:.4f}   G ×{k[1]:.4f}   B ×{k[2]:.4f}")
+        if masked:
+            lines.append("blended through the active mask")
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _wb_star_gains(raw: np.ndarray, after: np.ndarray):
+    """Gain the star-based balance put on each channel's star signal above
+    the sky, read off the star samples it already returns (no image pass).
+
+    On a star clipped in no channel, each channel's whole chain (pedestal
+    removal, background neutralization, the balance gain) is one increasing
+    straight line, so the spread between the 25th and 75th percentile star
+    scales by exactly that line's slope. Returns (gains[3], n_stars) or None
+    (too few unclipped stars)."""
+    raw = np.asarray(raw, dtype=np.float64)
+    after = np.asarray(after, dtype=np.float64)
+    if raw.ndim != 2 or raw.shape != after.shape or raw.shape[1] != 3:
+        return None
+    ok = (np.all(np.isfinite(raw), axis=1) & np.all(np.isfinite(after), axis=1)
+          & np.all((raw > 0.005) & (raw < 0.95), axis=1)
+          & np.all((after > 0.005) & (after < 0.95), axis=1))
+    n = int(ok.sum())
+    if n < 8:
+        return None
+    r = np.sort(raw[ok], axis=0)
+    a = np.sort(after[ok], axis=0)
+    i25, i75 = n // 4, (3 * n) // 4
+    dr = r[i75] - r[i25]
+    if np.any(dr <= 1e-9):
+        return None
+    return (a[i75] - a[i25]) / dr, n

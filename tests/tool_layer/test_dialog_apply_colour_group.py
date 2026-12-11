@@ -233,6 +233,83 @@ def _dispose(app, dlg):
     app.processEvents()
 
 
+# ----------------------------------------------------------- White Balance
+WB_PRESETS = [
+    {"mode": "manual", "r_gain": 1.2, "g_gain": 1.0, "b_gain": 0.9},
+    {"mode": "auto"},
+    {"mode": "star", "threshold": 50.0, "auto_sigma": True},
+    {"mode": "star", "threshold": 30.0, "auto_sigma": False, "use_color_matrix": True,
+     "matrix_strength": 0.5},
+]
+
+
+def _wb_image():
+    img = _rgb(h=192, w=256, seed=7)
+    return np.clip(img * np.array([1.3, 1.0, 0.8], np.float32), 0, 1).astype(np.float32)
+
+
+def _wb_dialog(mod, rig, preset):
+    dlg = mod.WhiteBalanceDialog(rig.main, rig.doc)
+    dlg.seed_from_preset(preset)
+    return dlg
+
+
+@pytest.mark.parametrize("masked", [False, True], ids=["nomask", "mask"])
+@pytest.mark.parametrize("preset", WB_PRESETS, ids=lambda p: p["mode"] + ("-cm" if p.get("use_color_matrix") else ""))
+def test_white_balance_dialog(app, boxes, preset, masked):
+    from setiastro.saspro import whitebalance as new
+    img = _wb_image()
+    rig = Rig(img, masked=masked)
+    np.random.seed(0)
+    dlg = _wb_dialog(new, rig, preset)
+    _click(dlg, "Apply")
+    app.processEvents()
+    out = np.array(rig.doc.image, copy=True)
+    meta = dict(rig.doc.metadata)
+    rp = _replay(rig)
+    _check_one_step(rig, "White Balance")
+    assert meta.get("step_name") == "White Balance"
+    assert rp["command_id"] == "white_balance" and rp["preset"]["mode"] == preset["mode"]
+    assert not rig.extra
+    assert (rig.main._last_headless_command or {}).get("command_id") == "white_balance"
+
+    ref = Rig(img, masked=masked)
+    np.random.seed(0)
+    odlg = _wb_dialog(old_module("whitebalance"), ref, preset)
+    _click(odlg, "Apply")
+    app.processEvents()
+    assert ref.steps == 1 and ref.doc.last_undo_name() == "White Balance"
+    np.testing.assert_allclose(out, ref.doc.image, atol=ATOL, rtol=0)
+    head = _headless("white_balance", preset, img, masked=masked)
+    assert head.doc.last_undo_name() == "White Balance"
+    np.testing.assert_allclose(out, head.doc.image, atol=ATOL, rtol=0)
+    if masked:
+        w = img.shape[1] // 2
+        np.testing.assert_allclose(out[:, w:], img[:, w:], atol=ATOL)
+    assert not np.allclose(out, img, atol=1e-4)
+    for d in getattr(dlg, "_result_dialogs", []):
+        d.close()
+    _dispose(app, dlg)
+    _dispose(app, odlg)
+
+
+def test_white_balance_dialog_mono_is_refused(app):
+    """A mono image: warning box, no edit (the box is the expected outcome here)."""
+    from PyQt6.QtWidgets import QMessageBox
+    from setiastro.saspro import whitebalance as new
+    rig = Rig(_rgb()[..., 0])
+    dlg = _wb_dialog(new, rig, {"mode": "auto"})
+    seen = []
+    old = QMessageBox.warning
+    QMessageBox.warning = staticmethod(lambda *a, **k: seen.append(a))
+    try:
+        _click(dlg, "Apply")
+    finally:
+        QMessageBox.warning = old
+    assert seen and rig.steps == 0
+    _dispose(app, dlg)
+
+
 # ------------------------------------------------- Background Neutralization
 BN_RECTS = [[0.25, 0.25, 0.25, 0.25], [0.0, 0.5, 0.5, 0.25]]
 
