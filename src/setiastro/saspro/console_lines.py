@@ -489,3 +489,38 @@ def _describe_texture_clarity(params: dict, is_rgb: bool, info: dict | None,
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_morphology(operation: str, kernel_size: int, iterations: int,
+                         shape, masked: bool) -> None:
+    """Process-console lines for a committed Morphology (never the preview).
+    Transcribes _morph_op: cv2 erode/dilate/morphologyEx on float32 with an
+    elliptical structuring element; even kernels are bumped to odd."""
+    try:
+        import cv2
+        k = int(kernel_size)
+        if k % 2 == 0:
+            k += 1
+        n = int(iterations)
+        npx = int(cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)).sum())
+        op = str(operation).lower()
+        formula = {
+            "erosion":  "x' = x ⊖ B, n times:  x'(p) = min of x over B centred on p",
+            "dilation": "x' = x ⊕ B, n times:  x'(p) = max of x over B centred on p",
+            "opening":  "x' = (x ⊖ B ×n) ⊕ B ×n:  n erosions (min over B), then n dilations (max over B)",
+            "closing":  "x' = (x ⊕ B ×n) ⊖ B ×n:  n dilations (max over B), then n erosions (min over B)",
+        }.get(op, f"x' = {op}(x, B), n times")
+        mono = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
+        chans = "mono" if mono else "per channel R, G, B"
+        r = (k - 1) // 2
+        lines = [
+            formula,
+            f"B = {k}×{k} ellipse ({npx} px)   n = {n}   {chans}   x clipped to [0, 1], 32-bit float, "
+            f"edges ignored",
+            f"reach per side: n·(k − 1)/2 = {n * r} px (≈ one pass of a {n * (k - 1) + 1} px ellipse)",
+        ]
+        if masked:
+            lines.append("active mask m:  out = x·(1 − m) + x'·m")
+        detail(*lines)
+    except Exception:
+        pass

@@ -161,6 +161,21 @@ def test_texture_clarity_dialog(env, masked):
     _run(env, lambda stub, doc: TextureClarityDialog(stub, doc, preset=TC_PRESET),
          "texture_clarity", TC_PRESET, masked, "Texture and Clarity", None,
          lambda dlg, app: dlg.btn_apply.click())
+# ── Morphology ───────────────────────────────────────────────────────────────
+
+MORPH = {"operation": "dilation", "kernel": 5, "iterations": 2}
+
+
+@pytest.mark.parametrize("masked", MASKS)
+def test_morphology_dialog(env, masked):
+    from setiastro.saspro.morphology import MorphologyDialogPro
+
+    def press(dlg, app):
+        # the dialog re-seeds from the active document after Apply; Apply must have run once
+        dlg._apply()
+
+    _run(env, lambda stub, doc: MorphologyDialogPro(stub, doc, initial=MORPH),
+         "morphology", MORPH, masked, "Morphology", None, press)
 # ── Halo-B-Gon ───────────────────────────────────────────────────────────────
 
 HALO = {"reduction": 2, "linear": True}

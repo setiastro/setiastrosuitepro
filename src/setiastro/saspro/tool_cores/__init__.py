@@ -30,6 +30,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "satchroma",
     "clahe",
     "texture_clarity",
+    "morphology",
 )
 
 for _name in TOOL_MODULES:

@@ -997,22 +997,6 @@ _register(Tool(
          "iterations, the last pass's)"))
 
 
-def _run_morphology(doc, p, ctx):
-    from setiastro.saspro.morphology import apply_morphology_to_doc
-    apply_morphology_to_doc(doc, p)
-
-
-_register(Tool(
-    "morphology", "Morphological Operations",
-    "erosion, dilation, opening or closing with an elliptical kernel.",
-    _run_morphology, [
-        Param("operation", "choice", "erosion", "erosion, dilation, opening or closing.",
-              choices=["erosion", "dilation", "opening", "closing"]),
-        Param("kernel", "int", 3, "Kernel diameter in pixels (even sizes round up).", min=1, max=31),
-        Param("iterations", "int", 1, "Times the operation is repeated.", min=1, max=10),
-    ], aliases=["morph", "morphological"]))
-
-
 # ── Repair ──────────────────────────────────────────────────────────────────
 
 def _run_banding_blaster(doc, p, ctx):

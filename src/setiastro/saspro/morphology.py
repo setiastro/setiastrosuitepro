@@ -42,34 +42,9 @@ def _tip_iterations() -> str:
                "two passes at 3 px reach about as far as one at 5 px.")
 
 # ---------------- Core ----------------
-# The operation runs on the float32 data itself (cv2 erode/dilate/morphologyEx
-# take CV_32F directly), so the result keeps full 32-bit precision. It used to
-# run on 8-bit data and come back in 1/255 steps. Erosion and dilation are a
-# min / max over the kernel, so every result value is an input value (inside
-# [0, 1]). Only the preview is 8-bit; it is the same picture the 8-bit
-# pipeline showed, since truncating to 8 bits commutes with min and max.
-def _morph_base(img: np.ndarray) -> np.ndarray:
-    """float32 input of apply_morphology for an image already clipped to [0..1]
-    float32: (H,W) for mono / (H,W,1), (H,W,3) for RGB. No copy when contiguous."""
-    if img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1):
-        return np.ascontiguousarray(img.squeeze(), dtype=np.float32)
-    if img.ndim == 3 and img.shape[2] == 3:
-        return np.ascontiguousarray(img, dtype=np.float32)
-    raise ValueError("Input image must be mono (H,W)/(H,W,1) or RGB (H,W,3).")
-
-def _morph_op(base: np.ndarray, operation: str, kernel_size: int, iterations: int) -> np.ndarray:
-    if kernel_size % 2 == 0: kernel_size += 1
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_size, kernel_size))
-    # OpenCV morphology functions handle multi-channel images natively (independent channels)
-    if operation == "erosion":  return cv2.erode(base, kernel, iterations=iterations)
-    if operation == "dilation": return cv2.dilate(base, kernel, iterations=iterations)
-    if operation == "opening":  return cv2.morphologyEx(base, cv2.MORPH_OPEN, kernel, iterations=iterations)
-    if operation == "closing":  return cv2.morphologyEx(base, cv2.MORPH_CLOSE, kernel, iterations=iterations)
-    raise ValueError(f"Unsupported morphological operation: {operation}")
-
-def _morph_out_f01(out: np.ndarray, was_hw1: bool) -> np.ndarray:
-    """The float32 result back in the input's shape ((H,W,1) stays (H,W,1))."""
-    return out[..., None] if was_hw1 else out
+# The operation itself lives in tool_cores/morphology.py (cv2 and numpy only).
+from setiastro.saspro.tool_cores.morphology import (   # noqa: F401
+    _morph_base, _morph_op, _morph_out_f01, apply_morphology)
 
 def _to_u8(f01: np.ndarray) -> np.ndarray:
     """8-bit preview of a [0, 1] float32 image (display only)."""
@@ -84,78 +59,11 @@ def _qimage_from_u8(u8: np.ndarray) -> QImage:
     fmt = QImage.Format.Format_Grayscale8 if u8.ndim == 2 else QImage.Format.Format_RGB888
     return QImage(u8.data, w, h, int(u8.strides[0]), fmt).convertToFormat(QImage.Format.Format_RGB32)
 
-def apply_morphology(image: np.ndarray, *, operation: str = "erosion",
-                     kernel_size: int = 3, iterations: int = 1) -> np.ndarray:
-    if image is None:
-        raise ValueError("image is None")
-    img = np.clip(np.asarray(image, dtype=np.float32), 0.0, 1.0)
-    was_hw1 = (img.ndim == 3 and img.shape[2] == 1)
-    out = _morph_op(_morph_base(img), operation, kernel_size, iterations)
-    return _morph_out_f01(out, was_hw1)
-
-def _describe_morphology(operation: str, kernel_size: int, iterations: int,
-                         shape, masked: bool) -> None:
-    """Process-console lines for a committed Morphology (never the preview).
-    Transcribes _morph_op: cv2 erode/dilate/morphologyEx on float32 with an
-    elliptical structuring element; even kernels are bumped to odd."""
-    try:
-        from setiastro.saspro.process_console import detail
-        k = int(kernel_size)
-        if k % 2 == 0:
-            k += 1
-        n = int(iterations)
-        npx = int(cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)).sum())
-        op = str(operation).lower()
-        formula = {
-            "erosion":  "x' = x ⊖ B, n times:  x'(p) = min of x over B centred on p",
-            "dilation": "x' = x ⊕ B, n times:  x'(p) = max of x over B centred on p",
-            "opening":  "x' = (x ⊖ B ×n) ⊕ B ×n:  n erosions (min over B), then n dilations (max over B)",
-            "closing":  "x' = (x ⊕ B ×n) ⊖ B ×n:  n dilations (max over B), then n erosions (min over B)",
-        }.get(op, f"x' = {op}(x, B), n times")
-        mono = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
-        chans = "mono" if mono else "per channel R, G, B"
-        r = (k - 1) // 2
-        lines = [
-            formula,
-            f"B = {k}×{k} ellipse ({npx} px)   n = {n}   {chans}   x clipped to [0, 1], 32-bit float, "
-            f"edges ignored",
-            f"reach per side: n·(k − 1)/2 = {n * r} px (≈ one pass of a {n * (k - 1) + 1} px ellipse)",
-        ]
-        if masked:
-            lines.append("active mask m:  out = x·(1 − m) + x'·m")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_morphology   # noqa: F401  (Qt-free, shared with the tool core)
 
 def apply_morphology_to_doc(doc, preset: dict | None):
-    if doc is None or getattr(doc, "image", None) is None:
-        raise RuntimeError("Document has no image.")
-
-    img = np.asarray(doc.image)
-    op   = (preset or {}).get("operation", "erosion")
-    ker  = int((preset or {}).get("kernel", 3))
-    it   = int((preset or {}).get("iterations", 1))
-
-    out = apply_morphology(img, operation=str(op), kernel_size=ker, iterations=it)
-    out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
-
-    # Blend with active mask if present
-    H, W = out.shape[:2]
-    m = _get_active_mask_resized(doc, H, W)
-    if m is not None:
-        base = np.asarray(doc.image, dtype=np.float32)
-        if base.dtype.kind in "ui":
-            maxv = float(np.iinfo(base.dtype).max)
-            base = base / max(1.0, maxv)
-        else:
-            base = np.clip(base, 0.0, 1.0)
-        out = _blend_with_mask(base, out, m).astype(np.float32, copy=False)
-
-    _meta = {"step_name": "Morphology", "command_id": "morphology",
-             "preset": {"operation": str(op), "kernel": int(ker), "iterations": int(it)}}
-    if hasattr(doc, "set_image"): doc.set_image(out, metadata=_meta, step_name="Morphology")
-    else: doc.image = out
-    _describe_morphology(str(op), ker, it, out.shape, m is not None)
+    from setiastro.saspro.tool_cores.morphology import apply_to_document
+    apply_to_document(doc, preset)
 
 # Note: _get_active_mask_resized and _blend_with_mask imported from setiastro.saspro.widgets.image_utils
 
@@ -439,26 +347,12 @@ class MorphologyDialogPro(QDialog):
             out = self._compute_out(op, k, it)
             out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
-            # Blend with active mask at full resolution
-            H, W = out.shape[:2]
-            m = _get_active_mask_resized(self.doc, H, W)
-            if m is not None:
-                base = np.asarray(self.doc.image, dtype=np.float32)
-                if base.dtype.kind in "ui":
-                    maxv = float(np.iinfo(base.dtype).max)
-                    base = base / max(1.0, maxv)
-                else:
-                    base = np.clip(base, 0.0, 1.0)
-                out = _blend_with_mask(base, out, m).astype(np.float32, copy=False)
-
-            # Commit to document
-            _meta = {"step_name": "Morphology", "command_id": "morphology",
-                     "preset": {"operation": op, "kernel": int(k), "iterations": int(it)}}
-            if hasattr(self.doc, "set_image"):
-                self.doc.set_image(out, metadata=_meta, step_name="Morphology")
-            else:
-                self.doc.image = out
-            _describe_morphology(op, k, it, out.shape, m is not None)
+            # Blend with active mask at full resolution, then one undo step
+            from setiastro.saspro.tool_cores.morphology import blend_active_mask, commit
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            out, m = blend_active_mask(self.doc, out)
+            commit(self.doc, out, {"operation": op, "kernel": int(k), "iterations": int(it)},
+                   ToolContext(info={"shape": out.shape}), m is not None)
 
             # ── Register as last_headless_command for replay ───────────
             try:
