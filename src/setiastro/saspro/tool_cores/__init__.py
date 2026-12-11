@@ -21,6 +21,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "halo_b_gon",
     "levels",
     "curves",
+    "pedestal",
 )
 
 for _name in TOOL_MODULES:

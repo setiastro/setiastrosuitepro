@@ -274,6 +274,37 @@ def test_star_stretch_dialog_apply(env, mask):
     assert {"step_name", "command_id", "preset", "star_stretch", "masked", "mask_id", "mask_name",
             "mask_blend"} <= set(meta)
     assert meta["masked"] is mask and meta["star_stretch"]["stretch_factor"] == 2.0
+# ── pedestal ────────────────────────────────────────────────────────────────
+
+PED_TUNED = {"mode": "percentile", "percentile": 1.0, "per_channel": False}
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_pedestal_dialog_apply(env, mask):
+    from setiastro.saspro.pedestal import RemovePedestalDialog
+    _, dm = env
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-ped-{mask}", mask)
+    depth0 = len(doc.get_undo_stack())
+    dlg = RemovePedestalDialog(main, doc)
+    dlg.seed_from_preset(PED_TUNED)
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert _wait(lambda: _gone(dlg)), "dialog did not close"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+
+    ref = _headless(dm, "pedestal", PED_TUNED, f"ped-{mask}", mask, dialog_masks=True)
+    assert doc.last_undo_name() == ref.last_undo_name() == GOLDEN["pedestal:tuned"]["last_undo_name"]
+    assert np.allclose(doc.image, ref.image, atol=1e-5)
+    if mask:
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    assert "Pedestal Removal: applied to document." in main.logs
+    assert [c for c, _ in main.remembered] == ["pedestal"]
+    meta = doc._meta_log[0]
+    assert {"step_name", "command_id", "preset", "bit_depth", "is_mono", "pedestal", "masked", "mask_id",
+            "mask_name", "mask_blend"} <= set(meta)
+    assert meta["masked"] is mask and meta["pedestal"]["mode"] == "percentile" and meta["pedestal"]["subtracted"]
 # ── levels ──────────────────────────────────────────────────────────────────
 
 LEVELS_TUNED = {"black": 0.01, "mid": 0.3, "white": 0.9}
