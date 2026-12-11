@@ -55,3 +55,11 @@ def test_active_mask_reader_rules():
     assert np.allclose(active_mask_array(doc), 1.0, atol=1e-4)
     doc.active_mask_id = None
     assert active_mask_array(doc) is None
+
+
+def test_star_stretch_values_snap_to_the_dialog_grid():
+    """A shortcut value off the dialog's 0.01 grid gives the result of the snapped value."""
+    spec = TOOLS["star_stretch"]
+    a = spec.core(_img(), {"stretch_factor": 2.004}, ToolContext())
+    b = spec.core(_img(), {"stretch_factor": 2.00}, ToolContext())
+    assert np.array_equal(a, b)

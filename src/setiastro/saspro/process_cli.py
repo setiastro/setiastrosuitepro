@@ -952,21 +952,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Stretches ───────────────────────────────────────────────────────────────
 
-def _run_star_stretch(doc, p, ctx):
-    from setiastro.saspro.star_stretch import apply_star_stretch_preset_to_doc
-    apply_star_stretch_preset_to_doc(doc, p)
-
-
-_register(Tool(
-    "star_stretch", "Star Stretch",
-    "strong non-linear stretch suited to star-only images.",
-    _run_star_stretch, [
-        Param("stretch_factor", "float", 5.0, "Stretch strength (0 = none).", min=0.0, max=8.0),
-        Param("color_boost", "float", 1.0, "Colour saturation (1 = unchanged).", min=0.0, max=2.0),
-        Param("scnr_green", "bool", False, "Remove a green cast (green limited to the mean of red and blue)."),
-    ], aliases=["starstretch"]))
-
-
 def _run_levels(doc, p, ctx):
     b, w = float(p.get("black", 0.0)), float(p.get("white", 1.0))
     if w <= b:

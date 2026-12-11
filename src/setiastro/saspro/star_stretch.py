@@ -80,25 +80,7 @@ def _saturation_boost(rgb01: np.ndarray, amount: float) -> np.ndarray:
     return np.clip(out, 0.0, 1.0)
 
 
-def _describe_star_stretch(amount: float, sat: float, scnr: bool, is_rgb: bool,
-                           mask_name: str | None = None) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        a = float(amount)
-        f = 3.0 ** a
-        lines = [f"x' = clamp(f·x / ((f − 1)·x + 1), 0, 1),   f = 3^a = 3^{a:.2f} = {f:.5g}",
-                 f"slope at black {f:.5g}×,   x = {1.0 / (f + 1.0):.5f} → 0.5"
-                 + ("" if is_rgb else "   (mono)")]
-        if is_rgb and abs(float(sat) - 1.0) > 1e-6:
-            lines.append(f"colour boost: C' = μ + {float(sat):.2f}·(C − μ),   μ = (R + G + B)/3")
-        if is_rgb and scnr:
-            lines.append("SCNR, average neutral: G' = min(G, (R + B)/2)")
-        if mask_name:
-            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.star_stretch_math import _describe_star_stretch  # noqa: F401
 
 # ---- background thread ----------------------------------------------------
 
@@ -123,31 +105,9 @@ class _StarStretchWorker(QThread):
         if imgf is None:
             return
 
-        # Grayscale goes through the (H, W, C) kernel as one channel and is
-        # collapsed back afterwards. Saturation and SCNR are RGB-only.
-        need_collapse = False
-        if imgf.ndim == 2:
-            imgf = imgf[..., None]
-            need_collapse = True
-        elif imgf.ndim == 3 and imgf.shape[2] == 1:
-            need_collapse = True
-
-        # --- Star Stretch: your Numba pixel math ---
-        # amount maps to the SASv2 slider (0..8); kernel uses: f=3**amount
-        out = applyPixelMath_numba(imgf.astype(np.float32, copy=False), self.stretch_factor)
-
-        # --- Optional saturation (RGB only) ---
-        if out.ndim == 3 and out.shape[2] == 3 and abs(self.sat_amount - 1.0) > 1e-6:
-            out = _saturation_boost(out, self.sat_amount)
-
-        # --- Optional SCNR (Average Neutral via your Numba kernel) ---
-        if self.do_scnr and out.ndim == 3 and out.shape[2] == 3:
-            out = applySCNR_numba(out.astype(np.float32, copy=False))
-
-        # collapse back to mono if we expanded earlier
-        if need_collapse:
-            out = out[..., 0]
-
+        from setiastro.saspro.tool_cores.star_stretch import resolve_params, star_stretch_array
+        out = star_stretch_array(imgf, resolve_params(dict(
+            stretch_factor=self.stretch_factor, color_boost=self.sat_amount, scnr_green=self.do_scnr)))
         out = out.astype(np.float32, copy=False)
         qimg = _as_qimage_rgb8(_to_float01(out)) if self.make_qimage else None
         self.preview_ready.emit(out, qimg)
@@ -651,27 +611,18 @@ class StarStretchDialog(QDialog):
             pass
         try:
             _marr, mid, mname = self._active_mask_layer()
-            meta = {
-                "step_name": "Star Stretch",
-                "command_id": "star_stretch",
-                "preset": self._star_stretch_params(),
-                "star_stretch": {
-                    "stretch_factor": self.sld_st.value()/100.0,
-                    "color_boost": self.sld_sat.value()/100.0,
-                    "scnr_green": self.chk_scnr.isChecked(),
-                    "numba": _HAS_NUMBA,
-                },
-                # ✅ mask bookkeeping
-                "masked": bool(mid),
-                "mask_id": mid,
-                "mask_name": mname,
-                "mask_blend": "m*out + (1-m)*src",
-            }
-            self.doc.apply_edit(self._preview.copy(), metadata=meta, step_name="Star Stretch")
-            _ss = meta["star_stretch"]
-            _describe_star_stretch(_ss["stretch_factor"], _ss["color_boost"], _ss["scnr_green"],
-                                   self._preview.ndim == 3 and self._preview.shape[2] == 3,
-                                   mname if mid else None)
+            from setiastro.saspro.ops.apply_result import apply_result
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            from setiastro.saspro.tool_cores.star_stretch import SPEC
+            _p = self._star_stretch_params()
+            extra = {"star_stretch": dict(_p, numba=_HAS_NUMBA), "masked": bool(mid), "mask_id": mid,
+                     "mask_name": mname, "mask_blend": "m*out + (1-m)*src"}
+            tc = ToolContext(info={"mask_name": mname, "edit_metadata": extra},
+                             is_mono=not (self._preview.ndim == 3 and self._preview.shape[2] == 3))
+            # The preview already has the mask blended in. main=None: this dialog does
+            # its own display-stretch / log / replay bookkeeping below.
+            apply_result(self.doc, self._preview.copy(), spec=SPEC, params=self._star_stretch_params(),
+                         tc=tc, masked=bool(mid))
 
             mw = self._find_main_window()
             if mw is not None:
@@ -1230,88 +1181,12 @@ def display_stretch_off_for(main_window, doc) -> int:
 def apply_star_stretch_preset_to_doc(doc, preset: dict | None = None):
     """
     Headless Star Stretch on a specific document: what a shortcut or a drop on
-    a view runs, and the command-line tool. Uses the Numba kernel
-    (applyPixelMath_numba); raises if it is unavailable.
+    a view runs, and the command-line tool. Raises if the Numba kernel is
+    unavailable.
     """
-    import numpy as np
-    preset = dict(preset or {})
-    try:
-        from setiastro.saspro.legacy.numba_utils import applyPixelMath_numba, applySCNR_numba
-        _has_numba = True
-    except Exception:
-        _has_numba = False
-        applyPixelMath_numba = None
-        # lightweight SCNR fallback (same as in pro/star_stretch.py)
-        def applySCNR_numba(image_array: np.ndarray) -> np.ndarray:
-            img = image_array.astype(np.float32, copy=False)
-            if img.ndim != 3 or img.shape[2] != 3:
-                return img
-            r = img[..., 0]; g = img[..., 1]; b = img[..., 2]
-            g2 = np.minimum(g, 0.5 * (r + b))
-            out = img.copy()
-            out[..., 1] = g2
-            return np.clip(out, 0.0, 1.0)
-
-    img = getattr(doc, "image", None)
-    if img is None:
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.star_stretch import SPEC
+    if getattr(doc, "image", None) is None:
         raise RuntimeError("Document has no image.")
-
-    # read preset (accept a few aliases)
-    amount = float(preset.get("stretch_factor",
-            preset.get("stretch_amount",
-            preset.get("amount", 5.0))))  # 0..8
-    sat    = float(preset.get("color_boost", preset.get("saturation", 1.0)))  # 0..2
-    scnr   = bool(preset.get("scnr_green", preset.get("scnr", False)))
-
-    # convert to float 0..1
-    a = np.asarray(img)
-    if a.dtype.kind in "ui":
-        a = a.astype(np.float32) / float(np.iinfo(a.dtype).max)
-    elif a.dtype.kind == "f":
-        mx = float(a.max()) if a.size else 1.0
-        a = a.astype(np.float32) / (mx if mx > 1.0 else 1.0)
-    else:
-        a = a.astype(np.float32)
-
-    # mono -> 3ch temporarily
-    need_collapse = False
-    if a.ndim == 2:
-        a = np.stack([a]*3, axis=-1); need_collapse = True
-    elif a.ndim == 3 and a.shape[2] == 1:
-        a = np.repeat(a, 3, axis=2); need_collapse = True
-
-    if applyPixelMath_numba is None:
-        raise RuntimeError("Star Stretch requires Numba kernel (applyPixelMath_numba) for headless run.")
-
-    out = applyPixelMath_numba(a, amount)
-
-    # color boost
-    if out.ndim == 3 and out.shape[2] == 3 and abs(sat - 1.0) > 1e-6:
-        mean = out.mean(axis=2, keepdims=True)
-        out = mean + (out - mean) * sat
-        out = np.clip(out, 0.0, 1.0)
-
-    # SCNR
-    if scnr and out.ndim == 3 and out.shape[2] == 3:
-        out = applySCNR_numba(out.astype(np.float32, copy=False))
-
-    if need_collapse:
-        out = out[..., 0]
-
-    meta = {
-        "step_name": "Star Stretch",
-        "command_id": "star_stretch",
-        "preset": {
-            "stretch_factor": amount,
-            "color_boost": sat,
-            "scnr_green": scnr,
-        },
-        "star_stretch": {
-            "stretch_factor": amount,
-            "color_boost": sat,
-            "scnr_green": scnr,
-            "numba": _has_numba,
-        }
-    }
-    doc.apply_edit(out.astype(np.float32, copy=False), metadata=meta, step_name="Star Stretch")
-    _describe_star_stretch(amount, sat, scnr, out.ndim == 3 and out.shape[2] == 3)
+    run_core_on_document(SPEC, doc, dict(preset or {}), ToolContext())

@@ -239,3 +239,36 @@ def test_stat_stretch_dialog_apply(env, mask):
     assert [c for c, _ in main.remembered] == ["stat_stretch"]
     assert len(doc._meta_log) == 1
     assert {"step_name", "command_id", "preset"} <= set(doc._meta_log[0])
+# ── star_stretch ────────────────────────────────────────────────────────────
+
+STAR_TUNED = {"stretch_factor": 2.0, "color_boost": 1.3, "scnr_green": True}
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_star_stretch_dialog_apply(env, mask):
+    from setiastro.saspro.star_stretch import StarStretchDialog
+    _, dm = env
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-star-{mask}", mask)
+    depth0 = len(doc.get_undo_stack())
+    main.view.document = doc
+    dlg = StarStretchDialog(main, doc)
+    dlg.seed_from_preset(STAR_TUNED)
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert _wait(lambda: _gone(dlg)), "dialog did not close"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+
+    ref = _headless(dm, "star_stretch", STAR_TUNED, f"star-{mask}", mask, dialog_masks=True)
+    assert doc.last_undo_name() == ref.last_undo_name() == GOLDEN["star_stretch:tuned"]["last_undo_name"]
+    assert np.allclose(doc.image, ref.image, atol=1e-5)
+    if mask:
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    assert main.view.stopped                       # display stretch switched off
+    assert "Star Stretch: applied to document." in main.logs
+    assert [c for c, _ in main.remembered] == ["star_stretch"]
+    meta = doc._meta_log[0]      # what the old dialog recorded
+    assert {"step_name", "command_id", "preset", "star_stretch", "masked", "mask_id", "mask_name",
+            "mask_blend"} <= set(meta)
+    assert meta["masked"] is mask and meta["star_stretch"]["stretch_factor"] == 2.0
