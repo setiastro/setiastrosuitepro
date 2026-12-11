@@ -272,3 +272,36 @@ def test_star_stretch_dialog_apply(env, mask):
     assert {"step_name", "command_id", "preset", "star_stretch", "masked", "mask_id", "mask_name",
             "mask_blend"} <= set(meta)
     assert meta["masked"] is mask and meta["star_stretch"]["stretch_factor"] == 2.0
+# ── levels ──────────────────────────────────────────────────────────────────
+
+LEVELS_TUNED = {"black": 0.01, "mid": 0.3, "white": 0.9}
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_levels_dialog_apply(env, mask):
+    from setiastro.saspro.histogram_transform_pro import HistogramTransformDialogPro
+    _, dm = env
+    main = _make_stub(dm)
+    main._handle_command_drop = lambda *a, **k: None      # what the dialog looks for to record "replay last"
+    main._last_headless_command = None
+    doc = _new_doc(dm, f"dlg-levels-{mask}", mask)
+    depth0 = len(doc.get_undo_stack())
+    dlg = HistogramTransformDialogPro(main, doc)
+    dlg.seed_from_preset(LEVELS_TUNED)
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+
+    ref = _headless(dm, "levels", LEVELS_TUNED, f"levels-{mask}", mask, dialog_masks=True)
+    assert doc.last_undo_name() == ref.last_undo_name() == GOLDEN["levels:tuned"]["last_undo_name"]
+    assert np.allclose(doc.image, ref.image, atol=1e-5)
+    if mask:
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    # the dialog stays open for the next adjustment, handles back to identity
+    assert not _gone(dlg)
+    assert dlg.sp_black.value() == 0.0 and dlg.sp_white.value() == 1.0
+    assert main._last_headless_command["command_id"] == "levels"
+    assert main._last_headless_command["preset"]["black"] == pytest.approx(0.01)
+    assert {"step_name", "command_id", "preset"} <= set(doc._meta_log[0])
+    dlg.close()

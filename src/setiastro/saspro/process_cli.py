@@ -952,27 +952,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Stretches ───────────────────────────────────────────────────────────────
 
-def _run_levels(doc, p, ctx):
-    b, w = float(p.get("black", 0.0)), float(p.get("white", 1.0))
-    if w <= b:
-        raise ToolFailed(f"Histogram Transform: the white point ({w:g}) must be above the black point ({b:g})")
-    from setiastro.saspro.levels_preset import apply_levels_via_preset
-    apply_levels_via_preset(None, doc, p)
-
-
-_register(Tool(
-    "levels", "Histogram Transform",
-    "black point, midtone and white point (Histogram Transform Pro).",
-    _run_levels, [
-        Param("black", "float", 0.0, "Shadows clipping point.", min=0.0, max=1.0),
-        Param("mid", "float", 0.5, "Midtones balance, applied after the black/white rescale. Below 0.5 "
-              "brightens, above darkens.", min=0.0001, max=0.9999),
-        Param("white", "float", 1.0, "Highlights clipping point.", min=0.0, max=1.0),
-        Param("channel", "choice", "L", "L = luminance (keeps colour ratios), K = every channel, or one of "
-              "R, G, B. Ignored for mono.", choices=["L", "K", "R", "G", "B"]),
-    ], aliases=["histogram_transform", "histogram_transform_pro", "htp", "histogram"]))
-
-
 _CURVE_MODES = {"k": "k", "r": "r", "g": "g", "b": "b", "lab-l": "lab_l", "lab-a": "lab_a",
                 "lab-b": "lab_b", "chroma": "chroma", "saturation": "sat"}
 _CURVE_SHAPES = {"linear", "none", "id", "s", "s_mild", "s_med", "s-curve", "s_strong", "lift_shadows",

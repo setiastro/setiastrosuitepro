@@ -63,3 +63,17 @@ def test_star_stretch_values_snap_to_the_dialog_grid():
     a = spec.core(_img(), {"stretch_factor": 2.004}, ToolContext())
     b = spec.core(_img(), {"stretch_factor": 2.00}, ToolContext())
     assert np.array_equal(a, b)
+
+
+def test_mono_documents_stay_mono_when_a_core_returns_three_channels():
+    from setiastro.saspro.ops.apply_result import apply_result
+
+    class Doc:
+        image = np.zeros((4, 4), np.float32)
+        got = None
+
+        def apply_edit(self, arr, metadata=None, step_name=None):
+            Doc.got = arr
+
+    apply_result(Doc(), np.ones((4, 4, 3), np.float32), spec=TOOLS["levels"], params={})
+    assert Doc.got.ndim == 2
