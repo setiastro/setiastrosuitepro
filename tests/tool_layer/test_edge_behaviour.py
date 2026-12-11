@@ -1,0 +1,42 @@
+# tests/tool_layer/test_edge_behaviour.py
+"""
+Behaviour that CHANGED at the edges when tools moved onto the tool layer. These are
+decisions, written down: if one of them is reverted on purpose, change the test with it.
+The first two are shared by every tool; each tool's commit adds the tests of its own edge cases.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+
+def test_source_float_scales_integer_documents():
+    """Headless paths read documents through source_float: integer images become [0,1]."""
+    from setiastro.saspro.ops.apply_result import source_float
+    out = source_float((np.arange(12, dtype=np.uint16).reshape(3, 4) * 5000))
+    assert out.dtype == np.float32 and 0.0 <= out.min() and out.max() <= 1.0
+    big = np.full((2, 2), 10.0, np.float32)
+    assert source_float(big).max() == pytest.approx(1.0)       # maximum above 5 is divided out
+    mid = np.full((2, 2), 3.0, np.float32)
+    assert source_float(mid).max() == pytest.approx(3.0)       # between 1 and 5 is left alone
+
+
+def test_active_mask_reader_rules():
+    """Layer opacity is applied, integer masks scale by dtype max, 3-channel masks use luma."""
+    from types import SimpleNamespace
+    from setiastro.saspro.ops.apply_result import active_mask_array
+    layer = SimpleNamespace(data=np.full((4, 4), 255, np.uint8), opacity=0.5)
+    doc = SimpleNamespace(image=np.zeros((4, 4, 3)), active_mask_id="m", masks={"m": layer})
+    assert np.allclose(active_mask_array(doc), 0.5)
+    rgb = SimpleNamespace(data=np.ones((4, 4, 3), np.float32), opacity=1.0)
+    doc.masks["m"] = rgb
+    assert np.allclose(active_mask_array(doc), 1.0, atol=1e-4)
+    doc.active_mask_id = None
+    assert active_mask_array(doc) is None

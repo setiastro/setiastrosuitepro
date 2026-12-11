@@ -53,60 +53,9 @@ MASK_EXTS = {".fits", ".fit", ".fts", ".xisf", ".tif", ".tiff"}
 
 # ── Tool table ──────────────────────────────────────────────────────────────
 
-@dataclass
-class Param:
-    """One tool option. `key` is the preset key the app's own shortcuts use."""
-    key: str
-    type: str                     # "float" | "int" | "bool" | "choice" | "str" | "json"
-    default: Any                  # what the tool uses when the key is absent
-    help: str
-    choices: list[str] | None = None
-    min: float | None = None
-    max: float | None = None
-    flag: str | None = None       # override the derived --kebab-case flag
-
-    @property
-    def option(self) -> str:
-        return self.flag or "--" + self.key.replace("_", "-")
-
-
-@dataclass
-class Tool:
-    id: str                                   # the app's command id
-    name: str
-    summary: str
-    run: Callable[["_CLIDocument", dict, "_RunContext"], None]
-    params: list[Param] = field(default_factory=list)
-    aliases: list[str] = field(default_factory=list)
-    notes: str = ""
-    examples: list[str] = field(default_factory=list)   # set in _EXAMPLES below
-    mask: str = ""        # what --save-mask writes; empty: the tool has no mask
-
-
-TOOLS: dict[str, Tool] = {}
-_ALIASES: dict[str, str] = {}
-
-
-def _register(tool: Tool) -> Tool:
-    TOOLS[tool.id] = tool
-    for a in [tool.id, *tool.aliases]:
-        _ALIASES[a.lower().replace("-", "_")] = tool.id
-    return tool
-
-
-def resolve_tool(name: str) -> Tool | None:
-    key = str(name or "").strip().lower().replace("-", "_")
-    if key in _ALIASES:
-        return TOOLS[_ALIASES[key]]
-    # The app's own normaliser knows the long spellings ("statistical stretch").
-    try:
-        from setiastro.saspro.command_ids import normalize_command_id
-        cid = normalize_command_id(name)
-        if cid in TOOLS:
-            return TOOLS[cid]
-    except Exception:
-        pass
-    return None
+from setiastro.saspro.ops.tool_registry import (   # noqa: E402  (the one registry; re-exported here)
+    Param, Tool, ToolFailed, TOOLS, _ALIASES, register as _register, resolve as resolve_tool)
+from setiastro.saspro import tool_cores  # noqa: E402,F401  (registers the migrated tools)
 
 
 # ── Qt / message boxes ──────────────────────────────────────────────────────
@@ -334,10 +283,6 @@ def _make_main_stub(ctx: "_RunContext"):
 
 
 # ── Running ─────────────────────────────────────────────────────────────────
-
-class ToolFailed(RuntimeError):
-    pass
-
 
 def run_step(tool: Tool, doc, preset: dict, ctx: _RunContext) -> None:
     """Run one tool on `doc`. Raises ToolFailed with the tool's own reason."""
