@@ -524,3 +524,45 @@ def _describe_morphology(operation: str, kernel_size: int, iterations: int,
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_wavescale_hdr(info: dict | None, amount: float, was_mono: bool) -> None:
+    """Process-console lines for an applied WaveScale HDR. `info` is the stats
+    dict the preview run filled (compute_wavescale_hdr + HDRWorker); this only
+    formats it, never touches pixels."""
+    try:
+        if not info or "n_scales" not in info:
+            return
+        n = int(info["n_scales"])
+        k = float(info["compression"])
+        gm = float(info["mask_gamma"])
+        dec = float(info.get("decay", 0.5))
+        sub = "₀₁₂₃₄₅₆₇₈₉"
+        ws = "".join(sub[int(c)] for c in str(n - 1))
+        gains = ", ".join(f"w{sub[i] if i < 10 else i} ×{2.0 * (1.0 + (k - 1.0) * dec ** i):.4g}"
+                          for i in range(n))
+        lines = [
+            f"L = L* of CIELAB (linear sRGB, D65){'; mono taken as grey RGB' if was_mono else ''};  "
+            f"{n} à trous B3-spline scales w₀…w{ws} + residual c",
+            f"M = clip(L/100, 0, 1)^γ;   w_i ← 2·w_i·(1 + (k − 1)·M·{dec:g}^i);   L' = c + Σ w_i",
+            f"n = {n} · k (compression) = {k:.2f} · mask γ = {gm:.2f} · Amount {float(amount):.2f}",
+            f"scale gains at M = 1: {gains}  (×2 at M = 0)",
+        ]
+        if "med0" in info:
+            lines.append(f"midtones: L' ← clip(L'·med(L)/med(L'), 0, 100):  med(L) = {info['med0']:.4f}, "
+                         f"med(L') = {info['med1']:.4f} → × {info['ratio']:.5f}")
+            nl, npx = int(info.get("n_limited", 0)), max(1, int(info.get("n_px", 1)))
+            lines.append(f"headroom limiter, L' ← L + g·(L' − L) (g ≤ 1, 4 px gain map) where L' would "
+                         f"leave the gamut: {nl:,} px re-converted ({100.0 * nl / npx:.2f} %)")
+            lines.append(f"rgb = Lab→RGB(L', a, b)^γd,  γd = 1 + 0.2·n = {info['dim_gamma']:.2f}")
+        if info.get("has_doc_mask"):
+            lines.append("out = x·(1 − M·m) + rgb·M·m   (m: active mask)")
+        else:
+            lines.append("out = x·(1 − M) + rgb·M")
+        if float(amount) < 1.0:
+            lines.append(f"Amount a = {float(amount):.2f}:  out ← (1 − a)·x + a·out")
+        if was_mono:
+            lines.append("mono: out = mean(R, G, B), clipped to [0, 1]")
+        detail(*lines)
+    except Exception:
+        pass

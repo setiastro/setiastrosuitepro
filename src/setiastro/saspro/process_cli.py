@@ -958,26 +958,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Detail and contrast ─────────────────────────────────────────────────────
 
-def _run_wavescale_hdr(doc, p, ctx):
-    # The app's own runner drives the dialog through a thread and a modal
-    # loop; this is the same computation with neither.
-    from setiastro.saspro.wavescale_hdr_preset import apply_wavescale_hdr_to_doc
-    apply_wavescale_hdr_to_doc(doc, p, mask_out=ctx.masks)
-
-
-_register(Tool(
-    "wavescale_hdr", "WaveScale HDR",
-    "compress bright structure across wavelet scales (HDR).",
-    _run_wavescale_hdr, [
-        Param("n_scales", "int", 5, "Number of wavelet scales.", min=2, max=10),
-        Param("compression_factor", "float", 1.5, "Coarse-scale compression.", min=0.1, max=5.0),
-        Param("mask_gamma", "float", 5.0, "Gamma on the luminance mask; higher confines the effect to the "
-              "brightest areas.", min=0.1, max=10.0),
-        Param("amount", "float", 1.0, "Mix with the original (1 = full effect).", min=0.0, max=1.0),
-    ], aliases=["hdr", "wavescalehdr"],
-    mask="the luminance mask the HDR blend used (the app's HDR Mask window)"))
-
-
 def _run_wavescale_de(doc, p, ctx):
     from setiastro.saspro.wavescalede_preset import run_wavescalede_via_preset
     run_wavescalede_via_preset(ctx.main, p, target_doc=doc, mask_out=ctx.masks)

@@ -176,6 +176,8 @@ def test_morphology_dialog(env, masked):
 
     _run(env, lambda stub, doc: MorphologyDialogPro(stub, doc, initial=MORPH),
          "morphology", MORPH, masked, "Morphology", None, press)
+
+
 # ── Halo-B-Gon ───────────────────────────────────────────────────────────────
 
 HALO = {"reduction": 2, "linear": True}
@@ -192,6 +194,42 @@ def test_halo_b_gon_dialog(env, masked):
          "Halo-B-Gon", controls, lambda dlg, app: dlg._apply())
 
 
+# ── WaveScale HDR / Dark Enhancer ────────────────────────────────────────────
+
+HDR = {"n_scales": 4, "compression_factor": 2.0, "mask_gamma": 3.0, "amount": 0.8}
+DSE = {"n_scales": 4, "boost_factor": 3.0, "mask_gamma": 1.5, "iterations": 1, "amount": 0.9}
+
+
+def _preview_then_apply(dlg, app):
+    dlg._start_preview()
+    assert _wait(app, lambda: dlg.btn_apply.isEnabled()), "preview did not finish in 60 s"
+    dlg.btn_apply.click()
+
+
+@pytest.mark.parametrize("masked", MASKS)
+def test_wavescale_hdr_dialog(env, masked):
+    from setiastro.saspro.wavescale_hdr import WaveScaleHDRDialogPro
+    _run(env, lambda stub, doc: WaveScaleHDRDialogPro(stub, doc), "wavescale_hdr", HDR, masked,
+         "WaveScale HDR", lambda dlg: dlg.apply_preset(HDR), _preview_then_apply)
+
+
+# ── masks the wavescale tools hand back ──────────────────────────────────────
+
+@pytest.mark.parametrize("tool,preset", [("wavescale_hdr", HDR)])
+@pytest.mark.parametrize("masked", MASKS)
+def test_wavescale_mask_is_produced(env, tool, preset, masked):
+    _, dm = env
+    doc, ctx, depth = _headless(dm, tool, preset, masked, want_masks=True)
+    assert depth == 1
+    assert ctx.masks is not None and len(ctx.masks) == 1
+    m = ctx.masks[0]
+    h, w = doc.image.shape[:2]
+    assert m.shape == (h, w) and m.dtype == np.float32 and np.isfinite(m).all()
+    assert 0.0 <= float(m.min()) and float(m.max()) <= 1.0 and float(m.max()) > 0.0
+    if masked:
+        assert float(m[:, -40:].max()) == 0.0, "the active mask must be multiplied into the saved mask"
+    else:
+        assert float(m[:, -40:].max()) > 0.0
 # ── tools that keep their own mask reader ────────────────────────────────────
 
 @pytest.mark.parametrize("masked", MASKS[1:])
