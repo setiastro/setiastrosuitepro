@@ -44183,6 +44183,30 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Andika mwinuko wa chini kabisa wa kuorodhesha hapa, kwa digrii (20), kisha bofya Kokotoa tena.</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Sasa</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+siku 7</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+siku 30</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Huweka Tarehe na Saa kuwa wakati wa sasa mahali pako, kwa Eneo la Wakati lililochaguliwa.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Huweka Tarehe kuwa siku 7 kuanzia leo. Saa inabaki ilivyo.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Huweka Tarehe kuwa siku 30 kuanzia leo. Saa inabaki ilivyo.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -69941,6 +69965,12 @@ Dokezo: ikiwa ni tatizo la leseni, fungua kichupo cha Leseni / Uwezeshaji katika
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Programu ya rc-astro haijawekwa. Fungua Zana Mahiri &gt; Zana za RC-Astro, bofya Vinjari… na uchague rc-astro (rc-astro.exe kwenye Windows).</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Imeshindwa kutumia maski inayotumika:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -94966,6 +94996,10 @@ lakini huongeza muda wa uchakataji.</translation>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Kiasi ambacho tiles jirani huingiliana, kama sehemu ya tile (0.20 = 20%). Juu = mishono michache, polepole zaidi. Chaguo-msingi 0.20.</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Maski inayotumika ya picha hulinda pikseli katika matokeo yasiyo na nyota na pia katika picha ya hiari ya nyota pekee. Thamani za ingizo nje ya [0, 1] hukatwa kabla ya kuchakatwa.</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -96613,6 +96647,10 @@ Ighairi na ufunge? (Inaweza kuchukua muda kidogo kumaliza kigae cha sasa.)</tran
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Hughairi uendeshaji (inaweza kuchukua muda mfupi kumaliza tile ya sasa) na hufunga. Matokeo ya uendeshaji huu hupotea.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Imekamilika. Maski inayotumika haikutumiwa: SyQon Studio ilirudisha picha yenye ukubwa tofauti.</translation>
     </message>
   </context>
   <context>

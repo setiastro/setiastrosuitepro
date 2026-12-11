@@ -49,11 +49,12 @@ active mask and applied as a &ldquo;Stars Removed&rdquo; step, and &mdash; if yo
 ask for it &mdash; a stars-only image opens as a new <code>_stars</code>
 document.</p>
 
-<h3>StarXTerminator masks</h3>
-<p>For StarXTerminator in the separate <b>RC-Astro Tools</b> dialog, the active
-mask is captured when processing starts. Black protects, white applies full
-star removal, and gray blends the result. Invert the mask to swap protected and
-processed areas. Fully protected areas contribute no stars to the optional
+<h3>RC-Astro Tools masks</h3>
+<p>StarXTerminator, BlurXTerminator and NoiseXTerminator in the separate
+<b>RC-Astro Tools</b> dialog all honour the active mask, which is captured when
+processing starts. Black protects, white applies the full result, and gray
+blends the two. Invert the mask to swap protected and processed areas. With
+StarXTerminator, fully protected areas contribute no stars to the optional
 stars-only image.</p>
 <p>RC-Astro clips input to [0, 1]. Protection uses this clipped input, so values
 outside that range are not preserved.</p>

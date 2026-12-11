@@ -44916,6 +44916,30 @@ CDS (Страсбург) має заплановані та позапланов
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Введіть тут найменшу висоту для списку в градусах (20), потім знову натисніть «Розрахувати».</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Зараз</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 днів</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 днів</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Встановлює дату й час на поточний момент у вашому місці, у вибраному часовому поясі.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Встановлює дату через 7 днів від сьогодні. Час не змінюється.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Встановлює дату через 30 днів від сьогодні. Час не змінюється.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -70674,6 +70698,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Програму rc-astro не вказано. Відкрийте Розумні інструменти &gt; Інструменти RC-Astro, натисніть «Огляд…» і виберіть rc-astro (rc-astro.exe у Windows).</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Не вдалося застосувати активну маску:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -95734,6 +95764,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Наскільки перекриваються сусідні плитки, як частка плитки (0.20 = 20%). Більше = менше швів, повільніше. За замовчуванням 0.20.</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Активна маска зображення захищає пікселі як у беззоряному результаті, так і в необов'язковому зображенні лише зірок. Вхідні значення поза [0, 1] обрізаються перед обробкою.</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -97381,6 +97415,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Скасовує запуск (завершення поточного тайла може зайняти мить) і закриває. Результат цього запуску буде втрачено.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Готово. Активну маску не застосовано: SyQon Studio повернув зображення іншого розміру.</translation>
     </message>
   </context>
   <context>

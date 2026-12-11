@@ -5103,6 +5103,25 @@ class AstroSuiteProMainWindow(
             pass
         w.show()
 
+    def _keep_tool_window(self, w):
+        """Hold a parentless tool window until Qt deletes it.
+
+        A parentless window kept only in a local variable lives on the
+        reference cycles of its own signal lambdas, so the next full garbage
+        collection tears it down while it is still on screen. Its Python
+        attributes go first, and an event arriving before the widget is
+        deleted raised "'builtin_function_or_method' object has no attribute
+        'viewport'" in Perfect Palette Picker's eventFilter (2.1.2 report).
+        Several copies may be open at once, so they are kept by id.
+        """
+        refs = getattr(self, "_tool_window_refs", None)
+        if refs is None:
+            refs = self._tool_window_refs = {}
+        key = id(w)
+        refs[key] = w
+        w.destroyed.connect(lambda *_a, _k=key: refs.pop(_k, None))
+        return w
+
     def _open_ppp_tool(self):
         from setiastro.saspro.perfect_palette_picker import PerfectPalettePicker
         w = PerfectPalettePicker(doc_manager=self.docman)  # parent gives access to _spawn_subwindow_for
@@ -5111,8 +5130,9 @@ class AstroSuiteProMainWindow(
         try:
             w.setWindowIcon(QIcon(ppp_path))
         except Exception:
-            pass        
-        w.show()   
+            pass
+        self._keep_tool_window(w)
+        w.show()
 
     def _open_nbtorgb_tool(self):
         from setiastro.saspro.nbtorgb_stars import NBtoRGBStars
@@ -5123,6 +5143,7 @@ class AstroSuiteProMainWindow(
             w.setWindowIcon(QIcon(nbtorgb_path))
         except Exception:
             pass
+        self._keep_tool_window(w)
         w.show()
 
     def _open_selective_color_tool(self):

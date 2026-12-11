@@ -11,16 +11,32 @@ the active view, the way the training evaluations run it.
                   correct-only checkpoint (runs/c1, c2, ...) runs over the whole
                   image at 0 / 0 / 1 first, then the Sharpen checkpoint at the
                   star / nebula amounts with correction 0, in one stretch.
-  AI5 Dark Star   the AI4 Dark Star layout (darkstar_engine's network);
-                  starless = min(net(x), x), so the star layer is never below 0.
-                  stepNNNNNN.pt ('model_state'), last.pt ('ema' / 'model') or a
-                  PoC best_ema.pt. Or an AI5Net Dark Star (PoC train_ds5.py:
-                  DS5 = input - star head, DS6 = the image output itself, as the
-                  checkpoint's 'head' says), controls 0 / 0 / 0.
+  AI5 Dark Star   TWO models, as SASpro's engine (2026-12-10, Frank: "we need TWO
+                  ai5 models a mono AND a color"): a colour and a mono checkpoint
+                  (AI4 layout: runs/d3c, runs/d3m, B2_ft + B2_ft_mono) run through
+                  SASpro's own Dark Star code - remove_stars' preparation (NaN -> 0,
+                  / max when > 1, clip, 64 px reflect pad) and darkstar_engine's
+                  _darkstar_impl with these two nets as its mono / colour models
+                  (its stretch, Hybrid = mono model on the luminance + colour model
+                  for chroma, or Colour only / Mono per channel), then
+                  starless = min(starless, input). The engine's model cache is not
+                  touched: Dark Star itself keeps the shipped models.
+                  Before 12-10 the dialog ran ONE net on RGB (= Colour only) with
+                  starless = min(net(x), x); an AI5Net Dark Star colour checkpoint
+                  (PoC train_ds5.py: DS5 = input - star head, DS6 = the image
+                  output itself, as its 'head' says; controls 0 / 0 / 0) still runs
+                  that way, alone. Files: stepNNNNNN.pt ('model_state'), last.pt
+                  ('ema' / 'model') or a PoC best_ema.pt.
+  AI5 Denoise     AI5Net at width 64 with seven controls (train_dn.py, runs/n1,
+                  n2, ...): luma fine / coarse, colour fine / coarse (1 = removed),
+                  the fine / coarse split scale (1.5 - 32 px on a log scale),
+                  walking and banding. The network's image output is the result.
+                  The control count and width come from the checkpoint itself.
 
-Pipeline (both): each engine's own linear test, stretch and unstretch, so a
+Pipeline (all): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
-median - min < 0.08; Dark Star: darkstar_engine, < 0.125; each channel's
+median - min < 0.08; Dark Star: darkstar_engine, < 0.125; Denoise:
+denoise_engine, < 0.05, unstretched by the exact inverse; each channel's
 median -> 0.25, back with the output's median mapped to the input's, the
 minimum added back and clipped to [0, 1]); the
 engines' tiling (5 px median border, 512 px tiles, 64 px overlap,
@@ -32,6 +48,7 @@ are deliberately not translated.
 """
 import contextlib
 import glob
+import math
 import os
 import re
 import time
@@ -48,9 +65,19 @@ SHARPEN_RUNS = r"G:\data\cc_sharpen_ai5\runs"
 DARKSTAR_RUNS = r"G:\data\ai5_darkstar\runs"
 DARKSTAR_POC_RUNS = r"G:\data\darkstar_ai5_poc\runs"     # DS5_a, DS6_a, ... (AI5Net Dark Star trials)
 DARKSTAR_POC = r"G:\data\darkstar_ai5_poc\runs\B2_ft\best_ema.pt"
-PAUSE_FILES = (r"G:\data\cc_sharpen_ai5\PAUSE", r"G:\data\ai5_darkstar\PAUSE")
+DARKSTAR_POC_MONO = r"G:\data\darkstar_ai5_poc\runs\B2_ft_mono\best_ema.pt"
+DS_PATHS = (("hybrid_luma_color", "Hybrid: mono model on the luminance + colour model (SASpro's default)"),
+            ("color_only", "Colour model only"),
+            ("mono_per_channel", "Mono model on each channel"))
+DENOISE_RUNS = r"G:\data\ai5_denoise\runs"           # AI5 Denoise (n1, n2, ...)
+DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator's scale control (log 1.5 - 32)
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
-TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)"}
+# AI5 Denoise is locked to 512 px tiles, whatever CHUNK becomes (Frank 2026-12-11). n2 leans on the pooled SCA
+# statistics, so the tile size moves its coarse output: single passes of 640 / 768 px shifted the Polaris glow by
+# up to 3 % (1024: 1.2 %, 512: 0.4 %); n1 stayed under 0.5 % at every size. When AI5 Denoise moves into the Cosmic
+# Clarity dialog it must ignore that dialog's Chunk Size combo (it offers 640 and 768) and use this.
+DN_CHUNK = 512
+TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)"}
 
 _LIVE = set()           # running workers: kept alive here until finished, whatever the dialog does
 
@@ -65,42 +92,80 @@ def _is_correct_run(path: str) -> bool:
     return re.fullmatch(r"c\d+", os.path.basename(os.path.dirname(path))) is not None
 
 
+def _is_mono_run(path: str) -> bool:
+    """The Dark Star mono models live in runs/d3m, d4m, ..."""
+    return re.fullmatch(r"d\d+m", os.path.basename(os.path.dirname(path))) is not None
+
+
+def _is_color_run(path: str) -> bool:
+    """The Dark Star colour models live in runs/d3c, d4c, ... (d1 / d2 were one net for both slots)."""
+    return re.fullmatch(r"d\d+c", os.path.basename(os.path.dirname(path))) is not None
+
+
 def newest_checkpoint(kind: str) -> str:
-    """kind: sharpen (any run but the correct-only ones), correct (runs/c<N>) or darkstar."""
+    """kind: sharpen (any run but the correct-only ones), correct (runs/c<N>), darkstar (the colour model: runs/d<N>c,
+    else B2_ft), darkstar_mono (runs/d<N>m, else B2_ft_mono) or denoise."""
     if kind in ("sharpen", "correct"):
         files = [f for f in glob.glob(os.path.join(SHARPEN_RUNS, "*", "step*.pt"))
                  if _is_correct_run(f) == (kind == "correct") and "_init" not in os.path.basename(f)]
+    elif kind == "denoise":
+        files = glob.glob(os.path.join(DENOISE_RUNS, "*", "step*.pt"))
+    elif kind == "darkstar_mono":
+        files = [f for f in glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt")) if _is_mono_run(f)]
     else:
-        files = glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt"))
-        files += [f for f in glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "*.pt"))
-                  if not os.path.basename(f).startswith("snap_") and "_smoke" not in f]
+        files = [f for f in glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt")) if _is_color_run(f)]
     if files:
         return max(files, key=os.path.getmtime)
     if kind == "darkstar" and os.path.isfile(DARKSTAR_POC):
         return DARKSTAR_POC
+    if kind == "darkstar_mono" and os.path.isfile(DARKSTAR_POC_MONO):
+        return DARKSTAR_POC_MONO
     return ""
+
+
+def _ds_start_ckpt(saved: str, kind: str) -> str:
+    """Dark Star's starting checkpoint (Frank 12-10: "i can try the latest mono and color"): the remembered one,
+    unless training has written a newer checkpoint since, or it is no longer a model of this slot (d1 / d2 were one
+    mixed net, DS* the AI5Net trials; a file outside the runs folder is his own pick and stays)."""
+    new = newest_checkpoint(kind)
+    if not saved or not os.path.isfile(saved):
+        return new
+    fits = _is_mono_run if kind == "darkstar_mono" else _is_color_run
+    base = DARKSTAR_POC_MONO if kind == "darkstar_mono" else DARKSTAR_POC
+    norm = lambda p: os.path.normcase(os.path.abspath(p))
+    in_runs = norm(saved).startswith(norm(DARKSTAR_RUNS) + os.sep)
+    in_poc = norm(saved).startswith(norm(DARKSTAR_POC_RUNS) + os.sep)
+    if (in_runs and not fits(saved)) or (in_poc and norm(saved) != norm(base)):
+        return new
+    if new and os.path.isfile(new) and os.path.getmtime(new) > os.path.getmtime(saved):
+        return new
+    return saved
 
 
 def training_status() -> str:
     """A warning when a trainer looks active (its log written in the last 3 minutes, no PAUSE file)."""
     logs = (glob.glob(os.path.join(SHARPEN_RUNS, "*", "log.txt")) + glob.glob(os.path.join(DARKSTAR_RUNS, "*", "log.txt"))
-            + glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "log.txt")))
+            + glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "log.txt"))
+            + glob.glob(os.path.join(DENOISE_RUNS, "*", "log.txt")))
+    # only that run's own PAUSE file (<project>/PAUSE) counts: one trainer can hold another paused while it trains
+    # (run_d2.sh keeps ai5_denoise/PAUSE for all of d2), and any PAUSE silenced the warning for every run
+    logs = [f for f in logs if time.time() - os.path.getmtime(f) <= 180
+            and not os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(f))), "PAUSE"))]
     if not logs:
         return ""
     newest = max(logs, key=os.path.getmtime)
     age = time.time() - os.path.getmtime(newest)
-    if age > 180 or any(os.path.exists(p) for p in PAUSE_FILES):
-        return ""
     run = os.path.basename(os.path.dirname(newest))
     return (f"Training is running ({run}, log written {age:.0f} s ago): the 8 GB card has no room for this. "
             f"Pause it first (pause_training.cmd) or run on the CPU.")
 
 
-def _ai5net_class(torch):
-    """AI5 Sharpen's network (G:/data/cc_sharpen_ai5/scripts/ai5_model.py), same parameter names."""
+def _ai5net_class(torch, n_ctrl=3):
+    """AI5 Sharpen's network (G:/data/cc_sharpen_ai5/scripts/ai5_model.py), same parameter names.
+    n_ctrl: 3 (Sharpen, Dark Star) or 7 (Denoise)."""
     nn = torch.nn
     F = torch.nn.functional
-    n_ctrl, emb = 3, 64
+    emb = 64
 
     class LayerNorm2d(nn.Module):
         def __init__(self, c, eps=1e-6):
@@ -262,8 +327,11 @@ def load_net(kind, path, ema, torch, dev):
         sd = _extract_state_dict(ck)
     sd = _strip_common_prefixes(sd)
     head = None                   # Dark Star only: None = AI4 layout; 'star' / 'out' = an AI5Net Dark Star (train_ds5)
-    if kind == "sharpen" or any(k.startswith("embed.") for k in sd):
-        net = _ai5net_class(torch)()
+    if kind in ("sharpen", "denoise") or any(k.startswith("embed.") for k in sd):
+        # the control count and width as the checkpoint has them (Denoise: 7 controls, width 64)
+        n_ctrl = int(sd["embed.0.weight"].shape[1]) if "embed.0.weight" in sd else 3
+        width = int(sd["intro.weight"].shape[0]) if "intro.weight" in sd else 32
+        net = _ai5net_class(torch, n_ctrl)(width=width)
         if kind == "darkstar":
             head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
     else:
@@ -298,6 +366,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
+    from setiastro.saspro.cosmicclarity_engines import denoise_engine as de
     from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
                                                                          split_image_into_chunks_with_overlap,
                                                                          stitch_chunks_soft_blend)
@@ -317,6 +386,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         linear = float(np.median(x - float(np.min(x)))) < 0.08
         if linear:
             s, mn, meds, used = se.stretch_image_unlinked_rgb(x, 0.25)
+    elif kind == "denoise":                             # denoise_rgb01: < 0.05, one global min
+        linear = float(np.median(x - float(np.min(x)))) < 0.05
+        if linear:
+            s, mn, meds = de.stretch_image_unlinked(x, 0.25)
     else:
         linear = float(np.median(x - float(np.min(x)))) < 0.125
         if linear:
@@ -328,21 +401,22 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     # passes: (network kind, checkpoint, controls); the optional Correct net runs first, the result feeds the next
     passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
     passes.append((kind, path, tuple(ctrl)))
-    n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), CHUNK, OVERLAP))
+    chunk = DN_CHUNK if kind == "denoise" else CHUNK
+    n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         net, desc = load_net(pkind, ppath, ema, torch, dev)
         descs.append(desc)
         head = getattr(net, "ds_head", None)
         try:
-            if pkind == "sharpen":
+            if pkind in ("sharpen", "denoise"):
                 c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
             else:                                       # Dark Star: AI5Net at controls 0 / 0 / 0, AI4 layout none
                 c = torch.zeros(1, 3, dtype=torch.float32, device=dev) if head else None
             # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
             # it the image's first row and column come out black), their split, their stitch
             b = add_border(s, BORDER)
-            chunks = split_image_into_chunks_with_overlap(b, CHUNK, OVERLAP)
+            chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             outs = []
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
@@ -362,7 +436,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
                 outs.append((y, i, j))
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
-            s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=CHUNK, overlap=OVERLAP,
+            s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
                                                        border_size=BORDER), BORDER)
         finally:
             del net
@@ -374,6 +448,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if linear:                                          # the engine's unstretch: median back, + min, clip
         if kind == "sharpen":
             out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+        elif kind == "denoise":
+            out = de.unstretch_image_unlinked(out, meds, mn, 0.25)
         else:
             out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
     out = np.clip(out, 0.0, 1.0)
@@ -392,15 +468,90 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     return out, stars, info
 
 
+def _is_ai5net_ckpt(torch, path) -> bool:
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    sd = ck.get("ema") or ck.get("net") or ck.get("model_state") or ck.get("model") or ck if isinstance(ck, dict) else {}
+    return isinstance(sd, dict) and any(str(k).split("module.")[-1].startswith("embed.") for k in sd)
+
+
+def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, progress=lambda i, n: None,
+                        cancelled=lambda: False):
+    """Two AI4-layout Dark Star checkpoints through SASpro's own Dark Star code: remove_stars' preparation (NaN -> 0,
+    / max when > 1, clip, 64 px reflect pad), darkstar_engine._darkstar_impl with these nets as its mono / colour
+    models (its linear test and stretch, its Hybrid / Colour only / Mono per channel, tiling, unstretch), unpad,
+    the max back; then the AI5 rule starless = min(starless, input). A bundle of our own is handed to the engine, so
+    its model cache (the shipped models Dark Star uses) is never touched. An AI5Net colour checkpoint (PoC DS5 / DS6)
+    runs alone as before (run_model). -> (result like img, star layer, info 'short | details')."""
+    from setiastro.saspro.runtime_torch import import_torch
+    from setiastro.saspro.cosmicclarity_engines import darkstar_engine as dse
+    from setiastro.saspro.remove_stars import _crop_unpad, _pad_reflect
+    t0 = time.time()
+    torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
+    if proc_path != "mono_per_channel" and _is_ai5net_ckpt(torch, color_path):
+        return run_model("darkstar", color_path, ema, img, (0.0, 0.0, 0.0), use_gpu, progress, cancelled)
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    a = np.asarray(img, np.float32)
+    x = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
+    if x.ndim == 3 and x.shape[2] > 3:
+        x = x[..., :3]
+    h, w = x.shape[:2]
+    sc = float(np.max(x)) if x.size else 1.0             # remove_stars: / max when > 1, clip, pad 64
+    if sc > 1.0:
+        x = x / sc
+    x = np.clip(x, 0.0, 1.0).astype(np.float32)
+    mono_in = x.ndim == 2 or x.shape[2] == 1
+    mono_net, mdesc = load_net("darkstar", mono_path, ema, torch, dev)
+    color_net, cdesc = (None, "") if (mono_in or proc_path == "mono_per_channel") else \
+        load_net("darkstar", color_path, ema, torch, dev)
+    models = dse.DarkStarModels(device=dev, is_onnx=False, mono_model=mono_net, color_model=color_net,
+                                torch=torch, chunk_size=512)
+    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, 512),
+                                overlap_frac=0.125, mode="unscreen", output_stars_only=False,
+                                processing_path=proc_path, edge_padding=64)
+    seen = {"n": 0}
+
+    def pcb(done, total, stage):
+        if cancelled():
+            raise Cancelled()
+        seen["n"] = int(total)
+        progress(int(done), int(total))
+
+    try:
+        S, _, _ = dse._darkstar_impl(_pad_reflect(x, 64), models=models, params=params, progress_cb=pcb,
+                                     status_cb=print)
+    finally:
+        del models, mono_net, color_net
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+    S = _crop_unpad(np.asarray(S, np.float32), 64, h, w)
+    S = S.reshape(x.shape) if S.size == x.size else (S[..., 0] if x.ndim == 2 else S)
+    if sc > 1.0:
+        S, x = S * sc, x * sc
+    S = np.minimum(S, x).astype(np.float32)                # the AI5 rule: the star layer is never below 0
+    stars = np.clip(x - S, 0.0, None).astype(np.float32)
+    if a.ndim == 3 and a.shape[2] > 3:                       # (never seen: a 4th channel passes through)
+        S = np.concatenate([S, a[..., 3:]], 2)
+    way = {"hybrid_luma_color": "hybrid", "color_only": "colour only", "mono_per_channel": "mono per channel"}[proc_path]
+    run = lambda d: d.split(",")[0].replace(".pt", "")
+    if proc_path == "color_only" and not mono_in:       # colour only never uses the mono model on a colour image
+        short = f"{way}: colour {run(cdesc)}"
+    else:
+        short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
+    info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
+            f"; {dev.type.upper()}, {seen['n']} tile passes, {time.time() - t0:.0f} s")
+    return S, stars, info
+
+
 class _Worker(QThread):
     progress = pyqtSignal(int, int)
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
+        self.engine = engine                             # Dark Star: (mono checkpoint, processing path)
         self._cancel = False
 
     def cancel(self):
@@ -408,8 +559,13 @@ class _Worker(QThread):
 
     def run(self):
         try:
-            out, stars, info = run_model(*self.args, progress=lambda i, n: self.progress.emit(i, n),
-                                         cancelled=lambda: self._cancel, pre=self.pre)
+            prog, canc = (lambda i, n: self.progress.emit(i, n)), (lambda: self._cancel)
+            if self.engine is not None:
+                kind, path, ema, img, ctrl, use_gpu = self.args
+                out, stars, info = run_darkstar_engine(path, self.engine[0], ema, img, self.engine[1], use_gpu,
+                                                       progress=prog, cancelled=canc)
+            else:
+                out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -436,14 +592,35 @@ class AI5DebugDialog(QDialog):
 
         form = QFormLayout()
         row = QHBoxLayout()
-        self.ed_ckpt = QLineEdit(st.value(f"ai5debug/{kind}_ckpt", "", type=str) or newest_checkpoint(kind))
+        saved = st.value(f"ai5debug/{kind}_ckpt", "", type=str)
+        self.ed_ckpt = QLineEdit(_ds_start_ckpt(saved, "darkstar") if kind == "darkstar"
+                                 else saved or newest_checkpoint(kind))
         b_browse, b_newest = QPushButton("Browse..."), QPushButton("Newest")
         b_browse.clicked.connect(lambda: self._browse(self.ed_ckpt))
         b_newest.clicked.connect(lambda: self.ed_ckpt.setText(newest_checkpoint(kind)))
         row.addWidget(self.ed_ckpt, 1)
         row.addWidget(b_browse)
         row.addWidget(b_newest)
-        form.addRow("Checkpoint:", row)
+        form.addRow("Colour model:" if kind == "darkstar" else "Checkpoint:", row)
+        if kind == "darkstar":                      # the engine's second model (12-10): mono, on the luminance
+            mrow = QHBoxLayout()
+            self.ed_mono = QLineEdit(_ds_start_ckpt(st.value("ai5debug/darkstar_mono_ckpt", "", type=str),
+                                                    "darkstar_mono"))
+            b_mb, b_mn = QPushButton("Browse..."), QPushButton("Newest")
+            b_mb.clicked.connect(lambda: self._browse(self.ed_mono))
+            b_mn.clicked.connect(lambda: self.ed_mono.setText(newest_checkpoint("darkstar_mono")))
+            mrow.addWidget(self.ed_mono, 1)
+            mrow.addWidget(b_mb)
+            mrow.addWidget(b_mn)
+            form.addRow("Mono model:", mrow)
+            self.cmb_path = QComboBox()
+            for key, lab in DS_PATHS:
+                self.cmb_path.addItem(lab, key)
+            i = self.cmb_path.findData(st.value("ai5debug/darkstar_path", "hybrid_luma_color", type=str))
+            self.cmb_path.setCurrentIndex(max(i, 0))
+            self.cmb_path.setToolTip("As Dark Star's Processing path. Hybrid: the mono model removes the stars from "
+                                     "the luminance, the colour model supplies only the colour.")
+            form.addRow("Path:", self.cmb_path)
         self.cb_ema = QCheckBox("Use the EMA weights (when the file has them)")
         self.cb_ema.setChecked(st.value(f"ai5debug/{kind}_ema", True, type=bool))
         form.addRow("", self.cb_ema)
@@ -474,6 +651,36 @@ class AI5DebugDialog(QDialog):
             form.addRow("Correct net:", prow)
             self.cb_pre.toggled.connect(self._pre_toggled)
             self._pre_toggled(self.cb_pre.isChecked())
+        elif kind == "denoise":
+            # 1 = that noise removed, 0 = kept; Simple fills the four bands with Frank's fade plan
+            srow = QHBoxLayout()
+            self.sp_simple = QDoubleSpinBox()
+            self.sp_simple.setRange(0.0, 1.0)
+            self.sp_simple.setSingleStep(0.05)
+            self.sp_simple.setDecimals(2)
+            self.sp_simple.setValue(st.value("ai5debug/denoise_simple", 1.0, type=float))
+            b_simple = QPushButton("Set the four bands")
+            b_simple.setToolTip("Luma fine = amount; luma coarse and both colour bands = min(1, 2 x amount)")
+            b_simple.clicked.connect(self._apply_simple)
+            srow.addWidget(self.sp_simple)
+            srow.addWidget(b_simple)
+            srow.addStretch(1)
+            form.addRow("Simple amount:", srow)
+            for key, lab, lo, hi, dflt in (("lum_fine", "Luma fine:", 0.0, 1.0, 1.0),
+                                           ("lum_coarse", "Luma coarse:", 0.0, 1.0, 1.0),
+                                           ("col_fine", "Colour fine:", 0.0, 1.0, 1.0),
+                                           ("col_coarse", "Colour coarse:", 0.0, 1.0, 1.0),
+                                           ("scale", "Fine / coarse scale (px):", DN_SCALE_LO, DN_SCALE_HI,
+                                            DN_SCALE_DEFAULT),
+                                           ("walking", "Walking noise:", 0.0, 1.0, 0.0),
+                                           ("banding", "Banding:", 0.0, 1.0, 0.0)):
+                sb = QDoubleSpinBox()
+                sb.setRange(lo, hi)
+                sb.setSingleStep(0.5 if key == "scale" else 0.05)
+                sb.setDecimals(1 if key == "scale" else 2)
+                sb.setValue(st.value(f"ai5debug/denoise_{key}", dflt, type=float))
+                form.addRow(lab, sb)
+                self.sp.append(sb)
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -510,10 +717,16 @@ class AI5DebugDialog(QDialog):
 
     # ------------------------------------------------------------------ helpers
     def _browse(self, ed):
-        start = os.path.dirname(ed.text()) or (SHARPEN_RUNS if self.kind == "sharpen" else DARKSTAR_RUNS)
+        start = os.path.dirname(ed.text()) or {"sharpen": SHARPEN_RUNS, "denoise": DENOISE_RUNS}.get(self.kind,
+                                                                                                   DARKSTAR_RUNS)
         fn, _ = QFileDialog.getOpenFileName(self, "AI5 checkpoint", start, "Checkpoints (*.pt *.pth);;All files (*)")
         if fn:
             ed.setText(fn)
+
+    def _apply_simple(self):
+        s = self.sp_simple.value()
+        for sb, v in zip(self.sp[:4], (s, min(1.0, 2 * s), min(1.0, 2 * s), min(1.0, 2 * s))):
+            sb.setValue(v)
 
     def _pre_toggled(self, on):
         for w in (self.ed_pre, self.b_pre_browse, self.b_pre_newest):
@@ -566,12 +779,28 @@ class AI5DebugDialog(QDialog):
                     return
                 st.setValue("ai5debug/sharpen_pre_ckpt", pre)
                 ctrl = (ctrl[0], ctrl[1], 0.0)
-        else:
+        elif self.kind == "denoise":
+            st.setValue("ai5debug/denoise_simple", self.sp_simple.value())
+            for key, v in zip(("lum_fine", "lum_coarse", "col_fine", "col_coarse", "scale", "walking", "banding"), ctrl):
+                st.setValue(f"ai5debug/denoise_{key}", v)
+            self._dn_shown = ctrl                       # the name shows the scale in px
+            sc = math.log(ctrl[4] / DN_SCALE_LO) / math.log(DN_SCALE_HI / DN_SCALE_LO)    # dn_generator.scale_to_ctrl
+            ctrl = ctrl[:4] + (round(sc, 4),) + ctrl[5:]
+        engine = None
+        if self.kind == "darkstar":
             st.setValue("ai5debug/darkstar_stars", self.cb_stars.isChecked())
+            mono = self.ed_mono.text().strip().strip('"')
+            if not os.path.isfile(mono):
+                QMessageBox.warning(self, TITLES[self.kind], f"Mono checkpoint not found:\n{mono}")
+                return
+            st.setValue("ai5debug/darkstar_mono_ckpt", mono)
+            st.setValue("ai5debug/darkstar_path", self.cmb_path.currentData())
+            engine = (mono, self.cmb_path.currentData())
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
-        w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre)
+        w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
+                    engine)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -618,6 +847,12 @@ class AI5DebugDialog(QDialog):
         if self.kind == "sharpen":
             name = ("AI5 Correct + Sharpen debug " if self._pre else "AI5 Sharpen debug ")
             name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f" ({step})" if step else "")
+        elif self.kind == "denoise":
+            c = self._dn_shown
+            name = ("AI5 Denoise debug L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px, walk {5:g}, band {6:g}".format(*c)
+                    + (f" ({step})" if step else ""))
+        elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
+            name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:
             name = "AI5 Dark Star debug" + (f" ({step})" if step else "")
         try:

@@ -44150,6 +44150,30 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>请在此处输入要列出的最低高度（度）（20），然后再次单击 计算。</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>现在</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 天</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 天</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>将日期和时间设为您所在地点的当前时刻（按所选时区）。</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>将日期设为从今天起 7 天后。时间保持不变。</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>将日期设为从今天起 30 天后。时间保持不变。</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -69796,6 +69820,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>尚未设置 rc-astro 程序。请打开 智能工具 &gt; RC-Astro 工具，单击 浏览… 并选择 rc-astro（Windows 上为 rc-astro.exe）。</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>应用当前蒙版失败：
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -94658,6 +94688,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>相邻分块的重叠量，以分块大小的比例表示（0.20 = 20%）。越高 = 接缝越少，速度越慢。默认 0.20。</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>图像的当前蒙版会同时保护无星结果和可选纯星点图像中的像素。超出 [0, 1] 的输入值会在处理前被截断。</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -96305,6 +96339,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>取消运行（可能需要片刻来完成当前分块）并关闭。本次运行的结果将丢失。</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>完成。未应用当前蒙版：SyQon Studio 返回的图像尺寸不同。</translation>
     </message>
   </context>
   <context>

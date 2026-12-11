@@ -26437,3 +26437,44 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': "Активна маска зображення захищає пікселі як у беззоряному результаті, так і в необов'язковому зображенні лише зірок. Вхідні значення поза [0, 1] обрізаються перед обробкою.",
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'Не вдалося застосувати активну маску:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': 'Готово. Активну маску не застосовано: SyQon Studio повернув зображення іншого розміру.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': 'Зараз',
+        '+7 days': '+7 днів',
+        '+30 days': '+30 днів',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': 'Встановлює дату й час на поточний момент у вашому місці, у вибраному часовому поясі.',
+        'Set Date to 7 days from today. Time stays as it is.': 'Встановлює дату через 7 днів від сьогодні. Час не змінюється.',
+        'Set Date to 30 days from today. Time stays as it is.': 'Встановлює дату через 30 днів від сьогодні. Час не змінюється.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

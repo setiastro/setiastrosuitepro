@@ -529,6 +529,20 @@ def _blink_exposure_label(hdr):
     return f"{f:.3f}".rstrip("0").rstrip(".") + "s"
 
 
+def _blink_hdr_text(hdr, key):
+    """OBJECT or FILTER as text, 'Unknown' if absent. Some capture programs
+    write them as numbers (OBJECT = 42, FILTER = 3 for a wheel slot), which
+    crashed the tree sort (.lower()) and the metrics filter combo (addItem
+    needs a str). Every OBJECT/FILTER read in this module goes through here,
+    so the equality checks between them still match."""
+    v = (hdr or {}).get(key, "Unknown")
+    if isinstance(v, str):
+        return v
+    if v is None or type(v).__name__ == "Undefined":   # astropy blank card
+        return "Unknown"
+    return str(v)
+
+
 def _blink_sexagesimal_deg(val, *, hours=False):
     """Decimal degrees from a float or a sexagesimal string. Hours scale by 15."""
     if val is None or isinstance(val, bool):
@@ -1636,7 +1650,7 @@ class MetricsWindow(QWidget):
             filt = gid
             self._current_indices = [
                 i for i in self._order_all
-                if (self._all_images[i].get('header', {}) or {}).get('FILTER', 'Unknown') == filt
+                if _blink_hdr_text(self._all_images[i].get('header'), 'FILTER') == filt
             ]
 
         # Reset so plot() will auto-init lines for this group's data range
@@ -1683,7 +1697,7 @@ class MetricsWindow(QWidget):
 
         seen = set()
         for entry in loaded_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             if filt not in seen:
                 seen.add(filt)
                 self.group_combo.addItem(filt, filt)  # display=filt, id=filt (stable)
@@ -1693,7 +1707,7 @@ class MetricsWindow(QWidget):
         self._thresholds_per_group.clear()
         self._thresholds_per_group["__ALL__"] = [None]*7
         for entry in loaded_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             self._thresholds_per_group.setdefault(filt, [None]*7)
 
 
@@ -1732,7 +1746,7 @@ class MetricsWindow(QWidget):
         self.group_combo.addItem(self.tr("All"), "__ALL__")
         seen = set()
         for entry in self._all_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             if filt not in seen:
                 self.group_combo.addItem(filt, filt)  # display=filt, id=filt
                 seen.add(filt)
@@ -1866,7 +1880,7 @@ class MetricsWindow(QWidget):
         else:
             self._current_indices = [
                 i for i in self._order_all
-                if (self._all_images[i].get('header', {}) or {}).get('FILTER', 'Unknown') == gid
+                if _blink_hdr_text(self._all_images[i].get('header'), 'FILTER') == gid
             ]
 
         self._apply_thresholds(gid)
@@ -5607,7 +5621,7 @@ class BlinkTab(QWidget):
             else:
                 indices = [
                     i for i, e in enumerate(self.loaded_images)
-                    if (e.get('header', {}) or {}).get('FILTER', 'Unknown') == gid
+                    if _blink_hdr_text(e.get('header'), 'FILTER') == gid
                 ]
 
             for i in indices:
@@ -5662,8 +5676,8 @@ class BlinkTab(QWidget):
             grouped = defaultdict(list)
             for entry in self.loaded_images:
                 hdr = entry.get('header', {}) or {}
-                obj = hdr.get('OBJECT', 'Unknown')
-                fil = hdr.get('FILTER', 'Unknown')
+                obj = _blink_hdr_text(hdr, 'OBJECT')
+                fil = _blink_hdr_text(hdr, 'FILTER')
                 exp = _blink_exposure_label(hdr)
                 grouped[(obj, fil, exp)].append(entry['file_path'])
 
@@ -6455,8 +6469,8 @@ class BlinkTab(QWidget):
         grouped = defaultdict(list)
         for entry in self.loaded_images:
             hdr = entry['header']
-            obj = hdr.get('OBJECT', 'Unknown')
-            filt = hdr.get('FILTER', 'Unknown')
+            obj = _blink_hdr_text(hdr, 'OBJECT')
+            filt = _blink_hdr_text(hdr, 'FILTER')
             exp = _blink_exposure_label(hdr)
             grouped[(obj, filt, exp)].append(entry['file_path'])
 
@@ -6817,8 +6831,8 @@ class BlinkTab(QWidget):
             return
 
         header = image_entry['header']
-        object_name = header.get('OBJECT', 'Unknown') if header else 'Unknown'
-        filter_name = header.get('FILTER', 'Unknown') if header else 'Unknown'
+        object_name = _blink_hdr_text(header, 'OBJECT')
+        filter_name = _blink_hdr_text(header, 'FILTER')
         exposure_time = _blink_exposure_label(header) if header else 'Unknown'
 
         # Group images by filter and exposure time

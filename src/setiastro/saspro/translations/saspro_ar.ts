@@ -45090,6 +45090,30 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>اكتب أدنى ارتفاع للسرد هنا، بالدرجات (20)، ثم انقر «احسب» مجدداً.</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>الآن</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>بعد 7 أيام</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>بعد 30 يومًا</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>يضبط التاريخ والوقت على اللحظة الحالية في موقعك، وفق المنطقة الزمنية المحددة.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>يضبط التاريخ على 7 أيام من اليوم. يبقى الوقت كما هو.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>يضبط التاريخ على 30 يومًا من اليوم. يبقى الوقت كما هو.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -70666,6 +70690,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>لم يُعيَّن برنامج rc-astro. افتح الأدوات الذكية &gt; أدوات RC-Astro، وانقر «استعراض...» واختر rc-astro (rc-astro.exe على Windows).</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>فشل تطبيق القناع النشط:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -95506,6 +95536,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>مقدار تداخل البلاطات المتجاورة، كنسبة من البلاطة (0.20 = 20%). أعلى = درزات أقل، وأبطأ. الافتراضي 0.20.</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>يحمي القناع النشط للصورة البكسلات في كلٍّ من النتيجة بدون نجوم وصورة النجوم فقط الاختيارية. تُقص قيم الإدخال خارج [0, 1] قبل المعالجة.</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -97153,6 +97187,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>يلغي التشغيل (قد يستغرق لحظة لإنهاء البلاطة الحالية) ويغلق. تُفقد نتيجة هذا التشغيل.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>اكتمل. لم يُطبَّق القناع النشط: أعاد SyQon Studio صورة بحجم مختلف.</translation>
     </message>
   </context>
   <context>

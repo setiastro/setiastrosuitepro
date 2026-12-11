@@ -43965,6 +43965,30 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>ここに一覧表示する最低高度を度で入力してから (20)、もう一度「計算」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>現在</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 日</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 日</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>日付と時刻を、選択したタイムゾーンでの観測地の現在時刻に設定します。</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>日付を今日から 7 日後に設定します。時刻は変わりません。</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>日付を今日から 30 日後に設定します。時刻は変わりません。</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -69611,6 +69635,12 @@ rc-astro の報告内容は、進行状況ウィンドウのログに表示さ�
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>rc-astro プログラムが設定されていません。スマートツール &gt; RC-Astro ツール を開き、「参照…」をクリックして rc-astro (Windows では rc-astro.exe) を選択してください。</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>アクティブなマスクの適用に失敗しました:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -94473,6 +94503,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>隣接するタイルの重なり (タイルに対する割合、0.20 = 20%)。高いほど継ぎ目が減りますが、遅くなります。既定値 0.20。</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>画像のアクティブなマスクは、星なしの結果と任意の星のみの画像の両方でピクセルを保護します。[0, 1] の範囲外の入力値は処理前にクリップされます。</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -96120,6 +96154,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>実行をキャンセルして閉じます (現在のタイルの完了まで少し時間がかかる場合があります)。今回の実行結果は失われます。</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>完了。アクティブなマスクは適用されませんでした: SyQon Studio から返された画像のサイズが異なります。</translation>
     </message>
   </context>
   <context>

@@ -26094,3 +26094,44 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': '画像のアクティブなマスクは、星なしの結果と任意の星のみの画像の両方でピクセルを保護します。[0, 1] の範囲外の入力値は処理前にクリップされます。',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'アクティブなマスクの適用に失敗しました:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': '完了。アクティブなマスクは適用されませんでした: SyQon Studio から返された画像のサイズが異なります。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': '現在',
+        '+7 days': '+7 日',
+        '+30 days': '+30 日',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': '日付と時刻を、選択したタイムゾーンでの観測地の現在時刻に設定します。',
+        'Set Date to 7 days from today. Time stays as it is.': '日付を今日から 7 日後に設定します。時刻は変わりません。',
+        'Set Date to 30 days from today. Time stays as it is.': '日付を今日から 30 日後に設定します。時刻は変わりません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

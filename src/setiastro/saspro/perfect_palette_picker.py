@@ -2713,6 +2713,10 @@ class PerfectPalettePicker(QWidget):
 
     
     def eventFilter(self, obj, ev):
+        # A window whose Python side is being torn down can still get events,
+        # and self.scroll would then resolve to QWidget.scroll().
+        if "scroll" not in self.__dict__:
+            return False
         # Ctrl+wheel = zoom at mouse (no scrolling). Wheel without Ctrl = eaten.
         # Wheel = zoom at mouse (plain wheel + Ctrl+wheel). No scrolling.
         if ev.type() == QEvent.Type.Wheel and (

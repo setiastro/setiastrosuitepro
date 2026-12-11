@@ -43998,6 +43998,30 @@ Die Kleinkörpersuche, die tiefe VizieR-Suche und die Ergänzung mit lokalem Gai
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Geben Sie hier die niedrigste aufzulistende Höhe in Grad ein (20) und klicken Sie dann erneut auf Berechnen.</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Jetzt</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 Tage</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 Tage</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Setzt Datum und Zeit auf den aktuellen Zeitpunkt an Ihrem Standort, in der gewählten Zeitzone.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Setzt das Datum auf 7 Tage ab heute. Die Zeit bleibt unverändert.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Setzt das Datum auf 30 Tage ab heute. Die Zeit bleibt unverändert.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -69760,6 +69784,12 @@ Tipp: Wenn es ein Lizenzproblem ist, öffnen Sie in RC-Astro-Werkzeuge den Reite
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Das rc-astro-Programm wurde nicht festgelegt. Öffnen Sie Smart-Tools &gt; RC-Astro-Werkzeuge, klicken Sie auf Durchsuchen… und wählen Sie rc-astro (rc-astro.exe unter Windows).</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Aktive Maske konnte nicht angewendet werden:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -94785,6 +94815,10 @@ erhöhen aber die Verarbeitungszeit.</translation>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Wie stark benachbarte Kacheln überlappen, als Anteil der Kachel (0.20 = 20%). Höher = weniger Nähte, langsamer. Standard 0.20.</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Die aktive Bildmaske schützt Pixel sowohl im sternlosen Ergebnis als auch im optionalen Nur-Sterne-Bild. Eingabewerte außerhalb von [0, 1] werden vor der Verarbeitung abgeschnitten.</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -96432,6 +96466,10 @@ Abbrechen und schließen? (Das Fertigstellen der aktuellen Kachel kann einen Mom
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Bricht den Lauf ab (das Fertigstellen der aktuellen Kachel kann einen Moment dauern) und schließt. Das Ergebnis dieses Laufs geht verloren.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Fertig. Die aktive Maske wurde nicht angewendet: SyQon Studio hat ein Bild mit anderer Größe zurückgegeben.</translation>
     </message>
   </context>
   <context>

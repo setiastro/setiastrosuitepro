@@ -1987,7 +1987,9 @@ class RCAstroDialog(QDialog):
 
         # ── Prepare input array ───────────────────────────────────────────────
         img = np.asarray(doc.image)
-        mask = extract_mask_resized(doc, *img.shape[:2]) if product == "sxt" else None
+        # Snapshot the active mask now: the result is blended through it on finish
+        # (all three products, as every SASpro tool honours the mask).
+        mask = extract_mask_resized(doc, *img.shape[:2])
         is_mono = img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)
 
         if img.ndim == 2:
@@ -2699,7 +2701,9 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
 
     # Prepare image
     img = np.asarray(doc.image)
-    mask = extract_mask_resized(doc, *img.shape[:2]) if product == "sxt" else None
+    # Snapshot the active mask now: the result is blended through it on finish
+    # (all three products, as every SASpro tool honours the mask).
+    mask = extract_mask_resized(doc, *img.shape[:2])
     is_mono = img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)
     if img.ndim == 2:
         img_rgb = np.stack([img, img, img], axis=-1)

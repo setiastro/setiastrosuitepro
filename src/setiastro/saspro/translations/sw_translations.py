@@ -26212,3 +26212,44 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': 'Maski inayotumika ya picha hulinda pikseli katika matokeo yasiyo na nyota na pia katika picha ya hiari ya nyota pekee. Thamani za ingizo nje ya [0, 1] hukatwa kabla ya kuchakatwa.',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'Imeshindwa kutumia maski inayotumika:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': 'Imekamilika. Maski inayotumika haikutumiwa: SyQon Studio ilirudisha picha yenye ukubwa tofauti.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': 'Sasa',
+        '+7 days': '+siku 7',
+        '+30 days': '+siku 30',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': 'Huweka Tarehe na Saa kuwa wakati wa sasa mahali pako, kwa Eneo la Wakati lililochaguliwa.',
+        'Set Date to 7 days from today. Time stays as it is.': 'Huweka Tarehe kuwa siku 7 kuanzia leo. Saa inabaki ilivyo.',
+        'Set Date to 30 days from today. Time stays as it is.': 'Huweka Tarehe kuwa siku 30 kuanzia leo. Saa inabaki ilivyo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

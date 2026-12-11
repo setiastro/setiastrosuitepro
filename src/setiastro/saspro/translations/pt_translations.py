@@ -26142,3 +26142,44 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': 'A máscara ativa da imagem protege os pixels tanto no resultado sem estrelas quanto na imagem opcional apenas de estrelas. Valores de entrada fora de [0, 1] são cortados antes do processamento.',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'Falha ao aplicar a máscara ativa:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': 'Concluído. A máscara ativa não foi aplicada: o SyQon Studio retornou uma imagem de tamanho diferente.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': 'Agora',
+        '+7 days': '+7 dias',
+        '+30 days': '+30 dias',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': 'Define Data e Hora para o momento atual no seu local, no fuso horário selecionado.',
+        'Set Date to 7 days from today. Time stays as it is.': 'Define a Data para daqui a 7 dias. A Hora não muda.',
+        'Set Date to 30 days from today. Time stays as it is.': 'Define a Data para daqui a 30 dias. A Hora não muda.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

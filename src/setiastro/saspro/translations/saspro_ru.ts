@@ -41470,6 +41470,30 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Введите здесь наименьшую высоту для списка в градусах (20), затем снова нажмите «Рассчитать».</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Сейчас</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 дней</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 дней</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Устанавливает дату и время на текущий момент в вашем месте, в выбранном часовом поясе.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Устанавливает дату через 7 дней от сегодняшнего дня. Время не меняется.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Устанавливает дату через 30 дней от сегодняшнего дня. Время не меняется.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -68678,6 +68702,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Программа rc-astro не указана. Откройте Умные инструменты &gt; Инструменты RC-Astro, нажмите Обзор… и выберите rc-astro (rc-astro.exe в Windows).</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Не удалось применить активную маску:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -93827,6 +93857,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Насколько перекрываются соседние тайлы, в долях тайла (0.20 = 20%). Больше = меньше швов, но медленнее. По умолчанию 0.20.</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Активная маска изображения защищает пиксели как в беззвездном результате, так и в необязательном изображении только со звездами. Входные значения вне [0, 1] обрезаются перед обработкой.</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -95474,6 +95508,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Отменяет запуск (завершение текущего тайла может занять время) и закрывает окно. Результат этого запуска будет потерян.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Готово. Активная маска не применена: SyQon Studio вернул изображение другого размера.</translation>
     </message>
   </context>
   <context>

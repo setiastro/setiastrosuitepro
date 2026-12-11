@@ -3649,6 +3649,28 @@ class WhatsInMySkyDialog(QDialog):
             "Objects lower than this at the chosen time are left out. It is also the floor "
             "for imaging time in scores and plots (0 = 20°). Typical: 20-30°."))
 
+        # Quick dates under Time: Now fills Date and Time; +7 / +30 days set
+        # only the Date, counted from today at the site.
+        date_quick = QWidget()
+        date_quick.setFixedWidth(fixed_w)
+        dq = QHBoxLayout(date_quick)
+        dq.setContentsMargins(0, 0, 0, 6)
+        dq.setSpacing(4)
+        self.btn_date_now = QPushButton(self.tr("Now"))
+        self.btn_date_now.setToolTip(self.tr(
+            "Set Date and Time to the current moment at your site, in the selected Time Zone."))
+        self.btn_date_now.clicked.connect(self._set_date_now)
+        self.btn_date_week = QPushButton(self.tr("+7 days"))
+        self.btn_date_week.setToolTip(self.tr(
+            "Set Date to 7 days from today. Time stays as it is."))
+        self.btn_date_week.clicked.connect(lambda: self._set_date_days_ahead(7))
+        self.btn_date_month = QPushButton(self.tr("+30 days"))
+        self.btn_date_month.setToolTip(self.tr(
+            "Set Date to 30 days from today. Time stays as it is."))
+        self.btn_date_month.clicked.connect(lambda: self._set_date_days_ahead(30))
+        for b in (self.btn_date_now, self.btn_date_week, self.btn_date_month):
+            dq.addWidget(b, 1)
+
         for lbl, w in [(self.tr("Latitude"), self.latitude_entry),
                         (self.tr("Longitude (E+, W−)"), self.longitude_entry),
                         (self.tr("Date (YYYY-MM-DD)"), self.date_entry),
@@ -3656,6 +3678,8 @@ class WhatsInMySkyDialog(QDialog):
                         (self.tr("Time Zone"), self.timezone_combo),
                         (self.tr("Min Altitude (°)"), self.min_altitude_entry)]:
             form.addLayout(_field(lbl, w))
+            if w is self.time_entry:
+                form.addWidget(date_quick)
 
         form.addWidget(_section(self.tr("Catalogs")))
         cat_grid = QWidget()
@@ -4581,10 +4605,11 @@ class WhatsInMySkyDialog(QDialog):
             except Exception: return default
         self.latitude_entry.setText(str(cast(self.settings.value("latitude",  0.0), float, 0.0)))
         self.longitude_entry.setText(str(cast(self.settings.value("longitude", 0.0), float, 0.0)))
-        self.date_entry.setText(
-            self.settings.value("date", datetime.now().strftime("%Y-%m-%d")))
         self.time_entry.setText(self.settings.value("time", "00:00"))
         self.timezone_combo.setCurrentText(self.settings.value("timezone", "UTC"))
+        # Always open on today's date at the site (a saved date is nearly
+        # always a past night); the time is the one last calculated with.
+        self.date_entry.setText(self._site_now().strftime("%Y-%m-%d"))
         self.min_altitude_entry.setText(
             str(cast(self.settings.value("min_altitude", 0.0), float, 0.0)))
         self.object_limit = cast(self.settings.value("object_limit", 100), int, 100)
@@ -4629,6 +4654,22 @@ class WhatsInMySkyDialog(QDialog):
             return fov, None
         return fov, (float(self.fill_min_spin.value()), float(self.fill_max_spin.value()),
                      self.fill_keep_unknown_chk.isChecked())
+
+    def _site_now(self) -> datetime:
+        """The current moment in the selected Time Zone (the PC clock if the zone is unknown)."""
+        try:
+            return datetime.now(pytz.timezone(self.timezone_combo.currentText()))
+        except Exception:
+            return datetime.now()
+
+    def _set_date_now(self):
+        now = self._site_now()
+        self.date_entry.setText(now.strftime("%Y-%m-%d"))
+        self.time_entry.setText(now.strftime("%H:%M"))
+
+    def _set_date_days_ahead(self, days: int):
+        from datetime import timedelta
+        self.date_entry.setText((self._site_now().date() + timedelta(days=days)).isoformat())
 
     def _save_settings(self, lat, lon, date, time, tz, min_alt):
         for k, v in [("latitude", lat), ("longitude", lon), ("date", date),

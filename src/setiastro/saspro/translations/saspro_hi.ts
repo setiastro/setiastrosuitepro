@@ -43880,6 +43880,30 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>सूचीबद्ध करने के लिए सबसे कम ऊँचाई यहाँ डिग्री में टाइप करें (20), फिर गणना करें पर फिर से क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>अभी</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 दिन</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 दिन</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>दिनांक और समय को चुने गए समय क्षेत्र में आपके स्थल के वर्तमान क्षण पर सेट करता है।</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>दिनांक को आज से 7 दिन बाद पर सेट करता है। समय वही रहता है।</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>दिनांक को आज से 30 दिन बाद पर सेट करता है। समय वही रहता है।</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -69526,6 +69550,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>rc-astro प्रोग्राम सेट नहीं किया गया है। स्मार्ट टूल्स &gt; RC-Astro टूल्स खोलें, ब्राउज़ करें… पर क्लिक करें और rc-astro चुनें (Windows पर rc-astro.exe)।</translation>
     </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>सक्रिय मास्क लागू करने में विफल:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -94388,6 +94418,10 @@ but increase processing time.</source>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>पड़ोसी टाइल कितना ओवरलैप करती हैं, टाइल के अंश के रूप में (0.20 = 20%)। अधिक = कम सीम, धीमा। डिफ़ॉल्ट 0.20।</translation>
     </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>छवि का सक्रिय मास्क स्टारलेस परिणाम और वैकल्पिक केवल-तारे छवि, दोनों में पिक्सेल की रक्षा करता है। [0, 1] से बाहर के इनपुट मान प्रोसेसिंग से पहले क्लिप कर दिए जाते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>_SatChromaPresetDialog</name>
@@ -96035,6 +96069,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>रन रद्द करता है (वर्तमान टाइल पूरी होने में थोड़ा समय लग सकता है) और बंद करता है। इस रन का परिणाम खो जाता है।</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>पूर्ण। सक्रिय मास्क लागू नहीं किया गया: SyQon Studio ने अलग आकार की छवि लौटाई।</translation>
     </message>
   </context>
   <context>

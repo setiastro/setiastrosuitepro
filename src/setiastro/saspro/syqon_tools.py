@@ -17,6 +17,7 @@ from setiastro.saspro.resources import starnet_path
 from setiastro.saspro.syqon_paths import syqon_prism_model_path
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.image_utils import extract_mask_resized
 from setiastro.saspro.denoise_engines.syqon_prism_engine import (
     prism_denoise_rgb01,
     clear_prism_models_cache,
@@ -101,39 +102,14 @@ def _blend_result_with_mask(processed: np.ndarray, orig: np.ndarray, doc) -> np.
     Blend processed result with orig using doc's active mask.
     orig must already match the shape/dtype of processed.
     Returns processed unchanged if no mask is active or mask is invalid.
+    The mask is read like every other SASpro tool reads it (shared helper):
+    black protects, so an all-black mask leaves the image unchanged. No clip
+    here: callers decide whether values beyond [0, 1] are kept.
     """
-    mid = getattr(doc, "active_mask_id", None) or None
-    if not mid:
-        return processed
-
-    layer = getattr(doc, "masks", {}).get(mid)
-    if layer is None:
-        return processed
-
-    m = np.asarray(getattr(layer, "data", None))
+    oh, ow = processed.shape[:2]
+    m = extract_mask_resized(doc, oh, ow)
     if m is None or m.size == 0:
         return processed
-
-    m = m.astype(np.float32)
-    if m.dtype.kind in "ui":
-        imax = float(np.iinfo(m.dtype).max)
-        m = m / imax if imax > 0 else m
-    else:
-        mx = float(m.max()) if m.size else 0.0
-        if mx > 1.0:
-            m = m / mx
-        elif mx == 0.0:
-            return processed  # blank mask = no effect
-
-    m = np.clip(m, 0.0, 1.0)
-
-    # resample mask if needed
-    mh, mw = m.shape[:2]
-    oh, ow = processed.shape[:2]
-    if (mh, mw) != (oh, ow):
-        yi = np.linspace(0, mh - 1, oh).astype(np.int32)
-        xi = np.linspace(0, mw - 1, ow).astype(np.int32)
-        m = m[yi][:, xi]
 
     out = processed.astype(np.float32)
     src = orig.astype(np.float32)
@@ -2689,6 +2665,7 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
     from setiastro.saspro.syqon_studio import (
         _SyQonStudioCLIThread, find_studio_cli, studio_family_for,
         studio_input_headers, use_saved_button, pick_app_result,
+        studio_mask_snapshot, studio_apply_mask,
     )
     from setiastro.saspro.remove_stars import _push_as_new_doc
 
@@ -2728,6 +2705,8 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
         doc_in_unit_range = bool(np.nanmin(src) >= 0.0 and np.nanmax(src) <= 1.0)
     except Exception:
         doc_in_unit_range = True
+    # The mask as it is now: the result goes back through it (studio_apply_mask).
+    run_mask, run_mask_id = studio_mask_snapshot(doc, src)
 
     opts = dict(
         domain=str(preset.get("studio_domain", "auto") or "auto"),
@@ -2781,14 +2760,26 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
         if primary.ndim == 2:
             primary = np.stack([primary] * 3, axis=-1)
 
-        orig = np.asarray(doc.image).astype(np.float32, copy=False)
-        orig = np.nan_to_num(orig, nan=0.0, posinf=0.0, neginf=0.0)
+        # The image Studio was given, not the document as it is now.
+        orig = np.nan_to_num(src, nan=0.0, posinf=0.0, neginf=0.0)
         if orig.ndim == 2:
             orig_rgb = np.stack([orig] * 3, axis=-1)
         elif orig.ndim == 3 and orig.shape[2] == 1:
             orig_rgb = np.repeat(orig, 3, axis=2)
         else:
             orig_rgb = orig[..., :3]
+
+        # Every family goes back through the mask captured at the start.
+        final_rgb, secondary, mask_used = studio_apply_mask(
+            primary, orig_rgb, run_mask, secondary,
+            stars_layer=bool(info.get("star_removal")))
+        if run_mask is not None and not mask_used:
+            try:
+                if hasattr(main, "_log"):
+                    main._log("SyQon Studio: the result is a different size from the image "
+                              "sent, so the active mask was not applied.")
+            except Exception:
+                pass
 
         if secondary is not None:
             try:
@@ -2806,7 +2797,6 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
             except Exception:
                 pass
 
-        final_rgb = _blend_result_with_mask(primary, orig_rgb, doc)
         final_to_apply = final_rgb.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_rgb
         final_to_apply = np.asarray(final_to_apply, dtype=np.float32)
         # Clip only a document that was in [0, 1] to begin with.
@@ -2823,8 +2813,8 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
             "preset": dict(preset),
             "bit_depth": "32-bit floating point",
             "is_mono": bool(orig_was_mono),
-            "masked": bool(getattr(doc, "active_mask_id", None)),
-            "mask_id": getattr(doc, "active_mask_id", None) or None,
+            "masked": bool(mask_used),
+            "mask_id": run_mask_id if mask_used else None,
             "mask_blend": "m*out+(1-m)*src",
             "replay_last": {"op": "syqon_studio",
                             "params": {**dict(preset), "label": f"SyQon Studio ({mid})"}},
