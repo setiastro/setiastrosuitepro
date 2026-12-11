@@ -983,27 +983,6 @@ _register(Tool(
     notes="Mono images are refused: there is no colour to adjust."))
 
 
-def _run_rgb_align(doc, p, ctx):
-    _need_colour(doc, "RGB Align")
-    p = dict(p)
-    p["new_doc"] = False          # the output file is the aligned image
-    from setiastro.saspro.rgbalign import run_rgb_align_headless
-    run_rgb_align_headless(ctx.main, doc, p)
-
-
-_register(Tool(
-    "rgb_align", "RGB Align",
-    "register the red and blue channels onto green.",
-    _run_rgb_align, [
-        Param("model", "choice", "edge", "edge (star matching, homography), homography, affine, poly3, poly4, "
-              "or planet-centroid (translation only, for planetary discs).",
-              choices=["edge", "homography", "affine", "poly3", "poly4", "planet-centroid"]),
-        Param("sep_sigma", "float", 3.0, "Lowest SEP sigma for --model edge. Detection steps down "
-              "100, 50, 20, 10, 5, 3 and stops at 500 green stars or 100 edge matches.",
-              min=0.5, max=50.0),
-    ], aliases=["rgbalign", "channel_align"]))
-
-
 # ── Detail and contrast ─────────────────────────────────────────────────────
 
 def _run_clahe(doc, p, ctx):

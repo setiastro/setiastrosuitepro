@@ -419,6 +419,52 @@ def test_background_neutral_dialog(app, boxes, rect, masked):
     _dispose(app, odlg)
 
 
+# ---------------------------------------------------------------- RGB Align
+def _align_run(app, mod, rig, model_text, new_doc):
+    dlg = mod.RGBAlignDialog(rig.main, rig.doc)
+    dlg.chk_new_doc.setChecked(new_doc)
+    idx = next(i for i in range(dlg.model_combo.count())
+               if model_text in dlg.model_combo.itemText(i).lower())
+    dlg.model_combo.setCurrentIndex(idx)
+    dlg.btn_run.click()
+    _wait(app, lambda: (not dlg._busy()) and dlg.progress_label.text() in ("Done.", "Failed.", "Apply failed."))
+    return dlg
+
+
+@pytest.mark.parametrize("model_text,model", [("affine", "affine"), ("edge", "edge")])
+@pytest.mark.parametrize("new_doc", [False, True], ids=["in-place", "new-doc"])
+def test_rgb_align_dialog(app, boxes, model_text, model, new_doc):
+    from setiastro.saspro import rgbalign as new
+    img = _rgb(h=128, w=160, seed=5)
+    rig = Rig(img)
+    dlg = _align_run(app, new, rig, model_text, new_doc)
+    assert dlg.progress_label.text() == "Done."
+    head = _headless("rgb_align", {"model": model}, img)
+    assert head.doc.last_undo_name() == "RGB Align"
+    expected = head.doc.image
+    if new_doc:
+        assert rig.steps == 0 and np.array_equal(rig.doc.image, img), "the original must be kept"
+        assert len(rig.extra) == 1
+        doc2 = rig.extra[0]
+        assert doc2.metadata.get("display_name") == "RGB Aligned"
+        np.testing.assert_allclose(doc2.image, expected, atol=ATOL, rtol=0)
+    else:
+        assert not rig.extra
+        assert rig.doc.metadata.get("step_name") == "RGB Align"
+        np.testing.assert_allclose(rig.doc.image, expected, atol=ATOL, rtol=0)
+        _check_one_step(rig, "RGB Align")
+    # the old dialog did the same
+    ref = Rig(img)
+    odlg = _align_run(app, old_module("rgbalign"), ref, model_text, new_doc)
+    if new_doc:
+        assert ref.steps == 0 and len(ref.extra) == 1
+        np.testing.assert_allclose(ref.extra[0].image, expected, atol=ATOL, rtol=0)
+    else:
+        assert ref.steps == 1 and ref.doc.last_undo_name() == "RGB Align"
+        np.testing.assert_allclose(ref.doc.image, expected, atol=ATOL, rtol=0)
+    assert any("[RGB Align]" in m for m in rig.main.logs)
+    _dispose(app, dlg)
+    _dispose(app, odlg)
 # --------------------------------------------------------------------- ABE
 def _block_spread(img):
     """How far the large-scale background is from flat: std of 8x8 block medians of the luma."""
