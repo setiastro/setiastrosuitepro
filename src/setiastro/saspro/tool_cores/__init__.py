@@ -20,6 +20,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "star_stretch",
     "halo_b_gon",
     "levels",
+    "curves",
 )
 
 for _name in TOOL_MODULES:

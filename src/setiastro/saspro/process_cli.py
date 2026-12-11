@@ -952,41 +952,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Stretches ───────────────────────────────────────────────────────────────
 
-_CURVE_MODES = {"k": "k", "r": "r", "g": "g", "b": "b", "lab-l": "lab_l", "lab-a": "lab_a",
-                "lab-b": "lab_b", "chroma": "chroma", "saturation": "sat"}
-_CURVE_SHAPES = {"linear", "none", "id", "s", "s_mild", "s_med", "s-curve", "s_strong", "lift_shadows",
-                 "crush_shadows", "fade_blacks", "rolloff_highlights", "flatten"}
-
-
-def _run_curves(doc, p, ctx):
-    p = dict(p)
-    m = p.get("mode")
-    if isinstance(m, str) and m.strip().lower() in _CURVE_MODES:
-        p["mode"] = _CURVE_MODES[m.strip().lower()]
-    shape = p.get("shape")
-    if shape is not None and str(shape).lower() not in _CURVE_SHAPES:
-        raise ToolFailed(f"Curves: unknown shape {shape!r}; one of " + ", ".join(sorted(_CURVE_SHAPES)))
-    _check_points(p.get("points_norm"), "Curves --points")
-    from setiastro.saspro.curves_preset import apply_curves_via_preset
-    apply_curves_via_preset(None, doc, p)
-
-
-_register(Tool(
-    "curves", "Curves",
-    "a tone curve from a built-in shape or your own points.",
-    _run_curves, [
-        Param("mode", "str", "k", "Channel the curve acts on: k (every channel), r, g, b, lab-l, lab-a, "
-              "lab-b, chroma or saturation. Mono images take the curve whatever this says."),
-        Param("shape", "str", "linear", "Built-in curve: linear, s_mild, s_med, s_strong, lift_shadows, "
-              "crush_shadows, fade_blacks, rolloff_highlights, flatten."),
-        Param("amount", "float", 0.5, "Strength of --shape.", min=0.0, max=1.0),
-        Param("points_norm", "json", "none", "Your own curve instead of --shape: [[x, y], ...] in 0..1; "
-              "the end points are added if missing.", flag="--points"),
-    ], aliases=["curve"],
-    notes="A multi-channel curve saved by the Curves tool (its preset has \"kind\": \"curves_multi\") "
-          "can be given whole with --preset; --mode/--shape/--points are then ignored."))
-
-
 def _run_pedestal(doc, p, ctx):
     from setiastro.saspro.pedestal import remove_pedestal
     remove_pedestal(ctx.main, target_doc=doc, preset=p)

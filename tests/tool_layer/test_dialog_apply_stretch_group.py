@@ -12,9 +12,10 @@ run). Per dialog and preset:
     active mask (left half affected, right half protected);
   * the window bookkeeping the old dialog did (console line, replay record).
 
-Curves: Apply AND the live preview both compute with the shared core (`_apply_via_core`).
-The dialog's old cached pipeline (`_apply_all_curves_once`) remains only as a fallback if the
-core raises; its measured difference from the core is in the CURVES_BOUND_* constants below.
+Curves is the exception: the dialog keeps its own cached pipeline (`_apply_all_curves_once`
+with 65536-entry LUTs) for Apply, live preview, histogram and the full-resolution worker, and
+only the headless / shortcut / command-line / replay paths use the shared core. The curves tests
+pin the dialog against that pipeline (computed in the test), not against the core.
 """
 from __future__ import annotations
 
@@ -51,11 +52,12 @@ import _support  # noqa: E402
 
 GOLDEN = json.loads((_ROOT / "tests/characterization/golden/apply_contract.json").read_text())
 
-# Dialog Apply and preview use the shared core (atol below). Measured max |old fallback pipeline -
-# core| on the synthetic frame:
-CURVES_APPLY_ATOL = 1e-5
-CURVES_BOUND_SIMPLE = 1e-4   # measured 2.6e-05 (one S-curve on K)
-CURVES_BOUND_MULTI = 5e-4    # measured 9.6e-05 (K + R + B + Saturation)
+# The curves dialog's own pipeline vs the core on simple presets (measured on the synthetic frame:
+# 2.6e-05 for one S-curve on K, 9.6e-05 for K + R + B + Saturation). Combined Lab modes differ by
+# up to 0.17 and are pinned against the dialog pipeline below.
+CURVES_BOUND_SIMPLE = 1e-4
+CURVES_BOUND_MULTI = 5e-4
+DLG_ATOL = 1e-4   # dialog vs the test-built LUT pipeline (the editor builds the active curve itself: 1.4e-5)
 
 
 # ── scaffolding ─────────────────────────────────────────────────────────────
@@ -72,9 +74,9 @@ def _frame() -> np.ndarray:
     return np.ascontiguousarray(np.moveaxis(_support.synthetic_rgb(), 0, -1)).astype(np.float32)
 
 
-def _new_doc(dm, label, mask=False):
+def _new_doc(dm, label, mask=False, mono=False):
     from setiastro.saspro.masks_core import MaskLayer
-    doc = dm.open_array(_frame(), {}, label)
+    doc = dm.open_array(_frame()[..., 1].copy() if mono else _frame(), {}, label)
     doc._meta_log = log = []
     _orig = doc.apply_edit
 
@@ -305,3 +307,203 @@ def test_levels_dialog_apply(env, mask):
     assert main._last_headless_command["preset"]["black"] == pytest.approx(0.01)
     assert {"step_name", "command_id", "preset"} <= set(doc._meta_log[0])
     dlg.close()
+# ── curves ──────────────────────────────────────────────────────────────────
+
+CURVES_SIMPLE = {"kind": "curves_multi", "version": 2, "active": "K",
+                 "modes": {"K": [(0.0, 0.0), (0.25, 0.15), (0.75, 0.85), (1.0, 1.0)]}}
+CURVES_MULTI = {"kind": "curves_multi", "version": 2, "active": "R",
+                "modes": {"K": [(0.0, 0.0), (0.2, 0.3), (1.0, 1.0)],
+                          "R": [(0.0, 0.0), (0.5, 0.6), (1.0, 1.0)],
+                          "B": [(0.0, 0.0), (0.4, 0.3), (1.0, 1.0)],
+                          "Saturation": [(0.0, 0.0), (0.5, 0.65), (1.0, 1.0)]}}
+
+
+def _run_curves_dialog(dm, preset, label, mask, mono=False):
+    from setiastro.saspro.curve_editor_pro import CurvesDialogPro
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-curves-{label}", mask, mono=mono)
+    depth0 = len(doc.get_undo_stack())
+    dlg = CurvesDialogPro(main, doc)
+    assert _wait(lambda: getattr(dlg, "_full_img", None) is not None, 10), "dialog never loaded the image"
+    dlg._apply_preset_dict(preset)
+    dlg._flush_active_into_store()
+    dlg.preview_unmasked = dlg._apply_all_curves_once(dlg._full_img, dlg._build_all_active_luts())
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+    return main, doc, dlg
+
+
+def _dev_pipeline(img01, preset):
+    """The dialog's pipeline as it has always been: one 65536-entry PCHIP LUT per non-identity
+    curve, then `_apply_all_curves_once`. Built here from the preset, independent of the dialog's
+    own state and of the shared core."""
+    from scipy.interpolate import PchipInterpolator
+    from setiastro.saspro import curve_editor_pro as cep
+
+    def lut(ptsN):
+        pts = cep._points_norm_to_scene(ptsN)
+        xs = np.array([p[0] for p in pts], dtype=np.float64)
+        ys = 360.0 - np.array([p[1] for p in pts], dtype=np.float64)
+        if np.any(np.diff(xs) <= 0):
+            xs += np.linspace(0, 1e-3, len(xs))
+        out = PchipInterpolator(xs, ys, extrapolate=True)(np.linspace(0.0, 360.0, 65536))
+        return np.clip(out / 360.0, 0.0, 1.0).astype(np.float32)
+
+    luts = {k: lut(v) for k, v in preset["modes"].items() if v != [(0.0, 0.0), (1.0, 1.0)]}
+    return cep.CurvesDialogPro._apply_all_curves_once(None, img01, luts)
+
+
+@pytest.mark.parametrize("name,preset,bound", [("simple", CURVES_SIMPLE, CURVES_BOUND_SIMPLE),
+                                               ("multi", CURVES_MULTI, CURVES_BOUND_MULTI)])
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_curves_dialog_apply(env, name, preset, bound, mask):
+    """
+    Apply commits the dialog's own pipeline result (the same as `_apply_all_curves_once`), which
+    stays within a documented bound of the shared core's (headless) result on these presets:
+    one S-curve on K 2.6e-05; K+R+B+Saturation 9.6e-05.
+    """
+    _, dm = env
+    main, doc, dlg = _run_curves_dialog(dm, preset, f"{name}-{mask}", mask)
+    ref = _headless(dm, "curves", preset, f"curves-{name}-{mask}", mask, dialog_masks=True)
+    own = _dev_pipeline(_frame(), preset)
+    if mask:
+        w = own.shape[1]
+        own[:, w // 2:] = _frame()[:, w // 2:]
+    assert np.abs(doc.image - own).max() <= DLG_ATOL
+    diff = float(np.abs(doc.image - ref.image).max())
+    print(f"curves {name} mask={mask}: max abs diff vs core {diff:.3e}")
+    assert diff <= bound
+    assert doc.last_undo_name() == ref.last_undo_name() == GOLDEN["curves:tuned"]["last_undo_name"]
+    if mask:
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    meta = doc._meta_log[0]
+    assert {"step_name", "curves", "masked", "mask_id", "mask_name", "mask_blend"} <= set(meta)
+    assert meta["masked"] is mask and meta["step_name"] == "Curves"
+    assert [c for c, _ in main.remembered] and {c for c, _ in main.remembered} == {"curves"}
+    dlg.close()
+
+
+def _S(a, b):
+    return [(0.0, 0.0), (0.3, a), (0.7, b), (1.0, 1.0)]
+
+
+# Combined Lab-type modes: the dialog does ONE Lab round trip, the core one per mode with clipping
+# in between, so the two differ (up to 0.17 on a*+b*). The dialog must keep the single round trip.
+LAB_PRESETS = {
+    "L_chroma": {"kind": "curves_multi", "version": 2, "active": "L*",
+                 "modes": {"L*": _S(0.4, 0.8), "Chroma": _S(0.2, 0.9)}},
+    "a_b": {"kind": "curves_multi", "version": 2, "active": "a*",
+            "modes": {"a*": _S(0.2, 0.9), "b*": _S(0.45, 0.6)}},
+    "K_R_L_sat": {"kind": "curves_multi", "version": 2, "active": "K",
+                  "modes": {"K": _S(0.35, 0.75), "R": _S(0.25, 0.8), "L*": _S(0.1, 0.97),
+                            "Saturation": [(0.0, 0.0), (0.3, 0.8), (1.0, 1.0)]}},
+}
+MONO_PRESET = {"kind": "curves_multi", "version": 2, "active": "K",
+               "modes": {"K": _S(0.35, 0.75), "R": _S(0.25, 0.8), "L*": _S(0.4, 0.85)}}
+
+
+def _core_result(img01, preset):
+    from setiastro.saspro.ops.tool_registry import TOOLS, ToolContext
+    out = TOOLS["curves"].core(img01, dict(preset), ToolContext(is_mono=img01.ndim == 2))
+    return img01 if out is None else np.asarray(out, dtype=np.float32)
+
+
+def _preview_of(dm, preset, label, mono=False):
+    from setiastro.saspro.curve_editor_pro import CurvesDialogPro
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-curves-prev-{label}", False, mono=mono)
+    dlg = CurvesDialogPro(main, doc)
+    try:
+        assert _wait(lambda: getattr(dlg, "_full_img", None) is not None, 10)
+        dlg._apply_preset_dict(preset)
+        dlg._flush_active_into_store()
+        dlg._quick_preview()
+        return np.array(dlg._preview_proc, copy=True), np.array(dlg._preview_img, copy=True)
+    finally:
+        dlg.close()
+
+
+@pytest.mark.parametrize("name", list(LAB_PRESETS))
+def test_curves_dialog_apply_and_preview_keep_the_dialog_pipeline_on_rgb(env, name):
+    preset = LAB_PRESETS[name]
+    _, dm = env
+    _, doc, dlg = _run_curves_dialog(dm, preset, f"lab-{name}", False)
+    try:
+        own = _dev_pipeline(_frame(), preset)
+        assert np.abs(doc.image - own).max() <= DLG_ATOL
+        # the core is measurably different here (this is why the dialog does not use it)
+        assert np.abs(own - _core_result(_frame(), preset)).max() > 2 * DLG_ATOL
+    finally:
+        dlg.close()
+    proc, src = _preview_of(dm, preset, name)
+    assert np.abs(proc - _dev_pipeline(src, preset)).max() <= DLG_ATOL
+
+
+def test_curves_dialog_apply_and_preview_keep_the_dialog_pipeline_on_mono(env):
+    _, dm = env
+    mono = _frame()[..., 1].copy()
+    _, doc, dlg = _run_curves_dialog(dm, MONO_PRESET, "mono", False, mono=True)
+    try:
+        assert doc.image.ndim == 2
+        assert np.abs(doc.image - _dev_pipeline(mono, MONO_PRESET)).max() <= DLG_ATOL
+    finally:
+        dlg.close()
+    proc, src = _preview_of(dm, MONO_PRESET, "mono", mono=True)
+    assert np.abs(proc - _dev_pipeline(src, MONO_PRESET)).max() <= DLG_ATOL
+
+
+@pytest.mark.parametrize("name", list(LAB_PRESETS))
+def test_curves_full_resolution_worker_never_touches_the_editor_off_the_gui_thread(env, name):
+    """The worker computes from LUTs built on the GUI thread; the editor's points (Qt objects)
+    are never read from the worker thread. The cached result is the dialog pipeline's, and Apply
+    commits it."""
+    import threading
+    from setiastro.saspro.curve_editor_pro import CurvesDialogPro
+    preset = LAB_PRESETS[name]
+    _, dm = env
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-curves-bg-{name}", False)
+    dlg = CurvesDialogPro(main, doc)
+    try:
+        assert _wait(lambda: getattr(dlg, "_full_img", None) is not None, 10)
+        seen = []
+        ed = dlg.editor
+        base = type(ed)
+
+        def _spy_prop(attr):
+            def get(self):
+                seen.append(threading.get_ident())
+                return getattr(base, attr).fget(self)
+            return property(get)
+
+        ed.__class__ = type("_SpyEditor", (base,), {"end_points": _spy_prop("end_points"),
+                                                     "control_points": _spy_prop("control_points")})
+        dlg._apply_preset_dict(preset)
+        dlg._flush_active_into_store()
+        seen.clear()
+        dlg._full_bg_enabled = True
+        dlg._schedule_full_bg()
+        assert seen, "the spy never fired (the GUI thread reads the editor when scheduling)"
+        assert _wait(lambda: dlg._full_cache is not None, 30), "worker never produced a result"
+        assert set(seen) == {threading.get_ident()}, "the editor was read from a non-GUI thread"
+        cache = np.array(dlg._full_cache, copy=True)
+        assert np.abs(cache - _dev_pipeline(dlg._full_img, preset)).max() <= DLG_ATOL
+        depth0 = len(doc.get_undo_stack())
+        dlg.btn_apply.click()
+        assert _wait(lambda: len(doc.get_undo_stack()) > depth0)
+        assert np.abs(doc.image - cache).max() <= 1e-6
+    finally:
+        dlg.close()
+
+
+@pytest.mark.parametrize("name", list(LAB_PRESETS))
+def test_curves_headless_core_result_is_unchanged(env, name):
+    """The headless / CLI path keeps using the shared core: its result for the same preset is the
+    core's, not the dialog pipeline's."""
+    _, dm = env
+    preset = LAB_PRESETS[name]
+    ref = _headless(dm, "curves", preset, f"core-{name}", False)
+    assert np.abs(ref.image - _core_result(_frame(), preset)).max() <= 1e-6
+    assert np.abs(ref.image - _dev_pipeline(_frame(), preset)).max() > 2 * DLG_ATOL

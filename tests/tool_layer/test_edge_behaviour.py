@@ -17,7 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from setiastro.saspro import tool_cores  # noqa: E402,F401
-from setiastro.saspro.ops.tool_registry import TOOLS, ToolContext  # noqa: E402
+from setiastro.saspro.ops.tool_registry import TOOLS, ToolContext, ToolFailed  # noqa: E402
 
 
 def _img():
@@ -77,3 +77,9 @@ def test_mono_documents_stay_mono_when_a_core_returns_three_channels():
 
     apply_result(Doc(), np.ones((4, 4, 3), np.float32), spec=TOOLS["levels"], params={})
     assert Doc.got.ndim == 2
+
+
+def test_curves_unknown_shape_fails_instead_of_linear():
+    """Was: a hand-edited preset with an unknown shape silently used a linear curve."""
+    with pytest.raises(ToolFailed):
+        TOOLS["curves"].core(_img(), {"shape": "no_such_shape"}, ToolContext())
