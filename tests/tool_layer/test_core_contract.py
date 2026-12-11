@@ -29,6 +29,11 @@ def _image(mono=False):
 def test_migrated_tools_are_the_listed_ones():
     """TOOL_MODULES is the list of migrated tools; every one of them has a core."""
     assert MIGRATED == sorted(tool_cores.TOOL_MODULES)
+    assert set(tool_cores.TOOL_MODULES) == {
+        "stat_stretch", "star_stretch", "halo_b_gon", "levels", "curves", "pedestal", "abe",
+        "background_neutral", "white_balance", "remove_green", "rgb_align", "satchroma", "clahe",
+        "texture_clarity", "morphology", "wavescale_hdr", "wavescale_dark_enhance", "banding_blaster",
+    }
 
 
 @pytest.mark.parametrize("tool", MIGRATED)
@@ -64,7 +69,8 @@ def test_core_runs_without_a_qapplication(tool):
 @pytest.mark.parametrize("tool", MIGRATED)
 def test_core_handles_mono(tool):
     spec = TOOLS[tool]
-    if spec.id in {"rgb_align", "satchroma", "remove_green", "white_balance", "background_neutral"}:
+    # colour-only tools say so in their spec; satchroma's spec does not (yet)
+    if not spec.supports_mono or spec.id == "satchroma":
         pytest.skip("colour-only tool")
     out = spec.core(_image(mono=True), {}, ToolContext())
     assert out.ndim == 2 or out.shape[-1] == 1

@@ -11,8 +11,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 SRC = str(Path(__file__).resolve().parents[2] / "src")
 CORES = Path(SRC, "setiastro", "saspro", "tool_cores")
 
@@ -29,7 +27,7 @@ def test_importing_process_cli_loads_no_core_and_no_heavy_module():
         "import sys\n"
         "import setiastro.saspro.process_cli as pc\n"
         "from setiastro.saspro.ops.tool_registry import TOOLS\n"
-        "assert pc.TOOLS is TOOLS and len(TOOLS) >= 18   # migrated and legacy entries, one table\n"
+        "assert pc.TOOLS is TOOLS and len(TOOLS) == 18   # every tool is migrated; one table\n"
         "cores = sorted(m for m in sys.modules if m.startswith('setiastro.saspro.tool_cores.'))\n"
         "heavy = [m for m in ('cv2', 'numba', 'scipy', 'PyQt6') if m in sys.modules]\n"
         "print('CORES', cores); print('HEAVY', heavy)\n"
@@ -41,8 +39,6 @@ def test_importing_process_cli_loads_no_core_and_no_heavy_module():
 def _first_tool():
     sys.path.insert(0, SRC)
     from setiastro.saspro import tool_cores
-    if not tool_cores.TOOL_MODULES:
-        pytest.skip("no tool has been migrated yet")
     return tool_cores.TOOL_MODULES[0]
 
 
@@ -81,8 +77,6 @@ def test_every_core_is_declared_and_declarations_match_the_loaded_spec():
         "assert list(TOOLS) == order\n"
         "for k, s in TOOLS.items():\n"
         "    assert snap(s) == before[k], k\n"
-        "    if k not in tool_cores.TOOL_MODULES:\n"
-        "        continue   # a tool not migrated yet keeps its hand-written entry\n"
         "    for h in ('core','step_name','describe','log_line','edit_metadata','run'):\n"
         "        assert not isinstance(getattr(s, h), LazyAttr), (k, h)\n"
         "print('OK', len(TOOLS))\n"

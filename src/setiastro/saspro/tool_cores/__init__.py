@@ -8,7 +8,6 @@ of them is used, and binds the real functions to the same spec.
 
 A new tool: write `tool_specs/<tool>.py` and `tool_cores/<tool>.py`, then list the tool
 in `TOOL_MODULES` below (tests/tool_layer/test_lazy_tool_cores.py fails if you forget).
-Tools not listed here keep their hand-written entry in process_cli.py.
 """
 from __future__ import annotations
 

@@ -13,8 +13,7 @@ A tool's commit adds its own `_describe_*` helpers below (moved out of its dialo
 from __future__ import annotations
 
 import sys
-from typing import Optional
-from typing import Dict
+from typing import Dict, Optional
 
 import numpy as np
 
