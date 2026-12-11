@@ -29,6 +29,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "rgb_align",
     "satchroma",
     "clahe",
+    "texture_clarity",
 )
 
 for _name in TOOL_MODULES:

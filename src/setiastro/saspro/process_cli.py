@@ -997,46 +997,6 @@ _register(Tool(
          "iterations, the last pass's)"))
 
 
-def _run_texture_clarity(doc, p, ctx):
-    amounts = [float(p.get(k, 0.0)) for k in ("t_amt", "u_amt", "c_amt", "dh_amt")]
-    if not any(amounts):
-        ctx.warn("Texture & Clarity: --texture, --unsharp, --clarity and --dehaze are all 0, so nothing changes")
-    from setiastro.saspro.texture_clarity import texture_clarity_headless
-    texture_clarity_headless(
-        doc,
-        texture_amount=p.get("t_amt", 0.0),
-        texture_radius=p.get("t_rad", 1.0),
-        unsharp_amount=p.get("u_amt", 0.0),
-        unsharp_radius=p.get("u_rad", 2.0),
-        unsharp_threshold=p.get("u_thr", 0.0),
-        clarity_amount=p.get("c_amt", 0.0),
-        # 3.0 is the tool's own default (dialog and preset editor); the drop
-        # dispatcher's 1.0 for a missing key looks like a slip.
-        clarity_radius=p.get("c_rad", 3.0),
-        mask_strength=p.get("mask_str", 1.0),
-        dehaze_amount=p.get("dh_amt", 0.0),
-    )
-
-
-_register(Tool(
-    "texture_clarity", "Texture & Clarity",
-    "texture (band-pass), unsharp mask and clarity (local contrast), weighted to the midtones; "
-    "dehaze over the whole image.",
-    _run_texture_clarity, [
-        Param("t_amt", "float", 0.0, "Texture amount (negative softens).", min=-1.0, max=1.0, flag="--texture"),
-        Param("t_rad", "float", 1.0, "Texture radius.", min=0.1, max=10.0, flag="--texture-radius"),
-        Param("u_amt", "float", 0.0, "Unsharp mask amount.", min=0.0, max=2.0, flag="--unsharp"),
-        Param("u_rad", "float", 2.0, "Unsharp mask radius.", min=0.1, max=10.0, flag="--unsharp-radius"),
-        Param("u_thr", "float", 0.0, "Unsharp mask threshold.", min=0.0, max=0.1, flag="--unsharp-threshold"),
-        Param("c_amt", "float", 0.0, "Clarity amount (negative softens).", min=-1.0, max=1.0, flag="--clarity"),
-        Param("c_rad", "float", 3.0, "Clarity radius.", min=0.1, max=10.0, flag="--clarity-radius"),
-        Param("mask_str", "float", 1.0, "Midtone weighting: 1 = midtones only, 0 = everywhere.",
-              min=0.0, max=1.0, flag="--midtone-mask"),
-        Param("dh_amt", "float", 0.0, "Dehaze amount: darkens the haze veil over the whole image "
-              "and deepens colour, without clipping.", min=0.0, max=1.0, flag="--dehaze"),
-    ], aliases=["textureclarity", "texture", "clarity"]))
-
-
 def _run_morphology(doc, p, ctx):
     from setiastro.saspro.morphology import apply_morphology_to_doc
     apply_morphology_to_doc(doc, p)

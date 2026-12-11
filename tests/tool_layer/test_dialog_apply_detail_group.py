@@ -149,6 +149,18 @@ def _run(env, make_dialog, tool, preset, masked, undo_name, set_controls, press)
     return doc
 
 
+# ── Texture & Clarity ────────────────────────────────────────────────────────
+
+TC_PRESET = {"t_amt": 0.6, "t_rad": 1.5, "u_amt": 0.5, "u_rad": 2.0, "u_thr": 0.01,
+             "c_amt": 0.4, "c_rad": 1.2, "mask_str": 0.8, "dh_amt": 0.3}
+
+
+@pytest.mark.parametrize("masked", MASKS)
+def test_texture_clarity_dialog(env, masked):
+    from setiastro.saspro.texture_clarity import TextureClarityDialog
+    _run(env, lambda stub, doc: TextureClarityDialog(stub, doc, preset=TC_PRESET),
+         "texture_clarity", TC_PRESET, masked, "Texture and Clarity", None,
+         lambda dlg, app: dlg.btn_apply.click())
 # ── Halo-B-Gon ───────────────────────────────────────────────────────────────
 
 HALO = {"reduction": 2, "linear": True}

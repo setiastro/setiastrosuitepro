@@ -437,3 +437,55 @@ def _describe_clahe(hw: tuple, is_rgb: bool, clip: float, grid: tuple, precision
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_texture_clarity(params: dict, is_rgb: bool, info: dict | None,
+                              mask_name: str | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        p = {k: float(v) for k, v in params.items()}
+        lines = [("on L = 0.2126 R + 0.7152 G + 0.0722 B, back to colour as RGB' = RGB × L'/L"
+                  if is_rgb else "on the mono plane") + ";  stages in this order:"]
+        if abs(p["t_amt"]) >= 0.001:
+            r = p["t_rad"]
+            k1 = int(2 * round(3 * r) + 1) | 1
+            k2 = int(2 * round(3 * 2 * r) + 1) | 1
+            lines.append(f"texture (DoG): x' = x + 2·{p['t_amt']:.2f}·(G_σ1(x) − G_σ2(x)),"
+                         f"   σ1 = {r:.1f}, σ2 = {2 * r:.1f} px (kernels {k1}, {k2})")
+        if abs(p["u_amt"]) >= 0.001:
+            s = (f"unsharp: x' = x + {p['u_amt']:.2f}·w·(x − G_σ(x)),   σ = {p['u_rad']:.1f} px")
+            if p["u_thr"] > 0.0:
+                s += f",   w = clamp((|x − G_σ(x)| − {p['u_thr']:.3f}) / {p['u_thr']:.3f}, 0, 1)"
+            else:
+                s += ",   w = 1"
+            lines.append(s)
+        if abs(p["c_amt"]) >= 0.001:
+            ss = p["c_rad"] * 10.0
+            run = ""
+            if ss > 10.0:
+                sc = max(0.1, min(5.0 / ss, 1.0))
+                run = f"; computed at {sc:.3f}× size"
+            ms = p["mask_str"]
+            lines.append(f"clarity: x' = x + {p['c_amt']:.2f}·(x − B(x))·M(x),   B = bilateral "
+                         f"(d 9, σ_color 0.1, σ_space {ss:.1f} px{run})")
+            lines.append(f"   M(x) = {ms:.2f}·clamp(1 − 4(x − 0.5)², 0, 1) + {1.0 - ms:.2f}   (midtone weight)")
+        dh = p["dh_amt"]
+        if dh >= 0.001:
+            inf = info or {}
+            floor, ped = inf.get("haze_floor"), inf.get("pedestal")
+            if floor is not None and ped is not None and ped > 1e-6:
+                w = inf.get("toe", (0.25 * ped,))[0]
+                lines.append(f"dehaze: h = {min(1.0, dh):.2f} × P10(x > 0) = {min(1.0, dh):.2f} × {floor:.5f}"
+                             f" = {ped:.5f};   x' = (w·softplus((x − h)/w) − s0) / (s1 − s0),  w = h/4 = {w:.5f}")
+                if is_rgb:
+                    k = 0.30 * min(1.0, dh)
+                    lines.append(f"   colour: RGB' = {1.0 + k:.2f}·RGB·L'/L − {k:.2f}·L'   (+{100 * k:.0f} % chroma)")
+            elif floor is not None:
+                lines.append(f"dehaze: haze floor P10(x > 0) = {floor:.5f} → pedestal {ped:.2e}: nothing to remove")
+        if len(lines) == 1:
+            lines.append("all amounts are 0: the image is unchanged")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
