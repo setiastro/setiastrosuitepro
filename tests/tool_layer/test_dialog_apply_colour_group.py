@@ -233,6 +233,61 @@ def _dispose(app, dlg):
     app.processEvents()
 
 
+# ------------------------------------------------------------ Remove Green
+RG_PRESETS = [
+    {"amount": 1.0, "mode": "avg", "preserve_lightness": True, "channel": "G"},
+    {"amount": 0.5, "mode": "max", "preserve_lightness": False, "channel": "G"},
+    {"amount": 0.8, "mode": "min", "preserve_lightness": True, "channel": "M"},
+    {"amount": 0.6, "mode": "avg", "preserve_lightness": True, "channel": "R"},
+]
+
+
+def _star_green(img):          # a green cast so SCNR has something to do
+    out = img.copy()
+    out[..., 1] = np.clip(out[..., 1] * 1.25 + 0.01, 0, 1)
+    return out
+
+
+def _rg_dialog(mod, rig, preset):
+    dlg = mod.RemoveGreenDialog(rig.main, rig.doc)
+    dlg.seed_from_preset(preset)
+    return dlg
+
+
+@pytest.mark.parametrize("masked", [False, True], ids=["nomask", "mask"])
+@pytest.mark.parametrize("preset", RG_PRESETS, ids=lambda p: f"{p['channel']}-{p['mode']}")
+def test_remove_green_dialog(app, boxes, preset, masked):
+    from setiastro.saspro import remove_green as new
+    img = _star_green(_rgb())
+    rig = Rig(img, masked=masked)
+    dlg = _rg_dialog(new, rig, preset)
+    assert dlg.get_preset() == preset
+    _click(dlg, "Apply")
+    app.processEvents()
+    label = f"SCNR (Remove {dict(R='Red', G='Green', B='Blue', C='Cyan', M='Magenta', Y='Yellow')[preset['channel']]})"
+    out = np.array(rig.doc.image, copy=True)
+    meta = dict(rig.doc.metadata)
+    rp = _replay(rig)
+    _check_one_step(rig, label)
+    assert meta.get("step_name") == label
+    assert rp["command_id"] == "remove_green" and rp["preset"] == preset
+    assert any("SCNR (channel=" in m for m in rig.main.logs)
+    assert (rig.main._last_headless_command or {}).get("command_id") == "remove_green"
+    assert not rig.extra
+    # the old dialog and the shared path
+    ref = Rig(img, masked=masked)
+    odlg = _rg_dialog(old_module("remove_green"), ref, preset)
+    _click(odlg, "Apply")
+    assert ref.doc.last_undo_name() == label and ref.steps == 1
+    np.testing.assert_allclose(out, ref.doc.image, atol=ATOL, rtol=0)
+    head = _headless("remove_green", preset, img, masked=masked)
+    np.testing.assert_allclose(out, head.doc.image, atol=ATOL, rtol=0)
+    if masked:
+        w = img.shape[1] // 2
+        np.testing.assert_allclose(out[:, w:], img[:, w:], atol=ATOL)
+        assert not np.allclose(out[:, :w], img[:, :w], atol=1e-4)
+    _dispose(app, dlg)
+    _dispose(app, odlg)
 # ----------------------------------------------------------- White Balance
 WB_PRESETS = [
     {"mode": "manual", "r_gain": 1.2, "g_gain": 1.0, "b_gain": 0.9},

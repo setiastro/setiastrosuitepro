@@ -983,25 +983,6 @@ _register(Tool(
     notes="Mono images are refused: there is no colour to adjust."))
 
 
-def _run_remove_green(doc, p, ctx):
-    _need_colour(doc, "Remove Green")
-    from setiastro.saspro.remove_green import apply_remove_green_preset_to_doc
-    apply_remove_green_preset_to_doc(ctx.main, doc, p)
-
-
-_register(Tool(
-    "remove_green", "Remove Green (SCNR)",
-    "limit one channel (green by default) to a neutral level set by the other two.",
-    _run_remove_green, [
-        Param("amount", "float", 1.0, "How much of the excess to remove.", min=0.0, max=1.0),
-        Param("mode", "choice", "avg", "The neutral level: avg (mean of the other two), max (the larger) or "
-              "min (the smaller).", choices=["avg", "max", "min"]),
-        Param("preserve_lightness", "bool", True, "Rescale so luminance is unchanged."),
-        Param("channel", "choice", "G", "Channel to limit: R, G, B, or C, M, Y.",
-              choices=["R", "G", "B", "C", "M", "Y"]),
-    ], aliases=["scnr", "removegreen"]))
-
-
 def _run_rgb_align(doc, p, ctx):
     _need_colour(doc, "RGB Align")
     p = dict(p)
