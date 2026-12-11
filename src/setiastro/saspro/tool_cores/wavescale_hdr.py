@@ -81,6 +81,7 @@ def apply_wavescale_hdr_to_doc(doc, preset: dict | None = None, mask_out: list |
     import numpy as np
     from setiastro.saspro.ops.apply_result import apply_result
     from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.wavescale_dark_enhance import _get_doc_active_mask_2d
 
     p = resolve_params(preset)
     base = getattr(doc, "image", None)
@@ -94,56 +95,6 @@ def apply_wavescale_hdr_to_doc(doc, preset: dict | None = None, mask_out: list |
     apply_result(doc, out, spec=SPEC, params=p, tc=tc, masked=m_doc is not None)
     if mask_out is not None:
         mask_out.append(tc.info["mask"])
-
-
-# TEMP-LOCAL-COPY (moved to tool_cores.wavescale_dark_enhance with that tool)
-def _get_doc_active_mask_2d(doc, *, target_hw):
-    """
-    Return the document's active mask as 2-D float32 [0..1], resized to target_hw.
-    """
-    mid = getattr(doc, "active_mask_id", None)
-    if not mid:
-        return None
-    masks = getattr(doc, "masks", {}) or {}
-    layer = masks.get(mid)
-    if layer is None:
-        return None
-
-    data = None
-    for attr in ("data", "mask", "image", "array"):
-        if hasattr(layer, attr):
-            val = getattr(layer, attr)
-            if val is not None:
-                data = val
-                break
-    if data is None and isinstance(layer, dict):
-        for key in ("data", "mask", "image", "array"):
-            if key in layer and layer[key] is not None:
-                data = layer[key]
-                break
-    if data is None and isinstance(layer, np.ndarray):
-        data = layer
-    if data is None:
-        return None
-
-    m = np.asarray(data)
-    if m.ndim == 3:
-        m = m.mean(axis=2)
-
-    m = m.astype(np.float32, copy=False)
-    mx = float(m.max()) if m.size else 1.0
-    if mx > 1.0:
-        # a new array: astype(copy=False) can hand back the document's own
-        # float32 mask, which `m /= mx` divided in place (the dialog's fix)
-        m = m / mx
-    m = np.clip(m, 0.0, 1.0)
-
-    H, W = target_hw
-    if m.shape != (H, W):
-        yi = (np.linspace(0, m.shape[0] - 1, H)).astype(np.int32)
-        xi = (np.linspace(0, m.shape[1] - 1, W)).astype(np.int32)
-        m = m[yi][:, xi]
-    return m
 
 
 def _run(doc, preset, ctx):

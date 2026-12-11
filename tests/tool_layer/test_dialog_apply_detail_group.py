@@ -213,9 +213,19 @@ def test_wavescale_hdr_dialog(env, masked):
          "WaveScale HDR", lambda dlg: dlg.apply_preset(HDR), _preview_then_apply)
 
 
+@pytest.mark.parametrize("masked", MASKS)
+def test_wavescale_dark_enhance_dialog(env, masked):
+    from setiastro.saspro.wavescalede import WaveScaleDarkEnhancerDialogPro
+    # the dialog's own label is "WaveScale Dark Enhancer"; the headless label is "... Enhance"
+    _run(env, lambda stub, doc: WaveScaleDarkEnhancerDialogPro(stub, doc),
+         "wavescale_dark_enhance", DSE, masked, "WaveScale Dark Enhancer",
+         lambda dlg: dlg.seed_from_preset(DSE),
+         _preview_then_apply)
+
+
 # ── masks the wavescale tools hand back ──────────────────────────────────────
 
-@pytest.mark.parametrize("tool,preset", [("wavescale_hdr", HDR)])
+@pytest.mark.parametrize("tool,preset", [("wavescale_hdr", HDR), ("wavescale_dark_enhance", DSE)])
 @pytest.mark.parametrize("masked", MASKS)
 def test_wavescale_mask_is_produced(env, tool, preset, masked):
     _, dm = env

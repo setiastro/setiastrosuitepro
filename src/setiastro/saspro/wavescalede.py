@@ -31,196 +31,22 @@ from setiastro.saspro.widgets.wavelet_utils import (
     run_row_bands as _run_row_bands,
     B3_KERNEL as _B3,
 )
+from setiastro.saspro.wavescale_dse_math import (  # noqa: F401  (moved; old names kept)
+    _resize_mask_nn,
+    _darkness_mask,
+    _darkness_mask_base,
+    _darkness_mask_finish,
+    _enhance_and_rebuild,
+    compute_wavescale_dse,
+)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Core math (shared)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _resize_mask_nn(mask2d: np.ndarray, target_hw: tuple[int, int]) -> np.ndarray:
-    H, W = target_hw
-    if mask2d.shape == (H, W):
-        return mask2d.astype(np.float32, copy=False)
-    yi = (np.linspace(0, mask2d.shape[0] - 1, H)).astype(np.int32)
-    xi = (np.linspace(0, mask2d.shape[1] - 1, W)).astype(np.int32)
-    return mask2d[yi][:, xi].astype(np.float32, copy=False)
-
-# Darkness mask (scales 2–4, negative parts, mean → normalize → gamma → smooth → mild S-curve)
-def _darkness_mask(L: np.ndarray, n_scales: int, base_k: np.ndarray, gamma: float) -> np.ndarray:
-    return _darkness_mask_finish(_darkness_mask_base(L, n_scales, base_k), gamma)
-
-def _darkness_mask_base(L: np.ndarray, n_scales: int, base_k: np.ndarray) -> np.ndarray:
-    """The gamma-independent part of _darkness_mask (the dialog caches it)."""
-    # Only planes[1:4] are read, and the à-trous planes below index 4 do not
-    # depend on how many scales follow, so decomposing min(n, 4) scales gives
-    # the same planes[1:4] (for n < 4 that slice includes the residual).
-    planes = _atrous_decompose(L, min(n_scales, 4), base_k)
-    # mid-scales: 1:4 (0-based → skip 0)
-    sel = planes[1:4]
-    if len(sel) == 0:
-        return np.zeros_like(L, dtype=np.float32)
-    # Elementwise steps run on row bands in parallel (numpy releases the GIL);
-    # every pixel sees the same float32 operations as a whole-image call.
-    combined = np.empty(sel[0].shape, dtype=np.float32)
-
-    def _neg_mean_rows(sl):
-        neg = [np.clip(-p[sl], 0, None) for p in sel]
-        combined[sl] = np.mean(neg, axis=0).astype(np.float32)
-    _run_row_bands(_neg_mean_rows, combined.shape[0])
-    denom = float(np.max(combined) + 1e-8)
-
-    def _norm_rows(sl):
-        combined[sl] = combined[sl] / denom
-    _run_row_bands(_norm_rows, combined.shape[0])
-    return combined
-
-def _darkness_mask_finish(m: np.ndarray, gamma: float) -> np.ndarray:
-    """gamma → smooth → mild S-curve; never modifies m."""
-    H = m.shape[0]
-    if gamma != 1.0:
-        p = np.empty(m.shape, dtype=np.float32)
-
-        def _pow_rows(sl):
-            p[sl] = np.power(m[sl], float(gamma), dtype=np.float32)
-        _run_row_bands(_pow_rows, H)
-        m = p
-    m = _gauss_blur(m, sigma=3.0).astype(np.float32, copy=False)
-    # gentle brighten of mids
-    out = np.empty(m.shape, dtype=np.float32)
-
-    def _curve_rows(sl):
-        g = m[sl]
-        out[sl] = np.clip(1.5 * g - 0.5 * (g * g), 0.0, 1.0).astype(np.float32)
-    _run_row_bands(_curve_rows, H)
-    return out
 
 
-def _enhance_and_rebuild(planes: list, residual: np.ndarray, mask: np.ndarray,
-                         boost_factor: float, decay_rate: float, hi: float) -> np.ndarray:
-    """One Dark Enhancer iteration after the decomposition: for i >= 1,
-    planes[i] -= clip(-planes[i], 0)·mask·(boost-1)·decay^i, then
-    clip(residual + Σ planes, 0, hi). Row bands in parallel, same float32 ops
-    per pixel as the whole-image version."""
-    out = np.empty(residual.shape, dtype=np.float32)
-
-    def _rows(sl):
-        m = mask[sl]
-        acc = residual[sl].astype(np.float32, copy=True)
-        for i in range(len(planes)):
-            p = planes[i][sl]
-            if i != 0:      # skip highest frequency
-                decay = decay_rate ** i
-                neg = np.clip(-p, 0, None)
-                enhancement = neg * m * (boost_factor - 1.0) * decay
-                p = p - enhancement
-            acc += p
-        out[sl] = np.clip(acc, 0.0, hi)
-    _run_row_bands(_rows, residual.shape[0])
-    return out
-
-# Main compute (mono or RGB)
-def compute_wavescale_dse(image: np.ndarray,
-                          n_scales: int = 6,
-                          boost_factor: float = 5.0,
-                          mask_gamma: float = 1.0,
-                          iterations: int = 2,
-                          base_kernel: np.ndarray = _B3,
-                          decay_rate: float = 0.5,
-                          external_mask: np.ndarray | None = None  # ← NEW
-                          ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    WaveScale Dark Enhancer.
-    Returns (output_image, darkness_mask_used).
-    If external_mask is provided (2-D [0..1]), it will be multiplied into the darkness mask.
-    """
-    arr = np.asarray(image, dtype=np.float32)
-
-    # normalize external mask now
-    ext = None
-    if external_mask is not None:
-        m = np.asarray(external_mask)
-        if m.ndim == 3:  # collapse RGB(A)
-            m = m.mean(axis=2)
-        m = np.clip(m.astype(np.float32), 0.0, 1.0)
-        ext = _resize_mask_nn(m, arr.shape[:2])
-
-    if arr.ndim == 2 or (arr.ndim == 3 and arr.shape[2] == 1):
-        L = arr.squeeze().astype(np.float32, copy=True)  # [0..1]
-        mask = np.zeros_like(L, dtype=np.float32)  # define for return
-        for it in range(int(iterations)):
-            mask = _darkness_mask(L, n_scales, base_kernel, mask_gamma)
-            if ext is not None:
-                mask = np.clip(mask * ext, 0.0, 1.0)  # ← combine here
-
-            planes = _atrous_decompose(L, n_scales, base_kernel)
-            residual = planes.pop()
-            L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 1.0)
-
-        out = L.astype(np.float32, copy=False)
-        return out, mask.astype(np.float32, copy=False)
-
-    # RGB path
-    rgb = np.clip(arr[:, :, :3], 0.0, 1.0).astype(np.float32, copy=False)
-    lab = _rgb_to_lab(rgb)
-    L = lab[..., 0].astype(np.float32, copy=True)
-    mask = np.zeros(L.shape, dtype=np.float32)  # define for return
-    for it in range(int(iterations)):
-        mask = _darkness_mask(np.clip(L / 100.0, 0.0, 1.0), n_scales, base_kernel, mask_gamma)
-        if ext is not None:
-            mask = np.clip(mask * ext, 0.0, 1.0)  # ← combine here
-
-        planes = _atrous_decompose(L, n_scales, base_kernel)
-        residual = planes.pop()
-        L = _enhance_and_rebuild(planes, residual, mask, boost_factor, decay_rate, 100.0)
-
-    lab[..., 0] = L
-    out_rgb = _lab_to_rgb(lab)
-    return out_rgb.astype(np.float32, copy=False), mask.astype(np.float32, copy=False)
-
-
-def _describe_dse(info: dict | None, amount: float, was_mono: bool,
-                  decay_rate: float = 0.5) -> None:
-    """Process-console lines for an applied Dark Enhancer (the dialog's RGB/Lab
-    path of compute_wavescale_dse). `info` is what the preview run recorded
-    (DSEWorker); this only formats it, never touches pixels."""
-    try:
-        if not info or "n_scales" not in info:
-            return
-        from setiastro.saspro.process_console import detail
-        n = int(info["n_scales"])
-        b = float(info["boost"])
-        gm = float(info["mask_gamma"])
-        its = int(info["iterations"])
-        sub = "₀₁₂₃₄₅₆₇₈₉"
-
-        def w(i):
-            return "w" + "".join(sub[int(c)] for c in str(i))
-        # _darkness_mask_base reads planes[1:4] of a min(n, 4)-scale decomposition
-        m = min(n, 4)
-        sel = [w(i) for i in range(1, m)] + (["c"] if m < 4 else [])
-        neg = ", ".join(f"max(−{s}, 0)" for s in sel)
-        gains = ", ".join(f"{w(i)} ×{1.0 + (b - 1.0) * decay_rate ** i:.4g}" for i in range(1, n))
-        lines = [
-            f"L = L* of CIELAB (linear sRGB, D65){'; mono taken as grey RGB' if was_mono else ''};  "
-            f"{n} à trous B3-spline scales {w(0)}…{w(n - 1)} + residual c",
-            f"D = S(G₃(N^γ)),  N = mean({neg}) / max  (on L/100),  S(g) = clip(1.5g − 0.5g², 0, 1),  "
-            f"G₃: Gaussian σ = 3 px",
-            f"{w(1)}…{w(n - 1)}: w ← w − max(−w, 0)·D·(b − 1)·{decay_rate:g}^i  ({w(0)} untouched);  "
-            f"L ← clip(c + Σ w, 0, 100);  out = Lab→RGB(L, a, b)",
-            f"n = {n} · boost b = {b:.2f} · mask γ = {gm:.2f} · {its} iteration{'s' if its != 1 else ''} "
-            f"(D rebuilt from the new L each pass) · Amount {float(amount):.2f}",
-            f"dark (negative) coefficients × (1 + (b − 1)·{decay_rate:g}^i·D), at D = 1: {gains}",
-            f"darkness mask D (last pass{' × active mask' if info.get('masked') else ''}): "
-            f"mean ≈ {float(info.get('mask_mean', float('nan'))):.5f}",
-        ]
-        if info.get("masked"):
-            lines.append("active mask m:  D ← D·m, then out = x·(1 − m) + out·m")
-        if float(amount) < 1.0:
-            lines.append(f"Amount a = {float(amount):.2f}:  out ← (1 − a)·x + a·out")
-        if was_mono:
-            lines.append("mono: out = mean(R, G, B), clipped to [0, 1]")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_dse   # noqa: F401  (Qt-free, shared with the tool core)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Worker
@@ -960,11 +786,15 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
             self.original, self._full, self._amount())
         # mono: channel mean (2-D or H×W×1 as the source was); clip to [0,1]
         out = _apply_output(rgb, self._was_mono, self._mono_shape)
-        _meta = {"step_name": "WaveScale Dark Enhancer",
-                 "command_id": "wavescale_dark_enhance",
-                 "preset": dict(self.get_preset())}
         try:
-            self._doc.set_image(out, metadata=_meta, step_name="WaveScale Dark Enhancer")
+            from setiastro.saspro.ops.apply_result import apply_result
+            from setiastro.saspro.tool_cores.wavescale_dark_enhance import SPEC
+            # the mask is already in `out`; the dialog keeps its own undo label, replay and log
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            _label = "WaveScale Dark Enhancer"
+            apply_result(self._doc, out, spec=SPEC, params=dict(self.get_preset()),
+                         tc=ToolContext(info={"undo_name": _label, "edit_metadata": {"step_name": _label}}),
+                         describe=False)
         except Exception as e:
             QMessageBox.critical(self, self.tr("WaveScale Dark Enhancer"), self.tr("Failed to write to document:\n{0}").format(e))
             return

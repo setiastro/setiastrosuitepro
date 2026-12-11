@@ -958,25 +958,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Detail and contrast ─────────────────────────────────────────────────────
 
-def _run_wavescale_de(doc, p, ctx):
-    from setiastro.saspro.wavescalede_preset import run_wavescalede_via_preset
-    run_wavescalede_via_preset(ctx.main, p, target_doc=doc, mask_out=ctx.masks)
-
-
-_register(Tool(
-    "wavescale_dark_enhance", "WaveScale Dark Enhancer",
-    "bring out dark structure (dust lanes, dark nebulae) across wavelet scales.",
-    _run_wavescale_de, [
-        Param("n_scales", "int", 6, "Number of wavelet scales.", min=2, max=10),
-        Param("boost_factor", "float", 5.0, "Dark-structure boost.", min=0.1, max=10.0),
-        Param("mask_gamma", "float", 1.0, "Gamma on the darkness mask.", min=0.1, max=10.0),
-        Param("iterations", "int", 2, "Enhancement passes.", min=1, max=10),
-        Param("amount", "float", 1.0, "Mix with the original (1 = full effect).", min=0.0, max=1.0),
-    ], aliases=["dark_enhance", "wavescale_de", "wavescalede", "dse", "wavescaledarkenhance"],
-    mask="the darkness mask the enhancement used (the app's mask window; with several "
-         "iterations, the last pass's)"))
-
-
 # ── Repair ──────────────────────────────────────────────────────────────────
 
 def _run_banding_blaster(doc, p, ctx):

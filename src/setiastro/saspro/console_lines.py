@@ -566,3 +566,48 @@ def _describe_wavescale_hdr(info: dict | None, amount: float, was_mono: bool) ->
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_dse(info: dict | None, amount: float, was_mono: bool,
+                  decay_rate: float = 0.5) -> None:
+    """Process-console lines for an applied Dark Enhancer (the dialog's RGB/Lab
+    path of compute_wavescale_dse). `info` is what the preview run recorded
+    (DSEWorker); this only formats it, never touches pixels."""
+    try:
+        if not info or "n_scales" not in info:
+            return
+        n = int(info["n_scales"])
+        b = float(info["boost"])
+        gm = float(info["mask_gamma"])
+        its = int(info["iterations"])
+        sub = "₀₁₂₃₄₅₆₇₈₉"
+
+        def w(i):
+            return "w" + "".join(sub[int(c)] for c in str(i))
+        # _darkness_mask_base reads planes[1:4] of a min(n, 4)-scale decomposition
+        m = min(n, 4)
+        sel = [w(i) for i in range(1, m)] + (["c"] if m < 4 else [])
+        neg = ", ".join(f"max(−{s}, 0)" for s in sel)
+        gains = ", ".join(f"{w(i)} ×{1.0 + (b - 1.0) * decay_rate ** i:.4g}" for i in range(1, n))
+        lines = [
+            f"L = L* of CIELAB (linear sRGB, D65){'; mono taken as grey RGB' if was_mono else ''};  "
+            f"{n} à trous B3-spline scales {w(0)}…{w(n - 1)} + residual c",
+            f"D = S(G₃(N^γ)),  N = mean({neg}) / max  (on L/100),  S(g) = clip(1.5g − 0.5g², 0, 1),  "
+            f"G₃: Gaussian σ = 3 px",
+            f"{w(1)}…{w(n - 1)}: w ← w − max(−w, 0)·D·(b − 1)·{decay_rate:g}^i  ({w(0)} untouched);  "
+            f"L ← clip(c + Σ w, 0, 100);  out = Lab→RGB(L, a, b)",
+            f"n = {n} · boost b = {b:.2f} · mask γ = {gm:.2f} · {its} iteration{'s' if its != 1 else ''} "
+            f"(D rebuilt from the new L each pass) · Amount {float(amount):.2f}",
+            f"dark (negative) coefficients × (1 + (b − 1)·{decay_rate:g}^i·D), at D = 1: {gains}",
+            f"darkness mask D (last pass{' × active mask' if info.get('masked') else ''}): "
+            f"mean ≈ {float(info.get('mask_mean', float('nan'))):.5f}",
+        ]
+        if info.get("masked"):
+            lines.append("active mask m:  D ← D·m, then out = x·(1 − m) + out·m")
+        if float(amount) < 1.0:
+            lines.append(f"Amount a = {float(amount):.2f}:  out ← (1 − a)·x + a·out")
+        if was_mono:
+            lines.append("mono: out = mean(R, G, B), clipped to [0, 1]")
+        detail(*lines)
+    except Exception:
+        pass
