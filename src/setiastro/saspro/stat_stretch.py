@@ -72,65 +72,7 @@ def _source_float(src) -> np.ndarray | None:
 # rescaled median) per call. No recomputation, nothing patched.
 
 
-def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        T = float(p["target_median"])
-        sig = float(p["blackpoint_sigma"])
-        luma = (not is_mono) and bool(p["luma_only"])
-        lines = ["x' = MTF(m, max((x − bp)/(1 − bp), 0)),  m puts the median on T: MTF(m, M) = T,"
-                 "  M = (med − bp)/(1 − bp)"]
-        if p["no_black_clip"]:
-            bp_rule = "bp = min(x)  (black clipping off)"
-        else:
-            bp_rule = (f"bp = max(min(x), med − {sig:.2f}·σ),  σ = 1.4826·MAD of the lower half"
-                       " (≤ 400k-px sample)")
-        mode = ("mono" if is_mono else
-                f"luminance only ({p['luma_mode']}), blend {float(p['luma_blend']):.2f}" if luma else
-                "linked" if p["linked"] else "unlinked")
-        lines.append(f"T = {T:.5f} · {mode} · {bp_rule}")
-
-        def _m(M):
-            den = M * (2.0 * T - 1.0) - T
-            return M * (T - 1.0) / den if (0.0 < M < 1.0 and abs(den) > 1e-12) else float("nan")
-
-        def _fmt(lbl, bp, den, M):
-            med = M * den + bp
-            return f"{lbl}bp = {bp:.5f}   med = {med:.5f}   M = {M:.5f}   m = {_m(M):.6f}"
-
-        for name, bp, den, M in calls:
-            if name == "numba_color_unlinked_from_img" and bp.size >= 3:
-                for c, lbl in enumerate("RGB"):
-                    lines.append(_fmt(f"{lbl}: ", float(bp[c]), float(den[c]), float(M[c])))
-            elif name == "numba_color_linked_from_img":
-                lbl = "linked RGB part (× 1 − blend): " if luma else "RGB: "
-                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
-            else:
-                lbl = "luminance part (× blend), on L: " if luma else "L: "
-                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
-        if luma and float(p["luma_blend"]) > 0.0:
-            lines.append("luminance part to colour: RGB' = RGB × L'/L, scaled down where a channel > 1;"
-                         "  out = (1 − blend)·linked + blend·luminance")
-        if p["apply_curves"] and float(p["curves_boost"]) > 0.0:
-            from setiastro.saspro.imageops.stretch import _calculate_curve_points
-            xs, ys = _calculate_curve_points(T, float(p["curves_boost"]))
-            pts = "  ".join(f"({float(x):.4f}, {float(y):.4f})" for x, y in zip(xs, ys))
-            lines.append(f"curves, boost {float(p['curves_boost']):.2f}: piecewise linear through {pts}"
-                         + ("   (on L and again on RGB)" if luma else ""))
-        if p["hdr_compress"] and float(p["hdr_amount"]) > 0.0:
-            a = min(max(float(p["hdr_amount"]), 0.0), 1.0)
-            k = min(max(float(p["hdr_knee"]), 0.0), 0.99)
-            lines.append(f"HDR above knee {k:.2f}: y' = {k:.2f} + {1.0 - k:.2f}·H((y − {k:.2f})/{1.0 - k:.2f}),"
-                         f"  H = cubic Hermite, end slopes 1 and {1.0 + 4.0 * a:.2f}"
-                         + ("" if is_mono else ";  on Rec.709 luminance, RGB rescaled to it"))
-        if p["normalize"]:
-            lines.append("normalize: x' ÷ max(x')")
-        if masked:
-            lines.append("mask: out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_stat_stretch   # noqa: F401  (Qt-free, shared with the tool core)
 
 
 def _clip_stats_numbers(imgf, sig, no_black_clip, luma_only, linked, mask):
@@ -1349,43 +1291,11 @@ class StatisticalStretchDialog(QDialog):
         )
 
     def _apply_stretch_to_array(self, imgf: np.ndarray, p: dict, info: dict | None = None) -> np.ndarray | None:
-        """Run the stretch functions on imgf with params dict p."""
+        """Run the stretch on imgf with params dict p (the shared core)."""
         if imgf is None:
             return None
-        is_mono = (imgf.ndim == 2 or (imgf.ndim == 3 and imgf.shape[2] == 1))
-        if is_mono:
-            out = stretch_mono_image(
-                imgf.squeeze(),
-                target_median    = p["target_median"],
-                normalize        = p["normalize"],
-                apply_curves     = p["apply_curves"],
-                curves_boost     = p["curves_boost"],
-                blackpoint_sigma = p["blackpoint_sigma"],
-                no_black_clip    = p["no_black_clip"],
-                hdr_compress     = p["hdr_compress"],
-                hdr_amount       = p["hdr_amount"],
-                hdr_knee         = p["hdr_knee"],
-                info             = info,
-            )
-        else:
-            out = stretch_color_image(
-                imgf,
-                target_median    = p["target_median"],
-                linked           = p["linked"],
-                normalize        = p["normalize"],
-                apply_curves     = p["apply_curves"],
-                curves_boost     = p["curves_boost"],
-                blackpoint_sigma = p["blackpoint_sigma"],
-                no_black_clip    = p["no_black_clip"],
-                hdr_compress     = p["hdr_compress"],
-                hdr_amount       = p["hdr_amount"],
-                hdr_knee         = p["hdr_knee"],
-                luma_only        = p["luma_only"],
-                luma_mode        = p["luma_mode"],
-                luma_blend       = p["luma_blend"],
-                info             = info,
-            )
-        return out
+        from setiastro.saspro.tool_cores.stat_stretch import stat_stretch_array
+        return stat_stretch_array(imgf, p, info=info)
 
     def _run_stretch(self) -> np.ndarray | None:
         imgf = self._get_source_float()
@@ -1720,90 +1630,18 @@ class StatisticalStretchDialog(QDialog):
         self._apply_current_zoom()
 
     def _apply_out_to_doc(self, out: np.ndarray):
+        """Commit an already-masked result through the shared apply step."""
+        from setiastro.saspro.ops.apply_result import apply_result
+        from setiastro.saspro.tool_cores.stat_stretch import SPEC
         doc = self._target_doc()
-        if out.ndim == 3 and out.shape[2] == 3 and (doc.image.ndim == 2 or doc.image.shape[-1] == 1):
-            out = out[..., 0]
-
         p = self._stretch_params()
-        target       = p["target_median"]
-        linked       = p["linked"]
-        normalize    = p["normalize"]
-        apply_curves = p["apply_curves"]
-        curves_boost = p["curves_boost"]
-        blackpoint_sigma = p["blackpoint_sigma"]
-        hdr_on       = p["hdr_compress"]
-        hdr_amount   = p["hdr_amount"]
-        hdr_knee     = p["hdr_knee"]
-        luma_only    = p["luma_only"]
-        luma_mode    = p["luma_mode"]
-        no_black_clip= p["no_black_clip"]
-        luma_blend   = p["luma_blend"]
-
-        parts = [f"target={target:.2f}", "linked" if linked else "unlinked"]
-        if normalize:
-            parts.append("norm")
-        if apply_curves:
-            parts.append(f"curves={curves_boost:.2f}")
-        if self._active_mask_array() is not None:
-            parts.append("masked")
-        parts.append(f"bpσ={blackpoint_sigma:.2f}")
-        if hdr_on and hdr_amount > 0:
-            parts.append(f"hdr={hdr_amount:.2f}@{hdr_knee:.2f}")
-        if luma_only:
-            parts.append(f"luma={luma_mode}")
-            parts.append(f"blend={luma_blend:.2f}")
-        if no_black_clip:
-            parts.append("no_black_clip")
-
-        step_name = f"Statistical Stretch ({', '.join(parts)})"
-        doc.apply_edit(
-            out.astype(np.float32, copy=False),
-            metadata={"step_name": step_name,
-                      "command_id": "stat_stretch",
-                      "preset": dict(p)},
-            step_name=step_name,
-        )
-        try:
-            _calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
-            _describe_stat_stretch(p, _calls, out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1),
-                                   "masked" in parts)
-        except Exception:
-            pass
-
-        mw = self.parent()
-        if hasattr(mw, "mdi") and mw.mdi.activeSubWindow():
-            view = mw.mdi.activeSubWindow().widget()
-            if getattr(view, "autostretch_enabled", False):
-                view.set_autostretch(False)
-
-            if hasattr(mw, "_log"):
-                mw._log(
-                    "Applied Statistical Stretch "
-                    f"(target={target:.3f}, linked={linked}, normalize={normalize}, "
-                    f"bp_sigma={blackpoint_sigma:.2f}, "
-                    f"hdr={'ON' if hdr_on else 'OFF'}"
-                    f"{', amt='+str(round(hdr_amount,2))+' knee='+str(round(hdr_knee,2)) if hdr_on else ''}, "
-                    f"luma={'ON' if luma_only else 'OFF'}{', mode='+luma_mode if luma_only else ''}, "
-                    f"curves={'ON' if apply_curves else 'OFF'}"
-                    f"{', boost='+str(round(curves_boost,2)) if apply_curves else ''}, "
-                    f"mask={'ON' if self._active_mask_array() is not None else 'OFF'})"
-                )
-
-            suppress = bool(getattr(self, "_suppress_replay_record", False))
-            if not suppress:
-                from PyQt6.QtWidgets import QMainWindow
-                try:
-                    mw2 = self.parent()
-                    while mw2 is not None and not isinstance(mw2, QMainWindow):
-                        mw2 = mw2.parent()
-                    if mw2 is not None and hasattr(mw2, "remember_last_headless_command"):
-                        mw2.remember_last_headless_command(
-                            command_id="stat_stretch",
-                            preset=p,
-                            description="Statistical Stretch",
-                        )
-                except Exception as e:
-                    print(f"Failed to remember Statistical Stretch last headless command: {e}")
+        masked = self._active_mask_array() is not None
+        calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        tc = ToolContext(info={"calls": calls},
+                         is_mono=out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1))
+        apply_result(doc, out, spec=SPEC, params=p, tc=tc, main=self.parent(), masked=masked,
+                     record_replay=not bool(getattr(self, "_suppress_replay_record", False)))
 
         if not self._headless and self.isVisible():
             self._save_window_geometry()
@@ -2007,19 +1845,7 @@ def apply_stat_stretch_preset_to_doc(parent, doc, preset: dict | None = None):
     seed_from_preset blocks signals, so the user's saved dialog settings are
     untouched. Needs a QApplication; `parent` may be any QWidget or None.
     """
-    dlg = None
-    try:
-        dlg = StatisticalStretchDialog(parent, doc)
-        dlg._headless = True   # don't follow active doc, don't save geometry
-        dlg.seed_from_preset(dict(preset or {}) or {"target_median": 0.25})
-        # Compute + commit synchronously, bound to `doc`.
-        out = dlg._run_stretch()
-        if out is not None:
-            dlg._apply_out_to_doc(out)
-    finally:
-        try:
-            if dlg is not None:
-                dlg.close()
-                dlg.deleteLater()
-        except Exception:
-            pass
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.stat_stretch import SPEC
+    run_core_on_document(SPEC, doc, dict(preset or {}) or {"target_median": 0.25}, ToolContext(), main=parent)

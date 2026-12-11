@@ -128,10 +128,10 @@ def test_adapter_imports_without_qt_and_does_not_change_commands_import():
     assert "OK" in r.stdout
 
 
-# TEMPORARY: a later PR of this series deletes this test once the app uses the registry.
-def test_nothing_in_the_app_imports_the_new_modules_yet():
+def test_the_app_does_not_import_the_command_adapter():
+    """process_cli uses the registry (it is the tool table); the adapter is a test-time check only."""
     code = ("import sys, setiastro.saspro.process_cli\n"
-            "bad=[m for m in sys.modules if m.endswith(('ops.tool_registry','ops.tool_command_adapter'))]\n"
+            "bad=[m for m in sys.modules if m.endswith('ops.tool_command_adapter')]\n"
             "print('BAD', bad)\n")
     env = dict(os.environ, PYTHONPATH=SRC, QT_QPA_PLATFORM="offscreen")
     r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)
