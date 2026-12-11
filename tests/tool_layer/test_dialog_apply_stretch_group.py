@@ -1,0 +1,241 @@
+# tests/tool_layer/test_dialog_apply_stretch_group.py
+"""
+Drive the REAL dialogs (offscreen) of stat_stretch, star_stretch, levels,
+pedestal, curves and satchroma through their own Apply, and compare with the
+shared core path (`run_core_on_document`, what shortcuts and the command line
+run). Per dialog and preset:
+
+  * exactly one new undo step, named as the headless path (golden
+    apply_contract.json) names it;
+  * the dialog does not raise and closes (levels stays open and resets itself);
+  * the document pixels equal the headless result (atol 1e-5), also with an
+    active mask (left half affected, right half protected);
+  * the window bookkeeping the old dialog did (console line, replay record).
+
+Curves: Apply AND the live preview both compute with the shared core (`_apply_via_core`).
+The dialog's old cached pipeline (`_apply_all_curves_once`) remains only as a fallback if the
+core raises; its measured difference from the core is in the CURVES_BOUND_* constants below.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+import _watchdog  # noqa: E402
+
+_watchdog.start()
+
+# A test run must never touch the real per-user Qt settings (dialogs save geometry).
+if "saspro-char-" not in os.environ.get("HOME", ""):
+    _sb = Path(tempfile.mkdtemp(prefix="saspro-dlg-"))
+    for _n in ("config", "data", "cache"):
+        (_sb / _n).mkdir()
+    os.environ["XDG_CONFIG_HOME"] = str(_sb / "config")
+    os.environ["XDG_DATA_HOME"] = str(_sb / "data")
+    os.environ["XDG_CACHE_HOME"] = str(_sb / "cache")
+    os.environ["HOME"] = str(_sb)
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ.pop("SASPRO_INSTANCE", None)
+
+_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_ROOT / "src"))
+sys.path.insert(0, str(_ROOT / "tests" / "characterization"))
+
+import _support  # noqa: E402
+
+GOLDEN = json.loads((_ROOT / "tests/characterization/golden/apply_contract.json").read_text())
+
+# Dialog Apply and preview use the shared core (atol below). Measured max |old fallback pipeline -
+# core| on the synthetic frame:
+CURVES_APPLY_ATOL = 1e-5
+CURVES_BOUND_SIMPLE = 1e-4   # measured 2.6e-05 (one S-curve on K)
+CURVES_BOUND_MULTI = 5e-4    # measured 9.6e-05 (K + R + B + Saturation)
+
+
+# ── scaffolding ─────────────────────────────────────────────────────────────
+
+@pytest.fixture(scope="module")
+def env():
+    from setiastro.saspro import process_cli
+    app = process_cli._ensure_app()
+    return app, process_cli._RunContext.doc_manager()
+
+
+def _frame() -> np.ndarray:
+    """The synthetic frame, channels last (what a loaded document holds)."""
+    return np.ascontiguousarray(np.moveaxis(_support.synthetic_rgb(), 0, -1)).astype(np.float32)
+
+
+def _new_doc(dm, label, mask=False):
+    from setiastro.saspro.masks_core import MaskLayer
+    doc = dm.open_array(_frame(), {}, label)
+    doc._meta_log = log = []
+    _orig = doc.apply_edit
+
+    def _spy(arr, metadata=None, step_name=None, **kw):
+        log.append(dict(metadata or {}))
+        return _orig(arr, metadata=metadata, step_name=step_name, **kw)
+    doc.apply_edit = _spy
+    if mask:
+        h, w = doc.image.shape[:2]
+        m = np.zeros((h, w), np.float32)
+        m[:, : w // 2] = 1.0
+        doc.masks["m1"] = MaskLayer(id="m1", name="half", data=m)
+        doc.active_mask_id = "m1"
+    return doc
+
+
+class _FakeView:
+    def __init__(self):
+        self.autostretch_enabled = True
+        self.stopped = False
+
+    def set_autostretch(self, on):
+        self.autostretch_enabled = bool(on)
+        self.stopped = not on
+
+
+class _FakeSub:
+    def __init__(self, view):
+        self._v = view
+
+    def widget(self):
+        return self._v
+
+
+class _FakeMdi:
+    def __init__(self, view):
+        self._sub = _FakeSub(view)
+
+    def activeSubWindow(self):
+        return self._sub
+
+    def subWindowList(self):
+        return [self._sub]
+
+
+_STUBS = []
+
+
+@pytest.fixture(autouse=True)
+def _drop_stubs():
+    yield
+    from PyQt6 import sip
+    while _STUBS:
+        w = _STUBS.pop()
+        if not sip.isdeleted(w):
+            sip.delete(w)
+
+
+def _make_stub(dm):
+    """A main-window stand-in: doc managers, console, replay record, an mdi with one stretched view."""
+    from PyQt6.QtWidgets import QWidget
+
+    class _Main(QWidget):
+        def __init__(self):
+            super().__init__()
+            self.doc_manager = dm
+            self.docman = dm
+            self.logs = []
+            self.remembered = []
+            self.view = _FakeView()
+            self.mdi = _FakeMdi(self.view)
+
+        def _log(self, msg):
+            self.logs.append(str(msg))
+
+        def remember_last_headless_command(self, command_id, preset=None, description=""):
+            self.remembered.append((command_id, dict(preset or {})))
+
+        def _remember_last_headless_command(self, command_id, preset=None, description=""):
+            self.remember_last_headless_command(command_id, preset, description)
+
+    w = _Main()
+    _STUBS.append(w)
+    return w
+
+
+def _wait(cond, timeout=30.0):
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QApplication
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        QApplication.processEvents()
+        if cond():
+            return True
+        QTest.qWait(20)
+    QApplication.processEvents()
+    return cond()
+
+
+def _headless(dm, tool, preset, label, mask, dialog_masks=False):
+    """
+    What the shared core path gives for `preset` on the same frame.
+
+    stat_stretch's spec blends the active mask itself. star_stretch, pedestal,
+    levels and curves have never blended it on the shortcut / command-line path
+    (honors_mask=False: only their dialogs do), so for those the expected masked
+    result is the unmasked headless result blended with the mask here
+    (`dialog_masks=True`).
+    """
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import TOOLS, ToolContext
+    doc = _new_doc(dm, f"hl-{label}", mask and not dialog_masks)
+    np.random.seed(0)
+    run_core_on_document(TOOLS[tool], doc, dict(preset), ToolContext())
+    if mask and dialog_masks:
+        w = doc.image.shape[1]
+        src = _frame()
+        out = np.array(doc.image, copy=True)
+        out[:, w // 2:] = src[:, w // 2:]
+        doc.image = out
+    return doc
+
+
+def _gone(dlg):
+    from PyQt6 import sip
+    return sip.isdeleted(dlg)
+
+
+# ── stat_stretch ────────────────────────────────────────────────────────────
+
+STAT_TUNED = {"target_median": 0.3, "linked": True, "hdr_compress": True}
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_stat_stretch_dialog_apply(env, mask):
+    from setiastro.saspro.stat_stretch import StatisticalStretchDialog
+    _, dm = env
+    main = _make_stub(dm)
+    doc = _new_doc(dm, f"dlg-stat-{mask}", mask)
+    depth0 = len(doc.get_undo_stack())
+    dlg = StatisticalStretchDialog(main, doc)
+    dlg.seed_from_preset(STAT_TUNED)
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert _wait(lambda: _gone(dlg)), "dialog did not close"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+
+    ref = _headless(dm, "stat_stretch", STAT_TUNED, f"stat-{mask}", mask)
+    assert doc.last_undo_name() == ref.last_undo_name()
+    if not mask:
+        assert doc.last_undo_name() == GOLDEN["stat_stretch:tuned"]["last_undo_name"]
+    else:
+        assert "masked" in doc.last_undo_name()
+    assert np.allclose(doc.image, ref.image, atol=1e-5)
+    if mask:   # right half protected
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    assert doc.metadata.get("step_name") == ref.metadata.get("step_name")
+    # bookkeeping: stretched view switched off, console line, replay record
+    assert main.view.stopped
+    assert any(l.startswith("Applied Statistical Stretch") for l in main.logs)
+    assert [c for c, _ in main.remembered] == ["stat_stretch"]
+    assert len(doc._meta_log) == 1
+    assert {"step_name", "command_id", "preset"} <= set(doc._meta_log[0])

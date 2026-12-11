@@ -16,6 +16,7 @@ import importlib
 
 # One name per line, in migration order: a tool's commit appends its line (no reordering).
 TOOL_MODULES: tuple[str, ...] = (
+    "stat_stretch",
 )
 
 for _name in TOOL_MODULES:

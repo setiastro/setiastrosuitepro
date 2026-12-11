@@ -16,6 +16,21 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from setiastro.saspro import tool_cores  # noqa: E402,F401
+from setiastro.saspro.ops.tool_registry import TOOLS, ToolContext  # noqa: E402
+
+
+def _img():
+    rng = np.random.default_rng(1)
+    return (0.02 + 0.02 * rng.random((40, 48, 3))).astype(np.float32)
+
+
+def test_stat_stretch_values_snap_to_the_dialog_grid():
+    spec = TOOLS["stat_stretch"]
+    a = spec.core(_img(), {"target_median": 0.30049, "blackpoint_sigma": 5.004}, ToolContext())
+    b = spec.core(_img(), {"target_median": 0.300, "blackpoint_sigma": 5.00}, ToolContext())
+    assert np.array_equal(a, b)
+
 
 def test_source_float_scales_integer_documents():
     """Headless paths read documents through source_float: integer images become [0,1]."""
