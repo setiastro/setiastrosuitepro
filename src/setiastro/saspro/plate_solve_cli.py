@@ -585,7 +585,12 @@ def _solve_one(path: Path, out_path: "Path | None", wcs_path: "Path | None",
     from half a dozen places, and a caller driving SASpro as an ASTAP stand-in
     needs the reason on disk rather than an absent file.
     """
-    rec = _solve_one_impl(path, out_path, wcs_path, settings, args, ini_path)
+    # Under --json stdout carries only the JSON document (printed by main()):
+    # the loader/saver progress lines and the [solve] notes go to stderr.
+    with (contextlib.redirect_stdout(sys.stderr) if args.json
+          else contextlib.nullcontext()):
+        rec = _solve_one_impl(path, out_path, wcs_path, settings, args,
+                              ini_path)
     if ini_path is not None and not rec.get("ini"):
         try:
             rec["ini"] = _write_astap_ini(
