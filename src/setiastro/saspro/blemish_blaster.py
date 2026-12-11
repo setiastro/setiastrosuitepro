@@ -9,7 +9,8 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGroupBox, QLabel, QPushButton, QSlider, QSizePolicy, QSpinBox,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QGraphicsEllipseItem, QMessageBox, QScrollArea, QCheckBox, QDoubleSpinBox, QWidget, QFrame, QApplication, QAbstractSpinBox, QLineEdit    
 )
-from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image 
+from setiastro.saspro.widgets.before_after import display_stretch_params, apply_display_stretch
+from setiastro.saspro.widgets.settings_scroll import SettingsScroll
 
 from dataclasses import dataclass
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
@@ -560,6 +561,11 @@ class BlemishBlasterDialogPro(QDialog):
         # band.  Banding works on the whole frame and hides it.
         self._feather_row = self.s_feather.parentWidget()
         self.lbl_feather = form.labelForField(self._feather_row)
+        # Radius and Opacity: the brush; Halo mode has its own controls
+        self._radius_row = self.s_radius.parentWidget()
+        self.lbl_radius = form.labelForField(self._radius_row)
+        self._opacity_row = self.s_opacity.parentWidget()
+        self.lbl_opacity = form.labelForField(self._opacity_row)
 
         # ── Mode + Linear Blaster controls ────────────────────────
         from PyQt6.QtWidgets import QRadioButton, QButtonGroup
@@ -567,6 +573,11 @@ class BlemishBlasterDialogPro(QDialog):
         self.rb_linear  = QRadioButton(self.tr("Linear Blaster"))
         self.rb_banding = QRadioButton(self.tr("Banding Blaster"))
         self.rb_eraser  = QRadioButton(self.tr("Eraser"))
+        self.rb_halo    = QRadioButton(self.tr("Halo Blaster"))
+        self.rb_halo.setToolTip(self.tr(
+            "Remove a star halo or reflection ghost: drag an ellipse around it on the "
+            "preview. The halo is measured in rings and a model of it is subtracted: "
+            "check it with Live preview, then click Blast Halo."))
         self.rb_eraser.setToolTip(self.tr(
             "Paint black, the image median or a chosen color with the brush, "
             "e.g. to remove nebula left in a stars-only image."))
@@ -587,10 +598,14 @@ class BlemishBlasterDialogPro(QDialog):
         self._mode_group.addButton(self.rb_linear, 1)
         self._mode_group.addButton(self.rb_banding, 2)
         self._mode_group.addButton(self.rb_eraser, 3)
-        _mode_row = QHBoxLayout()
-        _mode_row.addWidget(self.rb_blemish); _mode_row.addWidget(self.rb_linear)
-        _mode_row.addWidget(self.rb_banding); _mode_row.addWidget(self.rb_eraser)
-        _mode_row.addStretch(1)
+        self._mode_group.addButton(self.rb_halo, 4)
+        from PyQt6.QtWidgets import QGridLayout
+        _mode_row = QGridLayout()
+        _mode_row.setContentsMargins(0, 0, 0, 0)
+        _mode_row.addWidget(self.rb_blemish, 0, 0); _mode_row.addWidget(self.rb_linear, 0, 1)
+        _mode_row.addWidget(self.rb_banding, 0, 2)
+        _mode_row.addWidget(self.rb_eraser, 1, 0); _mode_row.addWidget(self.rb_halo, 1, 1)
+        _mode_row.setColumnStretch(3, 1)
         _mode_w = QWidget(self); _mode_w.setLayout(_mode_row)
         form.addRow(self.tr("Mode:"), _mode_w)
 
@@ -741,6 +756,7 @@ class BlemishBlasterDialogPro(QDialog):
         self.rb_blemish.toggled.connect(self._on_mode_changed)
         self.rb_banding.toggled.connect(self._on_mode_changed)
         self.rb_eraser.toggled.connect(self._on_mode_changed)
+        self.rb_halo.toggled.connect(self._on_mode_changed)
         self.rb_extent_full.toggled.connect(lambda _=None: self._lin_refresh())
         self.btn_blast_line.clicked.connect(self._blast_line)
         self.lbl_bracket_help = QLabel(self.tr(
@@ -794,8 +810,8 @@ class BlemishBlasterDialogPro(QDialog):
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_undo.setToolTip(self.tr(
-            "Undo the last heal, line, banding pass or eraser stroke in this window "
-            "(Ctrl+Z). Up to 20 steps."))
+            "Undo the last heal, line, banding pass, halo or eraser stroke in this "
+            "window (Ctrl+Z). Up to 20 steps."))
         self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
         self.btn_apply.setToolTip(self.tr(
             "Write the edited image back to its image window as one undoable step, "
@@ -846,11 +862,14 @@ class BlemishBlasterDialogPro(QDialog):
         left.addWidget(zoom_box)
         left.addWidget(ctrls, 0)
 
+        # Halo Blaster mode: its controls sit under Controls, shown in that mode
+        from setiastro.saspro.halo_blaster import HaloBlasterMode
+        self._halo = HaloBlasterMode(self)
+        left.addWidget(self._halo.panel, 0)
+        left.addStretch(1)
+
         btn_row = QWidget(self)
         btn_row.setLayout(bb)
-        left.addWidget(btn_row, 0)
-
-        left.addStretch(1)
 
         # Grip + help: their own row at the bottom of the controls column
         from setiastro.saspro.shortcuts import ShortcutGrip
@@ -860,15 +879,25 @@ class BlemishBlasterDialogPro(QDialog):
         grip_row.addWidget(ShortcutGrip("blemish_blaster", self))
         grip_row.addStretch(1)
         grip_row.addWidget(self.btn_help)
-        left.addLayout(grip_row)
 
         left_widget = QWidget(self)
         left_widget.setLayout(left)
 
-        left_scroll = QScrollArea(self)
-        left_scroll.setWidgetResizable(True)
+        # The settings scroll when the window is too short for them (Halo mode
+        # is tall); the buttons stay below them, and the grip row at the bottom.
+        left_scroll = SettingsScroll(self)
         left_scroll.setMinimumWidth(320)   # tweak 300–360
         left_scroll.setWidget(left_widget)
+        self._left_scroll = left_scroll
+
+        left_col = QWidget(self)
+        _lc = QVBoxLayout(left_col)
+        _lc.setContentsMargins(0, 0, 0, 0)
+        _lc.setSpacing(10)
+        _lc.addWidget(left_scroll, 0)
+        _lc.addWidget(btn_row, 0)
+        _lc.addStretch(1)
+        _lc.addLayout(grip_row)
 
         # ---- vertical separator ----
         sep = QFrame(self)
@@ -881,7 +910,7 @@ class BlemishBlasterDialogPro(QDialog):
         right.addWidget(self.scroll, 1)
 
         # Add in order: controls left, preview right
-        root.addWidget(left_scroll, 0)
+        root.addWidget(left_col, 0)
         root.addWidget(sep)
         root.addLayout(right, 1)
 
@@ -941,8 +970,10 @@ class BlemishBlasterDialogPro(QDialog):
         # mode (the active tool), the preview stretch, and the eraser fill
         # (reset explicitly). Banding defaults match banding_blaster.DEFAULTS.
         self._factory = snapshot_controls(self, exclude=(
-            self.rb_blemish, self.rb_linear, self.rb_banding, self.rb_eraser,
-            self.eraser_fill, self.cb_autostretch, self.s_target_median, self.cb_linked))
+            self.rb_blemish, self.rb_linear, self.rb_banding, self.rb_eraser, self.rb_halo,
+            self.eraser_fill, self.cb_autostretch, self.s_target_median, self.cb_linked,
+            self._halo.panel))
+        self.finished.connect(lambda _r=0: self._halo.shutdown())
 
     def _reset_to_factory(self):
         # A heal / blast worker disables the whole dialog, Reset with it.
@@ -950,6 +981,7 @@ class BlemishBlasterDialogPro(QDialog):
             return
         restore_controls(self._factory)
         _reset_eraser_fill(self.eraser_fill)
+        self._halo.defaults()
 
     # # === SASpro Blaster shortcut fix v1 ===
     def event(self, e):
@@ -1005,23 +1037,31 @@ class BlemishBlasterDialogPro(QDialog):
         """Rebuilds self._display from the current linear working image."""
         src = self._image  # linear data (HxWx3)
         if not self.cb_autostretch.isChecked():
+            self._disp_params = None
             self._display = src.astype(np.float32, copy=False)
             self._refresh_pix()
+            self._halo_display_changed()
             return
 
         tm = float(self.s_target_median.value())
+        # Measured once and applied: the same numbers as stretch_color_image /
+        # stretch_mono_image (no curves, no normalise), and the halo preview
+        # patch goes through these same parameters, so it matches around it.
         if not self._orig_mono:
             # true color source
-            disp = stretch_color_image(src, target_median=tm, linked=self.cb_linked.isChecked(),
-                                    normalize=False, apply_curves=False)
+            params = display_stretch_params(src, tm, self.cb_linked.isChecked())
+            disp = apply_display_stretch(src, params)
         else:
             # original was mono; channels in src are identical
             mono = src[..., 0]
-            mono_st = stretch_mono_image(mono, target_median=tm, normalize=False, apply_curves=False)
+            params = display_stretch_params(mono, tm, True)
+            mono_st = apply_display_stretch(mono, params)
             disp = np.stack([mono_st]*3, axis=-1)
+        self._disp_params = params
 
         self._display = disp.astype(np.float32, copy=False)
         self._refresh_pix()
+        self._halo_display_changed()
 
 
     # ── Event filter for hover/click + wheel zoom
@@ -1071,6 +1111,22 @@ class BlemishBlasterDialogPro(QDialog):
             # wheel so users get the same zoom behaviour as the other
             # modes.
             if getattr(self, "_mode", 0) == 2:
+                if et == QEvent.Type.Wheel:
+                    self._wheel_zoom(ev); return True
+                return super().eventFilter(src, ev)
+
+            # ── Halo Blaster mode: mark / drag the ellipse ───────
+            if getattr(self, "_mode", 0) == 4:
+                if et == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
+                    self._halo.mouse_press(self.view.mapToScene(ev.position().toPoint()), ev.modifiers())
+                    return True
+                if et == QEvent.Type.MouseMove:
+                    self._halo.mouse_move(self.view.mapToScene(ev.position().toPoint()), ev.modifiers(),
+                                          bool(ev.buttons() & Qt.MouseButton.LeftButton))
+                    return True
+                if et == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
+                    self._halo.mouse_release()
+                    return True
                 if et == QEvent.Type.Wheel:
                     self._wheel_zoom(ev); return True
                 return super().eventFilter(src, ev)
@@ -1195,6 +1251,7 @@ class BlemishBlasterDialogPro(QDialog):
             if len(self._undo) > 20:
                 self._undo.pop(0)
             self._redo.clear()
+            self._halo_image_changed()
             self._update_display_autostretch()
         self.setEnabled(True)
         self._update_undo_redo_buttons()
@@ -1233,10 +1290,12 @@ class BlemishBlasterDialogPro(QDialog):
         return w
 
     def _on_mode_changed(self, *_):
-        # 0 = Blemish, 1 = Linear, 2 = Banding, 3 = Eraser
+        # 0 = Blemish, 1 = Linear, 2 = Banding, 3 = Eraser, 4 = Halo
         if self._erasing:
             self._erase_end()
-        if self.rb_eraser.isChecked():
+        if self.rb_halo.isChecked():
+            self._mode = 4
+        elif self.rb_eraser.isChecked():
             self._mode = 3
         elif self.rb_banding.isChecked():
             self._mode = 2
@@ -1247,9 +1306,13 @@ class BlemishBlasterDialogPro(QDialog):
         lin = (self._mode == 1)
         band = (self._mode == 2)
         erase = (self._mode == 3)
+        halo = (self._mode == 4)
         self.lbl_fill.setVisible(erase)
         self.eraser_fill.setVisible(erase)
-        self._set_feather_visible(not band)
+        self._set_feather_visible(not band and not halo)
+        for w in (self.lbl_radius, self._radius_row, self.lbl_opacity, self._opacity_row):
+            if w is not None:
+                w.setVisible(not halo)
 
         # Linear controls
         for lbl, fld in ((self.lbl_thickness, self._thickness_row),
@@ -1277,6 +1340,8 @@ class BlemishBlasterDialogPro(QDialog):
         except Exception:
             pass
         self._lin_reset()
+        # (the settings column re-measures itself once the rows have settled)
+        self._halo.set_active(halo)
 
         # # === SASpro Blaster speedup v1 ===: swap the view drag mode so banding mode
         # gets click-drag panning; other modes handle events directly.
@@ -1310,6 +1375,12 @@ class BlemishBlasterDialogPro(QDialog):
             return self.tr(
                 "On the preview: press and drag to paint the fill. Brush size: [ and ]. "
                 "Wheel zooms; hold Space and drag to pan.")
+        if mode == 4:
+            return self.tr(
+                "On the preview: drag an ellipse around a halo. Drag the square handles to "
+                "size and rotate it (Shift keeps the angle), the amber marker to move the "
+                "star, and inside the ellipse to move it. Wheel zooms; hold Space and drag "
+                "to pan.")
         return self.tr(
             "On the preview: click a defect to heal it. Brush size: [ and ]. "
             "Wheel zooms; hold Space and drag to pan.")
@@ -1613,6 +1684,7 @@ class BlemishBlasterDialogPro(QDialog):
                 self._undo.pop(0)
             self._redo.clear()
             self._update_undo_redo_buttons()
+            self._halo_image_changed()
         self._erase_refresh.stop()
         self._erase_show()
 
@@ -1621,6 +1693,30 @@ class BlemishBlasterDialogPro(QDialog):
             return
         self._refresh_pix()
 
+    def _push_undo(self, entry):
+        """One undo step: a (y0, x0, pixels) patch or a list of them."""
+        self._undo.append(entry)
+        if len(self._undo) > 20:
+            self._undo.pop(0)
+        self._redo.clear()
+        self._update_undo_redo_buttons()
+
+    # ── Halo Blaster mode hooks (halo_blaster.HaloBlasterMode) ────
+    def _halo_image_changed(self):
+        h = getattr(self, "_halo", None)
+        if h is not None:
+            h.image_changed()
+
+    def _halo_display_changed(self):
+        h = getattr(self, "_halo", None)
+        if h is not None:
+            h.display_changed()
+
+    def _halo_overlay_changed(self):
+        h = getattr(self, "_halo", None)
+        if h is not None and getattr(self, "_mode", 0) == 4:
+            h.overlay_changed()
+
     def _on_worker_done(self, corrected: np.ndarray, pre_patch: tuple):
         self._undo.append(pre_patch)
         if len(self._undo) > 20:
@@ -1628,6 +1724,7 @@ class BlemishBlasterDialogPro(QDialog):
         self._redo.clear()
         self._image = corrected.astype(np.float32, copy=False)
         self._display = self._image.copy()
+        self._halo_image_changed()
         self._update_display_autostretch()
         self.setEnabled(True)
         self._update_undo_redo_buttons()
@@ -1693,6 +1790,7 @@ class BlemishBlasterDialogPro(QDialog):
         self._zoom = z
         self.view.resetTransform()
         self.view.scale(self._zoom, self._zoom)
+        self._halo_overlay_changed()
 
     def _fit_view(self):
         """Fit the image nicely into the view without drifting."""
@@ -1712,6 +1810,7 @@ class BlemishBlasterDialogPro(QDialog):
         # Track the resulting uniform scale as our current zoom
         t = self.view.transform()
         self._zoom = t.m11()
+        self._halo_overlay_changed()
 
     # ── Undo/Redo
     def _swap_patches(self, entry):
@@ -1731,6 +1830,7 @@ class BlemishBlasterDialogPro(QDialog):
             return
         self._redo.append(self._swap_patches(self._undo.pop()))
         self._display = self._image.copy()
+        self._halo_image_changed()
         self._update_display_autostretch()
         self._update_undo_redo_buttons()
 
@@ -1739,6 +1839,7 @@ class BlemishBlasterDialogPro(QDialog):
             return
         self._undo.append(self._swap_patches(self._redo.pop()))
         self._display = self._image.copy()
+        self._halo_image_changed()
         self._update_display_autostretch()
         self._update_undo_redo_buttons()
 
@@ -1898,6 +1999,10 @@ class BlemishBlasterDialogPro(QDialog):
         if getattr(self, "_memory_released", False):
             return
         self._memory_released = True
+        try:
+            self._halo.shutdown()
+        except Exception:
+            pass
 
         try:
             self._erase_refresh.stop()

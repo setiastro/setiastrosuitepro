@@ -7661,6 +7661,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>معالجة أي شيء يمكنك إحاطته بدائرة (ذرة غبار أو نجم متبقٍ أو انعكاس أو لطخة أو خط قصير): انقر عليه في المعاينة. يُعاد بناء كل ما داخل الدائرة من الصورة المحيطة بها، مع مطابقة الحافة والملمس والحبيبات.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>إزالة هالة نجم أو شبح انعكاس: اسحب قطعًا ناقصًا حولها على المعاينة. تُقاس الهالة في حلقات ويُطرح نموذج لها: تحقق منه بـ «معاينة حية»، ثم انقر «إزالة الهالة».</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>التراجع عن آخر معالجة أو خط أو تمريرة أشرطة أو هالة أو ضربة ممحاة في هذه النافذة (Ctrl+Z). حتى 20 خطوة.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>على المعاينة: اسحب قطعًا ناقصًا حول هالة. اسحب المقابض المربعة لتغيير حجمه وتدويره (Shift يحافظ على الزاوية)، والعلامة الكهرمانية لتحريك النجم، وداخل القطع الناقص لتحريكه. العجلة للتكبير؛ اضغط مع الاستمرار على Space واسحب للتحريك.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -104280,6 +104296,371 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>اسحب إلى مساحة العمل لإنشاء اختصار لـ «إعادة دمج النصوع» بهذه الإعدادات بالضبط، بما فيها مصدر النصوع.
 أفلت مباشرة على صورة لتطبيقها دون واجهة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>معاينة حية</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>إظهار التصحيح في المعاينة.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>إخفاء القطع الناقص</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>إخفاء القطع الناقص ومقابضه لرؤية النتيجة دون عوائق.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>مسح التحديد</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>إزالة القطع الناقص لتتمكن من تحديد هالة جديدة.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>الهالة</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>الزاوية:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>دوران القطع الناقص بالدرجات، في اتجاه عقارب الساعة على الشاشة.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>دائرة</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>إبقاء التحديد دائريًا.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>ملاءمة تلقائية</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>قياس الهالة تحت تحديد تقريبي وضبط الباقي: القطع الناقص، وموضع النجم وحجمه، والريش، والقوة، والدرجات المتوسطة. تُرفض النجوم القريبة والسدم بدلًا من ملاءمتها. وما لا يمكن قياسه بثقة يُترك كما هو ويُشرح سببه في لوحة «الرسائل».</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>المقطع الشعاعي</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>حدّد هالة على المعاينة لقياسها.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>القياس حتى (× القطع الناقص):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>المسافة التي تُقاس إليها الهالة، كمضاعف للقطع الناقص - وأقصى ما يمكن أن يصل إليه التصحيح. تؤخذ الخلفية من الشريط الخارجي، لذا ارفع القيمة عندما تُبقي الهالة المصححة حلقة خارجية خافتة: تلك الحلقة هي ذيل الهالة محسوبًا كخلفية.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>ملاءمة نموذج</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>ملاءمة منحنى ناعم للقياس بدلًا من طرحه نقطةً بنقطة. لا يمكنه أن يترك حافة، ويصلح هالة حُدّدت بإحكام أضيق من أن يتسع لذيلها، ويمر تحت شعاع حيود النجم بدلًا من تتبعه.
+
+على الرسم البياني، الأبيض هو المقاس والأخضر هو ما سيُطرح.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>حافة حادة</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>السماح للمنحنى المُلاءَم بتتبع حافة خارجية حادة بدلًا من تدويرها. حدده عندما تُبقي الهالة المصححة حلقة داكنة رفيعة عند حدودها، مع حافة ساطعة خافتة داخلها مباشرة - وهو الزوج الذي لا يزيله أي إعداد لـ «القوة».
+
+يجب أن تكون الحافة أحدّ بشكل قابل للقياس مما يستطيع المنحنى رسمه أصلًا، وإلا فلن يغيّر هذا شيئًا على الإطلاق. التعليق أسفل الرسم البياني يوضح أيّ الحالتين.
+
+يتطلب تفعيل «ملاءمة نموذج».</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>تتبّع الحافة (سمتي)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>السماح للتصحيح بالتغير حول الهالة وكذلك نحو الخارج. استخدمه عندما تخرج الحلقة المصححة غير متساوية - أقواس أسطع في جانب واحد، أو محيط مضلّع ناتج عن البصريات. على هالة متجانسة لا يضيف إلا الضوضاء، ولهذا هو معطّل افتراضيًا.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>القناع</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>الريش (سيجما):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>مدى نعومة تلاشي حافة القناع، بالبكسل. ليس للهالة حافة حادة، فلا ينبغي أن تكون للقناع حافة حادة أيضًا - بضعة بالمئة من نصف قطر الهالة عادةً ما تذوب في الخلفية.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>إظهار القناع</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>حجب الصورة حيث يكون القناع صلبًا وإعادة إظهارها تدريجيًا عبر الحافة المتلاشية، ليمكن الحكم على التلاشي مقارنةً بالهالة الموجودة تحتها.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>قناع المقطع</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>تشكيل القناع من المقطع المقاس بدلًا من القطع الناقص، حتى تُمزج الهالة الحلقية أو المتموجة بالطريقة التي تتلاشى بها فعلًا.
+
+عندها يحدد توازن الدرجات المتوسطة الهامش بدلًا من القوة: ارفعه حتى يتوقف المنحنى الأخضر عن التسطح عند أعلى الرسم البياني.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>حماية النجوم</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>نمذجة النجم</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>ملاءمة النجم عند العلامة وإخراجه من القياس.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>حماية النجم</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>ترك ثقب دائري عند علامة النجم، حتى لا يُعتَّم النجم مع هالته.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>نصف القطر:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>مقدار ما يُحتفظ به من النجم، بالبكسل - الدائرة الكهرمانية. عند تفعيل «نمذجة النجم»، يُحتفظ بمعظم توهج النجم نفسه داخلها ويُزال معظمه خارجها، مع تلاشٍ سلس ليحافظ النجم على شكله - نصف قطر أصغر يترك نجمًا أصغر. وهو أيضًا أصغر مدى لنموذج النجم المُلاءَم. عند تفعيل «حماية النجم»، لا يُطرح أي شيء داخلها على الإطلاق.
+
+«ملاءمة تلقائية» تضبطه من بصمة النجم.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>الريش:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>مدى نعومة تلاشي الدائرة المحمية، بالبكسل. 0 يعطي دائرة حادة.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>توسيط</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>إعادة النجم إلى مركز القطع الناقص.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>التصحيح</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>طرح النموذج</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>إزالة سطوع الهالة نفسها بدلًا من التعتيم عبر قناع. يحتفظ السديم الموجود داخلها بسطوعه، ويحتفظ النجم بتدفقه، وتبقى السماء خارج النموذج دون مساس، لذا لا يمكن أن تظهر حلقات.
+
+عند إلغاء التحديد، يُستخدم مزج الدرجات المتوسطة.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>القوة:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>نسبة الهالة المقاسة التي تُطرح؛ 1.0 تزيلها كلها. إذا بدت 1.0 خاطئة فالقياس خاطئ، وسيُظهر الرسم البياني ذلك. خفّضها مع نموذج مفرط الثقة؛ وارفعها قليلًا فوق 1 عندما تبقى حلقة خارجية خافتة.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>الذيل:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>مقدار ما يُزال من ذيل الهالة الخارجي الخافت. 1 تزيل النموذج المقاس كله؛ والقيم الأقل تترك التوهج الناعم الذي تقع فيه الهالة - خارج القطع الناقص، وبالمستوى نفسه تحته - بينما يُزال جسم الهالة مع ذلك.
+
+خفّضها عندما يُعتم التصحيح دائرة واسعة حول الهالة، أو يترك شريطًا داكنًا خارجها مباشرة.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>تقليل الملمس</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>بعد طرح النموذج، تنعيم البنية المرقطة المتبقية داخل الهالة - حافة الشبح نفسه وبقعه، التي لا يستطيع نموذج ناعم إزالتها - حتى ملمس حلقة الخلفية.
+
+تُقلَّل التفاصيل من 4 إلى 32 بكسل؛ وتُترك حبيبات الضوضاء على مستوى البكسل وكل النجوم كما هي. ويُقلَّل معها السديم الحقيقي بهذا الحجم داخل الهالة، لذا اترك هذا الخيار معطّلًا حيث تقع الهالة على بنية تريد الاحتفاظ بها.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>الملمس:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>مدى تقريب ملمس الهالة من ملمس حلقة الخلفية. 1 تطابقه؛ و0 تترك الملمس كما تركه الطرح. لا تنزل الخطوة أبدًا تحت ملمس الحلقة نفسها.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>الدرجات المتوسطة:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>مدى قوة تعتيم الهالة عبر القناع. 0.5 لا تغيّر شيئًا، والأعلى يُعتم.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ إزالة الهالة</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>إزالة الهالة المحددة من الصورة العاملة كخطوة واحدة (يستعيدها «تراجع»)، ثم مسح التحديد للهالة التالية؛ وتُحفظ الإعدادات. «تطبيق على المستند» يكتب كل التغييرات إلى المستند.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>الرسائل</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>اليسار:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>الحافة اليسرى لمربع إحاطة الهالة، ببكسلات الصورة. قد تقع خارج الصورة: الهالة عند حافة الإطار تُقص ولا تُضغط.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>اليمين:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>الحافة اليمنى لمربع إحاطة الهالة، ببكسلات الصورة.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>الأعلى:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>الحافة العليا لمربع إحاطة الهالة، ببكسلات الصورة، مقيسة نزولًا من أعلى الصورة.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>الأسفل:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>الحافة السفلى لمربع إحاطة الهالة، ببكسلات الصورة، مقيسة نزولًا من أعلى الصورة.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>موضع النجم على المحور x للقطع الناقص، كنسبة من نصف المحور: 0 هو المركز، و1 الحافة. يدور مع القطع الناقص.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>موضع النجم على المحور y للقطع الناقص، كنسبة من نصف المحور: 0 هو المركز، و1 الحافة. يدور مع القطع الناقص.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>النجم X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>النجم Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>الأبيض: الفائض المقاس · الأخضر: ما سيُطرح</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>لم تُحدَّد أي هالة.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>يتطلب طرح النموذج هالة مقاسة.
+
+حدّد هالة واترك المقطع الشعاعي يستقر - النموذج هو ذلك القياس.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>يتطلب قناع المقطع مقطعًا مقاسًا وتوازن درجات متوسطة غير 0.5.
+
+حدّد هالة، واترك المقطع الشعاعي يستقر، وحرّك منزلق الدرجات المتوسطة.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>الأبيض: الفائض المقاس · الأخضر: قناع المقطع</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>الأبيض: الفائض المقاس · الأخضر: قناع القطع الناقص مع الريش</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>جارٍ الحساب…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>لم يُقلَّل</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>فشلت إزالة الهالة:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>من {0:.1f}× مستوى الخلفية</translation>
     </message>
   </context>
 </TS>

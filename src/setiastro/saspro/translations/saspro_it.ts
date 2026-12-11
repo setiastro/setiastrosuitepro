@@ -7779,6 +7779,22 @@ Filtri dopo una barra: {OBJECT|upper}, |lower, |strip, |slice:0:5 (primi 5 carat
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Ripara qualsiasi cosa tu possa cerchiare (un granello di polvere, una stella residua, un riflesso, una sbavatura o una breve scia): cliccala sull'anteprima. Tutto ciò che è dentro il cerchio viene ricostruito dall'immagine circostante, raccordando bordo, trama e grana.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Rimuove l'alone di una stella o un riflesso fantasma: trascina un'ellisse attorno ad esso sull'anteprima. L'alone viene misurato ad anelli e ne viene sottratto un modello: controllalo con Anteprima dal vivo, poi clicca Elimina alone.</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Annulla l'ultima riparazione, linea, passaggio di banding, alone o tratto di gomma in questa finestra (Ctrl+Z). Fino a 20 passaggi.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>Sull'anteprima: trascina un'ellisse attorno a un alone. Trascina le maniglie quadrate per ridimensionarla e ruotarla (Maiusc mantiene l'angolo), il marcatore color ambra per spostare la stella, e l'interno dell'ellisse per spostarla. La rotellina fa lo zoom; tieni premuto Spazio e trascina per spostare la vista.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -107446,6 +107462,371 @@ Comprime il ridimensionamento eccessivamente luminoso per proteggere le alte luc
 Drop directly on an image to apply them headlessly.</source>
       <translation>Trascina sull'area di lavoro per creare una scorciatoia Ricombina luminanza con queste impostazioni esatte, sorgente luminanza compresa.
 Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Anteprima dal vivo</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Mostra la correzione nell'anteprima.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Nascondi ellisse</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Nasconde l'ellisse e le sue maniglie per vedere il risultato senza ingombri.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Cancella marcatura</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Rimuove l'ellisse per poter marcare un nuovo alone.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Alone</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Angolo:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Rotazione dell'ellisse, in gradi, in senso orario sullo schermo.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Cerchio</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Mantiene circolare la marcatura.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Adatta automaticamente</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Misura l'alone sotto una marcatura approssimativa e imposta il resto: ellisse, posizione e dimensione della stella, sfumatura, intensità e toni medi. Le stelle vicine e la nebulosità vengono scartate invece che adattate. Ciò che non si può misurare con sicurezza resta invariato e viene spiegato nel riquadro Messaggi.</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Profilo radiale</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Marca un alone sull'anteprima per misurarlo.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Misura fino a (× ellisse):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Fin dove viene misurato l'alone, come multiplo dell'ellisse, e fin dove può arrivare la correzione. Lo sfondo viene preso dalla fascia esterna, quindi aumentalo quando un alone corretto conserva un debole anello esterno: quell'anello è la coda dell'alone contata come sfondo.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Adatta modello</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Adatta una curva liscia alla misura invece di sottrarla punto per punto. Non può lasciare un bordo, ripara un alone marcato troppo stretto per la sua coda e passa sotto lo spike di una stella invece di seguirlo.
+
+Nel grafico, il bianco è la misura e il verde è ciò che verrà sottratto.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Bordo netto</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Permette alla curva adattata di seguire un bordo esterno netto invece di arrotondarlo. Spuntalo quando un alone corretto conserva un sottile anello scuro sul proprio confine, con un debole orlo chiaro appena all'interno: la coppia che nessuna impostazione di Intensità elimina.
+
+Il bordo deve essere misurabilmente più netto di quanto la curva possa già disegnare, altrimenti questa opzione non cambia nulla. La didascalia sotto il grafico indica quale dei due casi si verifica.
+
+Richiede che Adatta modello sia attivo.</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Segui il bordo (azimutale)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Permette alla correzione di variare attorno all'alone oltre che verso l'esterno. Attivalo quando un anello corretto risulta irregolare: archi più luminosi da un lato, o un contorno poligonale dovuto all'ottica. Su un alone uniforme aggiunge solo rumore, per questo è disattivato per impostazione predefinita.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Maschera</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Sfumatura (sigma):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Quanto dolcemente sfuma il bordo della maschera, in pixel. Un alone non ha un bordo netto, quindi nemmeno la maschera dovrebbe averlo: un valore pari a qualche percento del raggio dell'alone di solito scompare nello sfondo.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Mostra maschera</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Copre l'immagine dove la maschera è piena e la fa ricomparire gradualmente attraverso il bordo sfumato, così si può valutare la transizione rispetto all'alone sottostante.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Maschera da profilo</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Modella la maschera sul profilo misurato invece che sull'ellisse, così un alone anulare o ondulato viene fuso seguendo il suo reale decadimento.
+
+Il bilanciamento dei toni medi imposta allora il margine invece dell'intensità: aumentalo finché la curva verde non smette di appiattirsi contro il bordo superiore del grafico.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Protezione stella</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Modella la stella</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Adatta un modello alla stella sul marcatore e la esclude dalla misura.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Proteggi la stella</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Lascia un foro circolare sul marcatore della stella, così la stella non viene scurita insieme al suo alone.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Raggio:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Quanta parte della stella conservare, in pixel: il cerchio color ambra. Con Modella la stella attivo, il bagliore proprio della stella viene in gran parte mantenuto dentro il cerchio e in gran parte rimosso fuori, con una transizione dolce perché la stella conservi la sua forma: un raggio più piccolo lascia una stella più piccola. È anche la portata minima del modello di stella adattato. Con Proteggi la stella attivo, dentro il cerchio non viene sottratto nulla.
+
+Il pulsante Adatta automaticamente lo imposta in base all'impronta della stella.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Sfumatura:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Quanto dolcemente sfuma il cerchio protetto, in pixel. 0 dà un cerchio netto.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Centra</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Riporta la stella al centro dell'ellisse.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Correzione</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Sottrai modello</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Toglie la luminosità propria dell'alone invece di scurire attraverso una maschera. La nebulosità all'interno conserva la sua luminosità, la stella conserva il suo flusso e il cielo oltre il modello resta intatto, quindi non può creare anelli.
+
+Se non è spuntato, si usa la fusione dei toni medi.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Intensità:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Frazione dell'alone misurato da sottrarre; 1.0 lo rimuove tutto. Se 1.0 sembra sbagliato, è sbagliata la misura, e il grafico lo mostrerà. Riducila se il modello sovrastima l'alone; spingila un po' oltre 1 quando resta un debole anello esterno.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Coda:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Quanto della debole coda esterna dell'alone rimuovere. 1 rimuove l'intero modello misurato; valori più bassi lasciano il bagliore morbido in cui l'alone è immerso (fuori dall'ellisse e, allo stesso livello, sotto di essa), mentre il corpo dell'alone viene comunque rimosso.
+
+Abbassala quando la correzione scurisce un ampio cerchio attorno all'alone, o lascia una fascia scura appena fuori.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Riduci trama</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Dopo la sottrazione del modello, leviga la struttura chiazzata rimasta dentro l'alone (l'orlo e le macchie proprie del riflesso fantasma, che un modello liscio non può rimuovere) fino alla trama dell'anello di sfondo.
+
+Vengono ridotti i dettagli da 4 a 32 pixel; la grana del rumore a scala di pixel e tutte le stelle restano come sono. Anche la nebulosità reale di quella dimensione dentro l'alone viene ridotta, quindi lascia disattivata questa opzione dove l'alone si trova su strutture che vuoi conservare.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Trama:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Quanto avvicinare la trama dell'alone a quella dell'anello di sfondo. 1 la eguaglia; 0 lascia la trama com'è dopo la sottrazione. La riduzione non scende mai sotto la trama propria dell'anello.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Toni medi:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Quanto intensamente l'alone viene scurito attraverso la maschera. 0.5 non cambia nulla, valori più alti scuriscono.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Elimina alone</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Rimuove l'alone marcato dall'immagine di lavoro in un unico passaggio (si annulla con Annulla), poi cancella la marcatura per l'alone successivo; le impostazioni vengono mantenute. Applica al documento riporta tutte le modifiche nel documento.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Messaggi</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Sinistra:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Bordo sinistro del riquadro che delimita l'alone, in pixel dell'immagine. Può trovarsi fuori dall'immagine: un alone sul bordo del fotogramma viene tagliato, non schiacciato.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Destra:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Bordo destro del riquadro che delimita l'alone, in pixel dell'immagine.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Alto:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Bordo superiore del riquadro che delimita l'alone, in pixel dell'immagine, misurato verso il basso a partire dal bordo superiore dell'immagine.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Basso:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Bordo inferiore del riquadro che delimita l'alone, in pixel dell'immagine, misurato verso il basso a partire dal bordo superiore dell'immagine.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Posizione della stella lungo l'asse x dell'ellisse, come frazione del semiasse: 0 è il centro, 1 il bordo. Ruota insieme all'ellisse.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Posizione della stella lungo l'asse y dell'ellisse, come frazione del semiasse: 0 è il centro, 1 il bordo. Ruota insieme all'ellisse.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Stella X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Stella Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>bianco: eccesso misurato · verde: ciò che verrà sottratto</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Nessun alone marcato.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Per sottrarre il modello serve un alone misurato.
+
+Marca un alone e lascia che il profilo radiale si stabilizzi: il modello è quella misura.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>La maschera da profilo richiede un profilo misurato e un bilanciamento dei toni medi diverso da 0.5.
+
+Marca un alone, lascia che il profilo radiale si stabilizzi e sposta il cursore dei toni medi.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>bianco: eccesso misurato · verde: maschera da profilo</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>bianco: eccesso misurato · verde: maschera ellittica sfumata</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>calcolo…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>non ridotta</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Impossibile eliminare l'alone:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>da {0:.1f}× quella dello sfondo</translation>
     </message>
   </context>
 </TS>

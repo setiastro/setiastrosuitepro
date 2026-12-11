@@ -7445,6 +7445,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Залечивать всё, что можно обвести кругом (пылинку, оставшуюся звезду, блик, мазок или короткий след): щелкните по нему в предпросмотре. Всё внутри круга восстанавливается по окружающему изображению с совпадением края, текстуры и зерна.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Убрать ореол звезды или паразитный блик: в предпросмотре обведите его эллипсом, перетаскивая мышью. Ореол измеряется по кольцам, и его модель вычитается: проверьте результат, включив «Живой предпросмотр», затем нажмите «Убрать ореол».</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Отменить последнее залечивание, линию, проход удаления полос, ореол или мазок ластика в этом окне (Ctrl+Z). До 20 шагов.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>В предпросмотре: обведите ореол эллипсом, перетаскивая мышью. Перетаскивайте квадратные маркеры, чтобы изменить размер и повернуть эллипс (Shift сохраняет угол), янтарную метку — чтобы переместить звезду, а внутри эллипса — чтобы переместить его. Колесо — масштаб; удерживайте Пробел и перетаскивайте для панорамирования.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -102530,6 +102546,371 @@ To restack it quickly, open it here with Open Clip…, set Tracking to Off, then
     <message>
       <source>Restore Defaults</source>
       <translation>По умолчанию</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Живой предпросмотр</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Показывать коррекцию в предпросмотре.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Скрыть эллипс</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Скрыть эллипс и его маркеры, чтобы видеть результат без помех.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Очистить разметку</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Убрать эллипс, чтобы можно было отметить новый ореол.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Ореол</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Угол:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Поворот эллипса в градусах, по часовой стрелке на экране.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Круг</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Сохранять разметку круглой.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Автоподгонка</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Измерить ореол под приблизительной разметкой и настроить остальное: эллипс, положение и размер звезды, растушевку, силу и полутона. Соседние звезды и туманности отбрасываются, а не подгоняются. Все, что нельзя уверенно измерить, остается без изменений и поясняется на панели «Сообщения».</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Радиальный профиль</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Отметьте ореол в предпросмотре, чтобы измерить его.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Измерять до (× эллипса):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Насколько далеко наружу измеряется ореол, как множитель размера эллипса, — и насколько далеко может дотянуться коррекция. Фон берется из внешней полосы, поэтому увеличьте значение, если после коррекции вокруг ореола остается слабое внешнее кольцо: это кольцо — хвост ореола, принятый за фон.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Подогнать модель</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Подогнать гладкую кривую к измерению вместо поточечного вычитания. Она не может оставить резкой границы, исправляет ореол, размеченный слишком тесно для собственного хвоста, и проходит под дифракционным лучом звезды, а не повторяет его.
+
+На графике белое — измеренное, а зеленое — то, что будет вычтено.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Резкий край</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Позволить подогнанной кривой следовать резкому внешнему краю, а не скруглять его. Отметьте, если после коррекции на границе ореола остается тонкое темное кольцо, а сразу внутри — слабый светлый ободок: эту пару не убирает никакое значение «Сила».
+
+Край должен быть заметно резче того, что кривая уже может нарисовать, иначе это вообще ничего не меняет. Подпись под графиком сообщает, так ли это.
+
+Работает только с «Подогнать модель».</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Вдоль края (азимутально)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Позволить коррекции меняться не только наружу, но и по кругу вокруг ореола. Используйте, когда скорректированное кольцо получается неровным — более яркие дуги с одной стороны или многоугольный контур от оптики. На равномерном ореоле это лишь добавляет шум, поэтому по умолчанию выключено.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Маска</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Растушевка (сигма):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Насколько мягко затухает край маски, в пикселях. У ореола нет резкого края, значит, не должно быть и у маски — несколько процентов радиуса ореола обычно незаметно растворяются в фоне.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Показать маску</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Закрыть изображение там, где маска сплошная, и плавно проявлять его через растушеванный край, чтобы можно было оценить спад относительно ореола под ним.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Маска по профилю</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Формировать маску по измеренному профилю вместо эллипса, чтобы кольцевой или волнистый ореол смешивался так, как он на самом деле спадает.
+
+Баланс полутонов тогда задает запас, а не силу: увеличивайте его, пока зеленая кривая не перестанет упираться в верх графика.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Защита звезды</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Моделировать звезду</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Подогнать модель звезды у метки и исключить ее из измерения.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Защищать звезду</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Оставить круглое отверстие на метке звезды, чтобы звезда не затемнялась вместе со своим ореолом.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Радиус:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Какую часть звезды сохранить, в пикселях, — янтарный круг. При включенном «Моделировать звезду» собственное свечение звезды в основном сохраняется внутри круга и в основном убирается за его пределами, с плавным переходом, чтобы звезда сохранила форму, — меньший радиус оставляет меньшую звезду. Это также минимальный радиус действия подогнанной модели звезды. При включенном «Защищать звезду» внутри круга вообще ничего не вычитается.
+
+«Автоподгонка» задает его по размеру звезды на изображении.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Растушевка:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Насколько мягко проявляется защищенный круг, в пикселях. 0 дает круг с резким краем.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Центрировать</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Вернуть звезду в центр эллипса.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Коррекция</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Вычесть модель</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Вычитать собственную яркость ореола вместо затемнения через маску. Туманность внутри сохраняет яркость, звезда — свой поток, а небо за пределами модели не затрагивается, поэтому кольцевых артефактов не будет.
+
+Без флажка используется смешивание через полутона.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Сила:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Доля измеренного ореола, которая вычитается; 1.0 убирает его полностью. Если при 1.0 результат выглядит неправильно, значит, неправильно измерение, и график это покажет. Уменьшите значение, если модель переоценивает ореол; немного превысьте 1, если остается слабое внешнее кольцо.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Хвост:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Какую часть слабого внешнего хвоста ореола убрать. 1 убирает всю измеренную модель; меньшие значения оставляют мягкое свечение, в котором лежит ореол, — за пределами эллипса и, на том же уровне, под ним, — при этом тело ореола все равно убирается.
+
+Уменьшите значение, если коррекция затемняет широкий круг вокруг ореола или оставляет темную полосу сразу за ним.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Сгладить текстуру</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>После вычитания модели сгладить пятнистую структуру, оставшуюся внутри ореола, — собственный край и пятна блика, которые гладкая модель убрать не может, — до текстуры кольца фона.
+
+Подавляются детали размером от 4 до 32 пикселей; шумовое зерно масштаба пикселя и все звезды остаются как есть. Настоящая туманность такого размера внутри ореола подавляется вместе с ними, поэтому не включайте это там, где ореол лежит на структуре, которую вы хотите сохранить.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Текстура:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Насколько приблизить текстуру ореола к текстуре кольца фона. 1 выравнивает их; 0 оставляет текстуру такой, какой ее оставило вычитание. Этот шаг никогда не опускается ниже собственной текстуры кольца.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Полутона:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Насколько сильно ореол затемняется через маску. 0.5 ничего не меняет, большие значения затемняют.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Убрать ореол</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Убрать отмеченный ореол с рабочего изображения одним шагом («Отменить» возвращает его), затем очистить разметку для следующего ореола; настройки сохраняются. «Применить к документу» записывает все изменения обратно.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Сообщения</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Слева:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Левый край ограничивающей рамки ореола, в пикселях изображения. Он может находиться за пределами изображения: ореол у края кадра обрезается, а не сжимается.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Справа:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Правый край ограничивающей рамки ореола, в пикселях изображения.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Сверху:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Верхний край ограничивающей рамки ореола, в пикселях изображения, с отсчетом вниз от верха изображения.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Снизу:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Нижний край ограничивающей рамки ореола, в пикселях изображения, с отсчетом вниз от верха изображения.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положение звезды вдоль оси x эллипса как доля полуоси: 0 — центр, 1 — край. Поворачивается вместе с эллипсом.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положение звезды вдоль оси y эллипса как доля полуоси: 0 — центр, 1 — край. Поворачивается вместе с эллипсом.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Звезда X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Звезда Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>белая: измеренный избыток · зеленая: то, что будет вычтено</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Ореол не отмечен.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Для вычитания модели нужен измеренный ореол.
+
+Отметьте ореол и дождитесь, пока радиальный профиль установится, — модель и есть это измерение.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Для маски по профилю нужны измеренный профиль и баланс полутонов, отличный от 0.5.
+
+Отметьте ореол, дождитесь, пока радиальный профиль установится, и сдвиньте ползунок «Полутона».</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>белая: измеренный избыток · зеленая: маска по профилю</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>белая: измеренный избыток · зеленая: растушеванная маска эллипса</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>вычисление…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>не сглажено</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Не удалось убрать ореол:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>с {0:.1f}× от фона</translation>
     </message>
   </context>
 </TS>

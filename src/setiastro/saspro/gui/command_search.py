@@ -17,6 +17,8 @@ MAX_QUERY_LENGTH = 256
 SEARCH_ALIASES = {
     "act_srgc": ("SRGC",),
     "act_ghs": ("GHS", "UHS"),
+    # Halo Blaster is a mode of Blemish Blaster, not a tool of its own
+    "act_blemish": ("Halo Blaster",),
 }
 
 

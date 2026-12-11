@@ -7415,6 +7415,22 @@ Vichujio baada ya mstari wima: {OBJECT|upper}, |lower, |strip, |slice:0:5 (heruf
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Ondoa halo ya nyota au ghost ya mwakisiko: vuta duaradufu kuizunguka kwenye muhtasari. Halo hupimwa kwa pete na modeli yake huondolewa: ikague kwa Muhtasari wa moja kwa moja, kisha bofya Lipua Halo.</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Tendua uponyaji, mstari, mzunguko wa banding, halo au mpigo wa kifutio wa mwisho katika dirisha hili (Ctrl+Z). Hadi hatua 20.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>Kwenye muhtasari: vuta duaradufu kuzunguka halo. Vuta vishikio vya mraba kubadilisha ukubwa na kuizungusha (Shift huhifadhi pembe), kiashiria cha kaharabu kusogeza nyota, na ndani ya duaradufu kuisogeza. Gurudumu hukuza; shikilia Space na uvute kusogeza.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -103828,6 +103844,371 @@ Hubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.</translation>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.
 Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Muhtasari wa moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Onyesha marekebisho kwenye muhtasari.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Ficha duaradufu</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Ficha duaradufu na vishikio vyake ili kuona matokeo bila kizuizi.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Futa alama</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Ondoa duaradufu ili halo mpya iweze kuwekewa alama.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Halo</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Pembe:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Mzunguko wa duaradufu, kwa digrii, kwa mwelekeo wa saa kwenye skrini.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Duara</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Weka alama katika umbo la duara.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Toshea kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Pima halo iliyo chini ya alama ya takriban na uweke vingine vyote: duaradufu, nafasi na ukubwa wa nyota, feather, nguvu na toni za kati. Nyota za karibu na nebula hukataliwa badala ya kutosheshwa. Chochote kisichoweza kupimwa kwa uhakika huachwa kama kilivyo na kuelezwa kwenye Ujumbe.</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Wasifu wa radial</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Wekea halo alama kwenye muhtasari ili kuipima.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Pima hadi (× duaradufu):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Umbali ambao halo hupimwa kuelekea nje, kwa mara za ukubwa wa duaradufu – na umbali ambao marekebisho yanaweza kufikia. Mandharinyuma huchukuliwa kutoka kwenye ukanda wa nje, kwa hivyo uiongeze wakati halo iliyorekebishwa inabaki na pete hafifu ya nje: pete hiyo ni mkia wa halo unaohesabiwa kama mandharinyuma.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Toshea modeli</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Toshea mkunjo laini kwenye kipimo badala ya kukiondoa pointi kwa pointi. Mkunjo hauwezi kuacha ukingo, hurekebisha halo iliyowekewa alama finyu mno kwa mkia wake yenyewe, na hupita chini ya spike ya nyota badala ya kuifuata.
+
+Kwenye grafu, nyeupe ni kilichopimwa na kijani ni kitakachoondolewa.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Ukingo mkali</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Ruhusu mkunjo uliotoshezwa ufuate ukingo mgumu wa nje badala ya kuulainisha. Iwashe wakati halo iliyorekebishwa inabaki na pete nyembamba nyeusi kwenye mpaka wake yenyewe, pamoja na ukingo hafifu angavu ndani yake kidogo – jozi ambayo hakuna mpangilio wa Nguvu unaoiondoa.
+
+Ukingo lazima uwe mkali zaidi kwa kipimo kuliko mkunjo unavyoweza kuchora tayari, la sivyo hili halibadilishi chochote kabisa. Maelezo chini ya grafu yanaonyesha ni lipi.
+
+Inahitaji Toshea modeli.</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Fuata ukingo (azimuthal)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Ruhusu marekebisho yabadilike kuzunguka halo pamoja na kuelekea nje. Itumie wakati pete iliyorekebishwa inatoka bila usawa – matao angavu zaidi upande mmoja, au umbo la pembe nyingi kutoka kwa optiki. Kwenye halo iliyo sawa huongeza kelele tu, ndiyo sababu imezimwa kwa chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Maski</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Feather (sigma):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Jinsi ukingo wa maski unavyofifia kwa ulaini, kwa pixel. Halo haina ukingo mkali, kwa hivyo maski nayo haipaswi kuwa nao – asilimia chache ya radius ya halo kwa kawaida hupotea ndani ya mandharinyuma.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Onyesha maski</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Funika picha mahali maski ilipo kamili na uirudishe kwa kufifia kupitia ukingo laini, ili ufifiaji uweze kulinganishwa na halo iliyo chini yake.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Maski ya wasifu</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Unda umbo la maski kutoka kwa wasifu uliopimwa badala ya duaradufu, ili halo yenye umbo la pete au ya mawimbi ichanganywe jinsi inavyofifia kwa kweli.
+
+Uwiano wa toni za kati basi huweka nafasi ya ziada badala ya nguvu: uongeze hadi mkunjo wa kijani usiwe bapa tena kwenye sehemu ya juu ya grafu.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Ulinzi wa nyota</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Unda modeli ya nyota</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Toshea nyota kwenye kiashiria na uiondoe kwenye kipimo.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Linda nyota</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Acha tundu la duara kwenye kiashiria cha nyota, ili nyota isitiwe giza pamoja na halo yake.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Radius:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Kiasi cha nyota cha kuhifadhi, kwa pixel – duara la kaharabu. Ikiwa Unda modeli ya nyota imewashwa, mng'ao wa nyota yenyewe kwa kiasi kikubwa huhifadhiwa ndani ya duara na kwa kiasi kikubwa huondolewa nje yake, ukififia polepole ili nyota ibaki na umbo lake – radius ndogo huacha nyota ndogo. Pia ni ufikiaji mdogo kabisa wa modeli ya nyota iliyotoshezwa. Ikiwa Linda nyota imewashwa, hakuna kinachoondolewa ndani ya duara hata kidogo.
+
+Toshea kiotomatiki huiweka kutoka kwa eneo ambalo nyota inachukua.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Feather:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Jinsi duara linalolindwa linavyofifia kuingia kwa ulaini, kwa pixel. 0 hutoa duara lenye ukingo mkali.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Weka katikati</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Rudisha nyota katikati ya duaradufu.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Marekebisho</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Ondoa modeli</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Ondoa mwangaza wa halo yenyewe badala ya kutia giza kupitia maski. Nebula iliyo ndani hubaki na mwangaza wake, nyota hubaki na flux yake, na anga zaidi ya modeli haiguswi, kwa hivyo haiwezi kusababisha pete.
+
+Ikiwa imezimwa, mchanganyiko wa toni za kati hutumika.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Nguvu:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Sehemu ya halo iliyopimwa ya kuondoa; 1.0 huiondoa yote. Ikiwa 1.0 inaonekana si sahihi, kipimo si sahihi, na grafu itaonyesha hivyo. Ipunguze kwa modeli inayojiamini kupita kiasi; isukume kidogo zaidi ya 1 wakati pete hafifu ya nje inabaki.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Mkia:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Kiasi cha mkia hafifu wa nje wa halo cha kuondoa. 1 huondoa modeli yote iliyopimwa; thamani za chini huacha mng'ao laini ambamo halo imekaa – nje ya duaradufu na, kwa kiwango kilekile, chini yake – huku mwili wa halo bado ukiondolewa.
+
+Ipunguze wakati marekebisho yanatia giza duara pana kuzunguka halo, au yanaacha ukanda mweusi nje yake kidogo.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Punguza umbile</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Baada ya modeli kuondolewa, lainisha muundo wa madoadoa uliobaki ndani ya halo – ukingo na madoa ya ghost yenyewe, ambayo modeli laini haiwezi kuondoa – hadi kufikia umbile la pete ya mandharinyuma.
+
+Miundo ya pixel 4 hadi 32 hupunguzwa; chembechembe za kelele za kiwango cha pixel na kila nyota huachwa kama zilivyo. Nebula halisi ya ukubwa huo ndani ya halo hupunguzwa pamoja nayo, kwa hivyo acha hii imezimwa mahali halo ilipo juu ya muundo unaotaka kuhifadhi.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Umbile:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Kiasi cha kusogeza umbile la halo kuelekea lile la pete ya mandharinyuma. 1 hulilinganisha; 0 huacha umbile kama utoaji ulivyoliacha. Hatua hii haishuki chini ya umbile la pete yenyewe.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Toni za kati:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Jinsi halo inavyotiwa giza kwa nguvu kupitia maski. 0.5 haibadilishi chochote, juu zaidi hutia giza zaidi.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Lipua Halo</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Ondoa halo iliyowekewa alama kutoka kwenye picha ya kazi kama hatua moja (Tendua huirudisha), kisha futa alama kwa ajili ya halo inayofuata; mipangilio huhifadhiwa. Tumia kwa Hati huandika mabadiliko yote kurudi kwenye hati.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Ujumbe</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Kushoto:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Ukingo wa kushoto wa kisanduku kinachozunguka halo, kwa pixel za picha. Unaweza kuwa nje ya picha: halo iliyo kwenye ukingo wa fremu hukatwa, haibanwi.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Kulia:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Ukingo wa kulia wa kisanduku kinachozunguka halo, kwa pixel za picha.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Juu:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Ukingo wa juu wa kisanduku kinachozunguka halo, kwa pixel za picha, ukipimwa kuelekea chini kutoka juu ya picha.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Chini:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Ukingo wa chini wa kisanduku kinachozunguka halo, kwa pixel za picha, ukipimwa kuelekea chini kutoka juu ya picha.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Nafasi ya nyota kando ya mhimili wa x wa duaradufu, kama sehemu ya nusu-mhimili: 0 ni katikati, 1 ni ukingo. Huzunguka pamoja na duaradufu.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Nafasi ya nyota kando ya mhimili wa y wa duaradufu, kama sehemu ya nusu-mhimili: 0 ni katikati, 1 ni ukingo. Huzunguka pamoja na duaradufu.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Nyota X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Nyota Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: kitakachoondolewa</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Hakuna halo iliyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Kuondoa modeli kunahitaji halo iliyopimwa.
+
+Wekea halo alama na uache wasifu wa radial utulie – modeli ni kipimo hicho.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Maski ya wasifu inahitaji wasifu uliopimwa na uwiano wa toni za kati usio 0.5.
+
+Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za kati.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: maski ya wasifu</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: maski ya duaradufu yenye feather</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>inakokotoa…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>haijapunguzwa</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Imeshindwa kulipua halo:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>kutoka mara {0:.1f} ya mandharinyuma</translation>
     </message>
   </context>
 </TS>

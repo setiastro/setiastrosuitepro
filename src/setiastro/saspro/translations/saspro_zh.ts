@@ -7415,6 +7415,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>修复任何可以圈住的东西（灰尘斑点、残留星点、反射、污迹或短条纹）：在预览上单击它。圆圈内的一切都会根据周围的图像重建，并与边缘、纹理和颗粒相匹配。</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>去除星点光晕或反射鬼影：在预览上围绕它拖出一个椭圆。光晕会逐环测量，并减去其模型：用“实时预览”检查效果，然后单击“清除光晕”。</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>撤销此窗口中上一次修复、线条、条纹处理、光晕或橡皮擦笔划（Ctrl+Z）。最多 20 步。</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>在预览上：围绕光晕拖出一个椭圆。拖动方形控制柄可调整其大小和旋转（按住 Shift 保持角度），拖动琥珀色标记可移动星点，在椭圆内部拖动可移动椭圆。滚轮缩放；按住空格键并拖动以平移。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -103432,6 +103448,371 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>拖到画布上以使用这些完全相同的设置（包括亮度来源）创建“重新合成亮度”快捷方式。
 直接拖放到图像上即可无头应用。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>实时预览</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>在预览中显示校正效果。</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>隐藏椭圆</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>隐藏椭圆及其控制柄，以便无遮挡地查看结果。</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>清除标记</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>移除椭圆，以便标记新的光晕。</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>光晕</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>角度：</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>椭圆的旋转角度，以度为单位，按屏幕上的顺时针方向计。</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>圆形</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>保持标记为圆形。</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>自动拟合</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>测量粗略标记下的光晕，并设置其余参数：椭圆、星点位置和大小、羽化、强度和中间调。附近的星点和星云会被剔除，而不会被拟合。任何无法可靠测量的项目都保持不变，并在“消息”中说明原因。</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>径向轮廓</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>在预览上标记光晕以进行测量。</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>测量范围（椭圆倍数）：</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>光晕向外测量的距离，以椭圆的倍数表示——也是校正所能达到的范围。背景取自最外侧的环带，因此如果校正后的光晕仍留有微弱的外环，请调高此值：那圈外环是被计入背景的光晕尾部。</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>拟合模型</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>对测量结果拟合一条平滑曲线，而不是逐点减去测量值。这样不会留下边缘，能修补标记过紧、未包住自身尾部的光晕，并且会从星芒下方穿过，而不是跟随星芒。
+
+在图上，白色为测量值，绿色为将要减去的部分。</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>锐利外缘</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>让拟合曲线贴合陡峭的外缘，而不是将其圆滑处理。如果校正后的光晕在自身边界处留下一圈细暗环，且紧贴其内侧有一圈微弱的亮边——这种组合无论怎样设置“强度”都无法消除——请勾选此项。
+
+只有当测量显示边缘比曲线本身已能画出的更锐利时，此项才起作用，否则完全不会有任何改变。图下方的说明文字会指出属于哪种情况。
+
+需要启用“拟合模型”。</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>跟随外缘（方位向）</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>让校正除了沿径向向外变化外，还能沿光晕一周变化。当校正后的光环不均匀时使用——例如一侧有较亮的弧，或光学系统造成的多边形轮廓。对于均匀的光晕，它只会增加噪声，因此默认关闭。</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>蒙版</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>羽化（sigma）：</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>蒙版边缘渐隐的柔和程度，以像素为单位。光晕没有硬边，所以蒙版也不应该有——通常设为光晕半径的百分之几即可融入背景。</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>显示蒙版</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>在蒙版完全覆盖处遮挡图像，并在羽化边缘处让图像逐渐重现，以便对照下方的光晕判断衰减效果。</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>轮廓蒙版</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>根据测得的轮廓而非椭圆来塑造蒙版，使环形或波浪状的光晕按其真实的衰减方式进行混合。
+
+此时中间调平衡设定的是余量而不是强度：调高它，直到绿色曲线不再顶着图的上边缘被压平。</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>星点保护</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>为星点建模</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>拟合标记处的星点，并将其从测量中剔除。</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>保护星点</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>在星点标记处留出一个圆孔，使星点不会随其光晕一起变暗。</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>半径：</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>保留多少星点，以像素为单位——即琥珀色圆圈。启用“为星点建模”时，星点自身的辉光在圆内大部分保留、在圆外大部分去除，并平滑过渡，使星点保持形状——半径越小，留下的星点越小。它也是拟合星点模型的最小作用范围。启用“保护星点”时，圆内完全不做任何减除。
+
+“自动拟合”会根据星点的覆盖范围设置此值。</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>羽化：</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>受保护圆圈渐入的柔和程度，以像素为单位。0 为硬边圆。</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>居中</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>将星点放回椭圆中心。</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>校正</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>减去模型</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>直接减去光晕自身的亮度，而不是通过蒙版压暗。内部的星云保持其亮度，星点保留其流量，模型以外的天空不受影响，因此不会留下环纹。
+
+未勾选时，使用中间调混合。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>强度：</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>要减去的测得光晕的比例；1.0 将其全部去除。如果 1.0 看起来不对，那就是测量有误，图上会显示出来。模型过于自信时请调低；如果残留微弱的外环，可稍微超过 1。</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>尾部：</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>去除光晕暗弱外围尾部的多少。1 去除整个测得的模型；较低的值会保留光晕所处的柔和辉光——椭圆外的部分，以及椭圆下方同等亮度的部分——而光晕主体仍会被去除。
+
+如果校正使光晕周围一大圈变暗，或在其外侧紧邻处留下一条暗带，请调低此值。</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>降低纹理</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>减去模型后，将光晕内部残留的斑驳结构（鬼影自身的边缘和斑块，平滑模型无法去除）平滑到与背景环带相同的纹理水平。
+
+会削弱 4 到 32 像素大小的细节；像素级的噪声颗粒和所有星点保持不变。光晕内部同样大小的真实星云也会一并被削弱，因此如果光晕位于您想保留的结构上，请关闭此项。</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>纹理：</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>将光晕的纹理向背景环带的纹理靠拢的程度。1 使两者一致；0 保留减除后的纹理。此步骤永远不会低于环带自身的纹理。</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>中间调：</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>通过蒙版压暗光晕的力度。0.5 不做任何改变，越高越暗。</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ 清除光晕</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>将标记的光晕作为一个步骤从工作图像中去除（“撤销”可将其恢复），然后清除标记以便处理下一个光晕；设置保持不变。“应用到文档”会将所有更改写回。</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>消息</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>左：</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>光晕边界框的左边缘，以图像像素为单位。它可以位于图像之外：位于画面边缘的光晕会被裁切，而不会被压扁。</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>右：</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>光晕边界框的右边缘，以图像像素为单位。</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>上：</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>光晕边界框的上边缘，以图像像素为单位，从图像顶部向下计算。</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>下：</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>光晕边界框的下边缘，以图像像素为单位，从图像顶部向下计算。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>星点沿椭圆 x 轴的位置，以半轴长度的比例表示：0 为中心，1 为边缘。它随椭圆一起旋转。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>星点沿椭圆 y 轴的位置，以半轴长度的比例表示：0 为中心，1 为边缘。它随椭圆一起旋转。</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>星点 X：</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>星点 Y：</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>白色：测得的超出亮度 · 绿色：将要减去的部分</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>未标记光晕。</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>减去模型需要已测量的光晕。
+
+请标记一个光晕，并等待径向轮廓稳定下来——模型就是该测量结果。</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>轮廓蒙版需要已测量的轮廓，以及不等于 0.5 的中间调平衡。
+
+请标记一个光晕，等待径向轮廓稳定，然后移动中间调滑块。</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>白色：测得的超出亮度 · 绿色：轮廓蒙版</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>白色：测得的超出亮度 · 绿色：羽化椭圆蒙版</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>正在计算…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>未降低</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>清除光晕失败：
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>原为背景的 {0:.1f} 倍</translation>
     </message>
   </context>
 </TS>

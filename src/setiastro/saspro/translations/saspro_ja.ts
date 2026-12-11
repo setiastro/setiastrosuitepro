@@ -7239,6 +7239,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>星のハローや反射ゴーストを取り除きます: プレビュー上でその周りに楕円をドラッグします。ハローはリングごとに測定され、そのモデルが減算されます。「ライブプレビュー」で確認してから、「ハローを Blast」をクリックします。</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>このウィンドウでの最後の修復、ライン、バンディング処理、ハロー、または消しゴムのストロークを元に戻します (Ctrl+Z)。最大 20 ステップ。</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>プレビュー上: ハローの周りに楕円をドラッグします。四角いハンドルをドラッグしてサイズ変更と回転 (Shift で角度を保持)、琥珀色のマーカーをドラッグして星を移動、楕円の内側をドラッグして楕円を移動します。ホイールでズーム、スペースキーを押しながらドラッグでパンします。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -103247,6 +103263,371 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。
 画像に直接ドロップするとヘッドレスで適用します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>ライブプレビュー</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>補正結果をプレビューに表示します。</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>楕円を非表示</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>楕円とそのハンドルを隠して、結果を遮るものなく確認します。</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>マークをクリア</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>楕円を削除して、新しいハローをマークできるようにします。</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>ハロー</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>角度:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>楕円の回転角 (度、画面上で時計回り)。</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>円形</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>マークを円形に保ちます。</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>自動フィット</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>大まかなマークの下にあるハローを測定し、残りを設定します: 楕円、星の位置とサイズ、境界のぼかし、強度、中間調。近くの星や星雲はフィットせずに除外します。確実に測定できないものはそのままにして、「メッセージ」で理由を説明します。</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>ラジアルプロファイル</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>プレビュー上でハローをマークすると測定します。</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>測定範囲 (楕円の倍数):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>ハローを外側のどこまで測定するか (楕円の倍数)。補正が届く範囲でもあります。背景は外側の帯から取るので、補正後のハローに淡い外側のリングが残る場合は値を上げてください: そのリングは、背景として数えられてしまったハローのテールです。</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>モデルをフィット</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>測定値を一点ずつ減算する代わりに、滑らかな曲線をフィットします。縁が残ることはなく、テールに対してきつくマークしすぎたハローも補い、星の光条は追わずにその下を通ります。
+
+グラフでは、白が測定値、緑が減算される量です。</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>シャープな外縁</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>外縁を丸めずに、フィット曲線が硬い外縁に沿うようにします。補正後のハローの境界に細い暗いリングが残り、そのすぐ内側に淡い明るい縁がある場合にチェックしてください。この組み合わせは「強度」をどう設定しても消えません。
+
+外縁が、曲線ですでに描ける以上にシャープであると測定で確認できなければ、何も変わりません。どちらなのかはグラフの下のキャプションに表示されます。
+
+「モデルをフィット」が必要です。</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>外縁に追従 (方位方向)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>補正を外側方向だけでなく、ハローの周方向にも変化させます。補正後のリングが不均一になる場合に使います (片側に明るい弧がある、光学系による多角形の輪郭があるなど)。均一なハローではノイズが増えるだけなので、既定ではオフです。</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>マスク</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>境界のぼかし (シグマ):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>マスクの縁がどれだけ柔らかくフェードするか (ピクセル)。ハローには硬い縁がないので、マスクにも硬い縁は不要です。通常はハロー半径の数パーセントで背景に溶け込みます。</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>マスクを表示</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>マスクが完全にかかる部分では画像を隠し、ぼかした縁で画像が徐々に戻るように表示して、下にあるハローと比べて減衰の具合を判断できるようにします。</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>プロファイルマスク</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>楕円ではなく測定したプロファイルからマスクを形作り、環状や波打つハローを実際の減衰どおりにブレンドします。
+
+このとき中間調バランスは強度ではなく余裕 (ヘッドルーム) を決めます: 緑の曲線がグラフの上端に張り付いて平らにならなくなるまで上げてください。</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>星の保護</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>星をモデル化</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>マーカー位置の星をフィットし、測定から取り除きます。</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>星を保護</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>星のマーカー位置に円形の穴を残し、星がハローと一緒に暗くならないようにします。</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>半径:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>星をどれだけ残すか (ピクセル)。琥珀色の円です。「星をモデル化」がオンのときは、星自身のグローは円の内側ではほぼ残り、外側ではほぼ取り除かれ、星の形が保たれるよう滑らかに移行します。半径が小さいほど残る星も小さくなります。これはフィットした星モデルの最小の到達範囲でもあります。「星を保護」がオンのときは、円の内側では何も減算されません。
+
+「自動フィット」は星の広がりからこの値を設定します。</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>境界のぼかし:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>保護する円がどれだけ柔らかくフェードインするか (ピクセル)。0 で硬い縁の円になります。</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>中心に戻す</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>星を楕円の中心に戻します。</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>補正</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>モデルを減算</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>マスクを通して暗くする代わりに、ハロー自身の明るさを差し引きます。内側の星雲は明るさを保ち、星はフラックスを保ち、モデルの外側の空には手を加えないので、リングが生じることはありません。
+
+チェックを外すと、中間調ブレンドが使われます。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>強度:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>減算する測定ハローの割合。1.0 ですべて取り除きます。1.0 でおかしく見える場合は測定が間違っており、グラフにそれが表れます。モデルが過信気味のときは下げ、淡い外側のリングが残るときは 1 を少し超えて上げてください。</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>テール:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>ハローの淡い外側のテールをどれだけ取り除くか。1 で測定したモデル全体を取り除きます。値を下げると、ハローが乗っている柔らかなグロー (楕円の外側と、同じレベルで楕円の下にある分) を残しつつ、ハロー本体は取り除かれます。
+
+補正でハローの周囲の広い円が暗くなる場合や、すぐ外側に暗い帯が残る場合は値を下げてください。</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>テクスチャを低減</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>モデルを減算した後、ハローの内側に残るまだらな構造 (滑らかなモデルでは取り除けない、ゴースト自身の縁やしみ) を、背景の環状領域のテクスチャまで滑らかにします。
+
+4 から 32 ピクセルのディテールが低減され、ピクセル単位のノイズの粒状感とすべての星はそのまま残ります。ハローの内側にあるその大きさの本物の星雲も一緒に低減されるので、残したい構造の上にハローがある場合はオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>テクスチャ:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>ハローのテクスチャを背景の環状領域のテクスチャにどこまで近づけるか。1 で一致させ、0 で減算後のテクスチャのままにします。この処理で環状領域自身のテクスチャを下回ることはありません。</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>中間調:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>マスクを通してハローをどれだけ強く暗くするか。0.5 では何も変わらず、高いほど暗くなります。</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ ハローを Blast</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>マークしたハローを作業中の画像からひとつのステップとして取り除き (「元に戻す」で取り消せます)、次のハローのためにマークをクリアします。設定は保持されます。「ドキュメントに適用」ですべての変更を書き戻します。</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>メッセージ</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>左:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>ハローのバウンディングボックスの左端 (画像ピクセル)。画像の外側にあってもかまいません: フレームの端にあるハローは押しつぶされず、切り取られます。</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>右:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>ハローのバウンディングボックスの右端 (画像ピクセル)。</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>上:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>ハローのバウンディングボックスの上端 (画像ピクセル、画像の上端から下向きに測定)。</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>下:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>ハローのバウンディングボックスの下端 (画像ピクセル、画像の上端から下向きに測定)。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>楕円の x 軸に沿った星の位置 (半軸に対する割合): 0 が中心、1 が縁です。楕円と一緒に回転します。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>楕円の y 軸に沿った星の位置 (半軸に対する割合): 0 が中心、1 が縁です。楕円と一緒に回転します。</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>星 X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>星 Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>白: 測定した超過分 · 緑: 減算される量</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>ハローがマークされていません。</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>モデルの減算には測定済みのハローが必要です。
+
+ハローをマークし、ラジアルプロファイルが落ち着くまで待ってください。モデルはその測定結果そのものです。</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>プロファイルマスクには、測定済みのプロファイルと 0.5 以外の中間調バランスが必要です。
+
+ハローをマークし、ラジアルプロファイルが落ち着くのを待ってから、中間調スライダーを動かしてください。</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>白: 測定した超過分 · 緑: プロファイルマスク</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>白: 測定した超過分 · 緑: ぼかした楕円マスク</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>計算中…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>低減なし</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>ハローの Blast に失敗しました:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>背景の {0:.1f} 倍から</translation>
     </message>
   </context>
 </TS>

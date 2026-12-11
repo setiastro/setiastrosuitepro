@@ -7227,6 +7227,22 @@ Filter nach einem senkrechten Strich: {OBJECT|upper}, |lower, |strip, |slice:0:5
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Alles heilen, was sich umkreisen lässt (Staubfleck, übrig gebliebener Stern, Reflex, Schmiere oder kurze Spur): Klicken Sie in der Vorschau darauf. Alles innerhalb des Kreises wird aus dem umgebenden Bild neu aufgebaut, passend zu Rand, Struktur und Körnung.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Einen Sternhalo oder Reflex entfernen: Ziehen Sie in der Vorschau eine Ellipse darum. Der Halo wird in Ringen gemessen und ein Modell davon abgezogen: Prüfen Sie es mit „Live-Vorschau“ und klicken Sie dann auf „Halo entfernen“.</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Macht die letzte Heilung, Linie, Banding-Korrektur, Halo-Entfernung oder Radiererspur in diesem Fenster rückgängig (Strg+Z). Bis zu 20 Schritte.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>In der Vorschau: Ziehen Sie eine Ellipse um einen Halo. Ziehen Sie die quadratischen Anfasser, um sie zu skalieren und zu drehen (Umschalt behält den Winkel bei), den bernsteinfarbenen Marker, um den Stern zu verschieben, und das Innere der Ellipse, um sie zu verschieben. Das Mausrad zoomt; Leertaste halten und ziehen verschiebt die Ansicht.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -103647,6 +103663,371 @@ Komprimiert zu helle Skalierung, um Lichter zu schützen.</translation>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Auf die Arbeitsfläche ziehen, um eine Verknüpfung „Luminanz rekombinieren“ mit genau diesen Einstellungen samt Luminanzquelle zu erstellen.
 Direkt auf ein Bild ziehen, um sie ohne Dialog anzuwenden.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Live-Vorschau</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Die Korrektur in der Vorschau anzeigen.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Ellipse ausblenden</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Die Ellipse und ihre Anfasser ausblenden, um das Ergebnis unverdeckt zu sehen.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Markierung löschen</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Die Ellipse entfernen, damit ein neuer Halo markiert werden kann.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Halo</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Winkel:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Drehung der Ellipse in Grad, im Uhrzeigersinn auf dem Bildschirm.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Kreis</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Die Markierung kreisförmig halten.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Auto-Anpassung</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Den Halo unter einer groben Markierung vermessen und den Rest einstellen: Ellipse, Sternposition und -größe, weiche Kante, Stärke und Mitteltöne. Nahe Sterne und Nebel werden ausgeschlossen statt mitangepasst. Was sich nicht sicher messen lässt, bleibt unverändert und wird unter „Meldungen“ erklärt.</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Radialprofil</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Markieren Sie einen Halo in der Vorschau, um ihn zu messen.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Messbereich (× Ellipse):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Wie weit nach außen der Halo gemessen wird, als Vielfaches der Ellipse – und wie weit die Korrektur reichen kann. Der Hintergrund stammt aus dem äußeren Band; erhöhen Sie den Wert daher, wenn ein korrigierter Halo einen schwachen äußeren Ring behält: Dieser Ring ist Halo-Ausläufer, der als Hintergrund gezählt wird.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Modell anpassen</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Eine glatte Kurve an die Messung anpassen, statt sie Punkt für Punkt abzuziehen. Die Kurve kann keine Kante hinterlassen, sie repariert einen Halo, der für seinen eigenen Ausläufer zu eng markiert wurde, und sie läuft unter einem Beugungsspike hindurch, statt ihm zu folgen.
+
+Im Diagramm ist Weiß der Messwert und Grün das, was abgezogen wird.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Scharfer Rand</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Die angepasste Kurve einer harten Außenkante folgen lassen, statt sie abzurunden. Aktivieren, wenn ein korrigierter Halo an seiner eigenen Grenze einen dünnen dunklen Ring behält und direkt innerhalb davon einen schwachen hellen Rand – dieses Paar entfernt keine Einstellung von „Stärke“.
+
+Die Kante muss messbar schärfer sein, als die Kurve sie ohnehin zeichnen kann, sonst ändert dies überhaupt nichts. Die Beschriftung unter dem Diagramm zeigt, was zutrifft.
+
+Erfordert „Modell anpassen“.</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Rand folgen (azimutal)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Die Korrektur nicht nur nach außen, sondern auch rund um den Halo variieren lassen. Verwenden, wenn ein korrigierter Ring ungleichmäßig ausfällt – hellere Bögen auf einer Seite oder ein vieleckiger Umriss durch die Optik. Bei einem gleichmäßigen Halo fügt dies nur Rauschen hinzu, daher ist es standardmäßig aus.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Maske</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Weiche Kante (Sigma):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Wie weich der Maskenrand ausblendet, in Pixeln. Ein Halo hat keine harte Kante, also sollte die Maske auch keine haben – einige Prozent des Halo-Radius verschwinden meist im Hintergrund.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Maske anzeigen</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Das Bild dort abdecken, wo die Maske voll deckt, und es über die weiche Kante wieder einblenden, sodass sich der Verlauf am darunterliegenden Halo beurteilen lässt.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Profilmaske</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Die Maske aus dem gemessenen Profil statt aus der Ellipse formen, sodass ein ringförmiger oder welliger Halo so überblendet wird, wie er tatsächlich abfällt.
+
+Die Mitteltonbalance bestimmt dann den Spielraum statt der Stärke: Erhöhen Sie sie, bis die grüne Kurve nicht mehr am oberen Rand des Diagramms abflacht.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Sternschutz</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Stern modellieren</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Den Stern am Marker anpassen und aus der Messung herausnehmen.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Stern schützen</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Am Sternmarker ein kreisförmiges Loch lassen, damit der Stern nicht zusammen mit seinem Halo abgedunkelt wird.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Radius:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Wie viel vom Stern erhalten bleibt, in Pixeln – der bernsteinfarbene Kreis. Ist „Stern modellieren“ aktiv, bleibt das eigene Leuchten des Sterns innerhalb des Kreises größtenteils erhalten und wird außerhalb größtenteils entfernt, mit weichem Übergang, damit der Stern seine Form behält – ein kleinerer Radius ergibt einen kleineren Stern. Der Radius ist auch die kleinste Reichweite des angepassten Sternmodells. Ist „Stern schützen“ aktiv, wird innerhalb des Kreises überhaupt nichts abgezogen.
+
+„Auto-Anpassung“ setzt ihn anhand der Ausdehnung des Sterns.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Weiche Kante:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Wie weich der geschützte Kreis eingeblendet wird, in Pixeln. 0 ergibt einen harten Kreis.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Zentrieren</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Den Stern zurück in die Mitte der Ellipse setzen.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Korrektur</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Modell abziehen</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Die eigene Helligkeit des Halos abziehen, statt durch eine Maske abzudunkeln. Nebel darin behält seine Helligkeit, der Stern behält seinen Fluss, und der Himmel außerhalb des Modells bleibt unberührt, sodass keine Ringartefakte entstehen können.
+
+Ohne Haken wird die Mittelton-Überblendung verwendet.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Stärke:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Anteil des gemessenen Halos, der abgezogen wird; 1.0 entfernt ihn vollständig. Wenn 1.0 falsch aussieht, ist die Messung falsch, und das Diagramm zeigt es. Bei einem zu kräftigen Modell verringern; etwas über 1 gehen, wenn ein schwacher äußerer Ring bleibt.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Ausläufer:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Wie viel vom schwachen äußeren Ausläufer des Halos entfernt wird. 1 entfernt das gesamte gemessene Modell; niedrigere Werte lassen das sanfte Leuchten stehen, in dem der Halo liegt – außerhalb der Ellipse und, auf gleichem Niveau, darunter –, während der Körper des Halos trotzdem entfernt wird.
+
+Verringern Sie den Wert, wenn die Korrektur einen weiten Kreis um den Halo abdunkelt oder direkt außerhalb davon ein dunkles Band hinterlässt.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Textur reduzieren</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Nachdem das Modell abgezogen ist, die fleckige Struktur im Halo glätten – den eigenen Rand und die Flecken des Reflexes, die ein glattes Modell nicht entfernen kann – bis hinunter auf die Textur des Hintergrundrings.
+
+Details von 4 bis 32 Pixeln werden reduziert; das pixelfeine Rauschkorn und alle Sterne bleiben unverändert. Echter Nebel dieser Größe im Halo wird mit reduziert; lassen Sie dies daher aus, wenn der Halo auf Strukturen liegt, die Sie erhalten möchten.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Textur:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Wie weit die Textur des Halos an die des Hintergrundrings angeglichen wird. 1 gleicht sie an; 0 lässt die Textur so, wie die Subtraktion sie hinterlassen hat. Der Schritt geht nie unter die eigene Textur des Rings.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Mitteltöne:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Wie stark der Halo durch die Maske abgedunkelt wird. 0.5 ändert nichts, höher dunkelt ab.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Halo entfernen</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Den markierten Halo in einem Schritt aus dem Arbeitsbild entfernen („Rückgängig“ nimmt ihn zurück), dann die Markierung für den nächsten Halo löschen; die Einstellungen bleiben erhalten. „Auf Dokument anwenden“ schreibt alle Änderungen zurück.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Meldungen</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Links:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Linke Kante des Halo-Begrenzungsrahmens, in Bildpixeln. Sie darf außerhalb des Bildes liegen: Ein Halo am Bildrand wird abgeschnitten, nicht gestaucht.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Rechts:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Rechte Kante des Halo-Begrenzungsrahmens, in Bildpixeln.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Oben:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Obere Kante des Halo-Begrenzungsrahmens, in Bildpixeln, von der Bildoberkante nach unten gemessen.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Unten:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Untere Kante des Halo-Begrenzungsrahmens, in Bildpixeln, von der Bildoberkante nach unten gemessen.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Sternposition entlang der x-Achse der Ellipse, als Anteil der Halbachse: 0 ist die Mitte, 1 der Rand. Sie dreht sich mit der Ellipse.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Sternposition entlang der y-Achse der Ellipse, als Anteil der Halbachse: 0 ist die Mitte, 1 der Rand. Sie dreht sich mit der Ellipse.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Stern X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Stern Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>weiß: gemessener Überschuss · grün: was abgezogen wird</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Kein Halo markiert.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Zum Abziehen des Modells wird ein gemessener Halo benötigt.
+
+Markieren Sie einen Halo und warten Sie, bis sich das Radialprofil stabilisiert hat – das Modell ist diese Messung.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Die Profilmaske benötigt ein gemessenes Profil und eine Mitteltonbalance ungleich 0.5.
+
+Markieren Sie einen Halo, warten Sie, bis sich das Radialprofil stabilisiert hat, und bewegen Sie den Mitteltöne-Regler.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>weiß: gemessener Überschuss · grün: Profilmaske</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>weiß: gemessener Überschuss · grün: Ellipsenmaske mit weicher Kante</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>wird berechnet…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>nicht reduziert</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Entfernen des Halos fehlgeschlagen:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>vom {0:.1f}-Fachen des Hintergrunds</translation>
     </message>
   </context>
 </TS>

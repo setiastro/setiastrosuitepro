@@ -7403,6 +7403,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>तारे का हेलो या परावर्तन घोस्ट हटाएँ: पूर्वावलोकन पर उसके चारों ओर एक दीर्घवृत्त खींचें। हेलो को वलयों में मापा जाता है और उसका एक मॉडल घटाया जाता है: "लाइव पूर्वावलोकन" से इसे जाँचें, फिर "हेलो ब्लास्ट करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>इस विंडो में पिछला उपचार, रेखा, बैंडिंग पास, हेलो या इरेज़र स्ट्रोक पूर्ववत करें (Ctrl+Z)। अधिकतम 20 चरण।</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>पूर्वावलोकन पर: हेलो के चारों ओर एक दीर्घवृत्त खींचें। आकार बदलने और घुमाने के लिए वर्गाकार हैंडल खींचें (Shift कोण बनाए रखता है), तारे को हिलाने के लिए एम्बर मार्कर, और दीर्घवृत्त को हिलाने के लिए उसके अंदर खींचें। व्हील ज़ूम करता है; पैन के लिए Space दबाए रखें और खींचें।</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -103162,6 +103178,371 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।
 इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>लाइव पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>पूर्वावलोकन में सुधार दिखाएँ।</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>दीर्घवृत्त छिपाएँ</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>परिणाम को बिना रुकावट देखने के लिए दीर्घवृत्त और उसके हैंडल छिपाएँ।</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>चिह्न साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>दीर्घवृत्त हटाएँ ताकि नया हेलो चिह्नित किया जा सके।</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>हेलो</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>कोण:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>दीर्घवृत्त का घुमाव, डिग्री में, स्क्रीन पर दक्षिणावर्त।</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>वृत्त</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>चिह्न को वृत्ताकार रखें।</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>ऑटो फिट</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>मोटे तौर पर लगाए गए चिह्न के नीचे हेलो को मापें और बाकी सब सेट करें: दीर्घवृत्त, तारे की स्थिति और आकार, फेदर, शक्ति और मिडटोन। पास के तारों और नीहारिका को फिट करने के बजाय अस्वीकार किया जाता है। जो कुछ भरोसे के साथ मापा नहीं जा सकता, उसे वैसा ही छोड़ दिया जाता है और "संदेश" पैनल में उसका कारण बताया जाता है।</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>त्रिज्य प्रोफ़ाइल</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>मापने के लिए पूर्वावलोकन पर एक हेलो चिह्नित करें।</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>माप सीमा (× दीर्घवृत्त):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>हेलो को कितनी दूर तक मापा जाता है, दीर्घवृत्त के गुणज के रूप में - और सुधार कितनी दूर तक पहुँच सकता है। पृष्ठभूमि बाहरी पट्टी से ली जाती है, इसलिए जब सुधारे गए हेलो के चारों ओर एक धुंधला बाहरी वलय बचा रहे तो इसे बढ़ाएँ: वह वलय हेलो की टेल है जिसे पृष्ठभूमि गिना जा रहा है।</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>मॉडल फिट करें</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>माप को बिंदु-दर-बिंदु घटाने के बजाय उस पर एक चिकना वक्र फिट करें। यह कोई किनारा नहीं छोड़ सकता, अपनी टेल के लिए बहुत तंग चिह्नित हेलो को ठीक कर देता है, और तारे के स्पाइक का अनुसरण करने के बजाय उसके नीचे से गुज़रता है।
+
+प्लॉट पर, सफ़ेद मापा गया है और हरा वह है जो घटाया जाएगा।</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>तीखा किनारा</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>फिट किए गए वक्र को कठोर बाहरी किनारे को गोल करने के बजाय उसका अनुसरण करने दें। इसे तब टिक करें जब सुधारे गए हेलो की अपनी सीमा पर एक पतला गहरा वलय रह जाए, और ठीक उसके अंदर एक धुंधला चमकीला किनारा - यह जोड़ी कोई भी "शक्ति" सेटिंग नहीं हटाती।
+
+किनारा उससे मापने योग्य रूप से अधिक तीखा होना चाहिए जितना वक्र पहले से बना सकता है, वरना इससे कुछ भी नहीं बदलता। प्लॉट के नीचे का कैप्शन बताता है कि कौन-सी स्थिति है।
+
+"मॉडल फिट करें" चालू होना आवश्यक है।</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>किनारे का अनुसरण (दिगंशीय)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>सुधार को बाहर की ओर के साथ-साथ हेलो के चारों ओर भी बदलने दें। इसका उपयोग तब करें जब सुधारा गया वलय असमान निकले - एक ओर अधिक चमकीले चाप, या प्रकाशिकी से आई बहुभुज रूपरेखा। समान हेलो पर यह केवल शोर जोड़ता है, इसीलिए यह डिफ़ॉल्ट रूप से बंद है।</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>मास्क</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>फेदर (सिग्मा):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>मास्क का किनारा कितनी कोमलता से फीका होता है, पिक्सेल में। हेलो का कोई कठोर किनारा नहीं होता, इसलिए मास्क का भी नहीं होना चाहिए - हेलो की त्रिज्या का कुछ प्रतिशत आमतौर पर पृष्ठभूमि में घुल जाता है।</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>मास्क दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>जहाँ मास्क ठोस है वहाँ छवि को ढक दें और फेदर किए गए किनारे से उसे धीरे-धीरे वापस दिखाएँ, ताकि नीचे के हेलो की तुलना में मास्क के ढलान को परखा जा सके।</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>प्रोफ़ाइल मास्क</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>मास्क को दीर्घवृत्त के बजाय मापे गए प्रोफ़ाइल से आकार दें, ताकि वलयाकार या लहरदार हेलो उसी तरह मिश्रित हो जैसे वह वास्तव में फीका पड़ता है।
+
+तब मिडटोन संतुलन शक्ति के बजाय हेडरूम तय करता है: इसे तब तक बढ़ाएँ जब तक हरा वक्र प्लॉट के ऊपरी सिरे से टकराकर चपटा होना बंद न कर दे।</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>तारा सुरक्षा</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>तारे को मॉडल करें</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>मार्कर पर तारे को फिट करें और उसे माप से बाहर निकालें।</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>तारे को सुरक्षित करें</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>तारा मार्कर पर एक गोल छेद छोड़ें, ताकि तारा अपने हेलो के साथ गहरा न हो।</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>त्रिज्या:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>तारे का कितना हिस्सा रखना है, पिक्सेल में - एम्बर रंग का वृत्त। "तारे को मॉडल करें" चालू होने पर, तारे की अपनी चमक इसके अंदर अधिकतर रखी जाती है और इसके बाहर अधिकतर हटाई जाती है, धीरे-धीरे घटते हुए ताकि तारा अपना आकार बनाए रखे - छोटी त्रिज्या छोटा तारा छोड़ती है। यह फिट किए गए तारा मॉडल की न्यूनतम पहुँच भी है। "तारे को सुरक्षित करें" चालू होने पर, इसके अंदर कुछ भी नहीं घटाया जाता।
+
+"ऑटो फिट" इसे तारे के फैलाव से सेट करता है।</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>फेदर:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>सुरक्षित वृत्त कितनी कोमलता से फीका होकर मिलता है, पिक्सेल में। 0 कठोर वृत्त देता है।</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>केंद्रित करें</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>तारे को वापस दीर्घवृत्त के केंद्र पर रखें।</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>सुधार</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>मॉडल घटाएँ</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>मास्क के ज़रिए गहरा करने के बजाय हेलो की अपनी चमक घटाएँ। अंदर की नीहारिका अपनी चमक बनाए रखती है, तारा अपना फ़्लक्स बनाए रखता है, और मॉडल से परे का आकाश अछूता रहता है, इसलिए वलय-दोष नहीं बन सकता।
+
+अनटिक होने पर मिडटोन ब्लेंड का उपयोग होता है।</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>शक्ति:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>मापे गए हेलो का कितना अंश घटाना है; 1.0 पूरा हटा देता है। यदि 1.0 गलत दिखे तो माप गलत है, और प्लॉट यह दिखाएगा। ज़रूरत से ज़्यादा आत्मविश्वासी मॉडल पर इसे घटाएँ; जब धुंधला बाहरी वलय बचा रहे तो इसे 1 से थोड़ा आगे बढ़ाएँ।</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>टेल:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>हेलो की धुंधली बाहरी टेल का कितना हिस्सा हटाना है। 1 पूरा मापा गया मॉडल हटाता है; कम मान वह नरम चमक छोड़ देते हैं जिसमें हेलो स्थित है - दीर्घवृत्त के बाहर और, उसी स्तर पर, उसके नीचे भी - जबकि हेलो का मुख्य भाग फिर भी हट जाता है।
+
+जब सुधार हेलो के चारों ओर एक चौड़ा घेरा गहरा कर दे, या ठीक उसके बाहर एक गहरी पट्टी छोड़ दे, तो इसे घटाएँ।</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>बनावट घटाएँ</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>मॉडल घटाए जाने के बाद, हेलो के अंदर बची धब्बेदार संरचना - घोस्ट का अपना किनारा और धब्बे, जिन्हें एक चिकना मॉडल नहीं हटा सकता - को पृष्ठभूमि वलय की बनावट तक चिकना करें।
+
+4 से 32 पिक्सेल के विवरण कम किए जाते हैं; पिक्सेल-स्तर का शोर-दाना और हर तारा जैसे हैं वैसे ही छोड़ दिए जाते हैं। हेलो के अंदर उस आकार की असली नीहारिका भी इसके साथ कम हो जाती है, इसलिए जहाँ हेलो ऐसी संरचना पर हो जिसे आप रखना चाहते हैं, वहाँ इसे बंद रखें।</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>बनावट:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>हेलो की बनावट को पृष्ठभूमि वलय की बनावट की ओर कितना ले जाना है। 1 उससे मेल कराता है; 0 बनावट को वैसा ही छोड़ता है जैसा घटाव ने छोड़ा था। यह चरण कभी भी वलय की अपनी बनावट से नीचे नहीं जाता।</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>मिडटोन:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>मास्क के ज़रिए हेलो को कितना गहरा किया जाता है। 0.5 कुछ नहीं बदलता, अधिक गहरा करता है।</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ हेलो ब्लास्ट करें</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>चिह्नित हेलो को कार्यशील छवि से एक चरण में हटाएँ ("पूर्ववत करें" इसे वापस लाता है), फिर अगले हेलो के लिए चिह्न साफ़ करें; सेटिंग्स बनी रहती हैं। "दस्तावेज़ पर लागू करें" हर बदलाव दस्तावेज़ में वापस लिखता है।</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>संदेश</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>बायाँ:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का बायाँ किनारा, छवि पिक्सेल में। यह छवि के बाहर भी हो सकता है: फ़्रेम के किनारे का हेलो काटा जाता है, पिचकाया नहीं जाता।</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>दायाँ:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का दायाँ किनारा, छवि पिक्सेल में।</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>ऊपर:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का ऊपरी किनारा, छवि पिक्सेल में, छवि के ऊपरी सिरे से नीचे की ओर मापा गया।</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>नीचे:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का निचला किनारा, छवि पिक्सेल में, छवि के ऊपरी सिरे से नीचे की ओर मापा गया।</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>दीर्घवृत्त के x अक्ष के अनुदिश तारे की स्थिति, अर्ध-अक्ष के अंश के रूप में: 0 केंद्र है, 1 किनारा। यह दीर्घवृत्त के साथ घूमती है।</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>दीर्घवृत्त के y अक्ष के अनुदिश तारे की स्थिति, अर्ध-अक्ष के अंश के रूप में: 0 केंद्र है, 1 किनारा। यह दीर्घवृत्त के साथ घूमती है।</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>तारा X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>तारा Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: जो घटाया जाएगा</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>कोई हेलो चिह्नित नहीं।</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>मॉडल घटाने के लिए मापा गया हेलो चाहिए।
+
+एक हेलो चिह्नित करें और त्रिज्य प्रोफ़ाइल को स्थिर होने दें - मॉडल वही माप है।</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>प्रोफ़ाइल मास्क के लिए मापा गया प्रोफ़ाइल और 0.5 के अलावा कोई मिडटोन संतुलन चाहिए।
+
+एक हेलो चिह्नित करें, त्रिज्य प्रोफ़ाइल को स्थिर होने दें, और मिडटोन स्लाइडर हिलाएँ।</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: प्रोफ़ाइल मास्क</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: फेदर किया गया दीर्घवृत्त मास्क</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>गणना हो रही है…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>कम नहीं किया गया</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>हेलो ब्लास्ट करने में विफल:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>पृष्ठभूमि के {0:.1f}× स्तर से</translation>
     </message>
   </context>
 </TS>

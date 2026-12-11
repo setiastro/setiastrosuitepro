@@ -7776,6 +7776,22 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Виправляти все, що можна обвести колом (пилинку, залишок зірки, відблиск, мазок чи короткий слід): клацніть по ньому в перегляді. Усе всередині кола відновлюється з навколишнього зображення з узгодженням краю, текстури й зерна.</translation>
     </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Прибрати ореол зірки або паразитний відблиск: у перегляді обведіть його еліпсом, перетягуючи мишею. Ореол вимірюється по кільцях, і його модель віднімається: перевірте результат, увімкнувши «Перегляд наживо», потім натисніть «Прибрати ореол».</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Скасувати останнє виправлення, лінію, прохід зі смугами, ореол або штрих гумки в цьому вікні (Ctrl+Z). До 20 кроків.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>У перегляді: обведіть ореол еліпсом, перетягуючи мишею. Перетягуйте квадратні маркери, щоб змінити розмір і повернути еліпс (Shift зберігає кут), бурштинову позначку — щоб перемістити зірку, а всередині еліпса — щоб перемістити його. Коліщатко змінює масштаб; утримуйте Пробіл і перетягуйте для панорамування.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorDialog</name>
@@ -104596,6 +104612,371 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Перетягніть на робочий стіл, щоб створити ярлик «Рекомбінувати яскравість» з саме цими налаштуваннями, разом із джерелом яскравості.
 Перетягніть прямо на зображення, щоб застосувати їх без інтерфейсу.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Перегляд наживо</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Показувати корекцію в перегляді.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Приховати еліпс</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Приховати еліпс і його маркери, щоб бачити результат без перешкод.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Очистити розмітку</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Прибрати еліпс, щоб можна було позначити новий ореол.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Ореол</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Кут:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Поворот еліпса, у градусах, за годинниковою стрілкою на екрані.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Коло</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Зберігати розмітку круглою.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Автопідгонка</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Виміряти ореол під приблизною розміткою й налаштувати решту: еліпс, положення та розмір зірки, розмиття країв, силу й півтони. Сусідні зірки й туманності відкидаються, а не підганяються. Усе, що не вдається впевнено виміряти, залишається без змін і пояснюється на панелі «Повідомлення».</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Радіальний профіль</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Позначте ореол у перегляді, щоб виміряти його.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Вимірювати до (× еліпса):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Наскільки далеко назовні вимірюється ореол, як множник розміру еліпса, — і наскільки далеко може сягати корекція. Фон береться із зовнішньої смуги, тож збільште значення, якщо після корекції навколо ореолу лишається слабке зовнішнє кільце: це кільце — хвіст ореолу, врахований як фон.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Підігнати модель</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Підігнати гладку криву до вимірювання замість віднімання його по точках. Вона не може залишити різкої межі, виправляє ореол, розмічений надто тісно для власного хвоста, і проходить під дифракційним променем зірки, а не повторює його.
+
+На графіку біле — виміряне, а зелене — те, що буде віднято.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Різкий край</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Дозволити підігнаній кривій повторювати різкий зовнішній край замість того, щоб згладжувати його. Позначте, якщо після корекції на межі ореолу лишається тонке темне кільце, а одразу всередині — слабкий світлий обідок: цю пару не прибирає жодне значення «Сила».
+
+Край має бути помітно різкішим за те, що крива вже здатна намалювати, інакше це взагалі нічого не змінює. Підпис під графіком повідомляє, чи це так.
+
+Працює лише з «Підігнати модель».</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Вздовж краю (азимутально)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Дозволити корекції змінюватися не лише назовні, а й по колу ореолу. Використовуйте, коли скориговане кільце виходить нерівним — яскравіші дуги з одного боку або багатокутний контур від оптики. На рівномірному ореолі це лише додає шуму, тому за замовчуванням вимкнено.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Маска</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Розмиття країв (сигма):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Наскільки м'яко згасає край маски, у пікселях. Ореол не має різкого краю, тож і маска не повинна його мати — кілька відсотків радіуса ореолу зазвичай непомітно зливаються з фоном.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Показати маску</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Закрити зображення там, де маска суцільна, і плавно проявляти його через розмитий край, щоб можна було оцінити спад відносно ореолу під ним.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Маска за профілем</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Формувати маску з виміряного профілю замість еліпса, щоб кільцеподібний або хвилястий ореол змішувався так, як він насправді спадає.
+
+Баланс півтонів тоді задає запас, а не силу: збільшуйте його, доки зелена крива не перестане впиратися у верх графіка.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Захист зірки</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Моделювати зірку</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Підігнати модель зірки біля позначки й вилучити її з вимірювання.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Захищати зірку</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Залишити круглий отвір на позначці зірки, щоб зірка не затемнювалася разом зі своїм ореолом.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Радіус:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Яку частину зірки зберегти, у пікселях, — бурштинове коло. Коли «Моделювати зірку» увімкнено, власне світіння зірки здебільшого зберігається всередині кола й здебільшого прибирається поза ним, з плавним переходом, щоб зірка зберегла форму, — менший радіус залишає меншу зірку. Це також мінімальний радіус дії підігнаної моделі зірки. Коли «Захищати зірку» увімкнено, всередині кола взагалі нічого не віднімається.
+
+«Автопідгонка» встановлює його за розміром зірки на зображенні.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Розмиття країв:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Наскільки м'яко проявляється захищене коло, у пікселях. 0 дає коло з різким краєм.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Центрувати</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Повернути зірку в центр еліпса.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Корекція</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Відняти модель</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Віднімати власну яскравість ореолу замість затемнення через маску. Туманність усередині зберігає яскравість, зірка — свій потік, а небо за межами моделі не зачіпається, тож кільцевих артефактів не буде.
+
+Якщо не позначено, використовується змішування через півтони.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Сила:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Частка виміряного ореолу, що віднімається; 1.0 прибирає його повністю. Якщо при 1.0 результат виглядає неправильно, значить, помилкове вимірювання, і графік це покаже. Зменште значення, якщо модель переоцінює ореол; трохи перевищте 1, якщо лишається слабке зовнішнє кільце.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Хвіст:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Яку частину слабкого зовнішнього хвоста ореолу прибрати. 1 прибирає всю виміряну модель; менші значення залишають м'яке світіння, у якому лежить ореол, — поза еліпсом і, на тому самому рівні, під ним, — тоді як тіло ореолу все одно прибирається.
+
+Зменште значення, якщо корекція затемнює широке коло навколо ореолу або залишає темну смугу одразу за ним.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Згладити текстуру</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Після віднімання моделі згладити плямисту структуру, що лишилася всередині ореолу, — власний край і плями відблиску, яких гладка модель не може прибрати, — до текстури кільця фону.
+
+Пригнічуються деталі розміром від 4 до 32 пікселів; шумове зерно масштабу пікселя й усі зірки залишаються як є. Справжня туманність такого розміру всередині ореолу пригнічується разом з ними, тож не вмикайте це там, де ореол лежить на структурі, яку ви хочете зберегти.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Текстура:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Наскільки наблизити текстуру ореолу до текстури кільця фону. 1 вирівнює їх; 0 залишає текстуру такою, якою її залишило віднімання. Цей крок ніколи не опускається нижче власної текстури кільця.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Півтони:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Наскільки сильно ореол затемнюється через маску. 0.5 нічого не змінює, більші значення затемнюють.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Прибрати ореол</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Прибрати позначений ореол з робочого зображення одним кроком («Скасувати» повертає його), потім очистити розмітку для наступного ореолу; налаштування зберігаються. «Застосувати до документа» записує всі зміни назад.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Повідомлення</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Зліва:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Лівий край обмежувальної рамки ореолу, у пікселях зображення. Він може бути за межами зображення: ореол біля краю кадру обрізається, а не стискається.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Справа:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Правий край обмежувальної рамки ореолу, у пікселях зображення.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Зверху:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Верхній край обмежувальної рамки ореолу, у пікселях зображення, з відліком донизу від верху зображення.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Знизу:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Нижній край обмежувальної рамки ореолу, у пікселях зображення, з відліком донизу від верху зображення.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положення зірки вздовж осі x еліпса, як частка півосі: 0 — центр, 1 — край. Обертається разом з еліпсом.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положення зірки вздовж осі y еліпса, як частка півосі: 0 — центр, 1 — край. Обертається разом з еліпсом.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Зірка X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Зірка Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>біла: виміряний надлишок · зелена: те, що буде віднято</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Ореол не позначено.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Для віднімання моделі потрібен виміряний ореол.
+
+Позначте ореол і дочекайтеся, поки радіальний профіль встановиться, — модель і є цим вимірюванням.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Для маски за профілем потрібні виміряний профіль і баланс півтонів, відмінний від 0.5.
+
+Позначте ореол, дочекайтеся, поки радіальний профіль встановиться, і пересуньте повзунок «Півтони».</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>біла: виміряний надлишок · зелена: маска за профілем</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>біла: виміряний надлишок · зелена: маска еліпса з розмитим краєм</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>обчислення…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>не згладжено</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Не вдалося прибрати ореол:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>з {0:.1f}× від фону</translation>
     </message>
   </context>
 </TS>
