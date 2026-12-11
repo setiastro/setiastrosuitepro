@@ -25,6 +25,15 @@ if TYPE_CHECKING:   # annotations only; the registry has no runtime dependency o
     from setiastro.saspro.ops.tool_context import ToolContext   # added in a later PR of this series
 
 
+def __getattr__(name: str):
+    # `from ...tool_registry import ToolContext, ToolFailed` keeps working; the names live
+    # in ops/tool_context.py and are only imported when someone asks for them.
+    if name in ("ToolContext", "ToolFailed", "context_from_legacy"):
+        from setiastro.saspro.ops import tool_context
+        return getattr(tool_context, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 # ── typed options ───────────────────────────────────────────────────────────
 
 @dataclass

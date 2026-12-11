@@ -1,0 +1,40 @@
+{
+ "json_summary": {
+  "dec_deg": 2.0,
+  "distortion": "linear TAN",
+  "fov_h_deg": 0.02667,
+  "fov_w_deg": 0.03556,
+  "n_stars": 150,
+  "ok": true,
+  "parity": "normal",
+  "ra_deg": 150.0,
+  "rms_arcsec": 0.42,
+  "rotation_deg": 0.0,
+  "scale_arcsec_px": 1.0,
+  "seed_grade": false
+ },
+ "settings_default": {
+  "astap/manual_dec": "None",
+  "astap/manual_ra": "None",
+  "astap/manual_scale_arcsec": "None",
+  "astap/seed_mode": "auto",
+  "astap/seed_radius_mode": "auto",
+  "astap/seed_radius_value": "None",
+  "plate_solver/blind_quads": "True",
+  "plate_solver/force_blind": "False",
+  "plate_solver/pointing_only": "False",
+  "plate_solver/preference": "both"
+ },
+ "settings_from_flags": {
+  "astap/manual_dec": "41.269",
+  "astap/manual_ra": "0.7123333333333334",
+  "astap/manual_scale_arcsec": "1.5",
+  "astap/seed_mode": "manual",
+  "astap/seed_radius_mode": "value",
+  "astap/seed_radius_value": "3.0",
+  "plate_solver/blind_quads": "False",
+  "plate_solver/force_blind": "True",
+  "plate_solver/pointing_only": "True",
+  "plate_solver/preference": "astap_only"
+ }
+}
