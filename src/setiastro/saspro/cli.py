@@ -654,6 +654,14 @@ def main(argv: list[str] | None = None) -> int:
     if argv and argv[0].lower() == "process":
         return _run_process(argv[1:])
 
+    # "benchmark" is reserved in __main__.CLI_SUBCOMMANDS but has no headless
+    # implementation (the benchmark runs from the GUI's Benchmark dialog).
+    # Say so and exit instead of falling through to launching the GUI.
+    if head == "benchmark":
+        print("setiastrosuitepro: 'benchmark' is not available from the command line "
+              "(use the Benchmark dialog in the GUI).", file=sys.stderr)
+        return 2
+
     if _looks_like_path_token(argv[0]):
         paths = [str(Path(a)) for a in argv if _looks_like_path_token(a)]
         return _launch_gui(open_paths=paths)
