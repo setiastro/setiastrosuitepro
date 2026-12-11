@@ -194,6 +194,20 @@ def test_halo_b_gon_dialog(env, masked):
          "Halo-B-Gon", controls, lambda dlg, app: dlg._apply())
 
 
+# ── Banding Blaster ──────────────────────────────────────────────────────────
+
+BAND = {"direction": "vertical", "amount": 1.5, "protect_highlights": True, "sigma": 1.2}
+
+
+@pytest.mark.parametrize("masked", MASKS)
+def test_banding_blaster_dialog(env, masked):
+    from setiastro.saspro.banding_blaster import BandingBlasterDialog
+
+    _run(env, lambda stub, doc: BandingBlasterDialog(stub, doc), "banding_blaster", BAND,
+         masked, "Banding Blaster", lambda dlg: dlg.seed_from_preset(BAND),
+         lambda dlg, app: dlg.btn_apply.click())
+
+
 # ── WaveScale HDR / Dark Enhancer ────────────────────────────────────────────
 
 HDR = {"n_scales": 4, "compression_factor": 2.0, "mask_gamma": 3.0, "amount": 0.8}
@@ -241,6 +255,23 @@ def test_wavescale_mask_is_produced(env, tool, preset, masked):
     else:
         assert float(m[:, -40:].max()) > 0.0
 # ── tools that keep their own mask reader ────────────────────────────────────
+
+@pytest.mark.parametrize("masked", MASKS[1:])
+def test_banding_blaster_uses_its_own_mask_reader(env, masked):
+    """Opacity ignored, an RGB mask averaged, a small mask nearest-resized: as the
+    preview shows it and as the tool did before the migration."""
+    from setiastro.saspro.banding_blaster import reduce_banding
+    from setiastro.saspro.widgets.image_utils import blend_with_mask, extract_mask_resized
+    _, dm = env
+    doc, _c, depth = _headless(dm, "banding_blaster", BAND, masked)
+    ref = _new_doc(dm, "ref", masked)
+    src = np.clip(ref.image, 0, 1)
+    m = extract_mask_resized(ref, *src.shape[:2])
+    out = reduce_banding(src, amount=BAND["amount"], protect_highlights=True,
+                         sigma=BAND["sigma"], direction=BAND["direction"])
+    assert depth == 1
+    assert np.allclose(doc.image, blend_with_mask(src, out, m), atol=ATOL)
+
 
 @pytest.mark.parametrize("masked", MASKS[1:])
 def test_halo_b_gon_uses_its_own_mask_reader(env, masked):

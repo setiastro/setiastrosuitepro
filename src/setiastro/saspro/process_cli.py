@@ -960,25 +960,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Repair ──────────────────────────────────────────────────────────────────
 
-def _run_banding_blaster(doc, p, ctx):
-    from setiastro.saspro.banding_blaster import apply_banding_blaster_preset_to_doc
-    apply_banding_blaster_preset_to_doc(ctx.main, doc, p)
-
-
-_register(Tool(
-    "banding_blaster", "Banding Blaster",
-    "reduce row (horizontal) or column (vertical) banding.",
-    _run_banding_blaster, [
-        Param("direction", "choice", "horizontal", "horizontal: row banding (Canon DSLRs); "
-              "vertical: column banding.", choices=["horizontal", "vertical"]),
-        Param("amount", "float", 1.0, "Strength; 1 brings each row's median to the image median.",
-              min=0.0, max=4.0),
-        Param("protect_highlights", "bool", True, "Leave stars and bright cores out of the row medians."),
-        Param("sigma", "float", 1.0, "With --protect-highlights: how far above the median a pixel is "
-              "left out, in robust sigmas. Lower leaves out more.", min=0.01, max=5.0),
-    ], aliases=["banding", "banding_reduction"]))
-
-
 # ── Examples shown at the foot of each tool's --help ────────────────────────
 _P = "setiastrosuitepro process "
 _EXAMPLES = {

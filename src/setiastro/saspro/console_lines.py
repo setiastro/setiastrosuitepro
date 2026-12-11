@@ -611,3 +611,32 @@ def _describe_dse(info: dict | None, amount: float, was_mono: bool,
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_banding(p: dict, offsets: np.ndarray, mono: bool, masked: bool) -> None:
+    """Write the committed correction to the process console: the formula and,
+    per channel, the size of the row (column) offsets it added. Reads only the
+    (C, N) offsets. Never raises."""
+    try:
+        vert = p["direction"] == "vertical"
+        line = "column" if vert else "row"
+        a = float(p["amount"])
+        lines = [f"x' = clip(x + a·(med_c − med_{line}))   per {line}, per channel"]
+        if p["protect_highlights"]:
+            lines.append(f"med_{line} over pixels ≤ med_c + σ·1.4826·mean|x − med_c|"
+                         f"  (σ = {float(p['sigma']):.2f}; stars and bright nebula left out)")
+        lines.append(f"{p['direction']} · a = {a:.2f} · highlight protection "
+                     f"{'on' if p['protect_highlights'] else 'off'}"
+                     + (" · blended through the active mask" if masked else ""))
+        off = np.asarray(offsets, dtype=np.float64) * a
+        names = ["L"] if mono else list("RGB")[:off.shape[0]]
+        for c, nm in enumerate(names):
+            o = off[c]
+            if o.size == 0:
+                continue
+            rms = float(np.sqrt(np.mean(o * o)))
+            lines.append(f"{nm}: {o.size:,} {line}s   shift RMS {rms:.5f}   "
+                         f"range {float(o.min()):+.5f} … {float(o.max()):+.5f}")
+        detail(*lines)
+    except Exception:
+        pass
