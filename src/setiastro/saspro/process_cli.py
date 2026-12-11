@@ -1303,20 +1303,6 @@ _register(Tool(
     ], aliases=["morph", "morphological"]))
 
 
-def _run_halo_b_gon(doc, p, ctx):
-    from setiastro.saspro.halobgon import apply_halo_b_gon_to_doc
-    apply_halo_b_gon_to_doc(None, doc, p)
-
-
-_register(Tool(
-    "halo_b_gon", "Halo-B-Gon",
-    "reduce star halos.",
-    _run_halo_b_gon, [
-        Param("reduction", "int", 0, "Strength: 0 extra low, 1 low, 2 medium, 3 high.", min=0, max=3),
-        Param("linear", "bool", False, "The image is linear (not yet stretched)."),
-    ], aliases=["halobgon", "halo_reduction", "halo"]))
-
-
 # ── Repair ──────────────────────────────────────────────────────────────────
 
 def _run_banding_blaster(doc, p, ctx):

@@ -81,3 +81,32 @@ def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool) -> None:
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_halo(level: int, linear: bool, shape, masked: bool) -> None:
+    """Process-console lines for a committed Halo-B-Gon (never the preview).
+    Transcribes _halo_prep / _halo_u8; reads no pixels."""
+    try:
+        lvl = max(0, min(3, int(level)))
+        s = float(lvl) * 0.33
+        g = [1.2, 1.5, 1.8, 2.2][lvl]
+        name = ["Extra Low", "Low", "Medium", "High"][lvl]
+        mono = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
+        w_line = ("w = x^(1/5)   (Linear on; x clipped to [0, 1]; the result stays in this domain)"
+                  if linear else "w = x   (x clipped to [0, 1])")
+        luma = "L = w/255 (SASv2 scale)" if mono else "L = luma(w)/255 (Rec. 601 luma, SASv2 scale)"
+        lines = [
+            w_line,
+            f"{luma},  U = 1.66·L − 0.66·G₂(L),  M = (1 − U) − s·G₂(U)   "
+            f"(G₂: Gaussian σ = 2 px)",
+            "out = clip(w·M, 0, 1)^γ   (32-bit float)",
+            f"level {lvl} ({name}) → s = {s:.2f}, γ = {g:g} · Linear {'on' if linear else 'off'} · "
+            + ("mono" if mono else "RGB: one luma mask M on R, G, B"),
+            f"L ≤ 1/255 bounds the mask to {1.0 - (1.0 + s) * 1.66 / 255.0:.5f} ≤ M ≤ "
+            f"{1.0 + (1.0 + s) * 0.66 / 255.0:.5f}: the γ curve does the darkening",
+        ]
+        if masked:
+            lines.append("active mask m:  out = out·m + x·(1 − m)")
+        detail(*lines)
+    except Exception:
+        pass

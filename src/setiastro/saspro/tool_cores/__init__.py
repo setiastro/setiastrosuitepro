@@ -18,6 +18,7 @@ import importlib
 TOOL_MODULES: tuple[str, ...] = (
     "stat_stretch",
     "star_stretch",
+    "halo_b_gon",
 )
 
 for _name in TOOL_MODULES:
