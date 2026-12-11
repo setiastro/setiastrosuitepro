@@ -958,27 +958,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Detail and contrast ─────────────────────────────────────────────────────
 
-def _run_clahe(doc, p, ctx):
-    p = dict(p)
-    if "precision" in p:
-        p["precision"] = int(p["precision"])
-    from setiastro.saspro.clahe import apply_clahe_to_doc
-    apply_clahe_to_doc(doc, p)
-
-
-_register(Tool(
-    "clahe", "CLAHE",
-    "contrast-limited adaptive histogram equalisation.",
-    _run_clahe, [
-        Param("clip_limit", "float", 2.0, "Contrast limit.", min=0.1, max=20.0),
-        Param("tile_px", "int", "not set", "Tile size in pixels; when given, overrides --tile.",
-              min=8, max=4096),
-        Param("tile", "int", 8, "Tiles per side, when --tile-px is not given.", min=2, max=128),
-        Param("blend", "float", 1.0, "Mix with the original (1 = full effect).", min=0.0, max=1.0),
-        Param("precision", "choice", "16", "Working precision in bits: 16 or 8.", choices=["16", "8"]),
-    ]))
-
-
 def _run_wavescale_hdr(doc, p, ctx):
     # The app's own runner drives the dialog through a thread and a modal
     # loop; this is the same computation with neither.

@@ -402,3 +402,38 @@ def _describe_satchroma(mode: int, strength: float, points, lut: np.ndarray,
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_clahe(hw: tuple, is_rgb: bool, clip: float, grid: tuple, precision: int,
+                    blend: float, mask_name: str | None = None, tile_px: int | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview). The
+    tile geometry and per-bin cap are worked out exactly as the core does."""
+    try:
+        from setiastro.saspro.tool_cores.clahe import _clahe16_cap
+        H, W = int(hw[0]), int(hw[1])
+        nx, ny = int(grid[0]), int(grid[1])
+        if W % nx or H % ny:     # cv2's reflect padding (a whole tile on an axis that divides)
+            Hp, Wp = H + ny - H % ny, W + nx - W % nx
+        else:
+            Hp, Wp = H, W
+        th, tw = Hp // ny, Wp // nx
+        cap = _clahe16_cap(clip, th * tw)
+        plane = "L* (Lab; a*, b* kept)" if is_rgb else "the mono plane"
+        prec = ("16-bit: LUTs read linearly between the 256 levels"
+                if int(precision) >= 16 else "8-bit: cv2 CLAHE, 256 output levels")
+        lines = [f"CLAHE on {plane}: per tile a 256-bin histogram, bins capped, excess spread "
+                 "evenly, CDF → LUT; each pixel blends its 4 nearest tile LUTs bilinearly",
+                 f"{nx}×{ny} tiles of {tw}×{th} px"
+                 + (f" (tile size {int(tile_px)} px requested)" if tile_px else "")
+                 + (f", image padded to {Wp}×{Hp}" if (Hp, Wp) != (H, W) else "")
+                 + "   ·   " + prec,
+                 (f"clip limit {float(clip):.2f} → cap = int({float(clip):.2f} × {th * tw:,} / 256) = {cap:,} counts per bin"
+                  if cap > 0 else "clip limit 0: no clipping (plain adaptive equalization)")]
+        b = float(blend)
+        if b < 1.0:
+            lines.append(f"blend: out = {1.0 - b:.2f}·x + {b:.2f}·CLAHE(x)")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass

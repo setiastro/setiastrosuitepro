@@ -419,6 +419,55 @@ def test_background_neutral_dialog(app, boxes, rect, masked):
     _dispose(app, odlg)
 
 
+# ------------------------------------------------------------------- CLAHE
+CLAHE_PRESETS = [
+    {"clip_limit": 3.0, "tile_px": 24, "blend": 1.0, "precision": 16},
+    {"clip_limit": 2.0, "tile_px": 32, "blend": 0.6, "precision": 8},
+]
+
+
+def _clahe_dialog(mod, rig, preset):
+    dlg = mod.CLAHEDialogPro(rig.main, rig.doc)
+    dlg.seed_from_preset(preset)
+    return dlg
+
+
+@pytest.mark.parametrize("masked", [False, True], ids=["nomask", "mask"])
+@pytest.mark.parametrize("preset", CLAHE_PRESETS, ids=lambda p: f"p{p['precision']}")
+def test_clahe_dialog(app, boxes, preset, masked):
+    from setiastro.saspro import clahe as new
+    img = _rgb(seed=11)
+    rig = Rig(img, masked=masked)
+    dlg = _clahe_dialog(new, rig, preset)
+    got = dlg.get_preset()
+    assert got["clip_limit"] == preset["clip_limit"] and got["tile_px"] == preset["tile_px"]
+    assert abs(got["blend"] - preset["blend"]) < 1e-9 and got["precision"] == preset["precision"]
+    _click(dlg, "Apply")
+    app.processEvents()
+    out = np.array(rig.doc.image, copy=True)
+    meta = dict(rig.doc.metadata)
+    rp = _replay(rig)
+    _check_one_step(rig, "CLAHE")
+    assert meta.get("step_name") == "CLAHE"
+    assert rp["command_id"] == "clahe" and set(rp["preset"]) == {"clip_limit", "tile_px", "blend", "precision"}
+    assert not rig.extra
+
+    ref = Rig(img, masked=masked)
+    odlg = _clahe_dialog(old_module("clahe"), ref, preset)
+    _click(odlg, "Apply")
+    app.processEvents()
+    assert ref.steps == 1 and ref.doc.last_undo_name() == "CLAHE"
+    assert _replay(ref)["preset"] == rp["preset"]
+    np.testing.assert_allclose(out, ref.doc.image, atol=ATOL, rtol=0)
+    head = _headless("clahe", preset, img, masked=masked)
+    np.testing.assert_allclose(out, head.doc.image, atol=ATOL, rtol=0)
+    if masked:
+        w = img.shape[1] // 2
+        np.testing.assert_allclose(out[:, w:], img[:, w:], atol=ATOL)
+    _dispose(app, dlg)
+    _dispose(app, odlg)
+
+
 # ---------------------------------------------------------------- RGB Align
 def _align_run(app, mod, rig, model_text, new_doc):
     dlg = mod.RGBAlignDialog(rig.main, rig.doc)
