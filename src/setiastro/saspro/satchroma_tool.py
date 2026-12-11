@@ -39,27 +39,16 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.tool_cores.satchroma import (   # noqa: F401  (the processing moved to the core)
+    Y_MIN, Y_MAX, Y_NEUT, N_CURVE, _DEFAULT_POINTS, _pchip_lut,
+    _apply_saturation_hsv, _apply_chroma_lab)
 
 # ─────────────────────────────────────────────────────────────
 # Constants
 # ─────────────────────────────────────────────────────────────
 
-Y_MIN      = 0.0
-Y_MAX      = 3.0
-Y_NEUT     = 1.0
-N_CURVE    = 4096
 DEBOUNCE_MS = 180
 MAX_PREVIEW = 1200    # max pixel dimension for the preview ROI
-
-_DEFAULT_POINTS: List[Tuple[float, float]] = [
-    (0.0,  1.0),   # red  (linked to tail)
-    (1/6,  1.0),   # yellow
-    (2/6,  1.0),   # green
-    (3/6,  1.0),   # cyan
-    (4/6,  1.0),   # blue
-    (5/6,  1.0),   # magenta
-    (1.0,  1.0),   # red again (linked to head)
-]
 
 _HUE_STOPS = [
     (0.000, "#ff0000"), (0.167, "#ffff00"), (0.333, "#00ff00"),
@@ -68,129 +57,8 @@ _HUE_STOPS = [
 ]
 
 
-# ─────────────────────────────────────────────────────────────
-# PCHIP spline
-# ─────────────────────────────────────────────────────────────
 
-def _pchip_lut(points: List[Tuple[float, float]], n: int = N_CURVE) -> np.ndarray:
-    xs = np.array([p[0] for p in points], dtype=np.float64)
-    ys = np.array([p[1] for p in points], dtype=np.float64)
-
-    # Ensure strictly increasing X — nudge duplicates forward
-    for i in range(1, len(xs)):
-        if xs[i] <= xs[i - 1]:
-            xs[i] = xs[i - 1] + 1e-9
-
-    xi = np.linspace(0.0, 1.0, n, dtype=np.float64)
-    try:
-        from scipy.interpolate import PchipInterpolator
-        lut = PchipInterpolator(xs, ys, extrapolate=True)(xi)
-    except Exception:
-        lut = np.interp(xi, xs, ys)
-    return np.clip(lut, Y_MIN, Y_MAX).astype(np.float32)
-
-
-# ─────────────────────────────────────────────────────────────
-#sasprocessing
-# ─────────────────────────────────────────────────────────────
-
-def _apply_saturation_hsv(img: np.ndarray, lut: np.ndarray) -> np.ndarray:
-    try:
-        import cv2
-        hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV).astype(np.float32)
-        hue_norm = hsv[:, :, 0] / 360.0
-        idx  = np.clip((hue_norm * (len(lut) - 1)).astype(np.int32), 0, len(lut) - 1)
-        hsv[:, :, 1] = np.clip(hsv[:, :, 1] * lut[idx], 0.0, 1.0)
-        out  = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
-    except ImportError:
-        import colorsys
-        flat = img.reshape(-1, 3)
-        out_flat = np.empty_like(flat)
-        for i, (r, g, b) in enumerate(flat):
-            h_f, s, v = colorsys.rgb_to_hsv(float(r), float(g), float(b))
-            idx = int(h_f * (len(lut) - 1))
-            s2  = min(1.0, s * float(lut[idx]))
-            out_flat[i] = colorsys.hsv_to_rgb(h_f, s2, v)
-        out = out_flat.reshape(img.shape)
-    return np.clip(out, 0.0, 1.0).astype(np.float32)
-
-
-def _apply_chroma_lab(img: np.ndarray, lut: np.ndarray) -> np.ndarray:
-    def _rgb2lab(rgb):
-        lin = np.where(rgb <= 0.04045, rgb / 12.92,
-                       ((rgb + 0.055) / 1.055) ** 2.4)
-        M = np.array([[0.4124564, 0.3575761, 0.1804375],
-                      [0.2126729, 0.7151522, 0.0721750],
-                      [0.0193339, 0.1191920, 0.9503041]], dtype=np.float32)
-        xyz = lin @ M.T
-        xyz /= np.array([0.95047, 1.00000, 1.08883], dtype=np.float32)
-        f = np.where(xyz > 0.008856, xyz ** (1/3), 7.787 * xyz + 16/116)
-        L = 116 * f[..., 1] - 16
-        a = 500 * (f[..., 0] - f[..., 1])
-        b = 200 * (f[..., 1] - f[..., 2])
-        return np.stack([L, a, b], axis=-1)
-
-    def _lab2rgb(lab):
-        L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
-        fy = (L + 16) / 116; fx = a / 500 + fy; fz = fy - b / 200
-        x = np.where(fx**3 > 0.008856, fx**3, (fx - 16/116) / 7.787) * 0.95047
-        y = np.where(fy**3 > 0.008856, fy**3, (fy - 16/116) / 7.787) * 1.00000
-        z = np.where(fz**3 > 0.008856, fz**3, (fz - 16/116) / 7.787) * 1.08883
-        xyz = np.stack([x, y, z], axis=-1)
-        M_inv = np.array([[ 3.2404542,-1.5371385,-0.4985314],
-                           [-0.9692660, 1.8760108, 0.0415560],
-                           [ 0.0556434,-0.2040259, 1.0572252]], dtype=np.float32)
-        lin  = xyz @ M_inv.T
-        rgb  = np.where(lin <= 0.0031308,
-                        12.92 * lin,
-                        1.055 * np.clip(lin, 0, None) ** (1/2.4) - 0.055)
-        return np.clip(rgb, 0.0, 1.0).astype(np.float32)
-
-    try:
-        from skimage import color as sk
-        lab = sk.rgb2lab(img.astype(np.float32))
-    except ImportError:
-        lab = _rgb2lab(img.astype(np.float32))
-
-    a_ch = lab[..., 1]; b_ch = lab[..., 2]
-    hue_norm = (np.arctan2(b_ch, a_ch) / (2 * math.pi)) % 1.0
-    idx  = np.clip((hue_norm * (len(lut) - 1)).astype(np.int32), 0, len(lut) - 1)
-    mult = lut[idx]
-    lab[..., 1] = a_ch * mult
-    lab[..., 2] = b_ch * mult
-
-    try:
-        from skimage import color as sk
-        out = sk.lab2rgb(lab).astype(np.float32)
-    except ImportError:
-        out = _lab2rgb(lab)
-
-    return np.clip(out, 0.0, 1.0).astype(np.float32)
-
-
-def _describe_satchroma(mode: int, strength: float, points, lut: np.ndarray,
-                        mask_name: Optional[str] = None) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        if int(mode) == 0:
-            lines = ["HSV: S' = clamp(S × k(H), 0, 1),   V and H kept"]
-        else:
-            lines = ["Lab: (a*, b*)' = k(h) × (a*, b*),   h = atan2(b*, a*) / 2π,   L* kept"]
-        lines.append(f"k(h) = clamp(PCHIP through the hue points × {float(strength):.2f}, 0, 3)")
-        pts = ", ".join(f"{float(x):.3f}→{float(y):.2f}" for x, y in points)
-        lines.append(f"{len(points)} hue points: {pts}")
-        n = len(lut) - 1
-        if int(mode) == 0:
-            hues = (("R", 0.0), ("Y", 1 / 6), ("G", 2 / 6), ("C", 3 / 6), ("B", 4 / 6), ("M", 5 / 6))
-        else:   # Lab hue angles are not the HSV primaries: name them by angle
-            hues = tuple((f"{60 * i}°", i / 6) for i in range(6))
-        lines.append("k at   " + "   ".join(f"{nm} {float(lut[int(h * n)]):.3f}" for nm, h in hues))
-        if mask_name:
-            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_satchroma   # noqa: F401  (Qt-free, shared with the tool core)
 
 
 def _mask_name(doc, mid) -> Optional[str]:
@@ -636,21 +504,19 @@ class _SatChromaApplyWorker(QObject):
     """Runs the full-resolution SatChroma processing off the GUI thread."""
     finished = pyqtSignal(bool, str, object)  # ok, error_message, result_array
 
-    def __init__(self, source: np.ndarray, mode_index: int, lut: np.ndarray,
+    def __init__(self, source: np.ndarray, preset: dict,
                  mask: Optional[np.ndarray] = None):
         super().__init__()
-        self._source     = source
-        self._mode_index = mode_index
-        self._lut        = lut
-        self._mask       = mask
+        self._source = source
+        self._preset = preset
+        self._mask   = mask
 
     def run(self):
         try:
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            from setiastro.saspro.tool_cores.satchroma import SPEC
             img3 = self._source[:, :, :3] if self._source.ndim == 3 else self._source
-            if self._mode_index == 0:
-                out = _apply_saturation_hsv(img3.copy(), self._lut)
-            else:
-                out = _apply_chroma_lab(img3.copy(), self._lut)
+            out = SPEC.core(img3, self._preset, ToolContext())
 
             if self._mask is not None:
                 m = self._mask
@@ -1079,9 +945,10 @@ class SatChromaTool(QDialog):
             return  # already running
 
         try:
-            lut        = self._build_lut()
+            preset     = {"mode": self.combo_mode.currentIndex(),
+                          "strength": self.spin_strength.value(),
+                          "points": self.canvas.get_points()}
             mask       = self._get_full_res_mask()
-            mode_index = self.combo_mode.currentIndex()
 
             self.lbl_status.setText(self.tr("Applying — processing full-resolution image…"))
             self._set_apply_controls_enabled(False)
@@ -1089,7 +956,7 @@ class SatChromaTool(QDialog):
 
             self._apply_thread = QThread(self)
             self._apply_worker = _SatChromaApplyWorker(
-                self._source.copy(), mode_index, lut, mask
+                self._source.copy(), preset, mask
             )
             self._apply_worker.moveToThread(self._apply_thread)
             self._apply_thread.started.connect(
@@ -1125,35 +992,37 @@ class SatChromaTool(QDialog):
             return
 
         try:
-            mode_name = self.combo_mode.currentText().split("(")[0].strip()
             mid = getattr(self.document, "active_mask_id", None) \
                   if self.chk_mask.isChecked() else None
 
-            meta = {
-                "step_name": f"SatChroma — {mode_name}",
-                "command_id": "satchroma",
-                "preset":    self.get_preset(),
-                "mode":      self.combo_mode.currentText(),
-                "strength":  self.spin_strength.value(),
-                "points":    self.canvas.get_points(),
-                "masked":    bool(mid),
-                "mask_id":   mid,
-            }
             self._remember_last_headless_command()
-            self.document.apply_edit(out, metadata=meta,
-                                     step_name=f"SatChroma — {mode_name}")
-            try:
-                _describe_satchroma(self.combo_mode.currentIndex(), self.spin_strength.value(),
-                                    self.canvas.get_points(), self._build_lut(),
-                                    _mask_name(self.document, mid))
-            except Exception:
-                pass
+            self._commit(out, mid)
             self._load_source(out.copy())
             self.lbl_status.setText(self.tr("Applied."))
         except Exception:
             import traceback
             self.lbl_status.setText(self.tr("Apply failed."))
             QMessageBox.critical(self, "SatChroma", traceback.format_exc())
+
+    def _commit(self, out: np.ndarray, mid) -> None:
+        """Commit an already-masked result through the shared apply step."""
+        import dataclasses
+        from setiastro.saspro.ops.apply_result import apply_result
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        from setiastro.saspro.tool_cores.satchroma import SPEC, resolve_params
+        mode_name = self.combo_mode.currentText().split("(")[0].strip()
+        # the dialog has always named its step by the combo text, not the headless label
+        spec = dataclasses.replace(SPEC, step_name=lambda p, masked: f"SatChroma \u2014 {mode_name}")
+        # the keys this dialog's edit has always recorded beyond the standard three
+        extra = {"preset": self.get_preset(),
+                 "mode": self.combo_mode.currentText(),
+                 "strength": self.spin_strength.value(),
+                 "points": self.canvas.get_points(),
+                 "masked": bool(mid),
+                 "mask_id": mid}
+        tc = ToolContext(info={"mask_name": _mask_name(self.document, mid), "edit_metadata": extra})
+        params = resolve_params(self.get_preset())
+        apply_result(self.document, out, spec=spec, params=params, tc=tc, masked=bool(mid))
 
     # ── preset save / load ───────────────────────────────────
 
@@ -1244,88 +1113,12 @@ def apply_satchroma_headless(doc, preset: dict, main_window=None) -> bool:
         points    : list  of [hue_norm, multiplier] pairs
         use_mask  : bool  respect active mask (default True)
     """
-    import numpy as np
-
     if doc is None or getattr(doc, "image", None) is None:
         return False
-
     try:
-        img = np.asarray(doc.image, dtype=np.float32)
-        if img.ndim == 2:
-            img = np.stack([img, img, img], axis=-1)
-        elif img.ndim == 3 and img.shape[2] == 1:
-            img = np.repeat(img, 3, axis=2)
-
-        # Build LUT from preset
-        pts = preset.get("points", _DEFAULT_POINTS)
-        pts = [(float(x), float(y)) for x, y in pts]
-        if not pts:
-            pts = list(_DEFAULT_POINTS)
-
-        lut    = _pchip_lut(pts)
-        scale  = float(preset.get("strength", 1.0))
-        lut = np.clip(lut * scale, Y_MIN, Y_MAX).astype(np.float32)
-
-        mode   = int(preset.get("mode", 0))
-        src3   = img[:, :, :3].copy()
-
-        if mode == 0:
-            out = _apply_saturation_hsv(src3, lut)
-        else:
-            out = _apply_chroma_lab(src3, lut)
-
-        # Mask blend
-        use_mask = bool(preset.get("use_mask", True))
-        if use_mask:
-            mid = getattr(doc, "active_mask_id", None)
-            if mid:
-                masks = getattr(doc, "masks", {}) or {}
-                layer = masks.get(mid)
-                m = np.asarray(getattr(layer, "data", None)) if layer else None
-                if m is not None and m.size > 0:
-                    m = np.clip(m.astype(np.float32), 0.0, 1.0)
-                    if m.ndim == 2:
-                        m = m[:, :, None]
-                    if m.shape[:2] != out.shape[:2]:
-                        yi = np.linspace(0, m.shape[0]-1, out.shape[0]).astype(np.int32)
-                        xi = np.linspace(0, m.shape[1]-1, out.shape[1]).astype(np.int32)
-                        m  = m[yi][:, xi]
-                        if m.ndim == 2:
-                            m = m[:, :, None]
-                    out = (m * out + (1.0 - m) * src3).astype(np.float32)
-
-        out = np.clip(out, 0.0, 1.0).astype(np.float32)
-
-        # Re-attach alpha
-        if img.shape[2] == 4:
-            out = np.concatenate([out, img[:, :, 3:4]], axis=2)
-
-        mode_names = {0: "Saturation (HSV)", 1: "Chroma (Lab)"}
-        mode_name  = mode_names.get(mode, "Saturation")
-        mid        = getattr(doc, "active_mask_id", None) if use_mask else None
-
-        meta = {
-            "command_id": "satchroma",
-            "step_name":  f"SatChroma — {mode_name}",
-            "mode":       mode,
-            "strength":   scale,
-            "points":     pts,
-            "masked":     bool(mid),
-            "mask_id":    mid,
-            "preset":     dict(preset),
-        }
-
-        # Register with main window replay system
-        if main_window is not None and hasattr(main_window, "_last_headless_command"):
-            main_window._last_headless_command = {
-                "command_id": "satchroma",
-                "preset":     preset,
-            }
-
-        doc.apply_edit(out, metadata=meta, step_name=f"SatChroma — {mode_name}")
-        _describe_satchroma(mode, scale, pts, lut, _mask_name(doc, mid))
+        from setiastro.saspro.tool_cores.satchroma import apply_to_document
+        apply_to_document(doc, preset, main_window)
         return True
-
     except Exception:
         import traceback
         traceback.print_exc()

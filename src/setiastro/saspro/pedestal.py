@@ -53,109 +53,10 @@ _MODE_ORDER = ["min", "percentile", "first_nonzero"]
 # ─────────────────────────────────────────────────────────────────────────
 # Pure math (importable / testable, no Qt)
 # ─────────────────────────────────────────────────────────────────────────
-def _prep_float01(img: np.ndarray) -> np.ndarray:
-    """float32 image; gently compress absurd (>1) ranges so 'min-subtract'
-    behaves. No-op for already-normalized data."""
-    a = np.asarray(img)
-    if a.dtype != np.float32:
-        a = a.astype(np.float32, copy=False)
-    if a.size:
-        mx = float(a.max())
-        if mx > 5.0:
-            a = a / mx
-    return a
-
-
-def _pedestal_scalar(ch: np.ndarray, mode: str, pct: float) -> float:
-    """The value to subtract for a single channel (or the whole array in
-    global mode)."""
-    if ch.size == 0:
-        return 0.0
-    if mode == "percentile":
-        return float(np.percentile(ch, float(pct)))
-    if mode == "first_nonzero":
-        pos = ch[ch > 0.0]
-        return float(pos.min()) if pos.size else 0.0
-    # "min" (default / fallback)
-    return float(ch.min())
-
-
-def compute_pedestal(a: np.ndarray, mode: str = "min", pct: float = 0.1,
-                     per_channel: bool = True) -> list[float]:
-    """Return the per-channel (or single global) values that WOULD be
-    subtracted — used for the readout without mutating the image."""
-    a = _prep_float01(a)
-    if a.ndim == 2 or not per_channel:
-        return [_pedestal_scalar(a, mode, pct)]
-    return [_pedestal_scalar(a[..., c], mode, pct) for c in range(a.shape[2])]
-
-
-def remove_pedestal_array(a: np.ndarray, mode: str = "min", pct: float = 0.1,
-                          per_channel: bool = True):
-    """
-    Subtract the chosen pedestal. Preserves shape (2D or 3D), clips to [0,1].
-    Returns (out_float32, subtracted_values, clipped_counts) where
-    clipped_counts[c] is the number of pixels in channel c driven below zero
-    (i.e. clamped to black) by the subtraction.
-    """
-    a = _prep_float01(a)
-
-    if a.ndim == 2:
-        v = _pedestal_scalar(a, mode, pct)
-        out = a - v
-        vals = [v]
-        clipped = [int(np.count_nonzero(a < v))]
-    elif per_channel:
-        out = np.empty_like(a, dtype=np.float32)
-        vals: list[float] = []
-        clipped: list[int] = []
-        for c in range(a.shape[2]):
-            ch = a[..., c]
-            v = _pedestal_scalar(ch, mode, pct)
-            out[..., c] = ch - v
-            vals.append(v)
-            clipped.append(int(np.count_nonzero(ch < v)))
-    else:
-        v = _pedestal_scalar(a, mode, pct)   # one value across all channels
-        out = a - v
-        vals = [v] * a.shape[2]
-        clipped = [int(np.count_nonzero(a[..., c] < v)) for c in range(a.shape[2])]
-
-    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False), vals, clipped
-
-
-def _describe_pedestal(mode: str, pct: float, per_channel: bool, vals, clipped,
-                       total: int, mask_name: str | None = None) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        what = {"percentile": f"P{float(pct):g}",
-                "first_nonzero": "smallest value > 0"}.get(mode, "minimum")
-        if len(vals) <= 1:
-            what += " of the image"
-        elif per_channel:
-            what += " of each channel"
-        else:
-            what += " of the whole image (one p for every channel)"
-        lines = [f"x' = clamp(x − p, 0, 1),   p = {what}"]
-        names = ["R", "G", "B", "A"] if len(vals) > 1 else ["L"]
-        for i, v in enumerate(vals[:len(names)]):
-            s = f"{names[i]}: p = {float(v):.5f}"
-            if clipped is not None and i < len(clipped) and total:
-                n = int(clipped[i])
-                s += f"   {n:,} px below p → 0 ({100.0 * n / total:.3f} %)"
-            lines.append(s)
-        if mask_name:
-            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
-
-
-# Back-compat alias for anything importing the old private name.
-def _remove_pedestal_array(a: np.ndarray) -> np.ndarray:
-    out, _vals, _clip = remove_pedestal_array(a, mode="min", per_channel=True)
-    return out
+from setiastro.saspro.pedestal_math import (  # noqa: F401  (Qt-free math, kept importable from here)
+    _prep_float01, _pedestal_scalar, compute_pedestal, remove_pedestal_array,
+    _describe_pedestal, _remove_pedestal_array,
+)
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -693,33 +594,22 @@ class RemovePedestalDialog(QDialog):
                     pct=float(self.spin_pct.value()),
                     per_channel=self.chk_per_channel.isChecked(),
                 )
-            meta = {
-                "step_name": "Pedestal Removal",
-                "command_id": "pedestal",
-                "preset": self._pedestal_params(),
-                "bit_depth": "32-bit floating point",
-                "is_mono": (self._preview.ndim == 2),
-                "pedestal": {
-                    "mode": self._current_mode(),
-                    "percentile": float(self.spin_pct.value()),
-                    "per_channel": bool(self.chk_per_channel.isChecked()),
-                    "subtracted": [float(v) for v in vals],
-                },
-                # mask bookkeeping (matches Star Stretch)
-                "masked": bool(mid),
-                "mask_id": mid,
-                "mask_name": mname,
-                "mask_blend": "m*out + (1-m)*src",
-            }
-            self.doc.apply_edit(self._preview.copy(), metadata=meta, step_name="Pedestal Removal")
-            try:
-                if self._preview_vals is not None:
-                    _clip, _tot = getattr(self, "_preview_clipped", None) or (None, 0)
-                    _describe_pedestal(self._current_mode(), float(self.spin_pct.value()),
-                                       self.chk_per_channel.isChecked(), list(self._preview_vals),
-                                       _clip, _tot, mname if mid else None)
-            except Exception:
-                pass
+            from setiastro.saspro.ops.apply_result import apply_result
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            from setiastro.saspro.tool_cores.pedestal import SPEC, metadata_for, resolve_params
+            _params = self._pedestal_params()
+            extra = metadata_for(resolve_params(_params), vals, self._preview.ndim == 2)
+            extra["pedestal"]["percentile"] = float(self.spin_pct.value())
+            extra.update({"masked": bool(mid), "mask_id": mid, "mask_name": mname,
+                          "mask_blend": "m*out + (1-m)*src"})   # mask bookkeeping (matches Star Stretch)
+            info = {"edit_metadata": extra, "mask_name": mname}
+            if self._preview_vals is not None:
+                _clip, _tot = getattr(self, "_preview_clipped", None) or (None, 0)
+                info.update(vals=list(self._preview_vals), clipped=_clip, total=_tot)
+            # The preview already has the mask blended in; main=None: this dialog does its
+            # own log / replay bookkeeping below.
+            apply_result(self.doc, self._preview.copy(), spec=SPEC, params=_params,
+                         tc=ToolContext(info=info), masked=bool(mid))
 
             mw = self._find_main_window()
             if mw and hasattr(mw, "_log"):
@@ -1058,32 +948,12 @@ def remove_pedestal(main, target_doc=None, preset: dict | None = None):
     if doc is None or getattr(doc, "image", None) is None:
         return
 
-    p = dict(preset or {})
-    mode = str(p.get("mode", "min")).lower()
-    pct = float(p.get("percentile", p.get("pct", 0.1)))
-    per_channel = bool(p.get("per_channel", True))
-
     try:
-        src = np.asarray(doc.image)
-        out, vals, _clip = remove_pedestal_array(src, mode=mode, pct=pct, per_channel=per_channel)
-        _total = int(src.shape[0] * src.shape[1]) if src.ndim >= 2 else int(src.size)
-        meta = {
-            "step_name": "Pedestal Removal",
-            "command_id": "pedestal",
-            "preset": {"mode": mode, "percentile": pct, "per_channel": per_channel},
-            "bit_depth": "32-bit floating point",
-            "is_mono": (out.ndim == 2),
-            "pedestal": {
-                "mode": mode,
-                "percentile": pct,
-                "per_channel": per_channel,
-                "subtracted": [float(v) for v in vals],
-            },
-        }
-        doc.apply_edit(out, metadata=meta, step_name="Pedestal Removal")
-        _describe_pedestal(mode, pct, per_channel, vals, _clip, _total)
-        if hasattr(main, "_log"):
-            main._log(f"Pedestal Removal ({mode})")
+        from setiastro.saspro.ops.apply_result import run_core_on_document
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        from setiastro.saspro.tool_cores.pedestal import SPEC
+        run_core_on_document(SPEC, doc, dict(preset or {}),
+                             ToolContext(log=getattr(main, "_log", None) or (lambda m: None)))
     except Exception as e:
         try:
             from PyQt6.QtWidgets import QMessageBox

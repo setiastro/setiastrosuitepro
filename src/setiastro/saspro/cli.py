@@ -198,80 +198,6 @@ def _print_top_level_help(stream=None) -> int:
 # ───────────────────────────────────────────────────────────────
 # Existing CC CLI
 # ───────────────────────────────────────────────────────────────
-def _add_common_io(p: argparse.ArgumentParser):
-    p.add_argument("-i", "--input", required=True, help="Input image path")
-    p.add_argument("-o", "--output", required=True, help="Output image path")
-    p.add_argument("--gpu", action=argparse.BooleanOptionalAction, default=True, help="Enable GPU if available")
-
-
-def _add_chunking_opts(p: argparse.ArgumentParser):
-    """
-    Chunking controls for tiled inference.
-    Defaults match current engines.
-    """
-    p.add_argument(
-        "--chunk-size",
-        type=int,
-        default=256,
-        help="Tile size for processing (e.g. 256, 384, 512). Larger = faster but more VRAM/RAM."
-    )
-    p.add_argument(
-        "--overlap",
-        type=int,
-        default=64,
-        help="Tile overlap in pixels to reduce seams (typically chunk_size/4)."
-    )
-
-
-def _add_temp_stretch_opts(p: argparse.ArgumentParser):
-    p.add_argument(
-        "--temp-stretch",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Temporarily stretch linear data before AI processing, then unstretch after."
-    )
-    p.add_argument(
-        "--target-median",
-        type=float,
-        default=0.25,
-        help="Target median used for temporary stretch (default: 0.25)."
-    )
-
-def _add_darkstar_opts(p: argparse.ArgumentParser):
-    p.add_argument(
-        "--star-removal-mode",
-        dest="darkstar_mode",
-        default="unscreen",
-        choices=["unscreen", "additive"],
-        help="DarkStar extraction mode."
-    )
-    p.add_argument(
-        "--processing-path",
-        dest="darkstar_processing_path",
-        default="hybrid_luma_color",
-        choices=["mono_per_channel", "hybrid_luma_color", "color_only"],
-        help="DarkStar processing path."
-    )
-    p.add_argument(
-        "--show-extracted-stars",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Also produce/preserve the extracted-stars result when supported."
-    )
-    p.add_argument(
-        "--edge-padding",
-        type=int,
-        default=64,
-        help="Reflect-padding applied before DarkStar to reduce edge artifacts."
-    )
-    p.add_argument(
-        "--compatibility-mode",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Enable DarkStar GPU compatibility mode."
-    )
-
-
 def _progress_print(done: int, total: int) -> bool:
     pct = int(0 if total <= 0 else (100 * done / total))
     print(f"PROGRESS: {pct}%", flush=True)
@@ -279,135 +205,11 @@ def _progress_print(done: int, total: int) -> bool:
 
 
 def build_cc_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
-        prog="setiastrosuitepro cc",
-        description="SetiAstro Cosmic Clarity (in-process) CLI",
-    )
-    sub = ap.add_subparsers(dest="cmd", required=True)
-
-    p = sub.add_parser("sharpen", help="Sharpen only")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
-                   help="What to sharpen: the stars, everything but the stars, or both.")
-    p.add_argument("--stellar-amount", type=float, default=0.5,
-                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
-    p.add_argument("--nonstellar-amount", type=float, default=0.5,
-                   help="Non-stellar sharpening strength, 0 to 1.")
-    p.add_argument("--nonstellar-psf", type=float, default=3.0,
-                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
-                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
-                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
-    p.add_argument(
-        "--stellar-correct-mode",
-        default="sharpen_only",
-        choices=["sharpen_only", "correct_only", "correct_sharpen"],
-        help="Stellar correction mode: sharpen_only (default), correct_only (aberration correction, no sharpen), "
-             "or correct_sharpen (aberration correction then sharpen)."
-    )
-
-    p = sub.add_parser("correct", help="Aberration correction only (no sharpening)")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-
-    p = sub.add_parser("denoise", help="Denoise only")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--denoise-luma", type=float, default=0.5,
-                   help="Luminance denoise strength, 0 to 1.")
-    p.add_argument("--denoise-color", type=float, default=0.5,
-                   help="Colour denoise strength, 0 to 1.")
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
-                   help="full denoises luminance and colour together; luminance denoises only the "
-                        "luminance and recombines.")
-    p.add_argument("--separate-channels", action="store_true", default=False,
-                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
-                        "--denoise-mode then do nothing.")
-    p.add_argument("--denoise-walking", action="store_true", default=False,
-                   help="Use Walking Noise specialist model instead of standard.")
-    p.add_argument("--denoise-lite", action="store_true", default=False,
-                   help="Use Lite (smaller/faster) denoise model.")
-    
-    p = sub.add_parser("both", help="Sharpen then denoise")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
-                   help="What to sharpen: the stars, everything but the stars, or both.")
-    p.add_argument("--stellar-amount", type=float, default=0.5,
-                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
-    p.add_argument("--nonstellar-amount", type=float, default=0.5,
-                   help="Non-stellar sharpening strength, 0 to 1.")
-    p.add_argument("--nonstellar-psf", type=float, default=3.0,
-                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
-                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
-                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
-    p.add_argument(
-        "--stellar-correct-mode",
-        default="sharpen_only",
-        choices=["sharpen_only", "correct_only", "correct_sharpen"],
-        help="Stellar correction mode for the sharpen pass."
-    )
-    p.add_argument("--denoise-luma", type=float, default=0.5,
-                   help="Luminance denoise strength, 0 to 1.")
-    p.add_argument("--denoise-color", type=float, default=0.5,
-                   help="Colour denoise strength, 0 to 1.")
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
-                   help="full denoises luminance and colour together; luminance denoises only the "
-                        "luminance and recombines.")
-    p.add_argument("--separate-channels", action="store_true", default=False,
-                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
-                        "--denoise-mode then do nothing.")
-    p.add_argument("--denoise-walking", action="store_true", default=False,
-                   help="Use Walking Noise specialist model instead of standard.")
-    p.add_argument("--denoise-lite", action="store_true", default=False,
-                   help="Use Lite (smaller/faster) denoise model.")
-    
-    p = sub.add_parser("superres", help="Super resolution")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    p.add_argument("--scale", type=int, default=2, choices=[2, 3, 4],
-                   help="Upscale factor.")
-
-    p = sub.add_parser("satellite", help="Satellite trail removal")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    p.add_argument("--mode", dest="sat_mode", default="full", choices=["full", "luminance"],
-                   help="full finds trails in all three channels; luminance works on the luminance "
-                        "only, about 3x faster.")
-    p.add_argument("--clip-trail", action=argparse.BooleanOptionalAction, default=True,
-                   help="Set trail pixels to 0, which the stacker's rejection treats as no data. "
-                        "--no-clip-trail fills them in with the AI instead.")
-    p.add_argument("--sensitivity", type=float, default=0.10,
-                   help="Detection threshold, 0.01 to 0.50. Lower catches dimmer trails but may "
-                        "also take bright star edges.")
-    p.add_argument("--skip-save", action="store_true", default=False,
-                   help="Skip saving output if no satellite trail is detected.")
-
-    p = sub.add_parser("darkstar", help="DarkStar star removal")
-    _add_common_io(p)
-    p.add_argument(
-        "--chunk-size",
-        type=int,
-        default=512,
-        help="DarkStar chunk size."
-    )
-    p.add_argument(
-        "--overlap-frac",
-        type=float,
-        default=0.125,
-        help="DarkStar chunk overlap fraction."
-    )
-    _add_darkstar_opts(p)
-
-    return ap
+    # Derived from the specs in tool_specs/cc.py: options, defaults and choices live there.
+    from setiastro.saspro.ops.tool_cli import build_command_parser
+    from setiastro.saspro.tool_specs.cc import CC_COMMANDS
+    return build_command_parser(
+        "setiastrosuitepro cc", "SetiAstro Cosmic Clarity (in-process) CLI", CC_COMMANDS)
 
 
 def _run_cc(argv: list[str]) -> int:
@@ -417,100 +219,19 @@ def _run_cc(argv: list[str]) -> int:
     # is missing -- printing help is exactly when you can least afford that.
     args = build_cc_parser().parse_args(argv)
 
-    from setiastro.saspro.cosmicclarity_headless import run_cosmicclarity_on_file
+    from setiastro.saspro.ops.tool_cli import preset_from_args
+    from setiastro.saspro.tool_specs.cc import CC_BY_COMMAND
+
+    spec = CC_BY_COMMAND.get(args.cmd)
+    if spec is None:
+        raise RuntimeError(f"Unknown cmd: {args.cmd}")
 
     inp = str(Path(args.input))
     out = str(Path(args.output))
-
-    preset = {
-        "gpu": bool(args.gpu),
-        "chunk_size": int(getattr(args, "chunk_size", 256)),
-        "overlap": int(getattr(args, "overlap", 64)),
-        "temp_stretch": bool(getattr(args, "temp_stretch", False)),
-        "target_median": float(getattr(args, "target_median", 0.25)),
-    }
-
-    if args.cmd == "sharpen":
-        preset.update({
-            "mode": "sharpen",
-            "sharpening_mode": args.sharpening_mode,
-            "stellar_amount": args.stellar_amount,
-            "nonstellar_amount": args.nonstellar_amount,
-            "nonstellar_psf": args.nonstellar_psf,
-            "auto_psf": bool(args.auto_psf),
-            "sharpen_channels_separately": bool(args.sharpen_channels_separately),
-            "stellar_correct_mode": str(args.stellar_correct_mode),
-        })
-    elif args.cmd == "correct":
-        preset.update({
-            "mode": "sharpen",
-            "stellar_correct_mode": "correct_only",
-            "sharpening_mode": "Both",
-            "stellar_amount": 0.5,
-            "nonstellar_amount": 0.5,
-            "nonstellar_psf": 3.0,
-            "auto_psf": True,
-            "sharpen_channels_separately": False,
-        })
-    elif args.cmd == "denoise":
-        preset.update({
-            "mode": "denoise",
-            "denoise_luma": args.denoise_luma,
-            "denoise_color": args.denoise_color,
-            "denoise_mode": args.denoise_mode,
-            "separate_channels": bool(args.separate_channels),
-            "denoise_walking": bool(args.denoise_walking),
-            "denoise_lite":    bool(args.denoise_lite),
-        })
-
-    elif args.cmd == "both":
-        preset.update({
-            "mode": "both",
-            "sharpening_mode": args.sharpening_mode,
-            "stellar_amount": args.stellar_amount,
-            "nonstellar_amount": args.nonstellar_amount,
-            "nonstellar_psf": args.nonstellar_psf,
-            "auto_psf": bool(args.auto_psf),
-            "sharpen_channels_separately": bool(args.sharpen_channels_separately),
-            "stellar_correct_mode": str(args.stellar_correct_mode),
-            "denoise_luma": args.denoise_luma,
-            "denoise_color": args.denoise_color,
-            "denoise_mode": args.denoise_mode,
-            "separate_channels": bool(args.separate_channels),
-            "denoise_walking": bool(args.denoise_walking),
-            "denoise_lite":    bool(args.denoise_lite),
-        })
-
-    elif args.cmd == "superres":
-        preset.update({
-            "mode": "superres",
-            "scale": int(args.scale),
-        })
-    elif args.cmd == "satellite":
-        preset.update({
-            "mode": "satellite",
-            "sat_mode": args.sat_mode,
-            "sat_clip_trail": bool(args.clip_trail),
-            "sat_sensitivity": float(args.sensitivity),
-            "sat_skip_save": bool(args.skip_save),
-        })
-    elif args.cmd == "darkstar":
-        preset.update({
-            "mode": "darkstar",
-            "darkstar_mode": str(args.darkstar_mode),
-            "processing_path": str(args.darkstar_processing_path),
-            "show_extracted_stars": bool(args.show_extracted_stars),
-            "chunk_size": int(args.chunk_size),
-            "stride": int(args.chunk_size),  # legacy compatibility with replay/UI
-            "overlap_frac": float(args.overlap_frac),
-            "edge_padding": int(args.edge_padding),
-            "compatibility_mode": bool(args.compatibility_mode),
-        })
-    else:
-        raise RuntimeError(f"Unknown cmd: {args.cmd}")
+    preset = preset_from_args(spec, args)
 
     try:
-        run_cosmicclarity_on_file(inp, out, preset, progress_cb=_progress_print)
+        spec.cli.engine(inp, out, preset, progress_cb=_progress_print)
         return 0
     except RuntimeError as e:
         msg = str(e)

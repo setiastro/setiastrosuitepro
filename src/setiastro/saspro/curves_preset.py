@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import List, Tuple, Dict
 import numpy as np
 import json
-from PyQt6.QtCore import QSettings
 # optional PCHIP (same as editor)
 try:
     from scipy.interpolate import PchipInterpolator as _PCHIP
@@ -256,8 +255,9 @@ def _unwrap_preset_dict(preset: Dict) -> Dict:
 
 _SETTINGS_KEY = "curves/custom_presets_v1"
 
-def _settings() -> QSettings | None:
+def _settings() -> "QSettings | None":
     try:
+        from PyQt6.QtCore import QSettings
         return QSettings()
     except Exception:
         return None
@@ -369,76 +369,13 @@ def delete_custom_preset(name: str) -> bool:
 
 # ---------------------- headless apply ----------------------
 def apply_curves_via_preset(main_window, doc, preset: Dict):
-    import numpy as _np
-    from setiastro.saspro.curves_preset import _unwrap_preset_dict  # self
-    # lazy import to avoid cycle
-    from setiastro.saspro.curve_editor_pro import _apply_mode_any
-
-    img = getattr(doc, "image", None)
-    if img is None:
+    """Headless Curves on `doc` (shortcuts, drops, replay and the command line): the shared core."""
+    if getattr(doc, "image", None) is None:
         return
-
-    core = _unwrap_preset_dict(preset or {})
-
-    arr = _np.asarray(img)
-    if arr.dtype.kind in "ui":
-        arr01 = arr.astype(_np.float32) / _np.iinfo(arr.dtype).max
-    elif arr.dtype.kind == "f":
-        mx = float(arr.max()) if arr.size else 1.0
-        arr01 = (arr / (mx if mx > 1.0 else 1.0)).astype(_np.float32)
-    else:
-        arr01 = arr.astype(_np.float32)
-
-    # -------- MULTI --------
-    if core.get("kind") == "curves_multi" or isinstance(core.get("modes"), dict):
-        modes = _coerce_modes_dict(core.get("modes", {}))
-
-        out01 = arr01
-        used_any = False
-
-        for mode_key in _APPLY_ORDER_KEYS:
-            pts = modes.get(mode_key)
-            if not pts:
-                continue
-            if _is_linear_points_norm(pts):
-                continue
-
-            pts_scene = _points_norm_to_scene(pts)
-            fn = _interpolator_from_scene_points(pts_scene)
-            lut01 = build_curve_lut(fn, size=65536)
-
-            mode_label = _MODE_KEY_TO_LABEL.get(mode_key, "K (Brightness)")
-            out01 = _apply_mode_any(out01, mode_label, lut01)
-            used_any = True
-
-        if not used_any:
-            return
-
-        meta = {
-            "step_name": "Curves",
-            "command_id": "curves",
-            "mode": _MODE_KEY_TO_LABEL.get(str(core.get("active") or "K"), "K (Brightness)"),
-            "preset": dict(core),
-        }
-        doc.apply_edit(out01, metadata=meta, step_name="Curves")
-        try:   # process console: the same lines as the editor's Apply
-            from setiastro.saspro.curve_editor_pro import describe_curves
-            describe_curves(modes, arr01.ndim == 2 or (arr01.ndim == 3 and arr01.shape[2] == 1))
-        except Exception:
-            pass
-        return
-
-    # -------- LEGACY SINGLE --------
-    lut01, mode = _lut_from_preset(core)
-    out01 = _apply_mode_any(arr01, mode, lut01)
-
-    meta = {
-        "step_name": "Curves",
-        "command_id": "curves",
-        "mode": mode,
-        "preset": dict(core),
-    }
-    doc.apply_edit(out01, metadata=meta, step_name="Curves")
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.curves import SPEC
+    run_core_on_document(SPEC, doc, dict(preset or {}), ToolContext())
 
 
 

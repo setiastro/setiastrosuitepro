@@ -259,11 +259,15 @@ class SwapManager:
         self._cache = OrderedDict()
         self._cache_bytes = int(cache_bytes)
         self._cache_used = 0
-        self._cache_lock = threading.Lock()
+        # RLock, not Lock: a garbage-collected document can run its __del__ ->
+        # close() -> delete_state() on THIS thread while it already holds the
+        # lock (GC fires on any allocation inside the `with`). A plain Lock
+        # deadlocked the thread against itself.
+        self._cache_lock = threading.RLock()
 
         # pin counts: swap_id -> int
         self._pins = {}
-        self._pins_lock = threading.Lock()
+        self._pins_lock = threading.RLock()     # see _cache_lock
 
         # bookkeeping
         self._on_disk = set()         # swap_ids we believe have a file

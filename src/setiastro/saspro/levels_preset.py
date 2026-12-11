@@ -39,24 +39,18 @@ def apply_levels_via_preset(ctx, doc, preset: dict):
         white = min(1.0, black + 1e-8)
     mid = float(np.clip(mid, 0.0, 1.0))
 
-    from setiastro.saspro.histogram_transform_pro import apply_histogram_transform_channel
+    import dataclasses
+    from setiastro.saspro.ops.apply_result import apply_result
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.levels import SPEC, resolve_params
 
     img = _ensure_float01(doc.image)
-    out = apply_histogram_transform_channel(img, black, mid, white, channel)
-    out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
-
-    _meta = {
-        "step_name": step_name,
-        "command_id": "levels",
-        "preset": {"black": black, "mid": mid, "white": white, "channel": channel},
-    }
-    doc.apply_edit(out, metadata=_meta, step_name=step_name)
-    try:   # process console: the same lines as the dialog's Apply
-        from setiastro.saspro.histogram_transform_pro import describe_levels
-        describe_levels(black, mid, white, channel,
-                        out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1))
-    except Exception:
-        pass
+    params = resolve_params({"black": black, "mid": mid, "white": white, "channel": channel})
+    tc = ToolContext()
+    out = SPEC.core(img, {"black": black, "mid": mid, "white": white, "channel": channel}, tc)
+    spec = SPEC if step_name == "Levels" else dataclasses.replace(SPEC, step_name=lambda p, m: step_name)
+    tc.is_mono = out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1)
+    apply_result(doc, out, spec=spec, params=params, tc=tc)
 
     # ✅ Track replay payload (matches your system)
     try:

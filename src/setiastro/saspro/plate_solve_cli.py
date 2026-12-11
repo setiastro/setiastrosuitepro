@@ -47,12 +47,9 @@ QT_ORG = "SetiAstro"
 QT_DOMAIN = "setiastrosuite.pro"
 QT_APP = "Seti Astro Suite Pro"
 
-SOLVER_PREF = {
-    "all": "both",
-    "gaia": "gaia_only",
-    "astap": "astap_only",
-    "astrometry": "astrometry_only",
-}
+# The options, their defaults and the settings they map to are described once,
+# in tool_specs/solve.py; the parser and the settings below are derived from it.
+from setiastro.saspro.tool_specs.solve import SOLVE, SOLVER_PREF   # noqa: E402,F401
 
 
 # ── Qt bootstrap ────────────────────────────────────────────────────────────
@@ -126,50 +123,8 @@ def _cli_settings(args):
         except Exception:
             pass
 
-    s.setValue("plate_solver/preference", SOLVER_PREF[args.solver])
-    s.setValue("plate_solver/blind_quads", bool(args.blind))
-    s.setValue("plate_solver/force_blind", bool(args.force_blind))
-    s.setValue("plate_solver/pointing_only", bool(getattr(args, "pointing", False)))
-
-    manual = (args.ra is not None and args.dec is not None)
-    s.setValue("astap/seed_mode", "manual" if manual else "auto")
-    if manual:
-        # --ra is DEGREES. The setting it lands in is read back by
-        # _parse_ra_input_to_deg, which exists for a GUI text box and has to
-        # guess whether what a human typed is hours or degrees:
-        #
-        #     x = float(s); return x if x > 24.0 else x * 15.0
-        #
-        # That guess is right for the dialog -- RA is conventionally written in
-        # hours -- and wrong for a value this CLI already knows is in degrees.
-        # Every target with RA below 24 degrees was being multiplied by 15:
-        #
-        #     M31  at  10.685 deg  ->  160.3 deg   (150 deg off)
-        #     M33  at  23.462 deg  ->  351.9 deg   (328 deg off)
-        #     NGC 253 at 11.888 deg -> 178.3 deg
-        #
-        # The first 1h36m of RA, which is where a good part of the autumn
-        # sky sits. A seed that wrong is worse than none: the spiral search
-        # quarters a patch of sky the field is not in, fails slowly, and only
-        # then falls through to the blind path -- which is exactly the "much
-        # slower than a normal solve" the N.I.N.A. reports describe, appearing
-        # and disappearing with the target.
-        #
-        # Writing hours instead of degrees puts the value in the branch the
-        # parser handles correctly, and is unambiguous by construction: RA in
-        # hours is always <= 24, so there is no guess left to get wrong.
-        # Declination needs no such care -- its parser reads a lone number as
-        # degrees, which it is.
-        s.setValue("astap/manual_ra", str(float(args.ra) / 15.0))
-        s.setValue("astap/manual_dec", str(args.dec))
-    if args.scale is not None:
-        s.setValue("astap/manual_scale_arcsec", float(args.scale))
-
-    s.setValue("astap/seed_radius_mode",
-               "value" if args.radius is not None else "auto")
-    if args.radius is not None:
-        s.setValue("astap/seed_radius_value", float(args.radius))
-    s.setValue("astap/seed_fov_mode", "compute")
+    from setiastro.saspro.ops.tool_cli import apply_settings
+    apply_settings(SOLVE, args, s)
     s.sync()
     return s
 
@@ -709,106 +664,8 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
 # ── parser ──────────────────────────────────────────────────────────────────
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
-        prog="setiastrosuitepro solve",
-        description="Plate-solve images headlessly (in-house Gaia blind/seeded, "
-                    "ASTAP, Astrometry.net).",
-        epilog="Exit codes: 0 all solved, 1 one or more failed, 2 usage/IO "
-               "error.",
-    )
-    ap.add_argument("-i", "--input",
-                    help="Input image, or input directory with --batch.")
-    ap.add_argument("-o", "--output",
-                    help="Output FITS path, or output directory with --batch. "
-                         "Omit with --in-place.")
-    ap.add_argument("--batch", action="store_true",
-                    help="Treat --input as a directory and solve every image "
-                         "in it.")
-    ap.add_argument("--in-place", action="store_true",
-                    help="Write the solved header back over the input file "
-                         "instead of to a new one.")
-
-    g = ap.add_argument_group("solver")
-    g.add_argument("--solver", choices=sorted(SOLVER_PREF), default="all",
-                   help="Which backends to try (default: all, in the usual "
-                        "fallback order).")
-    g.add_argument("--blind", action=argparse.BooleanOptionalAction,
-                   default=True,
-                   help="Use the local quad index when the header carries no "
-                        "RA/Dec (default: on).")
-    g.add_argument("--force-blind", action="store_true",
-                   help="Ignore any RA/Dec in the header and locate the field "
-                        "from the star pattern. Use when the coordinates are "
-                        "wrong rather than missing.")
-    g.add_argument("--stretch-backend", choices=("auto", "numpy", "numba"),
-                   default="auto",
-                   help="Which kernels the internal stretch uses. 'auto' "
-                        "(default) picks numpy for a single image and "
-                        "numba for --batch: the solver performs exactly "
-                        "one stretch per frame, and numba costs ~700ms to "
-                        "import plus JIT compilation to save ~100ms of "
-                        "arithmetic, so it only pays off amortised over "
-                        "many frames. 'numba' forces the JIT kernels, "
-                        "'numpy' forces the plain ones. The solution is "
-                        "identical either way.")
-    g.add_argument("--pointing", action="store_true",
-                   help="Pointing only: solve for centre, scale and rotation "
-                        "and stop there. Skips the SIP distortion fit and "
-                        "detects a few hundred stars instead of over a "
-                        "thousand, which is all a mount needs to centre and "
-                        "a rotator needs to turn. For N.I.N.A., SGP and "
-                        "anything else solving to point a telescope rather "
-                        "than to measure a frame. The CD matrix is identical "
-                        "either way; what is dropped is the polynomial on top "
-                        "of it.")
-
-    g = ap.add_argument_group("manual seed")
-    g.add_argument("--ra", type=float,
-                   help="Seed RA in degrees (requires --dec).")
-    g.add_argument("--dec", type=float,
-                   help="Seed Dec in degrees (requires --ra).")
-    g.add_argument("--scale", type=float,
-                   help="Pixel scale in arcsec/px.")
-    g.add_argument("--radius", type=float,
-                   help="ASTAP cone search radius in degrees (default: auto).")
-
-    g = ap.add_argument_group("sidecar")
-    g.add_argument("--wcs", action="store_true",
-                   help="Also write a .wcs sidecar (header-only FITS) beside "
-                        "the output, the way ASTAP and Astrometry.net do. May "
-                        "be used on its own to solve WITHOUT rewriting the "
-                        "image.")
-    g.add_argument("--wcs-only", action="store_true",
-                   help="Solve and write ONLY the sidecar, leaving the image "
-                        "untouched. Same effect as --wcs with no output, said "
-                        "out loud so a script declares its intent and a "
-                        "contradictory -o is caught rather than obeyed.")
-    g.add_argument("--wcs-path",
-                   help="Explicit path for the sidecar. Single-image mode "
-                        "only; implies --wcs.")
-    g.add_argument("--ini", action="store_true",
-                   help="Also write an ASTAP-style .ini result file (plain "
-                        "KEY=VALUE: PLTSOLVD, CRVAL/CRPIX, the CD matrix). "
-                        "This is what N.I.N.A. and other ASTAP-driven "
-                        "software read back, and it needs no FITS parser. "
-                        "A failed solve still writes PLTSOLVD=F with the "
-                        "reason. May be used on its own.")
-    g.add_argument("--ini-only", action="store_true",
-                   help="Solve and write ONLY the .ini, leaving the image "
-                        "untouched.")
-    g.add_argument("--ini-path",
-                   help="Explicit path for the .ini. Single-image mode only; "
-                        "implies --ini.")
-
-    g = ap.add_argument_group("output")
-    g.add_argument("--json", action="store_true",
-                   help="Emit the result as JSON on stdout. Implies --quiet.")
-    g.add_argument("--quiet", action="store_true",
-                   help="Suppress solver progress; show it only on failure.")
-    g.add_argument("--index-status", action="store_true",
-                   help="Report which blind-solve quad index layers are built, "
-                        "then exit.")
-    return ap
+    from setiastro.saspro.ops.tool_cli import build_parser as _build
+    return _build(SOLVE)
 
 
 def _print_index_status() -> int:

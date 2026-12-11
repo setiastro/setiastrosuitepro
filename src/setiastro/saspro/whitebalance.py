@@ -528,113 +528,15 @@ def build_star_color_ratios_figure(raw_pixels: np.ndarray, after_pixels: np.ndar
     )
     return fig
 
-def apply_manual_white_balance(img: np.ndarray, r_gain: float, g_gain: float, b_gain: float) -> np.ndarray:
-    """Simple per-channel gain, clipped to [0,1]."""
-    if img.ndim != 3 or img.shape[2] != 3:
-        raise ValueError("Manual WB requires RGB image.")
-    out = _to_float01(img).copy()
-    gains = np.array([r_gain, g_gain, b_gain], dtype=np.float32).reshape((1, 1, 3))
-    out = np.clip(out * gains, 0.0, 1.0)
-    return out.astype(np.float32, copy=False)
+from setiastro.saspro.tool_cores.white_balance import (   # noqa: E402  (the shared core, re-exported)
+    apply_manual_white_balance, apply_auto_white_balance,
+)
 
 
-def apply_auto_white_balance(img: np.ndarray, info: Optional[Dict] = None) -> np.ndarray:
-    """
-    Gray-world auto WB: scale each channel so its mean equals the overall mean.
-    info: optional dict filled with the channel means and gains used.
-    """
-    if img.ndim != 3 or img.shape[2] != 3:
-        raise ValueError("Auto WB requires RGB image.")
-    rgb = _to_float01(img)
-    means = np.mean(rgb, axis=(0, 1))
-    overall = float(np.mean(means))
-    means = np.where(means <= 1e-8, 1e-8, means)
-    scale = (overall / means).reshape((1, 1, 3))
-    if info is not None:
-        info.update(means=np.array(means, dtype=np.float64), overall=overall,
-                    gains=np.array(scale, dtype=np.float64).reshape(3))
-    out = np.clip(rgb * scale, 0.0, 1.0)
-    return out.astype(np.float32, copy=False)
+from setiastro.saspro.console_lines import _wb_star_gains   # noqa: F401  (Qt-free, shared with the tool core)
 
 
-def _wb_star_gains(raw: np.ndarray, after: np.ndarray):
-    """Gain the star-based balance put on each channel's star signal above
-    the sky, read off the star samples it already returns (no image pass).
-
-    On a star clipped in no channel, each channel's whole chain (pedestal
-    removal, background neutralization, the balance gain) is one increasing
-    straight line, so the spread between the 25th and 75th percentile star
-    scales by exactly that line's slope. Returns (gains[3], n_stars) or None
-    (too few unclipped stars)."""
-    raw = np.asarray(raw, dtype=np.float64)
-    after = np.asarray(after, dtype=np.float64)
-    if raw.ndim != 2 or raw.shape != after.shape or raw.shape[1] != 3:
-        return None
-    ok = (np.all(np.isfinite(raw), axis=1) & np.all(np.isfinite(after), axis=1)
-          & np.all((raw > 0.005) & (raw < 0.95), axis=1)
-          & np.all((after > 0.005) & (after < 0.95), axis=1))
-    n = int(ok.sum())
-    if n < 8:
-        return None
-    r = np.sort(raw[ok], axis=0)
-    a = np.sort(after[ok], axis=0)
-    i25, i75 = n // 4, (3 * n) // 4
-    dr = r[i75] - r[i25]
-    if np.any(dr <= 1e-9):
-        return None
-    return (a[i75] - a[i25]) / dr, n
-
-
-def _describe_wb(mode: str, p: Dict, *, gains=None, auto_info=None, sigma=None,
-                 auto_sigma=False, star_count=None, raw=None, after=None,
-                 masked=False, fallback=None) -> None:
-    """Write what a committed White Balance computed to the process console.
-    Never raises."""
-    try:
-        from setiastro.saspro.process_console import detail
-        lines = []
-        if fallback:
-            lines.append(str(fallback))
-        if mode == "manual":
-            g = [float(v) for v in gains]
-            lines.append("x' = clip(x · k_c)   (manual gains)")
-            lines.append(f"R ×{g[0]:.4f}   G ×{g[1]:.4f}   B ×{g[2]:.4f}")
-        elif mode == "auto":
-            lines.append("x' = clip(x · k_c),   k_c = mean(all) / mean_c   (gray world)")
-            if auto_info:
-                mu = auto_info["means"]; k = auto_info["gains"]
-                for c, nm in enumerate("RGB"):
-                    lines.append(f"{nm}: mean {float(mu[c]):.5f} → k = {float(k[c]):.4f}")
-                lines.append(f"mean(all) = {float(auto_info['overall']):.5f}")
-        else:
-            use_cm = bool(p.get("use_color_matrix", False))
-            lines.append("x' = clip((x_BN − p)·k_c + p),   k_c = max(s) / s_c")
-            lines.append("x_BN: per-channel pedestal removed and the darkest 50×50 sky box "
-                         "neutralized; p = that box's median; s = median colour of the "
-                         "unclipped stars (r = 3 px circle medians)")
-            if sigma is not None:
-                sg = (f"σ = {float(sigma):g} (auto, picked for ≥ "
-                      f"{int(p.get('auto_sigma_min_stars', DEFAULT_AUTO_SIGMA_MIN_STARS)):,} stars)"
-                      if auto_sigma else f"σ = {float(sigma):g}")
-            else:
-                sg = "σ auto" if auto_sigma else f"σ = {float(p.get('threshold', 50.0)):g}"
-            cm = (f"then 3×3 colour matrix toward the blackbody locus, strength "
-                  f"{float(p.get('matrix_strength', 0.70)) * 100:.0f} %"
-                  if use_cm else "colour matrix off")
-            lines.append(f"{sg} · {cm}")
-            if star_count is not None:
-                lines.append(f"{int(star_count):,} stars sampled")
-            if not use_cm and raw is not None and after is not None:
-                res = _wb_star_gains(raw, after)
-                if res is not None:
-                    k, n = res
-                    lines.append(f"gain on star signal above the sky ({n:,} stars unclipped in "
-                                 f"every channel): R ×{k[0]:.4f}   G ×{k[1]:.4f}   B ×{k[2]:.4f}")
-        if masked:
-            lines.append("blended through the active mask")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_wb   # noqa: F401  (Qt-free, shared with the tool core)
 
 
 # --------------------------------
@@ -671,102 +573,11 @@ def apply_white_balance_to_doc(doc, preset: Optional[Dict] = None):
     Stars are always detected afresh here; a "reuse_cached_sources" key in an
     old preset is ignored.
     """
-    import numpy as np
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.white_balance import SPEC
+    run_core_on_document(SPEC, doc, dict(preset or {}), ToolContext())
 
-    p = dict(preset or {})
-    mode = (p.get("mode") or "star").lower()
-
-    base = np.asarray(doc.image).astype(np.float32, copy=False)
-    if base.ndim != 3 or base.shape[2] != 3:
-        raise ValueError("White Balance requires an RGB image.")
-
-    base_n = _to_float01(base)
-    # What the console is told after the commit (values the run already has).
-    _desc: dict = {"mode": mode}
-
-    try:
-        if mode == "manual":
-            r = float(p.get("r_gain", 1.0))
-            g = float(p.get("g_gain", 1.0))
-            b = float(p.get("b_gain", 1.0))
-            out = apply_manual_white_balance(base_n, r, g, b)
-            _desc["gains"] = (r, g, b)
-
-        elif mode == "auto":
-            _desc["auto_info"] = {}
-            out = apply_auto_white_balance(base_n, _desc["auto_info"])
-
-        else:  # "star"
-            thr = float(p.get("threshold", 50.0))
-            use_cm = bool(p.get("use_color_matrix", False))
-            # Default 0.7 matches the dialog's conservative default, so an
-            # old frozen shortcut with no matrix_strength key behaves exactly
-            # as it did before this setting existed.
-            cm_strength = float(p.get("matrix_strength", 0.70))
-            # Auto-σ waterfall is on by default — removes the manual guess
-            # and the "find too many stars" blowups at low σ.
-            auto_sig = bool(p.get("auto_sigma", True))
-            auto_min = int(p.get("auto_sigma_min_stars", DEFAULT_AUTO_SIGMA_MIN_STARS))
-
-            def _capture_sigma(sig):
-                _desc["sigma"] = float(sig)
-
-            # return_star_colors only adds the star samples the call takes
-            # anyway to its return value (for the console's gain line).
-            out, _count, _overlay, _raw, _after = apply_star_based_white_balance(
-                base_n,
-                threshold=thr,
-                autostretch=False,
-                with_overlay=False,
-                reuse_cached_sources=False,
-                return_star_colors=True,
-                use_color_matrix=use_cm,
-                matrix_strength=cm_strength,
-                auto_sigma=auto_sig,
-                auto_sigma_min_stars=auto_min,
-                on_sigma_resolved=_capture_sigma,
-            )
-            _desc.update(auto_sigma=auto_sig, star_count=_count, raw=_raw, after=_after)
-    except Exception as e:
-        # Fallback: if SEP missing or star detection fails, try Auto WB --
-        # and say so, in the console and in the edit's metadata, rather than
-        # hand back a gray-world balance labelled as a star-based one.
-        if mode == "star":
-            try:
-                _desc = {"mode": "auto", "auto_info": {}}
-                out = apply_auto_white_balance(base_n, _desc["auto_info"])
-            except Exception:
-                raise e
-            fallback_note = f"star-based balance failed ({e}); gray-world auto used instead"
-            print(f"[White Balance] {fallback_note}")
-        else:
-            raise
-    else:
-        fallback_note = None
-
-    # Destination-mask blend (if any)
-    m = _active_mask_array_from_doc(doc)
-    if m is not None:
-        if out.ndim == 3:
-            m3 = m[..., None].astype(np.float32, copy=False)   # broadcasts over RGB
-        else:
-            m3 = m.astype(np.float32, copy=False)
-        base_for_blend = _to_float01(np.asarray(doc.image).astype(np.float32, copy=False))
-        out = base_for_blend * (1.0 - m3) + out * m3
-
-    meta = {"step_name": "White Balance", "preset": p}
-    if fallback_note:
-        meta["white_balance_fallback"] = fallback_note
-    doc.apply_edit(
-        out.astype(np.float32, copy=False),
-        metadata=meta,
-        step_name="White Balance" if not fallback_note else "White Balance (gray-world fallback)",
-    )
-    try:
-        _d = dict(_desc)
-        _describe_wb(_d.pop("mode"), p, masked=m is not None, fallback=fallback_note, **_d)
-    except Exception:
-        pass
 
 def apply_pivot_gain(img: np.ndarray, med: np.ndarray, gains: np.ndarray) -> np.ndarray:
     # img: HxWx3 float32 in [0,1]
@@ -1647,63 +1458,32 @@ class WhiteBalanceDialog(QDialog):
                     np.asarray(self.doc.image).astype(np.float32, copy=False)
                 )
 
-                # Captured by on_sigma_resolved so we can log / drive the UI
-                # with the σ the waterfall actually settled on.
-                resolved: dict = {"sigma": thr}
-                def _capture_sigma(sig: float):
-                    resolved["sigma"] = float(sig)
-
                 # reuse_cached_sources=True lets the dialog's open-time
                 # detection (either Preview or Show-Preview, which both ran
                 # via detect_stars_for_wb and populated the module cache)
                 # satisfy this call without a second SEP waterfall. The
-                # backend only honors the cache when image shape + σ match,
-                # and in auto mode it keys off the resolved σ, so this is a
-                # safe reuse — not a stale-cache hazard.
-                result = apply_star_based_white_balance(
-                    base,
-                    threshold=thr,
-                    autostretch=False,
-                    with_overlay=False,          # the overlay is discarded here
-                    reuse_cached_sources=True,
-                    return_star_colors=True,
-                    use_color_matrix=use_cm,     # ← pass through
-                    matrix_strength=cm_strength,
-                    auto_sigma=auto_sigma,
-                    on_sigma_resolved=_capture_sigma,
-                )
-                # Record the σ actually used — matters for Replay Last when
+                # backend only honors the cache when image shape + sigma match,
+                # and in auto mode it keys off the resolved sigma, so this is a
+                # safe reuse, not a stale-cache hazard. A detection failure
+                # raises here (no gray-world fallback in the dialog).
+                from setiastro.saspro.ops.apply_result import active_mask_array, apply_result
+                from setiastro.saspro.ops.tool_registry import ToolContext
+                from setiastro.saspro.tool_cores.white_balance import SPEC as _WB_SPEC
+                tc = ToolContext(settings={"reuse_cached_sources": True, "no_fallback": True})
+                out = _WB_SPEC.core(base, preset, tc)
+                desc = tc.info["desc"]
+                # The sigma the waterfall actually settled on (the threshold when it never reported one).
+                desc.setdefault("sigma", thr)
+                # Record the sigma actually used: matters for Replay Last when
                 # Auto was on, so the replay reproduces the same waterfall-
                 # picked value even if the user is on a different field now.
-                preset["resolved_threshold"] = float(resolved["sigma"])
+                preset["resolved_threshold"] = float(desc["sigma"])
+                star_count = desc["star_count"]
+                raw_colors, after_colors = desc["raw"], desc["after"]
 
-                # Expected: (out, count, overlay, raw_colors, after_colors)
-                if len(result) < 5:
-                    raise RuntimeError(
-                        "Star-based WB did not return star color arrays. "
-                        "Ensure return_star_colors=True is supported."
-                    )
-
-                out, star_count, _overlay, raw_colors, after_colors = result
-
-                # Optional destination-mask blend, same as headless path
-                m = _active_mask_array_from_doc(self.doc)
-                if m is not None:
-                    m3 = m[..., None].astype(np.float32, copy=False)   # broadcasts over RGB
-                    base_for_blend = _to_float01(
-                        np.asarray(self.doc.image).astype(np.float32, copy=False)
-                    )
-                    out = base_for_blend * (1.0 - m3) + out * m3
-
-                # Commit to the document, including the preset in metadata
-                self.doc.apply_edit(
-                    out.astype(np.float32, copy=False),
-                    metadata={"step_name": "White Balance", "preset": preset},
-                    step_name="White Balance",
-                )
-                _describe_wb("star", preset, sigma=resolved["sigma"], auto_sigma=auto_sigma,
-                             star_count=star_count, raw=raw_colors, after=after_colors,
-                             masked=m is not None)
+                # Destination-mask blend and the commit, including the preset in metadata
+                m = active_mask_array(self.doc)
+                apply_result(self.doc, out, spec=_WB_SPEC, params=preset, base=base, mask=m, tc=tc)
 
                 # Record for Replay Last Action (using the same preset we just stored in metadata)
                 _record_preset_for_replay(preset)

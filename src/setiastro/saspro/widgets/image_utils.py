@@ -7,8 +7,8 @@ Provides common numpy <-> QImage conversion functions.
 from __future__ import annotations
 
 import numpy as np
-from PyQt6.QtGui import QImage, QPixmap
-from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
+# Qt is imported inside the QImage functions below, so the array helpers (and the tool
+# cores that use them) load without PyQt6.
 
 
 def ensure_contiguous(arr: np.ndarray) -> np.ndarray:
@@ -46,6 +46,8 @@ def numpy_to_qimage(arr: np.ndarray, normalize: bool = True) -> QImage:
     Returns:
         QImage in appropriate format
     """
+    from PyQt6.QtGui import QImage, QPixmap
+    from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
     if arr is None:
         raise ValueError("Input array is None")
     
@@ -117,6 +119,8 @@ def numpy_to_qpixmap(arr: np.ndarray, normalize: bool = True) -> QPixmap:
     Returns:
         QPixmap
     """
+    from PyQt6.QtGui import QImage, QPixmap
+    from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
     return QPixmap.fromImage(numpy_to_qimage(arr, normalize))
 
 
@@ -137,6 +141,8 @@ def float_to_qimage_rgb8(arr: np.ndarray) -> QImage:
     Returns:
         QImage in RGB888 format
     """
+    from PyQt6.QtGui import QImage, QPixmap
+    from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
     f = np.asarray(arr, dtype=np.float32)
     if f.ndim == 2:
         f = np.stack([f, f, f], axis=-1)
@@ -163,6 +169,8 @@ def qimage_to_numpy(qimg: QImage) -> np.ndarray:
     Returns:
         numpy array in RGB format (H, W, 3) or grayscale (H, W)
     """
+    from PyQt6.QtGui import QImage, QPixmap
+    from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
     # Convert to a standard format
     fmt = qimg.format()
     

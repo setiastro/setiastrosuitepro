@@ -42,14 +42,6 @@ _SCNR_MODE_LABELS = {
     "max": QT_TRANSLATE_NOOP("RemoveGreen", "Max of other two"),
     "min": QT_TRANSLATE_NOOP("RemoveGreen", "Min of other two"),
 }
-def _compute_neutral(r: np.ndarray, b: np.ndarray, mode: str) -> np.ndarray:
-    if mode == "max":
-        return np.maximum(r, b)
-    elif mode == "min":
-        return np.minimum(r, b)
-    # default "avg"
-    return (r + b) * 0.5
-
 _CHANNEL_INDEX = {"R": 0, "G": 1, "B": 2}
 _CHANNEL_LABELS = {
     "R": QT_TRANSLATE_NOOP("RemoveGreen", "Red"),
@@ -59,81 +51,10 @@ _CHANNEL_LABELS = {
     "M": QT_TRANSLATE_NOOP("RemoveGreen", "Magenta"),
     "Y": QT_TRANSLATE_NOOP("RemoveGreen", "Yellow"),
 }
-# CMY channels are just RGB SCNR applied in inverted space:
-#   Cyan    = inverted Red
-#   Magenta = inverted Green
-#   Yellow  = inverted Blue
-_CMY_TO_RGB = {"C": "R", "M": "G", "Y": "B"}
-_VALID_CHANNELS = ("R", "G", "B", "C", "M", "Y")
-
-def _apply_scnr_rgb(rgb: np.ndarray, amount: float, mode: str = "avg",
-                    preserve_lightness: bool = True, channel: str = "G",
-                    stats: dict | None = None) -> np.ndarray:
-    """
-    SCNR channel suppression (default target: Green):
-      C' = C - amount * max(0, C - neutral)
-    where C is the target channel and neutral is avg/max/min of the OTHER
-    two channels, per `mode`.
-
-    If preserve_lightness=True:
-      compute per-pixel scale s = Y_before / Y_after (Rec.709 luma),
-      cap s so that no channel exceeds 1.0, and multiply ALL channels by s.
-    """
-    rgb = np.clip(rgb.astype(np.float32, copy=False), 0.0, 1.0)
-    R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-
-    ch = (channel or "G").upper()
-    if ch not in _VALID_CHANNELS:
-        ch = "G"
-
-    # For CMY targets: invert → suppress complementary RGB channel → invert back
-    inverted = ch in _CMY_TO_RGB
-    if inverted:
-        rgb_work = 1.0 - rgb
-        eff_ch = _CMY_TO_RGB[ch]
-    else:
-        rgb_work = rgb
-        eff_ch = ch
-
-    ci = _CHANNEL_INDEX[eff_ch]
-    others = [i for i in (0, 1, 2) if i != ci]
-    A  = rgb_work[..., others[0]]
-    Bc = rgb_work[..., others[1]]
-    C  = rgb_work[..., ci]
-
-    # neutral comparator from the other two channels
-    neutral = _compute_neutral(A, Bc, mode)
-    excess  = np.maximum(0.0, C - neutral)
-    if stats is not None:
-        # pixels whose target channel sits above neutral, i.e. the ones changed
-        stats["n_above"] = int(np.count_nonzero(excess > 0.0))
-        stats["n_px"] = int(excess.size)
-    C_new   = np.clip(C - float(np.clip(amount, 0.0, 1.0)) * excess, 0.0, 1.0)
-
-    out = rgb_work.astype(np.float32, copy=True)
-    out[..., ci] = C_new
-
-    if inverted:
-        out = np.clip(1.0 - out, 0.0, 1.0)
-
-    if not preserve_lightness:
-        return out
-
-    # ---- preserve perceived lightness (scale ALL channels equally) ----
-    wR, wG, wB = 0.2126, 0.7152, 0.0722
-    Y_before = wR * R + wG * G + wB * B
-    Y_after  = wR * out[..., 0] + wG * out[..., 1] + wB * out[..., 2]
-
-    eps   = 1e-8
-    scale = Y_before / np.maximum(Y_after, eps)
-
-    # highlight safety: prevent any channel from exceeding 1.0 after scaling
-    maxc  = np.max(out, axis=2)  # current per-pixel max channel
-    cap   = np.where(maxc > 0.0, 1.0 / np.maximum(maxc, eps), 1.0)
-    scale = np.minimum(scale, cap)
-
-    out = np.clip(out * scale[..., None], 0.0, 1.0)
-    return out
+from setiastro.saspro.tool_cores.remove_green import (   # noqa: E402  (the shared core, re-exported)
+    apply_scnr_rgb as _apply_scnr_rgb, compute_neutral as _compute_neutral,
+    CMY_TO_RGB as _CMY_TO_RGB, VALID_CHANNELS as _VALID_CHANNELS,
+)
 
 # ---------- headless core ----------
 def remove_green_headless(
@@ -143,18 +64,17 @@ def remove_green_headless(
     preserve_lightness: bool = True,
     channel: str = "G",
 ):
-    _dbg = np.asarray(getattr(doc, "image", None))
-    print(f"[RG headless] shape={getattr(_dbg, 'shape', None)} "
-          f"amount={amount} mode={mode} channel={channel} preserve={preserve_lightness}")
     """
     Run SCNR on doc.image (RGB only), blend with active mask if present, push as undoable edit.
     """
+    _dbg = np.asarray(getattr(doc, "image", None))
+    print(f"[RG headless] shape={getattr(_dbg, 'shape', None)} "
+          f"amount={amount} mode={mode} channel={channel} preserve={preserve_lightness}")
     if doc is None or getattr(doc, "image", None) is None:
         return
 
     src = np.asarray(doc.image)
-    rgb = _ensure_rgb(src)
-    if rgb is None:
+    if _ensure_rgb(src) is None:
         try:
             doc.apply_edit(src.astype(np.float32, copy=False),
                            metadata={"step_name": "Remove Green (no-op non-RGB)"},
@@ -163,99 +83,15 @@ def remove_green_headless(
             pass
         return
 
-    amt = float(max(0.0, min(1.0, amount)))
-    mode = (mode or "avg").lower()
-    if mode not in ("avg", "max", "min"):
-        mode = "avg"
-    ch = (channel or "G").upper()
-    if ch not in _VALID_CHANNELS:
-        ch = "G"
-
-    scnr_stats: dict = {}
-    processed = _apply_scnr_rgb(rgb, amt, mode=mode,
-                                preserve_lightness=preserve_lightness,
-                                channel=ch, stats=scnr_stats)
-
-    # put processed back into original shape if source had >=3 channels
-    if src.ndim == 3 and src.shape[2] > 3:
-        out = src.astype(np.float32, copy=True)
-        out[..., :3] = processed
-    else:
-        out = processed
-
-    # mask-aware blend (mask from destination doc)
-    m = _active_mask_array_from_doc(doc)
-    if m is not None:
-        h, w = out.shape[:2]
-        if m.shape != (h, w):
-            if cv2 is not None:
-                m = cv2.resize(m, (w, h), interpolation=cv2.INTER_NEAREST)
-            else:
-                yi = (np.linspace(0, m.shape[0]-1, h)).astype(np.int32)
-                xi = (np.linspace(0, m.shape[1]-1, w)).astype(np.int32)
-                m = m[yi][:, xi]
-        if out.ndim == 3:
-            m = np.repeat(m[:, :, None], out.shape[2], axis=2)
-        src_f = _to_float01(src)
-        out = np.clip(src_f * (1.0 - m) + out * m, 0.0, 1.0)
-
-    step_label = f"SCNR (Remove {_CHANNEL_LABELS[ch]})"
-    meta = {
-        "step_name": step_label,
-        "command_id": "remove_green",
-        "preset": {
-            "amount": amt,
-            "mode": mode,
-            "preserve_lightness": bool(preserve_lightness),
-            "channel": ch,
-        },
-        "remove_green": {
-            "amount": amt,
-            "mode": mode,
-            "preserve_lightness": bool(preserve_lightness),
-            "mode_label": _SCNR_MODE_LABELS.get(mode, "Average"),
-            "channel": ch,
-            "channel_label": _CHANNEL_LABELS[ch],
-        },
-        "bit_depth": "32-bit floating point",
-        "is_mono": (out.ndim == 2),
-    }
-    doc.apply_edit(out.astype(np.float32, copy=False), metadata=meta, step_name=step_label)
-    _describe_scnr(ch, amt, mode, bool(preserve_lightness), scnr_stats, m is not None)
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.remove_green import SPEC
+    run_core_on_document(SPEC, doc, {"amount": amount, "mode": mode,
+                                     "preserve_lightness": preserve_lightness,
+                                     "channel": channel}, ToolContext())
 
 
-def _describe_scnr(ch: str, amt: float, mode: str, preserve: bool, stats: dict,
-                   masked: bool) -> None:
-    """Write the SCNR that was committed to the process console. Never raises."""
-    try:
-        from setiastro.saspro.process_console import detail
-        inverted = ch in _CMY_TO_RGB
-        eff = _CMY_TO_RGB.get(ch, ch)
-        a, b = [n for n in "RGB" if n != eff]
-        neutral = {"avg": f"({a} + {b})/2", "max": f"max({a}, {b})",
-                   "min": f"min({a}, {b})"}[mode]
-        lines = []
-        if inverted:
-            lines.append(f"{_CHANNEL_LABELS[ch]} = SCNR of {eff} on the inverted image: "
-                         f"x → 1 − x, suppress {eff}, invert back")
-        lines.append(f"{eff}' = {eff} − a·max(0, {eff} − n),   n = {neutral}   "
-                     f"(neutral: {mode})")
-        if preserve:
-            lines.append("then R,G,B × s,  s = min(Y / Y', 1 / max(R', G', B')),  "
-                         "Y = 0.2126 R + 0.7152 G + 0.0722 B   (lightness kept)")
-        lines.append(f"a = {amt:.2f} · preserve lightness {'on' if preserve else 'off'}"
-                     + (" · blended through the active mask" if masked else ""))
-        n_px = int(stats.get("n_px", 0))
-        if n_px > 0 and "n_above" in stats:
-            n = int(stats["n_above"])
-            where = f"{eff} above n" if not inverted else f"inverted {eff} above n"
-            if amt > 0.0:
-                lines.append(f"{n:,} pixels changed ({100.0 * n / n_px:.2f} %): {where}")
-            else:
-                lines.append(f"a = 0: nothing removed ({n:,} pixels had {where})")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_scnr   # noqa: F401  (Qt-free, shared with the tool core)
 
 # ---------- dialog ----------
 class RemoveGreenDialog(QDialog):
