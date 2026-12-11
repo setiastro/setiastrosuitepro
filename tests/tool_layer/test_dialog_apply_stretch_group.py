@@ -338,6 +338,50 @@ def test_levels_dialog_apply(env, mask):
     assert main._last_headless_command["preset"]["black"] == pytest.approx(0.01)
     assert {"step_name", "command_id", "preset"} <= set(doc._meta_log[0])
     dlg.close()
+# ── satchroma ───────────────────────────────────────────────────────────────
+
+SAT_TUNED = {"strength": 1.8}
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+def test_satchroma_dialog_apply(env, mask):
+    from setiastro.saspro.satchroma_tool import SatChromaTool
+    from setiastro.saspro.tool_cores.satchroma import apply_to_document
+    _, dm = env
+    main = _make_stub(dm)
+    main._last_headless_command = None            # satchroma records replay on the FIRST top-level window with this
+    from PyQt6.QtWidgets import QApplication      # (stubs of other tests can still be alive: hide them from it)
+    for w in QApplication.instance().topLevelWidgets():
+        if w is not main and hasattr(w, "_last_headless_command"):
+            w._last_headless_command = None
+            delattr(w, "_last_headless_command")
+    doc = _new_doc(dm, f"dlg-sat-{mask}", mask)
+    depth0 = len(doc.get_undo_stack())
+    dlg = SatChromaTool(dm, doc, parent=main)
+    dlg.spin_strength.setValue(SAT_TUNED["strength"])
+    dlg.chk_mask.setChecked(True)
+    dlg.btn_apply.click()
+    assert _wait(lambda: len(doc.get_undo_stack()) > depth0), "Apply never finished"
+    assert len(doc.get_undo_stack()) == depth0 + 1
+    assert not _gone(dlg)
+
+    ref = _new_doc(dm, f"hl-sat-{mask}", mask)
+    apply_to_document(ref, dlg.get_preset())
+    # The dialog has always named its step by the combo text ("Saturation"), the
+    # headless path by the full label ("Saturation (HSV)"); both prefix "SatChroma — Saturation".
+    assert doc.last_undo_name() == "SatChroma — Saturation"
+    assert ref.last_undo_name() == GOLDEN["satchroma:tuned"]["last_undo_name"]
+    assert ref.last_undo_name().startswith(doc.last_undo_name())
+    assert np.allclose(doc.image, ref.image, atol=1e-5)
+    if mask:
+        w = doc.image.shape[1]
+        assert np.allclose(doc.image[:, w // 2:], _frame()[:, w // 2:], atol=1e-6)
+    assert main._last_headless_command["command_id"] == "satchroma"
+    meta = doc._meta_log[0]
+    assert {"step_name", "command_id", "preset", "mode", "strength", "points", "masked", "mask_id"} <= set(meta), \
+        sorted(meta)
+    assert meta["masked"] is mask and meta["strength"] == pytest.approx(1.8)
+    dlg.close()
 # ── curves ──────────────────────────────────────────────────────────────────
 
 CURVES_SIMPLE = {"kind": "curves_multi", "version": 2, "active": "K",
@@ -538,3 +582,65 @@ def test_curves_headless_core_result_is_unchanged(env, name):
     ref = _headless(dm, "curves", preset, f"core-{name}", False)
     assert np.abs(ref.image - _core_result(_frame(), preset)).max() <= 1e-6
     assert np.abs(ref.image - _dev_pipeline(_frame(), preset)).max() > 2 * DLG_ATOL
+
+
+SAT_PRESETS = [{"strength": 1.8},
+               {"mode": 1, "strength": 1.3, "points": [[0, 1], [0.5, 2], [1, 1]], "use_mask": False},
+               {"mode": 0, "points": [(0.0, 1.0), (0.3, 0.2), (1.0, 1.0)]}]
+
+
+@pytest.mark.parametrize("mask", [False, True], ids=["nomask", "mask"])
+@pytest.mark.parametrize("preset", SAT_PRESETS, ids=["strength", "chroma-points-nomask", "points"])
+def test_satchroma_headless_records_what_dev_recorded(env, preset, mask):
+    """apply_satchroma_via_preset: dev's edit metadata keys, the preset exactly as given in the
+    metadata and in the replay record (no normalising), the step name and undo name."""
+    from setiastro.saspro.satchroma_preset import apply_satchroma_via_preset
+    from setiastro.saspro.tool_cores.satchroma import _DEFAULT_POINTS
+    _, dm = env
+    main = _make_stub(dm)
+    main._last_headless_command = None
+    doc = _new_doc(dm, f"hl-sat-meta-{mask}", mask)
+    import copy
+    given = copy.deepcopy(preset)
+    assert apply_satchroma_via_preset(main, doc, preset) is True
+    meta = doc._meta_log[0]
+    # expected, computed the way origin/dev's apply_satchroma_headless built it
+    mode = int(given.get("mode", 0))
+    pts = [(float(x), float(y)) for x, y in given.get("points", _DEFAULT_POINTS)]
+    use_mask = bool(given.get("use_mask", True))
+    mid = "m1" if (mask and use_mask) else None
+    names = {0: "Saturation (HSV)", 1: "Chroma (Lab)"}
+    assert meta["mode"] == mode and meta["strength"] == float(given.get("strength", 1.0))
+    assert meta["points"] == pts
+    assert meta["masked"] is bool(mid) and meta["mask_id"] == mid
+    assert meta["preset"] == given and meta["command_id"] == "satchroma"
+    assert meta["step_name"] == f"SatChroma — {names[mode]}" == doc.last_undo_name()
+    assert main._last_headless_command == {"command_id": "satchroma", "preset": given}
+    assert main.remembered == []        # the window records replay itself, as before
+
+
+def test_satchroma_dialog_apply_on_mono_with_mask_reports_an_error_box(env, monkeypatch):
+    """Mono has no colour to adjust: dev showed a critical box (an OpenCV error); the masked case
+    must show a clear one too, not a broadcast error, and must not edit the document."""
+    from PyQt6.QtWidgets import QMessageBox
+    from setiastro.saspro.masks_core import MaskLayer
+    from setiastro.saspro.satchroma_tool import SatChromaTool
+    _, dm = env
+    boxes = []
+    monkeypatch.setattr(QMessageBox, "critical", staticmethod(lambda *a, **k: boxes.append(a[2] if len(a) > 2 else "")))
+    mono = np.ascontiguousarray(_frame()[..., 0])
+    doc = dm.open_array(mono, {}, "dlg-sat-mono")
+    h, w = mono.shape
+    m = np.zeros((h, w), np.float32)
+    m[:, : w // 2] = 1.0
+    doc.masks["m1"] = MaskLayer(id="m1", name="half", data=m)
+    doc.active_mask_id = "m1"
+    depth0 = len(doc.get_undo_stack())
+    main = _make_stub(dm)
+    dlg = SatChromaTool(dm, doc, parent=main)
+    dlg.chk_mask.setChecked(True)
+    dlg.btn_apply.click()
+    assert _wait(lambda: bool(boxes)), "no error box"
+    assert "broadcast" not in boxes[0] and "colour" in boxes[0]
+    assert len(doc.get_undo_stack()) == depth0
+    dlg.close()

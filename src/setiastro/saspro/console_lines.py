@@ -13,6 +13,7 @@ A tool's commit adds its own `_describe_*` helpers below (moved out of its dialo
 from __future__ import annotations
 
 import sys
+from typing import Optional
 from typing import Dict
 
 import numpy as np
@@ -374,6 +375,30 @@ def _describe_scnr(ch: str, amt: float, mode: str, preserve: bool, stats: dict,
                 lines.append(f"{n:,} pixels changed ({100.0 * n / n_px:.2f} %): {where}")
             else:
                 lines.append(f"a = 0: nothing removed ({n:,} pixels had {where})")
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _describe_satchroma(mode: int, strength: float, points, lut: np.ndarray,
+                        mask_name: Optional[str] = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        if int(mode) == 0:
+            lines = ["HSV: S' = clamp(S × k(H), 0, 1),   V and H kept"]
+        else:
+            lines = ["Lab: (a*, b*)' = k(h) × (a*, b*),   h = atan2(b*, a*) / 2π,   L* kept"]
+        lines.append(f"k(h) = clamp(PCHIP through the hue points × {float(strength):.2f}, 0, 3)")
+        pts = ", ".join(f"{float(x):.3f}→{float(y):.2f}" for x, y in points)
+        lines.append(f"{len(points)} hue points: {pts}")
+        n = len(lut) - 1
+        if int(mode) == 0:
+            hues = (("R", 0.0), ("Y", 1 / 6), ("G", 2 / 6), ("C", 3 / 6), ("B", 4 / 6), ("M", 5 / 6))
+        else:   # Lab hue angles are not the HSV primaries: name them by angle
+            hues = tuple((f"{60 * i}°", i / 6) for i in range(6))
+        lines.append("k at   " + "   ".join(f"{nm} {float(lut[int(h * n)]):.3f}" for nm, h in hues))
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
         detail(*lines)
     except Exception:
         pass

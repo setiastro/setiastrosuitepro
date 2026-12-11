@@ -956,33 +956,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Colour ──────────────────────────────────────────────────────────────────
 
-def _run_satchroma(doc, p, ctx):
-    _need_colour(doc, "Saturation / Chroma")
-    p = dict(p)
-    m = str(p.get("mode", 0)).strip().lower()
-    modes = {"0": 0, "saturation": 0, "hsv": 0, "1": 1, "chroma": 1, "lab": 1}
-    if m not in modes:
-        raise ToolFailed(f"Saturation / Chroma: --mode must be saturation or chroma, got {p.get('mode')!r}")
-    p["mode"] = modes[m]
-    _check_points(p.get("points"), "Saturation / Chroma --points", hi=(1.0, 3.0))
-    from setiastro.saspro.satchroma_tool import apply_satchroma_headless
-    if not apply_satchroma_headless(doc, p, None):
-        raise ToolFailed("Saturation / Chroma failed (its error is printed above)")
-
-
-_register(Tool(
-    "satchroma", "Saturation / Chroma",
-    "hue-selective saturation (HSV) or chroma (Lab) adjustment.",
-    _run_satchroma, [
-        Param("mode", "str", "saturation", "saturation (HSV) or chroma (Lab)."),
-        Param("strength", "float", 1.0, "Scales the whole curve (1 = as given).", min=0.0, max=3.0),
-        Param("points", "json", "flat", "Hue curve [[hue, multiplier], ...]: hue 0..1 (0 red, 1/6 yellow, "
-              "1/3 green, 1/2 cyan, 2/3 blue, 5/6 magenta, 1 red), multiplier 0..3 (1 = unchanged). "
-              "Default: flat at 1."),
-    ], aliases=["saturation", "saturation_chroma", "sat_chroma"],
-    notes="Mono images are refused: there is no colour to adjust."))
-
-
 # ── Detail and contrast ─────────────────────────────────────────────────────
 
 def _run_clahe(doc, p, ctx):
