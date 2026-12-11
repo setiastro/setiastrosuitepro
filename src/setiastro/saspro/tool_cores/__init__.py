@@ -23,6 +23,7 @@ TOOL_MODULES: tuple[str, ...] = (
     "curves",
     "pedestal",
     "abe",
+    "background_neutral",
 )
 
 for _name in TOOL_MODULES:

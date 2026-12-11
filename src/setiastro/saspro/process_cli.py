@@ -983,30 +983,6 @@ _register(Tool(
     notes="Mono images are refused: there is no colour to adjust."))
 
 
-def _run_background_neutral(doc, p, ctx):
-    _need_colour(doc, "Background Neutralization")
-    if str(p.get("mode") or "auto").lower() == "rect" and p.get("rect_norm") is None:
-        raise ToolFailed("Background Neutralization: --mode rect needs --rect [x, y, width, height]")
-    r = p.get("rect_norm")
-    if r is not None:
-        if not (isinstance(r, (list, tuple)) and len(r) == 4
-                and all(isinstance(c, (int, float)) and 0.0 <= c <= 1.0 for c in r)):
-            raise ToolFailed("Background Neutralization: --rect must be [x, y, width, height], each 0..1")
-    from setiastro.saspro.backgroundneutral import apply_background_neutral_to_doc
-    apply_background_neutral_to_doc(doc, p)
-
-
-_register(Tool(
-    "background_neutral", "Background Neutralization",
-    "make the sky background neutral grey.",
-    _run_background_neutral, [
-        Param("mode", "choice", "auto", "auto finds a dark background box itself; rect uses --rect.",
-              choices=["auto", "rect"]),
-        Param("rect_norm", "json", "none", "Background-only box for --mode rect: [x, y, width, height] as "
-              "fractions 0..1 of the image.", flag="--rect"),
-    ], aliases=["bn", "background_neutralization", "backgroundneutral"]))
-
-
 def _run_white_balance(doc, p, ctx):
     _need_colour(doc, "White Balance")
     doc.metadata.pop("white_balance_fallback", None)

@@ -221,3 +221,41 @@ def _describe_abe(info: dict, bg, job: dict, masked: bool) -> None:
         detail(*lines)
     except Exception:
         pass
+
+
+def _describe_bn(info: dict, how: str, masked: bool) -> None:
+    """Write what a committed neutralization computed to the process console.
+    `info` is what background_neutralize_rgb(..., info=) filled; `how` says
+    where the sample box came from. Never raises."""
+    try:
+        x, y, w, h = info["rect"]
+        ped = info.get("pedestal")
+        med = info["box_median"]
+        g = info["gain"]
+        t = float(info["target"])
+        lines = []
+        if info.get("pedestal_removed", True) and ped is not None:
+            lines.append("x₁ = clip(x − min_c)   then   x' = clip(1 − (1 − x₁)·g_c),"
+                         "   g_c = (1 − t)/(1 − m_c),  t = mean(m_R, m_G, m_B)")
+        else:
+            lines.append("x' = clip(1 − (1 − x)·g_c),   g_c = (1 − t)/(1 − m_c),"
+                         "  t = mean(m_R, m_G, m_B)")
+        lines.append(f"sample box {w:,}×{h:,} px at x={x:,}, y={y:,} ({how});"
+                     f"  m_c = box median after pedestal removal")
+        for c, nm in enumerate("RGB"):
+            s = f"{nm}: "
+            if ped is not None:
+                s += f"pedestal {float(ped[c]):.5f}   "
+            s += f"m = {float(med[c]):.5f}   g = {float(g[c]):.5f}"
+            lines.append(s)
+        after = [1.0 - (1.0 - float(med[c])) * float(g[c]) for c in range(3)]
+        if all(abs(a - t) < 1e-6 for a in after):
+            s = f"box sky median → t = {t:.5f} in all three channels"
+        else:   # a gain hit its 0..10 cap
+            s = ("box sky median → " + "  ".join(
+                f"{nm} {a:.5f}" for nm, a in zip("RGB", after)) + f"  (target {t:.5f})")
+        detail_tail = "; blended through the active mask" if masked else ""
+        lines.append(s + detail_tail)
+        detail(*lines)
+    except Exception:
+        pass

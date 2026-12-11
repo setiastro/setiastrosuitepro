@@ -233,6 +233,60 @@ def _dispose(app, dlg):
     app.processEvents()
 
 
+# ------------------------------------------------- Background Neutralization
+BN_RECTS = [[0.25, 0.25, 0.25, 0.25], [0.0, 0.5, 0.5, 0.25]]
+
+
+def _bn_image():
+    img = _rgb(seed=3)
+    return np.clip(img * np.array([1.0, 0.8, 1.3], np.float32) + 0.02, 0, 1).astype(np.float32)
+
+
+def _bn_dialog(mod, rig, rect_norm):
+    dlg = mod.BackgroundNeutralizationDialog(rig.main, rig.doc)
+    dlg.seed_from_preset({"mode": "rect", "rect_norm": rect_norm})
+    return dlg
+
+
+@pytest.mark.parametrize("masked", [False, True], ids=["nomask", "mask"])
+@pytest.mark.parametrize("rect", BN_RECTS, ids=["a", "b"])
+def test_background_neutral_dialog(app, boxes, rect, masked):
+    from setiastro.saspro import backgroundneutral as new
+    img = _bn_image()
+    rig = Rig(img, masked=masked)
+    dlg = _bn_dialog(new, rig, rect)
+    assert dlg.get_preset() == {"mode": "rect", "rect_norm": rect}
+    _click(dlg, "Apply Neutralization")
+    app.processEvents()
+    out = np.array(rig.doc.image, copy=True)
+    meta = dict(rig.doc.metadata)
+    rp = _replay(rig)
+    _check_one_step(rig, "Background Neutralization")
+    assert meta.get("step_name") == "Background Neutralization"
+    assert rp["command_id"] == "background_neutral"
+    assert rp["preset"]["rect_norm"] == rect and rp["preset"]["mode"] == "rect"
+    assert (rig.main._last_headless_command or {}).get("command_id") == "background_neutral"
+    assert not rig.extra
+
+    ref = Rig(img, masked=masked)
+    odlg = _bn_dialog(old_module("backgroundneutral"), ref, rect)
+    _click(odlg, "Apply Neutralization")
+    app.processEvents()
+    assert ref.steps == 1
+    np.testing.assert_allclose(out, ref.doc.image, atol=ATOL, rtol=0)
+    # what the old edit recorded about the box is still recorded
+    assert "rect" in ref.doc.metadata
+    assert tuple(meta.get("rect", ())) == tuple(ref.doc.metadata["rect"]), \
+        "the dialog's edit metadata lost the sample box ('rect')"
+    head = _headless("background_neutral", {"mode": "rect", "rect_norm": rect}, img, masked=masked)
+    np.testing.assert_allclose(out, head.doc.image, atol=ATOL, rtol=0)
+    if masked:
+        w = img.shape[1] // 2
+        np.testing.assert_allclose(out[:, w:], img[:, w:], atol=ATOL)
+    _dispose(app, dlg)
+    _dispose(app, odlg)
+
+
 # --------------------------------------------------------------------- ABE
 def _block_spread(img):
     """How far the large-scale background is from flat: std of 8x8 block medians of the luma."""
