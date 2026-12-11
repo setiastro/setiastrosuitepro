@@ -954,39 +954,6 @@ def _check_points(v, what: str, lo=(0.0, 0.0), hi=(1.0, 1.0)):
 
 # ── Background ──────────────────────────────────────────────────────────────
 
-def _run_abe(doc, p, ctx):
-    pts = p.get("manual_points")
-    if pts is not None:
-        import numpy as np
-        h, w = np.asarray(doc.image).shape[:2]
-        _check_points(pts, "ABE --points", hi=(float(w - 1), float(h - 1)))
-    from setiastro.saspro.abe_preset import apply_abe_via_preset
-    # The background model, when asked for, arrives as a new document through
-    # main.docman.open_array; the run writes it beside the output.
-    apply_abe_via_preset(ctx.main, doc, p)
-
-
-_register(Tool(
-    "abe", "Automatic Background Extraction",
-    "fit and remove a smooth background gradient.",
-    _run_abe, [
-        Param("degree", "int", 2, "Polynomial degree of the background model (0 = RBF surface only).",
-              min=0, max=6),
-        Param("samples", "int", 120, "Background sample points.", min=20, max=100000),
-        Param("downsample", "int", 6, "Fit at 1/N resolution.", min=1, max=64),
-        Param("patch", "int", 15, "Sample patch size in pixels.", min=5, max=151),
-        Param("rbf", "bool", True, "Add an RBF surface for local structure."),
-        Param("rbf_smooth", "float", 1.0, "RBF smoothing.", min=0.0),
-        Param("correction_mode", "choice", "subtract", "subtract for additive gradients (light pollution), "
-              "divide for multiplicative ones (vignetting).", choices=["subtract", "divide"]),
-        Param("make_background_doc", "bool", False, "Also write the background model, as "
-              "<output name>_<model name>.<ext>.", flag="--save-background"),
-        Param("manual_points", "json", "none", "Sample at these [[x, y], ...] image pixels instead of "
-              "choosing points automatically.", flag="--points"),
-    ], aliases=["automatic_background_extraction", "background_extraction"],
-    notes="The multi-scale gradient option (preset key \"multiscale\") can be given through --preset."))
-
-
 # ── Colour ──────────────────────────────────────────────────────────────────
 
 def _run_satchroma(doc, p, ctx):

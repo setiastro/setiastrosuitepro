@@ -59,3 +59,9 @@ def test_exact_metadata_replaces_everything():
     meta, step = doc.calls[0]
     assert meta == {"step_name": "ABE", "abe": {"degree": 2}}
     assert step == "ABE (deg=2)"
+
+
+def test_abe_dialog_apply_imports_resolve():
+    """_finish_apply imports these at run time; a rename would only fail in the GUI."""
+    from setiastro.saspro.tool_cores.abe import SPEC
+    assert SPEC.id == "abe" and SPEC.migrated

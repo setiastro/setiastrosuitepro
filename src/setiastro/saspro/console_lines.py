@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import sys
 
+import numpy as np
+
 
 def detail(*lines) -> None:
     """process_console.detail when the GUI has loaded the console; otherwise a no-op."""
@@ -107,6 +109,115 @@ def _describe_halo(level: int, linear: bool, shape, masked: bool) -> None:
         ]
         if masked:
             lines.append("active mask m:  out = out·m + x·(1 − m)")
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _describe_abe(info: dict, bg, job: dict, masked: bool) -> None:
+    """Write a committed ABE run to the process console: the model, the
+    correction formula with its numbers, samples, fit residuals, and the
+    model's range per channel. `info` is what abe_run / the multiscale stage
+    filled in; `bg` the linear background model. Never raises."""
+    try:
+        p = job.get("abe", {})
+        mono = bool(info.get("mono", False))
+        names = ["L"] if mono else ["R", "G", "B"]
+        deg = int(info.get("degree", p.get("degree", 0)))
+        use_rbf = bool(info.get("use_rbf", p.get("use_rbf", False)))
+        lines = []
+        model = []
+        if deg > 0:
+            model.append(f"degree-{deg} polynomial ({int(info.get('poly_terms', 0))} terms)")
+        if use_rbf:
+            model.append(f"RBF (multiquadric, smoothing {float(info.get('rbf_smooth', 0.0)):.3f}·N)")
+        fit = f"fitted on a 1/{int(info.get('downsample', 1))}-size copy"
+        if info.get("prestretch"):
+            fit += ", unlinked stretch to median 0.25 for the fit, then back to linear"
+        lines.append("BG = " + (" + ".join(model) if model else "0 (no model stage on)") + ", " + fit)
+        med = info.get("median")
+        if info.get("correction_mode") == "divide":
+            lines.append("x' = (x / (BG / med BG)) · k,  med BG = "
+                         f"{float(info.get('bg_median', 0.0)):.5f},  k = {float(info.get('rescale', 1.0)):.5f}"
+                         + (f" keeps the median at {float(med):.5f}" if med is not None else ""))
+        else:
+            lines.append(f"x' = x − BG + c,  c = med x − med(x − BG) = {float(info.get('offset', 0.0)):+.5f}"
+                         + (f" (median kept at {float(med):.5f})" if med is not None else ""))
+        tail = []
+        if float(info.get("lift", 0.0)) > 0.0:
+            tail.append(f"lifted +{float(info['lift']):.5f} so the minimum is 0")
+        if "compress" in info:
+            tail.append(f"scaled ×{float(info['compress']):.5f} about the median "
+                        f"so the maximum ({float(info.get('compress_max', 0.0)):.5f}) lands on 1")
+        if tail:
+            lines.append("then " + "; ".join(tail))
+        if deg > 0 or use_rbf:
+            n_poly = info.get("poly_points")
+            smp = info.get("poly_sampler") or {}
+            if info.get("poly_manual"):
+                s = f"samples: {int(n_poly or 0):,} manual points"
+                given = info.get("manual_given")
+                if given is not None and int(given) != int(n_poly or 0):
+                    s += f" ({int(given) - int(n_poly or 0):,} of {int(given):,} fell in an exclusion)"
+            elif n_poly is not None and smp:
+                s = (f"samples: {int(n_poly):,} from {int(smp.get('cells', 0)):,} grid cells "
+                     f"({int(smp.get('excluded', 0)):,} inside exclusions, "
+                     f"{int(smp.get('merged', 0)):,} merged or dropped"
+                     + (", coarse-grid fallback" if smp.get("fallback") else "") + ")")
+            elif n_poly is not None:
+                s = f"samples: {int(n_poly):,}"
+            else:
+                s = "samples:"
+            s += f", median of a {int(info.get('patch_size', 0))} px patch each"
+            if use_rbf and info.get("rbf_points") is not None:
+                s += f"; RBF {int(info['rbf_points']):,} points"
+            lines.append(s)
+            res = []
+            for key, label in (("poly_rms", "polynomial"), ("rbf_rms", "RBF")):
+                v = info.get(key)
+                if v:
+                    vals = v[:1] if mono else v[:3]
+                    res.append(label + " " + "  ".join(f"{n} {float(x):.5f}" for n, x in zip(names, vals)))
+            if res:
+                lines.append("fit RMS at the samples" + (" (stretched units)" if info.get("prestretch") else "")
+                             + ": " + ";  ".join(res))
+        if bg is not None:
+            b = np.asarray(bg)
+            # The model is smooth: an 8 px grid plus the last row and column
+            # (where a gradient peaks) gives its range without a full pass.
+            rows = np.unique(np.r_[0:b.shape[0]:8, b.shape[0] - 1])
+            cols = np.unique(np.r_[0:b.shape[1]:8, b.shape[1] - 1])
+            bs = b[np.ix_(rows, cols)]
+            for c, nm in enumerate(names):
+                plane = bs if bs.ndim == 2 else bs[..., c]
+                lo, hi = float(np.nanmin(plane)), float(np.nanmax(plane))
+                lines.append(f"{nm}: BG {lo:.5f} … {hi:.5f}   (gradient removed {hi - lo:.5f})")
+        ms = info.get("ms")
+        if info.get("ms_failed"):
+            lines.append(f"multiscale stage failed ({info['ms_failed']}); the result above was kept")
+        elif ms and "mean_abs_delta" in ms:
+            lo_b, hi_b = ms.get("band_lo"), ms.get("band_hi")
+            band = f"layer {lo_b}" if lo_b == hi_b else f"layers {lo_b}–{hi_b}"
+            lines.append(f"multiscale: x' = x / g, median re-anchored per channel;  g = exp(Σ {band}"
+                         + (" + residual" if ms.get("residual") else "")
+                         + " of an à trous decomposition of log x, base σ "
+                         f"{float(ms.get('base_sigma', 1.0)):g} px), smoothed σ {float(ms.get('smooth', 0.0)):g} px")
+            k = float(ms.get("protect_k", 0.0))
+            prot = ("protection off" if not np.isfinite(k) else
+                    f"protection above median + {k:g}σ (σ = 1.4826·MAD), grow "
+                    f"{int(ms.get('protect_grow', 0))} px, blur {float(ms.get('sig_blur', 0.0)):g} px")
+            if "protected" in ms:
+                prot += f" ({100.0 * float(ms['protected']):.1f} % of pixels protected)"
+            lines.append(f"strength {float(ms.get('strength', 1.0)):.2f} · {prot} · estimated on the "
+                         f"{ms.get('estimate', 'corrected')} image"
+                         + (" (per channel)" if ms.get("per_channel") else " (luminance)"))
+            gr = ms.get("grad_range") or []
+            gnames = names if (ms.get("per_channel") and len(gr) == len(names)) else ["g"]
+            lines.append("g range " + "   ".join(
+                f"{n} {lo:.4f} … {hi:.4f}" for n, (lo, hi) in zip(gnames, gr))
+                + f"   ·  mean |Δx| {float(ms['mean_abs_delta']):.5f}")
+        if masked:
+            lines.append("blended through the active mask: m·x' + (1 − m)·x")
         detail(*lines)
     except Exception:
         pass
