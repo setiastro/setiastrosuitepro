@@ -19,6 +19,9 @@ SEARCH_ALIASES = {
     "act_ghs": ("GHS", "UHS"),
     # Halo Blaster is a mode of Blemish Blaster, not a tool of its own
     "act_blemish": ("Halo Blaster",),
+    # The star removal engines, each also in its family's window
+    "act_remove_stars": ("StarNet", "Dark Star", "StarXTerminator"),
+    "actCosmicUI": ("Dark Star",),
 }
 
 

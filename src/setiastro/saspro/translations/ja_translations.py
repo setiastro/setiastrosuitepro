@@ -26231,3 +26231,38 @@ _ADDITIONS_2026_12_11_HALO_BLASTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (星の除去)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': 'シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、または Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)。選択したモードの設定だけが表示されます。',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': 'アクティブな画像のシャープ化、ノイズ除去、超解像、星の除去。',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': 'Dark Star でアクティブな画像から星を除去します (このウィンドウはクリックした画像ウィンドウに追従します)。結果は画像を置き換えます (元に戻すで戻せます)。アクティブなマスクがある場合、変更はその白い部分に限定されます。Dark Star の実行は開始後にキャンセルできません。',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': '星のみの画像の計算方法。星なしの結果はどちらでも同じです。unscreen: スクリーン ブレンドで星を戻す場合用。additive: 元画像 − 星なしで、加算ブレンドで戻す場合用。',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': '隣接するタイルの重なり (チャンクサイズに対する割合)。高いほど継ぎ目がよく隠れますが、遅くなります。既定値は 12.5% です。',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': '処理前に画像の周囲に追加し、処理後に切り取る鏡像の境界 (ピクセル)。端の星もきれいに除去されます。既定値は 64 です。',
+        'Star Removal Mode:': '星の除去モード:',
+        'Processing Path:': '処理経路:',
+        'Mono AI per channel': 'チャネルごとのモノクロ AI',
+        'Hybrid Luma + Color (best balance)': 'ハイブリッド 輝度 + カラー (最良のバランス)',
+        'Color AI only': 'カラー AI のみ',
+        'Show Extracted Stars': '抽出した星を表示',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': '除去した星も新しい画像 (名前の末尾が _stars) として開き、後で「星を追加」で戻せるようにします。',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': '一度に処理するタイルを減らします。遅くなりますが GPU メモリの使用量が減ります。GPU エラーやメモリ不足エラーで失敗する場合はオンにしてください。',
+        'Chunk Size (power of two):': 'チャンクサイズ (2 のべき乗):',
+        'Overlap (%):': '重なり (%):',
+        'Edge Padding:': '端のパディング:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': 'キャンバスにドラッグすると、この設定のままの「星を削除」(DarkStar) ショートカットを作成します。\n画像に直接ドロップするとヘッドレスで適用します。',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'ツールを選択してください:\n• SyQon Starless には SyQon のモデルまたは SyQon のスタンドアロンプログラムが必要です (どちらもそのウィンドウから設定します)。\n• StarNet には別途 StarNet プログラムが必要です。\n• CosmicClarity Dark Star は SASpro 独自の AI モデルを使用します。Cosmic Clarity のモードとしても使えます。\n• StarXTerminator には RC-Astro の rc-astro プログラムが必要です。RC-Astro ツールを StarXTerminator タブで開きます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

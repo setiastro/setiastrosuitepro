@@ -13833,6 +13833,96 @@ Lite: ndogo zaidi na ya haraka zaidi, maelezo kidogo pungufu.</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Ukubwa kwa pixel wa vigae ambavyo AI huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache; jaribu 128 au 192 kwenye GPU za 4 GB. 512 ni chaguo-msingi (256 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (Kuondoa Nyota)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), au Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>Sharpen, denoise, super-resolution na kuondoa nyota kwa picha amilifu.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Ondoa nyota kwenye picha inayotumika kwa Dark Star (dirisha hili hufuata dirisha la picha unalobofya). Matokeo hubadilisha picha (Tendua huirudisha), na maski inayotumika huzuia mabadiliko kwenye maeneo yake meupe. Uendeshaji wa Dark Star hauwezi kughairiwa ukishaanza.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>Jinsi picha ya nyota pekee inavyokokotolewa; matokeo ya starless ni yale yale kwa njia yoyote. unscreen: kwa kurudisha nyota kwa mchanganyiko wa Screen. additive: asili ukitoa starless, kwa kurudisha kwa mchanganyiko wa Add.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>Kiasi ambacho tiles jirani huingiliana, kama asilimia ya Ukubwa wa Kipande. Juu zaidi huficha mishono vizuri zaidi lakini ni polepole zaidi. 12.5% ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>Mpaka ulioakisiwa kwa pixel unaoongezwa kuzunguka picha kabla ya kuchakata na kukatwa baadaye, ili nyota kwenye kingo ziondolewe kwa usafi. 64 ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>Hali ya Kuondoa Nyota:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>Njia ya Uchakataji:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>AI ya Mono kwa kila chaneli</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>Mseto wa Luma + Rangi (uwiano bora)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>AI ya Rangi pekee</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>Onyesha Nyota Zilizotolewa</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>Pia hufungua nyota zilizoondolewa kama picha mpya (jina linaloishia na _stars), ili kuziongeza tena baadaye kwa Ongeza Nyota.</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>Huchakata vigae vichache kwa wakati mmoja. Polepole zaidi, lakini hutumia kumbukumbu kidogo ya GPU; iwashe ikiwa uendeshaji unashindwa kwa hitilafu ya GPU au ya kumbukumbu kuisha.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>Ukubwa wa Kipande (kipeo cha mbili):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>Mwingiliano (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>Padding ya Ukingo:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Ondoa Nyota (DarkStar) yenye mipangilio hii hasa.
+Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -70930,6 +71020,18 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
     <message>
       <source>Select rc-astro Executable</source>
       <translation>Chagua Faili Inayotekelezeka ya rc-astro</translation>
+    </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Chagua zana:
+• SyQon Starless inahitaji modeli ya SyQon au programu ya kujitegemea ya SyQon (zote huwekwa kutoka kwenye dirisha lake).
+• StarNet inahitaji programu tofauti ya StarNet.
+• CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.
+• StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.</translation>
     </message>
   </context>
   <context>

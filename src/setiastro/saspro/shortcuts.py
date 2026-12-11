@@ -1580,6 +1580,14 @@ class PresetDragHandle(QToolButton):
             "Drag onto empty canvas to create a shortcut with the current settings, "
             "or drop it on an image to apply them to that image."))
 
+    def set_command(self, command_id: str, tooltip: str | None = None):
+        """Make later drags carry another command, for a dialog whose mode
+        belongs to another tool (Cosmic Clarity's Dark Star mode drags a
+        Remove Stars shortcut)."""
+        self._command_id = str(command_id)
+        if tooltip:
+            self.setToolTip(tooltip)
+
     def mousePressEvent(self, e: QMouseEvent):
         if e.button() == Qt.MouseButton.LeftButton:
             self._press_pos = e.position().toPoint()

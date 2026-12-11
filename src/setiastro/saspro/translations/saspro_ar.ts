@@ -13793,6 +13793,96 @@ Lite: أصغر وأسرع، بتفاصيل أقل قليلًا.</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>حجم البلاطات بالبكسل التي يعالجها الذكاء الاصطناعي في كل مرة. أكبر = حدود فاصلة أقل؛ جرّب 128 أو 192 على بطاقات GPU بسعة 4 GB. الافتراضي 512 (256 مع DirectML، الذي يستخدم 256 كحد أقصى أيًا كانت القيمة المضبوطة).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (إزالة النجوم)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها). تُعرض إعدادات الوضع المختار فقط.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>التوضيح وإزالة الضوضاء والدقة الفائقة وإزالة النجوم للصورة النشطة.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>إزالة النجوم من الصورة النشطة باستخدام Dark Star (تتبع هذه النافذة نافذة الصورة التي تنقرها). تستبدل النتيجة الصورة (يعيدها «تراجع»)، ويقصر القناع النشط التغيير على مناطقه البيضاء. لا يمكن إلغاء تشغيل Dark Star بعد بدئه.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>طريقة حساب صورة النجوم فقط؛ والنتيجة الخالية من النجوم هي نفسها في الحالتين. unscreen: لإعادة النجوم بدمج Screen. additive: الأصلية ناقص الخالية من النجوم، لإعادتها بدمج Add.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>حجم البلاطات بالبكسل التي يعالجها النموذج في كل مرة. أكبر = حدود فاصلة أقل. الافتراضي 1024 (512 مع DirectML، الذي يستخدم 256 كحد أقصى أيًا كانت القيمة المضبوطة).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>مقدار تداخل البلاطات المتجاورة، كنسبة مئوية من «حجم القطعة». الأعلى يخفي الدرزات أفضل لكنه أبطأ. الافتراضي 12.5%.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>حد معكوس بالبكسل يُضاف حول الصورة قبل المعالجة ويُقص بعدها، فتُزال النجوم عند الحواف بشكل نظيف. الافتراضي 64.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>وضع إزالة النجوم:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>مسار المعالجة:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>ذكاء اصطناعي أحادي لكل قناة</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>النصوع الهجين + اللون (أفضل توازن)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>ذكاء اصطناعي للون فقط</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>إظهار النجوم المستخرجة</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>يفتح أيضاً النجوم المُزالة كصورة جديدة (ينتهي اسمها بـ _stars)، لإعادتها لاحقاً عبر «إضافة نجوم».</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>يعالج بلاطات أقل في كل مرة. أبطأ، لكنه يستخدم ذاكرة GPU أقل؛ فعّله إذا فشل التشغيل بخطأ GPU أو نفاد الذاكرة.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>حجم الكتلة (قوة للعدد اثنين):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>التداخل (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>حشوة الحواف:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>اسحب إلى مساحة العمل لإنشاء اختصار لإزالة النجوم (DarkStar) بهذه الإعدادات بالضبط.
+أفلت مباشرة على صورة لتطبيقها دون واجهة.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -71655,6 +71745,18 @@ No: the image goes to StarNet as it is.</source>
     <message>
       <source>Select rc-astro Executable</source>
       <translation>تحديد الملف التنفيذي لـ rc-astro</translation>
+    </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>اختر أداة:
+• يحتاج SyQon Starless إلى نموذج SyQon أو برنامج SyQon المستقل (يُعدّ كلاهما من نافذته).
+• يحتاج StarNet إلى برنامج StarNet المنفصل.
+• يستخدم CosmicClarity Dark Star نماذج الذكاء الاصطناعي الخاصة بـ SASpro، وهو أيضًا وضع من أوضاع Cosmic Clarity.
+• يحتاج StarXTerminator إلى برنامج rc-astro من RC-Astro، ويفتح أدوات RC-Astro على تبويب StarXTerminator.</translation>
     </message>
   </context>
   <context>

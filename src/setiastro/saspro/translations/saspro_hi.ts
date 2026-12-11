@@ -13857,6 +13857,96 @@ Lite: छोटा और तेज़, थोड़ा कम विवरण�
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>AI एक बार में जितनी टाइलें संसाधित करता है उनका आकार, पिक्सेल में। बड़ा = कम सीवन; 4 GB GPU पर 128 या 192 आज़माएँ। 512 डिफ़ॉल्ट है (DirectML के साथ 256, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (तारा हटाना)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), या Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>सक्रिय छवि के लिए शार्पन, डीनोइज़, सुपर-रिज़ॉल्यूशन और तारा हटाना।</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Dark Star से सक्रिय छवि के तारे हटाएँ (यह विंडो उस छवि विंडो का अनुसरण करती है जिस पर आप क्लिक करते हैं)। परिणाम छवि को बदल देता है (पूर्ववत करने से वापस आती है), और सक्रिय मास्क बदलाव को अपने सफ़ेद क्षेत्रों तक सीमित रखता है। Dark Star का रन शुरू होने के बाद रद्द नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>केवल-तारे छवि की गणना कैसे होती है; स्टारलेस परिणाम दोनों तरह से एक जैसा होता है। unscreen: स्क्रीन ब्लेंड से तारे वापस जोड़ने के लिए। additive: मूल माइनस स्टारलेस, ऐड ब्लेंड से वापस जोड़ने के लिए।</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>उन टाइलों का पिक्सेल में आकार जिन्हें मॉडल एक बार में प्रोसेस करता है। बड़ा = कम सीवन। 1024 डिफ़ॉल्ट है (DirectML के साथ 512, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>पड़ोसी टाइलें कितना ओवरलैप करती हैं, चंक आकार के प्रतिशत के रूप में। अधिक सीम को बेहतर छिपाता है लेकिन धीमा है। 12.5% डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>प्रोसेसिंग से पहले छवि के चारों ओर जोड़ा गया और बाद में क्रॉप किया गया मिरर बॉर्डर, पिक्सेल में, ताकि किनारों के तारे साफ़ हटें। 64 डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>तारा हटाने का मोड:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>प्रोसेसिंग पथ:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>प्रति चैनल मोनो AI</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>हाइब्रिड ल्यूमा + कलर (सर्वश्रेष्ठ संतुलन)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>केवल कलर AI</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>निकाले गए तारे दिखाएं</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>हटाए गए तारों को भी एक नई छवि (नाम _stars पर समाप्त) के रूप में खोलता है, ताकि बाद में तारे जोड़ें से वापस जोड़ा जा सके।</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>एक बार में कम टाइलें संसाधित करता है। धीमा, पर कम GPU मेमोरी उपयोग करता है; यदि कोई रन GPU या मेमोरी-समाप्ति त्रुटि से विफल हो तो इसे चालू करें।</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>चंक आकार (दो की घात):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>ओवरलैप (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>किनारा पैडिंग:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>इन्हीं सटीक सेटिंग्स के साथ तारे हटाएं (DarkStar) शॉर्टकट बनाने के लिए कैनवास पर खींचें।
+इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -70515,6 +70605,18 @@ No: the image goes to StarNet as it is.</source>
     <message>
       <source>Select rc-astro Executable</source>
       <translation>rc-astro एक्ज़ीक्यूटेबल चुनें</translation>
+    </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>एक टूल चुनें:
+• SyQon Starless को एक SyQon मॉडल या SyQon का स्टैंडअलोन प्रोग्राम चाहिए (दोनों उसकी विंडो से सेट होते हैं)।
+• StarNet को अलग StarNet प्रोग्राम चाहिए।
+• CosmicClarity Dark Star SASpro के अपने AI मॉडल का उपयोग करता है। यह Cosmic Clarity का एक मोड भी है।
+• StarXTerminator को RC-Astro का rc-astro प्रोग्राम चाहिए, और यह RC-Astro टूल्स को StarXTerminator टैब पर खोलता है।</translation>
     </message>
   </context>
   <context>

@@ -123,10 +123,12 @@ def newest_checkpoint(kind: str) -> str:
     return ""
 
 
-def _ds_start_ckpt(saved: str, kind: str) -> str:
+def _ds_start_ckpt(saved: str, kind: str, picked_t: float = 0.0) -> str:
     """Dark Star's starting checkpoint (Frank 12-10: "i can try the latest mono and color"): the remembered one,
     unless training has written a newer checkpoint since, or it is no longer a model of this slot (d1 / d2 were one
-    mixed net, DS* the AI5Net trials; a file outside the runs folder is his own pick and stays)."""
+    mixed net, DS* the AI5Net trials; a file outside the runs folder is his own pick and stays).
+    picked_t (12-11, Frank: "try like the model at step 2000 and compare it to any other"): when the pick was last
+    run. "Since" counts from then, not from the file's own date, so an earlier step chosen on purpose stays."""
     new = newest_checkpoint(kind)
     if not saved or not os.path.isfile(saved):
         return new
@@ -137,7 +139,7 @@ def _ds_start_ckpt(saved: str, kind: str) -> str:
     in_poc = norm(saved).startswith(norm(DARKSTAR_POC_RUNS) + os.sep)
     if (in_runs and not fits(saved)) or (in_poc and norm(saved) != norm(base)):
         return new
-    if new and os.path.isfile(new) and os.path.getmtime(new) > os.path.getmtime(saved):
+    if new and os.path.isfile(new) and os.path.getmtime(new) > (picked_t or os.path.getmtime(saved)):
         return new
     return saved
 
@@ -156,8 +158,11 @@ def training_status() -> str:
     newest = max(logs, key=os.path.getmtime)
     age = time.time() - os.path.getmtime(newest)
     run = os.path.basename(os.path.dirname(newest))
+    proj = os.path.dirname(os.path.dirname(os.path.dirname(newest)))     # that run's own project: its PAUSE file
+    cmd = os.path.join(proj, "pause_training.cmd")
+    how = cmd if os.path.isfile(cmd) else f"create {os.path.join(proj, 'PAUSE')}"
     return (f"Training is running ({run}, log written {age:.0f} s ago): the 8 GB card has no room for this. "
-            f"Pause it first (pause_training.cmd) or run on the CPU.")
+            f"Pause it first ({how}) or run on the CPU.")
 
 
 def _ai5net_class(torch, n_ctrl=3):
@@ -593,8 +598,8 @@ class AI5DebugDialog(QDialog):
         form = QFormLayout()
         row = QHBoxLayout()
         saved = st.value(f"ai5debug/{kind}_ckpt", "", type=str)
-        self.ed_ckpt = QLineEdit(_ds_start_ckpt(saved, "darkstar") if kind == "darkstar"
-                                 else saved or newest_checkpoint(kind))
+        self.ed_ckpt = QLineEdit(_ds_start_ckpt(saved, "darkstar", st.value("ai5debug/darkstar_ckpt_t", 0.0, type=float))
+                                 if kind == "darkstar" else saved or newest_checkpoint(kind))
         b_browse, b_newest = QPushButton("Browse..."), QPushButton("Newest")
         b_browse.clicked.connect(lambda: self._browse(self.ed_ckpt))
         b_newest.clicked.connect(lambda: self.ed_ckpt.setText(newest_checkpoint(kind)))
@@ -605,7 +610,8 @@ class AI5DebugDialog(QDialog):
         if kind == "darkstar":                      # the engine's second model (12-10): mono, on the luminance
             mrow = QHBoxLayout()
             self.ed_mono = QLineEdit(_ds_start_ckpt(st.value("ai5debug/darkstar_mono_ckpt", "", type=str),
-                                                    "darkstar_mono"))
+                                                    "darkstar_mono",
+                                                    st.value("ai5debug/darkstar_mono_ckpt_t", 0.0, type=float)))
             b_mb, b_mn = QPushButton("Browse..."), QPushButton("Newest")
             b_mb.clicked.connect(lambda: self._browse(self.ed_mono))
             b_mn.clicked.connect(lambda: self.ed_mono.setText(newest_checkpoint("darkstar_mono")))
@@ -794,6 +800,8 @@ class AI5DebugDialog(QDialog):
                 QMessageBox.warning(self, TITLES[self.kind], f"Mono checkpoint not found:\n{mono}")
                 return
             st.setValue("ai5debug/darkstar_mono_ckpt", mono)
+            st.setValue("ai5debug/darkstar_ckpt_t", time.time())       # _ds_start_ckpt: newer than this pick only
+            st.setValue("ai5debug/darkstar_mono_ckpt_t", time.time())
             st.setValue("ai5debug/darkstar_path", self.cmb_path.currentData())
             engine = (mono, self.cmb_path.currentData())
         self._doc = doc

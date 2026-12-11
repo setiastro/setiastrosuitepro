@@ -13869,6 +13869,96 @@ Lite：更小更快，细节略少。</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>AI 每次处理的图块大小，单位为像素。越大 = 接缝越少；4 GB GPU 可尝试 128 或 192。默认为 512（使用 DirectML 时为 256；无论此处设置多少，DirectML 最多只用 256）。</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star（星点移除）</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）或 Dark Star（移除星点；“移除星点”中也有，设置相同）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>对活动图像进行锐化、降噪、超分辨率和星点移除处理。</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>使用 Dark Star 移除当前图像中的星点（此窗口会跟随您单击的图像窗口）。结果会替换图像（可用撤销恢复），当前蒙版会将更改限制在其白色区域。Dark Star 运行开始后无法取消。</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>纯星点图像的计算方式；无论哪种方式，无星结果都相同。unscreen：用于以 滤色 混合加回星点。additive：原图减去无星图，用于以 相加 混合加回。</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍）。仅彩色 AI：彩色模型运行一次（最快）。</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>相邻分块的重叠量，以 块大小 的百分比表示。越高越能隐藏接缝，但速度更慢。默认为 12.5%。</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>处理前在图像周围添加、处理后再裁掉的镜像边框（像素），使边缘的星点被干净地去除。默认为 64。</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>星点移除模式：</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>处理路径：</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>逐通道单色 AI</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>混合亮度 + 颜色（最佳平衡）</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>仅彩色 AI</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>显示提取的星点</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>同时将去除的星点作为新图像打开（名称以 _stars 结尾），以便稍后用 添加星点 加回。</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>每次处理的图块更少。速度较慢，但占用的 GPU 内存更少；如果运行因 GPU 或内存不足错误而失败，请开启此项。</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>块大小（2 的幂）：</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>重叠 (%)：</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>边缘填充：</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>拖到画布上以使用这些完全相同的设置创建移除星点 (DarkStar) 快捷方式。
+直接拖放到图像上即可无头应用。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -70785,6 +70875,18 @@ No: the image goes to StarNet as it is.</source>
     <message>
       <source>Select rc-astro Executable</source>
       <translation>选择 rc-astro 可执行文件</translation>
+    </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>选择一个工具：
+• SyQon Starless 需要 SyQon 模型或 SyQon 的独立程序（均在其窗口中设置）。
+• StarNet 需要单独的 StarNet 程序。
+• CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。
+• StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。</translation>
     </message>
   </context>
   <context>

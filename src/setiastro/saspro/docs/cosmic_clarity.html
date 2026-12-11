@@ -27,22 +27,23 @@ p { margin: 6px 0; }
 <h1>Cosmic Clarity</h1>
 
 <div class="hero">
-<b>The complete in-house AI processing suite for SASpro.</b> Four modes in one dialog — stellar aberration correction, stellar and non-stellar sharpening, luminance and color denoise, and super-resolution upscaling — all powered by SetiAstro's own trained neural network models. Add in sister tool Satellite Removal for frame-by-frame trail cleanup, and you have a full AI pipeline that runs entirely locally on your machine, with no cloud, no subscription, no licensing phone-home. Supports GPU acceleration across Windows (CUDA/DirectML), macOS (CPU and MPS where available), and Linux (CUDA); gracefully falls back to CPU when the GPU path breaks. Includes mask-aware blending, new-view output, preset drag-and-drop, and automatic chunk/overlap tiling for images of any size.
+<b>The complete in-house AI processing suite for SASpro.</b> Five modes in one dialog — stellar aberration correction, stellar and non-stellar sharpening, luminance and color denoise, super-resolution upscaling, and Dark Star star removal — all powered by SetiAstro's own trained neural network models. Add in sister tool Satellite Removal for frame-by-frame trail cleanup, and you have a full AI pipeline that runs entirely locally on your machine, with no cloud, no subscription, no licensing phone-home. Supports GPU acceleration across Windows (CUDA/DirectML), macOS (CPU and MPS where available), and Linux (CUDA); gracefully falls back to CPU when the GPU path breaks. Includes mask-aware blending, new-view output, preset drag-and-drop, and automatic chunk/overlap tiling for images of any size.
 </div>
 
 <div class="pub">
-<b>SetiAstro Cosmic Clarity — original neural network models by Franklin Marek</b> (<a href="https://setiastro.com">setiastro.com</a>). Every network in this dialog — the stellar aberration correction (V1 and V2), the stellar sharpening model, the non-stellar sharpening model, the standard denoise, the Lite denoise, the Walking Noise specialist, the super-resolution upscaler, and the satellite-trail segmenter — was architected, trained, and optimized in-house by SetiAstro, on datasets curated from real deep-sky integration data. The weights ship with SASpro; nothing talks to a remote server at inference time.
+<b>SetiAstro Cosmic Clarity — original neural network models by Franklin Marek</b> (<a href="https://setiastro.com">setiastro.com</a>). Every network in this dialog — the stellar aberration correction (V1 and V2), the stellar sharpening model, the non-stellar sharpening model, the standard denoise, the Lite denoise, the Walking Noise specialist, the super-resolution upscaler, the Dark Star star-removal models, and the satellite-trail segmenter — was architected, trained, and optimized in-house by SetiAstro, on datasets curated from real deep-sky integration data. The weights ship with SASpro; nothing talks to a remote server at inference time.
 </div>
 
-<h2>1. The four modes</h2>
+<h2>1. The five modes</h2>
 <p>The <b>Mode</b> dropdown selects the pipeline for this run:</p>
 <ul>
 <li><b>Sharpen</b> — stellar and/or non-stellar deconvolution-equivalent sharpening. Optionally preceded by Stellar Correction (aberration cleanup).</li>
 <li><b>Denoise</b> — luminance and chrominance noise reduction. Three model variants (Standard, Walking Noise, Lite).</li>
 <li><b>Both</b> — Sharpen followed by Denoise, with stage-weighted progress. One-click AI pass for a stacked integration.</li>
 <li><b>Super Resolution</b> — 2×/3×/4× upscaling that invents detail from a learned prior, intended for cropping into small objects or printing larger than your native resolution would allow.</li>
+<li><b>Dark Star (Star Removal)</b> — SASpro's own star removal, the same Dark Star as <b>Remove Stars</b> &rarr; CosmicClarity Dark Star (&sect;5).</li>
 </ul>
-<p>The dialog's left column holds the <b>Sharpen</b> and <b>Denoise</b> groups; the right column holds <b>Super Resolution</b> and <b>Advanced</b> (chunk, overlap, temporary-stretch assist). Only the controls relevant to the current Mode are visible; the others are hidden to keep the dialog compact.</p>
+<p>The dialog's left column holds the <b>Sharpen</b> and <b>Denoise</b> groups (or the <b>Dark Star</b> group); the right column holds <b>Super Resolution</b> and <b>Advanced</b> (chunk, overlap, temporary-stretch assist). Only the groups and controls relevant to the current Mode are visible; the others are hidden to keep the dialog compact. Super Resolution leaves the left column empty, so its groups take the full width.</p>
 <p>The dialog works on the active view and follows it: click another image window and the next Execute runs on that image. A run already in progress stays on the image it started with.</p>
 
 <h2>2. Sharpen mode</h2>
@@ -97,7 +98,18 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 
 <p>GPU is used unconditionally for Super Resolution (the models are heavy enough that CPU inference would be prohibitively slow); the GPU dropdown is hidden when this mode is selected. The sharpen and denoise sub-controls are also hidden — super-resolution runs in isolation — and so are Chunk Size and Overlap, which super-resolution does not use.</p>
 
-<h2>5. Tile chunk, overlap, and temporary stretch</h2>
+<h2>5. Dark Star mode</h2>
+<p><b>Dark Star (Star Removal)</b> is SASpro's own star removal: the same Dark Star as <b>Remove Stars</b> &rarr; CosmicClarity Dark Star, one mode switch away from sharpening and denoising. The two windows share one set of Dark Star settings (what you choose in one is what the other shows next time) and run the same code. The starless result, the history step, the optional <code>_stars</code> image and the Replay entry are the same whichever window you start from.</p>
+<ul>
+<li><b>Star Removal Mode</b> — <b>unscreen</b> or <b>additive</b>: how the stars-only image is computed, for adding the stars back with a Screen or an Add blend. The starless result is the same either way.</li>
+<li><b>Processing Path</b> — <b>Mono AI per channel</b> (three passes, slowest), <b>Hybrid Luma + Color</b> (mono-model brightness with the color model's color; two passes, the best balance), or <b>Color AI only</b> (one pass, fastest).</li>
+<li><b>Show Extracted Stars</b> — also opens the removed stars as a new image whose name ends in <code>_stars</code>, for adding back later with Add Stars.</li>
+<li><b>GPU Compatibility Mode</b> — processes fewer tiles at a time: slower, but uses less GPU memory. This is Dark Star's own setting, separate from the Sharpen/Denoise one.</li>
+<li><b>Chunk Size (power of two)</b>, <b>Overlap (%)</b> and <b>Edge Padding</b> — Dark Star's tiling, shown in the Advanced group in place of the Sharpen/Denoise tiling and the temporary stretch (Dark Star stretches inside its engine). Chunk Size defaults to 1024 (512 with DirectML), Overlap to 12.5%, and Edge Padding to a 64 px mirrored border that is cropped off afterwards.</li>
+</ul>
+<p>Dark Star always replaces the image (Undo brings it back), so <b>Apply to</b> is hidden in this mode. An active mask limits the change to its white areas, and <b>Use GPU</b> = No runs it on the CPU. A Dark Star run cannot be cancelled once it starts. In this mode the grip drags a <b>Remove Stars (Dark Star)</b> shortcut, the one Remove Stars' Dark Star window makes, and each run is recorded for Replay as Remove Stars. The Remove Stars help page covers the stars-only maths and the tiling in detail.</p>
+
+<h2>6. Tile chunk, overlap, and temporary stretch</h2>
 <p>All AI networks process images in tiles rather than all at once (memory, mostly, and because the training patch size doesn't match arbitrary image sizes). The Advanced group exposes the two knobs that control tiling behavior:</p>
 
 <ul>
@@ -116,12 +128,12 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <div class="matheq-hero">M(x) = \frac{(m - 1) \cdot x}{(2m - 1) \cdot x - m}</div>
 <p>where <code>M</code> is the stretch function, <code>x</code> is the input value, and <code>m</code> is solved to make <code>M(median) = T</code>. The reverse applies <code>M⁻¹</code> with the same <code>m</code>.</p>
 
-<h2>6. GPU use and provider fallback</h2>
+<h2>7. GPU use and provider fallback</h2>
 <p>The <b>Use GPU</b> dropdown is a simple Yes/No. "Yes" means SASpro picks the best available GPU backend (CUDA on NVIDIA, DirectML on any Windows DX12 GPU including Intel/AMD, MPS on Apple Silicon where available, otherwise CPU). "No" forces CPU for the whole run — useful when the GPU is busy with something else or when you want deterministic output for comparing results across machines.</p>
 
 <p>If GPU inference fails mid-run with a recognizable hardware error (kernel mismatch, missing library, CUDA driver mismatch), SASpro catches the exception and reports it with the exact underlying message — not a generic "please install drivers" dialog. This matters because the real error is often "torch and torchvision built against different releases" (which surfaces as <code>operator torchvision::nms does not exist</code>) or "the installed torch expects a HIP/CUDA library the driver doesn't actually support" (which surfaces as an undefined-symbol or load failure). Those are searchable strings; a generic message is not.</p>
 
-<h2>7. Mask-aware application and output targets</h2>
+<h2>8. Mask-aware application and output targets</h2>
 <p>If the active document has a mask active when you Execute, SASpro blends the AI output with the original using the mask as alpha:</p>
 <div class="matheq-hero">\mathrm{out} = m \cdot \mathrm{processed} + (1 - m) \cdot \mathrm{src}</div>
 <p>Mask values are normalized to [0, 1] regardless of their stored dtype (uint8, uint16, float32). White areas get full AI effect; black areas keep their original pixels; grays blend smoothly. Mask size is reconciled to the output size by nearest-neighbor subsampling if different (relevant when super-resolution is active — the mask gets upsampled to the output's larger dimensions). If the mask is identically zero everywhere, the blend is skipped and the original is returned unchanged (prevents a blank mask from silently discarding the processing).</p>
@@ -134,8 +146,8 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 
 <p>The <b>mono preservation</b> behavior deserves a note: Cosmic Clarity's networks are RGB-only (they expect 3-channel input). If the active image is mono, SASpro expands it to RGB before inference and <i>collapses the output back to a single channel</i> at the end (by averaging the three channels, which are near-identical for mono input). Your mono image stays mono.</p>
 
-<h2>8. Clear AI Cache</h2>
-<p>The <b>Clear AI Cache</b> button in the bottom-left of the dialog flushes the model weights SASpro has loaded into RAM/VRAM during the current session. The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
+<h2>9. Clear AI Cache</h2>
+<p>The <b>Clear AI Cache</b> button in the bottom-left of the dialog flushes the model weights SASpro has loaded into RAM/VRAM during the current session (Sharpen, Denoise and Dark Star). The next AI run will take longer because models must reload from disk, but you free up (sometimes substantial) memory. Use when:</p>
 <ul>
 <li>You're low on RAM/VRAM and about to run a different heavy task.</li>
 <li>You're troubleshooting a model-related issue and want a clean reload.</li>
@@ -143,12 +155,12 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 </ul>
 <p>The button is disabled during an active run to prevent clearing cache while a model is in use.</p>
 
-<h2>9. Preset drag and Replay Last</h2>
-<p>The grip handle at the bottom-left of the dialog captures the current UI state as a preset. Drag it onto the SASpro canvas to create a shortcut button for one-click reuse. Drop it directly onto an image to apply the current settings headlessly — no dialog, no further clicks. The preset captures every control: mode, GPU setting, sharpening amounts, denoise strengths, model variants, chunk size, overlap percentage, temporary stretch settings, super-resolution scale, mask application, and target (overwrite vs new view).</p>
+<h2>10. Preset drag and Replay Last</h2>
+<p>The grip handle at the bottom-left of the dialog captures the current UI state as a preset. Drag it onto the SASpro canvas to create a shortcut button for one-click reuse. Drop it directly onto an image to apply the current settings headlessly — no dialog, no further clicks. The preset captures every control: mode, GPU setting, sharpening amounts, denoise strengths, model variants, chunk size, overlap percentage, temporary stretch settings, super-resolution scale, mask application, and target (overwrite vs new view). In Dark Star mode the grip makes a Remove Stars (Dark Star) shortcut instead (&sect;5).</p>
 
 <p>SASpro also registers each run as the "Replay Last Action" command, so your bound shortcut (default varies by platform) re-runs Cosmic Clarity with your most recent settings against the current view.</p>
 
-<h2>10. Sister dialog — Satellite Removal</h2>
+<h2>11. Sister dialog — Satellite Removal</h2>
 <p>The <b>Cosmic Clarity Satellite</b> dialog is a separate tool with its own icon and menu entry, built for batch processing frame-by-frame satellite trail removal from individual subs <i>before</i> stacking. Key features:</p>
 <ul>
 <li>Input + output folder selection with live file-system watcher.</li>
@@ -159,9 +171,9 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <li>Delete Original After Saving — permanent, with a one-time confirmation dialog before any run. Useful for in-session cleanup; dangerous for careless clicks.</li>
 <li>Input/output tree views with right-click delete/rename and double-click preview (opens the image in the standard SASpro preview dialog).</li>
 </ul>
-<p>The Satellite dialog has its own ❔ button and its own doc entry; this doc covers the main Sharpen/Denoise/Super Resolution dialog.</p>
+<p>The Satellite dialog has its own ❔ button and its own doc entry; this doc covers the main Sharpen/Denoise/Super Resolution/Dark Star dialog.</p>
 
-<h2>11. Workflow recipes</h2>
+<h2>12. Workflow recipes</h2>
 
 <div class="workflow">
 <b>First-light AI pass on a stacked integration.</b> Open your master stack. Open Cosmic Clarity. Mode = Both. Stellar Correction = Correct + Sharpen (V2). Stellar Amount 0.5, Non-Stellar Amount 0.3. Denoise Luma 0.4, Color 0.5, Mode = full. Temp Stretch on, Target Median 0.25. Execute. One-click AI cleanup of a linear stack.
@@ -195,25 +207,25 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <b>Troubleshooting pass on a difficult GPU.</b> First run failed with a kernel error. Enable GPU Compatibility Mode. Execute again. The slower, safer path usually survives — batch size drops to 1, half-precision autocast is off, tensor-cores are bypassed. If it still fails, switch GPU dropdown to No and re-run on CPU; the error dialog will show the underlying issue so you can fix the environment.
 </div>
 
-<h2>12. Credits</h2>
+<h2>13. Credits</h2>
 <div class="credit">
-<b>Models and training.</b> Franklin Marek, SetiAstro — all neural network architectures, training pipelines, datasets, and weights for stellar aberration correction (V1, V2), stellar sharpening, non-stellar sharpening, standard denoise (<code>deep_denoise_mono_AI4</code>, <code>deep_denoise_color_AI4</code>), Lite denoise, Walking Noise denoise (<code>deep_denoise_*_AI4.1w</code>), super-resolution, and satellite segmentation (<code>satelliteRemovalAI4</code>). All models are developed and trained in-house at SetiAstro; the suite is marketed as <b>SetiAstro Cosmic Clarity</b> and distributed as part of SetiAstro Suite Pro.<br><br>
+<b>Models and training.</b> Franklin Marek, SetiAstro — all neural network architectures, training pipelines, datasets, and weights for stellar aberration correction (V1, V2), stellar sharpening, non-stellar sharpening, standard denoise (<code>deep_denoise_mono_AI4</code>, <code>deep_denoise_color_AI4</code>), Lite denoise, Walking Noise denoise (<code>deep_denoise_*_AI4.1w</code>), super-resolution, Dark Star star removal, and satellite segmentation (<code>satelliteRemovalAI4</code>). All models are developed and trained in-house at SetiAstro; the suite is marketed as <b>SetiAstro Cosmic Clarity</b> and distributed as part of SetiAstro Suite Pro.<br><br>
 
 <b>SASpro integration.</b> Dialog UI, preset system, mask blending, mono-preservation, undo-aware history, Hann-blended tiled inference wrappers, GPU provider selection with fallback, temporary-stretch linear assist, Compatibility Mode plumbing, Satellite Removal batch/live-monitor engine, and cache management — all Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite Pro</a>.<br><br>
 
-<b>Techniques.</b> Tiled inference with Hann-windowed overlap-add synthesis is standard practice for processing large images with fixed-input-size networks. MTF (midtone transfer function) stretch for the temporary-stretch assist follows the PixInsight-style formulation with boundary conditions M(0)=0, M(m)=0.5, M(1)=1. Mask blending uses standard alpha composition. Local channel attention in Sharpen and Denoise (&sect;13.12) follows TLC, the Test-time Local Converter of Chu et al., "Improving Image Restoration by Revisiting Global Information Aggregation" (ECCV 2022).<br><br>
+<b>Techniques.</b> Tiled inference with Hann-windowed overlap-add synthesis is standard practice for processing large images with fixed-input-size networks. MTF (midtone transfer function) stretch for the temporary-stretch assist follows the PixInsight-style formulation with boundary conditions M(0)=0, M(m)=0.5, M(1)=1. Mask blending uses standard alpha composition. Local channel attention in Sharpen and Denoise (&sect;14.12) follows TLC, the Test-time Local Converter of Chu et al., "Improving Image Restoration by Revisiting Global Information Aggregation" (ECCV 2022).<br><br>
 
 <b>Runtime.</b> PyTorch (<a href="https://pytorch.org">pytorch.org</a>) for all neural network inference; the GPU acceleration path selects CUDA (NVIDIA) or DirectML / MPS as available on the host system, with transparent CPU fallback.
 </div>
 
 <h2 style="margin-top:28px;">Technical details</h2>
 
-<h3>13.1. Mode pipeline composition</h3>
-<p>Each mode is a stage sequence. "Both" chains Sharpen then Denoise with equal progress weighting; "Sharpen", "Denoise", and "Super Resolution" are single-stage. Progress is reported as:</p>
+<h3>14.1. Mode pipeline composition</h3>
+<p>Each mode is a stage sequence. "Both" chains Sharpen then Denoise with equal progress weighting; "Sharpen", "Denoise", and "Super Resolution" are single-stage. "Dark Star" is not a Cosmic Clarity stage: it hands the image to Remove Stars' Dark Star run, which shows its own progress window. Progress is reported as:</p>
 <div class="matheq-hero">\mathrm{frac} = (\mathrm{stage}\_i + \mathrm{sub}\_\mathrm{frac}) / N_{\mathrm{stages}}</div>
 <p>where <code>stage_i</code> is the current stage index, <code>sub_frac</code> is the current stage's own 0-1 progress, and <code>N_stages</code> is the total count. The wait dialog's bar updates smoothly across the entire run even when it crosses stage boundaries.</p>
 
-<h3>13.2. Tiled inference with Hann overlap-add</h3>
+<h3>14.2. Tiled inference with Hann overlap-add</h3>
 <p>All networks process the image in overlapping tiles blended with a 2D Hann window:</p>
 <div class="matheq-hero">w(n) = 0.5 \cdot (1 - \cos(2\pi n / (N - 1)))</div>
 <div class="matheq-hero">w_{2D}(i,j) = w(i) \cdot w(j)</div>
@@ -223,29 +235,29 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 <div class="matheq-hero">\mathrm{out}[i,j] = \frac{\sum_k \mathrm{tile}_k[i,j] \cdot w_{2D}[i_k,j_k]}{\sum_k w_{2D}[i_k,j_k]}</div>
 <p>Hann windows sum to a near-constant across the overlap region, so this is a true overlap-add synthesis — no seams, no hot spots, no edge dimming. Weight values that happen to be zero (shouldn't occur with Hann + non-zero overlap, but defensively) are replaced with 1 before the divide.</p>
 
-<h3>13.3. Overlap percentage and cap</h3>
+<h3>14.3. Overlap percentage and cap</h3>
 <p>The UI stores overlap as a percentage of chunk size for scale-invariance (so changing chunk size doesn't invisibly change the effective overlap). The pixel count is computed per run:</p>
 <div class="matheq-hero">O_{\mathrm{px}} = \min(C/2,\; \lfloor C \cdot \mathrm{pct}/100 \rfloor)</div>
 <p>The <code>C/2</code> cap exists because overlap above 50% would mean adjacent tiles overlap by more than half their area — the number of tiles explodes and the Hann windows produce diminishing returns in seam suppression. Pre-cap percentages up to 50% are allowed; higher values clamp silently. A legacy pixel-count setting from older SASpro versions is auto-migrated to a percentage at first load.</p>
 
-<h3>13.4. Temporary MTF stretch</h3>
+<h3>14.4. Temporary MTF stretch</h3>
 <p>The networks were trained on visually-stretched data. The temporary-stretch option applies a PixInsight-style midtone transfer function:</p>
 <div class="matheq-hero">M(x) = \frac{(m - 1) \cdot x}{(2m - 1) \cdot x - m}</div>
 <p>with boundary conditions M(0)=0, M(m)=0.5, M(1)=1. Given a target median T (the Target Median slider value), the midtone parameter <code>m</code> is solved to satisfy:</p>
 <div class="matheq-hero">m = \mathrm{solve}\{M(\mathrm{median}(x)) = T\}</div>
 <p>M is applied to the input, the network runs, and the output is unstretched with M⁻¹ using the same <code>m</code>. The round-trip is numerically stable as long as the input median is above zero (which real integration data always is).</p>
 
-<h3>13.5. Sharpening blend</h3>
+<h3>14.5. Sharpening blend</h3>
 <p>Both stellar and non-stellar sharpening use a linear blend between the network output and the input, controlled by the Amount slider:</p>
 <div class="matheq-hero">\mathrm{out} = (1 - a_s) \cdot \mathrm{src} + a_s \cdot \mathrm{sharpen}(\mathrm{src})</div>
 <p>At a=0 the input is unchanged (the model still runs, but its output is discarded). At a=1 you get the full model output. The linear interpolation is pixelwise, so you can also mask the result after the fact if the global amount isn't quite right in some regions.</p>
 
-<h3>13.6. Mask-aware blending</h3>
+<h3>14.6. Mask-aware blending</h3>
 <p>When a mask is active, the pixelwise alpha composition:</p>
 <div class="matheq-hero">\mathrm{out} = m \cdot \mathrm{processed} + (1 - m) \cdot \mathrm{src}</div>
 <p>runs after all stages (including super-resolution). Mask values are normalized to [0, 1]: uint masks divide by <code>np.iinfo(dtype).max</code>, floats above 1 divide by their max, zero-valued masks skip the blend entirely to prevent silent discard. The mask is resampled to the output size via nearest-neighbor index arrays when sizes differ (relevant for super-resolution, where the output is 2-4× the mask dimensions). A final <code>np.isfinite</code> check guards against NaN propagation; a non-finite result causes the processed-only output to be returned instead.</p>
 
-<h3>13.7. Mono preservation</h3>
+<h3>14.7. Mono preservation</h3>
 <p>Cosmic Clarity's networks are RGB-only — they expect (H, W, 3) float32 input in [0, 1]. If the active image is mono (shape (H, W) or (H, W, 1)):</p>
 <ol>
 <li>The input is expanded to 3-channel by repeating the single channel.</li>
@@ -254,7 +266,7 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 </ol>
 <p>The <code>_orig_was_mono</code> flag records the input state at Execute time so the result handler can collapse correctly, even if the user changes the active view mid-run.</p>
 
-<h3>13.8. Compatibility Mode plumbing</h3>
+<h3>14.8. Compatibility Mode plumbing</h3>
 <p>GPU Compatibility Mode sets three downstream flags on the engine presets:</p>
 <ul>
 <li><code>execution_mode</code> → <code>"compatibility"</code> (vs <code>"auto"</code>) — selects a safer code path in each engine, with no half-precision autocast and no tensor-core-specific kernels.</li>
@@ -263,25 +275,25 @@ Sharpen and Denoise never overlap tiles by less than 32 px. When the tiles are s
 </ul>
 <p>The cost is substantial — Compatibility Mode runs can be 3-10× slower than normal — but the safety is real: this is the path that survives on older GPUs, low-VRAM GPUs, and some problematic Windows laptops where the normal path fails cryptically.</p>
 
-<h3>13.9. Settings persistence</h3>
-<p>Every control's value is saved to QSettings on change (under the <code>cc/</code> prefix) and restored on dialog open. The load path blocks signals on every widget during setValue/setChecked to prevent a save-during-load cascade — otherwise the first widget would fire its save, which would overwrite the just-loaded values of all later widgets. Chunk size and overlap percentage have their own key pair (<code>cc/chunk_size</code>, <code>cc/overlap_pct</code>) with legacy-pixel-overlap migration on first load from older versions. Dialog geometry is saved to <code>cc/dialog_geometry</code> and restored on open, with a deferred resize via <code>QTimer.singleShot(0, ...)</code> so the restore wins over the layout engine's own sizing pass.</p>
+<h3>14.9. Settings persistence</h3>
+<p>Every control's value is saved to QSettings on change (under the <code>cc/</code> prefix) and restored on dialog open. The load path blocks signals on every widget during setValue/setChecked to prevent a save-during-load cascade — otherwise the first widget would fire its save, which would overwrite the just-loaded values of all later widgets. Chunk size and overlap percentage have their own key pair (<code>cc/chunk_size</code>, <code>cc/overlap_pct</code>) with legacy-pixel-overlap migration on first load from older versions. Dialog geometry is saved to <code>cc/dialog_geometry</code> and restored on open, with a deferred resize via <code>QTimer.singleShot(0, ...)</code> so the restore wins over the layout engine's own sizing pass. Dark Star mode's controls are the exception to the <code>cc/</code> prefix: they read and save Remove Stars' <code>darkstar/</code> keys, so both windows always show the same Dark Star settings.</p>
 
-<h3>13.10. Satellite removal mechanics (summary)</h3>
+<h3>14.10. Satellite removal mechanics (summary)</h3>
 <p>The satellite segmenter is a separate network from the sharpen/denoise models. Its output is a trail mask; the dialog's Sensitivity slider sets the threshold below which mask values are treated as background:</p>
 <div class="matheq-hero">\mathrm{dst}[\mathrm{mask} < s] = 0</div>
 <p>Lower sensitivity = more aggressive segmentation (catches dim trails but may false-positive on bright stars). Default 0.10. "Clip Trail to 0.000" replaces segmented trail pixels with pure black (otherwise the AI-interpolated replacement is used, which gives smoother blending into the surrounding sky). The batch and live-monitor paths run through a dedicated QThread (<code>SatelliteEngineThread</code>) that loads models once and processes files one at a time, emitting per-file progress to the wait dialog.</p>
 
-<h3>13.11. Super-resolution output shape</h3>
+<h3>14.11. Super-resolution output shape</h3>
 <p>For scale factor s and input shape (H, W, C):</p>
 <div class="matheq-hero">\mathrm{out} \in \mathbb{R}^{(s H) \times (s W) \times C}</div>
 <p>The channel count is preserved (RGB stays RGB; mono — after the usual expand/collapse round-trip — stays mono). Memory footprint scales as s² for the output buffer; a 4× pass on a 6000×4000 input needs ~1.1 GB just for the output float32 buffer, so the Compatibility Mode batch=1 path is often the only viable option on consumer GPUs at 4×.</p>
 
-<h3>13.12. Local channel attention (TLC)</h3>
+<h3>14.12. Local channel attention (TLC)</h3>
 <p>Every network block scales its features by a learned function of their average (simplified channel attention). The models were trained on 256 px crops, so with a whole-tile average each tile's output follows that tile's own statistics: moving the tile grid changes the result, and tiles larger than 256 px see averages the training never did, which shows as whole-tile blocks in galaxy cores and dark-sky corners. Sharpen and Denoise therefore take the average over a local window the size of the training crop, in every block:</p>
 <div class="matheq-hero">\mathrm{sca}(y)[i,j] = W \cdot \frac{1}{k_l^2} \sum_{|u|,|v| < k_l/2} y[i+u,\,j+v], \qquad k_l = 256 / 2^{l}</div>
 <p>where <code>l</code> is the block's level in the network (resolution 1/2<sup>l</sup>) and <code>W</code> the block's learned 1&times;1 weights. With a Chunk Size of 256 or less the window covers the whole tile and nothing changes; with larger Chunk Sizes neighbouring tiles stop disagreeing, so larger tiles now mean fewer seams. The weights are unchanged (inference only). The local average is computed on a grid pooled by k/32 and upsampled bilinearly. The aberration-correction models are the exception: they keep the whole-tile average, and their pass always runs on tiles of at most 256 px, with the overlap scaled to match, whatever the Chunk Size. DirectML runs 256 px tiles at most, so it is unaffected.</p>
 
-<h3>13.13. Aberration correction in dark areas</h3>
+<h3>14.13. Aberration correction in dark areas</h3>
 <p>The correction pass normalizes the whole image with one curve (median to 0.1, then a pedestal and white compression), so every tile is a crop of the same image. Both correction models replace a tile whose level is below about 0.072 on that scale with a flat background near 0.29; that showed as bright square blocks over dark nebulae and dark-sky corners. Before the models run, dark areas are therefore lifted by a smooth field to a level of at least 0.10:</p>
 <div class="matheq-hero">L = \mathrm{blur}\big(\mathrm{dilate}(\max(0,\ 0.10 - \mathrm{med}_{32}))\big)</div>
 <p>where <code>med<sub>32</sub></code> is the median of the channel mean over 32 px blocks. L is added to all channels, the tiles run, and L is subtracted again after stitching, so the background keeps its level. Images without dark areas are not changed. If a tile's level still rises by more than 0.03, which the models never do otherwise, that tile keeps its input and the log says how many tiles were left uncorrected.</p>

@@ -37,7 +37,7 @@
 
 <h1>Remove Stars</h1>
 <p class="sub">Separate stars from the background with your choice of engine
-&mdash; SyQon Starless, StarNet, or CosmicClarity Dark Star. The result replaces
+&mdash; SyQon Starless, StarNet, CosmicClarity Dark Star, or RC-Astro's StarXTerminator. The result replaces
 the view (mask-blended), and you can optionally keep a stars-only image. Linear
 data is temporarily stretched for the network and un-stretched afterward, so
 photometry survives.</p>
@@ -48,6 +48,12 @@ the outcome is the same shape: the starless image is blended back through any
 active mask and applied as a &ldquo;Stars Removed&rdquo; step, and &mdash; if you
 ask for it &mdash; a stars-only image opens as a new <code>_stars</code>
 document.</p>
+
+<p>Two of the engines also live in their own family's window, and the chooser hands over to it:</p>
+<ul>
+  <li><b>CosmicClarity Dark Star</b> is also the <b>Dark Star (Star Removal)</b> mode of Cosmic Clarity. Both windows share the same Dark Star settings and run the same code, so the result is the same whichever you start from.</li>
+  <li><b>StarXTerminator (RC-Astro)</b> opens the <b>RC-Astro Tools</b> window on its StarXTerminator tab (the same window as RC-Astro Tools in the menus, raised if it is already open). It needs RC-Astro's rc-astro program; the first time, SASpro asks you to locate it.</li>
+</ul>
 
 <h3>RC-Astro Tools masks</h3>
 <p>StarXTerminator, BlurXTerminator and NoiseXTerminator in the separate
@@ -106,7 +112,7 @@ streams StarNet's own output, and a stars-only image is produced alongside the
 starless result.</p>
 
 <h3>CosmicClarity Dark Star</h3>
-<p>Dark Star runs in-process (its mono AI model must be installed).</p>
+<p>Dark Star runs in-process (its mono AI model must be installed). The same settings appear in Cosmic Clarity's <b>Dark Star (Star Removal)</b> mode, where Use GPU stands in for Disable GPU.</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Star Removal Mode</td><td><b>unscreen</b> or <b>additive</b> &mdash; how

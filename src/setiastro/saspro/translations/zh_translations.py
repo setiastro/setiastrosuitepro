@@ -26303,3 +26303,38 @@ _ADDITIONS_2026_12_11_HALO_BLASTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star（星点移除）',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': '锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）或 Dark Star（移除星点；“移除星点”中也有，设置相同）。仅显示所选模式的设置。',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': '对活动图像进行锐化、降噪、超分辨率和星点移除处理。',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': '使用 Dark Star 移除当前图像中的星点（此窗口会跟随您单击的图像窗口）。结果会替换图像（可用撤销恢复），当前蒙版会将更改限制在其白色区域。Dark Star 运行开始后无法取消。',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': '纯星点图像的计算方式；无论哪种方式，无星结果都相同。unscreen：用于以 滤色 混合加回星点。additive：原图减去无星图，用于以 相加 混合加回。',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": '逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍）。仅彩色 AI：彩色模型运行一次（最快）。',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': '模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': '相邻分块的重叠量，以 块大小 的百分比表示。越高越能隐藏接缝，但速度更慢。默认为 12.5%。',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': '处理前在图像周围添加、处理后再裁掉的镜像边框（像素），使边缘的星点被干净地去除。默认为 64。',
+        'Star Removal Mode:': '星点移除模式：',
+        'Processing Path:': '处理路径：',
+        'Mono AI per channel': '逐通道单色 AI',
+        'Hybrid Luma + Color (best balance)': '混合亮度 + 颜色（最佳平衡）',
+        'Color AI only': '仅彩色 AI',
+        'Show Extracted Stars': '显示提取的星点',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': '同时将去除的星点作为新图像打开（名称以 _stars 结尾），以便稍后用 添加星点 加回。',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': '每次处理的图块更少。速度较慢，但占用的 GPU 内存更少；如果运行因 GPU 或内存不足错误而失败，请开启此项。',
+        'Chunk Size (power of two):': '块大小（2 的幂）：',
+        'Overlap (%):': '重叠 (%)：',
+        'Edge Padding:': '边缘填充：',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': '拖到画布上以使用这些完全相同的设置创建移除星点 (DarkStar) 快捷方式。\n直接拖放到图像上即可无头应用。',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": '选择一个工具：\n• SyQon Starless 需要 SyQon 模型或 SyQon 的独立程序（均在其窗口中设置）。\n• StarNet 需要单独的 StarNet 程序。\n• CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。\n• StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

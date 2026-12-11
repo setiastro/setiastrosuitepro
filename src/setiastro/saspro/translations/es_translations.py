@@ -26593,3 +26593,38 @@ _ADDITIONS_2026_12_11_HALO_BLASTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (eliminación de estrellas)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': 'Enfocar, Reducir ruido, Ambos (enfocar y luego reducir ruido), Super Resolución (ampliar de 2x a 4x) o Dark Star (elimina las estrellas; también está en Eliminar estrellas, con los mismos ajustes). Solo se muestran los ajustes del modo elegido.',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': 'Enfoque, reducción de ruido, super resolución y eliminación de estrellas para la imagen activa.',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': 'Elimina las estrellas de la imagen activa con Dark Star (esta ventana sigue a la ventana de imagen en la que haga clic). El resultado sustituye la imagen (Deshacer la recupera) y una máscara activa limita el cambio a sus zonas blancas. Una ejecución de Dark Star no se puede cancelar una vez iniciada.',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': 'Cómo se calcula la imagen solo de estrellas; el resultado sin estrellas es el mismo en ambos casos. unscreen: para volver a añadir las estrellas con una fusión Pantalla. additive: original menos sin estrellas, para volver a añadirlas con una fusión Añadir.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'IA mono por canal: el modelo mono sobre R, G y B (tres pasadas, el más lento). Híbrido: el brillo del modelo mono con el color del modelo de color (dos pasadas). Solo IA de color: el modelo de color una vez (el más rápido).',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Tamaño en píxeles de las teselas que el modelo procesa cada vez. Más grande = menos uniones. Por defecto 1024 (512 con DirectML, que procesa como máximo 256 sea cual sea el valor elegido).',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': 'Cuánto se solapan las teselas vecinas, como porcentaje de Tamaño de bloque. Más alto oculta mejor las costuras pero es más lento. Por defecto 12.5%.',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': 'Borde reflejado en píxeles que se añade alrededor de la imagen antes de procesar y se recorta después, para que las estrellas de los bordes se eliminen limpiamente. Por defecto 64.',
+        'Star Removal Mode:': 'Modo de eliminación de estrellas:',
+        'Processing Path:': 'Ruta de procesado:',
+        'Mono AI per channel': 'IA mono por canal',
+        'Hybrid Luma + Color (best balance)': 'Luma + color híbrido (mejor equilibrio)',
+        'Color AI only': 'Solo IA de color',
+        'Show Extracted Stars': 'Mostrar estrellas extraídas',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': 'Abre también las estrellas eliminadas como imagen nueva (nombre terminado en _stars), para volver a añadirlas más tarde con Añadir estrellas.',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': 'Procesa menos teselas a la vez. Más lento, pero usa menos memoria de GPU; actívelo si una ejecución falla con un error de GPU o de falta de memoria.',
+        'Chunk Size (power of two):': 'Tamaño de bloque (potencia de dos):',
+        'Overlap (%):': 'Solapamiento (%):',
+        'Edge Padding:': 'Relleno de bordes:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': 'Arrastre al lienzo para crear un acceso directo de Eliminar estrellas (DarkStar) con esta configuración exacta.\nSuéltelo directamente sobre una imagen para aplicarla sin interfaz.',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'Elija una herramienta:\n• SyQon Starless necesita un modelo de SyQon o el programa independiente de SyQon (ambos se configuran desde su ventana).\n• StarNet necesita el programa StarNet aparte.\n• CosmicClarity Dark Star usa los modelos de IA propios de SASpro. También es un modo de Cosmic Clarity.\n• StarXTerminator necesita el programa rc-astro de RC-Astro y abre Herramientas RC-Astro en la pestaña StarXTerminator.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

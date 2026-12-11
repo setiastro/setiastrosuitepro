@@ -690,7 +690,11 @@ class CosmicClarityDialogPro(QDialog):
       • Super-res scale
       • Apply target: overwrite / new view
     Uses QSettings key: paths/cosmic_clarity
+
+    Mode 4, Dark Star, is Remove Stars' Dark Star (same settings, same run).
     """
+    MODE_DARKSTAR = 4     # cmb_mode index
+
     def __init__(self, parent, doc, icon: QIcon | None = None, *, headless: bool=False, bypass_guard: bool=False):
         super().__init__(parent)
         self._engine_thread = None
@@ -799,7 +803,7 @@ class CosmicClarityDialogPro(QDialog):
             lbl_title.setFont(f)
         except Exception:
             pass
-        lbl_sub = QLabel(self.tr("Sharpen, denoise, and super-resolution for the active image."))
+        lbl_sub = QLabel(self.tr("Sharpen, denoise, super-resolution and star removal for the active image."))
         lbl_sub.setWordWrap(True)
         text_lay.addWidget(lbl_title)
         text_lay.addWidget(lbl_sub)
@@ -819,10 +823,13 @@ class CosmicClarityDialogPro(QDialog):
         lbl_mode = QLabel(self.tr("Mode:"))
         gen.addWidget(lbl_mode, 0, 0)
         self.cmb_mode = QComboBox()
-        self.cmb_mode.addItems([self.tr("Sharpen"), self.tr("Denoise"), self.tr("Both"), self.tr("Super Resolution")])
+        # Index order is stored (cc/mode) and used by every mode map: append only.
+        self.cmb_mode.addItems([self.tr("Sharpen"), self.tr("Denoise"), self.tr("Both"), self.tr("Super Resolution"),
+                                self.tr("Dark Star (Star Removal)")])
         gen.addWidget(self.cmb_mode, 0, 1)
-        tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), or Super Resolution "
-                      "(upscale 2x to 4x). Only the settings for the chosen mode are shown.")
+        tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution "
+                      "(upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, "
+                      "with the same settings). Only the settings for the chosen mode are shown.")
         lbl_mode.setToolTip(tip)
         self.cmb_mode.setToolTip(tip)
 
@@ -837,6 +844,7 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_gpu.setToolTip(tip)
 
         lbl_target = QLabel(self.tr("Apply to:"))
+        self.lbl_target = lbl_target      # hidden in Dark Star mode, which always replaces the image
         gen.addWidget(lbl_target, 1, 0)
         self.cmb_target = QComboBox()
         self.cmb_target.addItems([self.tr("Overwrite active view"), self.tr("Create new view")])
@@ -1038,6 +1046,58 @@ class CosmicClarityDialogPro(QDialog):
  
         dn.setColumnStretch(1, 1)
         left_col.addWidget(grp_dn)
+
+        # ---------------- Dark Star group ----------------
+        # The same settings as Remove Stars > CosmicClarity Dark Star
+        # (DarkStarConfigDialog): built at its factory defaults here, then read
+        # from and saved to its darkstar/* keys, so both windows always agree.
+        from setiastro.saspro.remove_stars import _darkstar_default_chunk
+        grp_ds = QGroupBox(self.tr("Dark Star"))
+        ds = QGridLayout(grp_ds)
+        ds.setContentsMargins(8, 8, 8, 8)
+        ds.setHorizontalSpacing(8)
+        ds.setVerticalSpacing(6)
+
+        self.lbl_ds_mode = QLabel(self.tr("Star Removal Mode:"))
+        self.cmb_ds_mode = QComboBox()
+        self.cmb_ds_mode.addItems(["unscreen", "additive"])
+        ds.addWidget(self.lbl_ds_mode, 0, 0)
+        ds.addWidget(self.cmb_ds_mode, 0, 1)
+        tip = self.tr("How the stars-only image is computed; the starless result is the same "
+                      "either way. unscreen: for adding stars back with a Screen blend. "
+                      "additive: original minus starless, for adding back with an Add blend.")
+        self.lbl_ds_mode.setToolTip(tip)
+        self.cmb_ds_mode.setToolTip(tip)
+
+        self.lbl_ds_path = QLabel(self.tr("Processing Path:"))
+        self.cmb_ds_path = QComboBox()
+        self.cmb_ds_path.addItem(self.tr("Mono AI per channel"), "mono_per_channel")
+        self.cmb_ds_path.addItem(self.tr("Hybrid Luma + Color (best balance)"), "hybrid_luma_color")
+        self.cmb_ds_path.addItem(self.tr("Color AI only"), "color_only")
+        self.cmb_ds_path.setCurrentIndex(max(0, self.cmb_ds_path.findData("hybrid_luma_color")))
+        ds.addWidget(self.lbl_ds_path, 1, 0)
+        ds.addWidget(self.cmb_ds_path, 1, 1)
+        tip = self.tr("Mono AI per channel: the mono model on R, G and B (three passes, slowest). "
+                      "Hybrid: mono-model brightness with the color model's color (two passes). "
+                      "Color AI only: the color model once (fastest).")
+        self.lbl_ds_path.setToolTip(tip)
+        self.cmb_ds_path.setToolTip(tip)
+
+        self.chk_ds_stars = QCheckBox(self.tr("Show Extracted Stars"))
+        self.chk_ds_stars.setChecked(True)
+        self.chk_ds_stars.setToolTip(self.tr(
+            "Also opens the removed stars as a new image (name ending in _stars), for adding back "
+            "later with Add Stars."))
+        ds.addWidget(self.chk_ds_stars, 2, 0, 1, 2)
+
+        self.chk_ds_compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer)"))
+        self.chk_ds_compat.setToolTip(self.tr(
+            "Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a "
+            "run fails with a GPU or out-of-memory error."))
+        ds.addWidget(self.chk_ds_compat, 3, 0, 1, 2)
+
+        ds.setColumnStretch(1, 1)
+        left_col.addWidget(grp_ds)
         left_col.addStretch(1)
  
         # ---------------- Super Resolution group ----------------
@@ -1114,14 +1174,56 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_ov.setToolTip(tip)
         adv.addWidget(self.lbl_ov, 4, 0)
         adv.addWidget(self.cmb_ov, 4, 1)
- 
+
+        # Dark Star's own tiling (its darkstar/* keys and choices, not cc/*).
+        self.lbl_ds_chunk = QLabel(self.tr("Chunk Size (power of two):"))
+        self.cmb_ds_chunk = QComboBox()
+        for v in (64, 128, 256, 512, 1024):
+            self.cmb_ds_chunk.addItem(str(v), v)
+        self.cmb_ds_chunk.setCurrentIndex(max(0, self.cmb_ds_chunk.findData(_darkstar_default_chunk())))
+        tip = self.tr("Size in pixels of the tiles the model processes at a time. Larger = fewer "
+                      "seams. 1024 is the default (512 with DirectML, which runs at most 256 "
+                      "whatever is set).")
+        self.lbl_ds_chunk.setToolTip(tip)
+        self.cmb_ds_chunk.setToolTip(tip)
+        adv.addWidget(self.lbl_ds_chunk, 5, 0)
+        adv.addWidget(self.cmb_ds_chunk, 5, 1)
+
+        self.lbl_ds_ov = QLabel(self.tr("Overlap (%):"))
+        self.cmb_ds_ov = QComboBox()
+        for pct in (0.05, 0.075, 0.10, 0.125, 0.15, 0.20, 0.25, 0.35, 0.50):
+            self.cmb_ds_ov.addItem(f"{pct * 100:.1f}%", pct)
+        self.cmb_ds_ov.setCurrentIndex(max(0, self.cmb_ds_ov.findData(0.125)))
+        tip = self.tr("How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides "
+                      "seams better but is slower. 12.5% is the default.")
+        self.lbl_ds_ov.setToolTip(tip)
+        self.cmb_ds_ov.setToolTip(tip)
+        adv.addWidget(self.lbl_ds_ov, 6, 0)
+        adv.addWidget(self.cmb_ds_ov, 6, 1)
+
+        self.lbl_ds_pad = QLabel(self.tr("Edge Padding:"))
+        self.cmb_ds_pad = QComboBox()
+        for v in (0, 16, 32, 64, 128, 256):
+            self.cmb_ds_pad.addItem(str(v), v)
+        self.cmb_ds_pad.setCurrentIndex(max(0, self.cmb_ds_pad.findData(64)))
+        tip = self.tr("Mirrored border in pixels added around the image before processing and "
+                      "cropped afterwards, so stars at the edges are removed cleanly. "
+                      "64 is the default.")
+        self.lbl_ds_pad.setToolTip(tip)
+        self.cmb_ds_pad.setToolTip(tip)
+        adv.addWidget(self.lbl_ds_pad, 7, 0)
+        adv.addWidget(self.cmb_ds_pad, 7, 1)
+
         adv.setColumnStretch(1, 1)
         right_col.addWidget(grp_adv)
         right_col.addStretch(1)
+
+        self.grp_sh, self.grp_dn, self.grp_sr, self.grp_ds = grp_sh, grp_dn, grp_sr, grp_ds
  
         body.addLayout(left_col, 1)
         body.addLayout(right_col, 1)
         outer.addLayout(body, 1)
+        self._body, self._left_col = body, left_col   # _mode_changed: an empty left column takes no width
  
         # ---------------- Buttons ----------------
         row = QHBoxLayout()
@@ -1133,10 +1235,16 @@ class CosmicClarityDialogPro(QDialog):
         ))
         self.btn_clear_cache.clicked.connect(self._clear_ai_cache_clicked)
         b_run = QPushButton(self.tr("Execute"))
-        b_run.setToolTip(self.tr(
+        self._tip_run = self.tr(
             "Run the chosen mode on the active image (this window follows the image window "
             "you click). An active mask limits the change to its white areas (not for Super "
-            "Resolution). Esc in the progress window cancels."))
+            "Resolution). Esc in the progress window cancels.")
+        self._tip_run_ds = self.tr(
+            "Remove the stars from the active image with Dark Star (this window follows the "
+            "image window you click). The result replaces the image (Undo brings it back), and "
+            "an active mask limits the change to its white areas. A Dark Star run cannot be "
+            "cancelled once it starts.")
+        b_run.setToolTip(self._tip_run)
         b_run.clicked.connect(self._run_main)
         self.btn_run = b_run
         b_close = QPushButton(self.tr("Close"))
@@ -1160,11 +1268,18 @@ class CosmicClarityDialogPro(QDialog):
                 _grip_icon = QIcon()
             drag_row = QHBoxLayout()
             drag_row.setContentsMargins(0, 0, 0, 0)
+            self._tip_grip = self.tr(
+                "Drag to the canvas to create a Cosmic Clarity shortcut with these settings.\n"
+                "Drop directly on an image to apply them headlessly.")
+            # Dark Star mode makes the Remove Stars (Dark Star) shortcut that
+            # Remove Stars' own Dark Star window makes (_mode_changed switches).
+            self._tip_grip_ds = self.tr(
+                "Drag to the canvas to create a Remove Stars (DarkStar) shortcut "
+                "with these exact settings.\n"
+                "Drop directly on an image to apply them headlessly.")
             self.preset_drag_handle = PresetDragHandle(
                 "cosmic_clarity", self.get_preset, icon=_grip_icon,
-                tooltip=self.tr(
-                    "Drag to the canvas to create a Cosmic Clarity shortcut with these settings.\n"
-                    "Drop directly on an image to apply them headlessly."),
+                tooltip=self._tip_grip,
                 parent=self,
             )
             drag_row.addWidget(self.preset_drag_handle)
@@ -1193,6 +1308,7 @@ class CosmicClarityDialogPro(QDialog):
         # Step 2: load all other settings with ALL signals blocked
         # ------------------------------------------------------------------
         self._load_cc_ui_settings()
+        self._load_darkstar_settings()
  
         # ------------------------------------------------------------------
         # Step 3: wire correct model availability FIRST so _mode_changed sees it
@@ -1316,7 +1432,12 @@ class CosmicClarityDialogPro(QDialog):
         self.rb_correct_sharpen.toggled.connect(self._save_cc_ui_settings)
         self.rb_sharpen_only.toggled.connect(self._save_cc_ui_settings)
         self.chk_correct_conservative.toggled.connect(self._save_cc_ui_settings)
- 
+        for _sig in (self.cmb_ds_mode.currentIndexChanged, self.cmb_ds_path.currentIndexChanged,
+                     self.chk_ds_stars.toggled, self.chk_ds_compat.toggled,
+                     self.cmb_ds_chunk.currentIndexChanged, self.cmb_ds_ov.currentIndexChanged,
+                     self.cmb_ds_pad.currentIndexChanged):
+            _sig.connect(self._save_darkstar_settings)
+
         self.setMinimumSize(760, 520)
         self._restore_cc_geometry()
         QTimer.singleShot(0, self._deferred_resize)
@@ -1329,7 +1450,11 @@ class CosmicClarityDialogPro(QDialog):
         self._warm_timer.setInterval(400)
         self._warm_timer.timeout.connect(self._start_warmup)
         for _sig in (self.cmb_mode.currentIndexChanged, self.cmb_gpu.currentIndexChanged,
-                     self.cmb_sh_mode.currentTextChanged, self.cmb_dn_mode.currentTextChanged):
+                     self.cmb_sh_mode.currentTextChanged, self.cmb_dn_mode.currentTextChanged,
+                     # Dark Star: the choices that change its models or tile shapes
+                     self.cmb_ds_path.currentIndexChanged, self.cmb_ds_chunk.currentIndexChanged,
+                     self.cmb_ds_ov.currentIndexChanged, self.cmb_ds_pad.currentIndexChanged,
+                     self.chk_ds_compat.toggled):
             _sig.connect(lambda *_: self._warm_timer.start())
         self._warm_timer.start()
 
@@ -1344,6 +1469,24 @@ class CosmicClarityDialogPro(QDialog):
         try:
             img = getattr(getattr(self, "doc", None), "image", None)
             if img is None or not self.isVisible():
+                return
+            if self.cmb_mode.currentIndex() == self.MODE_DARKSTAR:
+                # As Remove Stars' Dark Star window warms it (_start_darkstar_warmup):
+                # the image plus its reflect edge padding.
+                from setiastro.saspro.cosmicclarity_engines.darkstar_engine import DarkStarParams
+                from setiastro.saspro.cosmicclarity_engines.warmup import warm_darkstar
+                v = self._darkstar_values()
+                shape = list(np.shape(img))
+                if v["edge_padding"] > 0:
+                    shape[0] += 2 * v["edge_padding"]
+                    shape[1] += 2 * v["edge_padding"]
+                warm_darkstar(DarkStarParams(
+                    use_gpu=not v["disable_gpu"],
+                    chunk_size=v["chunk_size"],
+                    overlap_frac=v["overlap_frac"],
+                    processing_path=v["processing_path"],
+                    compatibility_mode=v["compatibility_mode"],
+                ), tuple(shape))
                 return
             from setiastro.saspro.cosmicclarity_engines.warmup import warm_cosmic_clarity
             warm_cosmic_clarity(self.build_preset_from_ui(), img)
@@ -1363,6 +1506,16 @@ class CosmicClarityDialogPro(QDialog):
         aggressive = True  # set False if you want gentler behavior
 
         try:
+            # Dark Star cache first: the denoise clear below does the aggressive
+            # gc / GPU allocator flush that frees what this releases.
+            try:
+                from setiastro.saspro.cosmicclarity_engines import darkstar_engine
+                n = len(darkstar_engine._MODELS_CACHE)
+                darkstar_engine._MODELS_CACHE.clear()
+                print(f"[CC Dark Star] Cleared model cache entries: {n}")
+            except Exception as e:
+                print(f"[CC] Dark Star cache clear failed: {type(e).__name__}: {e}")
+
             # Denoise cache
             try:
                 from setiastro.saspro.cosmicclarity_engines.denoise_engine import clear_denoise_models_cache
@@ -1556,6 +1709,85 @@ class CosmicClarityDialogPro(QDialog):
             "sharpen_only"
         )
 
+    # ----- Dark Star mode (shares Remove Stars' darkstar/* settings) -----
+    def _load_darkstar_settings(self):
+        from setiastro.saspro.remove_stars import _darkstar_saved_values
+        v = _darkstar_saved_values()
+        widgets = (self.cmb_ds_mode, self.cmb_ds_path, self.chk_ds_stars, self.chk_ds_compat,
+                   self.cmb_ds_chunk, self.cmb_ds_ov, self.cmb_ds_pad)
+        for w in widgets:
+            w.blockSignals(True)
+        try:
+            i = self.cmb_ds_mode.findText(v["mode"])
+            if i >= 0:
+                self.cmb_ds_mode.setCurrentIndex(i)
+            i = self.cmb_ds_path.findData(v["processing_path"])
+            if i >= 0:
+                self.cmb_ds_path.setCurrentIndex(i)
+            self.chk_ds_stars.setChecked(bool(v["show_extracted_stars"]))
+            self.chk_ds_compat.setChecked(bool(v["compatibility_mode"]))
+            i = self.cmb_ds_chunk.findData(int(v["chunk_size"]))
+            if i >= 0:
+                self.cmb_ds_chunk.setCurrentIndex(i)
+            # nearest overlap choice, as DarkStarConfigDialog matches it
+            errs = [abs(float(self.cmb_ds_ov.itemData(k)) - float(v["overlap_frac"]))
+                    for k in range(self.cmb_ds_ov.count())]
+            self.cmb_ds_ov.setCurrentIndex(errs.index(min(errs)))
+            i = self.cmb_ds_pad.findData(int(v["edge_padding"]))
+            if i >= 0:
+                self.cmb_ds_pad.setCurrentIndex(i)
+        finally:
+            for w in widgets:
+                w.blockSignals(False)
+
+    def _darkstar_values(self) -> dict:
+        """DarkStarConfigDialog.get_values()'s keys, from this dialog's controls
+        (Use GPU stands in for its Disable GPU box)."""
+        return {
+            "disable_gpu": self.cmb_gpu.currentIndex() == 1,
+            "mode": self.cmb_ds_mode.currentText(),
+            "processing_path": str(self.cmb_ds_path.currentData()),
+            "show_extracted_stars": self.chk_ds_stars.isChecked(),
+            "chunk_size": int(self.cmb_ds_chunk.currentData()),
+            "overlap_frac": float(self.cmb_ds_ov.currentData()),
+            "edge_padding": int(self.cmb_ds_pad.currentData()),
+            "compatibility_mode": self.chk_ds_compat.isChecked(),
+        }
+
+    def _save_darkstar_settings(self, *_):
+        from setiastro.saspro.remove_stars import _save_darkstar_values
+        _save_darkstar_values(self._darkstar_values())
+
+    def _darkstar_preset(self) -> dict:
+        """The Remove Stars (Dark Star) shortcut's preset, as Remove Stars'
+        Dark Star window drags it (DarkStarConfigDialog.get_preset)."""
+        v = self._darkstar_values()
+        return {
+            "tool": "darkstar",
+            "disable_gpu": bool(v["disable_gpu"]),
+            "mode": v["mode"],
+            "show_extracted_stars": bool(v["show_extracted_stars"]),
+            "stride": int(v["chunk_size"]),
+        }
+
+    def _run_darkstar(self):
+        """Dark Star mode's Execute: Remove Stars' own Dark Star run, so the
+        history step, stars-only image, mask blend and Replay entry are the ones
+        Remove Stars makes. It shows its own progress window and returns when
+        the run is over."""
+        from setiastro.saspro.remove_stars import (
+            _ensure_darkstar_model_available, _darkstar_run_with_values)
+        if not _ensure_darkstar_model_available(self):
+            return
+        main = self.parent_ref or self.parent()
+        v = self._darkstar_values()
+        self._save_darkstar_settings()
+        self._set_run_controls_enabled(False)
+        try:
+            _darkstar_run_with_values(main, self.doc, v)
+        finally:
+            self._set_run_controls_enabled(True)
+
 
 
     def _dn_sep_changed(self, checked: bool):
@@ -1676,10 +1908,11 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_psf.setText(self.tr("Non-Stellar PSF (1.0–8.0): {0:.1f}").format(self.sld_psf.value()/10))
 
     def _mode_changed(self):
-        idx = self.cmb_mode.currentIndex()  # 0 Sharpen, 1 Denoise, 2 Both, 3 Super-Res
+        idx = self.cmb_mode.currentIndex()  # 0 Sharpen, 1 Denoise, 2 Both, 3 Super-Res, 4 Dark Star
         show_sh = idx in (0, 2)
         show_dn = idx in (1, 2)
         show_sr = idx == 3
+        show_ds = idx == self.MODE_DARKSTAR
         show_gpu = not show_sr
  
         # Correction radio buttons only visible when Sharpen group is shown AND model is installed
@@ -1715,13 +1948,44 @@ class CosmicClarityDialogPro(QDialog):
         for w in (self.lbl_scale, self.cmb_scale):
             w.setVisible(show_sr)
  
-        # Super resolution has no tiling settings (superres_rgb01 takes none).
+        # Super resolution has no tiling settings (superres_rgb01 takes none);
+        # Dark Star has its own, and stretches inside its engine.
         for w in (self.lbl_chunk, self.cmb_chunk, self.lbl_ov, self.cmb_ov):
-            w.setVisible(not show_sr)
+            w.setVisible(not show_sr and not show_ds)
+        for w in (self.chk_temp_stretch, self.lbl_target_median, self.sld_target_median):
+            w.setVisible(not show_ds)
+        for w in (self.lbl_ds_chunk, self.cmb_ds_chunk, self.lbl_ds_ov, self.cmb_ds_ov,
+                  self.lbl_ds_pad, self.cmb_ds_pad):
+            w.setVisible(show_ds)
+
+        # A group whose controls are all hidden would still show as an empty
+        # titled frame, so the groups follow the mode too. (Sharpen keeps the
+        # Denoise group for its GPU Compatibility Mode box.)
+        self.grp_sh.setVisible(show_sh)
+        self.grp_dn.setVisible(idx in (0, 1, 2))
+        self.grp_sr.setVisible(show_sr)
+        self.grp_ds.setVisible(show_ds)
+        # Super Resolution leaves the left column empty: the right one takes the width.
+        self._body.setStretchFactor(self._left_col, 0 if show_sr else 1)
+
+        # Dark Star always replaces the image (and can add a _stars image).
+        self.lbl_target.setVisible(not show_ds)
+        self.cmb_target.setVisible(not show_ds)
 
         self.lbl_gpu.setVisible(show_gpu)
         self.cmb_gpu.setVisible(show_gpu)
- 
+
+        try:
+            self.btn_run.setToolTip(self._tip_run_ds if show_ds else self._tip_run)
+        except AttributeError:
+            pass
+        grip = getattr(self, "preset_drag_handle", None)
+        if grip is not None:
+            if show_ds:
+                grip.set_command("remove_stars", self._tip_grip_ds)
+            else:
+                grip.set_command("cosmic_clarity", self._tip_grip)
+
         self._update_denoise_dependent_ui()
         self._relayout_after_visibility_change()
 
@@ -1767,6 +2031,11 @@ class CosmicClarityDialogPro(QDialog):
                 return
         except Exception:
             QMessageBox.warning(self, "Cosmic Clarity", no_image_msg)
+            return
+
+        if self.cmb_mode.currentIndex() == self.MODE_DARKSTAR:
+            # Recorded for Replay as the remove_stars command it is, not here.
+            self._run_darkstar()
             return
 
         # --- Register this run as "last action" for replay (same as you had) ---
@@ -2224,6 +2493,8 @@ class CosmicClarityDialogPro(QDialog):
     # ── preset emit / seed (grip + double-click) ───────────────────────
     def get_preset(self) -> dict:
         try:
+            if self.cmb_mode.currentIndex() == self.MODE_DARKSTAR:
+                return self._darkstar_preset()     # the grip carries remove_stars then
             p = self.build_preset_from_ui()
             return p
         except Exception as e:

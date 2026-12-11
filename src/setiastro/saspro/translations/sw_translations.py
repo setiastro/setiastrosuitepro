@@ -26349,3 +26349,38 @@ _ADDITIONS_2026_12_11_HALO_BLASTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (Kuondoa Nyota)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': 'Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), au Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': 'Sharpen, denoise, super-resolution na kuondoa nyota kwa picha amilifu.',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': 'Ondoa nyota kwenye picha inayotumika kwa Dark Star (dirisha hili hufuata dirisha la picha unalobofya). Matokeo hubadilisha picha (Tendua huirudisha), na maski inayotumika huzuia mabadiliko kwenye maeneo yake meupe. Uendeshaji wa Dark Star hauwezi kughairiwa ukishaanza.',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': 'Jinsi picha ya nyota pekee inavyokokotolewa; matokeo ya starless ni yale yale kwa njia yoyote. unscreen: kwa kurudisha nyota kwa mchanganyiko wa Screen. additive: asili ukitoa starless, kwa kurudisha kwa mchanganyiko wa Add.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': 'Kiasi ambacho tiles jirani huingiliana, kama asilimia ya Ukubwa wa Kipande. Juu zaidi huficha mishono vizuri zaidi lakini ni polepole zaidi. 12.5% ni chaguo-msingi.',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': 'Mpaka ulioakisiwa kwa pixel unaoongezwa kuzunguka picha kabla ya kuchakata na kukatwa baadaye, ili nyota kwenye kingo ziondolewe kwa usafi. 64 ni chaguo-msingi.',
+        'Star Removal Mode:': 'Hali ya Kuondoa Nyota:',
+        'Processing Path:': 'Njia ya Uchakataji:',
+        'Mono AI per channel': 'AI ya Mono kwa kila chaneli',
+        'Hybrid Luma + Color (best balance)': 'Mseto wa Luma + Rangi (uwiano bora)',
+        'Color AI only': 'AI ya Rangi pekee',
+        'Show Extracted Stars': 'Onyesha Nyota Zilizotolewa',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': 'Pia hufungua nyota zilizoondolewa kama picha mpya (jina linaloishia na _stars), ili kuziongeza tena baadaye kwa Ongeza Nyota.',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': 'Huchakata vigae vichache kwa wakati mmoja. Polepole zaidi, lakini hutumia kumbukumbu kidogo ya GPU; iwashe ikiwa uendeshaji unashindwa kwa hitilafu ya GPU au ya kumbukumbu kuisha.',
+        'Chunk Size (power of two):': 'Ukubwa wa Kipande (kipeo cha mbili):',
+        'Overlap (%):': 'Mwingiliano (%):',
+        'Edge Padding:': 'Padding ya Ukingo:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': 'Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Ondoa Nyota (DarkStar) yenye mipangilio hii hasa.\nIdondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'Chagua zana:\n• SyQon Starless inahitaji modeli ya SyQon au programu ya kujitegemea ya SyQon (zote huwekwa kutoka kwenye dirisha lake).\n• StarNet inahitaji programu tofauti ya StarNet.\n• CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.\n• StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

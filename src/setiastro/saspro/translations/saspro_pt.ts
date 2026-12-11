@@ -13689,6 +13689,96 @@ Lite: menor e mais rápido, com um pouco menos de detalhe.</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Tamanho em pixels dos blocos que a IA processa de cada vez. Maior = menos emendas; experimente 128 ou 192 em GPUs de 4 GB. 512 é o padrão (256 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (Remoção de Estrelas)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>Nitidez, Denoise, Ambos (nitidez e depois denoise), Super Resolução (amplia de 2x a 4x) ou Dark Star (remove as estrelas; também está em Remover Estrelas, com as mesmas configurações). Só as configurações do modo escolhido são mostradas.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>Nitidez, denoise, super-resolução e remoção de estrelas para a imagem ativa.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Remove as estrelas da imagem ativa com o Dark Star (esta janela acompanha a janela de imagem em que você clicar). O resultado substitui a imagem (Desfazer a traz de volta), e uma máscara ativa limita a alteração às suas áreas brancas. Uma execução do Dark Star não pode ser cancelada depois de iniciada.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>Como a imagem apenas de estrelas é calculada; o resultado sem estrelas é o mesmo de qualquer forma. unscreen: para adicionar as estrelas de volta com uma mistura Tela. additive: original menos sem estrelas, para adicionar de volta com uma mistura Adicionar.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>IA mono por canal: o modelo mono em R, G e B (três passadas, o mais lento). Híbrido: brilho do modelo mono com a cor do modelo de cor (duas passadas). Apenas IA de cor: o modelo de cor uma vez (o mais rápido).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Tamanho em pixels dos tiles que o modelo processa de cada vez. Maior = menos emendas. 1024 é o padrão (512 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>Quanto os tiles vizinhos se sobrepõem, como porcentagem do Tamanho do Bloco. Maior esconde melhor as emendas, mas é mais lento. 12.5% é o padrão.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>Borda espelhada em pixels adicionada em volta da imagem antes do processamento e recortada depois, para que as estrelas nas bordas sejam removidas de forma limpa. 64 é o padrão.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>Modo de Remoção de Estrelas:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>Caminho de Processamento:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>IA mono por canal</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>Luma Híbrida + Cor (melhor equilíbrio)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>Apenas IA de cor</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>Mostrar Estrelas Extraídas</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>Também abre as estrelas removidas como uma nova imagem (nome terminado em _stars), para adicioná-las de volta depois com Adicionar Estrelas.</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>Processa menos blocos de cada vez. Mais lento, mas usa menos memória da GPU; ative se uma execução falhar com erro de GPU ou de falta de memória.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>Tamanho do Bloco (potência de dois):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>Sobreposição (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>Margem das Bordas:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Arraste para a área de trabalho para criar um atalho de Remover Estrelas (DarkStar) com estas configurações exatas.
+Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -70767,6 +70857,18 @@ Não: a imagem vai para o StarNet como está.</translation>
     <message>
       <source>Select rc-astro Executable</source>
       <translation>Selecionar Executável do rc-astro</translation>
+    </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Escolha uma ferramenta:
+• O SyQon Starless precisa de um modelo SyQon ou do programa standalone da SyQon (ambos configurados na janela dele).
+• O StarNet precisa do programa StarNet separado.
+• O CosmicClarity Dark Star usa os próprios modelos de IA do SASpro. Ele também é um modo do Cosmic Clarity.
+• O StarXTerminator precisa do programa rc-astro da RC-Astro e abre as Ferramentas RC-Astro na aba StarXTerminator.</translation>
     </message>
   </context>
   <context>

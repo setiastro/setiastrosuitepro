@@ -1943,8 +1943,7 @@ class PlanetProjectionDialog(QDialog):
 
             # Moon: one output (the 3D explorer); the lunar solver finds the disk
             # or area itself and there is no starfield/background or stereo, so
-            # those rows are hidden -- the Moon box needs the room (adjustSize caps
-            # the dialog at 2/3 of the screen height).
+            # those rows are hidden, so the dialog stays short.
             from setiastro.saspro.planetprojection_moon import set_form_rows_visible
             set_form_rows_visible(form, (self.cmb_mode, self.spin_theta, self.chk_auto_roi, self.spin_pad,
                                          self.spin_min, self.spin_max, disk_row_w,
@@ -1970,7 +1969,7 @@ class PlanetProjectionDialog(QDialog):
                 _set_form_row_visible(rings_form, self.spin_ring_outer, True)
                 _set_form_row_visible(rings_form, self.spin_ring_inner, True)
             self._update_window_title()
-            self.adjustSize()  # shrink/grow dialog to fit
+            QTimer.singleShot(0, self._fit_height_to_contents)  # shrink/grow dialog to fit
 
 
         self.cmb_planet_type.currentIndexChanged.connect(_update_type_enable)
@@ -1991,6 +1990,25 @@ class PlanetProjectionDialog(QDialog):
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
+
+    def _fit_height_to_contents(self):
+        """Fit the height to the rows the Planet type shows, keeping the width.
+        Runs from a 0 ms timer: adjustSize() straight after the rows were shown
+        and hidden measured stale size hints, so switching to Moon grew the
+        dialog to Qt's 2/3-of-screen cap every time (960 px on a 1440 px
+        screen, for 566 px of content)."""
+        lay = self.layout()
+        if lay is None:
+            return
+        lay.activate()
+        w = self.width()
+        h = (lay.totalHeightForWidth(w) if lay.hasHeightForWidth()
+             else lay.totalSizeHint().height())
+        h = max(h, self.minimumSizeHint().height(), self.minimumHeight())
+        scr = self.screen()
+        if scr is not None:
+            h = min(h, scr.availableGeometry().height())
+        self.resize(w, h)
 
     def _apply_initial_layout_fix(self):
         # Re-run the same logic you already use (rings_box/ps_box visibility + adjustSize)

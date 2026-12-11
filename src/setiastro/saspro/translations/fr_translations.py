@@ -26552,3 +26552,38 @@ _ADDITIONS_2026_12_11_HALO_BLASTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (suppression des étoiles)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': '« Netteté », « Débruitage », « Les deux » (accentuation puis débruitage), « Super Résolution » (agrandissement 2x à 4x) ou « Dark Star » (supprime les étoiles; aussi dans « Supprimer étoiles », avec les mêmes réglages). Seuls les réglages du mode choisi sont affichés.',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': "Accentuation, débruitage, super-résolution et suppression des étoiles pour l'image active.",
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': "Supprime les étoiles de l'image active avec Dark Star (cette fenêtre suit la fenêtre d'image sur laquelle vous cliquez). Le résultat remplace l'image (« Annuler » la restaure) et un masque actif limite la modification à ses zones blanches. Une exécution de Dark Star ne peut pas être annulée une fois lancée.",
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': "Mode de calcul de l'image d'étoiles seules; le résultat sans étoiles est le même dans les deux cas. unscreen: pour réintégrer les étoiles avec une fusion Écran. additive: original moins sans étoiles, pour réintégrer avec une fusion Addition.",
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'IA mono par canal: le modèle mono sur R, G et B (trois passes, le plus lent). Hybride: luminosité du modèle mono avec la couleur du modèle couleur (deux passes). IA couleur uniquement: le modèle couleur une seule fois (le plus rapide).',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Taille en pixels des tuiles que le modèle traite à la fois. Plus grand = moins de raccords. 1024 par défaut (512 avec DirectML, qui traite au plus 256 quelle que soit la valeur choisie).',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': 'Chevauchement des tuiles voisines, en pourcentage de la taille des blocs. Plus haut masque mieux les raccords mais est plus lent. 12.5% par défaut.',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': "Bordure en miroir en pixels ajoutée autour de l'image avant le traitement et recadrée ensuite, pour que les étoiles en bord d'image soient supprimées proprement. 64 par défaut.",
+        'Star Removal Mode:': 'Mode de suppression des étoiles:',
+        'Processing Path:': 'Chemin de traitement:',
+        'Mono AI per channel': 'IA mono par canal',
+        'Hybrid Luma + Color (best balance)': 'Luma + couleur hybride (meilleur équilibre)',
+        'Color AI only': 'IA couleur uniquement',
+        'Show Extracted Stars': 'Afficher les étoiles extraites',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': 'Ouvre aussi les étoiles retirées comme nouvelle image (nom se terminant par _stars), pour les réintégrer plus tard avec Ajouter des étoiles.',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': 'Traite moins de tuiles à la fois. Plus lent, mais utilise moins de mémoire GPU; activez-le si une exécution échoue avec une erreur GPU ou de mémoire insuffisante.',
+        'Chunk Size (power of two):': 'Taille des blocs (puissance de deux):',
+        'Overlap (%):': 'Chevauchement (%):',
+        'Edge Padding:': 'Marge des bords:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': "Glisser sur le canevas pour créer un raccourci Supprimer les étoiles (DarkStar) avec exactement ces réglages.\nDéposer directement sur une image pour les appliquer sans ouvrir l'outil.",
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": "Choisissez un outil:\n• SyQon Starless nécessite un modèle SyQon ou le programme autonome de SyQon (tous deux configurés depuis sa fenêtre).\n• StarNet nécessite le programme StarNet séparé.\n• CosmicClarity Dark Star utilise les propres modèles IA de SASpro. C'est aussi un mode de Cosmic Clarity.\n• StarXTerminator nécessite le programme rc-astro de RC-Astro et ouvre Outils RC-Astro sur l'onglet StarXTerminator.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

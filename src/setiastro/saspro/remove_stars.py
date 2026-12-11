@@ -61,7 +61,9 @@ _STAR_REMOVAL_TOOLS = [
     {"key": "syqon", "label": "SyQon Starless", "runner": "_run_syqon", "icon_path": starnet_path},    
     {"key": "starnet", "label": "StarNet", "runner": "_run_starnet", "icon_path": syqon_path},
     {"key": "darkstar", "label": "CosmicClarity Dark Star", "runner": "_run_darkstar", "icon_path": starnet_path},
-    #{"key": "sxt",     "label": "StarXTerminator (RC-Astro)",   "runner": "_run_sxt",     "icon_path": rcastro_path},
+    # Opens RC-Astro Tools on its StarXTerminator tab, as Dark Star is also a
+    # mode of Cosmic Clarity: each engine reachable from its family's window too.
+    {"key": "sxt", "label": "StarXTerminator (RC-Astro)", "runner": "_run_sxt", "icon_path": rcastro_path},
 ]
 
 _MAD_NORM = 1.4826
@@ -409,9 +411,13 @@ def remove_stars(main, target_doc=None):
 
     label, ok = QInputDialog.getItem(
         main, _tr("Select Star Removal Tool"),
-        _tr("Choose a tool. SyQon Starless needs a SyQon model or SyQon's standalone program "
-            "(both set up from its window); StarNet needs the separate StarNet program; "
-            "CosmicClarity Dark Star uses SASpro's own AI models."),
+        # One line per tool: QInputDialog's label does not wrap.
+        _tr("Choose a tool:\n"
+            "• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n"
+            "• StarNet needs the separate StarNet program.\n"
+            "• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n"
+            "• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its "
+            "StarXTerminator tab."),
         labels, current_index, False
     )
     if not ok:
@@ -2762,13 +2768,20 @@ def open_darkstar_with_preset(main, doc, preset=None):
 
 
 def _darkstar_run_from_dialog(main, doc, cfg):
-    import numpy as np
-    from PyQt6.QtWidgets import QMessageBox
     try:
         main._darkstar_cfg_dialog = None
     except Exception:
         pass
-    v = cfg.get_values()
+    _darkstar_run_with_values(main, doc, cfg.get_values())
+
+
+def _darkstar_run_with_values(main, doc, v: dict):
+    """Run Dark Star on doc with DarkStarConfigDialog.get_values()'s keys.
+    Remove Stars' Dark Star window and Cosmic Clarity's Dark Star mode both
+    run through here, so both record the same history step, stars-only image,
+    mask blend and Replay Last Action."""
+    import numpy as np
+    from PyQt6.QtWidgets import QMessageBox
 
     disable_gpu = bool(v["disable_gpu"])
     use_gpu = not disable_gpu
@@ -2784,21 +2797,24 @@ def _darkstar_run_from_dialog(main, doc, cfg):
 
     # 🔹 Stash parameters for replay-last (same structure as you had)
     try:
-        main._last_headless_command = {
-            "command_id": "remove_stars",
-            "preset": {
-                "tool": "darkstar",
-                "disable_gpu": bool(disable_gpu),
-                "compatibility_mode": bool(compatibility_mode),
-                "mode": str(mode),
-                "processing_path": str(processing_path),
-                "show_extracted_stars": bool(show_extracted_stars),
-                "chunk_size": int(chunk_size),
-                "stride": int(chunk_size),  # legacy compatibility
-                "edge_padding": int(edge_padding),
-                "overlap_frac": float(overlap_frac),
-            },
+        ds_preset = {
+            "tool": "darkstar",
+            "disable_gpu": bool(disable_gpu),
+            "compatibility_mode": bool(compatibility_mode),
+            "mode": str(mode),
+            "processing_path": str(processing_path),
+            "show_extracted_stars": bool(show_extracted_stars),
+            "chunk_size": int(chunk_size),
+            "stride": int(chunk_size),  # legacy compatibility
+            "edge_padding": int(edge_padding),
+            "overlap_frac": float(overlap_frac),
         }
+        remember = getattr(main, "_remember_last_headless_command", None)
+        if callable(remember):
+            # Also lists the run in Replay's history, as Cosmic Clarity's runs are.
+            remember("remove_stars", ds_preset, description="Remove Stars (Dark Star)")
+        else:
+            main._last_headless_command = {"command_id": "remove_stars", "preset": ds_preset}
         if hasattr(main, "_log"):
             main._log(
                 "[Replay] Recorded remove_stars (DarkStar, "
@@ -3593,23 +3609,50 @@ class DarkStarConfigDialog(QDialog):
             "chunk_size": int(self.cmb_chunk_size.currentData()),
             "overlap_frac": float(self.cmb_overlap.currentData()),
             "edge_padding": int(self.cmb_padding.currentData()),
-            "compatibility_mode": self.chk_compatibility.isChecked(),            
+            "compatibility_mode": self.chk_compatibility.isChecked(),
         }
-
-        try:
-            settings = QSettings()
-            settings.setValue("darkstar/mode", vals["mode"])
-            settings.setValue("darkstar/processing_path", vals["processing_path"])
-            settings.setValue("darkstar/show_extracted_stars", vals["show_extracted_stars"])
-            settings.setValue("darkstar/chunk_size", vals["chunk_size"])
-            settings.setValue("darkstar/stride", vals["chunk_size"])  # legacy compatibility
-            settings.setValue("darkstar/overlap_frac", vals["overlap_frac"])
-            settings.setValue("darkstar/edge_padding", vals["edge_padding"])
-            settings.setValue("darkstar/compatibility_mode", vals["compatibility_mode"])            
-        except Exception:
-            pass
-
+        _save_darkstar_values(vals)   # Cosmic Clarity's Dark Star mode reads these too
         return vals
+
+def _darkstar_saved_values() -> dict:
+    """Dark Star's saved settings (the darkstar/* keys), with the factory
+    defaults for anything unset: DarkStarConfigDialog's keys, read by it and by
+    Cosmic Clarity's Dark Star mode."""
+    s = QSettings()
+
+    def _val(key, default, typ):
+        try:
+            return typ(s.value(key, default, type=typ))
+        except Exception:
+            return default
+
+    chunk = _val("darkstar/chunk_size", _val("darkstar/stride", _darkstar_default_chunk(), int), int)
+    return {
+        "mode": str(s.value("darkstar/mode", "unscreen")),
+        "processing_path": str(s.value("darkstar/processing_path", "hybrid_luma_color")),
+        "show_extracted_stars": _val("darkstar/show_extracted_stars", True, bool),
+        "chunk_size": chunk,
+        "overlap_frac": _val("darkstar/overlap_frac", 0.125, float),
+        "edge_padding": _val("darkstar/edge_padding", 64, int),
+        "compatibility_mode": _val("darkstar/compatibility_mode", False, bool),
+    }
+
+
+def _save_darkstar_values(vals: dict) -> None:
+    """Save Dark Star's settings (get_values()'s keys) to the darkstar/* keys."""
+    try:
+        settings = QSettings()
+        settings.setValue("darkstar/mode", vals["mode"])
+        settings.setValue("darkstar/processing_path", vals["processing_path"])
+        settings.setValue("darkstar/show_extracted_stars", vals["show_extracted_stars"])
+        settings.setValue("darkstar/chunk_size", vals["chunk_size"])
+        settings.setValue("darkstar/stride", vals["chunk_size"])  # legacy compatibility
+        settings.setValue("darkstar/overlap_frac", vals["overlap_frac"])
+        settings.setValue("darkstar/edge_padding", vals["edge_padding"])
+        settings.setValue("darkstar/compatibility_mode", vals["compatibility_mode"])
+    except Exception:
+        pass
+
 
 def _ensure_darkstar_model_available(parent=None) -> bool:
     """
@@ -3783,5 +3826,9 @@ def _run_sxt(main, doc, icon_path=None):
     dlg = open_rcastro_dialog(main, doc=doc, rcastro_icon=icon)
     # Switch to SXT tab (index 1: BXT=0, SXT=1, NXT=2)
     dlg.tabs.setCurrentIndex(1)
-    main._rcastro_dlg = dlg
+    main._rcastro_dlg = dlg      # the same window the toolbar's RC-Astro Tools raises
+    try:
+        dlg.activateWindow()
+    except Exception:
+        pass
     dlg.destroyed.connect(lambda: setattr(main, "_rcastro_dlg", None))
