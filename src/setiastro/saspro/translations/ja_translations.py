@@ -26432,3 +26432,128 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'ブラウザーでダウンロード',
+        'Links to the files still needed:': 'まだ必要なファイルのリンク:',
+        'Try Again': '再試行',
+        'Later': '後で',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': '一部のレイヤーは、現在インストールされているカタログより古い Gaia リリースから作成されています。このタブを開いて再作成してください。',
+        'Not a File for This Group': 'このグループのファイルではありません',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'SASpro はダウンロードサーバー ({0}) のアドレスを調べられませんでした。インターネット接続自体は問題ないかもしれません。このコンピューターかネットワーク上の何かが、このアドレスの照会だけをブロックしているか、失敗させています。\n\n試せること:\n•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーは独自の方法でアドレスを調べることが多いため、SASpro でできなくても成功する場合があります。\n•  VPN、Pi-hole やルーターのフィルター、またはウイルス対策ソフトの「Web 保護」機能をオフにしてから、「再試行」をクリックしてください。\n•  このコンピューターの DNS サーバーを 1.1.1.1 または 8.8.8.8 に設定してください。',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'ダウンロードサーバー ({0}) への接続が、サーバーに届く前に拒否されました。サーバー自体は動いています。このコンピューターかネットワーク上の何かが接続を拒否しています。\n\n試せること:\n•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーでファイルをダウンロードできる場合、ブロックされているのは SASpro だけです。ファイアウォールやウイルス対策ソフトで SASpro を許可してください。\n•  VPN やプロキシをオフにしてから、「再試行」をクリックしてください。',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'ダウンロードサーバー ({0}) が応答しなくなりました。インターネット接続が切れたか、このコンピューターとサーバーの間の何かが通信を黙ってブロックしています。\n\n試せること:\n•  インターネット接続を確認してから、「再試行」をクリックしてください。途中までダウンロードしたファイルは、止まったところから続きをダウンロードします。\n•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーでファイルをダウンロードできる場合は、ファイアウォールやウイルス対策ソフトで SASpro を許可してください。\n•  VPN をオフにするか、スマートフォンのテザリングなど別のネットワークを試してください。',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'このコンピューターは現在インターネットに接続できません ({0} に到達できません)。ネットワーク接続を確認してから、「再試行」をクリックしてください。',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'ダウンロードサーバーがエラーを返しました (HTTP {0})。これはお使いの環境ではなくサーバー側の問題で、たいていはしばらくすると解消します。少し時間をおいてからもう一度お試しください。繰り返し起こる場合は、www.setiastro.com から SetiAstro にお知らせください。',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'ライブラリフォルダー ({0}) に、このファイルを保存するだけの空き容量がありません。空き容量を増やすか、「場所を変更」でライブラリを空き容量の多いドライブに移動してから、「再試行」をクリックしてください。',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'SASpro はライブラリフォルダー ({0}) に書き込めません。ドライブが接続されているか確認するか、「場所を変更」で書き込み可能なフォルダーを選んでから、「再試行」をクリックしてください。',
+        'Error:': 'エラー:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'ブラウザーで {0} をダウンロードしています。完了したら「手持ちのファイルを使用…」をクリックしてファイルを選んでください。SASpro がファイルを確認し、ライブラリにコピーします。',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'SASpro は Web ブラウザーを開けなかったため、代わりにリンクをコピーしました。ブラウザーに貼り付けて {0} をダウンロードしてから、「手持ちのファイルを使用…」をクリックしてファイルを選んでください。',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'ブラインドソルブ インデックス ({0} レイヤー) は Gaia {1} から作成されています。現在インストールされている Gaia {2} カタログから再作成しますか？',
+        'Rebuild Index': 'インデックスを再作成',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': '「ブラインドソルブ インデックス」タブを開き、このコンピューターにある Gaia データからそれらのレイヤーを再作成します。何もダウンロードされません。',
+        "Can't Use This File": 'このファイルは使用できません',
+        'Proxy:': 'プロキシ:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'このグループにはあと {0} 個のファイルが必要です。「再試行」でダウンロードするか、同じ方法で 1 つずつ入手してください。リンクは「詳細を表示」で確認できます。',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} は {1} に必要なファイルではありません。必要なファイル:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': '{0} を Web ブラウザーで開きます。完了したら、次のボタンでファイルを選んでください: 手持ちのファイルを使用…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} は Gaia {1} のファイルですが、{2} には現在 Gaia {3} が必要です。代わりに新しいファイルをダウンロードしてください。',
+        "{0} didn't download.": '{0} をダウンロードできませんでした。',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'SASpro は、HTTPS_PROXY 変数またはシステムのプロキシ設定で指定されたプロキシ ({0}) を経由してダウンロードします。そのプロキシが動作していないと、すべてのダウンロードがこのように失敗します。設定を削除するかプロキシを起動してから、SASpro を再起動してください。',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'このファイルが失敗する前に、{1} 個中 {0} 個のファイルが完了しています。「再試行」ではそれらはスキップされます。',
+        "{0} can't be used: {1}": '{0} は使用できません: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  再作成しましたが、古いレイヤーファイルがまだ使用中のため、当面はブラインドソルブでそのファイルが使われます。他の SASpro ウィンドウを閉じるか、SASpro を再起動すると、新しいファイルに切り替わります。',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  Gaia {0} から作成されています。インストール済みのカタログは現在 Gaia {1} です。このカタログを使うには、このレイヤーを再作成してください。',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'これらを再作成',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': 'このコンピューターに既にある Gaia カタログから、⚠ の付いたレイヤーを再作成します。何もダウンロードされません。',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  作成済みのレイヤー {0} 個は Gaia {1} から作成されていますが、インストール済みのカタログは現在 Gaia {2} です。ブラインドソルブで新しいカタログを使うには、これらを再作成してください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': '月の参照マップを読み込み中',
+        'Downloading the Moon reference maps': '月の参照マップをダウンロード中',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': '月の参照マップを読み込めなかったため ({0})、重なりだけでタイルを照合しました。',
+        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': '月の上に配置できたタイルがなかったため、重なりだけでタイルを照合しました。',
+        "at the anchor's scale it would be too large, or it shows nothing": 'アンカーの縮尺では大きすぎるか、何も写っていません',
+        'Placing tiles by their overlap': '重なりからタイルを配置中',
+        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': '月の上に配置できたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。',
+        'Measuring seams': '継ぎ目を測定中',
+        'Reprojecting tiles': 'タイルを再投影中',
+        'no reliable overlap with a placed tile': '配置済みのタイルとの確実な重なりがありません',
+        'Solving tiles with the Lunar Solver': 'Lunar Solver でタイルをソルブ中',
+        'Solving tiles with the Lunar Solver (second try)': 'Lunar Solver でタイルをソルブ中 (2 回目)',
+    },
+    'SurfaceMosaicDialog': {
+        'Place tiles on the Moon (Lunar Solver)': 'タイルを月の上に配置 (Lunar Solver)',
+        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": '月専用です。Lunar Solver が月の表面そのものを基準に各タイルを配置し、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置に置かれます。ソルバーが配置できないタイルは、重なりによって配置済みのタイルにつなげます。ファイルに撮影時刻がない場合、解析にはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。Lunar Solver が画像と一緒に保存した配置は再利用します。',
+        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'モザイクを開きました。月の上に配置: {0}、重なりで配置: {1}。',
+        'Mosaic opened: all {0} tiles placed on the Moon.': 'モザイクを開きました: {0} 枚のタイルをすべて月の上に配置しました。',
+        'Some tiles could not be placed': '一部のタイルを配置できませんでした',
+        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': '次のタイルは月の上に配置できず、配置済みのタイルにつながる重なりもなかったため、モザイクから除外されました:\n\n{0}',
+        'Built from the overlaps': '重なりから作成しました',
+        'Some tiles are turned': '一部のタイルが回転しています',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': '一緒に配置できたタイルが 2 枚未満だったため、モザイクは作成されませんでした。',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': '次のタイルはアンカー (最初にチェックしたタイル) に対して回転しています。「回転を求める」がオフのままでは回転させずに貼るしかなく、それでは誤った結果になるため、除外しました:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '「回転を求める」をオンにして回転したタイルを配置できるようにし、新しいビューでモザイクを再作成します。',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '「回転を求める」をオンにして回転したタイルを配置できるようにし、モザイクを再作成します。',
+        'Place tiles on the Moon is turned off: it could not place these tiles.': '「タイルを月の上に配置」はオフになります。このタイルを配置できなかったためです。',
+        'Turn On Solve Rotation and Rebuild': '「回転を求める」をオンにして再作成',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': '構築の様子を表示',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': '各パネルが配置・ブレンドされてモザイクに加わる様子を\n右側のマップに表示し、モザイクができあがっていく過程を見られます。\nパネルごとに約 0.5 秒かかります。オフ: モザイクが完成すると\nマップに表示されます。',
+        'Building: panel {0} of {1} — {2}': '構築中: パネル {0}/{1} — {2}',
+        '<b>Building…</b>': '<b>構築中…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': '構築の様子を表示',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': '各タイルがブレンドされてモザイクに加わる様子を「タイル配置」パネルに表示し、モザイクができあがっていく過程を見られます。タイルごとに約 0.5 秒かかります。オフ: モザイクが完成するとパネルにタイル配置が表示されます。',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': '構築中 — タイル {0}/{1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'NVIDIA カード ({0}) は見つかりましたが、ドライバーが動作していないため、SASpro は PyTorch の GPU 版をセットアップできません。何も変更していません。\n\nnvidia-smi の出力: {1}\n\nNVIDIA ドライバーをインストールまたは修復し (Ubuntu では sudo ubuntu-drivers install)、コンピューターを再起動して、ターミナルで nvidia-smi がカードを表示することを確認してください。その後、もう一度インストール/修復を実行してください。\n\n代わりに CPU で実行するには、設定 > 環境設定 を開き、アクセラレーションの優先設定を CPU のみ にして、インストール/修復を実行してください。',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'SASpro はグラフィックカードを使うために PyTorch の CPU 版を一度置き換えましたが、このグラフィックドライバーでは {0} 版をインストールできなかったため、CPU 版のままになっています。グラフィックドライバーを更新してから、もう一度インストール/修復を実行してください。',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'SASpro には PyTorch の CPU 版が入っており、グラフィックカードを使用できません。SASpro の再起動時に置き換えられます。SASpro の起動時に CPU 版が削除され、続いて GPU 版 (約 2.5 GB) がバックグラウンドでインストールされます。完了したら、もう一度 SASpro を再起動してください。',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'グラフィックカードへの切り替えの準備ができました',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'SASpro を再起動してください。SASpro の起動時に PyTorch の CPU 版が削除され、続いて GPU 版 (約 2.5 GB) がバックグラウンドでインストールされます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

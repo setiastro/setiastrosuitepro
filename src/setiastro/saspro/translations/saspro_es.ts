@@ -29051,6 +29051,10 @@ separator between them.</source>
 cuadros apilados, fecha, cámara, ...), en qué orden y el
 separador entre las partes.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>SASpro tiene la versión CPU de PyTorch, que no puede usar su tarjeta gráfica. Se sustituye cuando SASpro se reinicia: la versión CPU se elimina al iniciarse SASpro y luego la versión GPU (unos 2.5 GB) se instala en segundo plano. Reinicie SASpro una vez más cuando termine.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -47072,6 +47076,18 @@ Continue?</source>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Apunta SASpro a la nueva carpeta y deja los archivos en la antigua, sin usar. La resolución a ciegas necesita capas construidas en la nueva carpeta.</translation>
     </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Reconstruir estas</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Reconstruye las capas marcadas con ⚠ a partir del catálogo Gaia que ya está en este ordenador. No se descarga nada.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Capas construidas a partir de Gaia {1}: {0}; el catálogo instalado ahora es Gaia {2}. Haga clic en “Reconstruir estas” para que las resoluciones a ciegas lo usen.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkKeepersDialog</name>
@@ -55538,6 +55554,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>No se encontró espectro a menos de {0:.0f}" de {1}. Pruebe el modo RA/Dec o el source_id directamente. Nota: las estrellas más brillantes que G 4 no están en la biblioteca Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Descargar en el navegador</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Enlaces a los archivos que aún faltan:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Reintentar</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Más tarde</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Algunas capas se construyeron a partir de una versión de Gaia más antigua que la del catálogo instalado ahora. Abra esta pestaña para reconstruirlas.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>No es un archivo de este grupo</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro no pudo encontrar la dirección del servidor de descarga ({0}). Puede que su conexión a internet funcione bien: algo en este ordenador o en la red está bloqueando o haciendo fallar esa búsqueda concreta.
+
+Qué puede probar:
+•  Use “Descargar en el navegador”, abajo. Los navegadores suelen buscar las direcciones a su manera, así que pueden funcionar cuando SASpro no puede.
+•  Desactive cualquier VPN, Pi-hole o filtro del router, o la función de “protección web” del antivirus, y luego haga clic en “Reintentar”.
+•  Ponga 1.1.1.1 o 8.8.8.8 como servidor DNS de este ordenador.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>La conexión con el servidor de descarga ({0}) se rechazó antes de llegar a él. El servidor funciona: algo en este ordenador o en la red rechazó la conexión.
+
+Qué puede probar:
+•  Use “Descargar en el navegador”, abajo. Si su navegador puede descargar el archivo, el bloqueo solo afecta a SASpro: añada SASpro como excepción en su firewall o antivirus.
+•  Desactive cualquier VPN o proxy y luego haga clic en “Reintentar”.</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>El servidor de descarga ({0}) dejó de responder. O se cortó la conexión a internet, o algo entre este ordenador y el servidor la está bloqueando sin avisar.
+
+Qué puede probar:
+•  Compruebe la conexión a internet y luego haga clic en “Reintentar”. Un archivo descargado a medias continúa donde se quedó.
+•  Use “Descargar en el navegador”, abajo. Si su navegador puede descargar el archivo, añada SASpro como excepción en su firewall o antivirus.
+•  Desactive cualquier VPN o pruebe otra red, como la conexión compartida de su móvil.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Este ordenador no puede conectarse a internet ahora mismo ({0} no está accesible). Compruebe la conexión de red y luego haga clic en “Reintentar”.</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>El servidor de descarga respondió con un error (HTTP {0}). El problema está en el servidor, no en su equipo, y suele resolverse solo. Vuelva a intentarlo dentro de un rato; si sigue ocurriendo, avise a SetiAstro en www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>No hay suficiente espacio libre para este archivo en la carpeta de la biblioteca ({0}). Libere espacio, o use “Cambiar ubicación” para mover la biblioteca a una unidad con más espacio, y luego haga clic en “Reintentar”.</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro no puede escribir en la carpeta de la biblioteca ({0}). Compruebe que la unidad está conectada, o use “Cambiar ubicación” para elegir una carpeta en la que pueda escribir, y luego haga clic en “Reintentar”.</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Error:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Su navegador está descargando {0}. Cuando termine, haga clic en “Usar archivos que ya tiene…” y elija el archivo: SASpro lo comprueba y lo copia en la biblioteca.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro no pudo abrir un navegador web, así que en su lugar se ha copiado el enlace. Péguelo en un navegador para descargar {0}; después, haga clic en “Usar archivos que ya tiene…” y elija el archivo.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Su índice de resolución a ciegas (capas: {0}) se construyó a partir de Gaia {1}. ¿Reconstruirlo a partir del catálogo Gaia {2} instalado ahora?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Reconstruir índice</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Abre la pestaña “Índice de resolución a ciegas” y reconstruye esas capas a partir de los datos de Gaia de este ordenador. No se descarga nada.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>No se puede usar este archivo</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Proxy:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Archivos que aún necesita este grupo: {0}. “Reintentar” descarga los que faltan, o puede conseguir cada uno de la misma forma: en “Mostrar detalles” encontrará los enlaces.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} no es uno de los archivos que necesita {1}. Necesita:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Abre {0} en su navegador web. Cuando termine, elíjalo con el botón Usar archivos que ya tiene…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} es de Gaia {1}, pero {2} ahora necesita Gaia {3}. Descargue el archivo nuevo en su lugar.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} no se descargó.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro envía las descargas a través de un proxy ({0}), definido por una variable HTTPS_PROXY o por la configuración de proxy del sistema. Si ese proxy no está en marcha, todas las descargas fallan así: quite esa configuración o inicie el proxy, y luego reinicie SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>Archivos terminados antes de que fallara este: {0} de {1}. “Reintentar” omite lo ya descargado.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} no se puede usar: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -63636,6 +63800,28 @@ Déjelo vacío para no asignar filtro.</translation>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>{0} mosaicos listos, uno por filtro ({1}) — {2}×{3}, todos en el mismo lienzo</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Ver cómo se construye</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Muestra cada panel entrando en el mosaico, en el mapa de la derecha, a medida que
+se coloca y se funde, para que pueda ver cómo se forma el mosaico.
+Añade aproximadamente medio segundo por panel. Desactivado: el mapa muestra el mosaico
+cuando está terminado.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Construyendo: panel {0} de {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Construyendo…&lt;/b&gt;</translation>
     </message>
   </context>
   <context>
@@ -79427,6 +79613,14 @@ Gracias por formar parte de este viaje. Cielos despejados.</translation>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Desactiva este recordatorio para siempre. Ayuda &gt; Bienvenida y configuración sigue teniendo todos los pasos.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Listo para pasar a su tarjeta gráfica</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Reinicie SASpro. La versión CPU de PyTorch se elimina al iniciarse SASpro y luego la versión GPU (unos 2.5 GB) se instala en segundo plano.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -86268,6 +86462,54 @@ Se borran los archivos de luz originales y las copias calibradas de SASpro. No s
       <source>These files could not be read:</source>
       <translation>No se pudieron leer estos archivos:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Cargando los mapas de referencia de la Luna</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Descargando los mapas de referencia de la Luna</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>a la escala del ancla sería demasiado grande, o no muestra nada</translation>
+    </message>
+    <message>
+      <source>Placing tiles by their overlap</source>
+      <translation>Colocando teselas por su solapamiento</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Midiendo costuras</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Reproyectando teselas</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a placed tile</source>
+      <translation>ningún solapamiento fiable con una tesela colocada</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>No se pudieron cargar los mapas de referencia de la Luna ({0}), así que las teselas se emparejaron solo por sus solapamientos.</translation>
+    </message>
+    <message>
+      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
+      <translation>Ninguna tesela pudo colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
+      <translation>Menos de dos teselas pudieron colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Resolviendo teselas con el Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Resolviendo teselas con el Lunar Solver (segundo intento)</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -86722,6 +86964,78 @@ Normalmente significa demasiado poco solapamiento o demasiada poca estructura (m
     <message>
       <source>Keep This Mosaic</source>
       <translation>Conservar este mosaico</translation>
+    </message>
+    <message>
+      <source>Place tiles on the Moon (Lunar Solver)</source>
+      <translation>Colocar las teselas en la Luna (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
+      <translation>Solo para la Luna. El Lunar Solver coloca cada tesela respecto a la propia superficie de la Luna y luego los solapamientos afinan las costuras. Las teselas giradas, reflejadas, a otra escala, de otra noche o que no se solapan con ninguna otra quedan igualmente en su sitio. Una tesela que el solver no logra colocar se une a una ya colocada mediante su solapamiento. La resolución tarda unos 15 segundos por tesela cuando el archivo no tiene hora de captura; si la tiene, también se usa el lugar de observación del Lunar Solver. Una colocación que el Lunar Solver ya guardó con una imagen se reutiliza.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
+      <translation>Mosaico abierto. Colocadas en la Luna: {0}; colocadas por su solapamiento: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
+      <translation>Mosaico abierto: las {0} teselas se colocaron en la Luna.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be placed</source>
+      <translation>Algunas teselas no se pudieron colocar</translation>
+    </message>
+    <message>
+      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Estas teselas no se pudieron colocar en la Luna y ningún solapamiento las unía a una tesela colocada, así que se dejaron fuera del mosaico:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Construido a partir de los solapamientos</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Algunas teselas están giradas</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Menos de dos teselas pudieron colocarse juntas, así que no se generó ningún mosaico.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Estas teselas están giradas respecto al ancla (la primera tesela marcada). Con Resolver rotación desactivado solo podrían pegarse sin girar, lo que sería incorrecto, así que se dejaron fuera:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Activa Resolver rotación, que coloca las teselas giradas, y luego vuelve a crear el mosaico en una vista nueva.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Activa Resolver rotación, que coloca las teselas giradas, y luego vuelve a crear el mosaico.</translation>
+    </message>
+    <message>
+      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
+      <translation>Se desactiva Colocar las teselas en la Luna: no pudo colocar estas teselas.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Activar Resolver rotación y recrear</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Ver cómo se construye</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Muestra cada tesela entrando en el mosaico en el panel Disposición de teselas a medida que se funde, para que pueda ver cómo se forma el mosaico. Añade aproximadamente medio segundo por tesela. Desactivado: el panel muestra la disposición de las teselas cuando el mosaico está terminado.</translation>
     </message>
   </context>
   <context>
@@ -89162,6 +89476,10 @@ Nada se recorta; el blanco sigue siendo blanco.</translation>
     <message>
       <source>tile {0}</source>
       <translation>tesela {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Construyendo — tesela {0} de {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -95858,6 +96176,14 @@ RC-Astro acepta un conjunto u otro, no ambos.</translation>
     <message>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Elimina el archivo de esta capa para liberar espacio en disco. Puede reconstruirla en cualquier momento.</translation>
+    </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Reconstruida, pero el archivo antiguo de la capa sigue en uso, así que de momento las resoluciones a ciegas lo siguen usando. Cierre cualquier otra ventana de SASpro, o reinicie SASpro, para pasar al nuevo.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Construida a partir de Gaia {0}; el catálogo instalado ahora es Gaia {1}. Reconstruya esta capa para usarlo.</translation>
     </message>
   </context>
   <context>
@@ -105535,6 +105861,29 @@ Marque un halo, espere a que el perfil radial se estabilice y mueva el control d
     <message>
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Comparando {0} (izquierda) con {1} (derecha).</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Se encontró su tarjeta NVIDIA ({0}), pero su controlador no está en funcionamiento, así que SASpro no puede configurar la versión GPU de PyTorch. No se ha cambiado nada.
+
+nvidia-smi dice: {1}
+
+Instale o repare el controlador de NVIDIA (en Ubuntu: sudo ubuntu-drivers install), reinicie el equipo y compruebe que nvidia-smi en una terminal muestra su tarjeta. Después ejecute Instalar/Reparar de nuevo.
+
+Para usar la CPU en su lugar, abra Configuración &gt; Preferencias, ponga Preferencia en Solo CPU en la sección Aceleración y ejecute Instalar/Reparar.</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro ya sustituyó una vez su versión CPU de PyTorch para usar su tarjeta gráfica, pero la versión {0} no se pudo instalar con este controlador gráfico, así que la versión CPU sigue instalada. Actualice el controlador gráfico y después ejecute Instalar/Reparar de nuevo.</translation>
     </message>
   </context>
 </TS>

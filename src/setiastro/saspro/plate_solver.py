@@ -389,9 +389,7 @@ def _wcs_header_from_astrometry_calib(calib: dict, image_shape: tuple[int, ...])
 
     (h["CD1_1"], h["CD1_2"]), (h["CD2_1"], h["CD2_2"]) = _cd_matrix(
         scale_deg, theta, mirrored=mirrored)
-    # Position angle of north, in the convention _make_seed_wcs documents
-    # for _cd_matrix (det > 0: theta + 180; det < 0: -theta).
-    h["CROTA2"] = (orient if mirrored else -orient) % 360.0
+    h["CROTA2"] = _crota2_from_cd(h["CD1_1"], h["CD1_2"], h["CD2_1"], h["CD2_2"])
 
     h["RADECSYS"] = "ICRS"
     h["WCSAXES"]  = 2
@@ -1625,10 +1623,7 @@ def _merge_wcs_into_base_header(base_header: Header | None, wcs_header: Header |
             _c21 = float(merged.get("CD2_1", 0.0))
             _c22 = float(merged.get("CD2_2", 0.0))
             _det = _c11 * _c22 - _c12 * _c21
-            rot = math.degrees(math.atan2(_c12, -_c11))
-            if _det > 0:
-                rot += 180.0
-            rot %= 360.0
+            rot = _crota2_from_cd(_c11, _c12, _c21, _c22)
             merged["CROTA1"] = rot
             merged["CROTA2"] = rot
             merged["FLIPPED"] = bool(_det > 0)
@@ -4376,6 +4371,36 @@ def _cd_matrix(scale_deg: float, theta_rad: float, mirrored: bool):
             (-scale_deg * s, -scale_deg * c))
 
 
+def _crota2_from_cd(c11: float, c12: float, c21: float, c22: float) -> float:
+    """
+    The CROTA2 SASpro writes into a solved header, in degrees [0, 360).
+
+    This is the FITS-card convention (it treats +y as up, i.e. row 1 at the
+    bottom), which is what _ensure_wcs_cd_matrix and the ASTAP-style .ini
+    expect back. It is NOT the rotation to show a person: on a top-down
+    image it reads 180 for north up. Use _up_position_angle for that.
+    """
+    rot = math.degrees(math.atan2(c12, -c11))
+    if c11 * c22 - c12 * c21 > 0:
+        rot += 180.0
+    return rot % 360.0
+
+
+def _up_position_angle(w, x: float, y: float, step_px: float = 10.0) -> float:
+    """
+    Position angle of the image's up direction at pixel (x, y): degrees from
+    north through east, [0, 360). North up reads 0 at either parity.
+
+    "Up" is toward row 0, the way SASpro shows the image. This is the number
+    N.I.N.A. reports as Position Angle for the same CD matrix (its ASTAP
+    adapter, 360 - (Rotation - 180)), checked at both parities. Measured on
+    the sky through the full WCS, so SIP is included.
+    """
+    c0 = w.pixel_to_world(x, y)
+    c1 = w.pixel_to_world(x, y - step_px)
+    return float(c0.position_angle(c1).deg) % 360.0
+
+
 def _sky_centroid(coords) -> "SkyCoord":
     """
     Mean direction of a set of sky coordinates, as a mean of unit vectors.
@@ -5980,12 +6005,13 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
         if _fl and _fl > 0:
             lines.append(tr("<b>Focal length:</b>  {0:.1f} mm  (from solve)").format(_fl))
 
-        # Rotation: angle of North from image +y, measured at center
+        # Rotation: position angle of image-up, north through east, so north
+        # up really is 0 as the label says, and the number matches N.I.N.A.'s
+        # Position Angle. This used to be the angle of north from +y, which
+        # on a top-down image read 180 for north up (it equals CROTA2, which
+        # keeps that convention in the header).
         try:
-            xN, yN = w.world_to_pixel_values(ra_c, dec_c + 10.0 / 3600.0)
-            rot = math.degrees(math.atan2(float(xN) - cx, float(yN) - cy))
-            if rot < 0:
-                rot += 360.0
+            rot = round(_up_position_angle(w, cx, cy), 2) % 360.0
             lines.append(tr("<b>Rotation:</b>  {0:.2f}\u00b0 (N up = 0\u00b0)").format(rot))
         except Exception:
             pass

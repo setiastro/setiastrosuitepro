@@ -817,7 +817,8 @@ def _fill_hdr_from_raw_metadata(raw, hdr: fits.Header | None = None) -> fits.Hea
 
     return hdr
 
-from astropy.wcs import WCS
+# astropy.wcs costs ~0.8 s to import; attach_wcs_to_metadata imports it on
+# first use, so a process that only loads frames without a WCS never pays it.
 
 # Silence astropy's benign "Keyword name '…' is greater than 8 characters" chatter.
 # It fires whenever a FITS header carries a non-standard long keyword (on both load
@@ -1634,7 +1635,7 @@ def attach_wcs_to_metadata(meta: dict, hdr: fits.Header | dict | None) -> dict:
         # The catch_warnings block also silences astropy's FITSFixedWarning chatter
         # (obsolete RADESYS/EQUINOX fixups, datfix, etc.) so loads stay quiet.
         import warnings
-        from astropy.wcs import FITSFixedWarning
+        from astropy.wcs import WCS, FITSFixedWarning
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", FITSFixedWarning)
             try:

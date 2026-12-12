@@ -26775,3 +26775,128 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'Завантажити в браузері',
+        'Links to the files still needed:': 'Посилання на файли, яких ще бракує:',
+        'Try Again': 'Спробувати знову',
+        'Later': 'Пізніше',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'Деякі шари побудовано зі старішого випуску Gaia, ніж каталог, встановлений зараз. Відкрийте цю вкладку, щоб перебудувати їх.',
+        'Not a File for This Group': 'Це не файл цієї групи',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': "SASpro не вдалося знайти адресу сервера завантаження ({0}). Ваше інтернет-з'єднання, можливо, працює нормально: щось на цьому комп'ютері чи в мережі блокує або зриває саме цей пошук адреси.\n\nЩо можна спробувати:\n•  Кнопка «Завантажити в браузері» нижче. Браузери часто шукають адреси по-своєму, тож можуть спрацювати там, де SASpro не може.\n•  Вимкніть VPN, Pi-hole чи фільтр на роутері або функцію «вебзахист» в антивірусі, потім натисніть «Спробувати знову».\n•  Укажіть для цього комп'ютера DNS-сервер 1.1.1.1 або 8.8.8.8.",
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': "З'єднання з сервером завантаження ({0}) було відхилено ще до того, як воно до нього дійшло. Сам сервер працює: щось на цьому комп'ютері чи в мережі не пропустило з'єднання.\n\nЩо можна спробувати:\n•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, блокується лише SASpro: дозвольте SASpro доступ у брандмауері або антивірусі.\n•  Вимкніть VPN або проксі, потім натисніть «Спробувати знову».",
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': "Сервер завантаження ({0}) перестав відповідати. Або обірвалося інтернет-з'єднання, або щось між цим комп'ютером і сервером непомітно його блокує.\n\nЩо можна спробувати:\n•  Перевірте інтернет-з'єднання, потім натисніть «Спробувати знову». Частково завантажений файл продовжить завантажуватися з місця зупинки.\n•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, дозвольте SASpro доступ у брандмауері або антивірусі.\n•  Вимкніть VPN або спробуйте іншу мережу, наприклад точку доступу на телефоні.",
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": "Цей комп'ютер зараз не має доступу до інтернету ({0} недоступний). Перевірте мережеве з'єднання, потім натисніть «Спробувати знову».",
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'Сервер завантаження відповів помилкою (HTTP {0}). Проблема на боці сервера, а не у вас, і зазвичай минає. Спробуйте ще раз трохи згодом; якщо це повторюватиметься, повідомте SetiAstro на www.setiastro.com.',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'У папці бібліотеки ({0}) недостатньо вільного місця для цього файлу. Звільніть місце або за допомогою «Змінити розташування» перемістіть бібліотеку на диск, де більше місця, потім натисніть «Спробувати знову».',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'SASpro не може записувати в папку бібліотеки ({0}). Перевірте, чи підключено диск, або за допомогою «Змінити розташування» виберіть папку, у яку можна записувати, потім натисніть «Спробувати знову».',
+        'Error:': 'Помилка:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'Браузер завантажує {0}. Коли завантаження завершиться, натисніть «Наявні файли…» і виберіть файл: SASpro перевірить його й скопіює в бібліотеку.',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'SASpro не вдалося відкрити браузер, тому посилання скопійовано. Вставте його в браузер, щоб завантажити {0}, потім натисніть «Наявні файли…» і виберіть файл.',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'Ваш індекс сліпого вирішення (шарів: {0}) побудовано з Gaia {1}. Перебудувати його з каталогу Gaia {2}, який тепер встановлено?',
+        'Rebuild Index': 'Перебудувати індекс',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': "Відкриває вкладку «Індекс сліпого вирішення» й перебудовує ці шари з даних Gaia на цьому комп'ютері. Нічого не завантажується.",
+        "Can't Use This File": 'Неможливо використати цей файл',
+        'Proxy:': 'Проксі:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'Цій групі потрібні ще файли ({0}). «Спробувати знову» завантажить їх, або отримайте кожен так само: «Показати подробиці» покаже посилання.',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} не входить до файлів, потрібних групі «{1}». Потрібні:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'Відкриває {0} у браузері. Коли завантаження завершиться, виберіть файл через «Наявні файли»…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} походить із Gaia {1}, але для «{2}» тепер потрібні дані Gaia {3}. Натомість завантажте новий файл.',
+        "{0} didn't download.": 'Не вдалося завантажити {0}.',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'SASpro завантажує файли через проксі ({0}), заданий змінною HTTPS_PROXY або системними налаштуваннями проксі. Якщо цей проксі не працює, кожне завантаження завершуватиметься такою самою помилкою: видаліть цей параметр або запустіть проксі, потім перезапустіть SASpro.',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'До збою цього файлу завершено файлів: {0} з {1}; «Спробувати знову» їх пропустить.',
+        "{0} can't be used: {1}": '{0} не можна використати: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  Перебудовано, але старий файл шару ще використовується, тож сліпе вирішення поки що працює з ним. Закрийте інші вікна SASpro або перезапустіть SASpro, щоб перейти на новий.',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  Побудовано з Gaia {0}; встановлений каталог тепер Gaia {1}. Перебудуйте цей шар, щоб він використовував новий каталог.',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'Перебудувати ці',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': "Перебудовує шари, позначені ⚠, з каталогу Gaia, що вже є на цьому комп'ютері. Нічого не завантажується.",
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  Шарів, побудованих з Gaia {1}: {0}. Встановлений каталог тепер Gaia {2}; перебудуйте їх, щоб сліпе вирішення використовувало новий каталог.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'Читання опорних карт Місяця',
+        'Downloading the Moon reference maps': 'Завантаження опорних карт Місяця',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Не вдалося отримати опорні карти Місяця ({0}), тому тайли зіставлено лише за їхніми перекриттями.',
+        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Жоден тайл не вдалося розмістити на Місяці, тому тайли зіставлено лише за їхніми перекриттями.',
+        "at the anchor's scale it would be too large, or it shows nothing": 'у масштабі якоря він був би завеликим або нічого не показує',
+        'Placing tiles by their overlap': 'Розміщення тайлів за їхнім перекриттям',
+        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'На Місяці вдалося розмістити менше двох тайлів, тому тайли зіставлено лише за їхніми перекриттями.',
+        'Measuring seams': 'Вимірювання швів',
+        'Reprojecting tiles': 'Перепроєктування тайлів',
+        'no reliable overlap with a placed tile': 'немає надійного перекриття з розміщеним тайлом',
+        'Solving tiles with the Lunar Solver': 'Вирішення тайлів у Lunar Solver',
+        'Solving tiles with the Lunar Solver (second try)': 'Вирішення тайлів у Lunar Solver (друга спроба)',
+    },
+    'SurfaceMosaicDialog': {
+        'Place tiles on the Moon (Lunar Solver)': 'Розмістити тайли на Місяці (Lunar Solver)',
+        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": "Лише для Місяця. Lunar Solver розміщує кожен тайл за самою поверхнею Місяця, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно потрапляють на правильне місце. Тайл, який розв'язувач не може розмістити, приєднується до розміщеного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Розміщення, яке Lunar Solver уже зберіг разом із зображенням, використовується повторно.",
+        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Мозаїку відкрито. Розміщено на Місяці: {0}; розміщено за перекриттям: {1}.',
+        'Mosaic opened: all {0} tiles placed on the Moon.': 'Мозаїку відкрито: усі тайли ({0}) розміщено на Місяці.',
+        'Some tiles could not be placed': 'Деякі тайли не вдалося розмістити',
+        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': "Ці тайли не вдалося розмістити на Місяці, і жодне перекриття не пов'язувало їх із розміщеним тайлом, тому їх виключено з мозаїки:\n\n{0}",
+        'Built from the overlaps': 'Побудовано з перекриттів',
+        'Some tiles are turned': 'Деякі тайли повернуті',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Разом вдалося розмістити менше двох тайлів, тож мозаїку не створено.',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': "Ці тайли повернуті відносно якоря (першого позначеного тайла). Коли «Розв'язувати обертання» вимкнено, їх можна було б вставити лише без повороту, а це було б неправильно, тому їх виключено:\n\n{0}",
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': "Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку в новому виді.",
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': "Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку.",
+        'Place tiles on the Moon is turned off: it could not place these tiles.': '«Розмістити тайли на Місяці» вимикається: ця опція не змогла розмістити ці тайли.',
+        'Turn On Solve Rotation and Rebuild': "Увімкнути розв'язування обертання й перебудувати",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'Дивитися побудову',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'Показує на карті праворуч, як кожна панель входить у мозаїку, коли її\nрозміщують і змішують, тож можна дивитися, як мозаїка складається.\nДодає близько пів секунди на панель. Вимкнено: карта показує мозаїку,\nколи вона готова.',
+        'Building: panel {0} of {1} — {2}': 'Побудова: панель {0} з {1} — {2}',
+        '<b>Building…</b>': '<b>Побудова…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'Дивитися побудову',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'Показує на панелі «Розміщення тайлів», як кожен тайл входить у мозаїку під час змішування, тож можна дивитися, як мозаїка складається. Додає близько пів секунди на тайл. Вимкнено: панель показує розміщення тайлів, коли мозаїка готова.',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'Побудова — тайл {0} з {1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": "Вашу відеокарту NVIDIA ({0}) знайдено, але її драйвер не працює, тому SASpro не може встановити GPU-версію PyTorch. Нічого не змінено.\n\nnvidia-smi повідомляє: {1}\n\nВстановіть або перевстановіть драйвер NVIDIA (в Ubuntu: sudo ubuntu-drivers install), перезавантажте комп'ютер і переконайтеся, що nvidia-smi у терміналі показує вашу відеокарту. Потім знову запустіть «Встановити/відновити».\n\nЩоб натомість працювати на CPU, відкрийте Налаштування > Налаштування, у розділі «Прискорення» виберіть для параметра «Пріоритет» значення «Тільки CPU» і запустіть «Встановити/відновити».",
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'SASpro вже один раз замінював CPU-версію PyTorch, щоб використовувати вашу відеокарту, але версію {0} не вдалося встановити з цим драйвером відеокарти, тому досі встановлено CPU-версію. Оновіть драйвер відеокарти, потім знову запустіть «Встановити/відновити».',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'У SASpro встановлено CPU-версію PyTorch, яка не може використовувати вашу відеокарту. Її буде замінено під час перезапуску SASpro: CPU-версія видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі. Коли встановлення завершиться, перезапустіть SASpro ще раз.',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'Готово до переходу на відеокарту',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'Перезапустіть SASpro. CPU-версія PyTorch видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

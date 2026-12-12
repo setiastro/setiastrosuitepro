@@ -126,6 +126,13 @@ def maybe_show_first_run_dialog(main_window) -> None:
             QTimer.singleShot(1500, lambda: setup_center.show_reminder(main_window))
     except Exception as e:
         print(f"[setup] the welcome failed to open: {e!r}")
+    try:
+        # Install/Repair asked for a CPU PyTorch to be replaced: install the
+        # GPU build now that this start has set the old one aside.
+        from setiastro.saspro.setup_manager import continue_torch_swap
+        QTimer.singleShot(1500, lambda: continue_torch_swap(main_window))
+    except Exception as e:
+        print(f"[setup] the PyTorch swap did not continue: {e!r}")
 
 
 def maybe_show_tip_of_day(main_window) -> None:

@@ -2666,9 +2666,23 @@ class SettingsDialog(QDialog):
             except Exception:
                 pass
 
+            # A CPU build that has to become a GPU build is swapped as SASpro
+            # restarts (runtime_torch.request_torch_swap).
+            swap = False
             if ok:
+                try:
+                    from setiastro.saspro.runtime_torch import torch_swap_pending
+                    swap = torch_swap_pending()
+                except Exception:
+                    swap = False
+            swap_text = self.tr(
+                "SASpro has the CPU version of PyTorch, which can't use your graphics card. "
+                "It is replaced when SASpro restarts: the CPU version is removed as SASpro "
+                "starts, then the GPU version (about 2.5 GB) installs in the background. "
+                "Restart SASpro once more when that finishes.")
+            if ok and not swap:
                 QMessageBox.information(self, self.tr("Acceleration"), self.tr("✅ {0}").format(msg))
-            elif "Hardware Acceleration installed successfully" in msg:
+            elif swap or "Hardware Acceleration installed successfully" in msg:
                 # Fresh install succeeded but in-process import was skipped —
                 # this is expected on some Python 3.14 builds. Show as success.
                 main = self.parent()
@@ -2676,12 +2690,14 @@ class SettingsDialog(QDialog):
                     QMessageBox.information(
                         self,
                         self.tr("Acceleration"),
+                        swap_text if swap else
                         self.tr("✅ Hardware Acceleration installed successfully.\n\n"
                                 "Please restart SASpro to activate GPU acceleration.")
                     )
                     return
                 if ask_action(
                         self, self.tr("Acceleration"),
+                        swap_text if swap else
                         self.tr("✅ Hardware Acceleration installed successfully. It is "
                                 "used once SASpro restarts."), [
                             Action("restart", self.tr("Restart Now"), "recommended",

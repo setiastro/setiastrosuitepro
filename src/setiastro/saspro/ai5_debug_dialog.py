@@ -30,17 +30,32 @@ the active view, the way the training evaluations run it.
   AI5 Denoise     AI5Net at width 64 with seven controls (train_dn.py, runs/n1,
                   n2, ...): luma fine / coarse, colour fine / coarse (1 = removed),
                   the fine / coarse split scale (1.5 - 32 px on a log scale),
-                  walking and banding. The network's image output is the result.
+                  walking and banding. The dialog has no banding slider (Frank
+                  2026-12-12; the mode nets always remove banding in Normal /
+                  Walking and their banding input means nothing): the net is
+                  given 0 there. The network's image output is the result.
                   The control count and width come from the checkpoint itself.
-                  Mode nets (Frank 2026-12-12; n6 on: four trained modes, the
-                  Mode buttons set them: Normal 1 1 1 1, Walking = that with
-                  walking 1, High freq 1 0 1 0, Low freq 0 1 0 1; luminance and
-                  colour are tied in the net). With "L / colour as a blend" ticked
-                  the net gets the mode and the luma / colour slider values take
-                  their share of what it removed (_dn_blend: BT.601 luma / chroma),
-                  in the network's stretch, before the unstretch. High / low
-                  frequency are NOT blends (Frank: the net itself must find the
-                  large blotchy noise). Unticked = n1 - n4's own four sliders.
+                  Mode nets (Frank 2026-12-12; n6 on: four trained modes:
+                  Normal 1 1 1 1, Walking = that with walking 1, High freq
+                  1 0 1 0, Low freq 0 1 0 1; luminance and colour are tied in
+                  the net; those control values are only the modes' names
+                  inside the net). The dialog has three options, one at a time
+                  (Frank 2026-12-12: "Normal is just normal without any
+                  frequency stuff. then if you want to enable frequency based
+                  denoising normal goes to 0 and we do the frequency based
+                  slider. walking would be yet a 3rd option where the others
+                  are all 0"): Normal (the plain denoiser, trained noisy ->
+                  clean) and Walking noise, each with a luminance and a colour
+                  amount, and Frequency, whose fine sliders take a share of
+                  what the High frequency mode removes and whose coarse sliders
+                  of what the Low frequency mode removes (_dn_freq_weights,
+                  _dn_mix; one network pass per mode needed; Normal is never
+                  used there). Every amount acts on the luminance of what was
+                  removed or on its colour (BT.601), in the network's stretch,
+                  before the unstretch. No result is ever split into frequency
+                  bands (Frank: the net itself must find the large blotchy
+                  noise). "Older net" under Frequency = n1 - n4: the sliders
+                  and walking are given to the net itself.
 
 Pipeline (all): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
@@ -49,7 +64,8 @@ denoise_engine, < 0.05, unstretched by the exact inverse; each channel's
 median -> 0.25, back with the output's median mapped to the input's, the
 minimum added back and clipped to [0, 1]); the
 engines' tiling (5 px median border, 512 px tiles, 64 px overlap,
-darkstar_engine's split and soft-blend stitch), TLC 256; mono runs as R = G = B
+darkstar_engine's split and soft-blend stitch; AI5 Denoise has its own tiling,
+large half-overlapped tiles, see DN_TILE_GPU), TLC 256; mono runs as R = G = B
 and comes back mono. The result is an undoable edit of the active
 view; Dark Star can also open its star layer (input - starless) as a new view.
 Debug only: nothing is replayable, nothing goes into presets, and the strings
@@ -64,7 +80,7 @@ import time
 import traceback
 
 import numpy as np
-from PyQt6.QtCore import QSettings, QThread, pyqtSignal
+from PyQt6.QtCore import QSettings, Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
                              QHBoxLayout, QLabel, QLineEdit, QMessageBox, QProgressBar, QPushButton,
                              QVBoxLayout)
@@ -81,11 +97,19 @@ DS_PATHS = (("hybrid_luma_color", "Hybrid: mono model on the luminance + colour 
 DENOISE_RUNS = r"G:\data\ai5_denoise\runs"           # AI5 Denoise (n1, n2, ...)
 DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator's scale control (log 1.5 - 32)
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
-# AI5 Denoise is locked to 512 px tiles, whatever CHUNK becomes (Frank 2026-12-11). n2 leans on the pooled SCA
-# statistics, so the tile size moves its coarse output: single passes of 640 / 768 px shifted the Polaris glow by
-# up to 3 % (1024: 1.2 %, 512: 0.4 %); n1 stayed under 0.5 % at every size. When AI5 Denoise moves into the Cosmic
-# Clarity dialog it must ignore that dialog's Chunk Size combo (it offers 640 and 768) and use this.
-DN_CHUNK = 512
+# AI5 Denoise has its own tiling, whatever CHUNK becomes: full-size tiles at steps of half a tile, blended with
+# weights that fall to 0 at a tile's edges over half the tile, so the image is built from tile centres (_dn_starts,
+# _dn_window, _dn_stitch); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
+# (512 px tiles, 64 px overlap): "look at the tiling pattern you can see here ... it is very apparent". Measured on
+# n6 30k (CPU, Polaris, a 1024 px tile against a 2048 px pass; large-scale difference x1000, pixel noise 12): a tile
+# edge moves the net's answer by 3 - 8 within 256 px of it, ~1 at 256 - 384 px, 0.5 beyond. A 512 px tile has no
+# pixel further than 256 px from an edge (Low freq: 19 - 43 everywhere in it), and a 64 px overlap hides none of
+# that. The net was trained on 256 px tiles, where every pixel is near an edge. So: tiles as large as the device
+# takes, and nothing used near a tile's edge unless it is the image's own edge.
+# 2026-12-11 (n2) this was locked to 512 px tiles, because single passes of 640 / 768 px moved the Polaris glow;
+# with n6 the 512 px tile is the worst size. When AI5 Denoise moves into the Cosmic Clarity dialog it must ignore
+# that dialog's Chunk Size combo and use this tiling.
+DN_TILE_GPU, DN_TILE_CPU = 1024, 2048
 TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)"}
 
 _LIVE = set()           # running workers: kept alive here until finished, whatever the dialog does
@@ -97,8 +121,8 @@ class Cancelled(Exception):
 
 # ----------------------------------------------------------------------------- checkpoints
 def _is_correct_run(path: str) -> bool:
-    """The correct-only nets live in runs/c1, runs/c2, ...; with the halo control in runs/h1, runs/h2, ..."""
-    return re.fullmatch(r"[ch]\d+", os.path.basename(os.path.dirname(path))) is not None
+    """The correct-only nets live in runs/c1, runs/c2, ..."""
+    return re.fullmatch(r"c\d+", os.path.basename(os.path.dirname(path))) is not None
 
 
 def _is_mono_run(path: str) -> bool:
@@ -374,27 +398,97 @@ def _pad16(t):
     return np.pad(t, ((0, ph), (0, pw), (0, 0)), mode=mode), h, w
 
 
-def _dn_blend(x, y, w_luma, w_colour):
-    """AI5 Denoise, mode nets (n5 on). Frank 2026-12-12: "L vs color we dont need to train on actually. if we are
-    removing l or color we just run the denoiser on that specific part and blend them back."
-    x = the network's input, y = its output in the chosen mode (HWC, the network's own stretch). What the net removed
-    is split BT.601 luma / chroma and each amount takes its share off the input: 1 = that part removed, 0 = kept.
-    Both at 1 returns y itself. (Only L / colour are blends: high / low frequency are trained modes of the net.
-    Frank: "there is no way a high and low blend is going to work ... low frequency noise is large blotchy areas.
-    the general denoising will never see that".)"""
-    if abs(float(w_luma) - 1.0) < 1e-6 and abs(float(w_colour) - 1.0) < 1e-6:
-        return y
-    d = (x - y).astype(np.float32)
-    luma = (d @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]
-    return np.clip(x - float(w_luma) * luma - float(w_colour) * (d - luma), 0.0, 1.0).astype(np.float32)
+# AI5 Denoise, mode nets (n6 on): the trained modes as (luma fine, luma coarse, colour fine, colour coarse, walking)
+_DN_MODES = {"high": (1.0, 0.0, 1.0, 0.0, 0.0), "low": (0.0, 1.0, 0.0, 1.0, 0.0),
+             "normal": (1.0, 1.0, 1.0, 1.0, 0.0), "walking": (1.0, 1.0, 1.0, 1.0, 1.0)}
+_DN_LUMA = (0.299, 0.587, 0.114)                        # BT.601
+
+
+def _dn_freq_weights(lum_fine, lum_coarse, col_fine, col_coarse):
+    """AI5 Denoise, the Frequency option: the fine sliders are the share taken of what the High frequency mode removes
+    (luminance, colour), the coarse sliders of what the Low frequency mode removes. Normal is never used (Frank
+    2026-12-12: "if you want to enable frequency based denoising normal goes to 0 and we do the frequency based
+    slider ... that is how the net was trained"). -> {mode: (luminance share, colour share)}, only the modes that are
+    needed: one network pass each, their removals added (_dn_mix), so fine 1 / coarse 1 takes both whole.
+    Same day, before this: the dialog gave the net coarse = 1 for any value above 0 (Frank: coarse 0.10 and 1.00 came
+    out pixel identical), then it mixed Normal in for the amount fine and coarse share. Nothing here splits a result
+    into frequency bands (his rule: the net itself must find the large blotchy noise): both are whole results of
+    trained modes."""
+    lf, lc, cf, cc = (float(min(max(v, 0.0), 1.0)) for v in (lum_fine, lum_coarse, col_fine, col_coarse))
+    out = {}
+    if lf > 1e-6 or cf > 1e-6:
+        out["high"] = (lf, cf)
+    if lc > 1e-6 or cc > 1e-6:
+        out["low"] = (lc, cc)
+    return out
+
+
+def _dn_mix(x, outs, weights):
+    """x = the network's input, outs = {mode: its result on x} (HWC, the network's own stretch), weights =
+    {mode: (luminance share, colour share)}. out = x + sum over the modes of [wL x luminance(result - x) + wC x colour(result - x)]
+    (Frank 2026-12-12: "L vs color we dont need to train on actually. if we are removing l or color we just run the
+    denoiser on that specific part and blend them back."). One mode at 1 / 1 returns its result itself."""
+    if len(weights) == 1:
+        name, (wl, wc) = next(iter(weights.items()))
+        if abs(wl - 1.0) < 1e-6 and abs(wc - 1.0) < 1e-6:
+            return outs[name]
+    out = np.array(x, np.float32, copy=True)
+    k = np.array(_DN_LUMA, np.float32)
+    for name, (wl, wc) in weights.items():
+        d = (outs[name] - x).astype(np.float32)
+        luma = (d @ k)[..., None]
+        out += float(wl) * luma + float(wc) * (d - luma)
+    return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+
+def _dn_starts(n, t):
+    """AI5 Denoise tiling: tile starts along an axis of n px for t px tiles. One tile when it fits, else full-size
+    tiles at even steps of at most half a tile, the first at 0 and the last ending at n (no short tile at the far
+    edge: a short tile is all edge)."""
+    if n <= t:
+        return [0]
+    k = int(math.ceil((n - t) / (t // 2))) + 1
+    return sorted({int(round(i * (n - t) / (k - 1))) for i in range(k)})
+
+
+def _dn_window(n, lo_edge, hi_edge):
+    """AI5 Denoise tiling: the blend weight along one axis of an n px tile. 1 at the centre, falling to ~0 at an edge
+    over half the tile (raised cosine); a side that is the image's own edge keeps weight 1."""
+    k = (np.arange(n, dtype=np.float32) + 0.5) / n
+    cw = (0.5 - 0.5 * np.cos(2.0 * np.pi * k)).astype(np.float32)
+    w = np.ones(n, np.float32)
+    h = n // 2
+    if not lo_edge:
+        w[:h] = cw[:h]
+    if not hi_edge:
+        w[n - h:] = cw[n - h:]
+    return np.maximum(w, 1e-4)
+
+
+def _dn_tiles(img, t):
+    """AI5 Denoise tiling: [(tile view, row, column)] of img (HWC) for t px tiles, see DN_TILE_GPU."""
+    return [(img[i:i + t, j:j + t], i, j) for i in _dn_starts(img.shape[0], t) for j in _dn_starts(img.shape[1], t)]
+
+
+def _dn_stitch(outs, shape):
+    """AI5 Denoise tiling: the tiles' results [(result, row, column)] blended into one image of shape (H, W, C)."""
+    H, W = shape[:2]
+    acc = np.zeros((H, W, shape[2]), np.float32)
+    wt = np.zeros((H, W, 1), np.float32)
+    for y, i, j in outs:
+        th, tw = y.shape[:2]
+        w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
+        acc[i:i + th, j:j + tw] += y * w2
+        wt[i:i + th, j:j + tw] += w2
+    return acc / wt
 
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
-              blend=None, halo=0.0):
+              blend=None):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
-    blend (Denoise only): (luminance amount, colour amount) applied by _dn_blend to what the net removed at ctrl.
-    halo (Sharpen only): the halo amount, given to any net that has a 4th control (the h1 Correct runs on)."""
+    blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
+    run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -434,10 +528,20 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
     if kind != "denoise":
         blend = None
-    passes.append((kind, path, tuple(ctrl)))
-    s_in = s                                            # the network's input, for the Denoise L / colour blend
-    chunk = DN_CHUNK if kind == "denoise" else CHUNK
-    n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
+    modes = list(blend) if blend else []                # Denoise mode nets: one pass per trained mode, each on the input
+    if modes:
+        passes += [(kind, path, _DN_MODES[m][:4] + (ctrl[4], _DN_MODES[m][4]) + tuple(ctrl[6:])) for m in modes]
+    else:
+        passes.append((kind, path, tuple(ctrl)))
+    s_in = s                                            # the network's input: every Denoise mode pass starts from it
+    mode_out = {}
+    chunk = CHUNK
+    dn = kind == "denoise"                              # its own tiling, see DN_TILE_GPU
+    if dn:
+        chunk = DN_TILE_GPU if dev.type == "cuda" else DN_TILE_CPU
+        n_tiles = len(_dn_tiles(s, chunk))
+    else:
+        n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         net, desc = load_net(pkind, ppath, ema, torch, dev)
@@ -445,16 +549,17 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         head = getattr(net, "ds_head", None)
         try:
             if pkind in ("sharpen", "denoise"):
-                pc = list(pctrl)
-                if pkind == "sharpen":                  # a halo-trained Correct net has a 4th control
-                    pc += [float(halo)] * max(0, int(net.embed[0].in_features) - len(pc))
-                c = torch.tensor([pc], dtype=torch.float32, device=dev)
+                c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
             else:                                       # Dark Star: AI5Net at controls 0 / 0 / 0, AI4 layout none
                 c = torch.zeros(1, 3, dtype=torch.float32, device=dev) if head else None
             # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
             # it the image's first row and column come out black), their split, their stitch
-            b = add_border(s, BORDER)
-            chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
+            if dn:                                      # Denoise: large half-overlapped tiles, no border needed
+                b = s_in if modes else s
+                chunks = _dn_tiles(b, chunk)
+            else:
+                b = add_border(s_in if modes else s, BORDER)
+                chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
             outs = []
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
@@ -474,16 +579,21 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
                 outs.append((y, i, j))
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
-            s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
-                                                       border_size=BORDER), BORDER)
+            if dn:
+                s = _dn_stitch(outs, b.shape)
+            else:
+                s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
+                                                           border_size=BORDER), BORDER)
+            if modes:
+                mode_out[modes[p]] = s
         finally:
             del net
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
     out = s
-    if blend is not None:                               # in the network's own stretch, before the unstretch
-        out = _dn_blend(s_in, out, blend[0], blend[1])
-    desc = descs[-1] + (f"; after Correct {descs[0]}" if len(descs) > 1 else "")
+    if modes:                                           # in the network's own stretch, before the unstretch
+        out = _dn_mix(s_in, mode_out, blend)
+    desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
 
     if linear:                                          # the engine's unstretch: median back, + min, clip
         if kind == "sharpen":
@@ -504,7 +614,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             out = out[..., None]
             stars = None if stars is None else stars[..., None]
     info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}, {dev.type.upper()}, "
-            f"{len(chunks)} tiles, {time.time() - t0:.0f} s" + (", L / colour blended" if blend is not None else ""))
+            f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
+            + f", {time.time() - t0:.0f} s"
+            + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
+               if modes else ""))
     return out, stars, info
 
 
@@ -587,12 +700,11 @@ class _Worker(QThread):
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, halo=0.0):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
-        self.blend = blend                               # Denoise: (luminance amount, colour amount), blended
-        self.halo = halo                                 # Sharpen: the halo amount for a 4-control net
+        self.blend = blend                               # Denoise mode nets: {mode: (luminance, colour weight)}
         self.engine = engine                             # Dark Star: (mono checkpoint, processing path)
         self._cancel = False
 
@@ -608,7 +720,7 @@ class _Worker(QThread):
                                                        progress=prog, cancelled=canc)
             else:
                 out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
-                                             blend=self.blend, halo=self.halo)
+                                             blend=self.blend)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -693,66 +805,69 @@ class AI5DebugDialog(QDialog):
             prow.addWidget(self.b_pre_browse)
             prow.addWidget(self.b_pre_newest)
             form.addRow("Correct net:", prow)
-            # h1 on (2026-12-12): Correct runs trained with a halo control take a 4th input
-            self.sp_halo = QDoubleSpinBox()
-            self.sp_halo.setRange(0.0, 1.0)
-            self.sp_halo.setSingleStep(0.05)
-            self.sp_halo.setDecimals(2)
-            self.sp_halo.setValue(st.value("ai5debug/sharpen_halo", 0.0, type=float))
-            self.sp_halo.setToolTip("Halo removal, for a net trained with the halo control (Correct runs h1 on): "
-                                    "0 keeps the halos around bright stars, 1 removes them. A net without that "
-                                    "control ignores it.")
-            form.addRow("Halo removal:", self.sp_halo)
             self.cb_pre.toggled.connect(self._pre_toggled)
             self._pre_toggled(self.cb_pre.isChecked())
         elif kind == "denoise":
-            # 1 = that noise removed, 0 = kept; Simple fills the four bands with Frank's fade plan
-            srow = QHBoxLayout()
-            self.sp_simple = QDoubleSpinBox()
-            self.sp_simple.setRange(0.0, 1.0)
-            self.sp_simple.setSingleStep(0.05)
-            self.sp_simple.setDecimals(2)
-            self.sp_simple.setValue(st.value("ai5debug/denoise_simple", 1.0, type=float))
-            b_simple = QPushButton("Set the four bands")
-            b_simple.setToolTip("Luma fine = amount; luma coarse and both colour bands = min(1, 2 x amount)")
-            b_simple.clicked.connect(self._apply_simple)
-            srow.addWidget(self.sp_simple)
-            srow.addWidget(b_simple)
-            srow.addStretch(1)
-            form.addRow("Simple amount:", srow)
-            for key, lab, lo, hi, dflt in (("lum_fine", "Luma fine:", 0.0, 1.0, 1.0),
-                                           ("lum_coarse", "Luma coarse:", 0.0, 1.0, 1.0),
-                                           ("col_fine", "Colour fine:", 0.0, 1.0, 1.0),
-                                           ("col_coarse", "Colour coarse:", 0.0, 1.0, 1.0),
-                                           ("scale", "Fine / coarse scale (px):", DN_SCALE_LO, DN_SCALE_HI,
-                                            DN_SCALE_DEFAULT),
-                                           ("walking", "Walking noise:", 0.0, 1.0, 0.0),
-                                           ("banding", "Banding:", 0.0, 1.0, 0.0)):
+            # Frank 2026-12-12: "Normal is just normal without any frequency stuff. then if you want to enable
+            # frequency based denoising normal goes to 0 and we do the frequency based slider. walking would be yet
+            # a 3rd option where the others are all 0. that is how the net was trained". Three options, one at a
+            # time, each a trained mode of n6 (dn_generator.sample_modes), never a mix of each other:
+            #   Normal         the plain denoiser (trained noisy -> clean): a luminance and a colour amount
+            #   Frequency      fine = the High frequency mode, coarse = the Low frequency mode; Normal is not used
+            #   Walking noise  the walking-noise denoiser (it removes normal noise too): the same two amounts
+            # Inside the net Normal is NAMED by the controls 1 1 1 1 and Walking by that with walking 1 (High 1 0 1 0,
+            # Low 0 1 0 1): names only, no slider here reaches them.
+            self.cmb_mode = QComboBox()
+            for lab, key, tip in (
+                    ("Normal", "normal", "The plain denoiser, trained noisy -> clean. Nothing frequency based."),
+                    ("Frequency (fine / coarse)", "freq", "Fine = the High frequency mode (removes the fine grain), "
+                                                          "coarse = the Low frequency mode (removes the large, "
+                                                          "blotchy noise). Normal is not used."),
+                    ("Walking noise", "walking", "The walking-noise denoiser (trained on Frank's walking pairs -> "
+                                                 "clean; it removes normal noise too).")):
+                self.cmb_mode.addItem(lab, key)
+                self.cmb_mode.setItemData(self.cmb_mode.count() - 1, tip, Qt.ItemDataRole.ToolTipRole)
+            self.cmb_mode.setCurrentIndex(max(self.cmb_mode.findData(st.value("ai5debug/denoise_mode", "normal",
+                                                                              type=str)), 0))
+            form.addRow("Mode:", self.cmb_mode)
+            self.sp_lum, self.sp_col = QDoubleSpinBox(), QDoubleSpinBox()
+            for sb, key, lab, tip in ((self.sp_lum, "lum", "Luminance amount:",
+                                       "How much of the luminance noise the denoiser found is removed (1 = all, 0 = none)."),
+                                      (self.sp_col, "col", "Colour amount:",
+                                       "How much of the colour noise the denoiser found is removed (1 = all, 0 = none).\n"
+                                       "Nothing to do on a mono image.")):
+                sb.setRange(0.0, 1.0)
+                sb.setSingleStep(0.05)
+                sb.setDecimals(2)
+                sb.setValue(st.value(f"ai5debug/denoise_{key}", 1.0, type=float))
+                sb.setToolTip(tip)
+                form.addRow(lab, sb)
+            self.cb_old = QCheckBox("Older net (n1 - n4): give these sliders to the net itself")
+            self.cb_old.setToolTip("n1 - n4 were trained with the four sliders and walking as real controls.\n"
+                                   "Leave it off for n5 and later (trained modes).")
+            self.cb_old.setChecked(st.value("ai5debug/denoise_oldnet", False, type=bool))
+            for key, lab, lo, hi, dflt, tip in (
+                    ("lum_fine", "Luma fine:", 0.0, 1.0, 1.0, "Share taken of the luminance the High frequency mode removes."),
+                    ("lum_coarse", "Luma coarse:", 0.0, 1.0, 1.0, "Share taken of the luminance the Low frequency mode removes."),
+                    ("col_fine", "Colour fine:", 0.0, 1.0, 1.0, "Share taken of the colour the High frequency mode removes."),
+                    ("col_coarse", "Colour coarse:", 0.0, 1.0, 1.0, "Share taken of the colour the Low frequency mode removes."),
+                    ("scale", "Fine / coarse scale (px):", DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT,
+                     "Where fine ends and coarse begins."),
+                    ("walking", "Walking noise:", 0.0, 1.0, 0.0, "Older nets only: their walking control.")):
                 sb = QDoubleSpinBox()
                 sb.setRange(lo, hi)
                 sb.setSingleStep(0.5 if key == "scale" else 0.05)
                 sb.setDecimals(1 if key == "scale" else 2)
                 sb.setValue(st.value(f"ai5debug/denoise_{key}", dflt, type=float))
+                sb.setToolTip(tip)
+                if key == "walking":                    # under the check box that brings it in
+                    form.addRow("", self.cb_old)
                 form.addRow(lab, sb)
                 self.sp.append(sb)
-            self.sp[5].setToolTip("Mode nets (n5 on): 0 = Normal / High freq / Low freq, 1 = Walking (a full denoise "
-                                  "that also removes walking noise).")
-            mrow = QHBoxLayout()                        # the four trained modes of n6 on, as slider settings
-            for lab, vals in (("Normal", (1.0, 1.0, 1.0, 1.0, 0.0)), ("Walking", (1.0, 1.0, 1.0, 1.0, 1.0)),
-                              ("High freq", (1.0, 0.0, 1.0, 0.0, 0.0)), ("Low freq", (0.0, 1.0, 0.0, 1.0, 0.0))):
-                b_mode = QPushButton(lab)
-                b_mode.clicked.connect(lambda _=False, v=vals: self._set_mode(v))
-                mrow.addWidget(b_mode)
-            mrow.addStretch(1)
-            form.addRow("Mode (n6 on):", mrow)
-            self.cb_blend = QCheckBox("L / colour as a blend of what the net removed (mode nets: n5 on)")
-            self.cb_blend.setToolTip(
-                "On: the net is given fine = 1 if either fine slider is above 0, and coarse likewise (Normal 1 1 1 1,\n"
-                "High freq 1 0 1 0, Low freq 0 1 0 1; walking 1 = Walking). The larger luma slider is then the\n"
-                "share of the removed luminance that is taken, the larger colour slider the share of the colour.\n"
-                "Off: the four sliders are given to the net itself, as n1 - n4 were trained.")
-            self.cb_blend.setChecked(st.value("ai5debug/denoise_blend", True, type=bool))
-            form.addRow("", self.cb_blend)
+            self._dn_form = form
+            self.cmb_mode.currentIndexChanged.connect(self._dn_mode_changed)
+            self.cb_old.toggled.connect(self._dn_mode_changed)
+            self._dn_mode_changed()
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -795,15 +910,20 @@ class AI5DebugDialog(QDialog):
         if fn:
             ed.setText(fn)
 
-    def _set_mode(self, v):
-        for sb, x in zip(self.sp[:4], v[:4]):
-            sb.setValue(x)
-        self.sp[5].setValue(v[4])
-
-    def _apply_simple(self):
-        s = self.sp_simple.value()
-        for sb, v in zip(self.sp[:4], (s, min(1.0, 2 * s), min(1.0, 2 * s), min(1.0, 2 * s))):
-            sb.setValue(v)
+    def _dn_mode_changed(self, *_):
+        """Denoise: Normal and Walking noise have the luminance / colour amounts, Frequency the fine / coarse sliders;
+        rows the option does not use are hidden."""
+        freq = self.cmb_mode.currentData() == "freq"
+        rows = ([(self.sp_lum, not freq), (self.sp_col, not freq), (self.cb_old, freq),
+                 (self.sp[5], freq and self.cb_old.isChecked())] + [(self.sp[k], freq) for k in range(5)])
+        hide = getattr(self._dn_form, "setRowVisible", None)     # Qt 6.4 on; older: greyed out instead
+        for w, on in rows:
+            w.setEnabled(on)
+            if hide is not None:
+                hide(w, on)
+        if hide is not None and self.isVisible():                 # the window follows the rows that are left
+            self.layout().activate()
+            self.resize(self.width(), self.sizeHint().height())
 
     def _pre_toggled(self, on):
         for w in (self.ed_pre, self.b_pre_browse, self.b_pre_newest):
@@ -845,13 +965,10 @@ class AI5DebugDialog(QDialog):
         st.setValue(f"ai5debug/{self.kind}_ema", self.cb_ema.isChecked())
         ctrl = tuple(round(sb.value(), 4) for sb in self.sp)
         pre = blend = None
-        halo = 0.0
         if self.kind == "sharpen":
             for key, v in zip(("star", "neb", "corr"), ctrl):
                 st.setValue(f"ai5debug/sharpen_{key}", v)
             st.setValue("ai5debug/sharpen_pre_on", self.cb_pre.isChecked())
-            halo = round(self.sp_halo.value(), 4)
-            st.setValue("ai5debug/sharpen_halo", halo)
             if self.cb_pre.isChecked():
                 pre = self.ed_pre.text().strip().strip('"')
                 if not os.path.isfile(pre):
@@ -860,15 +977,34 @@ class AI5DebugDialog(QDialog):
                 st.setValue("ai5debug/sharpen_pre_ckpt", pre)
                 ctrl = (ctrl[0], ctrl[1], 0.0)
         elif self.kind == "denoise":
-            st.setValue("ai5debug/denoise_simple", self.sp_simple.value())
-            for key, v in zip(("lum_fine", "lum_coarse", "col_fine", "col_coarse", "scale", "walking", "banding"), ctrl):
+            mode = self.cmb_mode.currentData()
+            lum, col = round(self.sp_lum.value(), 4), round(self.sp_col.value(), 4)
+            old = self.cb_old.isChecked()
+            # the net's banding input (its 7th control) has no slider: the mode nets always remove banding in Normal /
+            # Walking and were given that input at random (dn_generator.sample_modes; n6 30k: 0 against 1 moves the
+            # result by ~6 % of what the mode removes, with no meaning). Always 0.
+            ctrl = ctrl + (0.0,)
+            for key, v in zip(("mode", "lum", "col", "lum_fine", "lum_coarse", "col_fine", "col_coarse", "scale",
+                               "walking"), (mode, lum, col) + ctrl):
                 st.setValue(f"ai5debug/denoise_{key}", v)
-            self._dn_shown = ctrl                       # the name shows the scale in px
-            st.setValue("ai5debug/denoise_blend", self.cb_blend.isChecked())
-            if self.cb_blend.isChecked():               # the net gets the mode, L / colour amounts are blended
-                f_on, c_on = float(max(ctrl[0], ctrl[2]) > 0), float(max(ctrl[1], ctrl[3]) > 0)
-                blend = (max(ctrl[0], ctrl[1]), max(ctrl[2], ctrl[3]))
-                ctrl = (f_on, c_on, f_on, c_on) + ctrl[4:]
+            st.setValue("ai5debug/denoise_oldnet", old)
+            if mode != "freq":                          # Normal or Walking noise: that trained mode x the two amounts
+                if max(lum, col) <= 0:
+                    QMessageBox.information(self, TITLES[self.kind],
+                                            "The luminance and colour amounts are both 0: nothing to remove.")
+                    return
+                blend = {mode: (lum, col)}
+                ctrl = _DN_MODES[mode][:4] + (ctrl[4], _DN_MODES[mode][4], 0.0)
+                self._dn_name = "AI5 Denoise debug " + self.cmb_mode.currentText() + f", L {lum:g} C {col:g}"
+            elif old:                                   # n1 - n4: the sliders are the net's own controls
+                self._dn_name = "AI5 Denoise debug L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px, walk {5:g}".format(*ctrl)
+            else:                                       # fine = the High frequency mode, coarse = the Low frequency mode
+                blend = _dn_freq_weights(ctrl[0], ctrl[1], ctrl[2], ctrl[3])
+                if not blend:
+                    QMessageBox.information(self, TITLES[self.kind], "All four amounts are 0: nothing to remove.")
+                    return
+                ctrl = ctrl[:5] + (0.0, 0.0)
+                self._dn_name = "AI5 Denoise debug Frequency, L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px".format(*ctrl)
             sc = math.log(ctrl[4] / DN_SCALE_LO) / math.log(DN_SCALE_HI / DN_SCALE_LO)    # dn_generator.scale_to_ctrl
             ctrl = ctrl[:4] + (round(sc, 4),) + ctrl[5:]
         engine = None
@@ -886,10 +1022,8 @@ class AI5DebugDialog(QDialog):
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
-        self._dn_blended = blend is not None
-        self._halo = halo
         w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
-                    engine, blend, halo)
+                    engine, blend)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -935,12 +1069,10 @@ class AI5DebugDialog(QDialog):
         step = info.split(",")[1].strip() if ", step " in info else ""
         if self.kind == "sharpen":
             name = ("AI5 Correct + Sharpen debug " if self._pre else "AI5 Sharpen debug ")
-            name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f", halo {self._halo:g}" if self._halo > 0 else "")
+            name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl)
             name += f" ({step})" if step else ""
         elif self.kind == "denoise":
-            c = self._dn_shown
-            name = ("AI5 Denoise debug L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px, walk {5:g}, band {6:g}".format(*c)
-                    + (", blended" if self._dn_blended else "") + (f" ({step})" if step else ""))
+            name = self._dn_name + (f" ({step})" if step else "")
         elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
             name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:

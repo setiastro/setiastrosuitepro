@@ -26504,3 +26504,128 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': '在浏览器中下载',
+        'Links to the files still needed:': '仍需下载的文件的链接：',
+        'Try Again': '重试',
+        'Later': '稍后',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': '部分层是用比当前已安装星表更旧的 Gaia 数据版本构建的。打开此选项卡即可重新构建它们。',
+        'Not a File for This Group': '不是此分组的文件',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'SASpro 无法查到下载服务器（{0}）的地址。您的网络连接可能没有问题：是此计算机或网络上的某些东西拦截了这一次查询，或让它失败了。\n\n可以尝试以下方法：\n•  使用下方的“在浏览器中下载”。浏览器往往用自己的方式查询地址，因此 SASpro 查不到时，浏览器可能仍然可以。\n•  关闭 VPN、Pi-hole 或路由器过滤功能，或杀毒软件的“网页防护”功能，然后单击“重试”。\n•  将此计算机的 DNS 服务器设为 1.1.1.1 或 8.8.8.8。',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': '与下载服务器（{0}）的连接在到达服务器之前就被拒绝了。服务器本身运行正常：是此计算机或网络上的某些东西拒绝了这个连接。\n\n可以尝试以下方法：\n•  使用下方的“在浏览器中下载”。如果浏览器能下载该文件，说明只有 SASpro 被拦截：请在防火墙或杀毒软件中允许 SASpro。\n•  关闭 VPN 或代理，然后单击“重试”。',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': '下载服务器（{0}）停止了响应。可能是网络连接断开了，也可能是此计算机与服务器之间的某些东西在悄悄拦截它。\n\n可以尝试以下方法：\n•  检查网络连接，然后单击“重试”。下载了一部分的文件会从中断处继续下载。\n•  使用下方的“在浏览器中下载”。如果浏览器能下载该文件，请在防火墙或杀毒软件中允许 SASpro。\n•  关闭 VPN，或换一个网络试试，例如手机热点。',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": '此计算机目前无法访问互联网（无法连接到 {0}）。请检查网络连接，然后单击“重试”。',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": '下载服务器返回了错误（HTTP {0}）。这是服务器端的问题，不是您这边的问题，通常过一会儿就会恢复。请稍后再试；如果一直出现，请通过 www.setiastro.com 告知 SetiAstro。',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": '库文件夹（{0}）中没有足够的可用空间来存放此文件。请释放一些空间，或使用“更改位置”将库移到空间更大的驱动器，然后单击“重试”。',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'SASpro 无法写入库文件夹（{0}）。请检查驱动器是否已连接，或使用“更改位置”选取一个可以写入的文件夹，然后单击“重试”。',
+        'Error:': '错误：',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': '浏览器正在下载 {0}。下载完成后，单击“使用已有文件…”并选取该文件：SASpro 会检查它并将其复制到库中。',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'SASpro 无法打开网页浏览器，因此已改为复制链接。请将链接粘贴到浏览器中下载 {0}，然后单击“使用已有文件…”并选取该文件。',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': '您的盲解析索引（{0} 层）是用 Gaia {1} 构建的。要用现在已安装的 Gaia {2} 星表重新构建吗？',
+        'Rebuild Index': '重新构建索引',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': '打开“盲解析索引”选项卡，并根据此计算机上的 Gaia 数据重新构建这些层。不会下载任何内容。',
+        "Can't Use This File": '无法使用此文件',
+        'Proxy:': '代理：',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': '此分组还需要 {0} 个文件。“重试”会下载它们，您也可以用同样的方法逐个获取：“显示详细信息”中列出了链接。',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} 不是 {1} 所需的文件。它需要：\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': '在网页浏览器中打开 {0}。下载完成后，请用以下按钮选取该文件：使用已有文件…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} 来自 Gaia {1}，但 {2} 现在需要 Gaia {3}。请改为下载新文件。',
+        "{0} didn't download.": '{0} 未能下载。',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'SASpro 通过代理（{0}）进行下载，该代理由 HTTPS_PROXY 环境变量或系统代理设置指定。如果该代理没有运行，所有下载都会这样失败：请删除该设置或启动代理，然后重新启动 SASpro。',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': '在此文件失败之前，{1} 个文件中已有 {0} 个下载完成；“重试”会跳过它们。',
+        "{0} can't be used: {1}": '{0} 无法使用：{1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  已重新构建，但旧的层文件仍在使用中，因此盲解析暂时仍会使用它。请关闭其他 SASpro 窗口，或重新启动 SASpro，以切换到新文件。',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  基于 Gaia {0} 构建；已安装的星表现在是 Gaia {1}。请重新构建此层以使用新星表。',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': '重新构建这些层',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': '根据此计算机上已有的 Gaia 星表，重新构建标有 ⚠ 的层。不会下载任何内容。',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  有 {0} 个已构建的层来自 Gaia {1}，但已安装的星表现在是 Gaia {2}。请重新构建这些层，以便盲解析使用新星表。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': '正在加载月球参考地图',
+        'Downloading the Moon reference maps': '正在下载月球参考地图',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': '无法加载月球参考地图（{0}），因此仅根据重叠匹配了图块。',
+        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': '没有图块能放置到月球上，因此仅根据重叠匹配了图块。',
+        "at the anchor's scale it would be too large, or it shows nothing": '按锚点的比例会过大，或其中没有内容',
+        'Placing tiles by their overlap': '正在根据重叠放置图块',
+        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': '能放置到月球上的图块少于两个，因此仅根据重叠匹配了图块。',
+        'Measuring seams': '正在测量接缝',
+        'Reprojecting tiles': '正在重投影图块',
+        'no reliable overlap with a placed tile': '与已放置的图块没有可靠的重叠',
+        'Solving tiles with the Lunar Solver': '正在用 Lunar Solver 解析图块',
+        'Solving tiles with the Lunar Solver (second try)': '正在用 Lunar Solver 解析图块（第二次尝试）',
+    },
+    'SurfaceMosaicDialog': {
+        'Place tiles on the Moon (Lunar Solver)': '将图块放置到月球上（Lunar Solver）',
+        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": '仅适用于月球。Lunar Solver 根据月球表面本身放置每个图块，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会落在正确的位置。求解器无法放置的图块会通过重叠连接到已放置的图块。文件没有拍摄时间时，每个图块求解约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。Lunar Solver 已随图像保存的放置结果会被复用。',
+        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': '已打开马赛克。放置到月球上：{0}；根据重叠放置：{1}。',
+        'Mosaic opened: all {0} tiles placed on the Moon.': '已打开马赛克：全部 {0} 个图块均已放置到月球上。',
+        'Some tiles could not be placed': '部分图块无法放置',
+        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': '以下图块无法放置到月球上，也没有重叠将其连接到已放置的图块，因此已从马赛克中排除：\n\n{0}',
+        'Built from the overlaps': '根据重叠构建',
+        'Some tiles are turned': '部分图块有旋转',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': '能放在一起的图块少于两个，因此未生成马赛克。',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': '以下图块相对于锚点（第一个勾选的图块）有旋转。关闭“求解旋转”时，它们只能不经旋转直接贴上，这样会出错，因此已将其排除：\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '开启“求解旋转”（可放置有旋转的图块），然后在新视图中重新构建马赛克。',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '开启“求解旋转”（可放置有旋转的图块），然后重新构建马赛克。',
+        'Place tiles on the Moon is turned off: it could not place these tiles.': '“将图块放置到月球上”将被关闭：它无法放置这些图块。',
+        'Turn On Solve Rotation and Rebuild': '开启求解旋转并重新构建',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': '观看构建过程',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': '在右侧地图上显示每个面板在放置和混合时\n加入马赛克的过程，让您看着马赛克逐步成形。\n每个面板约多用半秒。关闭时，马赛克完成后\n地图才会显示它。',
+        'Building: panel {0} of {1} — {2}': '正在构建：面板 {0}/{1} — {2}',
+        '<b>Building…</b>': '<b>正在构建…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': '观看构建过程',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': '在混合时，于“图块布局”面板中显示每个图块加入马赛克的过程，让您看着马赛克逐步成形。每个图块约多用半秒。关闭时，马赛克完成后该面板才显示图块布局。',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': '正在构建 — 图块 {0}/{1}：{2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": '已找到您的 NVIDIA 显卡 ({0})，但其驱动程序未运行，因此 SASpro 无法设置 PyTorch 的 GPU 版本。未做任何更改。\n\nnvidia-smi 显示：{1}\n\n请安装或修复 NVIDIA 驱动程序（Ubuntu 上：sudo ubuntu-drivers install），重启计算机，并在终端中确认 nvidia-smi 能列出您的显卡。然后再次运行安装/修复。\n\n若要改用 CPU，请打开 设置 > 首选项，将“加速”下的首选项设为“仅 CPU”，然后运行安装/修复。',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'SASpro 已为使用您的显卡替换过一次 PyTorch 的 CPU 版本，但使用当前显卡驱动程序无法安装 {0} 版本，因此仍在使用 CPU 版本。请更新显卡驱动程序，然后再次运行安装/修复。',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'SASpro 当前使用的是 PyTorch 的 CPU 版本，无法使用您的显卡。它将在 SASpro 重启时被替换：SASpro 启动时会移除 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。安装完成后，请再重启一次 SASpro。',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': '已准备好切换到您的显卡',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': '请重启 SASpro。SASpro 启动时会移除 PyTorch 的 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

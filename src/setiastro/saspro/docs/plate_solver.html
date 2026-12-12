@@ -200,7 +200,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
   <li>Pixel scale in arcseconds per pixel.</li>
   <li>Field of view (width &times; height) in degrees or arcminutes.</li>
   <li>Focal length recomputed from the solved scale (&sect;14.15).</li>
-  <li>Rotation angle (north-up = 0&deg;).</li>
+  <li>Rotation: the position angle of the image's up direction, measured from north through east, so north up reads 0&deg; and east up reads 90&deg;. This is the same number N.I.N.A. shows as the Position Angle. The <code>CROTA2</code> card written into the header keeps the FITS convention (first row at the bottom), so it can read differently from the popup.</li>
   <li>Parity: <i>normal</i> when the image shows the sky as your eyes see it, which is what most cameras record; <i>flipped</i> when it is a mirror image, as through a star diagonal. This is the same sense as astrometry.net's parity 1 (normal) and N.I.N.A.'s &ldquo;Flipped&rdquo;. Either way the WCS is correct; parity only tells you whether the picture is mirrored.</li>
   <li>Offset from the seed (if a seed was used) in arcminutes.</li>
   <li>Distortion status (SIP order and term count, or &ldquo;linear TAN&rdquo; if no SIP).</li>

@@ -101,6 +101,8 @@ def style_action_button(btn: QPushButton, role: str) -> None:
 
 
 class ActionPrompt(QDialog):
+    min_max_buttons = False   # a message box: close only (widgets/window_buttons.py)
+
     def __init__(self, parent: Optional[QWidget], title: str, text: str,
                  actions: Sequence[Action], *, details: str = "",
                  icon: str = "warning", cancel_label: Optional[str] = None):
@@ -188,6 +190,25 @@ class ActionPrompt(QDialog):
         cancel.clicked.connect(self.reject)
         bottom.addWidget(cancel)
         root.addLayout(bottom)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if getattr(self, "_fitted", False):
+            return
+        self._fitted = True
+        # Qt caps a new window at 2/3 of the screen, and a long wrapped message
+        # (German Download Failed on a 1366x768 laptop) lost its last lines
+        # under the buttons. Grow to what the text needs, up to the screen.
+        try:
+            need = self.layout().totalHeightForWidth(self.width())
+            avail = self.screen().availableGeometry()
+            if need > self.height():
+                h = min(need, avail.height() - 40)
+                self.resize(self.width(), h)
+                if self.frameGeometry().bottom() > avail.bottom():
+                    self.move(self.x(), max(avail.top(), avail.bottom() - self.frameGeometry().height()))
+        except Exception:
+            pass
 
     def _pick(self, key: str):
         self.choice = key

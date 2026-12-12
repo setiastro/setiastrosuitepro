@@ -26480,3 +26480,128 @@ _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'Baixar no navegador',
+        'Links to the files still needed:': 'Links dos arquivos que ainda faltam:',
+        'Try Again': 'Tentar novamente',
+        'Later': 'Mais tarde',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'Algumas camadas foram geradas a partir de uma versão do Gaia mais antiga que a do catálogo instalado agora. Abra esta aba para gerá-las novamente.',
+        'Not a File for This Group': 'Não é um arquivo deste grupo',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'O SASpro não conseguiu encontrar o endereço do servidor de download ({0}). Sua conexão com a internet pode estar funcionando: algo neste computador ou na rede está bloqueando ou fazendo falhar essa consulta específica.\n\nO que você pode tentar:\n•  Use “Baixar no navegador”, abaixo. Os navegadores costumam consultar endereços do seu próprio jeito, então podem funcionar quando o SASpro não consegue.\n•  Desative qualquer VPN, Pi-hole ou filtro do roteador, ou o recurso de “proteção web” do antivírus, e depois clique em “Tentar novamente”.\n•  Defina 1.1.1.1 ou 8.8.8.8 como servidor DNS deste computador.',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'A conexão com o servidor de download ({0}) foi recusada antes de chegar lá. O servidor está no ar: algo neste computador ou na rede recusou a conexão.\n\nO que você pode tentar:\n•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, o bloqueio é só no SASpro: libere o SASpro no firewall ou antivírus.\n•  Desative qualquer VPN ou proxy e depois clique em “Tentar novamente”.',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'O servidor de download ({0}) parou de responder. Ou a conexão com a internet caiu, ou algo entre este computador e o servidor está bloqueando a conexão sem avisar.\n\nO que você pode tentar:\n•  Verifique a conexão com a internet e depois clique em “Tentar novamente”. Um arquivo baixado pela metade continua de onde parou.\n•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, libere o SASpro no firewall ou antivírus.\n•  Desative qualquer VPN ou tente outra rede, como a internet compartilhada do celular.',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'Este computador não consegue acessar a internet agora ({0} está fora de alcance). Verifique a conexão de rede e depois clique em “Tentar novamente”.',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'O servidor de download respondeu com um erro (HTTP {0}). O problema está do lado do servidor, não do seu, e costuma passar. Tente de novo daqui a pouco; se continuar acontecendo, avise a SetiAstro em www.setiastro.com.',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'Não há espaço livre suficiente para este arquivo na pasta da biblioteca ({0}). Libere espaço, ou use “Alterar local” para mover a biblioteca para uma unidade com mais espaço, e depois clique em “Tentar novamente”.',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'O SASpro não consegue gravar na pasta da biblioteca ({0}). Verifique se a unidade está conectada, ou use “Alterar local” para escolher uma pasta em que você possa gravar, e depois clique em “Tentar novamente”.',
+        'Error:': 'Erro:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'Seu navegador está baixando {0}. Quando terminar, clique em “Usar arquivos que você tem…” e escolha o arquivo: o SASpro o verifica e o copia para a biblioteca.',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'O SASpro não conseguiu abrir um navegador, então o link foi copiado. Cole-o em um navegador para baixar {0}; depois, clique em “Usar arquivos que você tem…” e escolha o arquivo.',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'Seu índice de solução cega (camadas: {0}) foi gerado a partir do Gaia {1}. Gerá-lo novamente a partir do catálogo Gaia {2} instalado agora?',
+        'Rebuild Index': 'Gerar índice novamente',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': 'Abre a aba “Índice de solução cega” e gera essas camadas novamente a partir dos dados Gaia deste computador. Nada é baixado.',
+        "Can't Use This File": 'Não é possível usar este arquivo',
+        'Proxy:': 'Proxy:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'Arquivos de que este grupo ainda precisa: {0}. “Tentar novamente” baixa os que faltam, ou você pode obter cada um do mesmo jeito: em “Mostrar detalhes” estão os links.',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} não é um dos arquivos de que {1} precisa. Precisa de:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'Abre {0} no seu navegador. Quando terminar, escolha-o com o botão Usar arquivos que você tem…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} é do Gaia {1}, mas {2} agora precisa do Gaia {3}. Baixe o arquivo novo em vez dele.',
+        "{0} didn't download.": '{0} não foi baixado.',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'O SASpro envia os downloads por um proxy ({0}), definido por uma variável HTTPS_PROXY ou pelas configurações de proxy do sistema. Se esse proxy não estiver em execução, todo download falha desta forma: remova a configuração ou inicie o proxy e depois reinicie o SASpro.',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'Arquivos concluídos antes desta falha: {0} de {1}. “Tentar novamente” pula o que já foi baixado.',
+        "{0} can't be used: {1}": '{0} não pode ser usado: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  Gerada novamente, mas o arquivo antigo da camada ainda está em uso, então as soluções cegas continuam usando-o por enquanto. Feche qualquer outra janela do SASpro, ou reinicie o SASpro, para passar ao novo.',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  Gerada a partir do Gaia {0}; o catálogo instalado agora é o Gaia {1}. Gere esta camada novamente para usá-lo.',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'Gerar estas novamente',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': 'Gera novamente as camadas marcadas com ⚠ a partir do catálogo Gaia que já está neste computador. Nada é baixado.',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  Camadas geradas a partir do Gaia {1}: {0}; o catálogo instalado agora é o Gaia {2}. Clique em “Gerar estas novamente” para que as soluções cegas o usem.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'Carregando os mapas de referência da Lua',
+        'Downloading the Moon reference maps': 'Baixando os mapas de referência da Lua',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Não foi possível carregar os mapas de referência da Lua ({0}), então os blocos foram correspondidos apenas pelas sobreposições.',
+        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Nenhum bloco pôde ser posicionado na Lua, então os blocos foram correspondidos apenas pelas sobreposições.',
+        "at the anchor's scale it would be too large, or it shows nothing": 'na escala da âncora ficaria grande demais, ou não mostra nada',
+        'Placing tiles by their overlap': 'Posicionando blocos pela sobreposição',
+        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Menos de dois blocos puderam ser posicionados na Lua, então os blocos foram correspondidos apenas pelas sobreposições.',
+        'Measuring seams': 'Medindo emendas',
+        'Reprojecting tiles': 'Reprojetando blocos',
+        'no reliable overlap with a placed tile': 'nenhuma sobreposição confiável com um bloco posicionado',
+        'Solving tiles with the Lunar Solver': 'Resolvendo blocos com o Lunar Solver',
+        'Solving tiles with the Lunar Solver (second try)': 'Resolvendo blocos com o Lunar Solver (segunda tentativa)',
+    },
+    'SurfaceMosaicDialog': {
+        'Place tiles on the Moon (Lunar Solver)': 'Posicionar os blocos na Lua (Lunar Solver)',
+        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'Somente para a Lua. O Lunar Solver posiciona cada bloco em relação à própria superfície da Lua e, depois, as sobreposições refinam as emendas. Blocos girados, espelhados, em outra escala, de outra noite ou que não se sobrepõem a nenhum outro ainda assim vão para o lugar certo. Um bloco que o solver não consegue posicionar é ligado a um bloco posicionado pela sua sobreposição. A resolução leva cerca de 15 segundos por bloco quando o arquivo não tem horário de captura; com ele, o local de observação do Lunar Solver também é usado. Um posicionamento que o Lunar Solver já salvou com uma imagem é reutilizado.',
+        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Mosaico aberto. Posicionados na Lua: {0}; posicionados pela sobreposição: {1}.',
+        'Mosaic opened: all {0} tiles placed on the Moon.': 'Mosaico aberto: todos os {0} blocos posicionados na Lua.',
+        'Some tiles could not be placed': 'Alguns blocos não puderam ser posicionados',
+        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'Estes blocos não puderam ser posicionados na Lua, e nenhuma sobreposição os ligava a um bloco posicionado, então ficaram fora do mosaico:\n\n{0}',
+        'Built from the overlaps': 'Montado a partir das sobreposições',
+        'Some tiles are turned': 'Alguns blocos estão girados',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Menos de dois blocos puderam ser posicionados juntos, então nenhum mosaico foi gerado.',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'Estes blocos estão girados em relação à âncora (o primeiro bloco marcado). Com Resolver rotação desativado, eles só poderiam ser colados sem girar, o que estaria errado, então ficaram de fora:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente em uma nova visualização.',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente.',
+        'Place tiles on the Moon is turned off: it could not place these tiles.': 'Posicionar os blocos na Lua é desativado: não conseguiu posicionar estes blocos.',
+        'Turn On Solve Rotation and Rebuild': 'Ativar Resolver rotação e remontar',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'Ver a montagem',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'Mostra cada painel entrando no mosaico, no mapa à direita, à medida que\né posicionado e mesclado, para você ver o mosaico tomar forma.\nAcrescenta cerca de meio segundo por painel. Desligado: o mapa mostra o mosaico\nquando estiver pronto.',
+        'Building: panel {0} of {1} — {2}': 'Montando: painel {0} de {1} — {2}',
+        '<b>Building…</b>': '<b>Montando…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'Ver a montagem',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'Mostra cada bloco entrando no mosaico no painel Disposição dos blocos à medida que é mesclado, para você ver o mosaico tomar forma. Acrescenta cerca de meio segundo por bloco. Desligado: o painel mostra a disposição dos blocos quando o mosaico estiver pronto.',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'Montando — bloco {0} de {1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'Sua placa NVIDIA ({0}) foi encontrada, mas o driver dela não está em execução, então o SASpro não consegue configurar a versão GPU do PyTorch. Nada foi alterado.\n\nnvidia-smi diz: {1}\n\nInstale ou repare o driver NVIDIA (no Ubuntu: sudo ubuntu-drivers install), reinicie o computador e verifique se o nvidia-smi em um terminal lista sua placa. Depois execute Instalar/Reparar novamente.\n\nPara usar a CPU em vez disso, abra Configurações > Preferências, defina Preferência como Apenas CPU na seção Aceleração e execute Instalar/Reparar.',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'O SASpro já substituiu uma vez sua versão CPU do PyTorch para usar sua placa de vídeo, mas a versão {0} não pôde ser instalada com este driver de vídeo, então a versão CPU continua instalada. Atualize o driver de vídeo e depois execute Instalar/Reparar novamente.',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'O SASpro tem a versão CPU do PyTorch, que não consegue usar sua placa de vídeo. Ela é substituída quando o SASpro reinicia: a versão CPU é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano. Reinicie o SASpro mais uma vez quando isso terminar.',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'Pronto para passar para sua placa de vídeo',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'Reinicie o SASpro. A versão CPU do PyTorch é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

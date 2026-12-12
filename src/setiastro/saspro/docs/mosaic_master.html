@@ -135,7 +135,7 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
 <p>The two cards at the top of the window choose what kind of mosaic you are building; the chosen card is outlined and ticked. Pick it first, since it decides how the panels you add are read.</p>
 <ul>
   <li><b>Traditional Panels</b> (default) &mdash; a few finished panels: every panel is placed on the sky by its plate solution (panels without one are solved first, &sect;13), optionally refined on stars, brightness-matched and blended.</li>
-  <li><b>Robotic Mosaic</b> &mdash; for many short frames from a Seestar or other smart telescope (&sect;14): every frame is plate-solved against your Gaia catalogue, placed on one north-up canvas by its own plate solution, and the frames are averaged. Frames are added header-only, so hundreds of them cost no memory until they are stacked. Placement, Star refine, Brightness and Seams don't apply and are greyed out; <b>Reject satellites and other outliers</b> appears instead.</li>
+  <li><b>Robotic Mosaic</b> &mdash; for many short frames from a Seestar or other smart telescope (&sect;14): every frame is plate-solved against your Gaia catalogue, placed on one north-up canvas by its own plate solution, and the frames are averaged. Frames are added header-only, so hundreds of them cost no memory until they are stacked. Placement, Star refine, Brightness and Seams don't apply and are greyed out; <b>Reject satellites and other outliers</b> appears in place of <b>Watch it build</b> (&sect;10).</li>
 </ul>
 
 <h2 id="s6">6. Brightness</h2>
@@ -181,6 +181,7 @@ Drop your panel files on the <b>Panels</b> list (or use <b>+ Files</b> / <b>+ Vi
   <li><b>Final blend</b>, then the Gaia plate solve of the result if set.</li>
 </ol>
 <p>With several filters (&sect;2), the frame in step 4 is built once, over the panels of every filter. Steps 3, 5&ndash;7 and the final blend then run for each filter in turn, and the progress window names the filter it is working on. The Gaia plate solve runs once, on the filter mosaic that covers the most sky, and its solution goes to every filter's mosaic, since they share the canvas.</p>
+<p><b>Watch it build</b> (under the options; Traditional Panels only, off by default) shows the mosaic on the map as each panel goes in. The panel fades in over half a second and is outlined in white, and the panels and seams placed so far are drawn as in the result (&sect;11). The progress window moves over the panel list so the map stays in view. The picture is for watching only: it is reduced to 1600 pixels and stretched once, from the reference panel, so it doesn't brighten or darken as panels arrive. The finished mosaic then gets its own stretch, and with Advanced brightness the second build isn't shown. The mosaic is the same with the option on or off; it only takes about half a second longer per panel. Cancel puts back what the map showed before the build. Robotic Mosaic doesn't offer it: hundreds of frames are averaged there, and there are no panels to watch going in.</p>
 <p>The window stays open, and every option is still there: change one and press Build Mosaic again to rebuild with the same panels.</p>
 
 <h2 id="s11">11. The result and the panel map</h2>

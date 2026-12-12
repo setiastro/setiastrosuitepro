@@ -420,7 +420,10 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
     if img_w and img_h:
         lines.append(f"IMAGEW={int(img_w)}")
         lines.append(f"IMAGEH={int(img_h)}")
-    for key, name in (("CROTA2", "rotation_deg"),
+    # CROTA2 here is the header card's convention, not the readable
+    # rotation_deg: this file mimics ASTAP's, and nothing should change for
+    # a reader that takes the card at face value.
+    for key, name in (("CROTA2", "crota2_deg"),
                       ("SCALE", "scale_arcsec_px"),
                       ("SOLVRMS", "rms_arcsec"),
                       ("SOLVP95", "p95_arcsec")):
@@ -467,7 +470,8 @@ def _parity_word(det: float) -> str:
 
 def _summarize(hdr, w_px: int, h_px: int) -> dict:
     """Pull the human-facing numbers out of a solved header."""
-    from setiastro.saspro.plate_solver import _wcs_from_header_2d
+    from setiastro.saspro.plate_solver import (
+        _wcs_from_header_2d, _crota2_from_cd, _up_position_angle)
 
     out: dict = {}
     try:
@@ -486,10 +490,14 @@ def _summarize(hdr, w_px: int, h_px: int) -> dict:
         out["fov_h_deg"] = round(h_px * scale / 3600.0, 5)
         out["parity"] = _parity_word(det)
 
-        xn, yn = w.world_to_pixel_values(out["ra_deg"],
-                                         out["dec_deg"] + 10.0 / 3600.0)
-        rot = math.degrees(math.atan2(float(xn) - cx, float(yn) - cy)) % 360.0
-        out["rotation_deg"] = round(rot, 3)
+        # rotation_deg is for people: position angle of image-up, north
+        # through east (north up = 0), the number N.I.N.A. shows. It used to
+        # be the CROTA2 convention, which reads 180 for north up on a
+        # top-down image; that one is kept as crota2_deg for the .ini.
+        out["rotation_deg"] = round(_up_position_angle(w, cx, cy), 3) % 360.0
+        out["crota2_deg"] = round(_crota2_from_cd(
+            float(cd[0, 0]), float(cd[0, 1]),
+            float(cd[1, 0]), float(cd[1, 1])), 3) % 360.0
     except Exception:
         pass
 
