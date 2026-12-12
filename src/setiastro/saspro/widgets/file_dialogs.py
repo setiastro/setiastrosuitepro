@@ -26,8 +26,12 @@ because Qt's own dialog can crash there (see _QT_OWN_DIALOGS_FROM).
 use_qt_file_dialogs_on_macos() sets Qt::AA_DontUseNativeDialogs once at
 start-up. That flag also covers Qt's colour, font and message dialogs.
 finish_macos_file_dialog_setup() then adds Desktop, Documents, Downloads,
-Pictures and every mounted drive to the sidebar of Qt's dialog, which doesn't
-show Finder's.
+Pictures, /Volumes and every mounted drive to the sidebar of Qt's dialog,
+which doesn't show Finder's. A drive or NAS share mounted while SASpro runs
+is added to an open dialog's sidebar when the dialog gets focus, and one that
+is ejected is dropped (user report, 2.2.3, M5 Max: NAS shares mounted after
+launch were missing until a restart). Qt can't browse a network server or
+mount a share, so a share must still be mounted in Finder first.
 SASPRO_NATIVE_FILE_DIALOG=1 keeps the native panel on any Qt, and
 SASPRO_QT_FILE_DIALOG=1 uses Qt's own dialogs on any Qt. Both are for
 testing; the native setting wins if both are set.
@@ -44,8 +48,10 @@ import logging
 import os
 import sys
 
-from PyQt6.QtCore import QCoreApplication, QDir, QSettings, Qt, QUrl, qVersion
-from PyQt6.QtWidgets import QMessageBox
+import unicodedata
+
+from PyQt6.QtCore import QCoreApplication, QDir, QItemSelectionModel, QSettings, Qt, QUrl, qVersion
+from PyQt6.QtWidgets import QApplication, QFileDialog, QListView, QMessageBox
 
 _log = logging.getLogger(__name__)
 
@@ -72,26 +78,75 @@ def _note(msg: str) -> None:
 _state = "native dialogs (not macOS)"
 
 
-def _sidebar_wanted() -> list:
-    """Home, the usual user folders and every mounted volume, as local paths."""
+# Where macOS mounts drives and network shares. A name, not a literal, so the
+# sidebar code can be tested off a Mac.
+_VOLUMES = "/Volumes"
+
+# The drives that were mounted when the sidebar was last brought up to date.
+# Only a drive missing from here is added to an open dialog's sidebar, so a
+# drive the user removed from the sidebar comes back only once it has been
+# ejected and mounted again.
+_seen_volumes: set = set()
+
+
+def _norm(path: str) -> str:
+    # macOS file names can come back decomposed (os.listdir) or composed (Qt
+    # normalises to NFC), so compare in one form.
+    return unicodedata.normalize("NFC", QDir.cleanPath(path).rstrip("/"))
+
+
+def _local_key(u: QUrl) -> str:
+    return _norm(u.toLocalFile()) if u.isLocalFile() else u.toString()
+
+
+def _volumes_now():
+    """(every entry in /Volumes, the mounted drives) as paths, or None when
+    /Volumes can't be read. Read from the /Volumes listing alone: nothing
+    here stats a mount point, because a stat on a network share that has
+    dropped can hang for a long time. The boot volume's entry is a symlink to
+    / and is not a drive to add; dot entries (Time Machine) are skipped."""
+    try:
+        with os.scandir(_VOLUMES) as it:
+            entries = [(e.name, e.is_dir(follow_symlinks=False)) for e in it]
+    except OSError:
+        return None
+    present = {_norm(_VOLUMES + "/" + n) for n, _ in entries}
+    mounted = sorted(_VOLUMES + "/" + n for n, is_dir in entries
+                     if is_dir and not n.startswith("."))
+    return present, mounted
+
+
+def _user_folders() -> list:
+    """Home and the usual user folders, as local paths."""
     home = QDir.homePath()
     paths = [home]
     for sub in ("Desktop", "Documents", "Downloads", "Pictures"):
         p = os.path.join(home, sub)
         if os.path.isdir(p):
             paths.append(p)
-    try:
-        for name in sorted(os.listdir("/Volumes")):
-            p = os.path.join("/Volumes", name)
-            if os.path.isdir(p) and not os.path.islink(p):   # boot volume is a symlink to /
-                paths.append(p)
-    except OSError:
-        pass
     return paths
 
 
-def _local_key(u: QUrl) -> str:
-    return QDir.cleanPath(u.toLocalFile()).rstrip("/") if u.isLocalFile() else u.toString()
+def _merge_urls(cur: list, wanted: list, present) -> tuple:
+    """The sidebar list ``cur`` (QUrls) with every path in ``wanted`` that it
+    lacks appended, and every top-level /Volumes/<name> entry that isn't in
+    ``present`` (drive not mounted) dropped. ``present`` None (/Volumes
+    unreadable) drops nothing. Keeps the user's own entries and their order.
+    Returns (urls, number added, number dropped)."""
+    kept = [u for u in cur
+            if present is None
+            or _local_key(u).rsplit("/", 1)[0] != _VOLUMES
+            or _local_key(u) in present]
+    dropped = len(cur) - len(kept)
+    have = {_local_key(u) for u in kept}
+    added = 0
+    for p in wanted:
+        u = QUrl.fromLocalFile(p)
+        if _local_key(u) not in have:
+            kept.append(u)
+            have.add(_local_key(u))
+            added += 1
+    return kept, added, dropped
 
 
 def _merge_sidebar_shortcuts() -> int:
@@ -107,6 +162,10 @@ def _merge_sidebar_shortcuts() -> int:
     whose drive isn't mounted (they come back when it is). Otherwise it only
     adds, keeping the user's own entries and their order. Returns how many
     folders were added."""
+    global _seen_volumes
+    vols = _volumes_now()
+    present, mounted = vols if vols is not None else (None, [])
+    wanted = _user_folders() + ([_VOLUMES] + mounted if vols is not None else [])
     s = QSettings(QSettings.Scope.UserScope, "QtProject")
     s.beginGroup("FileDialog")
     raw = s.value("shortcuts")
@@ -117,27 +176,93 @@ def _merge_sidebar_shortcuts() -> int:
     cur = [QUrl(str(u)) for u in raw if str(u)]
     if not cur:
         cur = [QUrl("file:"), QUrl.fromLocalFile(QDir.homePath())]   # Qt's defaults
-    kept = []
-    for u in cur:
-        k = _local_key(u)
-        parts = k.split("/")
-        if len(parts) == 3 and parts[1] == "Volumes" and not os.path.isdir(k):
-            continue                                  # unplugged drive
-        kept.append(u)
-    changed = len(kept) != len(cur) or not raw
-    have = {_local_key(u) for u in kept}
-    added = 0
-    for p in _sidebar_wanted():
-        u = QUrl.fromLocalFile(p)
-        if _local_key(u) not in have:
-            kept.append(u)
-            have.add(_local_key(u))
-            added += 1
-    if added or changed:
+    kept, added, dropped = _merge_urls(cur, wanted, present)
+    if added or dropped or not raw:
         s.setValue("shortcuts", [u.toString(QUrl.ComponentFormattingOption.FullyEncoded) for u in kept])
     s.endGroup()
     s.sync()
+    _seen_volumes = {_norm(p) for p in mounted}
     return added
+
+
+# QUrlModel::UrlRole in Qt's qsidebar_p.h (Qt::UserRole + 1), the URL each
+# sidebar row holds. Used only to re-highlight the current folder.
+_SIDEBAR_URL_ROLE = Qt.ItemDataRole.UserRole + 1
+
+
+def _sync_dialog_sidebar(dlg) -> None:
+    """Bring an open Qt dialog's sidebar up to date with what is mounted now:
+    drives mounted since the last look are added, and /Volumes/<name>
+    entries whose drive is gone are dropped. Does nothing when nothing
+    changed, which is nearly always."""
+    global _seen_volumes
+    vols = _volumes_now()
+    if vols is None:
+        return
+    present, mounted = vols
+    new_mounts = [p for p in mounted if _norm(p) not in _seen_volumes]
+    _seen_volumes = {_norm(p) for p in mounted}
+    cur = list(dlg.sidebarUrls())
+    urls, added, dropped = _merge_urls(cur, new_mounts, present)
+    if not added and not dropped:
+        return
+    # setSidebarUrls() clears the list and refills it. Qt's sidebar treats a
+    # change of current row as a click and moves the dialog there, and the
+    # row the user last clicked stays current. Refilling with a current row
+    # did not move the dialog on Qt 6.11 (offscreen, 2026-12-12), but block
+    # the selection signals anyway so no Qt version can, then re-highlight
+    # the folder the dialog is in.
+    side = dlg.findChild(QListView, "sidebar")
+    sel = side.selectionModel() if side is not None else None
+    was_blocked = sel.blockSignals(True) if sel is not None else False
+    try:
+        dlg.setSidebarUrls(urls)
+        if sel is not None:
+            sel.clear()
+            here = _norm(dlg.directory().absolutePath())
+            model = side.model()
+            for row in range(model.rowCount()):
+                idx = model.index(row, 0)
+                u = idx.data(_SIDEBAR_URL_ROLE)
+                if isinstance(u, QUrl) and u.isLocalFile() and _local_key(u) == here:
+                    sel.select(idx, QItemSelectionModel.SelectionFlag.Select)
+                    break
+    finally:
+        if sel is not None:
+            sel.blockSignals(was_blocked)
+    _log.info("[file dialog] sidebar: %d drive(s) added, %d dropped", added, dropped)
+
+
+def _on_focus_changed(old, now) -> None:
+    """QApplication.focusChanged: when focus comes into a Qt file dialog
+    from outside it (the dialog opening, or SASpro becoming the active app
+    again after the user mounted a share in Finder), refresh its sidebar."""
+    try:
+        if now is None:
+            return
+        dlg = now.window()
+        if not isinstance(dlg, QFileDialog):
+            return
+        try:
+            if old is not None and old.window() is dlg:
+                return                                # moving within the dialog
+        except RuntimeError:
+            pass                                      # old widget already deleted
+        _sync_dialog_sidebar(dlg)
+    except Exception as e:                            # never break focus handling
+        _log.debug("[file dialog] sidebar refresh failed: %s", e)
+
+
+_focus_hooked = False
+
+
+def _hook_focus_changes() -> None:
+    global _focus_hooked
+    app = QApplication.instance()
+    if _focus_hooked or not isinstance(app, QApplication):
+        return
+    app.focusChanged.connect(_on_focus_changed)
+    _focus_hooked = True
 
 
 # Qt's own dialog is used only from this Qt version on. On Qt 6.6.1 (the
@@ -189,8 +314,9 @@ def use_qt_file_dialogs_on_macos() -> None:
 
 
 def finish_macos_file_dialog_setup() -> None:
-    """Call once the QApplication exists: fills in the sidebar of Qt's dialog.
-    Does nothing unless use_qt_file_dialogs_on_macos() switched dialogs over."""
+    """Call once the QApplication exists: fills in the sidebar of Qt's dialog
+    and keeps it up to date as drives are mounted and ejected. Does nothing
+    unless use_qt_file_dialogs_on_macos() switched dialogs over."""
     global _state
     if not _is_mac() or native_file_dialogs_in_use():
         return
@@ -213,6 +339,10 @@ def finish_macos_file_dialog_setup() -> None:
         _state += f" ({added} folder(s) added to the sidebar{', settings seeded' if seeded else ''})"
     except Exception as e:
         _state += f" (sidebar not updated: {e})"
+    try:
+        _hook_focus_changes()
+    except Exception as e:
+        _state += f" (no live drive updates: {e})"
 
 
 def describe() -> str:

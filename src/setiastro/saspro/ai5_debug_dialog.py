@@ -379,13 +379,16 @@ def load_net(kind, path, ema, torch, dev):
     net = net.eval().to(dev)
     set_tlc(net, TLC)
     net.ds_head = head
+    # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
+    net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
     step = None
     if isinstance(ck, dict):
         step = ck.get("step") or (ck.get("ai5_darkstar") or {}).get("step") or (ck.get("poc") or {}).get("iter")
     # the run folder too (c2, s1, DS6_a ...): every run names its files step*.pt / last.pt
     run = os.path.basename(os.path.dirname(path))
     return net, (f"{run}/{os.path.basename(path)}" + (f", step {step}" if step is not None else "") + f", {which}"
-                 + (f", AI5 head '{head}'" if head else ""))
+                 + (f", AI5 head '{head}'" if head else "")
+                 + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
 
 
 # ----------------------------------------------------------------------------- inference
@@ -402,6 +405,22 @@ def _pad16(t):
 _DN_MODES = {"high": (1.0, 0.0, 1.0, 0.0, 0.0), "low": (0.0, 1.0, 0.0, 1.0, 0.0),
              "normal": (1.0, 1.0, 1.0, 1.0, 0.0), "walking": (1.0, 1.0, 1.0, 1.0, 1.0)}
 _DN_LUMA = (0.299, 0.587, 0.114)                        # BT.601
+
+
+def _dn_mode_ctrl(mode, ctrl, scheme):
+    """The seven controls an AI5 Denoise net takes for one trained mode. ctrl: the dialog's values (the scale is
+    ctrl[4]). n6: the fine / coarse / walking settings of _DN_MODES. 'plain' nets (n7 on, the clean retrain; Frank
+    2026-12-12: "Normal is just normal without any frequency stuff. then if you want to enable frequency based
+    denoising normal goes to 0 and we do the frequency based slider. walking would be yet a 3rd option where the
+    others are all 0"): one switch per option, the others all 0 - Normal is the last control, Walking the sixth,
+    High / Low are fine / coarse with the scale."""
+    if scheme == "plain":
+        if mode == "normal":
+            return (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+        if mode == "walking":
+            return (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+        return _DN_MODES[mode][:4] + (float(ctrl[4]), 0.0, 0.0)
+    return _DN_MODES[mode][:4] + (ctrl[4], _DN_MODES[mode][4]) + tuple(ctrl[6:])
 
 
 def _dn_freq_weights(lum_fine, lum_coarse, col_fine, col_coarse):
@@ -547,6 +566,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         net, desc = load_net(pkind, ppath, ema, torch, dev)
         descs.append(desc)
         head = getattr(net, "ds_head", None)
+        if modes:                                       # the labels this net was trained with (n6 / 'plain')
+            pctrl = _dn_mode_ctrl(modes[p], ctrl, getattr(net, "dn_scheme", None))
         try:
             if pkind in ("sharpen", "denoise"):
                 c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)

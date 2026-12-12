@@ -106,7 +106,7 @@
 <p>Typical input: 4&ndash;20 lunar panels covering a terminator region, or a full-disk solar mosaic from an etalon rig at native resolution, or a Jupiter/Saturn mosaic merging separate rotation-compensated stacks of different disk regions. The tool is designed to handle all three without the user telling it which case they're in &mdash; the shared-disk / radial-model path activates automatically when a disk edge is found, otherwise the pipeline runs in texture-only mode.</p>
 
 <h2 id="s2">2. Dialog layout</h2>
-<p>Two columns. The left column holds the tile list (open views and added files), the <b>Trim tile edges</b> setting, the option checkboxes, the blend-type dropdown, progress bar, status label, and <b>Build Mosaic</b> / <b>Advanced&hellip;</b> buttons. The right column shows a schematic <b>Tile layout</b> overview that updates after each run &mdash; translucent rectangles for every tile, match-graph edges between overlapping pairs with thickness scaled by confidence, per-tile labels, and a star marker on the anchor tile. A dashed outline frames the whole mosaic canvas. With <b>Watch it build</b> on, it shows the mosaic itself while the tiles are blended (&sect;4).</p>
+<p>Two columns. The left column holds the tile list (open views and added files), the <b>Trim tile edges</b> setting, the option checkboxes, the blend-type dropdown, progress bar, status label, and <b>Build Mosaic</b> / <b>Advanced&hellip;</b> buttons. The right column shows the <b>Tile layout</b> overview that updates after each run &mdash; a small picture of the finished mosaic with every tile's real outline in its own colour, the matches that joined the tiles drawn between their centres with thickness scaled by confidence, per-tile labels, and a star marker on the anchor tile (&sect;7). With <b>Watch it build</b> on, it shows the mosaic itself while the tiles are blended (&sect;4).</p>
 
 <h2 id="s3">3. Picking tiles: open views and files</h2>
 <p>Tiles can be open SASpro views, files on disk, or a mix of both. The list shows every open view with image data first, then any files you have added; tick each panel to include. You can also drag an image's &#x29C9; tab onto the list to tick that view.</p>
@@ -154,7 +154,7 @@
 <p>While this option is on, <b>Solve rotation</b> is greyed out: the Moon placement sets every tile's rotation itself. Brightness is equalised from the bright overlap content only (&sect;9.14), never from the radial disk model, because the Moon's brightness follows albedo and phase rather than radius. See &sect;9.23 for how it works.</p>
 
 <h3 id="s4_watch">Watch it build</h3>
-<p>Off by default; your choice is remembered. While the tiles are blended, the Tile layout panel shows the mosaic as each tile goes in. The tile fades in and is outlined in white, the tiles placed before it are outlined in their palette colours, and the line at the top names the tile. Each tile stays on screen for about half a second before the next goes in, so a 30-tile mosaic takes about 15 seconds longer. The picture is for watching only and doesn't change the mosaic. Its white point is set once from every tile, so it doesn't brighten or darken as tiles arrive, and a MultiBandBlender build is shown feather-blended. When the mosaic is finished, the panel goes back to the tile layout (&sect;7). It works with <b>Place tiles on the Moon</b> too.</p>
+<p>Off by default; your choice is remembered. While the tiles are blended, the Tile layout panel shows the mosaic as each tile goes in. The tile fades in and is outlined in white, the tiles placed before it are outlined in the colours they keep in the finished layout, and the line at the top names the tile. Each tile stays on screen for about half a second before the next goes in, so a 30-tile mosaic takes about 15 seconds longer. The picture is for watching only and doesn't change the mosaic. Its white point is set once from every tile, so it doesn't brighten or darken as tiles arrive, and a MultiBandBlender build is shown feather-blended. When the mosaic is finished, the panel goes back to the tile layout (&sect;7). It works with <b>Place tiles on the Moon</b> too.</p>
 
 <h2 id="s5">5. Advanced panel</h2>
 <p>Click <b>Advanced&hellip;</b> to open the parameter editor. Groups:</p>
@@ -203,13 +203,14 @@
 <p>The finished mosaic opens as a brand-new SASpro view, exactly as if you'd loaded a file &mdash; it has no attached WCS header (there is nothing to attach), and goes into the view manager with the title &ldquo;Surface Mosaic&rdquo;. A mosaic built with <b>Place tiles on the Moon</b> carries its Lunar Solver placement instead (the LUN* header cards), so it saves with the file and opens in the Lunar Solver already placed.</p>
 
 <h2 id="s7">7. Tile layout overview</h2>
-<p>After every successful build, the right-hand panel draws a schematic of the solved layout:</p>
+<p>After every successful build, the right-hand panel shows where each tile landed, drawn over the mosaic itself:</p>
 <ul>
-  <li><b>Translucent rectangles</b> &mdash; one per tile, coloured from an 8-colour palette. Alpha stacking means overlaps darken naturally, so you can see where tiles share sky at a glance.</li>
-  <li><b>Match-graph edges</b> &mdash; a line between every pair of tiles that produced a validated overlap match. Line thickness scales with the pair's confidence (<code>pair.conf</code>, 0 to 1).</li>
+  <li><b>The mosaic</b> &mdash; a small copy of the finished mosaic (about 1200&nbsp;px on its long side), with the same white point as the Watch it build picture.</li>
+  <li><b>Tile outlines</b> &mdash; each tile's real edge on the canvas, traced from the pixels it covers, in its own colour from an 8-colour palette (the same colour it had while the mosaic was being watched). The anchor tile's outline is drawn thicker.</li>
+  <li><b>Match-graph edges</b> &mdash; a solid line between every pair of overlapping tiles that produced a validated match. Line thickness scales with the pair's confidence (<code>pair.conf</code>, 0 to 1). Limb links (&sect;9.11) join tiles that don't overlap through the shared disk centre; they are drawn as thin dashed lines.</li>
   <li><b>Centre dots and names</b> &mdash; one dot per tile at its warped centre, with its view or file name (truncated to 18 characters).</li>
   <li><b>Anchor marker</b> &mdash; a star symbol beside the name of the tile pinned as the gauge origin.</li>
-  <li><b>Canvas outline</b> &mdash; dashed rectangle showing the full mosaic bounds.</li>
+  <li><b>Without a picture</b> &mdash; if the small copy can't be made, the panel draws the solved tile rectangles instead, translucent so overlaps darken, with a dashed outline for the mosaic bounds.</li>
 </ul>
 
 <h2 id="s8">8. Unplaced tiles</h2>
