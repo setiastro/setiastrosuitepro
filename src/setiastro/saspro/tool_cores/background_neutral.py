@@ -370,7 +370,8 @@ def _check_cli(doc, p: dict) -> None:
 def _run(doc, p, ctx) -> None:
     _check_cli(doc, p)
     from setiastro.saspro.tool_cores._doc_mask import run_core_with_legacy_mask
-    run_core_with_legacy_mask(SPEC, doc, p, ctx, main=getattr(ctx, "main", None))
+    run_core_with_legacy_mask(SPEC, doc, p, ctx, main=getattr(ctx, "main", None),
+                              scale_over_one=True)
 
 
 SPEC = DECL.bind(core=core, step_name=step_name, describe=describe, run=_run)

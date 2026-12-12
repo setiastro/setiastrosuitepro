@@ -25,6 +25,15 @@ Rules:
 2. `core.resolve_params(preset)` returns the FULL parameter set: missing keys take the
    tool defaults and values land on the grid the dialog's controls use (spin-box
    decimals, integer sliders), so a shortcut gives the same pixels whichever way it runs.
+   The defaults are the dialog's defaults. `ops/command_runner` leaves the keys a ToolSpec
+   declares to the core, so a script gets the same defaults as the dialog.
+2a. **The core must not write into its input.** `run_core_on_document` hands the core
+   `ops.apply_result.source_float(doc.image)`: for a float32 image in range that is the
+   document's own array, not a copy. Integer images are divided by their dtype's maximum;
+   a float image whose maximum is above 5 is divided by it, unless the spec sets
+   `scale_float_source=False` (Levels). Work on a copy (`np.clip(...)`, `astype(...)`,
+   `.copy()`) before any in-place operation. `apply_result` copies an `out` that shares
+   memory with the document's image, so a core that returns its input unchanged is safe.
 3. Masks. By default (`honors_mask=True`) the core does NOT blend the mask:
    `apply_result` reads the document's active mask and blends the result toward the
    source. A tool that keeps its own mask reading (protect mode, invert, a mask it
@@ -54,7 +63,8 @@ Rules:
 
 - `pytest tests/characterization tests/tool_layer` is green with NO edit to anything
   under `tests/characterization/golden/` and no weakened assertion. Run it from your worktree.
-  Same pixels, same undo names, same masked results, same registry table.
+  Same pixels, same undo names, same masked results, same registry table. (`tests/` is not
+  tracked in this repository; the suites are kept locally.)
 - Your tool is picked up automatically by `tests/tool_layer/test_core_contract.py`.
 - One commit per tool, message `Move <tool> onto the tool layer`.
 

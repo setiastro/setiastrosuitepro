@@ -8928,6 +8928,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
 Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Не выровнен: «Выровнять звезды» не нашло совпадений звезд с опорным кадром, поэтому этот кадр показан таким, каким он снят.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Выровнять звезды</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Выравнивает каждый кадр по кадру на экране, чтобы увеличенный вид при блинке оставался на тех же звездах. Сначала щелкните кадр, по которому выравнивать. Чтобы сменить его, выключите эту функцию, щелкните другой кадр и включите ее снова.
+
+Использует положения звезд, которые измеряют метрики кадров, и сначала измеряет их, если это еще не сделано. Кадр, звезды которого не совпадают, показывается таким, каким он снят, и выделяется курсивом в списке.
+
+Меняет только то, что вы видите (включая экспорт видео): метрики, отметки, перемещения и отправка в Stacking Suite используют кадры такими, какими они сняты.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Сопоставление звезд…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Сначала щелкните кадр, по которому выравнивать: «Выровнять звезды» выравнивает по нему все остальные кадры.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Выровнять звезды» отменено.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Выровнять звезды» выключено: загружен новый набор кадров. Щелкните кадр, по которому выравнивать, и включите снова.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} — кадр, по которому выровнены остальные.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>На {0} найдено слишком мало звезд, чтобы выравнивать по нему. Щелкните кадр с большим количеством звезд, а затем снова «Выровнять звезды».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Все {0} кадров выровнены по {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Выровнен по {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Не выровнен: его звезды не совпадают со звездами {0}. Показан таким, каким он снят.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Выровнено {0} из {1} кадров по {2}. Другой кадр не имеет совпадений звезд: он показан таким, каким он снят, и выделен курсивом в списке.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Выровнено {0} из {1} кадров по {2}. Остальные {3} не имеют совпадений звезд: они показаны такими, какими они сняты, и выделены курсивом в списке.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -44819,6 +44883,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Щелкните по кадру в списке, чтобы просмотреть его. Нажмите F, чтобы отметить кадр или снять отметку; Пробел запускает и приостанавливает воспроизведение.
 Правый щелчок по кадру — переименование, перемещение, удаление и другое; по заголовку — то же для всех его кадров.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Не выровнен: «Выровнять звезды» не нашло совпадений звезд с опорным кадром, поэтому этот кадр показан таким, каким он снят.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Выровнять звезды</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Выравнивает каждый кадр по кадру на экране, чтобы увеличенный вид при блинке оставался на тех же звездах. Сначала щелкните кадр, по которому выравнивать. Чтобы сменить его, выключите эту функцию, щелкните другой кадр и включите ее снова.
+
+Использует положения звезд, которые измеряют метрики кадров, и сначала измеряет их, если это еще не сделано. Кадр, звезды которого не совпадают, показывается таким, каким он снят, и выделяется курсивом в списке.
+
+Меняет только то, что вы видите (включая экспорт видео): метрики, отметки, перемещения и отправка в Stacking Suite используют кадры такими, какими они сняты.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Сопоставление звезд…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Сначала щелкните кадр, по которому выравнивать: «Выровнять звезды» выравнивает по нему все остальные кадры.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Выровнять звезды» отменено.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Выровнять звезды» выключено: загружен новый набор кадров. Щелкните кадр, по которому выравнивать, и включите снова.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} — кадр, по которому выровнены остальные.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>На {0} найдено слишком мало звезд, чтобы выравнивать по нему. Щелкните кадр с большим количеством звезд, а затем снова «Выровнять звезды».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Все {0} кадров выровнены по {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Выровнен по {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Не выровнен: его звезды не совпадают со звездами {0}. Показан таким, каким он снят.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Выровнено {0} из {1} кадров по {2}. Другой кадр не имеет совпадений звезд: он показан таким, каким он снят, и выделен курсивом в списке.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Выровнено {0} из {1} кадров по {2}. Остальные {3} не имеют совпадений звезд: они показаны такими, какими они сняты, и выделены курсивом в списке.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkKeepersDialog</name>
@@ -51577,6 +51705,14 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Скрыть этот совет. Другой появится при следующем запуске SASpro.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Интересуют горячие клавиши? Полная шпаргалка — в меню «Справка».</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 Шпаргалка по иконкам в меню «Справка» показывает каждую иконку панели инструментов с ее функцией.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -56247,6 +56383,142 @@ Their source views stay open.</source>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Сначала добавьте слой («Добавить слой» или перетащите вкладку ⧉ изображения на список), затем Shift+перетащите вкладку ⧉ изображения маски на этот слой.</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>Слой перекрывает то, что под ним. Непрозрачность и маска задают, насколько он проявляется.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Затемняет. Белое в слое ничего не меняет; черное дает черное. Для затемняющих наложений и применения звездной маски.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Оставляет более темное из двух значений, для каждого канала отдельно.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Оставляет весь пиксель (все три канала) с меньшей яркостью, поэтому цвета никогда не смешиваются.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Затемняет и добавляет контраст: чем темнее слой, тем сильнее он выжигает изображение под ним. Углубляет тени; быстро обрезается до черного.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Осветляет. Черное в слое ничего не меняет; белое дает белое. Никогда не обрезается. Обычный способ вернуть слой только со звездами на беззвездное изображение.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Оставляет более светлое из двух значений, для каждого канала отдельно.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Оставляет весь пиксель (все три канала) с большей яркостью, поэтому цвета никогда не смешиваются.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Сильно осветляет: чем светлее слой, тем сильнее он поднимает изображение под ним. Быстро обрезается до белого; для усиления светлых участков.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Складывает оба значения. Все, что выше 1, обрезается до белого; Relativistic Addition этого избегает.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Складывает оба значения без обрезания: сумма приближается к 1, но никогда ее не превышает. Для добавления Hα или другого сигнала поверх без пересвета ядер.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Добавляет контраст, управляемый изображением под слоем: его темная половина обрабатывается как Multiply, а светлая — как Screen. Средне-серый слой ничего не меняет.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Более мягкий Overlay: значения слоя выше 0.5 осветляют, ниже 0.5 затемняют, а 0.5 ничего не меняет. Для слоев текстуры и контраста.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, но управляемый слоем: его темная половина действует как Multiply, а светлая — как Screen. Средне-серый слой ничего не меняет.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Темные части слоя заменяют более светлые пиксели под ним, светлые — более темные, а средне-серый ничего не меняет. Для выборочной замены теней или светлых участков.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Насколько различаются два значения; где они совпадают — черное. Для проверки выравнивания и выявления градиентов.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Как Difference, но малые различия уходят в черное, а большие выделяются.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Более мягкий, менее контрастный Difference. Черный слой ничего не меняет; белый слой инвертирует изображение под ним.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Белое там, где сумма двух значений равна 1, и тем темнее, чем дальше сумма от 1. Черный слой ничего не меняет.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Вычитает слой; все, что ниже 0, обрезается до черного. Для удаления аддитивного градиента или пьедестала.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Делит на слой; все, что выше 1, обрезается до белого. Для калибровки флэтами и исправления неравномерного освещения.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>Разность с центром на средне-сером: показывает, что слой вычитает. Чтобы извлечь градиент в виде карты и изучить его.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Добавляет слой относительно средне-серого, что отменяет Grain Extract. Для возврата извлеченного слоя на место.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>Среднее двух значений. При непрозрачности 100 % это то же самое, что Normal при 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>Квадратный корень из произведения: между Multiply и Average, и черное везде, где хотя бы одно из них черное.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Сохраняет цвет снизу и берет яркость этого слоя: каждый канал a, поднятый на p, умножается на один и тот же коэффициент, так что яркость пикселя становится яркостью слоя. Для LRGB: наложить более резкий L на цветное изображение.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Сохраняет яркость снизу и берет цвет этого слоя: слой масштабируется до яркости изображения под ним. Для раскрашивания монохромного изображения.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Смешивает по яркости снизу: темные части сохраняют изображение под слоем, светлые берут слой, с плавным S-образным переходом в точке Центр (c); Сила (k) задает его резкость. Для наложения ядер звезд с коротких экспозиций поверх раздутых.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = изображение под этим слоем, s = этот слой, каждый канал от 0 до 1. Y = яркость, ε = 0.000001, clip удерживает результат в пределах от 0 до 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Открыть страницу справки на этом режиме смешивания: его формула и действие. Пока эта страница открыта, она переключается на выбранный вами режим.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Наведите курсор на режим в открытом списке, чтобы увидеть его формулу; ƒx открывает выбранный режим на странице справки.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Затемняет сильнее, чем Multiply: складывает оба значения и вычитает 1. Белое в слое ничего не меняет; все, что ниже 0, обрезается до черного.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn для темной половины слоя, Color Dodge для светлой: сильное повышение контраста. Средне-серый слой ничего не меняет; быстро обрезается с обоих концов.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Добавляет удвоенное отклонение слоя от средне-серого: значения слоя выше 0.5 осветляют, ниже 0.5 затемняют, а 0.5 ничего не меняет. Сильный эффект; обрезается с обоих концов.</translation>
     </message>
   </context>
   <context>
@@ -75392,6 +75664,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Перетащите желтую линию на предпросмотре, чтобы сравнить до и после. Колесо — масштаб, перетаскивание — панорама, двойной щелчок — вписать.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Это изображение монохромное, поэтому в нем нет цвета для настройки. SatChroma работает с цветными (RGB) изображениями.</translation>
     </message>
   </context>
   <context>

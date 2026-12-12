@@ -20,7 +20,7 @@ def apply_levels_via_preset(ctx, doc, preset: dict):
       black: float [0..1]
       mid: float [0..1]
       white: float [0..1]
-      channel: "L"|"R"|"G"|"B"
+      channel: "K"|"L"|"R"|"G"|"B" (default K, the dialog's default for colour)
       step_name: optional override
     """
     if doc is None or getattr(doc, "image", None) is None:
@@ -31,7 +31,7 @@ def apply_levels_via_preset(ctx, doc, preset: dict):
     black = float(p.get("black", 0.0))
     mid   = float(p.get("mid", 0.5))
     white = float(p.get("white", 1.0))
-    channel = str(p.get("channel", "L") or "L").upper().strip()
+    channel = str(p.get("channel", "K") or "K").upper().strip()
     step_name = str(p.get("step_name", "Levels") or "Levels")
 
     # sanitize

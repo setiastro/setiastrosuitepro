@@ -9262,6 +9262,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
 Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Sin alinear: «Alinear estrellas» no encontró coincidencias de estrellas con el cuadro de referencia, así que este cuadro se muestra tal como se capturó.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Alinear estrellas</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Alinea cada cuadro con el que está en pantalla, para que una vista ampliada se mantenga sobre las mismas estrellas mientras hace blink. Primero haga clic en el cuadro de referencia. Para cambiarlo, desactive esta opción, haga clic en otro cuadro y vuelva a activarla.
+
+Usa las posiciones de estrellas que miden las métricas de los cuadros, y las mide primero si aún no se ha hecho. Un cuadro cuyas estrellas no coinciden se muestra tal como se capturó y aparece en cursiva en la lista.
+
+Solo cambia lo que ve (incluido Exportar Vídeo): las métricas, las marcas, los movimientos y el envío al apilado usan los cuadros tal como se capturaron.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Emparejando estrellas…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Primero haga clic en el cuadro de referencia: «Alinear estrellas» alinea con él todos los demás cuadros.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Alinear estrellas» cancelado.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Alinear estrellas» está desactivado: se cargó un nuevo conjunto de cuadros. Haga clic en el cuadro de referencia y vuelva a activarlo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} es el cuadro con el que se alinean los demás.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Se encontraron muy pocas estrellas en {0} para alinear con él. Haga clic en un cuadro con más estrellas y vuelva a pulsar «Alinear estrellas».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Los {0} cuadros se alinearon con {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Alineado con {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Sin alinear: sus estrellas no coinciden con las de {0}. Se muestra tal como se capturó.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Se alinearon {0} de {1} cuadros con {2}. El otro cuadro no tiene coincidencias de estrellas: se muestra tal como se capturó y aparece en cursiva en la lista.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Se alinearon {0} de {1} cuadros con {2}. Los otros {3} no tienen coincidencias de estrellas: se muestran tal como se capturaron y aparecen en cursiva en la lista.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11214,6 +11278,70 @@ Haga clic derecho en un cuadro de la lista para renombrar, mover, eliminar y má
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Haga clic en un cuadro de la lista para verlo. Pulse F para marcarlo o desmarcarlo; Espacio reproduce y pausa.
 Haga clic derecho en un cuadro para renombrar, mover, eliminar y más, o en un encabezado para hacerlo con todos sus cuadros.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Sin alinear: «Alinear estrellas» no encontró coincidencias de estrellas con el cuadro de referencia, así que este cuadro se muestra tal como se capturó.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Alinear estrellas</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Alinea cada cuadro con el que está en pantalla, para que una vista ampliada se mantenga sobre las mismas estrellas mientras hace blink. Primero haga clic en el cuadro de referencia. Para cambiarlo, desactive esta opción, haga clic en otro cuadro y vuelva a activarla.
+
+Usa las posiciones de estrellas que miden las métricas de los cuadros, y las mide primero si aún no se ha hecho. Un cuadro cuyas estrellas no coinciden se muestra tal como se capturó y aparece en cursiva en la lista.
+
+Solo cambia lo que ve (incluido Exportar Vídeo): las métricas, las marcas, los movimientos y el envío al apilado usan los cuadros tal como se capturaron.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Emparejando estrellas…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Primero haga clic en el cuadro de referencia: «Alinear estrellas» alinea con él todos los demás cuadros.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Alinear estrellas» cancelado.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Alinear estrellas» está desactivado: se cargó un nuevo conjunto de cuadros. Haga clic en el cuadro de referencia y vuelva a activarlo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} es el cuadro con el que se alinean los demás.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Se encontraron muy pocas estrellas en {0} para alinear con él. Haga clic en un cuadro con más estrellas y vuelva a pulsar «Alinear estrellas».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Los {0} cuadros se alinearon con {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Alineado con {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Sin alinear: sus estrellas no coinciden con las de {0}. Se muestra tal como se capturó.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Se alinearon {0} de {1} cuadros con {2}. El otro cuadro no tiene coincidencias de estrellas: se muestra tal como se capturó y aparece en cursiva en la lista.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Se alinearon {0} de {1} cuadros con {2}. Los otros {3} no tienen coincidencias de estrellas: se muestran tal como se capturaron y aparecen en cursiva en la lista.</translation>
     </message>
   </context>
   <context>
@@ -53694,6 +53822,14 @@ Carta dibujada: una carta estelar vectorial (SVG / PDF / PNG / imagen nueva).</t
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Oculta este consejo. Se mostrará otro la próxima vez que se inicie SASpro.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 ¿Tiene curiosidad por los atajos de teclado? Hay una hoja de referencia completa en el menú Ayuda.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 La Hoja de referencia de iconos, en el menú Ayuda, muestra de un vistazo cada icono de la barra de herramientas con su función.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -58364,6 +58500,142 @@ Sus vistas de origen siguen abiertas.</translation>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Añada primero una capa (Añadir capa, o arrastre la pestaña ⧉ de una imagen a la lista) y luego Mayús+arrastre la pestaña ⧉ de la imagen de máscara sobre esa capa.</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>La capa cubre lo que hay debajo. La opacidad y la máscara determinan cuánto se ve de ella.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Oscurece. El blanco de la capa no cambia nada; el negro da negro. Para capas superpuestas que oscurecen y para aplicar una máscara de estrellas.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Conserva el más oscuro de los dos, canal por canal.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Conserva el píxel completo (los tres canales) que tenga la menor luminancia, de modo que los colores nunca se mezclan.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Oscurece y añade contraste: cuanto más oscura es la capa, más quema la imagen de debajo. Intensifica las sombras; recorta a negro rápidamente.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Aclara. El negro de la capa no cambia nada; el blanco da blanco. Nunca recorta. La forma habitual de volver a poner una capa solo de estrellas sobre una imagen sin estrellas.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Conserva el más claro de los dos, canal por canal.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Conserva el píxel completo (los tres canales) que tenga la mayor luminancia, de modo que los colores nunca se mezclan.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Aclara con fuerza: cuanto más clara es la capa, más eleva la imagen de debajo. Recorta a blanco rápidamente; para realzar las altas luces.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Suma los dos. Todo lo que supere 1 se recorta a blanco; Relativistic Addition lo evita.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Suma los dos sin recortar: la suma se acerca a 1 pero nunca lo supera. Para añadir Hα u otra señal encima sin saturar los núcleos.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Añade contraste, guiado por la imagen de debajo: su mitad oscura se multiplica y a su mitad clara se le aplica Screen. Una capa gris medio no cambia nada.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Un Overlay más suave: los valores de la capa por encima de 0.5 aclaran, los de por debajo de 0.5 oscurecen y 0.5 no cambia nada. Para capas de textura y contraste.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, pero guiado por la capa: su mitad oscura multiplica y su mitad clara aplica Screen. Una capa gris medio no cambia nada.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Las partes oscuras de la capa reemplazan los píxeles más claros de debajo, las partes claras reemplazan los más oscuros y el gris medio no cambia nada. Para reemplazar selectivamente sombras o altas luces.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Cuánto difieren los dos; donde coinciden, queda negro. Para comprobar la alineación y revelar gradientes.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Como Difference, pero las diferencias pequeñas se hunden hacia el negro y las grandes destacan.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Un Difference más suave y de menor contraste. Una capa negra no cambia nada; una capa blanca invierte la imagen debajo de ella.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Blanco donde los dos suman 1, más oscuro cuanto más se aleja su suma de 1. Una capa negra no cambia nada.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Resta la capa; todo lo que quede por debajo de 0 se recorta a negro. Para eliminar un gradiente aditivo o un pedestal.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Divide por la capa; todo lo que supere 1 se recorta a blanco. Para el flat-fielding y para corregir una iluminación desigual.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>La diferencia, centrada en el gris medio: muestra lo que quita la capa. Para extraer un gradiente como mapa para inspeccionarlo.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Suma la capa en torno al gris medio, lo que deshace Grain Extract. Para volver a poner una capa extraída.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>La media de los dos. Con un 100 % de opacidad equivale a Normal al 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>La raíz cuadrada del producto: entre Multiply y Average, y negro allí donde cualquiera de los dos sea negro.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Conserva el color de debajo y toma la luminancia de esta capa: cada canal de a, aumentado en p, se escala por el mismo factor, de modo que la luminancia del píxel pasa a ser la de la capa. Para LRGB: poner una L más nítida sobre una imagen en color.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Conserva la luminancia de debajo y toma el color de esta capa: la capa se escala a la luminancia de la imagen de debajo. Para colorear una imagen mono.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Mezcla según el brillo de debajo: las partes oscuras conservan la imagen de debajo y las claras toman la capa, con una transición suave en forma de S en Centro (c); Intensidad (k) define su brusquedad. Para poner núcleos de estrellas de exposición corta sobre núcleos hinchados.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = la imagen debajo de esta capa, s = esta capa, cada canal de 0 a 1. Y = luminancia, ε = 0.000001, clip mantiene el resultado entre 0 y 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Abrir la página de ayuda en este modo de fusión: su ecuación y lo que hace. Mientras esa página esté abierta, sigue el modo que elija.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Pase el puntero sobre un modo en la lista desplegada para ver su ecuación; ƒx abre el modo seleccionado en la página de ayuda.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Oscurece más que Multiply: suma los dos y resta 1. El blanco de la capa no cambia nada; todo lo que quede por debajo de 0 se recorta a negro.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn para la mitad oscura de la capa y Color Dodge para su mitad clara: un fuerte aumento del contraste. Una capa gris medio no cambia nada; recorta rápidamente en ambos extremos.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Suma el doble de la distancia de la capa al gris medio: los valores de la capa por encima de 0.5 aclaran, los de por debajo de 0.5 oscurecen y 0.5 no cambia nada. Efecto fuerte; recorta en ambos extremos.</translation>
     </message>
   </context>
   <context>
@@ -77354,6 +77626,10 @@ Croma (Lab): ajusta la intensidad perceptual del color — menos desviación de 
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Arrastre la línea amarilla de la vista previa para comparar el antes y el después. La rueda hace zoom, arrastrar desplaza, doble clic ajusta.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Esta imagen es mono, así que no tiene color que ajustar. SatChroma trabaja con imágenes en color (RGB).</translation>
     </message>
   </context>
   <context>

@@ -47,7 +47,11 @@ def compute_halo_b_gon(image: np.ndarray, reduction_level: int = 0, is_linear: b
 
 def _halo_prep(img: np.ndarray, is_linear: bool):
     """The part of compute_halo_b_gon that does not depend on the level, for an
-    image already clipped to [0..1] float32: (work, inv, dup)."""
+    image already clipped to [0..1] float32: (work, inv, dup).
+    A 1-channel (H,W,1) image is worked as 2-D (the mask is 2-D, and an (H,W,1)
+    work never matched it); callers put the channel axis back on the result."""
+    if img.ndim == 3 and img.shape[2] == 1:
+        img = img[..., 0]
     # Work buffer (apply gamma-domain if linear)
     work = img
     if is_linear:

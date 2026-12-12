@@ -232,11 +232,12 @@ def tile_grid_from_px(tile_px: int, hw: tuple) -> tuple[int, int]:
 
 
 def resolve_grid_from_preset(p: dict, hw: tuple) -> tuple[int, int]:
-    """Preset -> tileGridSize, honouring legacy tile-count presets unchanged."""
+    """Preset -> tileGridSize, honouring legacy tile-count presets unchanged.
+    No tile setting at all means the dialog's default, 128 px tiles."""
     p = p or {}
-    if "tile_px" in p:
+    if "tile_px" in p or "tile" not in p:
         return tile_grid_from_px(int(p.get("tile_px", 128)), hw)
-    tile = int(p.get("tile", 8))
+    tile = int(p["tile"])
     tile = max(2, min(tile, 128))
     return (tile, tile)
 
@@ -266,13 +267,14 @@ def resolve_params(preset: dict | None) -> dict:
     """
     The full parameter set a preset means, in the schema the tool has always
     recorded: old presets carry "tile" (tiles across), new ones "tile_px".
+    No tile setting at all means the dialog's default, tile_px 128.
     """
     p = preset or {}
     out = {"clip_limit": float(p.get("clip_limit", 2.0))}
-    if "tile_px" in p:
+    if "tile_px" in p or "tile" not in p:
         out["tile_px"] = int(p.get("tile_px", 128))
     else:
-        out["tile"] = int(p.get("tile", 8))
+        out["tile"] = int(p["tile"])
     out["blend"] = float(preset_blend(p))
     out["precision"] = int(preset_precision(p))
     return out

@@ -516,7 +516,7 @@ class _SatChromaApplyWorker(QObject):
             from setiastro.saspro.ops.tool_registry import ToolContext
             from setiastro.saspro.tool_cores.satchroma import SPEC
             if self._source.ndim != 3 or self._source.shape[2] < 3:
-                # as on dev, a mono image is reported in the error box (there is no colour to adjust)
+                # the dialog's _apply refuses mono with a translated message first
                 raise ValueError("SatChroma needs a colour (RGB) image.")
             img3 = self._source[:, :, :3]
             out = SPEC.core(img3, self._preset, ToolContext())
@@ -946,6 +946,11 @@ class SatChromaTool(QDialog):
             return
         if self._apply_thread is not None:
             return  # already running
+        if self._source.ndim != 3 or self._source.shape[2] < 3:
+            QMessageBox.information(self, "SatChroma", self.tr(
+                "This image is mono, so it has no color to adjust. "
+                "SatChroma works on color (RGB) images."))
+            return
 
         try:
             preset     = {"mode": self.combo_mode.currentIndex(),

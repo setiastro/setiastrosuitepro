@@ -26384,3 +26384,120 @@ _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 Una hamu ya kujua njia za mkato za kibodi? Kuna cheat sheet kamili chini ya menyu ya Msaada.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 Icon Cheat Sheet chini ya menyu ya Msaada huonyesha kila ikoni ya upau wa zana na kazi yake kwa haraka.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': 'Tabaka hufunika kilicho chini. Uangavu na maski huamua kiasi chake kinachoonekana.',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': 'Hutia giza. Nyeupe katika tabaka haibadilishi chochote; nyeusi hutoa nyeusi. Kwa tabaka za juu zinazotia giza na kwa kutumia maski ya nyota.',
+        'Keeps the darker of the two, channel by channel.': 'Huhifadhi thamani yenye giza zaidi kati ya hizo mbili, chaneli kwa chaneli.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mdogo zaidi, hivyo rangi hazichanganywi kamwe.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': 'Hutia giza na kuongeza utofautishaji: kadiri tabaka linavyokuwa na giza zaidi, ndivyo linavyoichoma zaidi picha iliyo chini. Huongeza kina cha vivuli; hukatwa kuwa nyeusi haraka.',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': "Hung'arisha. Nyeusi katika tabaka haibadilishi chochote; nyeupe hutoa nyeupe. Matokeo hayakatwi kamwe. Njia ya kawaida ya kurudisha tabaka la nyota pekee juu ya picha isiyo na nyota.",
+        'Keeps the brighter of the two, channel by channel.': 'Huhifadhi thamani angavu zaidi kati ya hizo mbili, chaneli kwa chaneli.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mkubwa zaidi, hivyo rangi hazichanganywi kamwe.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': "Hung'arisha kwa nguvu: kadiri tabaka linavyokuwa angavu zaidi, ndivyo linavyoiinua zaidi picha iliyo chini. Hukatwa kuwa nyeupe haraka; kwa kuimarisha sehemu angavu.",
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': 'Hujumlisha hizo mbili. Chochote zaidi ya 1 hukatwa kuwa nyeupe; Relativistic Addition huepuka hilo.',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'Hujumlisha hizo mbili bila kukata: jumla hukaribia 1 lakini haipiti kamwe. Kwa kuongeza Hα au ishara nyingine juu bila kufanya viini viwe vyeupe kabisa.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': 'Huongeza utofautishaji, ikiongozwa na picha iliyo chini: nusu yake yenye giza huchanganywa kwa Multiply na nusu yake angavu kwa Screen. Tabaka la kijivu cha kati halibadilishi chochote.',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': "Toleo laini zaidi la Overlay: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Kwa tabaka za umbile na utofautishaji.",
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Kama Overlay, lakini huongozwa na tabaka badala yake: nusu yake yenye giza hutumia Multiply, nusu yake angavu hutumia Screen. Tabaka la kijivu cha kati halibadilishi chochote.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'Sehemu zenye giza za tabaka huchukua nafasi ya pikseli angavu zaidi zilizo chini, sehemu angavu huchukua nafasi ya zenye giza zaidi, na kijivu cha kati hakibadilishi chochote. Kwa kubadilisha vivuli au sehemu angavu kwa kuchagua.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': 'Jinsi hizo mbili zinavyotofautiana; pale zinapolingana, huwa nyeusi. Kwa kukagua upangiliaji na kufichua gradient.',
+        'Like Difference, but small differences sink toward black and large ones stand out.': 'Kama Difference, lakini tofauti ndogo huzama kuelekea nyeusi na kubwa hujitokeza wazi.',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': 'Toleo laini zaidi la Difference lenye utofautishaji mdogo. Tabaka jeusi halibadilishi chochote; tabaka jeupe hugeuza kinyume picha iliyo chini yake.',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': 'Nyeupe pale jumla ya hizo mbili ni 1, na giza zaidi kadiri jumla hiyo inavyokuwa mbali na 1. Tabaka jeusi halibadilishi chochote.',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'Hutoa tabaka kutoka kwa kilicho chini; chochote chini ya 0 hukatwa kuwa nyeusi. Kwa kuondoa gradient au pedestal iliyoongezwa.',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': 'Hugawanya kwa tabaka; chochote zaidi ya 1 hukatwa kuwa nyeupe. Kwa flat-fielding na kurekebisha mwangaza usio sawa.',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'Tofauti, yenye kitovu kwenye kijivu cha kati: huonyesha kile ambacho tabaka huondoa. Kwa kutoa gradient kama ramani ya kukagua.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'Hujumlisha tabaka kuzunguka kijivu cha kati, jambo ambalo hutendua Grain Extract. Kwa kurudisha tabaka lililotolewa.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': 'Wastani wa hizo mbili. Kwenye uangavu wa 100 % ni sawa na Normal kwenye 50 %.',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': 'Kipeuo cha pili cha zao lao: kati ya Multiply na Average, na nyeusi popote ambapo mojawapo ni nyeusi.',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'Huhifadhi rangi iliyo chini na huchukua mwangaza wa tabaka hili: kila chaneli ya a, ikiinuliwa kwa p, huzidishwa kwa kizidisho kilekile, hivyo mwangaza wa pikseli huwa ule wa tabaka. Kwa LRGB: weka L kali zaidi juu ya picha ya rangi.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": 'Huhifadhi mwangaza ulio chini na huchukua rangi ya tabaka hili: tabaka hurekebishwa kulingana na mwangaza wa picha iliyo chini. Kwa kutia rangi picha ya mono.',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': 'Huchanganya kulingana na mwangaza ulio chini: sehemu zenye giza huhifadhi picha iliyo chini, sehemu angavu huchukua tabaka, kwa mpito laini wenye umbo la S kwenye Katikati (c); Nguvu (k) huamua jinsi mpito huo ulivyo wa ghafla. Kwa kuweka viini vya nyota vya mfiduo mfupi juu ya vilivyovimba.',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = picha iliyo chini ya tabaka hili, s = tabaka hili, kila chaneli kutoka 0 hadi 1. Y = mwangaza, ε = 0.000001, clip huweka matokeo kati ya 0 na 1.',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': 'Fungua ukurasa wa msaada kwenye hali hii ya mchanganyiko: mlinganyo wake na kile inachofanya. Wakati ukurasa huo uko wazi, hufuata hali unayochagua.',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': 'Weka kielekezi juu ya hali katika orodha iliyofunguliwa ili kuona mlinganyo wake; ƒx hufungua hali iliyochaguliwa kwenye ukurasa wa msaada.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': 'Picha hii ni mono, kwa hivyo haina rangi ya kurekebisha. SatChroma hufanya kazi kwenye picha za rangi (RGB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'Hutia giza zaidi kuliko Multiply: hujumlisha hizo mbili na kutoa 1. Nyeupe katika tabaka haibadilishi chochote; chochote chini ya 0 hukatwa kuwa nyeusi.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": 'Color Burn kwa nusu yenye giza ya tabaka, Color Dodge kwa nusu yake angavu: huongeza utofautishaji kwa nguvu. Tabaka la kijivu cha kati halibadilishi chochote; hukatwa haraka pande zote mbili.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": "Huongeza mara mbili ya umbali wa tabaka kutoka kijivu cha kati: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Ina nguvu; hukatwa pande zote mbili.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.',
+        'Align Stars': 'Panga Nyota',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.\n\nHutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.\n\nHubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.',
+        'Matching stars…': 'Inalinganisha nyota…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.',
+        'Align Stars cancelled.': '"Panga Nyota" imeghairiwa.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.',
+        '{0} is the frame the others are aligned to.': '{0} ndiyo fremu ambayo nyingine zimepangwa nayo.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.',
+        'Aligned all {0} frames to {1}.': 'Fremu zote {0} zimepangwa na {1}.',
+        'Aligned to {0}.': 'Imepangwa na {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.',
+        'Align Stars': 'Panga Nyota',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.\n\nHutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.\n\nHubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.',
+        'Matching stars…': 'Inalinganisha nyota…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.',
+        'Align Stars cancelled.': '"Panga Nyota" imeghairiwa.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.',
+        '{0} is the frame the others are aligned to.': '{0} ndiyo fremu ambayo nyingine zimepangwa nayo.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.',
+        'Aligned all {0} frames to {1}.': 'Fremu zote {0} zimepangwa na {1}.',
+        'Aligned to {0}.': 'Imepangwa na {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

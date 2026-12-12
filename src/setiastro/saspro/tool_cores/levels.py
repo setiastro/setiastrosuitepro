@@ -26,13 +26,16 @@ def sanitize(black: float, mid: float, white: float) -> tuple[float, float, floa
 
 
 def resolve_params(preset: dict | None) -> dict:
-    """Full parameter set; values on the dialog's grid (5 decimals)."""
+    """Full parameter set; black and white on the dialog's grid (5 decimals). `mid` is
+    not rounded: it is the RELATIVE midtone (m_abs - b) / (w - b), and the dialog's grid
+    is on the absolute one, so rounding it would move a recorded preset off what the
+    dialog applied whenever black != 0 or white != 1."""
     p = dict(preset or {})
     b = round(float(p.get("black", 0.0)), 5)
-    m = round(float(p.get("mid", 0.5)), 5)
+    m = float(p.get("mid", 0.5))
     w = round(float(p.get("white", 1.0)), 5)
     b, m, w = sanitize(b, m, w)
-    channel = str(p.get("channel", "L") or "L").upper().strip()
+    channel = str(p.get("channel", "K") or "K").upper().strip()
     return dict(black=b, mid=m, white=w, channel=channel)
 
 
@@ -41,7 +44,10 @@ def levels_array(img: np.ndarray, p: dict) -> np.ndarray:
     from setiastro.saspro.histogram_transform_math import apply_histogram_transform_channel
     a = np.clip(np.asarray(img, dtype=np.float32), 0.0, 1.0)
     out = apply_histogram_transform_channel(a, p["black"], p["mid"], p["white"], p["channel"])
-    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
+    # out is a new buffer (or `a`, already our own copy): clip it in place
+    out = np.asarray(out, dtype=np.float32)
+    np.clip(out, 0.0, 1.0, out=out)
+    return out
 
 
 def core(image: np.ndarray, preset: dict, tc: ToolContext) -> np.ndarray:

@@ -26587,3 +26587,120 @@ _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 هل تريد معرفة اختصارات لوحة المفاتيح؟ توجد ورقة مرجعية كاملة ضمن قائمة المساعدة.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 تعرض الورقة المرجعية للأيقونات ضمن قائمة المساعدة كل أيقونة في شريط الأدوات مع وظيفتها بلمحة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': 'تغطي الطبقة ما تحتها. تحدد العتامة والقناع مقدار ما يظهر منها.',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': 'يُغمق. الأبيض في الطبقة لا يغيّر شيئًا؛ والأسود يجعل النتيجة سوداء. للطبقات المُغمِّقة ولتطبيق قناع النجوم.',
+        'Keeps the darker of the two, channel by channel.': 'يحتفظ بالأغمق بين الاثنين، لكل قناة على حدة.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'يحتفظ بالبكسل الكامل (القنوات الثلاث جميعها) ذي النصوع الأدنى، لذا لا تُخلط الألوان أبدًا.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': 'يُغمق ويزيد التباين: كلما كانت الطبقة أغمق، اشتد حرقها للصورة التي تحتها. يعمّق الظلال؛ وسرعان ما يُقص إلى الأسود.',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': 'يفتّح. الأسود في الطبقة لا يغيّر شيئًا؛ والأبيض يجعل النتيجة بيضاء. لا يسبب قصًا أبدًا. الطريقة المعتادة لإعادة طبقة النجوم فقط إلى صورة بدون نجوم.',
+        'Keeps the brighter of the two, channel by channel.': 'يحتفظ بالأسطع بين الاثنين، لكل قناة على حدة.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'يحتفظ بالبكسل الكامل (القنوات الثلاث جميعها) ذي النصوع الأعلى، لذا لا تُخلط الألوان أبدًا.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': 'يفتّح بقوة: كلما كانت الطبقة أسطع، ازداد رفعها للصورة التي تحتها. وسرعان ما يُقص إلى الأبيض؛ لتعزيز الإضاءات العالية.',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': 'يجمع الاثنين. أي قيمة فوق 1 تُقص إلى الأبيض؛ وRelativistic Addition يتجنب ذلك.',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'يجمع الاثنين دون قص: يقترب المجموع من 1 لكنه لا يتجاوزه أبدًا. لإضافة Hα أو إشارة أخرى فوق الصورة دون احتراق النوى.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': 'يزيد التباين بتوجيه من الصورة التي تحتها: يُطبَّق Multiply على نصفها الداكن وScreen على نصفها الساطع. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا.',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': 'نسخة ألطف من Overlay: قيم الطبقة فوق 0.5 تفتّح، وتحت 0.5 تُغمق، و0.5 لا تغيّر شيئًا. لطبقات الملمس والتباين.',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Overlay بتوجيه من الطبقة بدلًا من الصورة التي تحتها: نصفها الداكن يعمل بـ Multiply، ونصفها الساطع بـ Screen. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'الأجزاء الداكنة من الطبقة تحل محل البكسلات الأسطع تحتها، والأجزاء الساطعة تحل محل الأغمق، والرمادي المتوسط لا يغيّر شيئًا. للاستبدال الانتقائي للظلال أو الإضاءات العالية.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': 'مقدار الفرق بين الاثنين؛ وحيث يتطابقان تكون النتيجة سوداء. للتحقق من المحاذاة وكشف التدرجات.',
+        'Like Difference, but small differences sink toward black and large ones stand out.': 'مثل Difference، لكن الفروق الصغيرة تهبط نحو الأسود والكبيرة تبرز.',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': 'نسخة ألطف وأقل تباينًا من Difference. الطبقة السوداء لا تغيّر شيئًا؛ والطبقة البيضاء تعكس ما تحتها.',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': 'أبيض حيث يبلغ مجموع الاثنين 1، ويزداد قتامة كلما ابتعد مجموعهما عن 1. الطبقة السوداء لا تغيّر شيئًا.',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'يطرح الطبقة؛ أي قيمة تحت 0 تُقص إلى الأسود. لإزالة تدرج جمعي أو مستوى قاعدي (pedestal).',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': 'يقسم على الطبقة؛ أي قيمة فوق 1 تُقص إلى الأبيض. لتسطيح المجال (flat-fielding) وتصحيح الإضاءة غير المتجانسة.',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'الفرق، متمركزًا حول الرمادي المتوسط: يُظهر ما تطرحه الطبقة. لاستخراج تدرج كخريطة لفحصها.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'يضيف الطبقة حول الرمادي المتوسط، مما يُلغي أثر Grain Extract. لإعادة طبقة مستخرَجة.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': 'متوسط الاثنين. عند عتامة 100 % يكون مطابقًا لـ Normal عند 50 %.',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': 'الجذر التربيعي لحاصل ضربهما: بين Multiply وAverage، وأسود حيثما كان أيٌّ منهما أسود.',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'يحتفظ باللون الذي تحتها ويأخذ نصوع هذه الطبقة: كل قناة من a، بعد رفعها بمقدار p، تُحجَّم بالمعامل نفسه، فيصبح نصوع البكسل هو نصوع الطبقة. لـ LRGB: ضع L أكثر حدة على صورة ملونة.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": 'يحتفظ بالنصوع الذي تحتها ويأخذ لون هذه الطبقة: تُحجَّم الطبقة إلى نصوع الصورة التي تحتها. لتلوين صورة أحادية.',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': 'يمزج حسب السطوع الذي تحتها: الأجزاء الداكنة تحتفظ بالصورة التي تحتها، والأجزاء الساطعة تأخذ الطبقة، مع انتقال سلس على شكل S عند المركز (c)؛ وتحدد القوة (k) مدى حدته. لوضع نوى نجوم التعريض القصير فوق النوى المتضخمة.',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = الصورة التي تحت هذه الطبقة، s = هذه الطبقة، وكل قناة من 0 إلى 1. Y = النصوع، ε = 0.000001، وclip يُبقي النتيجة بين 0 و1.',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': 'فتح صفحة المساعدة على وضع المزج هذا: معادلته وما يفعله. وما دامت تلك الصفحة مفتوحة فإنها تتبع الوضع الذي تختاره.',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': 'مرّر المؤشر فوق وضع في القائمة المفتوحة لرؤية معادلته؛ ويفتح ƒx الوضع المحدد في صفحة المساعدة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': 'هذه الصورة أحادية اللون، لذا ليس فيها لون لضبطه. يعمل SatChroma على الصور الملونة (RGB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'يُغمق أكثر من Multiply: يجمع الاثنين ويطرح 1. الأبيض في الطبقة لا يغيّر شيئًا؛ وأي قيمة تحت 0 تُقص إلى الأسود.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": 'Color Burn للنصف الداكن من الطبقة وColor Dodge لنصفها الساطع: رفع قوي للتباين. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا؛ وسرعان ما يُقص الطرفان.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": 'يضيف ضعف بُعد الطبقة عن الرمادي المتوسط: قيم الطبقة فوق 0.5 تفتّح، وتحت 0.5 تُغمق، و0.5 لا تغيّر شيئًا. تأثير قوي؛ يُقص عند الطرفين.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'غير محاذى: لم تجد «محاذاة النجوم» نجومًا مطابقة للإطار المرجعي، لذا يُعرض هذا الإطار كما التُقط.',
+        'Align Stars': 'محاذاة النجوم',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'يحاذي كل إطار مع الإطار المعروض على الشاشة، لكي يبقى العرض المكبّر على النجوم نفسها أثناء الوميض. انقر أولًا الإطار المراد المحاذاة إليه. لتغييره، أوقف هذا الخيار، وانقر إطارًا آخر، ثم شغّله مجددًا.\n\nيستخدم مواقع النجوم التي تقيسها مقاييس الإطارات، ويقيسها أولًا إن لم يكن ذلك قد تم. الإطار الذي لا تتطابق نجومه يُعرض كما التُقط ويُدرج بخط مائل.\n\nيغيّر ما تراه فقط (بما في ذلك تصدير الفيديو): المقاييس والعلامات والنقل والإرسال إلى التكديس كلها تستخدم الإطارات كما التُقطت.',
+        'Matching stars…': 'جارٍ مطابقة النجوم…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'انقر أولًا الإطار المراد المحاذاة إليه: «محاذاة النجوم» تحاذي كل الإطارات الأخرى معه.',
+        'Align Stars cancelled.': 'أُلغيت «محاذاة النجوم».',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '«محاذاة النجوم» متوقفة: حُمّلت مجموعة جديدة من الإطارات. انقر الإطار المراد المحاذاة إليه ثم شغّلها مجددًا.',
+        '{0} is the frame the others are aligned to.': '{0} هو الإطار الذي حوذيت إليه الإطارات الأخرى.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'عُثر على نجوم قليلة جدًا في {0} للمحاذاة إليه. انقر إطارًا فيه نجوم أكثر، ثم «محاذاة النجوم» مجددًا.',
+        'Aligned all {0} frames to {1}.': 'حوذيت كل الإطارات الـ {0} إلى {1}.',
+        'Aligned to {0}.': 'محاذى إلى {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'غير محاذى: نجومه لا تطابق نجوم {0}. يُعرض كما التُقط.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطار الآخر لا توجد له نجوم مطابقة: يُعرض كما التُقط ويُدرج بخط مائل.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطارات الأخرى ({3}) لا توجد لها نجوم مطابقة: تُعرض كما التُقطت وتُدرج بخط مائل.',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'غير محاذى: لم تجد «محاذاة النجوم» نجومًا مطابقة للإطار المرجعي، لذا يُعرض هذا الإطار كما التُقط.',
+        'Align Stars': 'محاذاة النجوم',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'يحاذي كل إطار مع الإطار المعروض على الشاشة، لكي يبقى العرض المكبّر على النجوم نفسها أثناء الوميض. انقر أولًا الإطار المراد المحاذاة إليه. لتغييره، أوقف هذا الخيار، وانقر إطارًا آخر، ثم شغّله مجددًا.\n\nيستخدم مواقع النجوم التي تقيسها مقاييس الإطارات، ويقيسها أولًا إن لم يكن ذلك قد تم. الإطار الذي لا تتطابق نجومه يُعرض كما التُقط ويُدرج بخط مائل.\n\nيغيّر ما تراه فقط (بما في ذلك تصدير الفيديو): المقاييس والعلامات والنقل والإرسال إلى التكديس كلها تستخدم الإطارات كما التُقطت.',
+        'Matching stars…': 'جارٍ مطابقة النجوم…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'انقر أولًا الإطار المراد المحاذاة إليه: «محاذاة النجوم» تحاذي كل الإطارات الأخرى معه.',
+        'Align Stars cancelled.': 'أُلغيت «محاذاة النجوم».',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '«محاذاة النجوم» متوقفة: حُمّلت مجموعة جديدة من الإطارات. انقر الإطار المراد المحاذاة إليه ثم شغّلها مجددًا.',
+        '{0} is the frame the others are aligned to.': '{0} هو الإطار الذي حوذيت إليه الإطارات الأخرى.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'عُثر على نجوم قليلة جدًا في {0} للمحاذاة إليه. انقر إطارًا فيه نجوم أكثر، ثم «محاذاة النجوم» مجددًا.',
+        'Aligned all {0} frames to {1}.': 'حوذيت كل الإطارات الـ {0} إلى {1}.',
+        'Aligned to {0}.': 'محاذى إلى {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'غير محاذى: نجومه لا تطابق نجوم {0}. يُعرض كما التُقط.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطار الآخر لا توجد له نجوم مطابقة: يُعرض كما التُقط ويُدرج بخط مائل.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطارات الأخرى ({3}) لا توجد لها نجوم مطابقة: تُعرض كما التُقطت وتُدرج بخط مائل.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

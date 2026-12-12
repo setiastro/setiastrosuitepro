@@ -42,7 +42,7 @@ import json
 import platform
 from typing import Optional, List, Dict, Any
 
-from PyQt6.QtCore import Qt, QSize, QMimeData, QPoint, QRect, QSettings, QCoreApplication
+from PyQt6.QtCore import Qt, QSize, QMimeData, QPoint, QRect, QSettings, QCoreApplication, QTimer
 from PyQt6.QtGui import (
     QAction, QIcon, QPixmap, QDrag, QDragEnterEvent, QDropEvent,
     QMouseEvent, QContextMenuEvent,
@@ -699,6 +699,15 @@ class IconTablePanel(QDialog):
         self._uid_map: dict[str, _TableIcon] = {}
         self._next_uid = 0
 
+        # Whether the user has the panel open. Only the user's own close
+        # (X, Esc) clears it; quitting SASpro doesn't. See save_window_state.
+        self._user_open = False
+        # Position is saved shortly after each move/resize, so a crash keeps it.
+        self._geo_timer = QTimer(self)
+        self._geo_timer.setSingleShot(True)
+        self._geo_timer.setInterval(500)
+        self._geo_timer.timeout.connect(self._save_geometry_now)
+
         self._build_ui()
         self._load_from_settings()
         if not self._categories:
@@ -735,14 +744,17 @@ class IconTablePanel(QDialog):
     def save_window_state(self, was_visible: bool | None = None):
         """Persist geometry + visibility so the next launch can restore it.
 
-        `was_visible` overrides the runtime isVisible() check — useful
-        during shutdown because Qt may already have hidden the widget
-        by the time this is called.
+        Visibility is whether the user has the panel open (_user_open),
+        not isVisible(): when SASpro quits through QApplication.quit() (the
+        in-app updaters, the macOS Dock), Windows closes this panel BEFORE
+        the main window (measured 2026-12-11), so by the time the main
+        window saves, the panel is already hidden. Saving isVisible() then
+        lost the panel at the next start.
         """
         try:
             s = QSettings()
             if was_visible is None:
-                was_visible = bool(self.isVisible())
+                was_visible = self._user_open
             s.setValue("icon_table/visible", bool(was_visible))
             s.setValue("icon_table/geometry", self.saveGeometry())
             s.sync()
@@ -762,13 +774,10 @@ class IconTablePanel(QDialog):
         except Exception:
             return False
 
-    # Persist "visible" flag on every user-driven show/hide + close so
-    # we don't lose the state if the app crashes before closeEvent fires.
-    # HOWEVER — during app shutdown, save_main_window_state() has already
-    # recorded the correct value; the hideEvent/closeEvent that fire as
-    # Qt tears widgets down would otherwise overwrite it with False.
-    # We check the main window's _shutting_down flag to suppress those
-    # spurious writes.
+    # The "visible" flag is written when the panel opens and when the USER
+    # closes it, so a crash keeps the right value. A plain hide records
+    # nothing: Qt hides the panel for other reasons too (quitting, a macOS
+    # Tool window when another app is active).
     def _shutdown_in_progress(self) -> bool:
         mw = self.main_window
         try:
@@ -776,32 +785,67 @@ class IconTablePanel(QDialog):
         except Exception:
             return False
 
-    def hideEvent(self, ev):
-        if not self._shutdown_in_progress():
-            try:
-                QSettings().setValue("icon_table/visible", False)
-            except Exception:
-                pass
-        super().hideEvent(ev)
-
     def showEvent(self, ev):
         if not self._shutdown_in_progress():
+            self._user_open = True
             try:
                 QSettings().setValue("icon_table/visible", True)
             except Exception:
                 pass
         super().showEvent(ev)
 
+    def _closed_by_user_soon(self):
+        """A close (X, Esc, or close() from code) just happened. Decide on the
+        next event-loop turn whether the user closed the panel: a quit
+        closes it first and only then the main window, which sets
+        _shutting_down within the same call, before this runs."""
+        QTimer.singleShot(0, self._commit_user_close)
+
+    def _commit_user_close(self):
+        try:
+            if self._shutdown_in_progress() or self.isVisible():
+                return
+        except RuntimeError:               # panel already deleted
+            return
+        self._user_open = False
+        try:
+            s = QSettings()
+            s.setValue("icon_table/visible", False)
+            s.setValue("icon_table/geometry", self.saveGeometry())
+            s.sync()
+        except Exception:
+            pass
+
     def closeEvent(self, ev):
         if not self._shutdown_in_progress():
-            try:
-                s = QSettings()
-                s.setValue("icon_table/visible", False)
-                s.setValue("icon_table/geometry", self.saveGeometry())
-                s.sync()
-            except Exception:
-                pass
+            self._closed_by_user_soon()
         super().closeEvent(ev)
+
+    def done(self, r):
+        # Esc / reject() hides a QDialog without a closeEvent (Qt >= 6.3).
+        if not self._shutdown_in_progress():
+            self._closed_by_user_soon()
+        super().done(r)
+
+    def moveEvent(self, ev):
+        super().moveEvent(ev)
+        if self.isVisible() and not self._shutdown_in_progress():
+            self._geo_timer.start()
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        if self.isVisible() and not self._shutdown_in_progress():
+            self._geo_timer.start()
+
+    def _save_geometry_now(self):
+        if not self.isVisible() or self.isMinimized() or self._shutdown_in_progress():
+            return
+        try:
+            s = QSettings()
+            s.setValue("icon_table/geometry", self.saveGeometry())
+            s.sync()
+        except Exception:
+            pass
 
     def _uid_for(self, icon: _TableIcon) -> str:
         """Return the runtime uid registered for this icon (assigned at

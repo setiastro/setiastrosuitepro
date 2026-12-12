@@ -12,7 +12,7 @@ PARAMS = [
     Param("degree", "int", 2, "Polynomial degree of the background model (0 = RBF surface only).",
           min=0, max=6),
     Param("samples", "int", 120, "Background sample points.", min=20, max=100000),
-    Param("downsample", "int", 6, "Fit at 1/N resolution.", min=1, max=64),
+    Param("downsample", "int", 4, "Fit at 1/N resolution.", min=1, max=64),
     Param("patch", "int", 15, "Sample patch size in pixels.", min=5, max=151),
     Param("rbf", "bool", True, "Add an RBF surface for local structure."),
     Param("rbf_smooth", "float", 1.0, "RBF smoothing.", min=0.0),

@@ -1197,7 +1197,7 @@ class HistogramTransformDialogPro(QDialog):
 
             # Channel: only when the combo is enabled (RGB image). Mono keeps L.
             if self.cb_channel.isEnabled():
-                chan = str(p.get("channel", "L") or "L").upper().strip()
+                chan = str(p.get("channel", "K") or "K").upper().strip()
                 idx = self.cb_channel.findData(chan)
                 if idx >= 0:
                     self.cb_channel.setCurrentIndex(idx)

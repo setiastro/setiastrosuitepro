@@ -26338,3 +26338,120 @@ _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 想了解键盘快捷键？“帮助”菜单下有完整的速查表。',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 “帮助”菜单下的图标速查表可一目了然地显示每个工具栏图标及其功能。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': '图层覆盖其下方的内容。不透明度和蒙版决定它显示多少。',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': '变暗。图层中的白色不产生任何变化；黑色得到黑色。用于压暗型叠加层和应用星点蒙版。',
+        'Keeps the darker of the two, channel by channel.': '逐通道保留两者中较暗的值。',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': '保留亮度较低的整个像素（全部三个通道），因此颜色绝不会混合。',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': '变暗并增加对比度：图层越暗，对下方图像的加深越强。使阴影更深；很快裁剪为黑色。',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': '提亮。图层中的黑色不产生任何变化；白色得到白色。从不裁剪。这是将纯星点图层放回无星图像上的常用方法。',
+        'Keeps the brighter of the two, channel by channel.': '逐通道保留两者中较亮的值。',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': '保留亮度较高的整个像素（全部三个通道），因此颜色绝不会混合。',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': '强烈提亮：图层越亮，下方图像被提亮得越多。很快裁剪为白色；用于增强高光。',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': '将两者相加。超过 1 的部分裁剪为白色；Relativistic Addition 可避免这一点。',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': '将两者相加而不裁剪：总和趋近 1 但绝不会超过 1。用于在上方叠加 Hα 或其他信号而不使核心过曝。',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': '增加对比度，由下方图像控制：其暗的一半按 Multiply 混合，亮的一半按 Screen 混合。中灰图层不产生任何变化。',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': '更柔和的 Overlay：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。用于纹理和对比度图层。',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": '改由图层控制的 Overlay：图层暗的一半按 Multiply 混合，亮的一半按 Screen 混合。中灰图层不产生任何变化。',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': '图层的暗部替换下方较亮的像素，亮部替换较暗的像素，中灰不产生任何变化。用于选择性地替换阴影或高光。',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': '两者之间的差距；两者一致处为黑色。用于检查对齐和显现梯度。',
+        'Like Difference, but small differences sink toward black and large ones stand out.': '与 Difference 类似，但小的差异趋向黑色，大的差异更加突出。',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': '更柔和、对比度更低的 Difference。黑色图层不产生任何变化；白色图层会将其反转。',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': '两者之和为 1 处为白色，和离 1 越远越暗。黑色图层不产生任何变化。',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': '减去图层；低于 0 的部分裁剪为黑色。用于移除加性梯度或底数。',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': '除以图层；超过 1 的部分裁剪为白色。用于平场校正和校正不均匀的照明。',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': '以中灰为中心的差值：显示图层去除的内容。用于将梯度提取为分布图以供检查。',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': '以中灰为中心加上图层，可抵消 Grain Extract 的效果。用于将提取出的图层放回。',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': '两者的平均值。在 100 % 不透明度下，它与 50 % 的 Normal 相同。',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': '乘积的平方根：介于 Multiply 和 Average 之间，任一方为黑色处即为黑色。',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": '保留下方颜色并采用此图层的亮度：a 的每个通道加上 p 后按同一系数缩放，使像素的亮度变为图层的亮度。用于 LRGB：将更锐利的 L 放到彩色图像上。',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": '保留下方亮度并采用此图层的颜色：图层按下方图像的亮度缩放。用于为单色图像着色。',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': '根据下方的亮度混合：暗部保留下方图像，亮部采用图层，并在中心 (c) 处以平滑的 S 形曲线切换；强度 (k) 决定切换的急剧程度。用于将短曝光的星核覆盖到膨胀的星核上。',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = 此图层下方的图像，s = 此图层，每个通道取值 0 到 1。Y = 亮度，ε = 0.000001，clip 将结果限制在 0 到 1 之间。',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': '打开帮助页面并定位到此混合模式：查看其公式及作用。该页面打开期间，会跟随您所选的模式。',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': '将鼠标悬停在展开列表中的模式上可查看其公式；ƒx 会在帮助页面中打开所选模式。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': '此图像为单色，因此没有可调整的颜色。SatChroma 适用于彩色（RGB）图像。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': '比 Multiply 压得更暗：将两者相加再减去 1。图层中的白色不产生任何变化；低于 0 的部分裁剪为黑色。',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": '图层的暗半部分按 Color Burn 混合，亮半部分按 Color Dodge 混合：大幅提升对比度。中灰图层不产生任何变化；两端都很快裁剪。',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": '加上图层与中灰之差的两倍：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。效果强烈；两端都会裁剪。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': '未对齐：“星点对齐”未找到与参考帧匹配的星点，因此此帧按原样显示。',
+        'Align Stars': '星点对齐',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': '将每一帧与屏幕上的帧对齐，使放大视图在闪烁比对时始终停留在相同的星点上。请先单击要对齐到的帧。要更换参考帧，请关闭此功能，单击另一帧后再重新打开。\n\n使用帧指标测量的星点位置；如果尚未测量，会先进行测量。星点无法匹配的帧按原样显示，并在列表中以斜体列出。\n\n只改变显示内容（包括导出视频）：指标、标记、移动和发送到堆叠都使用原始帧。',
+        'Matching stars…': '正在匹配星点…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': '请先单击要对齐到的帧：“星点对齐”会将其他所有帧与它对齐。',
+        'Align Stars cancelled.': '已取消“星点对齐”。',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“星点对齐”已关闭：已加载一组新的帧。请单击要对齐到的帧，然后重新打开。',
+        '{0} is the frame the others are aligned to.': '{0} 是其他帧对齐的参考帧。',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': '在 {0} 上找到的星点太少，无法作为对齐参考。请单击星点更多的帧，然后再次点击“星点对齐”。',
+        'Aligned all {0} frames to {1}.': '已将全部 {0} 帧对齐到 {1}。',
+        'Aligned to {0}.': '已对齐到 {0}。',
+        'Not aligned: its stars do not match {0}. Shown as captured.': '未对齐：其星点与 {0} 不匹配。按原样显示。',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。另一帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': '未对齐：“星点对齐”未找到与参考帧匹配的星点，因此此帧按原样显示。',
+        'Align Stars': '星点对齐',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': '将每一帧与屏幕上的帧对齐，使放大视图在闪烁比对时始终停留在相同的星点上。请先单击要对齐到的帧。要更换参考帧，请关闭此功能，单击另一帧后再重新打开。\n\n使用帧指标测量的星点位置；如果尚未测量，会先进行测量。星点无法匹配的帧按原样显示，并在列表中以斜体列出。\n\n只改变显示内容（包括导出视频）：指标、标记、移动和发送到堆叠都使用原始帧。',
+        'Matching stars…': '正在匹配星点…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': '请先单击要对齐到的帧：“星点对齐”会将其他所有帧与它对齐。',
+        'Align Stars cancelled.': '已取消“星点对齐”。',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“星点对齐”已关闭：已加载一组新的帧。请单击要对齐到的帧，然后重新打开。',
+        '{0} is the frame the others are aligned to.': '{0} 是其他帧对齐的参考帧。',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': '在 {0} 上找到的星点太少，无法作为对齐参考。请单击星点更多的帧，然后再次点击“星点对齐”。',
+        'Aligned all {0} frames to {1}.': '已将全部 {0} 帧对齐到 {1}。',
+        'Aligned to {0}.': '已对齐到 {0}。',
+        'Not aligned: its stars do not match {0}. Shown as captured.': '未对齐：其星点与 {0} 不匹配。按原样显示。',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。另一帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

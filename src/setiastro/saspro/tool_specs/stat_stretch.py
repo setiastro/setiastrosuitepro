@@ -17,10 +17,11 @@ PARAMS = [
     Param("no_black_clip", "bool", False, "Use the image minimum as the black point, clipping nothing."),
     Param("hdr_compress", "bool", False, "Compress the highlights."),
     Param("hdr_amount", "float", 0.15, "Highlight compression strength.", min=0.0, max=1.0),
-    Param("hdr_knee", "float", 0.75, "Level where highlight compression starts.", min=0.10, max=0.95),
+    Param("hdr_knee", "float", "target_median + 0.10", "Level where highlight compression starts "
+          "(the dialog's knee follows the target the same way).", min=0.10, max=0.95),
     Param("luma_only", "bool", False, "Colour: stretch luminance only, keeping colour ratios."),
     Param("luma_mode", "str", "rec709", "Luminance weights for --luma-only: rec709, rec601, rec2020, "
-          "equal, max, median, snr, or a sensor profile."),
+          "equal, max, median, snr, or a sensor profile (an unknown name uses rec709)."),
     Param("luma_blend", "float", 0.6, "With --luma-only: 0 = linked stretch, 1 = pure luminance.",
           min=0.0, max=1.0),
     Param("apply_curves", "bool", False, "Add a curves boost after the stretch."),

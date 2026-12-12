@@ -1039,9 +1039,9 @@ def _rt(text: str) -> str:
 # BLEND_MODES later lands in the last group.
 _BLEND_GROUPS = (
     ("Normal",),
-    ("Multiply", "Darken", "Darker Color", "Color Burn"),
+    ("Multiply", "Darken", "Darker Color", "Color Burn", "Linear Burn"),
     ("Screen", "Lighten", "Lighter Color", "Color Dodge", "Add", "Relativistic Addition"),
-    ("Overlay", "Soft Light", "Hard Light", "Pin Light"),
+    ("Overlay", "Soft Light", "Hard Light", "Vivid Light", "Linear Light", "Pin Light"),
     ("Difference", "Difference (Squared)", "Exclusion", "Negation",
      "Subtract", "Divide", "Grain Extract", "Grain Merge"),
     ("Average", "Geometric Mean"),
@@ -1057,6 +1057,140 @@ def _grouped_blend_modes() -> list[tuple[str, ...]]:
     if extra:
         groups[-1] = groups[-1] + extra
     return [g for g in groups if g]
+
+
+# What each blend mode does and its equation, for the Blend list's tooltips.
+# a = the image below the layer, s = the layer (layers.py _apply_mode). The
+# help page (docs/layers.html §6) has the same sentences and the equations
+# typeset, one row per mode, anchored at _blend_anchor(mode). Change a mode
+# there and here together. Descriptions are translated under "LayersDock";
+# equations are not translated.
+_BLEND_INFO = {
+    "Normal": ("The layer covers what is below. Opacity and the mask set how much of it shows.",
+               "s"),
+    "Multiply": ("Darkens. White in the layer changes nothing; black makes black. For darkening "
+                 "layers and applying a star mask.",
+                 "a · s"),
+    "Darken": ("Keeps the darker of the two, channel by channel.",
+               "min(a, s)"),
+    "Darker Color": ("Keeps the whole pixel (all three channels) with the lower luminance, so "
+                     "colors are never mixed.",
+                     "Y(s) ≤ Y(a):  s\nY(s) > Y(a):  a"),
+    "Color Burn": ("Darkens and adds contrast: the darker the layer, the harder it burns the image "
+                   "below. Deepens shadows; clips to black quickly.",
+                   "clip(1 − (1 − a) / max(s, ε))"),
+    "Linear Burn": ("Darkens more than Multiply: adds the two and subtracts 1. White in the layer "
+                    "changes nothing; anything below 0 clips to black.",
+                    "clip(a + s − 1)"),
+    "Screen": ("Brightens. Black in the layer changes nothing; white makes white. Never clips. The "
+               "usual way to put a stars-only layer back on a starless image.",
+               "1 − (1 − a)(1 − s)"),
+    "Lighten": ("Keeps the brighter of the two, channel by channel.",
+                "max(a, s)"),
+    "Lighter Color": ("Keeps the whole pixel (all three channels) with the higher luminance, so "
+                      "colors are never mixed.",
+                      "Y(s) ≥ Y(a):  s\nY(s) < Y(a):  a"),
+    "Color Dodge": ("Brightens strongly: the brighter the layer, the more it lifts the image below. "
+                    "Clips to white quickly; for boosting highlights.",
+                    "clip(a / max(1 − s, ε))"),
+    "Add": ("Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.",
+            "clip(a + s)"),
+    "Relativistic Addition": ("Adds the two without clipping: the sum approaches 1 but never goes "
+                              "past it. For adding Hα or other signal on top without blowing out "
+                              "the cores.",
+                              "(a + s) / (1 + a·s)"),
+    "Overlay": ("Adds contrast, steered by the image below: its dark half is multiplied and its "
+                "bright half screened. A mid-gray layer changes nothing.",
+                "a ≤ 0.5:  2·a·s\na > 0.5:  1 − 2(1 − a)(1 − s)"),
+    "Soft Light": ("A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 "
+                   "changes nothing. For texture and contrast layers.",
+                   "(1 − 2s)·a² + 2s·a"),
+    "Hard Light": ("Overlay steered by the layer instead of the image below: the layer's dark half "
+                   "multiplies, its bright half screens. A mid-gray layer changes nothing.",
+                   "s ≤ 0.5:  2·a·s\ns > 0.5:  1 − 2(1 − a)(1 − s)"),
+    "Vivid Light": ("Color Burn for the layer's dark half, Color Dodge for its bright half: a "
+                    "strong contrast boost. A mid-gray layer changes nothing; clips quickly at "
+                    "both ends.",
+                    "s ≤ 0.5:  clip(1 − (1 − a) / max(2s, ε))\n"
+                    "s > 0.5:  clip(a / max(2(1 − s), ε))"),
+    "Linear Light": ("Adds twice the layer's distance from mid-gray: layer values above 0.5 "
+                     "brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both "
+                     "ends.",
+                     "clip(a + 2s − 1)"),
+    "Pin Light": ("Dark parts of the layer replace brighter pixels below, bright parts replace "
+                  "darker ones, and mid-gray changes nothing. For selective shadow or highlight "
+                  "replacement.",
+                  "s ≤ 0.5:  min(a, 2s)\ns > 0.5:  max(a, 2s − 1)"),
+    "Difference": ("How far apart the two are; where they match it is black. For checking "
+                   "alignment and revealing gradients.",
+                   "|a − s|"),
+    "Difference (Squared)": ("Like Difference, but small differences sink toward black and large "
+                             "ones stand out.",
+                             "(a − s)²"),
+    "Exclusion": ("A softer, lower-contrast Difference. A black layer changes nothing; a white "
+                  "layer inverts the image below.",
+                  "a + s − 2·a·s"),
+    "Negation": ("White where the two add up to 1, darker the further their sum is from 1. A black "
+                 "layer changes nothing.",
+                 "1 − |1 − a − s|"),
+    "Subtract": ("Subtracts the layer from the image below; anything below 0 clips to black. For "
+                 "removing an additive gradient or pedestal.",
+                 "clip(a − s)"),
+    "Divide": ("Divides by the layer; anything over 1 clips to white. For flat-fielding and "
+               "correcting uneven illumination.",
+               "clip(a / max(s, ε))"),
+    "Grain Extract": ("The difference, centered on mid-gray: shows what the layer takes away. For "
+                      "pulling a gradient out as a map to inspect.",
+                      "clip(a − s + 0.5)"),
+    "Grain Merge": ("Adds the layer around mid-gray, which undoes Grain Extract. For putting an "
+                    "extracted layer back.",
+                    "clip(a + s − 0.5)"),
+    "Average": ("The mean of the two. At 100 % opacity it is the same as Normal at 50 %.",
+                "(a + s) / 2"),
+    "Geometric Mean": ("The square root of the product: between Multiply and Average, and black "
+                       "wherever either is black.",
+                       "√(a·s)"),
+    "Luminosity": ("Keeps the color below and takes this layer's luminance: every channel of a, "
+                   "lifted by p, is scaled by the same factor, so the pixel's luminance becomes "
+                   "the layer's. For LRGB: put a sharper L on a color image.",
+                   "clip((a + p)·(Y(s) + p) / (Y(a) + p) − p),   p = 0.05"),
+    "Color": ("Keeps the luminance below and takes this layer's color: the layer is scaled to the "
+              "luminance of the image below. For coloring a mono image.",
+              "clip(s · Y(a) / max(Y(s), ε))"),
+    "Sigmoid": ("Blends by the brightness below: dark parts keep the image below, bright parts take "
+                "the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how "
+                "sharp the switch is. For putting short-exposure star cores over bloated ones.",
+                "(1 − w)·a + w·s\nw = 1 / (1 + exp(−k·(Y(a) − c)))"),
+}
+
+_BLEND_LEGEND = ("a = the image below this layer, s = this layer, each channel from 0 to 1. "
+                 "Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.")
+
+
+def _dt(text: str) -> str:
+    """A LayersDock string looked up outside the class (same context as its self.tr)."""
+    return QCoreApplication.translate("LayersDock", text)
+
+
+def _blend_anchor(mode: str) -> str:
+    """The help page anchor of a blend mode's row: 'Difference (Squared)' ->
+    'blend-difference-squared'."""
+    import re
+    return "blend-" + re.sub(r"[^a-z0-9]+", "-", str(mode).lower()).strip("-")
+
+
+def _blend_tooltip(mode: str) -> str:
+    """Rich-text tooltip for a blend mode: what it does, its equation, the legend."""
+    import html
+    desc, eq = _BLEND_INFO.get(mode, ("", ""))
+    parts = [f"<b>{html.escape(mode)}</b>"]
+    if desc:
+        parts.append(html.escape(_dt(desc)))
+    if eq:
+        lines = "<br>".join(html.escape(ln).replace("  ", "&nbsp;&nbsp;") for ln in eq.split("\n"))
+        parts.append(f"<span style='font-size:large;'>{lines}</span>")
+    parts.append(f"<small>{html.escape(_dt(_BLEND_LEGEND))}</small>")
+    return "<qt>" + "<br><br>".join(parts) + "</qt>"
 
 
 _GLYPH_PX = 16          # logical size of every glyph
@@ -1727,19 +1861,41 @@ class LayersDock(QDockWidget):
 
         self.lbl_blend = QLabel(self.tr("Blend"))
         self.mode_combo = QComboBox()
-        self.mode_combo.setMaxVisibleItems(36)
+        self.mode_combo.setMaxVisibleItems(40)     # 31 modes + 6 family separators, no scrolling
         for gi, group in enumerate(_grouped_blend_modes()):
             if gi:
                 self.mode_combo.insertSeparator(self.mode_combo.count())
             for m in group:
                 self.mode_combo.addItem(m, m)
+                # hovering a mode in the open list shows what it does and its equation
+                self.mode_combo.setItemData(self.mode_combo.count() - 1, _blend_tooltip(m),
+                                            Qt.ItemDataRole.ToolTipRole)
+        # ƒx: the help page at the selected mode's row (equation typeset, what it is for)
+        self.btn_blend_info = QToolButton()
+        self.btn_blend_info.setText("ƒx")
+        self.btn_blend_info.setAutoRaise(True)
+        self.btn_blend_info.setCursor(Qt.CursorShape.PointingHandCursor)
+        _f = QFont(self.btn_blend_info.font())
+        _f.setItalic(True)
+        self.btn_blend_info.setFont(_f)
+        self.btn_blend_info.setToolTip(self.tr(
+            "Open the help page at this blend mode: its equation and what it does. While that "
+            "page is open it follows the mode you pick."))
+        blend_row = QHBoxLayout()
+        blend_row.setContentsMargins(0, 0, 0, 0)
+        blend_row.setSpacing(2)
+        blend_row.addWidget(self.mode_combo, 1)
+        blend_row.addWidget(self.btn_blend_info)
         g.addWidget(self.lbl_blend, 1, 0)
-        g.addWidget(self.mode_combo, 1, 1, 1, 2)
-        _tip = self.tr("How this layer combines with what is below it. Normal covers it; Screen and "
-                       "Add brighten; Multiply darkens; Luminosity keeps the color below and takes "
-                       "this layer's brightness. The help page lists every mode.")
-        self.mode_combo.setToolTip(_tip)
-        self.lbl_blend.setToolTip(_tip)
+        g.addLayout(blend_row, 1, 1, 1, 2)
+        self.lbl_blend.setToolTip(
+            self.tr("How this layer combines with what is below it. Normal covers it; Screen and "
+                    "Add brighten; Multiply darkens; Luminosity keeps the color below and takes "
+                    "this layer's brightness. The help page lists every mode.")
+            + "\n\n" + self.tr("Hover a mode in the open list for its equation; ƒx opens the "
+                               "selected mode in the help page."))
+        self._blend_doc = None      # the help viewer ƒx opened, while it is open
+        self._sync_blend_tip()
 
         self.lbl_opacity = QLabel(_rt("Opacity"))
         self.sld_opacity = QSlider(Qt.Orientation.Horizontal)
@@ -1867,7 +2023,7 @@ class LayersDock(QDockWidget):
         self.setWidget(w)
 
         # Widgets that only mean something for a layer (not the base)
-        self._layer_only = (self.lbl_blend, self.mode_combo, self.lbl_opacity,
+        self._layer_only = (self.lbl_blend, self.mode_combo, self.btn_blend_info, self.lbl_opacity,
                             self.sld_opacity, self.spin_opacity, self.lbl_mask,
                             self.mask_combo, self.mask_invert, self.lbl_tf_head,
                             self.btn_tf, self.lbl_tf)
@@ -1892,6 +2048,7 @@ class LayersDock(QDockWidget):
         self.btn_merge_new.clicked.connect(self._merge_to_new_doc)
 
         self.mode_combo.currentIndexChanged.connect(self._on_mode_edit)
+        self.btn_blend_info.clicked.connect(self._show_blend_help)
         self.sld_opacity.valueChanged.connect(self._on_opacity_slider)
         self.spin_opacity.valueChanged.connect(self._on_opacity_spin)
         self.sig_center.valueChanged.connect(self._on_sigmoid_edit)
@@ -2787,6 +2944,48 @@ class LayersDock(QDockWidget):
         if mode:
             self._edit_current(lambda L: setattr(L, "mode", mode))
         self._update_sigmoid_ui()
+        self._sync_blend_tip()
+        self._follow_blend_help()
+
+    # ── what each blend mode does ──
+    def _sync_blend_tip(self):
+        """The Blend list's own tooltip describes the mode it shows."""
+        self.mode_combo.setToolTip(_blend_tooltip(self.mode_combo.currentData() or "Normal"))
+
+    def _blend_doc_alive(self):
+        dlg = self._blend_doc
+        if dlg is None:
+            return None
+        try:
+            if dlg.isVisible():
+                return dlg
+        except RuntimeError:            # closed: the viewer deletes itself
+            pass
+        self._blend_doc = None
+        return None
+
+    def _scroll_blend_help(self, dlg):
+        """Scroll the help viewer to the row of the selected mode. Called through
+        a zero timer so a page that was just loaded is laid out first."""
+        mode = self.mode_combo.currentData() or "Normal"
+        try:
+            dlg.browser.scrollToAnchor(_blend_anchor(mode))
+        except (RuntimeError, AttributeError):
+            pass
+
+    def _show_blend_help(self):
+        from setiastro.saspro.help_support import show_tool_doc
+        dlg = show_tool_doc("layers", self)
+        if dlg is None:
+            return
+        self._blend_doc = dlg
+        QTimer.singleShot(0, lambda d=dlg: self._scroll_blend_help(d))
+
+    def _follow_blend_help(self):
+        """While the page ƒx opened is up, it follows the mode picked."""
+        dlg = self._blend_doc_alive()
+        if dlg is not None:
+            self._scroll_blend_help(dlg)
 
     def _on_opacity_slider(self, v: int):
         self.spin_opacity.blockSignals(True)

@@ -1241,10 +1241,10 @@ class CLAHEDialogPro(QDialog):
             clip = float(self.sp_clip.value())
 
         try:
-            if "tile_px" in p:
+            if "tile_px" in p or "tile" not in p:
                 tp = int(p.get("tile_px", 128))
             else:
-                legacy = max(2, min(int(p.get("tile", 8)), 128))
+                legacy = max(2, min(int(p["tile"]), 128))
                 tp = int(round(2048 / float(legacy)))
             tp = max(self.sp_tile.minimum(), min(self.sp_tile.maximum(), tp))
         except Exception:

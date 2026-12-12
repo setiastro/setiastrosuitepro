@@ -8674,6 +8674,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
 フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>位置合わせなし: 「星で位置合わせ」で基準フレームと一致する星が見つからなかったため、このフレームは撮影したままの状態で表示されます。</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>星で位置合わせ</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>すべてのフレームを画面上のフレームに位置合わせし、ブリンク中も拡大表示が同じ星の上にとどまるようにします。先に基準にするフレームをクリックしてください。変更するには、これをオフにし、別のフレームをクリックしてから再度オンにします。
+
+フレームのメトリクスが測定した星の位置を使います。まだ測定していない場合は先に測定します。星が一致しないフレームは撮影したままの状態で表示され、リストでは斜体になります。
+
+変わるのは表示だけです (動画のエクスポートを含む): メトリクス、フラグ、移動、スタッキングへの送信は撮影したままのフレームを使います。</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>星を照合しています…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>先に基準にするフレームをクリックしてください: 「星で位置合わせ」は他のすべてのフレームをそのフレームに合わせます。</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>「星で位置合わせ」をキャンセルしました。</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>「星で位置合わせ」はオフになりました: 新しいフレームのセットが読み込まれました。基準にするフレームをクリックして、再度オンにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} は他のフレームの位置合わせの基準です。</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} で見つかった星が少なすぎるため、基準にできません。星の多いフレームをクリックしてから、もう一度「星で位置合わせ」を押してください。</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>{0} 枚すべてのフレームを {1} に位置合わせしました。</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} に位置合わせ済み。</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>位置合わせなし: 星が {0} と一致しません。撮影したままの状態で表示しています。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りのフレームは星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10742,6 +10806,70 @@ Right-click a frame in the list for rename, move, delete and more.</source>
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
 フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>位置合わせなし: 「星で位置合わせ」で基準フレームと一致する星が見つからなかったため、このフレームは撮影したままの状態で表示されます。</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>星で位置合わせ</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>すべてのフレームを画面上のフレームに位置合わせし、ブリンク中も拡大表示が同じ星の上にとどまるようにします。先に基準にするフレームをクリックしてください。変更するには、これをオフにし、別のフレームをクリックしてから再度オンにします。
+
+フレームのメトリクスが測定した星の位置を使います。まだ測定していない場合は先に測定します。星が一致しないフレームは撮影したままの状態で表示され、リストでは斜体になります。
+
+変わるのは表示だけです (動画のエクスポートを含む): メトリクス、フラグ、移動、スタッキングへの送信は撮影したままのフレームを使います。</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>星を照合しています…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>先に基準にするフレームをクリックしてください: 「星で位置合わせ」は他のすべてのフレームをそのフレームに合わせます。</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>「星で位置合わせ」をキャンセルしました。</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>「星で位置合わせ」はオフになりました: 新しいフレームのセットが読み込まれました。基準にするフレームをクリックして、再度オンにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} は他のフレームの位置合わせの基準です。</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} で見つかった星が少なすぎるため、基準にできません。星の多いフレームをクリックしてから、もう一度「星で位置合わせ」を押してください。</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>{0} 枚すべてのフレームを {1} に位置合わせしました。</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} に位置合わせ済み。</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>位置合わせなし: 星が {0} と一致しません。撮影したままの状態で表示しています。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りのフレームは星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
     </message>
   </context>
   <context>
@@ -52583,6 +52711,14 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>このヒントを非表示にします。次回 SASpro の起動時に別のヒントが表示されます。</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 キーボードショートカットが気になりますか？「ヘルプ」メニューに完全なチートシートがあります。</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 「ヘルプ」メニューの「アイコン チートシート」で、すべてのツールバーアイコンとその機能を一覧できます。</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -57253,6 +57389,142 @@ Their source views stay open.</source>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>先にレイヤーを追加し (「レイヤーを追加」、または画像の ⧉ タブをリストにドラッグ)、マスク画像の ⧉ タブをそのレイヤーに Shift+ドラッグしてください。</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>レイヤーが下にあるものを覆います。どれだけ見えるかは不透明度とマスクで決まります。</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>暗くします。レイヤーの白は何も変えず、黒は黒になります。暗くするレイヤーや星マスクの適用に使います。</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>チャネルごとに、2 つのうち暗い方を残します。</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>輝度の低い方のピクセル全体 (3 チャネルすべて) を残すため、色が混ざることはありません。</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>暗くしてコントラストを加えます: レイヤーが暗いほど、下の画像を強く焼き込みます。シャドウを深くし、すぐに黒にクリップされます。</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>明るくします。レイヤーの黒は何も変えず、白は白になります。クリップすることはありません。星のみレイヤーを星なし画像に戻す一般的な方法です。</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>チャネルごとに、2 つのうち明るい方を残します。</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>輝度の高い方のピクセル全体 (3 チャネルすべて) を残すため、色が混ざることはありません。</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>強く明るくします: レイヤーが明るいほど、下の画像を大きく持ち上げます。すぐに白にクリップされます。ハイライトの強調に使います。</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>2 つを加算します。1 を超える部分は白にクリップされます。Relativistic Addition ではそれを避けられます。</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>クリップせずに 2 つを加算します: 和は 1 に近づきますが、超えることはありません。コアを白飛びさせずに Hα などの信号を上に加えるのに使います。</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>下の画像に応じてコントラストを加えます: 下の画像の暗い半分は Multiply、明るい半分は Screen で合成されます。中間グレーのレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>より穏やかな Overlay: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。テクスチャやコントラスト用のレイヤーに使います。</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>代わりにレイヤーに応じて働く Overlay: レイヤーの暗い半分は Multiply、明るい半分は Screen で合成されます。中間グレーのレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>レイヤーの暗い部分は下のより明るいピクセルを、明るい部分はより暗いピクセルを置き換え、中間グレーは何も変えません。シャドウやハイライトを選択的に置き換えるのに使います。</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>2 つがどれだけ離れているか。一致する部分は黒になります。位置合わせの確認やグラデーションの可視化に使います。</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Difference と同様ですが、小さな差は黒に沈み、大きな差が際立ちます。</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>より柔らかく、コントラストの低い Difference。黒いレイヤーは何も変えず、白いレイヤーは反転させます。</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>2 つの和が 1 になる部分は白になり、和が 1 から離れるほど暗くなります。黒いレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>レイヤーを差し引きます。0 未満の部分は黒にクリップされます。加算性のグラデーションやペデスタルの除去に使います。</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>レイヤーで除算します。1 を超える部分は白にクリップされます。フラット補正や照明ムラの補正に使います。</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>中間グレーを中心とした差: レイヤーが取り除く分を示します。グラデーションを取り出して確認用のマップにするのに使います。</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>中間グレーを中心にレイヤーを加算し、Grain Extract を打ち消します。抽出したレイヤーを元に戻すのに使います。</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>2 つの平均。不透明度 100 % では、50 % の Normal と同じです。</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>積の平方根: Multiply と Average の中間で、どちらかが黒の部分は黒になります。</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>下の色を保ち、このレイヤーの輝度を取ります: p だけ持ち上げた a の各チャネルを同じ係数でスケーリングし、ピクセルの輝度をレイヤーの輝度にします。LRGB 用: よりシャープな L をカラー画像に乗せます。</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>下の輝度を保ち、このレイヤーの色を取ります: レイヤーは下の画像の輝度に合わせてスケーリングされます。モノクロ画像の色付けに使います。</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>下の明るさに応じてブレンドします: 暗い部分は下の画像を保ち、明るい部分はレイヤーを取り、中心 (c) で滑らかな S 字状に切り替わります。強度 (k) で切り替わりの鋭さを設定します。肥大した星のコアの上に短時間露光の星のコアを重ねるのに使います。</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = このレイヤーの下の画像、s = このレイヤー、各チャネルは 0 ～ 1。Y = 輝度、ε = 0.000001、clip は結果を 0 ～ 1 の範囲に収めます。</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>このブレンドモードの位置でヘルプページを開きます: 式とその働きを示します。ページが開いている間は、選んだモードに追従します。</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>開いたリストでモードにカーソルを合わせると式が表示されます。ƒx で選択中のモードをヘルプページで開きます。</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Multiply より強く暗くします: 2 つを加算して 1 を引きます。レイヤーの白は何も変えず、0 未満の部分は黒にクリップされます。</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>レイヤーの暗い半分は Color Burn、明るい半分は Color Dodge で合成されます: コントラストを強く上げます。中間グレーのレイヤーは何も変えません。両端ともすぐにクリップされます。</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>中間グレーからのレイヤーの差の 2 倍を加えます: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。効果が強く、両端でクリップされます。</translation>
     </message>
   </context>
   <context>
@@ -76137,6 +76409,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>プレビューの黄色い線をドラッグして、処理前と処理後を比較します。ホイールでズーム、ドラッグでパン、ダブルクリックで表示に合わせます。</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>この画像はモノクロなので、調整する色がありません。SatChroma はカラー (RGB) 画像で動作します。</translation>
     </message>
   </context>
   <context>

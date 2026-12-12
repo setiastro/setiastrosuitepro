@@ -9,10 +9,25 @@ class CommandError(RuntimeError):
     pass
 
 
+def _tool_filled_keys(cid: str) -> set:
+    """Preset keys a migrated tool's core fills in itself from its ToolSpec, whose
+    defaults are the tool dialog's. Scripts leave those to the core, so a script's
+    defaults cannot drift from the dialog's through this table."""
+    try:
+        import importlib
+        importlib.import_module("setiastro.saspro.tool_cores")   # registers the tool specs; no cores load
+        from setiastro.saspro.ops.tool_registry import TOOLS
+        tool = TOOLS.get(cid)
+        return {p.key for p in tool.params if p.in_preset} if tool is not None else set()
+    except Exception:
+        return set()
+
+
 def _merge_defaults(spec: CommandSpec, preset: Dict[str, Any]) -> Dict[str, Any]:
     out = dict(preset or {})
+    skip = _tool_filled_keys(spec.id)
     for ps in spec.presets:
-        if ps.key not in out and ps.default is not None:
+        if ps.key not in out and ps.default is not None and ps.key not in skip:
             out[ps.key] = ps.default
     return out
 

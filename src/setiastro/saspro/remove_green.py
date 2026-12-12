@@ -67,9 +67,6 @@ def remove_green_headless(
     """
     Run SCNR on doc.image (RGB only), blend with active mask if present, push as undoable edit.
     """
-    _dbg = np.asarray(getattr(doc, "image", None))
-    print(f"[RG headless] shape={getattr(_dbg, 'shape', None)} "
-          f"amount={amount} mode={mode} channel={channel} preserve={preserve_lightness}")
     if doc is None or getattr(doc, "image", None) is None:
         return
 

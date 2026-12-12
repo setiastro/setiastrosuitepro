@@ -416,19 +416,19 @@ register(CommandSpec(
             key="target_median",
             type="float",
             default=0.25,
-            min=0.0, max=1.0,
+            min=0.001, max=0.99,
             help="Target median after stretch. Typical values 0.20–0.30."
         ),
         PresetSpec(
             key="linked",
             type="bool",
-            default=True,
+            default=False,
             help="If True, stretch RGB channels together (linked). If False, unlinked."
         ),
         PresetSpec(
             key="normalize",
             type="bool",
-            default=True,
+            default=False,
             help="If True, normalize channels/whitepoint after stretch."
         ),
         PresetSpec(
@@ -440,7 +440,7 @@ register(CommandSpec(
         PresetSpec(
             key="curves_boost",
             type="float",
-            default=0.0,
+            default=0.2,
             min=0.0, max=1.0,
             help="Curves boost strength in [0,1]. Only used if apply_curves=True."
         ),
@@ -697,12 +697,12 @@ register(CommandSpec(
         PresetSpec(
             key="amount",
             type="float",
-            default=0.5,
+            default=1.0,
             min=0.0,
             max=1.0,
             help=(
-                "Intensity for built-in shapes (0..1). "
-                "Ignored when shape='custom'."
+                "Intensity for built-in shapes (0..1); 1.0 is the strength the Curves "
+                "dialog's Built-ins menu uses. Ignored when shape='custom'."
             ),
         ),
         PresetSpec(
@@ -773,7 +773,7 @@ register(CommandSpec(
         PresetSpec(
             key="downsample",
             type="int",
-            default=6,
+            default=4,
             min=1, max=64,
             help="Downsample factor for analysis grid (higher = faster, coarser).",
         ),

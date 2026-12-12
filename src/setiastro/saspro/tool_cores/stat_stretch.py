@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from setiastro.saspro.ops.tool_registry import Param, ToolContext, ToolFailed, ToolSpec, register
+from setiastro.saspro.ops.tool_registry import Param, ToolContext, ToolSpec, register
 
 from setiastro.saspro.tool_specs.stat_stretch import DECL, PARAMS   # noqa: E402  (the declaration; no heavy imports)
 
@@ -25,12 +25,23 @@ def resolve_params(preset: dict | None) -> dict:
     and values land on the grid the dialog's controls use (three decimals for
     the target, hundredths for the sliders), so a shortcut gives the same result
     whichever way it is run.
+
+    A missing hdr_knee follows the target median as the dialog's knee does
+    (target + 0.10) until the user sets it. luma_mode is stored as its canonical
+    profile key; an alias resolves ("rec.709" -> rec709) and an unknown name
+    falls back to rec709, as the stretch has always done.
     """
+    from setiastro.saspro.luminancerecombine import canonicalize_luma_key
     p = dict(preset or {})
     g = lambda k: p.get(k, next(x.default for x in PARAMS if x.key == k))   # noqa: E731
     q = lambda v, lo, hi: _clamp(round(float(v) * 100) / 100.0, lo, hi)     # noqa: E731
+    target = _clamp(round(float(g("target_median")), 3), 0.001, 0.99)
+    try:
+        knee = float(p["hdr_knee"])
+    except (KeyError, TypeError, ValueError):
+        knee = _clamp(target + 0.10, 0.10, 0.95)
     return dict(
-        target_median=_clamp(round(float(g("target_median")), 3), 0.001, 0.99),
+        target_median=target,
         linked=bool(g("linked")),
         normalize=bool(g("normalize")),
         apply_curves=bool(g("apply_curves")),
@@ -39,9 +50,9 @@ def resolve_params(preset: dict | None) -> dict:
         no_black_clip=bool(g("no_black_clip")),
         hdr_compress=bool(g("hdr_compress")),
         hdr_amount=q(g("hdr_amount"), 0.0, 1.0),
-        hdr_knee=q(g("hdr_knee"), 0.10, 0.95),
+        hdr_knee=q(knee, 0.10, 0.95),
         luma_only=bool(g("luma_only")),
-        luma_mode=str(g("luma_mode")),
+        luma_mode=canonicalize_luma_key(g("luma_mode")),
         luma_blend=q(g("luma_blend"), 0.0, 1.0),
     )
 
@@ -66,10 +77,10 @@ def stat_stretch_array(img: np.ndarray, p: dict, info: dict | None = None) -> np
 
 def core(image: np.ndarray, preset: dict, tc: ToolContext) -> np.ndarray:
     p = resolve_params(preset)
-    from setiastro.saspro.luminancerecombine import LUMA_PROFILES
-    if p["luma_mode"] not in LUMA_PROFILES:
-        raise ToolFailed(f"Statistical Stretch: unknown luma mode {p['luma_mode']!r}; one of "
-                         + ", ".join(sorted(LUMA_PROFILES)))
+    given = (preset or {}).get("luma_mode")
+    if p["luma_only"] and given is not None and p["luma_mode"] == "rec709" \
+            and str(given).strip().lower() not in ("rec709", "rec.709", "rec-709", "rgb", "k"):
+        tc.warn(f"Statistical Stretch: unknown luma mode {given!r}; using rec709")
     info: dict = {}
     out = stat_stretch_array(image, p, info=info)
     tc.info["calls"] = info.get("calls", [])

@@ -7,12 +7,17 @@ to run it. The command line, the in-app shortcuts and drops, and scripts all
 look tools up here instead of keeping their own tables.
 
 A migrated tool has a `core`: a plain function `core(image, params, tc)` that
-takes a float32 array and returns a float32 array (`tc` is a ToolContext,
-ops/tool_context.py, added in a later PR of this series). A tool that has not moved yet keeps its old
-`run(doc, preset, ctx)`; callers cannot tell the difference.
+takes a float32 array and returns a new float32 array (`tc` is a ToolContext,
+ops/tool_context.py). The core must not write into `image`: it may be the
+document's own buffer (ops/apply_result.source_float makes no copy). A tool that
+has not moved yet keeps its old `run(doc, preset, ctx)`; callers cannot tell the
+difference.
 
-Nothing in the app uses this module yet. ops/tool_command_adapter.py checks a
-spec against the older command table in ops/commands.py.
+The command line (process_cli), shortcuts, drops, Replay and scripts run
+migrated tools through ops/apply_result.py. ops/tool_command_adapter.py checks a
+spec against the older command table in ops/commands.py, and
+ops/command_runner.py lets a migrated tool's core fill the preset keys its spec
+declares, so script defaults are the dialog's.
 
 This module imports no Qt and no numpy-heavy code, so it is cheap to import.
 """
@@ -22,7 +27,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable
 
 if TYPE_CHECKING:   # annotations only; the registry has no runtime dependency on these
-    from setiastro.saspro.ops.tool_context import ToolContext   # added in a later PR of this series
+    from setiastro.saspro.ops.tool_context import ToolContext
 
 
 def __getattr__(name: str):
@@ -51,7 +56,7 @@ class Param:
     max: float | None = None
     flag: str | None = None       # override the derived --kebab-case flag
     # Command-line shape, for tools whose parser is derived from the spec
-    # (ops/tool_cli.py, added in a later PR of this series). All optional; a pixel tool never sets them.
+    # (ops/tool_cli.py). All optional; a pixel tool never sets them.
     dest: str | None = None       # argparse dest when it differs from the one the flag implies
     short: str | None = None      # short spelling, e.g. "-i"
     group: str | None = None      # argument-group title in --help
@@ -74,7 +79,7 @@ class CliSpec:
     """
     How a tool that is not image-in/image-out is run from the command line.
     The parser, the preset and the settings are all derived from the spec's
-    `params` plus these few rules; see ops/tool_cli.py (added in a later PR of this series).
+    `params` plus these few rules; see ops/tool_cli.py.
     """
     command: str = ""             # sub-command word (cc) or "" for a tool with a parser of its own
     prog: str = ""
@@ -109,6 +114,10 @@ class ToolSpec:
     describe: Callable[[dict, ToolContext, bool], None] | None = None   # console detail
     log_line: Callable[[dict, bool], str] | None = None       # one console line after an apply
     honors_mask: bool = True
+    # How run_core_on_document reads the document (apply_result.source_float): True
+    # divides float images whose maximum is above 5 by that maximum; False hands the
+    # values over as they are, for a tool whose dialog clips them instead (Levels).
+    scale_float_source: bool = True
     # Which images the tool accepts; ops/tool_command_adapter.py compares these
     # with the same flags on ops/commands.CommandSpec.
     supports_mono: bool = True
@@ -123,7 +132,7 @@ class ToolSpec:
     cli: CliSpec | None = None
     # Extra metadata recorded with the edit, on top of the standard keys
     # (step_name, command_id, preset): (params, masked, out, tc) -> dict.
-    # Used by ops/apply_result.py (added in the next PR of this series).
+    # Used by ops/apply_result.py.
     edit_metadata: Callable[[dict, bool, Any, Any], dict] | None = None
 
     def __post_init__(self):
@@ -149,8 +158,7 @@ class ToolSpec:
         return {p.key: p.default for p in self.params}
 
 
-# Alias for the name `Tool`. process_cli.py has its own, separate `Tool` class and
-# TOOLS table and does not import this module yet; a later PR of this series replaces them.
+# Alias for the name `Tool`.
 Tool = ToolSpec
 
 TOOLS: dict[str, ToolSpec] = {}
@@ -201,16 +209,7 @@ def resolve(name: str) -> ToolSpec | None:
 
 
 def _run_core_on_document(spec: ToolSpec, doc, preset: dict, ctx) -> None:
-    # ops/apply_result.py arrives in the next PR of this series.
-    try:
-        from setiastro.saspro.ops.apply_result import run_core_on_document
-    except ModuleNotFoundError as e:
-        if e.name != "setiastro.saspro.ops.apply_result":
-            raise
-        raise RuntimeError(
-            f"tool {spec.id!r} has a core but no run function, so it needs "
-            "setiastro.saspro.ops.apply_result, which is added in a later PR of this series"
-        ) from e
+    from setiastro.saspro.ops.apply_result import run_core_on_document
     run_core_on_document(spec, doc, preset, ctx)
 
 

@@ -52,7 +52,7 @@ def apply_background_neutral_to_doc(doc, preset: dict | None = None):
     from setiastro.saspro.ops.tool_registry import ToolContext
     from setiastro.saspro.tool_cores.background_neutral import SPEC
     from setiastro.saspro.tool_cores._doc_mask import run_core_with_legacy_mask
-    run_core_with_legacy_mask(SPEC, doc, dict(preset or {}), ToolContext())
+    run_core_with_legacy_mask(SPEC, doc, dict(preset or {}), ToolContext(), scale_over_one=True)
 
 
 # -------------------------

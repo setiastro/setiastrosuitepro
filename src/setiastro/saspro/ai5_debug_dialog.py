@@ -32,6 +32,15 @@ the active view, the way the training evaluations run it.
                   the fine / coarse split scale (1.5 - 32 px on a log scale),
                   walking and banding. The network's image output is the result.
                   The control count and width come from the checkpoint itself.
+                  Mode nets (Frank 2026-12-12; n6 on: four trained modes, the
+                  Mode buttons set them: Normal 1 1 1 1, Walking = that with
+                  walking 1, High freq 1 0 1 0, Low freq 0 1 0 1; luminance and
+                  colour are tied in the net). With "L / colour as a blend" ticked
+                  the net gets the mode and the luma / colour slider values take
+                  their share of what it removed (_dn_blend: BT.601 luma / chroma),
+                  in the network's stretch, before the unstretch. High / low
+                  frequency are NOT blends (Frank: the net itself must find the
+                  large blotchy noise). Unticked = n1 - n4's own four sliders.
 
 Pipeline (all): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
@@ -365,9 +374,26 @@ def _pad16(t):
     return np.pad(t, ((0, ph), (0, pw), (0, 0)), mode=mode), h, w
 
 
-def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None):
+def _dn_blend(x, y, w_luma, w_colour):
+    """AI5 Denoise, mode nets (n5 on). Frank 2026-12-12: "L vs color we dont need to train on actually. if we are
+    removing l or color we just run the denoiser on that specific part and blend them back."
+    x = the network's input, y = its output in the chosen mode (HWC, the network's own stretch). What the net removed
+    is split BT.601 luma / chroma and each amount takes its share off the input: 1 = that part removed, 0 = kept.
+    Both at 1 returns y itself. (Only L / colour are blends: high / low frequency are trained modes of the net.
+    Frank: "there is no way a high and low blend is going to work ... low frequency noise is large blotchy areas.
+    the general denoising will never see that".)"""
+    if abs(float(w_luma) - 1.0) < 1e-6 and abs(float(w_colour) - 1.0) < 1e-6:
+        return y
+    d = (x - y).astype(np.float32)
+    luma = (d @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]
+    return np.clip(x - float(w_luma) * luma - float(w_colour) * (d - luma), 0.0, 1.0).astype(np.float32)
+
+
+def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
+              blend=None):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
-    pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch)."""
+    pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
+    blend (Denoise only): (luminance amount, colour amount) applied by _dn_blend to what the net removed at ctrl."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -405,7 +431,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
 
     # passes: (network kind, checkpoint, controls); the optional Correct net runs first, the result feeds the next
     passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
+    if kind != "denoise":
+        blend = None
     passes.append((kind, path, tuple(ctrl)))
+    s_in = s                                            # the network's input, for the Denoise L / colour blend
     chunk = DN_CHUNK if kind == "denoise" else CHUNK
     n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
@@ -448,6 +477,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
     out = s
+    if blend is not None:                               # in the network's own stretch, before the unstretch
+        out = _dn_blend(s_in, out, blend[0], blend[1])
     desc = descs[-1] + (f"; after Correct {descs[0]}" if len(descs) > 1 else "")
 
     if linear:                                          # the engine's unstretch: median back, + min, clip
@@ -469,7 +500,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             out = out[..., None]
             stars = None if stars is None else stars[..., None]
     info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}, {dev.type.upper()}, "
-            f"{len(chunks)} tiles, {time.time() - t0:.0f} s")
+            f"{len(chunks)} tiles, {time.time() - t0:.0f} s" + (", L / colour blended" if blend is not None else ""))
     return out, stars, info
 
 
@@ -552,10 +583,11 @@ class _Worker(QThread):
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
+        self.blend = blend                               # Denoise: (luminance amount, colour amount), blended
         self.engine = engine                             # Dark Star: (mono checkpoint, processing path)
         self._cancel = False
 
@@ -570,7 +602,8 @@ class _Worker(QThread):
                 out, stars, info = run_darkstar_engine(path, self.engine[0], ema, img, self.engine[1], use_gpu,
                                                        progress=prog, cancelled=canc)
             else:
-                out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre)
+                out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
+                                             blend=self.blend)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -687,6 +720,24 @@ class AI5DebugDialog(QDialog):
                 sb.setValue(st.value(f"ai5debug/denoise_{key}", dflt, type=float))
                 form.addRow(lab, sb)
                 self.sp.append(sb)
+            self.sp[5].setToolTip("Mode nets (n5 on): 0 = Normal / High freq / Low freq, 1 = Walking (a full denoise "
+                                  "that also removes walking noise).")
+            mrow = QHBoxLayout()                        # the four trained modes of n6 on, as slider settings
+            for lab, vals in (("Normal", (1.0, 1.0, 1.0, 1.0, 0.0)), ("Walking", (1.0, 1.0, 1.0, 1.0, 1.0)),
+                              ("High freq", (1.0, 0.0, 1.0, 0.0, 0.0)), ("Low freq", (0.0, 1.0, 0.0, 1.0, 0.0))):
+                b_mode = QPushButton(lab)
+                b_mode.clicked.connect(lambda _=False, v=vals: self._set_mode(v))
+                mrow.addWidget(b_mode)
+            mrow.addStretch(1)
+            form.addRow("Mode (n6 on):", mrow)
+            self.cb_blend = QCheckBox("L / colour as a blend of what the net removed (mode nets: n5 on)")
+            self.cb_blend.setToolTip(
+                "On: the net is given fine = 1 if either fine slider is above 0, and coarse likewise (Normal 1 1 1 1,\n"
+                "High freq 1 0 1 0, Low freq 0 1 0 1; walking 1 = Walking). The larger luma slider is then the\n"
+                "share of the removed luminance that is taken, the larger colour slider the share of the colour.\n"
+                "Off: the four sliders are given to the net itself, as n1 - n4 were trained.")
+            self.cb_blend.setChecked(st.value("ai5debug/denoise_blend", True, type=bool))
+            form.addRow("", self.cb_blend)
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -728,6 +779,11 @@ class AI5DebugDialog(QDialog):
         fn, _ = QFileDialog.getOpenFileName(self, "AI5 checkpoint", start, "Checkpoints (*.pt *.pth);;All files (*)")
         if fn:
             ed.setText(fn)
+
+    def _set_mode(self, v):
+        for sb, x in zip(self.sp[:4], v[:4]):
+            sb.setValue(x)
+        self.sp[5].setValue(v[4])
 
     def _apply_simple(self):
         s = self.sp_simple.value()
@@ -773,7 +829,7 @@ class AI5DebugDialog(QDialog):
         st.setValue(f"ai5debug/{self.kind}_ckpt", path)
         st.setValue(f"ai5debug/{self.kind}_ema", self.cb_ema.isChecked())
         ctrl = tuple(round(sb.value(), 4) for sb in self.sp)
-        pre = None
+        pre = blend = None
         if self.kind == "sharpen":
             for key, v in zip(("star", "neb", "corr"), ctrl):
                 st.setValue(f"ai5debug/sharpen_{key}", v)
@@ -790,6 +846,11 @@ class AI5DebugDialog(QDialog):
             for key, v in zip(("lum_fine", "lum_coarse", "col_fine", "col_coarse", "scale", "walking", "banding"), ctrl):
                 st.setValue(f"ai5debug/denoise_{key}", v)
             self._dn_shown = ctrl                       # the name shows the scale in px
+            st.setValue("ai5debug/denoise_blend", self.cb_blend.isChecked())
+            if self.cb_blend.isChecked():               # the net gets the mode, L / colour amounts are blended
+                f_on, c_on = float(max(ctrl[0], ctrl[2]) > 0), float(max(ctrl[1], ctrl[3]) > 0)
+                blend = (max(ctrl[0], ctrl[1]), max(ctrl[2], ctrl[3]))
+                ctrl = (f_on, c_on, f_on, c_on) + ctrl[4:]
             sc = math.log(ctrl[4] / DN_SCALE_LO) / math.log(DN_SCALE_HI / DN_SCALE_LO)    # dn_generator.scale_to_ctrl
             ctrl = ctrl[:4] + (round(sc, 4),) + ctrl[5:]
         engine = None
@@ -807,8 +868,9 @@ class AI5DebugDialog(QDialog):
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
+        self._dn_blended = blend is not None
         w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
-                    engine)
+                    engine, blend)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -858,7 +920,7 @@ class AI5DebugDialog(QDialog):
         elif self.kind == "denoise":
             c = self._dn_shown
             name = ("AI5 Denoise debug L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px, walk {5:g}, band {6:g}".format(*c)
-                    + (f" ({step})" if step else ""))
+                    + (", blended" if self._dn_blended else "") + (f" ({step})" if step else ""))
         elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
             name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:

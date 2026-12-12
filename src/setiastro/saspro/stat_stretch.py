@@ -51,18 +51,11 @@ class _StretchWorker(QObject):
 
 
 def _source_float(src) -> np.ndarray | None:
-    """float32 [0,1]-ish copy of a document image (the dialog's source)."""
-    src = np.asarray(src)
-    if src is None or src.size == 0:
-        return None
-    if np.issubdtype(src.dtype, np.integer):
-        scale = 65535.0 if src.dtype.itemsize >= 2 else 255.0
-        return (src.astype(np.float32) / scale).clip(0, 1)
-    f = src.astype(np.float32)
-    mx = float(f.max()) if f.size else 1.0
-    if mx > 5.0:
-        f = f / mx
-    return f
+    """The dialog's source: the same read as every headless Statistical Stretch
+    (ops.apply_result.source_float), so the two cannot drift. Read-only: no copy
+    is made of a float32 image already in range."""
+    from setiastro.saspro.ops.apply_result import source_float
+    return source_float(src)
 
 
 # ── Process console ──────────────────────────────────────────────────────────
@@ -874,7 +867,13 @@ class StatisticalStretchDialog(QDialog):
             hdr_amt = float(p.get("hdr_amount", 0.15))
             self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
             self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            hdr_knee = float(p.get("hdr_knee", 0.75))
+            # no knee in the preset: the dialog's own default, target + 0.10, which
+            # then follows the target as in a freshly opened dialog
+            if "hdr_knee" in p:
+                hdr_knee = float(p["hdr_knee"])
+            else:
+                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
+                self._hdr_knee_user_locked = False
             self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
             self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
 
@@ -959,7 +958,13 @@ class StatisticalStretchDialog(QDialog):
             hdr_amt = float(p.get("hdr_amount", 0.15))
             self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
             self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            hdr_knee = float(p.get("hdr_knee", 0.75))
+            # no knee in the preset: the dialog's own default, target + 0.10, which
+            # then follows the target as in a freshly opened dialog
+            if "hdr_knee" in p:
+                hdr_knee = float(p["hdr_knee"])
+            else:
+                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
+                self._hdr_knee_user_locked = False
             self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
             self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
 

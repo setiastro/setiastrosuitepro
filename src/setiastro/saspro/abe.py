@@ -115,45 +115,8 @@ def _source_float(src) -> np.ndarray | None:
     return src.astype(np.float32, copy=False)
 
 
-def _resample_mask_nn(mask: np.ndarray, out_hw: tuple[int, int]) -> np.ndarray:
-    """Nearest-neighbor resize via integer indexing."""
-    mh, mw = mask.shape[:2]
-    th, tw = out_hw
-    if (mh, mw) == (th, tw):
-        return mask
-    yi = np.linspace(0, mh - 1, th).astype(np.int32)
-    xi = np.linspace(0, mw - 1, tw).astype(np.int32)
-    return mask[yi][:, xi]
-
-
-def _blend_mask_float(processed: np.ndarray, src: np.ndarray, mask) -> np.ndarray:
-    """
-    m*out + (1-m)*src in float [0..1], mono or RGB (ABEDialog's mask blend,
-    with the active mask captured up front). mask=None -> processed unchanged.
-    """
-    if mask is None:
-        return processed
-
-    out = processed.astype(np.float32, copy=False)
-    src = src.astype(np.float32, copy=False)
-
-    # match HxW
-    m = _resample_mask_nn(mask, out.shape[:2])
-
-    # channel reconcile
-    if out.ndim == 2 and src.ndim == 3:
-        out = out[..., None]
-    if src.ndim == 2 and out.ndim == 3:
-        src = src[..., None]
-
-    if out.ndim == 3 and out.shape[2] == 3 and m.ndim == 2:
-        m = m[..., None]
-
-    blended = (m * out + (1.0 - m) * src).astype(np.float32, copy=False)
-    # squeeze back to mono if we expanded
-    if blended.ndim == 3 and blended.shape[2] == 1:
-        blended = blended[..., 0]
-    return np.clip(blended, 0.0, 1.0)
+# ABE's mask blend (clipped to [0, 1]) lives in the tool core, shared with the headless run.
+from setiastro.saspro.tool_cores.abe import _blend_mask_float   # noqa: E402
 
 
 def _prescale_qimage(qimg: QImage, scale):

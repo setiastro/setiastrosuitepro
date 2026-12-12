@@ -45,6 +45,22 @@ calling the core and `ops/apply_result.py`, the legacy `process_cli.py` entry de
 "done" means. `tests/tool_layer/test_core_contract.py`, `test_lazy_tool_cores.py` and
 `test_cores_load_without_qt.py` pick a new tool up from `TOOL_MODULES`.
 
+## One calculation per tool
+
+The dialog's preview, its Apply, Replay, shortcuts, drops, scripts and the `process`
+command run the same function, so their results cannot drift apart:
+
+- Curves: `curves_math.apply_curves(img01, luts)` with LUTs from `curves_math.curve_lut`
+  / `curve_luts` / `curve_lut_from_scene`. Points become a curve by one rule
+  (`curves_preset._points_norm_to_scene`): (0, 0) and (1, 1) are added unless the lowest
+  point sits on the bottom edge (a moved black point) or the highest on the top edge (a
+  moved white point), which is how the editor draws it. A mono image takes K and L* only;
+  a single-curve preset with a colour mode acts as K there (`curves_math.single_curve_key`).
+- ABE: the mask blend, clipped to [0, 1], is `tool_cores.abe._blend_mask_float` for the
+  dialog and the headless run.
+- The other migrated tools: `tool_cores/<tool>.py`'s `core`, called by the dialog and by
+  `run_core_on_document`.
+
 ## The rule
 
 **ToolSpec is the single description of a tool it covers.** The older table in

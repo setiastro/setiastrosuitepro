@@ -26587,3 +26587,120 @@ _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 Curieux des raccourcis clavier? Un aide-mémoire complet se trouve dans le menu Aide.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': "💡 L'aide-mémoire des icônes dans le menu Aide montre d'un coup d'œil chaque icône de la barre d'outils avec sa fonction.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': "Le calque recouvre ce qui est en dessous. L'opacité et le masque règlent dans quelle mesure il est visible.",
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': "Assombrit. Le blanc dans le calque ne change rien; le noir donne du noir. Pour les superpositions qui assombrissent et l'application d'un masque d'étoiles.",
+        'Keeps the darker of the two, channel by channel.': 'Garde le plus sombre des deux, canal par canal.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'Garde le pixel entier (les trois canaux) dont la luminance est la plus faible, si bien que les couleurs ne sont jamais mélangées.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': "Assombrit et ajoute du contraste: plus le calque est sombre, plus il brûle l'image en dessous. Approfondit les ombres; les valeurs sont vite écrêtées au noir.",
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': "Éclaircit. Le noir dans le calque ne change rien; le blanc donne du blanc. N'écrête jamais. La méthode habituelle pour remettre un calque d'étoiles seules sur une image sans étoiles.",
+        'Keeps the brighter of the two, channel by channel.': 'Garde le plus clair des deux, canal par canal.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'Garde le pixel entier (les trois canaux) dont la luminance est la plus élevée, si bien que les couleurs ne sont jamais mélangées.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': "Éclaircit fortement: plus le calque est clair, plus il relève l'image en dessous. Les valeurs sont vite écrêtées au blanc; pour renforcer les hautes lumières.",
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': "Additionne les deux. Tout ce qui dépasse 1 est écrêté au blanc; « Relativistic Addition » l'évite.",
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'Additionne les deux sans écrêtage: la somme approche 1 sans jamais le dépasser. Pour ajouter du Hα ou un autre signal par-dessus sans saturer les cœurs.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': "Ajoute du contraste, piloté par l'image en dessous: on applique « Multiply » à sa moitié sombre et « Screen » à sa moitié claire. Un calque gris moyen ne change rien.",
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': 'Un « Overlay » plus doux: les valeurs du calque au-dessus de 0.5 éclaircissent, en dessous de 0.5 assombrissent, et 0.5 ne change rien. Pour les calques de texture et de contraste.',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Comme « Overlay », mais piloté par le calque: on applique « Multiply » à sa moitié sombre et « Screen » à sa moitié claire. Un calque gris moyen ne change rien.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'Les parties sombres du calque remplacent les pixels plus clairs en dessous, les parties claires remplacent les plus sombres, et le gris moyen ne change rien. Pour remplacer sélectivement les ombres ou les hautes lumières.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': "L'écart entre les deux; là où ils correspondent, le résultat est noir. Pour vérifier l'alignement et révéler les gradients.",
+        'Like Difference, but small differences sink toward black and large ones stand out.': "Comme « Difference », mais les petites différences s'enfoncent vers le noir et les grandes ressortent.",
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': "Un « Difference » plus doux et moins contrasté. Un calque noir ne change rien; un calque blanc inverse l'image sous lui.",
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': "Blanc là où la somme des deux vaut 1, plus sombre à mesure que leur somme s'éloigne de 1. Un calque noir ne change rien.",
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'Retire le calque; tout ce qui descend sous 0 est écrêté au noir. Pour supprimer un gradient additif ou un piédestal.',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': "Divise par le calque; tout ce qui dépasse 1 est écrêté au blanc. Pour le flat-fielding et la correction d'un éclairage inégal.",
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'La différence, centrée sur le gris moyen: montre ce que le calque retire. Pour extraire un gradient sous forme de carte à examiner.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'Ajoute le calque autour du gris moyen, ce qui annule « Grain Extract ». Pour remettre en place un calque extrait.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': "La moyenne des deux. À 100 % d'opacité, c'est la même chose que « Normal » à 50 %.",
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': "La racine carrée du produit: intermédiaire entre « Multiply » et « Average », et noire partout où l'un des deux est noir.",
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'Garde la couleur du dessous et prend la luminance de ce calque: chaque canal de a, relevé de p, est multiplié par le même facteur, de sorte que la luminance du pixel devient celle du calque. Pour le LRGB: placez une L plus nette sur une image couleur.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": "Garde la luminance du dessous et prend la couleur de ce calque: le calque est ramené à la luminance de l'image en dessous. Pour coloriser une image mono.",
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': "Fusionne selon la luminosité du dessous: les parties sombres gardent l'image en dessous, les parties claires prennent le calque, avec une transition douce en S au niveau du Centre (c); Intensité (k) en règle la netteté. Pour placer des cœurs d'étoiles en pose courte sur des cœurs gonflés.",
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': "a = l'image sous ce calque, s = ce calque, chaque canal de 0 à 1. Y = luminance, ε = 0.000001, clip maintient le résultat entre 0 et 1.",
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': "Ouvrir la page d'aide sur ce mode de fusion: son équation et ce qu'il fait. Tant que cette page est ouverte, elle suit le mode que vous choisissez.",
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': "Survolez un mode dans la liste ouverte pour voir son équation; ƒx ouvre le mode sélectionné dans la page d'aide.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': "Cette image est mono: elle n'a donc pas de couleur à ajuster. SatChroma s'applique aux images couleur (RGB).",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'Assombrit plus que « Multiply »: additionne les deux et soustrait 1. Le blanc dans le calque ne change rien; tout ce qui descend sous 0 est écrêté au noir.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": '« Color Burn » pour la moitié sombre du calque, « Color Dodge » pour sa moitié claire: une forte hausse du contraste. Un calque gris moyen ne change rien; les valeurs sont vite écrêtées aux deux extrémités.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": "Ajoute deux fois l'écart du calque par rapport au gris moyen: les valeurs du calque au-dessus de 0.5 éclaircissent, en dessous de 0.5 assombrissent, et 0.5 ne change rien. Effet fort; écrête aux deux extrémités.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': "Non alignée: « Aligner les étoiles » n'a trouvé aucune correspondance d'étoiles avec l'image de référence, cette image est donc affichée telle que capturée.",
+        'Align Stars': 'Aligner les étoiles',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': "Aligne chaque image sur celle affichée, pour qu'une vue agrandie reste sur les mêmes étoiles pendant le blink. Cliquez d'abord sur l'image de référence. Pour en changer, désactivez cette option, cliquez sur une autre image et réactivez-la.\n\nUtilise les positions d'étoiles mesurées par les métriques des images, et les mesure d'abord si ce n'est pas encore fait. Une image dont les étoiles ne correspondent pas est affichée telle que capturée et listée en italique.\n\nNe change que l'affichage (Exporter Vidéo compris): métriques, marquages, déplacements et envoi vers l'empilement utilisent les images telles que capturées.",
+        'Matching stars…': 'Mise en correspondance des étoiles…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': "Cliquez d'abord sur l'image de référence: « Aligner les étoiles » aligne toutes les autres images sur elle.",
+        'Align Stars cancelled.': '« Aligner les étoiles » annulé.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': "« Aligner les étoiles » est désactivé: un nouveau lot d'images a été chargé. Cliquez sur l'image de référence et réactivez-le.",
+        '{0} is the frame the others are aligned to.': "{0} est l'image sur laquelle les autres sont alignées.",
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': "Trop peu d'étoiles trouvées dans {0} pour s'y aligner. Cliquez sur une image avec plus d'étoiles, puis de nouveau sur « Aligner les étoiles ».",
+        'Aligned all {0} frames to {1}.': 'Les {0} images ont toutes été alignées sur {1}.',
+        'Aligned to {0}.': 'Alignée sur {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Non alignée: ses étoiles ne correspondent pas à celles de {0}. Affichée telle que capturée.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': "{0} images sur {1} alignées sur {2}. L'autre image n'a aucune correspondance d'étoiles: elle est affichée telle que capturée et listée en italique.",
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': "{0} images sur {1} alignées sur {2}. Les {3} autres n'ont aucune correspondance d'étoiles: elles sont affichées telles que capturées et listées en italique.",
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': "Non alignée: « Aligner les étoiles » n'a trouvé aucune correspondance d'étoiles avec l'image de référence, cette image est donc affichée telle que capturée.",
+        'Align Stars': 'Aligner les étoiles',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': "Aligne chaque image sur celle affichée, pour qu'une vue agrandie reste sur les mêmes étoiles pendant le blink. Cliquez d'abord sur l'image de référence. Pour en changer, désactivez cette option, cliquez sur une autre image et réactivez-la.\n\nUtilise les positions d'étoiles mesurées par les métriques des images, et les mesure d'abord si ce n'est pas encore fait. Une image dont les étoiles ne correspondent pas est affichée telle que capturée et listée en italique.\n\nNe change que l'affichage (Exporter Vidéo compris): métriques, marquages, déplacements et envoi vers l'empilement utilisent les images telles que capturées.",
+        'Matching stars…': 'Mise en correspondance des étoiles…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': "Cliquez d'abord sur l'image de référence: « Aligner les étoiles » aligne toutes les autres images sur elle.",
+        'Align Stars cancelled.': '« Aligner les étoiles » annulé.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': "« Aligner les étoiles » est désactivé: un nouveau lot d'images a été chargé. Cliquez sur l'image de référence et réactivez-le.",
+        '{0} is the frame the others are aligned to.': "{0} est l'image sur laquelle les autres sont alignées.",
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': "Trop peu d'étoiles trouvées dans {0} pour s'y aligner. Cliquez sur une image avec plus d'étoiles, puis de nouveau sur « Aligner les étoiles ».",
+        'Aligned all {0} frames to {1}.': 'Les {0} images ont toutes été alignées sur {1}.',
+        'Aligned to {0}.': 'Alignée sur {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Non alignée: ses étoiles ne correspondent pas à celles de {0}. Affichée telle que capturée.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': "{0} images sur {1} alignées sur {2}. L'autre image n'a aucune correspondance d'étoiles: elle est affichée telle que capturée et listée en italique.",
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': "{0} images sur {1} alignées sur {2}. Les {3} autres n'ont aucune correspondance d'étoiles: elles sont affichées telles que capturées et listées en italique.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

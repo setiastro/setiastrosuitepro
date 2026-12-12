@@ -68,7 +68,7 @@ def resolve_params(preset: dict | None) -> dict:
         # degree 0 (RBF-only) is allowed, to match the dialog
         "degree": int(np.clip(p.get("degree", 2), 0, 6)),
         "samples": int(np.clip(p.get("samples", 120), 20, 100000)),
-        "downsample": int(np.clip(p.get("downsample", 6), 1, 64)),
+        "downsample": int(np.clip(p.get("downsample", 4), 1, 64)),
         "patch": int(np.clip(p.get("patch", 15), 5, 151)),
         "rbf": bool(p.get("rbf", True)),
         "rbf_smooth": float(p.get("rbf_smooth", 1.0)),     # dialog default = 100 x 0.01 = 1.0
@@ -535,6 +535,38 @@ def _resample_mask(mask: np.ndarray, out_hw: tuple[int,int]) -> np.ndarray:
     xi = np.linspace(0, mw - 1, tw).astype(np.int32)
     return mask[yi][:, xi]
 
+
+def _blend_mask_float(processed: np.ndarray, src: np.ndarray, mask) -> np.ndarray:
+    """
+    m*out + (1-m)*src in float [0..1], mono or RGB, clipped to [0, 1]: ABE's mask
+    blend, used by the dialog (preview and Apply) and the headless run alike.
+    mask=None -> processed unchanged.
+    """
+    if mask is None:
+        return processed
+
+    out = processed.astype(np.float32, copy=False)
+    src = src.astype(np.float32, copy=False)
+
+    # match HxW
+    m = _resample_mask(mask, out.shape[:2])
+
+    # channel reconcile
+    if out.ndim == 2 and src.ndim == 3:
+        out = out[..., None]
+    if src.ndim == 2 and out.ndim == 3:
+        src = src[..., None]
+
+    if out.ndim == 3 and out.shape[2] == 3 and m.ndim == 2:
+        m = m[..., None]
+
+    blended = (m * out + (1.0 - m) * src).astype(np.float32, copy=False)
+    # squeeze back to mono if we expanded
+    if blended.ndim == 3 and blended.shape[2] == 1:
+        blended = blended[..., 0]
+    return np.clip(blended, 0.0, 1.0)
+
+
 def _doc_image_float01(doc) -> np.ndarray | None:
     img = getattr(doc, "image", None)
     if img is None:
@@ -588,9 +620,14 @@ def run_on_document(main_window, doc, preset: dict | None = None) -> None:
     mask, mid, mname = _active_mask_layer(doc)
     tc = ToolContext(log=_log, settings={"mask_meta": (mid, mname)})
     out = core(src01, p, tc)
-    if mask is not None:
-        mask = _resample_mask(mask, out.shape[:2])
-    apply_result(doc, out, spec=SPEC, params=params, base=src01, mask=mask, tc=tc, masked=bool(mid))
+    if out is not None and mask is not None:
+        # the dialog's Apply: a colour result for a mono document is squeezed, then
+        # blended toward the source and clipped to [0, 1]
+        src_mono = src01.ndim == 2 or (src01.ndim == 3 and src01.shape[2] == 1)
+        if out.ndim == 3 and out.shape[2] == 3 and src_mono:
+            out = out[..., 0]
+        out = _blend_mask_float(out, src01, mask)
+    apply_result(doc, out, spec=SPEC, params=params, tc=tc, masked=bool(mid))
 
     bg = tc.info.get("background")
     if params["make_background_doc"] and bg is not None:

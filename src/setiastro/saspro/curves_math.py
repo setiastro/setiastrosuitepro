@@ -1,5 +1,12 @@
 """Pure array math for the Curves tool (LUT application, colour-space fallbacks,
-console description). No Qt."""
+console description). No Qt.
+
+THE Curves calculation lives here, once: `curve_lut` / `curve_luts` build the
+lookup tables from normalized points, `curves_image01` reads an image the way
+Curves always has, and `apply_curves` runs every curve in one pass. The dialog's
+preview and Apply, Replay, presets, shortcuts, drops, scripts and the command
+line all call these, so the results cannot drift apart. Do not add a second copy.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -167,6 +174,158 @@ def describe_curves(modes: dict, is_mono: bool, mask_name: str | None = None) ->
         detail(*lines)
     except Exception:
         pass
+
+
+# ── The one Curves calculation ───────────────────────────────────────────────
+
+CURVE_KEYS = ("K", "R", "G", "B", "L*", "a*", "b*", "Chroma", "Saturation")
+LUT_SIZE = 65536
+MONO_KEYS = ("K", "L*")      # the curves a mono image takes (apply_curves ignores the rest)
+
+
+def single_curve_key(key: str, mono: bool) -> str:
+    """The channel a single-curve preset (one mode + one curve) acts on. A mono
+    image has only K and L*, so a colour-channel curve is taken as K there.
+    Headless runs and the dialog opened with that preset both use this."""
+    return key if (not mono or key in MONO_KEYS) else "K"
+
+
+def is_identity_points(pts) -> bool:
+    """A straight line from (0,0) to (1,1): the curve that changes nothing."""
+    try:
+        return (isinstance(pts, (list, tuple)) and len(pts) == 2
+                and tuple(map(float, pts[0])) == (0.0, 0.0)
+                and tuple(map(float, pts[1])) == (1.0, 1.0))
+    except Exception:
+        return False
+
+
+def curve_lut_from_scene(pts_scene, size: int = LUT_SIZE) -> np.ndarray:
+    """LUT (float32, 0..1) of the curve through scene points (x 0..360 left to right,
+    y 0..360 top to bottom): monotone cubic (PCHIP), extrapolated past the end points
+    and clipped, exactly as the editor draws it."""
+    if len(pts_scene) < 2:
+        return np.linspace(0.0, 1.0, size, dtype=np.float32)
+    xs = np.array([p[0] for p in pts_scene], dtype=np.float64)
+    ys = np.array([p[1] for p in pts_scene], dtype=np.float64)
+    if np.any(np.diff(xs) <= 0):
+        xs += np.linspace(0, 1e-3, len(xs), dtype=np.float64)
+    ys = 360.0 - ys
+    inp = np.linspace(0.0, 360.0, size, dtype=np.float64)
+    try:
+        from scipy.interpolate import PchipInterpolator
+        out = PchipInterpolator(xs, ys, extrapolate=True)(inp)
+    except Exception:
+        out = np.interp(inp, xs, ys)
+    return np.clip(out / 360.0, 0.0, 1.0).astype(np.float32)
+
+
+def curve_lut(points_norm, size: int = LUT_SIZE) -> np.ndarray:
+    """LUT (float32, 0..1) of a curve given as normalized (x, y) points."""
+    from setiastro.saspro.curves_preset import _points_norm_to_scene
+    return curve_lut_from_scene(_points_norm_to_scene(points_norm), size)
+
+
+def curve_luts(modes: dict, size: int = LUT_SIZE) -> dict:
+    """{channel key: LUT} for every curve that is not a straight line. Straight
+    lines are left out: they change nothing, and a LUT would still floor 32-bit
+    values onto its 16-bit grid."""
+    return {k: curve_lut(pts, size) for k, pts in (modes or {}).items()
+            if pts and len(pts) >= 2 and not is_identity_points(pts)}
+
+
+def curves_image01(img) -> np.ndarray:
+    """How Curves reads an image: integers divided by their type's maximum, floats
+    divided by their maximum when it is above 1, float32 out (no copy when the
+    image is already float32 in range)."""
+    arr = np.asarray(img)
+    if arr.dtype.kind in "ui":
+        return arr.astype(np.float32) / np.float32(np.iinfo(arr.dtype).max)
+    if arr.dtype.kind == "f":
+        mx = float(arr.max()) if arr.size else 1.0
+        if mx > 1.0:
+            return (arr / mx).astype(np.float32)
+        return arr.astype(np.float32, copy=False)
+    return arr.astype(np.float32, copy=False)
+
+
+def apply_curves(img01: np.ndarray, luts: dict) -> np.ndarray:
+    """Every curve in one pass: K, then R/G/B (each composed with K), then
+    L*/a*/b*/Chroma in one Lab round trip, then Saturation. A mono image takes K
+    and L* (L* through the Lab lightness of the value); the colour curves do not
+    apply to it. Returns a new float32 array in [0, 1] with img01's layout."""
+    out = img01
+    if out.ndim == 3 and out.shape[2] == 1:
+        return apply_curves(out[..., 0], luts)[..., None]
+
+    if out.ndim == 2:
+        lutK = luts.get("K")
+        if lutK is not None:
+            out = _np_apply_lut_channel(out, lutK)
+        lutL = luts.get("L*")
+        if lutL is not None:
+            # Y is the mono value (already in [0,1]); Yn = 1, so Y/Yn == Y.
+            # Convert to L*, curve on L*/100, invert.
+            Y = np.clip(out.astype(np.float32, copy=False), 0.0, 1.0)
+            fy = _f_lab_np(Y / _Yn)
+            Ln = np.clip((116.0 * fy - 16.0) / 100.0, 0.0, 1.0)
+            Ln = _np_apply_lut_channel(Ln, lutL)
+            fy_new = ((Ln * 100.0) + 16.0) / 116.0
+            out = np.clip(_Yn * _f_lab_inv_np(fy_new), 0.0, 1.0)
+        return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+    def _compose(a, b):
+        if a is None:
+            return b
+        if b is None:
+            return a
+        N = len(a)
+        return b[np.clip((a * (N - 1)).astype(np.int32), 0, N - 1)]
+
+    lutK = luts.get("K")
+    lutR = _compose(lutK, luts.get("R"))
+    lutG = _compose(lutK, luts.get("G"))
+    lutB = _compose(lutK, luts.get("B"))
+
+    if lutR is None and lutG is None and lutB is None and lutK is not None:
+        out = _np_apply_lut_rgb(out, lutK)
+    else:
+        out = out.copy()
+        for ci, lut in ((0, lutR), (1, lutG), (2, lutB)):
+            if lut is not None:
+                out[..., ci] = _np_apply_lut_channel(out[..., ci], lut)
+            elif lutK is not None:
+                out[..., ci] = _np_apply_lut_channel(out[..., ci], lutK)
+
+    if any(k in luts for k in ("L*", "a*", "b*", "Chroma")):
+        lab = _np_xyz_to_lab(_np_rgb_to_xyz(out))
+        if "L*" in luts:
+            L = np.clip(lab[..., 0] / 100.0, 0.0, 1.0)
+            lab[..., 0] = _np_apply_lut_channel(L, luts["L*"]) * 100.0
+        if "a*" in luts:
+            an = np.clip((lab[..., 1] + 128.0) / 255.0, 0.0, 1.0)
+            lab[..., 1] = _np_apply_lut_channel(an, luts["a*"]) * 255.0 - 128.0
+        if "b*" in luts:
+            bn = np.clip((lab[..., 2] + 128.0) / 255.0, 0.0, 1.0)
+            lab[..., 2] = _np_apply_lut_channel(bn, luts["b*"]) * 255.0 - 128.0
+        if "Chroma" in luts:
+            a = lab[..., 1]
+            b = lab[..., 2]
+            C = np.sqrt(a * a + b * b)
+            Cn = np.clip(C / 200.0, 0.0, 1.0)
+            Cnew = _np_apply_lut_channel(Cn, luts["Chroma"]) * 200.0
+            ratio = np.divide(Cnew, C, out=np.ones_like(Cnew), where=(C > 0))
+            lab[..., 1] = a * ratio
+            lab[..., 2] = b * ratio
+        out = _np_xyz_to_rgb(_np_lab_to_xyz(lab))
+
+    if "Saturation" in luts:
+        hsv = _np_rgb_to_hsv(out)
+        S = np.clip(hsv[..., 1], 0.0, 1.0)
+        hsv[..., 1] = _np_apply_lut_channel(S, luts["Saturation"])
+        out = _np_hsv_to_rgb(hsv)
+
+    return np.clip(out, 0.0, 1.0).astype(np.float32)
 
 
 def _apply_mode_any(img01: np.ndarray, mode: str, lut01: np.ndarray) -> np.ndarray:

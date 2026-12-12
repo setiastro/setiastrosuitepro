@@ -9214,6 +9214,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Clicca un frame nell'elenco per visualizzarlo. Premi F per segnalarlo o rimuovere la segnalazione; Spazio avvia e mette in pausa.
 Clic destro su un frame per rinominare, spostare, eliminare e altro, o su un'intestazione per farlo su tutti i suoi frame.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Non allineato: «Allinea stelle» non ha trovato corrispondenze tra le stelle di questo frame e quelle del frame di riferimento, quindi viene mostrato così come è stato ripreso.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Allinea stelle</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Allinea ogni frame a quello sullo schermo, così una vista ingrandita resta sulle stesse stelle durante il blink. Prima clicca il frame a cui allineare. Per cambiarlo, disattiva questa opzione, clicca un altro frame e riattivala.
+
+Usa le posizioni delle stelle misurate dalle metriche dei frame, e le misura prima se non è ancora stato fatto. Un frame le cui stelle non corrispondono viene mostrato così come è stato ripreso ed elencato in corsivo.
+
+Cambia solo ciò che vedi (Esporta Video compreso): metriche, segnalazioni, spostamenti e invio allo Stacking usano i frame così come sono stati ripresi.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Confronto delle stelle…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Clicca prima il frame a cui allineare: «Allinea stelle» allinea a esso tutti gli altri frame.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Allinea stelle» annullato.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Allinea stelle» è disattivato: è stato caricato un nuovo set di frame. Clicca il frame a cui allineare e riattivalo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} è il frame a cui sono allineati gli altri.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Troppo poche stelle trovate in {0} per allinearvi gli altri frame. Clicca un frame con più stelle, poi di nuovo «Allinea stelle».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Tutti i {0} frame allineati a {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Allineato a {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Non allineato: le sue stelle non corrispondono a quelle di {0}. Mostrato così come è stato ripreso.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Allineati {0} di {1} frame a {2}. L'altro frame non ha corrispondenze tra le stelle: viene mostrato così come è stato ripreso ed elencato in corsivo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Allineati {0} di {1} frame a {2}. Gli altri {3} non hanno corrispondenze tra le stelle: vengono mostrati così come sono stati ripresi ed elencati in corsivo.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -11286,6 +11350,70 @@ Clic destro su un frame nell'elenco per rinominare, spostare, eliminare e altro.
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Clicca un frame nell'elenco per visualizzarlo. Premi F per segnalarlo o rimuovere la segnalazione; Spazio avvia e mette in pausa.
 Clic destro su un frame per rinominare, spostare, eliminare e altro, o su un'intestazione per farlo su tutti i suoi frame.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Non allineato: «Allinea stelle» non ha trovato corrispondenze tra le stelle di questo frame e quelle del frame di riferimento, quindi viene mostrato così come è stato ripreso.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Allinea stelle</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Allinea ogni frame a quello sullo schermo, così una vista ingrandita resta sulle stesse stelle durante il blink. Prima clicca il frame a cui allineare. Per cambiarlo, disattiva questa opzione, clicca un altro frame e riattivala.
+
+Usa le posizioni delle stelle misurate dalle metriche dei frame, e le misura prima se non è ancora stato fatto. Un frame le cui stelle non corrispondono viene mostrato così come è stato ripreso ed elencato in corsivo.
+
+Cambia solo ciò che vedi (Esporta Video compreso): metriche, segnalazioni, spostamenti e invio allo Stacking usano i frame così come sono stati ripresi.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Confronto delle stelle…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Clicca prima il frame a cui allineare: «Allinea stelle» allinea a esso tutti gli altri frame.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Allinea stelle» annullato.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Allinea stelle» è disattivato: è stato caricato un nuovo set di frame. Clicca il frame a cui allineare e riattivalo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} è il frame a cui sono allineati gli altri.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Troppo poche stelle trovate in {0} per allinearvi gli altri frame. Clicca un frame con più stelle, poi di nuovo «Allinea stelle».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Tutti i {0} frame allineati a {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Allineato a {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Non allineato: le sue stelle non corrispondono a quelle di {0}. Mostrato così come è stato ripreso.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Allineati {0} di {1} frame a {2}. L'altro frame non ha corrispondenze tra le stelle: viene mostrato così come è stato ripreso ed elencato in corsivo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Allineati {0} di {1} frame a {2}. Gli altri {3} non hanno corrispondenze tra le stelle: vengono mostrati così come sono stati ripresi ed elencati in corsivo.</translation>
     </message>
   </context>
   <context>
@@ -56500,6 +56628,14 @@ Carta disegnata: una carta stellare vettoriale (SVG / PDF / PNG / nuova immagine
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Nasconde questo suggerimento. Ne verrà mostrato un altro al prossimo avvio di SASpro.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Curioso delle scorciatoie da tastiera? C'è un riepilogo completo nel menu Aiuto.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 Il riepilogo icone nel menu Aiuto mostra a colpo d'occhio ogni icona della barra strumenti con la sua funzione.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -61170,6 +61306,142 @@ Le loro viste sorgente restano aperte.</translation>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Aggiungi prima un livello (Aggiungi livello, o trascina la scheda ⧉ di un'immagine sull'elenco), poi Maiusc+trascina la scheda ⧉ dell'immagine maschera su quel livello.</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>Il livello copre ciò che sta sotto. L'opacità e la maschera stabiliscono quanto se ne vede.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Scurisce. Il bianco nel livello non cambia nulla; il nero rende nero. Per livelli che scuriscono e per applicare una maschera stellare.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Mantiene il più scuro dei due, canale per canale.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Mantiene il pixel intero (tutti e tre i canali) con la luminanza più bassa, quindi i colori non vengono mai mescolati.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Scurisce e aggiunge contrasto: più il livello è scuro, più brucia l'immagine sottostante. Approfondisce le ombre; i valori vengono presto tagliati al nero.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Schiarisce. Il nero nel livello non cambia nulla; il bianco rende bianco. Non taglia mai i valori. Il modo abituale per rimettere un livello di sole stelle su un'immagine starless.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Mantiene il più chiaro dei due, canale per canale.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Mantiene il pixel intero (tutti e tre i canali) con la luminanza più alta, quindi i colori non vengono mai mescolati.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Schiarisce con forza: più il livello è chiaro, più solleva l'immagine sottostante. I valori vengono presto tagliati al bianco; per esaltare le alte luci.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Somma i due. Ciò che supera 1 viene tagliato al bianco; Relativistic Addition lo evita.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Somma i due senza tagliare i valori: la somma si avvicina a 1 ma non lo supera mai. Per aggiungere Hα o altro segnale sopra senza bruciare i nuclei.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Aggiunge contrasto, guidato dall'immagine sottostante: nella sua metà scura si applica Multiply, in quella chiara Screen. Un livello grigio medio non cambia nulla.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Un Overlay più delicato: i valori del livello sopra 0.5 schiariscono, sotto 0.5 scuriscono, e 0.5 non cambia nulla. Per livelli di texture e di contrasto.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Come Overlay, ma guidato dal livello: nella sua metà scura si applica Multiply, in quella chiara Screen. Un livello grigio medio non cambia nulla.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Le parti scure del livello sostituiscono i pixel sottostanti più chiari, quelle chiare sostituiscono quelli più scuri, e il grigio medio non cambia nulla. Per sostituire selettivamente ombre o alte luci.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Quanto differiscono i due; dove corrispondono è nero. Per verificare l'allineamento e far emergere i gradienti.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Come Difference, ma le piccole differenze sprofondano verso il nero e quelle grandi risaltano.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Un Difference più morbido e meno contrastato. Un livello nero non cambia nulla; un livello bianco inverte l'immagine sotto di esso.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Bianco dove la somma dei due vale 1, più scuro quanto più la loro somma si allontana da 1. Un livello nero non cambia nulla.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Sottrae il livello; ciò che scende sotto 0 viene tagliato al nero. Per rimuovere un gradiente additivo o un piedistallo.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Divide per il livello; ciò che supera 1 viene tagliato al bianco. Per il flat-fielding e la correzione di un'illuminazione non uniforme.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>La differenza, centrata sul grigio medio: mostra ciò che il livello toglie. Per estrarre un gradiente come mappa da esaminare.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Aggiunge il livello attorno al grigio medio, annullando Grain Extract. Per reinserire un livello estratto.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>La media dei due. Al 100 % di opacità equivale a Normal al 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>La radice quadrata del prodotto: sta tra Multiply e Average, ed è nera ovunque uno dei due sia nero.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Mantiene il colore sottostante e prende la luminanza di questo livello: ogni canale di a, sollevato di p, viene moltiplicato per lo stesso fattore, così la luminanza del pixel diventa quella del livello. Per LRGB: metti una L più nitida su un'immagine a colori.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Mantiene la luminanza sottostante e prende il colore di questo livello: il livello viene scalato alla luminanza dell'immagine sottostante. Per colorare un'immagine mono.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Fonde in base alla luminosità sottostante: le parti scure mantengono l'immagine sottostante, quelle chiare prendono il livello, con un passaggio morbido a forma di S in corrispondenza di Centro (c); Intensità (k) stabilisce quanto è netto. Per mettere nuclei stellari da pose brevi sopra quelli gonfi.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = l'immagine sotto questo livello, s = questo livello, ogni canale da 0 a 1. Y = luminanza, ε = 0.000001, clip mantiene il risultato tra 0 e 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Apre la pagina di aiuto su questa modalità di fusione: la sua equazione e cosa fa. Finché la pagina è aperta, segue la modalità che scegli.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Passa il mouse su una modalità nell'elenco aperto per vederne l'equazione; ƒx apre la modalità selezionata nella pagina di aiuto.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Scurisce più di Multiply: somma i due e sottrae 1. Il bianco nel livello non cambia nulla; ciò che scende sotto 0 viene tagliato al nero.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn per la metà scura del livello, Color Dodge per quella chiara: un forte aumento del contrasto. Un livello grigio medio non cambia nulla; i valori vengono presto tagliati a entrambi gli estremi.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Aggiunge il doppio della distanza del livello dal grigio medio: i valori del livello sopra 0.5 schiariscono, sotto 0.5 scuriscono, e 0.5 non cambia nulla. Effetto forte; taglia a entrambi gli estremi.</translation>
     </message>
   </context>
   <context>
@@ -80160,6 +80432,10 @@ Croma (Lab): regola l'intensità percettiva del colore — minore spostamento di
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Trascina la linea gialla sull'anteprima per confrontare prima e dopo. La rotellina fa lo zoom, il trascinamento sposta la vista, il doppio clic adatta.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Questa immagine è mono, quindi non ha colore da regolare. SatChroma lavora su immagini a colori (RGB).</translation>
     </message>
   </context>
   <context>

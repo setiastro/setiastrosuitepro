@@ -8850,6 +8850,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
 Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Panga Nyota</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.
+
+Hutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.
+
+Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Inalinganisha nyota…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"Panga Nyota" imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} ndiyo fremu ambayo nyingine zimepangwa nayo.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Fremu zote {0} zimepangwa na {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Imepangwa na {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10886,6 +10950,70 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
 Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Panga Nyota</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.
+
+Hutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.
+
+Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Inalinganisha nyota…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"Panga Nyota" imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} ndiyo fremu ambayo nyingine zimepangwa nayo.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Fremu zote {0} zimepangwa na {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Imepangwa na {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
     </message>
   </context>
   <context>
@@ -52871,6 +52999,14 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Ficha kidokezo hiki. Kingine huonekana wakati ujao SASpro inapoanza.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Una hamu ya kujua njia za mkato za kibodi? Kuna cheat sheet kamili chini ya menyu ya Msaada.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 Icon Cheat Sheet chini ya menyu ya Msaada huonyesha kila ikoni ya upau wa zana na kazi yake kwa haraka.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -57541,6 +57677,142 @@ Mionekano yao ya chanzo hubaki wazi.</translation>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Ongeza tabaka kwanza (Ongeza Tabaka, au vuta kichupo cha ⧉ cha picha hadi kwenye orodha), kisha Shift+vuta kichupo cha ⧉ cha picha ya maski hadi kwenye tabaka hilo.</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>Tabaka hufunika kilicho chini. Uangavu na maski huamua kiasi chake kinachoonekana.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Hutia giza. Nyeupe katika tabaka haibadilishi chochote; nyeusi hutoa nyeusi. Kwa tabaka za juu zinazotia giza na kwa kutumia maski ya nyota.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Huhifadhi thamani yenye giza zaidi kati ya hizo mbili, chaneli kwa chaneli.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mdogo zaidi, hivyo rangi hazichanganywi kamwe.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Hutia giza na kuongeza utofautishaji: kadiri tabaka linavyokuwa na giza zaidi, ndivyo linavyoichoma zaidi picha iliyo chini. Huongeza kina cha vivuli; hukatwa kuwa nyeusi haraka.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Hung'arisha. Nyeusi katika tabaka haibadilishi chochote; nyeupe hutoa nyeupe. Matokeo hayakatwi kamwe. Njia ya kawaida ya kurudisha tabaka la nyota pekee juu ya picha isiyo na nyota.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Huhifadhi thamani angavu zaidi kati ya hizo mbili, chaneli kwa chaneli.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mkubwa zaidi, hivyo rangi hazichanganywi kamwe.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Hung'arisha kwa nguvu: kadiri tabaka linavyokuwa angavu zaidi, ndivyo linavyoiinua zaidi picha iliyo chini. Hukatwa kuwa nyeupe haraka; kwa kuimarisha sehemu angavu.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Hujumlisha hizo mbili. Chochote zaidi ya 1 hukatwa kuwa nyeupe; Relativistic Addition huepuka hilo.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Hujumlisha hizo mbili bila kukata: jumla hukaribia 1 lakini haipiti kamwe. Kwa kuongeza Hα au ishara nyingine juu bila kufanya viini viwe vyeupe kabisa.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Huongeza utofautishaji, ikiongozwa na picha iliyo chini: nusu yake yenye giza huchanganywa kwa Multiply na nusu yake angavu kwa Screen. Tabaka la kijivu cha kati halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Toleo laini zaidi la Overlay: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Kwa tabaka za umbile na utofautishaji.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Kama Overlay, lakini huongozwa na tabaka badala yake: nusu yake yenye giza hutumia Multiply, nusu yake angavu hutumia Screen. Tabaka la kijivu cha kati halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Sehemu zenye giza za tabaka huchukua nafasi ya pikseli angavu zaidi zilizo chini, sehemu angavu huchukua nafasi ya zenye giza zaidi, na kijivu cha kati hakibadilishi chochote. Kwa kubadilisha vivuli au sehemu angavu kwa kuchagua.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Jinsi hizo mbili zinavyotofautiana; pale zinapolingana, huwa nyeusi. Kwa kukagua upangiliaji na kufichua gradient.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Kama Difference, lakini tofauti ndogo huzama kuelekea nyeusi na kubwa hujitokeza wazi.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Toleo laini zaidi la Difference lenye utofautishaji mdogo. Tabaka jeusi halibadilishi chochote; tabaka jeupe hugeuza kinyume picha iliyo chini yake.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Nyeupe pale jumla ya hizo mbili ni 1, na giza zaidi kadiri jumla hiyo inavyokuwa mbali na 1. Tabaka jeusi halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Hutoa tabaka kutoka kwa kilicho chini; chochote chini ya 0 hukatwa kuwa nyeusi. Kwa kuondoa gradient au pedestal iliyoongezwa.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Hugawanya kwa tabaka; chochote zaidi ya 1 hukatwa kuwa nyeupe. Kwa flat-fielding na kurekebisha mwangaza usio sawa.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>Tofauti, yenye kitovu kwenye kijivu cha kati: huonyesha kile ambacho tabaka huondoa. Kwa kutoa gradient kama ramani ya kukagua.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Hujumlisha tabaka kuzunguka kijivu cha kati, jambo ambalo hutendua Grain Extract. Kwa kurudisha tabaka lililotolewa.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>Wastani wa hizo mbili. Kwenye uangavu wa 100 % ni sawa na Normal kwenye 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>Kipeuo cha pili cha zao lao: kati ya Multiply na Average, na nyeusi popote ambapo mojawapo ni nyeusi.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Huhifadhi rangi iliyo chini na huchukua mwangaza wa tabaka hili: kila chaneli ya a, ikiinuliwa kwa p, huzidishwa kwa kizidisho kilekile, hivyo mwangaza wa pikseli huwa ule wa tabaka. Kwa LRGB: weka L kali zaidi juu ya picha ya rangi.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Huhifadhi mwangaza ulio chini na huchukua rangi ya tabaka hili: tabaka hurekebishwa kulingana na mwangaza wa picha iliyo chini. Kwa kutia rangi picha ya mono.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Huchanganya kulingana na mwangaza ulio chini: sehemu zenye giza huhifadhi picha iliyo chini, sehemu angavu huchukua tabaka, kwa mpito laini wenye umbo la S kwenye Katikati (c); Nguvu (k) huamua jinsi mpito huo ulivyo wa ghafla. Kwa kuweka viini vya nyota vya mfiduo mfupi juu ya vilivyovimba.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = picha iliyo chini ya tabaka hili, s = tabaka hili, kila chaneli kutoka 0 hadi 1. Y = mwangaza, ε = 0.000001, clip huweka matokeo kati ya 0 na 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Fungua ukurasa wa msaada kwenye hali hii ya mchanganyiko: mlinganyo wake na kile inachofanya. Wakati ukurasa huo uko wazi, hufuata hali unayochagua.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Weka kielekezi juu ya hali katika orodha iliyofunguliwa ili kuona mlinganyo wake; ƒx hufungua hali iliyochaguliwa kwenye ukurasa wa msaada.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Hutia giza zaidi kuliko Multiply: hujumlisha hizo mbili na kutoa 1. Nyeupe katika tabaka haibadilishi chochote; chochote chini ya 0 hukatwa kuwa nyeusi.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn kwa nusu yenye giza ya tabaka, Color Dodge kwa nusu yake angavu: huongeza utofautishaji kwa nguvu. Tabaka la kijivu cha kati halibadilishi chochote; hukatwa haraka pande zote mbili.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Huongeza mara mbili ya umbali wa tabaka kutoka kijivu cha kati: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Ina nguvu; hukatwa pande zote mbili.</translation>
     </message>
   </context>
   <context>
@@ -76531,6 +76803,10 @@ Chroma (Lab): hurekebisha nguvu ya rangi inayoonekana — mabadiliko madogo ya h
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Buruta mstari wa njano kwenye onyesho la awali ili kulinganisha kabla na baada. Gurudumu hukuza, kuburuta husogeza picha, kubofya mara mbili hutoshea.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Picha hii ni mono, kwa hivyo haina rangi ya kurekebisha. SatChroma hufanya kazi kwenye picha za rangi (RGB).</translation>
     </message>
   </context>
   <context>

@@ -26299,3 +26299,120 @@ _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 Neugierig auf Tastenkürzel? Im Menü Hilfe gibt es eine vollständige Übersicht.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 Die Symbolübersicht im Menü Hilfe zeigt jedes Werkzeugleistensymbol mit seiner Funktion auf einen Blick.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': 'Die Ebene deckt das darunter Liegende ab. Deckkraft und Maske bestimmen, wie viel von ihr zu sehen ist.',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': 'Dunkelt ab. Weiß in der Ebene ändert nichts; Schwarz ergibt Schwarz. Für abdunkelnde Überlagerungen und zum Anwenden einer Sternmaske.',
+        'Keeps the darker of the two, channel by channel.': 'Behält den dunkleren der beiden Werte, Kanal für Kanal.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'Behält das ganze Pixel (alle drei Kanäle) mit der geringeren Luminanz, sodass Farben nie gemischt werden.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': 'Dunkelt ab und erhöht den Kontrast: Je dunkler die Ebene, desto stärker belichtet sie das Bild darunter nach. Vertieft die Schatten; wird schnell auf Schwarz beschnitten.',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': 'Hellt auf. Schwarz in der Ebene ändert nichts; Weiß ergibt Weiß. Es wird nie beschnitten. Der übliche Weg, eine Nur-Sterne-Ebene wieder auf ein sternloses Bild zu legen.',
+        'Keeps the brighter of the two, channel by channel.': 'Behält den helleren der beiden Werte, Kanal für Kanal.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'Behält das ganze Pixel (alle drei Kanäle) mit der höheren Luminanz, sodass Farben nie gemischt werden.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': 'Hellt stark auf: Je heller die Ebene, desto mehr hebt sie das Bild darunter an. Wird schnell auf Weiß beschnitten; zum Verstärken der Lichter.',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': 'Addiert beide. Alles über 1 wird auf Weiß beschnitten; Relativistic Addition vermeidet das.',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'Addiert beide ohne Beschneiden: Die Summe nähert sich 1, überschreitet sie aber nie. Zum Hinzufügen von Hα oder anderem Signal, ohne die Kerne ausbrennen zu lassen.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': 'Erhöht den Kontrast, gesteuert vom Bild darunter: Dessen dunkle Hälfte wird mit Multiply, die helle mit Screen verrechnet. Eine mittelgraue Ebene ändert nichts.',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': 'Eine sanftere Overlay-Variante: Ebenenwerte über 0.5 hellen auf, unter 0.5 dunkeln ab, und 0.5 ändert nichts. Für Struktur- und Kontrastebenen.',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Wie Overlay, aber stattdessen von der Ebene gesteuert: Ihre dunkle Hälfte wirkt wie Multiply, ihre helle wie Screen. Eine mittelgraue Ebene ändert nichts.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'Dunkle Bereiche der Ebene ersetzen hellere Pixel darunter, helle Bereiche ersetzen dunklere, und Mittelgrau ändert nichts. Zum gezielten Ersetzen von Schatten oder Lichtern.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': 'Wie weit die beiden auseinanderliegen; wo sie übereinstimmen, ist es schwarz. Zum Prüfen der Ausrichtung und zum Sichtbarmachen von Gradienten.',
+        'Like Difference, but small differences sink toward black and large ones stand out.': 'Wie Difference, aber kleine Unterschiede sinken gegen Schwarz und große treten hervor.',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': 'Eine weichere Difference-Variante mit weniger Kontrast. Eine schwarze Ebene ändert nichts; eine weiße Ebene invertiert das Bild unter ihr.',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': 'Weiß, wo die beiden zusammen 1 ergeben, und umso dunkler, je weiter ihre Summe von 1 entfernt ist. Eine schwarze Ebene ändert nichts.',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'Zieht die Ebene ab; alles unter 0 wird auf Schwarz beschnitten. Zum Entfernen eines additiven Gradienten oder Pedestals.',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': 'Dividiert durch die Ebene; alles über 1 wird auf Weiß beschnitten. Für die Flatfield-Korrektur und zum Ausgleichen ungleichmäßiger Ausleuchtung.',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'Die Differenz, um Mittelgrau zentriert: zeigt, was die Ebene wegnimmt. Zum Herauslösen eines Gradienten als Karte zur Begutachtung.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'Addiert die Ebene um Mittelgrau herum, was Grain Extract rückgängig macht. Zum Wiedereinfügen einer extrahierten Ebene.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': 'Der Mittelwert der beiden. Bei 100 % Deckkraft ist es dasselbe wie Normal bei 50 %.',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': 'Die Quadratwurzel des Produkts: zwischen Multiply und Average, und schwarz, wo immer einer der beiden schwarz ist.',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'Behält die Farbe darunter und übernimmt die Luminanz dieser Ebene: Jeder Kanal von a, um p angehoben, wird mit demselben Faktor skaliert, sodass die Luminanz des Pixels die der Ebene wird. Für LRGB: ein schärferes L auf ein Farbbild legen.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": 'Behält die Luminanz darunter und übernimmt die Farbe dieser Ebene: Die Ebene wird auf die Luminanz des Bildes darunter skaliert. Zum Einfärben eines Mono-Bildes.',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': 'Mischt anhand der Helligkeit darunter: Dunkle Bereiche behalten das Bild darunter, helle übernehmen die Ebene, mit einem weichen S-förmigen Übergang am Zentrum (c); Stärke (k) bestimmt, wie abrupt. Um Sternkerne aus Kurzbelichtungen über aufgeblähte zu legen.',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = das Bild unter dieser Ebene, s = diese Ebene, jeder Kanal von 0 bis 1. Y = Luminanz, ε = 0.000001, clip hält das Ergebnis zwischen 0 und 1.',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': 'Die Hilfeseite bei diesem Mischmodus öffnen: seine Gleichung und was er bewirkt. Solange die Seite geöffnet ist, folgt sie dem Modus, den Sie wählen.',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': 'Fahren Sie in der aufgeklappten Liste mit der Maus über einen Modus, um seine Gleichung zu sehen; ƒx öffnet den gewählten Modus auf der Hilfeseite.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': 'Dieses Bild ist mono, daher hat es keine Farbe zum Anpassen. SatChroma arbeitet mit Farbbildern (RGB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'Dunkelt stärker ab als Multiply: addiert beide und zieht 1 ab. Weiß in der Ebene ändert nichts; alles unter 0 wird auf Schwarz beschnitten.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": 'Color Burn für die dunkle Hälfte der Ebene, Color Dodge für ihre helle Hälfte: eine starke Kontrastanhebung. Eine mittelgraue Ebene ändert nichts; wird an beiden Enden schnell beschnitten.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": 'Addiert den doppelten Abstand der Ebene von Mittelgrau: Ebenenwerte über 0.5 hellen auf, unter 0.5 dunkeln ab, und 0.5 ändert nichts. Stark; wird an beiden Enden beschnitten.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Nicht ausgerichtet: „Sterne ausrichten“ hat keine Sternübereinstimmung mit dem Referenz-Frame gefunden, daher wird dieser Frame so angezeigt, wie er aufgenommen wurde.',
+        'Align Stars': 'Sterne ausrichten',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Richtet jeden Frame am angezeigten aus, damit eine vergrößerte Ansicht beim Blinken auf denselben Sternen bleibt. Klicken Sie zuerst auf den Frame, an dem ausgerichtet werden soll. Zum Wechseln schalten Sie dies aus, klicken auf einen anderen Frame und schalten es wieder ein.\n\nVerwendet die Sternpositionen, die die Frame-Metriken messen, und misst sie zuerst, falls das noch nicht geschehen ist. Ein Frame, dessen Sterne nicht übereinstimmen, wird so angezeigt, wie er aufgenommen wurde, und in der Liste kursiv dargestellt.\n\nÄndert nur die Anzeige (einschließlich Video exportieren): Metriken, Markierungen, Verschieben und das Senden an Stacking verwenden die Frames, wie sie aufgenommen wurden.',
+        'Matching stars…': 'Sterne werden abgeglichen…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Klicken Sie zuerst auf den Frame, an dem ausgerichtet werden soll: „Sterne ausrichten“ richtet alle anderen Frames an ihm aus.',
+        'Align Stars cancelled.': '„Sterne ausrichten“ abgebrochen.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '„Sterne ausrichten“ ist aus: Ein neuer Satz Frames wurde geladen. Klicken Sie auf den Frame, an dem ausgerichtet werden soll, und schalten Sie es wieder ein.',
+        '{0} is the frame the others are aligned to.': '{0} ist der Frame, an dem die anderen ausgerichtet sind.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Auf {0} wurden zu wenige Sterne gefunden, um daran auszurichten. Klicken Sie auf einen Frame mit mehr Sternen und dann erneut auf „Sterne ausrichten“.',
+        'Aligned all {0} frames to {1}.': 'Alle {0} Frames an {1} ausgerichtet.',
+        'Aligned to {0}.': 'An {0} ausgerichtet.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Nicht ausgerichtet: Seine Sterne stimmen nicht mit {0} überein. Wird so angezeigt, wie er aufgenommen wurde.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '{0} von {1} Frames an {2} ausgerichtet. Der andere Frame hat keine Sternübereinstimmung: Er wird so angezeigt, wie er aufgenommen wurde, und kursiv aufgeführt.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '{0} von {1} Frames an {2} ausgerichtet. Die anderen {3} haben keine Sternübereinstimmung: Sie werden so angezeigt, wie sie aufgenommen wurden, und kursiv aufgeführt.',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Nicht ausgerichtet: „Sterne ausrichten“ hat keine Sternübereinstimmung mit dem Referenz-Frame gefunden, daher wird dieser Frame so angezeigt, wie er aufgenommen wurde.',
+        'Align Stars': 'Sterne ausrichten',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Richtet jeden Frame am angezeigten aus, damit eine vergrößerte Ansicht beim Blinken auf denselben Sternen bleibt. Klicken Sie zuerst auf den Frame, an dem ausgerichtet werden soll. Zum Wechseln schalten Sie dies aus, klicken auf einen anderen Frame und schalten es wieder ein.\n\nVerwendet die Sternpositionen, die die Frame-Metriken messen, und misst sie zuerst, falls das noch nicht geschehen ist. Ein Frame, dessen Sterne nicht übereinstimmen, wird so angezeigt, wie er aufgenommen wurde, und in der Liste kursiv dargestellt.\n\nÄndert nur die Anzeige (einschließlich Video exportieren): Metriken, Markierungen, Verschieben und das Senden an Stacking verwenden die Frames, wie sie aufgenommen wurden.',
+        'Matching stars…': 'Sterne werden abgeglichen…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Klicken Sie zuerst auf den Frame, an dem ausgerichtet werden soll: „Sterne ausrichten“ richtet alle anderen Frames an ihm aus.',
+        'Align Stars cancelled.': '„Sterne ausrichten“ abgebrochen.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '„Sterne ausrichten“ ist aus: Ein neuer Satz Frames wurde geladen. Klicken Sie auf den Frame, an dem ausgerichtet werden soll, und schalten Sie es wieder ein.',
+        '{0} is the frame the others are aligned to.': '{0} ist der Frame, an dem die anderen ausgerichtet sind.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Auf {0} wurden zu wenige Sterne gefunden, um daran auszurichten. Klicken Sie auf einen Frame mit mehr Sternen und dann erneut auf „Sterne ausrichten“.',
+        'Aligned all {0} frames to {1}.': 'Alle {0} Frames an {1} ausgerichtet.',
+        'Aligned to {0}.': 'An {0} ausgerichtet.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Nicht ausgerichtet: Seine Sterne stimmen nicht mit {0} überein. Wird so angezeigt, wie er aufgenommen wurde.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '{0} von {1} Frames an {2} ausgerichtet. Der andere Frame hat keine Sternübereinstimmung: Er wird so angezeigt, wie er aufgenommen wurde, und kursiv aufgeführt.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '{0} von {1} Frames an {2} ausgerichtet. Die anderen {3} haben keine Sternübereinstimmung: Sie werden so angezeigt, wie sie aufgenommen wurden, und kursiv aufgeführt.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

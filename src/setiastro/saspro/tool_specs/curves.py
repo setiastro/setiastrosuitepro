@@ -10,12 +10,16 @@ from setiastro.saspro.ops.tool_registry import Param, declare
 
 PARAMS = [
     Param("mode", "str", "k", "Channel the curve acts on: k (every channel), r, g, b, lab-l, lab-a, "
-          "lab-b, chroma or saturation. Mono images take the curve whatever this says."),
+          "lab-b, chroma or saturation. A mono image has only k and lab-l (through L* lightness); "
+          "any other mode acts as k there."),
     Param("shape", "str", "linear", "Built-in curve: linear, s_mild, s_med, s_strong, lift_shadows, "
           "crush_shadows, fade_blacks, rolloff_highlights, flatten."),
-    Param("amount", "float", 0.5, "Strength of --shape.", min=0.0, max=1.0),
-    Param("points_norm", "json", "none", "Your own curve instead of --shape: [[x, y], ...] in 0..1; "
-          "the end points are added if missing.", flag="--points"),
+    Param("amount", "float", 1.0, "Strength of --shape (1 = the full shape).",
+          min=0.0, max=1.0),
+    Param("points_norm", "json", "none", "Your own curve instead of --shape: [[x, y], ...] in 0..1. "
+          "(0, 0) and (1, 1) are added if missing, unless the first point is on y = 0 (a moved "
+          "black point) or the last on y = 1 (a moved white point), as the editor draws it.",
+          flag="--points"),
 ]
 
 

@@ -8838,6 +8838,70 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
 नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>संरेखित नहीं: "तारे संरेखित करें" को संदर्भ फ़्रेम से मेल खाते तारे नहीं मिले, इसलिए यह फ़्रेम वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>तारे संरेखित करें</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>हर फ़्रेम को स्क्रीन पर दिख रहे फ़्रेम से संरेखित करता है, ताकि ब्लिंक करते समय ज़ूम किया हुआ दृश्य उन्हीं तारों पर बना रहे। पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है। इसे बदलने के लिए इसे बंद करें, किसी दूसरे फ़्रेम पर क्लिक करें और फिर से चालू करें।
+
+फ़्रेम मेट्रिक्स द्वारा मापी गई तारों की स्थितियों का उपयोग करता है, और अगर वे अभी तक नहीं मापी गई हैं तो पहले उन्हें मापता है। जिस फ़्रेम के तारे मेल नहीं खाते, वह वैसे ही दिखाया जाता है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में दिखता है।
+
+सिर्फ़ वही बदलता है जो आप देखते हैं (वीडियो निर्यात सहित): मेट्रिक्स, फ़्लैग, स्थानांतरण और स्टैकिंग में भेजना, सभी कैप्चर किए गए फ़्रेमों का ही उपयोग करते हैं।</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>तारों का मिलान हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है: "तारे संरेखित करें" बाकी सभी फ़्रेमों को उसी से संरेखित करता है।</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"तारे संरेखित करें" रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"तारे संरेखित करें" बंद है: फ़्रेमों का नया सेट लोड किया गया। जिस फ़्रेम से संरेखित करना है उस पर क्लिक करें और इसे फिर से चालू करें।</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} वह फ़्रेम है जिससे बाकी फ़्रेम संरेखित हैं।</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} पर संरेखण के लिए बहुत कम तारे मिले। अधिक तारों वाले फ़्रेम पर क्लिक करें, फिर दोबारा "तारे संरेखित करें" दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>सभी {0} फ़्रेम {1} से संरेखित किए गए।</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} से संरेखित।</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>संरेखित नहीं: इसके तारे {0} से मेल नहीं खाते। वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। दूसरे फ़्रेम के तारे मेल नहीं खाते: वह वैसे ही दिखाया गया है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में है।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। बाकी {3} फ़्रेमों के तारे मेल नहीं खाते: वे वैसे ही दिखाए गए हैं जैसे कैप्चर हुए थे और सूची में तिरछे अक्षरों में हैं।</translation>
+    </message>
   </context>
   <context>
     <name>BlinkTab</name>
@@ -10910,6 +10974,70 @@ Right-click a frame in the list for rename, move, delete and more.</source>
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
 नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>संरेखित नहीं: "तारे संरेखित करें" को संदर्भ फ़्रेम से मेल खाते तारे नहीं मिले, इसलिए यह फ़्रेम वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>तारे संरेखित करें</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>हर फ़्रेम को स्क्रीन पर दिख रहे फ़्रेम से संरेखित करता है, ताकि ब्लिंक करते समय ज़ूम किया हुआ दृश्य उन्हीं तारों पर बना रहे। पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है। इसे बदलने के लिए इसे बंद करें, किसी दूसरे फ़्रेम पर क्लिक करें और फिर से चालू करें।
+
+फ़्रेम मेट्रिक्स द्वारा मापी गई तारों की स्थितियों का उपयोग करता है, और अगर वे अभी तक नहीं मापी गई हैं तो पहले उन्हें मापता है। जिस फ़्रेम के तारे मेल नहीं खाते, वह वैसे ही दिखाया जाता है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में दिखता है।
+
+सिर्फ़ वही बदलता है जो आप देखते हैं (वीडियो निर्यात सहित): मेट्रिक्स, फ़्लैग, स्थानांतरण और स्टैकिंग में भेजना, सभी कैप्चर किए गए फ़्रेमों का ही उपयोग करते हैं।</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>तारों का मिलान हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है: "तारे संरेखित करें" बाकी सभी फ़्रेमों को उसी से संरेखित करता है।</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"तारे संरेखित करें" रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"तारे संरेखित करें" बंद है: फ़्रेमों का नया सेट लोड किया गया। जिस फ़्रेम से संरेखित करना है उस पर क्लिक करें और इसे फिर से चालू करें।</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} वह फ़्रेम है जिससे बाकी फ़्रेम संरेखित हैं।</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} पर संरेखण के लिए बहुत कम तारे मिले। अधिक तारों वाले फ़्रेम पर क्लिक करें, फिर दोबारा "तारे संरेखित करें" दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>सभी {0} फ़्रेम {1} से संरेखित किए गए।</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} से संरेखित।</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>संरेखित नहीं: इसके तारे {0} से मेल नहीं खाते। वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। दूसरे फ़्रेम के तारे मेल नहीं खाते: वह वैसे ही दिखाया गया है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में है।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। बाकी {3} फ़्रेमों के तारे मेल नहीं खाते: वे वैसे ही दिखाए गए हैं जैसे कैप्चर हुए थे और सूची में तिरछे अक्षरों में हैं।</translation>
     </message>
   </context>
   <context>
@@ -52498,6 +52626,14 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>यह सुझाव छिपाएँ। अगली बार SASpro शुरू होने पर दूसरा सुझाव दिखेगा।</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 कीबोर्ड शॉर्टकट के बारे में जानना चाहते हैं? सहायता मेनू के अंतर्गत पूरी चीट शीट है।</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 सहायता मेनू के अंतर्गत आइकन चीट शीट हर टूलबार आइकन को उसके फ़ंक्शन के साथ एक नज़र में दिखाती है।</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -57168,6 +57304,142 @@ Their source views stay open.</source>
     <message>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>पहले एक लेयर जोड़ें ("लेयर जोड़ें", या किसी छवि का ⧉ टैब सूची पर खींचें), फिर मास्क छवि के ⧉ टैब को उस लेयर पर Shift+खींचें।</translation>
+    </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>लेयर नीचे की चीज़ को ढक देती है। अपारदर्शिता और मास्क तय करते हैं कि लेयर का कितना भाग दिखे।</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>गहरा करता है। लेयर में सफ़ेद कुछ नहीं बदलता; काला परिणाम को काला बना देता है। गहरा करने वाली लेयरों और तारा मास्क लागू करने के लिए।</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>दोनों में से गहरे को रखता है, हर चैनल में अलग से।</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>कम ल्यूमिनेंस वाला पूरा पिक्सेल (तीनों चैनल) रखता है, इसलिए रंग कभी मिश्रित नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>गहरा करता है और कंट्रास्ट जोड़ता है: लेयर जितनी गहरी होगी, नीचे की छवि को उतना ही अधिक जलाएगी। छायाएँ गहरी करता है; जल्दी ही काले पर क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>चमकीला करता है। लेयर में काला कुछ नहीं बदलता; सफ़ेद परिणाम को सफ़ेद बना देता है। कभी क्लिप नहीं होता। केवल-तारे लेयर को तारारहित छवि पर वापस रखने का सामान्य तरीका।</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>दोनों में से चमकीले को रखता है, हर चैनल में अलग से।</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>अधिक ल्यूमिनेंस वाला पूरा पिक्सेल (तीनों चैनल) रखता है, इसलिए रंग कभी मिश्रित नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>प्रबल रूप से चमकीला करता है: लेयर जितनी चमकीली होगी, नीचे की छवि को उतना ही अधिक उठाएगी। जल्दी ही सफ़ेद पर क्लिप हो जाता है; हाइलाइट्स बढ़ाने के लिए।</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>दोनों को जोड़ता है। 1 से ऊपर का कोई भी मान सफ़ेद पर क्लिप हो जाता है; Relativistic Addition इससे बचाता है।</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>दोनों को बिना क्लिप किए जोड़ता है: योग 1 के निकट पहुँचता है पर कभी उससे आगे नहीं जाता। कोर को फटने दिए बिना ऊपर से Hα या अन्य सिग्नल जोड़ने के लिए।</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>कंट्रास्ट जोड़ता है, नीचे की छवि द्वारा नियंत्रित: उसके गहरे आधे भाग पर Multiply और चमकीले आधे भाग पर Screen लागू होता है। मध्य-ग्रे लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>एक नरम Overlay: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। बनावट और कंट्रास्ट लेयरों के लिए।</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, पर नीचे की छवि के बजाय लेयर द्वारा नियंत्रित: लेयर के गहरे आधे भाग से Multiply और चमकीले आधे भाग से Screen होता है। मध्य-ग्रे लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>लेयर के गहरे भाग नीचे के अधिक चमकीले पिक्सेल की जगह ले लेते हैं, चमकीले भाग अधिक गहरे पिक्सेल की जगह, और मध्य-ग्रे कुछ नहीं बदलता। छाया या हाइलाइट के चयनात्मक प्रतिस्थापन के लिए।</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>दोनों के बीच कितना अंतर है; जहाँ वे मेल खाते हैं वहाँ काला होता है। संरेखण जाँचने और ग्रेडिएंट उजागर करने के लिए।</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Difference की तरह, पर छोटे अंतर काले की ओर डूब जाते हैं और बड़े अंतर उभरकर दिखते हैं।</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>एक नरम, कम कंट्रास्ट वाला Difference। काली लेयर कुछ नहीं बदलती; सफ़ेद लेयर अपने नीचे की छवि को उलट देती है।</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>जहाँ दोनों का योग 1 होता है वहाँ सफ़ेद, और योग 1 से जितना दूर हो उतना गहरा। काली लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>लेयर को घटाता है; 0 से नीचे का कोई भी मान काले पर क्लिप हो जाता है। योगात्मक ग्रेडिएंट या पेडस्टल हटाने के लिए।</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>लेयर से भाग देता है; 1 से ऊपर का कोई भी मान सफ़ेद पर क्लिप हो जाता है। फ़्लैट-फ़ील्डिंग और असमान रोशनी ठीक करने के लिए।</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>अंतर, मध्य-ग्रे पर केंद्रित: दिखाता है कि लेयर क्या घटाती है। किसी ग्रेडिएंट को जाँचने के लिए मैप के रूप में बाहर निकालने हेतु।</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>लेयर को मध्य-ग्रे के आसपास जोड़ता है, जो Grain Extract को पूर्ववत करता है। निकाली गई लेयर को वापस रखने के लिए।</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>दोनों का औसत। 100 % अपारदर्शिता पर यह 50 % पर Normal के समान है।</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>गुणनफल का वर्गमूल: Multiply और Average के बीच, और जहाँ भी कोई एक काला हो वहाँ काला।</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>नीचे का रंग रखता है और इस लेयर का ल्यूमिनेंस लेता है: a का हर चैनल, p से उठाकर, एक ही कारक से स्केल किया जाता है, ताकि पिक्सेल का ल्यूमिनेंस लेयर का हो जाए। LRGB के लिए: रंगीन छवि पर अधिक तीखा L रखें।</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>नीचे का ल्यूमिनेंस रखता है और इस लेयर का रंग लेता है: लेयर को नीचे की छवि के ल्यूमिनेंस पर स्केल किया जाता है। मोनो छवि को रंगने के लिए।</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>नीचे की चमक के अनुसार मिलाता है: गहरे भाग नीचे की छवि रखते हैं, चमकीले भाग लेयर लेते हैं, और केंद्र (c) पर सहज S-आकार का बदलाव होता है; शक्ति (k) तय करती है कि बदलाव कितना तीखा हो। फूले हुए तारा कोर के ऊपर छोटे एक्सपोज़र के तारा कोर रखने के लिए।</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = इस लेयर के नीचे की छवि, s = यह लेयर, हर चैनल 0 से 1 तक। Y = ल्यूमिनेंस, ε = 0.000001, clip परिणाम को 0 और 1 के बीच रखता है।</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>सहायता पेज को इस ब्लेंड मोड पर खोलें: इसका समीकरण और यह क्या करता है। जब तक वह पेज खुला रहता है, वह आपके चुने गए मोड का अनुसरण करता है।</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>किसी मोड का समीकरण देखने के लिए खुली सूची में उस पर माउस रखें; ƒx चयनित मोड को सहायता पेज में खोलता है।</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Multiply से अधिक गहरा करता है: दोनों को जोड़कर 1 घटाता है। लेयर में सफ़ेद कुछ नहीं बदलता; 0 से नीचे का कोई भी मान काले पर क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>लेयर के गहरे आधे भाग पर Color Burn और चमकीले आधे भाग पर Color Dodge लागू होता है: कंट्रास्ट में तेज़ बढ़ोतरी। मध्य-ग्रे लेयर कुछ नहीं बदलती; दोनों सिरों पर जल्दी ही क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>मध्य-ग्रे से लेयर की दूरी का दोगुना जोड़ता है: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। प्रबल प्रभाव; दोनों सिरों पर क्लिप होता है।</translation>
     </message>
   </context>
   <context>
@@ -76052,6 +76324,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>पहले और बाद की तुलना करने के लिए पूर्वावलोकन पर पीली रेखा खींचें। व्हील ज़ूम करता है, खींचने से पैन होता है, डबल-क्लिक फिट करता है।</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>यह छवि मोनो है, इसलिए इसमें समायोजित करने के लिए कोई रंग नहीं है। SatChroma रंगीन (RGB) छवियों पर काम करता है।</translation>
     </message>
   </context>
   <context>

@@ -19,6 +19,7 @@ BLEND_MODES = [
     "Color Dodge",
     "Color Burn",
     "Pin Light",
+    "Linear Burn", "Linear Light", "Vivid Light",
     "Add",    "Relativistic Addition",
     "Subtract", "Divide",    
     "Lighten", "Darken", "Lighter Color", "Darker Color",
@@ -435,7 +436,10 @@ def _apply_mode(base: np.ndarray, src: np.ndarray, layer: ImageLayer) -> np.ndar
         # bright base → move towards src
         luma = _luminance01(base)  # (H, W)
 
-        center = float(getattr(layer, "sigmoid_center", 0.5) or 0.5)
+        # A Center of 0 is a real setting (the card allows 0 to 1): only a
+        # missing value takes the default. `or 0.5` turned 0 into 0.5.
+        center = getattr(layer, "sigmoid_center", None)
+        center = 0.5 if center is None else float(center)
         strength = float(getattr(layer, "sigmoid_strength", 10.0) or 10.0)
 
         # weight in [0..1]

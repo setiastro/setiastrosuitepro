@@ -326,6 +326,36 @@ rectangle stays glued to the image rather than to the pane.</p>
 <p>Drag the vertical splitter between the main preview and the loupe to
 adjust their relative widths.</p>
 
+<h3>4.4 Align Stars</h3>
+<p>Blink unaligned subs and every star jumps by the dither offset, so a
+zoomed-in view drifts off the patch you were watching. Click the frame
+to align to, then the amber <b>Align Stars</b> button: every other frame
+is shown lined up with that one. A zoomed-in view then stays on the
+same stars from frame to frame, and only real changes move.</p>
+<ul>
+  <li>It uses the star positions the frame metrics measure. If
+      Interactive Metrics or Pre-flag has already run, matching is
+      quick: a few milliseconds a frame for dithered subs, a tenth of a
+      second for a rotated one. If not, the measuring pass runs first,
+      with a progress bar, and fills the metric columns and Pre-flag's
+      cache as it goes.</li>
+  <li>Dithers, drift, field rotation, a meridian flip and a different
+      binning are all handled. A frame of another target or panel, or
+      one too cloudy to match, is <b>shown as captured</b> and listed in
+      <i>italics</i>; hovering its name says why. The status line says
+      how the frame on screen relates to the reference.</li>
+  <li>To change the reference frame, turn Align Stars off, click another
+      frame and turn it on again.</li>
+  <li>Frames added while it is on are measured and matched straight
+      away. Loading a new set turns it off. Removing the reference frame
+      from the list does not: the rest stay aligned to it.</li>
+  <li>It changes only what you see, like the stretch. <b>Export
+      Video</b> shows the aligned frames, but metrics, flags, moves,
+      renames and the Stacking Suite all work on the frames as captured,
+      and nothing is written to disk. It starts off each time Blink
+      opens.</li>
+</ul>
+
 <h2>5. Interactive Metrics &amp; Culling</h2>
 <p>Click <b>Interactive Metrics &amp; Culling</b> to open a second
 window with seven live scatter plots &mdash; one per plotted metric
@@ -996,6 +1026,47 @@ survives that boost:</p>
 &mdash; and the real memory levers remain the load-scale buttons (4&times;
 / 16&times; / 64&times;) and Stream mode.</p>
 
+<h3>13.13 Align Stars matching</h3>
+<p>The measuring pass (&sect;&nbsp;13.1) already holds a full SEP
+catalogue for every frame, so it keeps the 100 brightest detections'
+positions, converted to native pixels: a measured pixel that covers
+<i>s</i> native ones maps as
+<code>x<sub>native</sub> = (x + 0.5)&middot;s &minus; 0.5</code>, SEP
+putting the first pixel's centre at 0. Matching two frames never reads
+pixels again:</p>
+<ol>
+  <li><b>Shift vote.</b> Every pairing of the 50 brightest stars on each
+      side votes for the offset between them, in 8-pixel bins. Dithered
+      subs from one night pile into one bin; the median of its votes is
+      the starting shift.</li>
+  <li><b>Refine.</b> Mutual nearest neighbours within 24, then 8, then
+      3 native pixels, each round followed by a least-squares similarity
+      fit (rotation, uniform scale, shift). That absorbs drift and a few
+      tenths of a degree of rotation.</li>
+  <li><b>Fallback.</b> When the shift does not hold (a meridian flip,
+      field rotation, another binning, a mirrored frame), the triangle
+      matcher Star Alignment uses runs on the two star lists, and its
+      answer is refitted on every star it pairs up.</li>
+  <li><b>Acceptance.</b> A fit counts only if at least 6 stars land
+      within 3 native pixels of a reference star (on the shift path, also
+      a quarter of the shorter list), at a scale between 0.2 and
+      5&times;. Chance pairings at that radius come to about 0.1 a frame
+      even for 100 stars on a 1920&times;1080 sensor, so an unrelated
+      field cannot pass. A frame that fails is left unaligned rather than
+      placed by a guess.</li>
+</ol>
+<p>Each frame keeps one 3&times;3 matrix, native frame pixels to native
+reference pixels. On display it is rescaled for both frames' load scales
+and applied to the finished 8-bit display frame with a bilinear warp onto
+the reference frame's pixel grid, after the stretch and the satellite
+overlay, so the stretch never sees the black border the warp adds.</p>
+<p>Measured on real subs: 43 Dwarf mini frames spread over a night
+(1920&times;1080, rotation within &plusmn;0.6&deg;) all matched on the
+shift path in 2&ndash;6&nbsp;ms each and agreed with a pixel-level
+astroalign solve to 0.16&nbsp;px. In a folder holding two targets (mono
+LRGB, 2&times;2), every frame of the other target was rejected and every
+frame of the reference's target matched, across filters.</p>
+
 <div class="credit">
 <b>Credits.</b> Blink Comparator is <b>SASpro</b>'s own tool. Star
 measurement uses <b>SEP</b> (Barbary 2016), the Python port of E.
@@ -1011,7 +1082,9 @@ shared with the Stacking Suite). XISF parsing uses the
 <b>xisf</b> Python module (Sergio D&iacute;az), and the XISF format
 specification is PixInsight's. The MAD-based robust-sigma guide line
 uses the classical 1.4826 Gaussian-consistency factor
-(Rousseeuw &amp; Croux 1993). Video export uses <b>OpenCV</b>'s
+(Rousseeuw &amp; Croux 1993). Align Stars' fallback matcher is SASpro's
+adaptation of <b>astroalign</b> (Beroiz, Cabral &amp; Sanchez 2020,
+Astronomy and Computing 32:100384). Video export uses <b>OpenCV</b>'s
 VideoWriter with codec fallbacks and <b>imageio-ffmpeg</b> as a
 portable last resort.
 </div>

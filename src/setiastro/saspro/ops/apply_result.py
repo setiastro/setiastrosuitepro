@@ -12,20 +12,34 @@ from setiastro.saspro.ops.tool_context import ToolContext, context_from_legacy
 from setiastro.saspro.ops.tool_registry import ToolSpec
 
 
-def source_float(src) -> np.ndarray | None:
-    """float32 [0,1]-ish copy of a document image (what every core is given)."""
+def source_float(src, scale_floats: bool = True) -> np.ndarray | None:
+    """
+    A document image as float32 in [0,1]-ish: what every core is given.
+
+    Integers are divided by their type's maximum and clipped to [0, 1]. Floats are
+    divided by their maximum when it is above 5 (`scale_floats=False`: left as they
+    are, for a tool that clips them itself, as Levels does).
+
+    A float32 image that needs no scaling is handed over as it is, without a copy
+    (a 60 MP colour frame is 720 MB): cores must not write into their input. None
+    does; each returns a new array, and apply_result copies an output that still
+    shares memory with the document.
+    """
     if src is None:
         return None
     src = np.asarray(src)
     if src.size == 0:
         return None
     if np.issubdtype(src.dtype, np.integer):
-        scale = 65535.0 if src.dtype.itemsize >= 2 else 255.0
-        return (src.astype(np.float32) / scale).clip(0, 1)
-    f = src.astype(np.float32)
-    mx = float(f.max()) if f.size else 1.0
-    if mx > 5.0:
-        f = f / mx
+        f = src.astype(np.float32)
+        f /= np.float32(np.iinfo(src.dtype).max)
+        np.clip(f, 0.0, 1.0, out=f)
+        return f
+    f = src.astype(np.float32, copy=False)
+    if scale_floats:
+        mx = float(f.max())
+        if mx > 5.0:
+            f = f / mx
     return f
 
 
@@ -82,9 +96,9 @@ def apply_result(doc, out: np.ndarray, *, spec: ToolSpec, params: dict,
     Commit a core's output to `doc` as ONE undo step.
 
     `base` is the unedited float image and `mask` the active mask (None for no
-    mask): when both are given, the result is blended toward `base` here. A
-    caller whose `out` already has the mask blended in passes neither (and
-    `masked=` for the label). `main=None` skips the window bookkeeping (stop
+    mask): when both are given, the result is blended toward `base` here; a mask
+    without a base raises ValueError. A caller whose `out` already has the mask
+    blended in passes neither (and `masked=` for the label). `main=None` skips the window bookkeeping (stop
     autostretch, console line, replay record) for a dialog that does its own;
     `describe=False` skips `spec.describe` likewise. The committed image
     keeps the document's layout: (H,W) stays (H,W), (H,W,1) stays (H,W,1); a
@@ -92,7 +106,8 @@ def apply_result(doc, out: np.ndarray, *, spec: ToolSpec, params: dict,
 
     Call it on the GUI thread (it edits the document and touches the window).
     `out` may be committed without a copy, so the core must not reuse or modify
-    its output buffer after the call.
+    its output buffer after the call. An `out` that shares memory with the
+    document's current image (a core that hands its input back) is copied first.
 
     The edit's metadata is, in order (later keys win): the standard keys
     `step_name`, `command_id`, `preset`; the dict in `tc.info["edit_metadata"]`
@@ -107,6 +122,11 @@ def apply_result(doc, out: np.ndarray, *, spec: ToolSpec, params: dict,
     """
     if out is None:
         return
+    if mask is not None and base is None:
+        raise ValueError(f"{spec.name}: apply_result got mask= without base=; the mask "
+                         "needs the unedited image to blend toward")
+    if np.may_share_memory(out, doc.image):
+        out = np.array(out, copy=True)    # never adopt (a view of) the image being replaced
     keep_hw1 = doc.image.ndim == 3 and doc.image.shape[-1] == 1
     if doc.image.ndim == 2 or keep_hw1:
         # mono document: bring out and base to HxW before blending
@@ -181,7 +201,7 @@ def run_core_on_document(spec: ToolSpec, doc, preset: dict, tc, main=None) -> No
         if main is None:
             main = getattr(tc, "main", None)
         tc = context_from_legacy(tc)
-    imgf = source_float(doc.image)
+    imgf = source_float(doc.image, getattr(spec, "scale_float_source", True))
     if imgf is None:
         return
     tc.is_mono = imgf.ndim == 2 or (imgf.ndim == 3 and imgf.shape[2] == 1)

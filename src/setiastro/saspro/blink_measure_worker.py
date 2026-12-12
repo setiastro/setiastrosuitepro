@@ -20,9 +20,11 @@ same function in-process, so both paths run identical code. (SEP 1.4.1 itself
 is not perfectly repeatable: re-extracting the same frame can shift a few
 deblended objects' shapes, ~0.005% on median FWHM, depending on call history.)
 
-Returns ``(fwhm_ds, ecc, star_cnt, noise, patch, trail)`` for Grade / Pre-flag:
-noise (SEP globalrms), patchiness (std/median of the RMS map), and high-end
-trail (80th-percentile eccentricity).
+Returns ``(fwhm_ds, ecc, star_cnt, noise, patch, trail, stars_xy)`` for Grade /
+Pre-flag: noise (SEP globalrms), patchiness (std/median of the RMS map), and
+high-end trail (80th-percentile eccentricity). ``stars_xy`` is the brightest
+STARS_KEPT detections' (x, y), brightest first, for Blink's Align Stars: the
+catalogue is already here, so keeping positions costs nothing.
 """
 from __future__ import annotations
 
@@ -38,6 +40,10 @@ import numpy as np
 # Same answer as an unlimited stack. It only ever RAISES the stack: it is
 # process-global, and lowering it under another tool in a GUI thread would
 # make that tool overflow. (A fresh worker process starts at SEP's 300k.)
+
+# Star positions kept per frame for Align Stars. Matching uses the brightest
+# 50; the rest let a refined fit find more pairs. 100 x 2 float32 is 800 bytes.
+STARS_KEPT = 100
 
 
 def _background_noise_and_patch(bkg) -> tuple[float, float]:
@@ -68,10 +74,11 @@ def measure_ds(ds: np.ndarray):
     """
     SEP background + star extraction on the 2x-downsampled float32 frame.
 
-    Returns ``(fwhm_ds, ecc, star_cnt, noise, patch, trail)`` with FWHM in
-    downsampled pixels. When no catalogue is found, shape fields are NaN / 0
-    and noise/patch may still be set. Returns ``None`` only on total failure;
-    SEP failures raise and the caller turns them into its "bad frame" values.
+    Returns ``(fwhm_ds, ecc, star_cnt, noise, patch, trail, stars_xy)`` with
+    FWHM and star positions in downsampled pixels. When no catalogue is found,
+    shape fields are NaN / 0, stars_xy is None, and noise/patch may still be
+    set. Returns ``None`` only on total failure; SEP failures raise and the
+    caller turns them into its "bad frame" values.
     """
     import sep
     from setiastro.saspro.sep_tiled import extract_small_first
@@ -113,7 +120,7 @@ def measure_ds(ds: np.ndarray):
                 break
 
         if cat is None or len(cat) == 0:
-            return float("nan"), float("nan"), 0, noise, patch, float("nan")
+            return float("nan"), float("nan"), 0, noise, patch, float("nan"), None
 
         a = np.maximum(cat["a"].astype(np.float32, copy=False), 1e-12)
         b = np.maximum(cat["b"].astype(np.float32, copy=False), 0.0)
@@ -126,6 +133,18 @@ def measure_ds(ds: np.ndarray):
         ecc = float(np.nanmedian(e_true))
         trail = float(np.nanpercentile(e_true, 80))
 
-        return fwhm_ds, ecc, int(len(cat)), noise, patch, trail
+        stars_xy = None
+        try:
+            flux = np.asarray(cat["flux"], dtype=np.float64)
+            flux = np.where(np.isfinite(flux), flux, -np.inf)
+            top = np.argsort(-flux, kind="stable")[:STARS_KEPT]
+            xy = np.column_stack((np.asarray(cat["x"])[top],
+                                  np.asarray(cat["y"])[top])).astype(np.float32)
+            xy = xy[np.isfinite(xy).all(axis=1)]
+            stars_xy = xy if len(xy) else None
+        except Exception:
+            stars_xy = None
+
+        return fwhm_ds, ecc, int(len(cat)), noise, patch, trail, stars_xy
     except Exception:
         return None

@@ -4582,11 +4582,12 @@ class AstroSuiteProMainWindow(
     def _apply_clahe_preset_to_doc(self, doc, preset: dict | None):
         """
         Headless CLAHE apply on a document using a preset dict.
-        Expected keys: clip_limit (float, e.g. 2.0), tile (int, e.g. 8)
+        Expected keys: clip_limit (float, e.g. 2.0), tile_px (int, e.g. 128);
+        older presets carry tile (tiles across, e.g. 8)
         """
         try:
             from setiastro.saspro.clahe import apply_clahe_to_doc
-            p = dict(preset or {"clip_limit": 2.0, "tile": 8})
+            p = dict(preset or {"clip_limit": 2.0, "tile_px": 128})
             apply_clahe_to_doc(doc, p)
 
             # -- also register as last_headless_command for replay ------
@@ -6825,7 +6826,7 @@ class AstroSuiteProMainWindow(
                 apply_levels_via_preset(self, base_doc, preset_dict)
 
                 try:
-                    ch = str(preset_dict.get("channel", "L"))
+                    ch = str(preset_dict.get("channel", "K"))
                     b = float(preset_dict.get("black", 0.0))
                     m = float(preset_dict.get("mid", 0.5))
                     w = float(preset_dict.get("white", 1.0))
@@ -7411,12 +7412,13 @@ class AstroSuiteProMainWindow(
                 # optional logging
                 try:
                     clip = p.get("clip_limit", 2.0)
-                    tile = p.get("tile", 8)
+                    tile = (f"tile={p['tile']}" if "tile" in p and "tile_px" not in p
+                            else f"tile_px={p.get('tile_px', 128)}")
                     if hasattr(self, "_log"):
                         self._log(
                             f"[Replay] CLAHE applied to base of "
                             f"'{target_sw.windowTitle()}' "
-                            f"(clip_limit={clip}, tile={tile})"
+                            f"(clip_limit={clip}, {tile})"
                         )
                 except Exception:
                     pass
@@ -11531,8 +11533,8 @@ class AstroSuiteProMainWindow(
         # where the user last left it.
         try:
             if getattr(self, "_icon_table", None) is not None:
-                # Use runtime isVisible(); if the widget's been closed the
-                # value is already False.
+                # Saves whether the user has it open, not isVisible(): a quit
+                # may already have hidden it (see save_window_state).
                 self._icon_table.save_window_state()
         except Exception:
             pass

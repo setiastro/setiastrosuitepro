@@ -67,7 +67,7 @@ def open_abe_with_preset(main_window, preset: dict | None = None):
         dlg.sp_degree.setValue(int(np.clip(p.get("degree", 2), 0, 6)))   # allow 0 (RBF-only)
         dlg.sp_samples.setValue(int(np.clip(p.get("samples", 120), 20, 100000)))
         dlg.sp_seed.setValue(int(np.clip(p.get("seed", 42), -1, 99999)))
-        dlg.sp_down.setValue(int(np.clip(p.get("downsample", 6), 1, 64)))
+        dlg.sp_down.setValue(int(np.clip(p.get("downsample", 4), 1, 64)))
         dlg.sp_patch.setValue(int(np.clip(p.get("patch", 15), 5, 151)))
         dlg.chk_use_rbf.setChecked(bool(p.get("rbf", True)))
         dlg.sp_rbf.setValue(int(np.clip(float(p.get("rbf_smooth", 1.0)) * 100.0, 0, 100000)))

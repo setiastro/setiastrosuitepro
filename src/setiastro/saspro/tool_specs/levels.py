@@ -13,8 +13,8 @@ PARAMS = [
     Param("mid", "float", 0.5, "Midtones balance, applied after the black/white rescale. Below 0.5 "
           "brightens, above darkens.", min=0.0001, max=0.9999),
     Param("white", "float", 1.0, "Highlights clipping point.", min=0.0, max=1.0),
-    Param("channel", "choice", "L", "L = luminance (keeps colour ratios), K = every channel, or one of "
-          "R, G, B. Ignored for mono.", choices=["L", "K", "R", "G", "B"]),
+    Param("channel", "choice", "K", "K = every channel (the dialog's default for colour), L = luminance "
+          "(keeps colour ratios), or one of R, G, B. Ignored for mono.", choices=["K", "L", "R", "G", "B"]),
 ]
 
 
@@ -25,4 +25,5 @@ DECL = declare(
     params=PARAMS,
     aliases=['histogram_transform', 'histogram_transform_pro', 'htp', 'histogram'],
     honors_mask=False,
+    scale_float_source=False,     # the dialog and shortcuts clip float data; they never rescale it
 )

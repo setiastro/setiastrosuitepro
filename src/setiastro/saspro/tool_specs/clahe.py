@@ -10,9 +10,10 @@ from setiastro.saspro.ops.tool_registry import Param, declare
 
 PARAMS = [
     Param("clip_limit", "float", 2.0, "Contrast limit.", min=0.1, max=20.0),
-    Param("tile_px", "int", "not set", "Tile size in pixels; when given, overrides --tile.",
+    Param("tile_px", "int", 128, "Tile size in pixels (the dialog's setting); overrides --tile.",
           min=8, max=4096),
-    Param("tile", "int", 8, "Tiles per side, when --tile-px is not given.", min=2, max=128),
+    Param("tile", "int", "not set", "Older presets' tiles across the short side; used only "
+          "when --tile-px is not given.", min=2, max=128),
     Param("blend", "float", 1.0, "Mix with the original (1 = full effect).", min=0.0, max=1.0),
     Param("precision", "choice", "16", "Working precision in bits: 16 or 8.", choices=["16", "8"]),
 ]
