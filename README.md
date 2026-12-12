@@ -151,7 +151,7 @@ Thank you to everyone who has contributed code, translations, installers and fix
 | [Brian E. Granger](https://github.com/ellisonbg) | Improved image zooming |
 | [Krzysztof Jończyk](https://github.com/zelazowy) | Ranked command search and the native macOS Help search |
 | [killerkalamari](https://github.com/killerkalamari) | README fixes |
-| [Jérémie Klein](https://github.com/grm) | Lower memory use in project saving, image display, stacking and tool windows; Stacking Execution Monitor progress; mosaic sets in the Stacking Suite; workflow choice groups; Export FITS and Export Image steps; plate solving of View Bundles; Blink quality-flag fixes; Halo Blaster, measured star-halo and reflection-ghost removal (a mode of Blemish Blaster) |
+| [Jérémie Klein](https://github.com/grm) | Lower memory use in project saving, image display, stacking and tool windows; Stacking Execution Monitor progress; mosaic sets in the Stacking Suite; workflow choice groups; Export FITS and Export Image steps; plate solving of View Bundles; Blink quality-flag fixes; Halo Blaster, measured star-halo and reflection-ghost removal (a mode of Blemish Blaster); Image Compare; steadier stars in Nebula Flythrough |
 | [Mike Monson](https://github.com/NickNak86) | Fix for "Access denied" errors in the Windows updater |
 | [Paul Picazo](https://github.com/ppicazo) | Star alignment fix for meridian-flipped frames |
 | [Joaquin Rodriguez](https://github.com/jrhuerta) | The installable Python package and its Poetry setup; the Diagnostics Report; SiO3 dual-band filter detection; XISF master flats; macOS image codec support |

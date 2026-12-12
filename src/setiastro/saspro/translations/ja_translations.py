@@ -26383,3 +26383,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': '画像比較',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': '赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  Ctrl+ホイール: ズーム',
+        'Swap A ↔ B': 'A ↔ B を入れ替え',
+        'Exchange left and right images.': '左右の画像を入れ替えます。',
+        'Refresh': '更新',
+        'Reload the pixel data from the selected views (after an edit in the main window).': '選択したビューからピクセルデータを再読み込みします (メインウィンドウで編集した後に使用)。',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": '画像を 2 枚開き、上で画像 A と画像 B を選んでください (またはビューの ⧉ タブをどちらかのドロップダウンにドラッグ)。',
+        'Zoom Out': 'ズームアウト',
+        'Zoom In': 'ズームイン',
+        'Fit': 'フィット',
+        'Toggle AutoStretch': '自動ストレッチ切り替え',
+        'Brighten the display of both images. Display only; no pixels change.': '両方の画像の表示を明るくします。表示のみで、ピクセルは変更されません。',
+        'Image shown to the left of the divider. {0}': '分割線の左に表示する画像。{0}',
+        'Image shown to the right of the divider. {0}': '分割線の右に表示する画像。{0}',
+        'Image A:': '画像 A:',
+        'Image B:': '画像 B:',
+        'Pick two open images to compare.': '比較する開いている画像を 2 枚選んでください。',
+        'Image A and Image B are the same view — pick two different images.': '画像 A と画像 B が同じビューです — 異なる 2 枚の画像を選んでください。',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': '一方の画像はモノクロ、もう一方はカラーです — 比較のため両方とも RGB で表示します。',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A は {0}×{1}、B は {2}×{3} です — 表示用にのみ、共通のキャンバスに黒い余白付きで配置しています。',
+        'Comparing {0} (left) with {1} (right).': '{0} (左) と {1} (右) を比較しています。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': '画像比較...',
+        'Wipe between two open images with a draggable before/after divider': 'ドラッグできる前後の分割線で、開いている 2 枚の画像をワイプ比較します',
+    },
+    'HelpSupport': {
+        'Image Compare': '画像比較',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 画像比較では、開いている任意の 2 枚の画像をドラッグできる分割線でワイプ比較できます — 処理による変化の確認に最適です。',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': '星の中心を安定化 (ちらつきを軽減)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': '星の中心をわずかに柔らかくし、2× でレンダリングしてから面積平均で縮小します。1 ピクセル未満の星をバイリニアで再サンプリングすることで生じるフレームごとのちらつきを抑えます。星はやや柔らかくなります。チェックを外すと、星はシャープになりますがちらつきが増えます。',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': '{0} で書き込み中',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': '書き込み用に動画ファイルを開けませんでした:\n{0}\n\nヒント: FFmpeg をインストールするか、`pip install imageio[ffmpeg]` を実行してください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -97,8 +97,8 @@ class Cancelled(Exception):
 
 # ----------------------------------------------------------------------------- checkpoints
 def _is_correct_run(path: str) -> bool:
-    """The correct-only nets live in runs/c1, runs/c2, ..."""
-    return re.fullmatch(r"c\d+", os.path.basename(os.path.dirname(path))) is not None
+    """The correct-only nets live in runs/c1, runs/c2, ...; with the halo control in runs/h1, runs/h2, ..."""
+    return re.fullmatch(r"[ch]\d+", os.path.basename(os.path.dirname(path))) is not None
 
 
 def _is_mono_run(path: str) -> bool:
@@ -390,10 +390,11 @@ def _dn_blend(x, y, w_luma, w_colour):
 
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
-              blend=None):
+              blend=None, halo=0.0):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
-    blend (Denoise only): (luminance amount, colour amount) applied by _dn_blend to what the net removed at ctrl."""
+    blend (Denoise only): (luminance amount, colour amount) applied by _dn_blend to what the net removed at ctrl.
+    halo (Sharpen only): the halo amount, given to any net that has a 4th control (the h1 Correct runs on)."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -444,7 +445,10 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         head = getattr(net, "ds_head", None)
         try:
             if pkind in ("sharpen", "denoise"):
-                c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
+                pc = list(pctrl)
+                if pkind == "sharpen":                  # a halo-trained Correct net has a 4th control
+                    pc += [float(halo)] * max(0, int(net.embed[0].in_features) - len(pc))
+                c = torch.tensor([pc], dtype=torch.float32, device=dev)
             else:                                       # Dark Star: AI5Net at controls 0 / 0 / 0, AI4 layout none
                 c = torch.zeros(1, 3, dtype=torch.float32, device=dev) if head else None
             # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
@@ -583,11 +587,12 @@ class _Worker(QThread):
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, halo=0.0):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
         self.blend = blend                               # Denoise: (luminance amount, colour amount), blended
+        self.halo = halo                                 # Sharpen: the halo amount for a 4-control net
         self.engine = engine                             # Dark Star: (mono checkpoint, processing path)
         self._cancel = False
 
@@ -603,7 +608,7 @@ class _Worker(QThread):
                                                        progress=prog, cancelled=canc)
             else:
                 out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
-                                             blend=self.blend)
+                                             blend=self.blend, halo=self.halo)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -688,6 +693,16 @@ class AI5DebugDialog(QDialog):
             prow.addWidget(self.b_pre_browse)
             prow.addWidget(self.b_pre_newest)
             form.addRow("Correct net:", prow)
+            # h1 on (2026-12-12): Correct runs trained with a halo control take a 4th input
+            self.sp_halo = QDoubleSpinBox()
+            self.sp_halo.setRange(0.0, 1.0)
+            self.sp_halo.setSingleStep(0.05)
+            self.sp_halo.setDecimals(2)
+            self.sp_halo.setValue(st.value("ai5debug/sharpen_halo", 0.0, type=float))
+            self.sp_halo.setToolTip("Halo removal, for a net trained with the halo control (Correct runs h1 on): "
+                                    "0 keeps the halos around bright stars, 1 removes them. A net without that "
+                                    "control ignores it.")
+            form.addRow("Halo removal:", self.sp_halo)
             self.cb_pre.toggled.connect(self._pre_toggled)
             self._pre_toggled(self.cb_pre.isChecked())
         elif kind == "denoise":
@@ -830,10 +845,13 @@ class AI5DebugDialog(QDialog):
         st.setValue(f"ai5debug/{self.kind}_ema", self.cb_ema.isChecked())
         ctrl = tuple(round(sb.value(), 4) for sb in self.sp)
         pre = blend = None
+        halo = 0.0
         if self.kind == "sharpen":
             for key, v in zip(("star", "neb", "corr"), ctrl):
                 st.setValue(f"ai5debug/sharpen_{key}", v)
             st.setValue("ai5debug/sharpen_pre_on", self.cb_pre.isChecked())
+            halo = round(self.sp_halo.value(), 4)
+            st.setValue("ai5debug/sharpen_halo", halo)
             if self.cb_pre.isChecked():
                 pre = self.ed_pre.text().strip().strip('"')
                 if not os.path.isfile(pre):
@@ -869,8 +887,9 @@ class AI5DebugDialog(QDialog):
         self._ctrl = ctrl
         self._pre = pre
         self._dn_blended = blend is not None
+        self._halo = halo
         w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
-                    engine, blend)
+                    engine, blend, halo)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -916,7 +935,8 @@ class AI5DebugDialog(QDialog):
         step = info.split(",")[1].strip() if ", step " in info else ""
         if self.kind == "sharpen":
             name = ("AI5 Correct + Sharpen debug " if self._pre else "AI5 Sharpen debug ")
-            name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f" ({step})" if step else "")
+            name += "{0:g}/{1:g}/{2:g}".format(*self._ctrl) + (f", halo {self._halo:g}" if self._halo > 0 else "")
+            name += f" ({step})" if step else ""
         elif self.kind == "denoise":
             c = self._dn_shown
             name = ("AI5 Denoise debug L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px, walk {5:g}, band {6:g}".format(*c)

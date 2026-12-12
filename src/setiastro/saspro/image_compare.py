@@ -3,7 +3,7 @@
 # Copyright (c) Franklin Marek / SetiAstro (www.setiastro.com). GPLv3.
 """Image Compare — wipe two open images with a draggable before/after divider.
 
-Pick any two open views (or drag a ⧉ tab onto a combo). Left of the red line
+Pick any two open views (or drag a ⧉ tab onto either dropdown). Left of the red line
 is Image A; right is Image B. Display-only: zoom, pan, and optional autostretch
 never touch the pixel data.
 """
@@ -140,7 +140,7 @@ class ImageCompareWindow(QWidget):
         root.addLayout(self._slider_host, 1)
         self._empty = QLabel(self.tr(
             "Open two images, then pick Image A and Image B above "
-            "(or drag a view's ⧉ tab onto a combo)."))
+            "(or drag a view's ⧉ tab onto either dropdown)."))
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty.setWordWrap(True)
         self._slider_host.addWidget(self._empty, 1)

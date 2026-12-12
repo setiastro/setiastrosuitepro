@@ -26501,3 +26501,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'Kulinganisha Picha',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Ctrl+gurudumu: kuza',
+        'Swap A ↔ B': 'Badilisha A ↔ B',
+        'Exchange left and right images.': 'Badilisha nafasi za picha za kushoto na kulia.',
+        'Refresh': 'Onyesha upya',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'Pakia upya data ya pikseli kutoka kwa mionekano iliyochaguliwa (baada ya kuhariri kwenye dirisha kuu).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'Fungua picha mbili, kisha chagua Picha A na Picha B hapo juu (au buruta kichupo cha ⧉ cha mwonekano kwenye orodha kunjuzi yoyote kati ya hizo mbili).',
+        'Zoom Out': 'Punguza',
+        'Zoom In': 'Kuza',
+        'Fit': 'Toshea',
+        'Toggle AutoStretch': 'Washa/Zima AutoStretch',
+        'Brighten the display of both images. Display only; no pixels change.': 'Ongeza mwangaza wa onyesho la picha zote mbili. Onyesho tu; hakuna pikseli inayobadilika.',
+        'Image shown to the left of the divider. {0}': 'Picha inayoonyeshwa kushoto mwa kigawanyaji. {0}',
+        'Image shown to the right of the divider. {0}': 'Picha inayoonyeshwa kulia mwa kigawanyaji. {0}',
+        'Image A:': 'Picha A:',
+        'Image B:': 'Picha B:',
+        'Pick two open images to compare.': 'Chagua picha mbili zilizofunguliwa ili kulinganisha.',
+        'Image A and Image B are the same view — pick two different images.': 'Picha A na Picha B ni mwonekano uleule — chagua picha mbili tofauti.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'Picha moja ni mono na nyingine ni ya rangi — zote mbili zinaonyeshwa kama RGB kwa ajili ya kulinganisha.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A ni {0}×{1} na B ni {2}×{3} — zimewekwa na kingo nyeusi kwenye turubai moja kwa ajili ya onyesho tu.',
+        'Comparing {0} (left) with {1} (right).': 'Inalinganisha {0} (kushoto) na {1} (kulia).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'Kulinganisha Picha...',
+        'Wipe between two open images with a draggable before/after divider': 'Linganisha picha mbili zilizofunguliwa kwa kigawanyaji cha kabla/baada kinachoweza kuburutwa',
+    },
+    'HelpSupport': {
+        'Image Compare': 'Kulinganisha Picha',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 Kulinganisha Picha hukuonyesha picha zozote mbili zilizofunguliwa kwa kigawanyaji unachoweza kuburuta — bora kwa kutathmini mabadiliko ya uchakataji.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'Imarisha viini vya nyota (punguza kumetameta)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'Hulainisha kidogo viini vya nyota, huzichora kwa 2× kisha hupunguza kwa wastani wa eneo. Hupunguza kumetameta kwa fremu hadi fremu kunakotokana na sampuli upya ya bilinear ya nyota ndogo kuliko pikseli. Nyota laini kidogo; ondoa alama kwa nyota kali zaidi zinazometameta zaidi.',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'Inaandika kwa {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'Haikuweza kufungua faili ya video kwa kuandika:\n{0}\n\nKidokezo: sakinisha FFmpeg au endesha `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

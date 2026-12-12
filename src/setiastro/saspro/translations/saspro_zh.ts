@@ -5307,6 +5307,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Python 脚本 (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>图像比较...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>用可拖动的前/后分隔线对比两张已打开的图像</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -52904,6 +52912,10 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 “帮助”菜单下的图标速查表可一目了然地显示每个工具栏图标及其功能。</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 图像比较用一条可拖动的分隔线对比任意两张已打开的图像——非常适合判断处理带来的变化。</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -55788,6 +55800,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Gaia Local Library</source>
       <translation>Gaia 本地库</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>图像比较</translation>
     </message>
   </context>
   <context>
@@ -92880,6 +92896,20 @@ The first checked item becomes the Primary HDU.</source>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] 帧 {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>正在使用 {0} 写入</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>无法打开视频文件进行写入：
+{0}
+
+提示：请安装 FFmpeg 或运行 `pip install imageio[ffmpeg]`。</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -93441,6 +93471,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>此图层与其下方图层的合成方式。Screen 适合星点；Overlay 或 Soft Light 适合中间图层。下方的“不透明度”会使结果渐隐回下层图层。</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>稳定星点核心（减少闪烁）</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>略微柔化星点核心，以 2× 渲染后再按面积平均缩小。可减少亚像素星点在双线性重采样下产生的逐帧闪烁。星点会稍软；取消勾选可获得更锐利但闪烁更明显的星点。</translation>
     </message>
   </context>
   <context>
@@ -104191,6 +104229,93 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>原为背景的 {0:.1f} 倍</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>图像比较</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  Ctrl+滚轮：缩放</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>交换 A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>交换左右两侧的图像。</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>刷新</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>从所选视图重新加载像素数据（在主窗口中编辑后使用）。</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>打开两张图像，然后在上方选择图像 A 和图像 B（或将视图的 ⧉ 标签拖到任一下拉列表上）。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>切换自动拉伸</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>提高两张图像的显示亮度。仅影响显示，不更改任何像素。</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>显示在分隔线左侧的图像。{0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>显示在分隔线右侧的图像。{0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>图像 A：</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>图像 B：</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>请选择两张已打开的图像进行比较。</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>图像 A 和图像 B 是同一视图——请选择两张不同的图像。</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>一张图像为单色，另一张为彩色——两者均以 RGB 显示以便比较。</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A 为 {0}×{1}，B 为 {2}×{3}——仅为显示而居中放在带黑边的公共画布上。</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>正在比较 {0}（左）与 {1}（右）。</translation>
     </message>
   </context>
 </TS>

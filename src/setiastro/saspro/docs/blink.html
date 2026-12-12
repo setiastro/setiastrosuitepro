@@ -338,7 +338,10 @@ same stars from frame to frame, and only real changes move.</p>
       quick: a few milliseconds a frame for dithered subs, a tenth of a
       second for a rotated one. If not, the measuring pass runs first,
       with a progress bar, and fills the metric columns and Pre-flag's
-      cache as it goes.</li>
+      cache as it goes. With PreLoad at <b>Load at</b> 1:4 or coarser it
+      finds the stars on the frames already in memory instead, and reads
+      nothing from disk; the metrics, which re-read each file at 1:2, wait
+      for the Metrics button.</li>
   <li>Dithers, drift, field rotation, a meridian flip and a different
       binning are all handled. A frame of another target or panel, or
       one too cloudy to match, is <b>shown as captured</b> and listed in
@@ -1055,6 +1058,12 @@ pixels again:</p>
       field cannot pass. A frame that fails is left unaligned rather than
       placed by a guess.</li>
 </ol>
+<p>The pixel figures above are for stars measured at 1:2, the metrics'
+scale. With PreLoad at 1:4 or 1:8 the stars are measured on the frames
+as held, so each position is 2 or 4 times coarser in native pixels; both
+lists are then matched in 1:2-equivalent units (native pixels divided by
+the load scale over 2), which keeps every radius, and the odds of a chance
+pairing, the same in measured pixels.</p>
 <p>Each frame keeps one 3&times;3 matrix, native frame pixels to native
 reference pixels. On display it is rescaled for both frames' load scales
 and applied to the finished 8-bit display frame with a bilinear warp onto
@@ -1065,7 +1074,13 @@ overlay, so the stretch never sees the black border the warp adds.</p>
 shift path in 2&ndash;6&nbsp;ms each and agreed with a pixel-level
 astroalign solve to 0.16&nbsp;px. In a folder holding two targets (mono
 LRGB, 2&times;2), every frame of the other target was rejected and every
-frame of the reference's target matched, across filters.</p>
+frame of the reference's target matched, across filters. Measured on the
+frames as held at 1:4, both sets matched in full; against a fit from 1:2
+stars the median difference was 0.5 displayed pixels for the Dwarf (at
+most 1.0) and 0.1 for the 2&times;2 mono set. At 1:8 the 2&times;2 mono set
+matched 20 of 23. A Dwarf mini frame at 1:8 is 240&times;135 pixels with
+about 12 detectable stars, too few to match, so nearly all of those frames
+are shown as captured.</p>
 
 <div class="credit">
 <b>Credits.</b> Blink Comparator is <b>SASpro</b>'s own tool. Star

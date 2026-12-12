@@ -26455,3 +26455,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': '图像比较',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': '红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  Ctrl+滚轮：缩放',
+        'Swap A ↔ B': '交换 A ↔ B',
+        'Exchange left and right images.': '交换左右两侧的图像。',
+        'Refresh': '刷新',
+        'Reload the pixel data from the selected views (after an edit in the main window).': '从所选视图重新加载像素数据（在主窗口中编辑后使用）。',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": '打开两张图像，然后在上方选择图像 A 和图像 B（或将视图的 ⧉ 标签拖到任一下拉列表上）。',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Fit': '适应',
+        'Toggle AutoStretch': '切换自动拉伸',
+        'Brighten the display of both images. Display only; no pixels change.': '提高两张图像的显示亮度。仅影响显示，不更改任何像素。',
+        'Image shown to the left of the divider. {0}': '显示在分隔线左侧的图像。{0}',
+        'Image shown to the right of the divider. {0}': '显示在分隔线右侧的图像。{0}',
+        'Image A:': '图像 A：',
+        'Image B:': '图像 B：',
+        'Pick two open images to compare.': '请选择两张已打开的图像进行比较。',
+        'Image A and Image B are the same view — pick two different images.': '图像 A 和图像 B 是同一视图——请选择两张不同的图像。',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': '一张图像为单色，另一张为彩色——两者均以 RGB 显示以便比较。',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A 为 {0}×{1}，B 为 {2}×{3}——仅为显示而居中放在带黑边的公共画布上。',
+        'Comparing {0} (left) with {1} (right).': '正在比较 {0}（左）与 {1}（右）。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': '图像比较...',
+        'Wipe between two open images with a draggable before/after divider': '用可拖动的前/后分隔线对比两张已打开的图像',
+    },
+    'HelpSupport': {
+        'Image Compare': '图像比较',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 图像比较用一条可拖动的分隔线对比任意两张已打开的图像——非常适合判断处理带来的变化。',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': '稳定星点核心（减少闪烁）',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': '略微柔化星点核心，以 2× 渲染后再按面积平均缩小。可减少亚像素星点在双线性重采样下产生的逐帧闪烁。星点会稍软；取消勾选可获得更锐利但闪烁更明显的星点。',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': '正在使用 {0} 写入',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': '无法打开视频文件进行写入：\n{0}\n\n提示：请安装 FFmpeg 或运行 `pip install imageio[ffmpeg]`。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

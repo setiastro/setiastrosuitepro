@@ -5307,6 +5307,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Python スクリプト (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>画像比較...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>ドラッグできる前後の分割線で、開いている 2 枚の画像をワイプ比較します</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -52719,6 +52727,10 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 「ヘルプ」メニューの「アイコン チートシート」で、すべてのツールバーアイコンとその機能を一覧できます。</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 画像比較では、開いている任意の 2 枚の画像をドラッグできる分割線でワイプ比較できます — 処理による変化の確認に最適です。</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -55603,6 +55615,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Gaia Local Library</source>
       <translation>Gaia ローカルライブラリ</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>画像比較</translation>
     </message>
   </context>
   <context>
@@ -92695,6 +92711,20 @@ The first checked item becomes the Primary HDU.</source>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] フレーム {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>{0} で書き込み中</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>書き込み用に動画ファイルを開けませんでした:
+{0}
+
+ヒント: FFmpeg をインストールするか、`pip install imageio[ffmpeg]` を実行してください。</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -93256,6 +93286,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>このレイヤーを下のレイヤーと合成する方法。星には Screen、中間レイヤーには Overlay または Soft Light が適しています。下の「不透明度」で、結果を下のレイヤー側に戻すようにフェードします。</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>星の中心を安定化 (ちらつきを軽減)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>星の中心をわずかに柔らかくし、2× でレンダリングしてから面積平均で縮小します。1 ピクセル未満の星をバイリニアで再サンプリングすることで生じるフレームごとのちらつきを抑えます。星はやや柔らかくなります。チェックを外すと、星はシャープになりますがちらつきが増えます。</translation>
     </message>
   </context>
   <context>
@@ -104006,6 +104044,93 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>背景の {0:.1f} 倍から</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>画像比較</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  Ctrl+ホイール: ズーム</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>A ↔ B を入れ替え</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>左右の画像を入れ替えます。</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>選択したビューからピクセルデータを再読み込みします (メインウィンドウで編集した後に使用)。</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>画像を 2 枚開き、上で画像 A と画像 B を選んでください (またはビューの ⧉ タブをどちらかのドロップダウンにドラッグ)。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>自動ストレッチ切り替え</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>両方の画像の表示を明るくします。表示のみで、ピクセルは変更されません。</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>分割線の左に表示する画像。{0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>分割線の右に表示する画像。{0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>画像 A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>画像 B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>比較する開いている画像を 2 枚選んでください。</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>画像 A と画像 B が同じビューです — 異なる 2 枚の画像を選んでください。</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>一方の画像はモノクロ、もう一方はカラーです — 比較のため両方とも RGB で表示します。</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A は {0}×{1}、B は {2}×{3} です — 表示用にのみ、共通のキャンバスに黒い余白付きで配置しています。</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>{0} (左) と {1} (右) を比較しています。</translation>
     </message>
   </context>
 </TS>

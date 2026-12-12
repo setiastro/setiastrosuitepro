@@ -5305,6 +5305,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>نصوص Python البرمجية (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>مقارنة الصور...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>المقارنة بين صورتين مفتوحتين بفاصل قبل/بعد يمكن سحبه</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53806,6 +53814,10 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 تعرض الورقة المرجعية للأيقونات ضمن قائمة المساعدة كل أيقونة في شريط الأدوات مع وظيفتها بلمحة.</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 تعرض لك مقارنة الصور أي صورتين مفتوحتين على جانبي فاصل يمكنك سحبه — رائعة للحكم على تغييرات المعالجة.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -56690,6 +56702,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Gaia Local Library</source>
       <translation>مكتبة Gaia المحلية</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>مقارنة الصور</translation>
     </message>
   </context>
   <context>
@@ -93728,6 +93744,20 @@ The first checked item becomes the Primary HDU.</source>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] الإطار {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>الكتابة باستخدام {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>تعذر فتح ملف الفيديو للكتابة:
+{0}
+
+تلميح: ثبّت FFmpeg أو نفّذ `pip install imageio[ffmpeg]`.</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -94289,6 +94319,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>كيفية دمج هذه الطبقة مع الطبقات التي تحتها. Screen يناسب النجوم؛ وOverlay أو Soft Light يناسبان طبقة وسطى. «العتامة» أدناه تُخفت النتيجة نحو الطبقات التي تحتها.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>تثبيت أنوية النجوم (تقليل الوميض)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>ينعّم أنوية النجوم قليلًا، ويعرضها بدقة 2× ثم يصغّرها بمتوسط المساحة. يقلل الوميض من إطار إلى آخر الناتج عن إعادة أخذ العينات ثنائية الخطية للنجوم الأصغر من بكسل. النجوم أنعم قليلًا؛ ألغِ التحديد للحصول على نجوم أحدّ يزداد وميضها.</translation>
     </message>
   </context>
   <context>
@@ -105039,6 +105077,93 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>من {0:.1f}× مستوى الخلفية</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>مقارنة الصور</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  Ctrl+عجلة الفأرة: تكبير/تصغير</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>تبديل A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>تبديل الصورتين اليسرى واليمنى.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>تحديث</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>إعادة تحميل بيانات البكسلات من العروض المحددة (بعد تعديل في النافذة الرئيسية).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>افتح صورتين، ثم اختر الصورة A والصورة B في الأعلى (أو اسحب علامة التبويب ⧉ لعرضٍ إلى أي من القائمتين المنسدلتين).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>تصغير</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>تكبير</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>ملائمة</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>تبديل التمدد التلقائي</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>زيادة سطوع عرض الصورتين. للعرض فقط؛ لا يتغير أي بكسل.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>الصورة المعروضة على يسار الفاصل. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>الصورة المعروضة على يمين الفاصل. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>الصورة A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>الصورة B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>اختر صورتين مفتوحتين للمقارنة.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>الصورة A والصورة B هما العرض نفسه — اختر صورتين مختلفتين.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>إحدى الصورتين أحادية اللون والأخرى ملونة — تُعرض كلتاهما بصيغة RGB للمقارنة.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>أبعاد A هي {0}×{1} وأبعاد B هي {2}×{3} — وُضعتا بحواف سوداء على لوحة مشتركة للعرض فقط.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>مقارنة {0} (يسارًا) مع {1} (يمينًا).</translation>
     </message>
   </context>
 </TS>

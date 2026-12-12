@@ -5307,6 +5307,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Python स्क्रिप्ट (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>छवि तुलना...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>खिसकाए जा सकने वाले पहले/बाद विभाजक से दो खुली छवियों की तुलना करें</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -52634,6 +52642,10 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 सहायता मेनू के अंतर्गत आइकन चीट शीट हर टूलबार आइकन को उसके फ़ंक्शन के साथ एक नज़र में दिखाती है।</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 छवि तुलना किन्हीं भी दो खुली छवियों को खिसकाए जा सकने वाले विभाजक के साथ दिखाती है — प्रोसेसिंग के बदलावों को परखने के लिए बढ़िया।</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -55518,6 +55530,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Gaia Local Library</source>
       <translation>Gaia स्थानीय लाइब्रेरी</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>छवि तुलना</translation>
     </message>
   </context>
   <context>
@@ -92610,6 +92626,20 @@ The first checked item becomes the Primary HDU.</source>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] फ़्रेम {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>{0} से लिखा जा रहा है</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>लिखने के लिए वीडियो फ़ाइल नहीं खोली जा सकी:
+{0}
+
+सुझाव: FFmpeg इंस्टॉल करें या `pip install imageio[ffmpeg]` चलाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -93171,6 +93201,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>यह परत अपने नीचे की परतों के साथ कैसे मिलती है। Screen तारों के लिए उपयुक्त है; Overlay या Soft Light मध्य परत के लिए। नीचे की अस्पष्टता परिणाम को नीचे की परतों की ओर वापस फीका करती है।</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>तारों के केंद्र स्थिर करें (झिलमिलाहट घटाएँ)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>तारों के केंद्रों को थोड़ा नरम करता है, उन्हें 2× पर रेंडर करता है और फिर क्षेत्र-औसत से छोटा करता है। उप-पिक्सेल तारों की बाइलीनियर रीसैंपलिंग से होने वाली फ़्रेम-दर-फ़्रेम झिलमिलाहट घटाता है। तारे थोड़े नरम होंगे; अधिक तीखे पर ज़्यादा झिलमिलाते तारों के लिए इसे अनचेक करें।</translation>
     </message>
   </context>
   <context>
@@ -103921,6 +103959,93 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>पृष्ठभूमि के {0:.1f}× स्तर से</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>छवि तुलना</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  Ctrl+व्हील: ज़ूम</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>A ↔ B बदलें</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>बाईं और दाईं छवियों की अदला-बदली करें।</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>रीफ़्रेश</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>चुने गए व्यू से पिक्सेल डेटा फिर से लोड करें (मुख्य विंडो में संपादन के बाद)।</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>दो छवियाँ खोलें, फिर ऊपर छवि A और छवि B चुनें (या किसी व्यू के ⧉ टैब को किसी भी ड्रॉपडाउन पर खींचें)।</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फिट</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>ऑटोस्ट्रेच टॉगल करें</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>दोनों छवियों का डिस्प्ले चमकीला करें। केवल डिस्प्ले; कोई पिक्सेल नहीं बदलता।</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>विभाजक के बाईं ओर दिखाई गई छवि। {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>विभाजक के दाईं ओर दिखाई गई छवि। {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>छवि A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>छवि B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>तुलना के लिए दो खुली छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>छवि A और छवि B एक ही व्यू हैं — दो अलग-अलग छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>एक छवि मोनो है और दूसरी रंगीन — तुलना के लिए दोनों RGB के रूप में दिखाई गई हैं।</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A का आकार {0}×{1} और B का {2}×{3} है — केवल डिस्प्ले के लिए दोनों को काली पट्टियों के साथ एक साझा कैनवास पर रखा गया है।</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>{0} (बाएँ) की तुलना {1} (दाएँ) से हो रही है।</translation>
     </message>
   </context>
 </TS>

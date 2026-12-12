@@ -26351,3 +26351,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'छवि तुलना',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  Ctrl+व्हील: ज़ूम',
+        'Swap A ↔ B': 'A ↔ B बदलें',
+        'Exchange left and right images.': 'बाईं और दाईं छवियों की अदला-बदली करें।',
+        'Refresh': 'रीफ़्रेश',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'चुने गए व्यू से पिक्सेल डेटा फिर से लोड करें (मुख्य विंडो में संपादन के बाद)।',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'दो छवियाँ खोलें, फिर ऊपर छवि A और छवि B चुनें (या किसी व्यू के ⧉ टैब को किसी भी ड्रॉपडाउन पर खींचें)।',
+        'Zoom Out': 'ज़ूम आउट',
+        'Zoom In': 'ज़ूम इन',
+        'Fit': 'फिट',
+        'Toggle AutoStretch': 'ऑटोस्ट्रेच टॉगल करें',
+        'Brighten the display of both images. Display only; no pixels change.': 'दोनों छवियों का डिस्प्ले चमकीला करें। केवल डिस्प्ले; कोई पिक्सेल नहीं बदलता।',
+        'Image shown to the left of the divider. {0}': 'विभाजक के बाईं ओर दिखाई गई छवि। {0}',
+        'Image shown to the right of the divider. {0}': 'विभाजक के दाईं ओर दिखाई गई छवि। {0}',
+        'Image A:': 'छवि A:',
+        'Image B:': 'छवि B:',
+        'Pick two open images to compare.': 'तुलना के लिए दो खुली छवियाँ चुनें।',
+        'Image A and Image B are the same view — pick two different images.': 'छवि A और छवि B एक ही व्यू हैं — दो अलग-अलग छवियाँ चुनें।',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'एक छवि मोनो है और दूसरी रंगीन — तुलना के लिए दोनों RGB के रूप में दिखाई गई हैं।',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A का आकार {0}×{1} और B का {2}×{3} है — केवल डिस्प्ले के लिए दोनों को काली पट्टियों के साथ एक साझा कैनवास पर रखा गया है।',
+        'Comparing {0} (left) with {1} (right).': '{0} (बाएँ) की तुलना {1} (दाएँ) से हो रही है।',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'छवि तुलना...',
+        'Wipe between two open images with a draggable before/after divider': 'खिसकाए जा सकने वाले पहले/बाद विभाजक से दो खुली छवियों की तुलना करें',
+    },
+    'HelpSupport': {
+        'Image Compare': 'छवि तुलना',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 छवि तुलना किन्हीं भी दो खुली छवियों को खिसकाए जा सकने वाले विभाजक के साथ दिखाती है — प्रोसेसिंग के बदलावों को परखने के लिए बढ़िया।',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'तारों के केंद्र स्थिर करें (झिलमिलाहट घटाएँ)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'तारों के केंद्रों को थोड़ा नरम करता है, उन्हें 2× पर रेंडर करता है और फिर क्षेत्र-औसत से छोटा करता है। उप-पिक्सेल तारों की बाइलीनियर रीसैंपलिंग से होने वाली फ़्रेम-दर-फ़्रेम झिलमिलाहट घटाता है। तारे थोड़े नरम होंगे; अधिक तीखे पर ज़्यादा झिलमिलाते तारों के लिए इसे अनचेक करें।',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': '{0} से लिखा जा रहा है',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'लिखने के लिए वीडियो फ़ाइल नहीं खोली जा सकी:\n{0}\n\nसुझाव: FFmpeg इंस्टॉल करें या `pip install imageio[ffmpeg]` चलाएँ।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

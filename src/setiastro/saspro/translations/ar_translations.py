@@ -26704,3 +26704,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'مقارنة الصور',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  Ctrl+عجلة الفأرة: تكبير/تصغير',
+        'Swap A ↔ B': 'تبديل A ↔ B',
+        'Exchange left and right images.': 'تبديل الصورتين اليسرى واليمنى.',
+        'Refresh': 'تحديث',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'إعادة تحميل بيانات البكسلات من العروض المحددة (بعد تعديل في النافذة الرئيسية).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'افتح صورتين، ثم اختر الصورة A والصورة B في الأعلى (أو اسحب علامة التبويب ⧉ لعرضٍ إلى أي من القائمتين المنسدلتين).',
+        'Zoom Out': 'تصغير',
+        'Zoom In': 'تكبير',
+        'Fit': 'ملائمة',
+        'Toggle AutoStretch': 'تبديل التمدد التلقائي',
+        'Brighten the display of both images. Display only; no pixels change.': 'زيادة سطوع عرض الصورتين. للعرض فقط؛ لا يتغير أي بكسل.',
+        'Image shown to the left of the divider. {0}': 'الصورة المعروضة على يسار الفاصل. {0}',
+        'Image shown to the right of the divider. {0}': 'الصورة المعروضة على يمين الفاصل. {0}',
+        'Image A:': 'الصورة A:',
+        'Image B:': 'الصورة B:',
+        'Pick two open images to compare.': 'اختر صورتين مفتوحتين للمقارنة.',
+        'Image A and Image B are the same view — pick two different images.': 'الصورة A والصورة B هما العرض نفسه — اختر صورتين مختلفتين.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'إحدى الصورتين أحادية اللون والأخرى ملونة — تُعرض كلتاهما بصيغة RGB للمقارنة.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'أبعاد A هي {0}×{1} وأبعاد B هي {2}×{3} — وُضعتا بحواف سوداء على لوحة مشتركة للعرض فقط.',
+        'Comparing {0} (left) with {1} (right).': 'مقارنة {0} (يسارًا) مع {1} (يمينًا).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'مقارنة الصور...',
+        'Wipe between two open images with a draggable before/after divider': 'المقارنة بين صورتين مفتوحتين بفاصل قبل/بعد يمكن سحبه',
+    },
+    'HelpSupport': {
+        'Image Compare': 'مقارنة الصور',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 تعرض لك مقارنة الصور أي صورتين مفتوحتين على جانبي فاصل يمكنك سحبه — رائعة للحكم على تغييرات المعالجة.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'تثبيت أنوية النجوم (تقليل الوميض)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'ينعّم أنوية النجوم قليلًا، ويعرضها بدقة 2× ثم يصغّرها بمتوسط المساحة. يقلل الوميض من إطار إلى آخر الناتج عن إعادة أخذ العينات ثنائية الخطية للنجوم الأصغر من بكسل. النجوم أنعم قليلًا؛ ألغِ التحديد للحصول على نجوم أحدّ يزداد وميضها.',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'الكتابة باستخدام {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'تعذر فتح ملف الفيديو للكتابة:\n{0}\n\nتلميح: ثبّت FFmpeg أو نفّذ `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

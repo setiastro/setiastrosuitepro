@@ -26416,3 +26416,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'Bildvergleich',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'Links der roten Linie: Bild A. Rechts: Bild B.  •  Mit links ziehen: Linie verschieben  •  Mit Mitteltaste ziehen oder Leertaste + links ziehen: Ansicht verschieben  •  Strg+Mausrad: zoomen',
+        'Swap A ↔ B': 'A ↔ B tauschen',
+        'Exchange left and right images.': 'Linkes und rechtes Bild vertauschen.',
+        'Refresh': 'Aktualisieren',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'Lädt die Pixeldaten der gewählten Ansichten neu (nach einer Bearbeitung im Hauptfenster).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'Öffnen Sie zwei Bilder und wählen Sie oben Bild A und Bild B (oder ziehen Sie den ⧉-Reiter einer Ansicht auf eine der beiden Auswahllisten).',
+        'Zoom Out': 'Verkleinern',
+        'Zoom In': 'Vergrößern',
+        'Fit': 'Einpassen',
+        'Toggle AutoStretch': 'AutoStretch umschalten',
+        'Brighten the display of both images. Display only; no pixels change.': 'Hellt die Anzeige beider Bilder auf. Nur Anzeige; keine Pixel werden geändert.',
+        'Image shown to the left of the divider. {0}': 'Bild links der Trennlinie. {0}',
+        'Image shown to the right of the divider. {0}': 'Bild rechts der Trennlinie. {0}',
+        'Image A:': 'Bild A:',
+        'Image B:': 'Bild B:',
+        'Pick two open images to compare.': 'Wählen Sie zwei geöffnete Bilder zum Vergleichen.',
+        'Image A and Image B are the same view — pick two different images.': 'Bild A und Bild B sind dieselbe Ansicht — wählen Sie zwei verschiedene Bilder.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'Ein Bild ist mono, das andere farbig — beide werden zum Vergleich als RGB angezeigt.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A ist {0}×{1} und B ist {2}×{3} — nur für die Anzeige mit schwarzen Rändern auf eine gemeinsame Fläche gesetzt.',
+        'Comparing {0} (left) with {1} (right).': 'Vergleich von {0} (links) mit {1} (rechts).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'Bildvergleich...',
+        'Wipe between two open images with a draggable before/after divider': 'Zwei geöffnete Bilder mit einer verschiebbaren Vorher/Nachher-Trennlinie vergleichen',
+    },
+    'HelpSupport': {
+        'Image Compare': 'Bildvergleich',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 Der Bildvergleich zeigt zwei beliebige geöffnete Bilder mit einer verschiebbaren Trennlinie — ideal, um Bearbeitungsänderungen zu beurteilen.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'Sternkerne stabilisieren (weniger Flimmern)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'Macht Sternkerne leicht weicher, rendert sie in 2× und rechnet sie flächengemittelt herunter. Verringert das Flimmern von Bild zu Bild, das die bilineare Neuabtastung von Sternen unter einem Pixel verursacht. Etwas weichere Sterne; abwählen für schärfere Sterne, die stärker flimmern.',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'Schreiben mit {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'Videodatei konnte nicht zum Schreiben geöffnet werden:\n{0}\n\nTipp: Installieren Sie FFmpeg oder `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

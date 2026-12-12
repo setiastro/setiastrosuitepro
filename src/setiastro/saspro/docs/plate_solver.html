@@ -201,7 +201,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
   <li>Field of view (width &times; height) in degrees or arcminutes.</li>
   <li>Focal length recomputed from the solved scale (&sect;14.15).</li>
   <li>Rotation angle (north-up = 0&deg;).</li>
-  <li>Parity (normal vs flipped).</li>
+  <li>Parity: <i>normal</i> when the image shows the sky as your eyes see it, which is what most cameras record; <i>flipped</i> when it is a mirror image, as through a star diagonal. This is the same sense as astrometry.net's parity 1 (normal) and N.I.N.A.'s &ldquo;Flipped&rdquo;. Either way the WCS is correct; parity only tells you whether the picture is mirrored.</li>
   <li>Offset from the seed (if a seed was used) in arcminutes.</li>
   <li>Distortion status (SIP order and term count, or &ldquo;linear TAN&rdquo; if no SIP).</li>
   <li>Fit RMS and matched star count (Gaia solver only &mdash; ASTAP and Astrometry.net don't report residuals).</li>
@@ -430,7 +430,7 @@ sky coordinates derived from (&xi;, &eta;) via standard gnomonic equations</div>
 <p>Expressed in sky coordinates with ring radius <code>r</code> and azimuth <code>&phi;</code>:</p>
 <div class="matheq">\Delta\mathrm{RA} = \frac{r\cos\phi}{\cos(\mathrm{Dec}_0)},\quad \Delta\mathrm{Dec} = r\sin\phi</div>
 <p>For each centre, SASpro also tries <b>five scale variants</b> (<code>&times;1.00, &times;0.95, &times;1.05, &times;0.90, &times;1.10</code>) and <b>two parity variants</b> (det&gt;0 and det&lt;0 CD matrices). The parity sweep is critical because camera flip is one of the most common reasons for a solve to silently fail &mdash; and nothing in the acquisition header normally tells SASpro whether the frame is flipped.</p>
-<p>The search stops at the first (centre, scale, parity) combination that produces a matched pair set passing the quality gate. In practice the nominal centre + nominal scale + det&lt;0 is right the vast majority of the time, but the spiral cover rescues the awkward cases without the user having to intervene.</p>
+<p>The search stops at the first (centre, scale, parity) combination that produces a matched pair set passing the quality gate. Parity det&gt;0 is tried first: SASpro holds images top-down, so that is an unmirrored image, and the nominal centre + nominal scale + det&gt;0 is right the vast majority of the time, but the spiral cover rescues the awkward cases without the user having to intervene.</p>
 
 <h3 id="s14_15">14.15 Focal length recomputation</h3>
 <p>Once a solve succeeds and the plate scale is known accurately, SASpro back-computes the <i>true effective focal length</i> from the size of one image pixel:</p>
@@ -474,13 +474,13 @@ sky coordinates derived from (&xi;, &eta;) via standard gnomonic equations</div>
 </ol>
 <p>Every request has retry-with-exponential-backoff on <code>429, 500, 502, 503, 504</code> and connection/timeout errors (up to 5 retries, 0.5&middot;2^(n-1) + jitter seconds between). File handles are rewound before each retry since <code>requests</code> consumes them on each POST attempt.</p>
 
-<p>If the WCS FITS download fails, SASpro builds a plain TAN header from the calibration dict instead, through the same shared CD constructor the seed WCS uses (&sect;14.3). With <code>s</code> the pixel scale in degrees and <code>&theta;</code> the orientation (positive CCW from north):</p>
+<p>If the WCS FITS download fails, SASpro builds a plain TAN header from the calibration dict instead, through the same shared CD constructor the seed WCS uses (&sect;14.3). With <code>s</code> the pixel scale in degrees and <code>&theta;</code> the constructor's roll angle:</p>
 <div class="eq">unmirrored        CD1_1 = -s cos&theta;   CD1_2 = +s sin&theta;      det = +s&sup2;
                   CD2_1 = -s sin&theta;   CD2_2 = -s cos&theta;
 
 mirrored          CD1_1 = -s cos&theta;   CD1_2 = -s sin&theta;      det = -s&sup2;
                   CD2_1 = -s sin&theta;   CD2_2 = +s cos&theta;</div>
-<p>Astrometry.net reports <code>parity &gt; 0</code> when the solution required an E/W flip, which selects the mirrored form. The determinant is <code>&plusmn;s&sup2;</code> at every orientation and the two columns stay perpendicular &mdash; see the warning in &sect;14.3 for what the earlier half-row/half-column form did instead. Downside of this path regardless: no SIP, so the fit is linear only.</p>
+<p>Astrometry.net's <code>parity</code> is the sign of its own CD determinant: <code>+1</code> when det &ge; 0, <code>&minus;1</code> otherwise. SASpro uploads the image row for row, so that determinant is measured in SASpro's own top-down frame, and <code>parity = +1</code> selects the unmirrored form. Its <code>orientation</code> is <code>&minus;atan2(p&middot;CD2_1 &minus; CD1_2, p&middot;CD1_1 + CD2_2)</code>, which inverts to <code>&theta; = &minus;orientation &minus; 180&deg;</code> for parity +1 and <code>&theta; = &minus;orientation</code> for parity &minus;1. (Earlier versions read parity +1 as mirrored and used the orientation as &theta; directly, which rebuilt every fallback solve as a mirror image.) The determinant is <code>&plusmn;s&sup2;</code> at every orientation and the two columns stay perpendicular &mdash; see the warning in &sect;14.3 for what the earlier half-row/half-column form did instead. Downside of this path regardless: no SIP, so the fit is linear only.</p>
 
 <h2 id="s15">15. Blind solving (quad index)</h2>
 <p class="tech-lead">Finding the field from the star pattern alone &mdash; no coordinates, no field of view, no hints.</p>

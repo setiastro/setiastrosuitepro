@@ -5523,6 +5523,14 @@ Gli strumenti aggiunti vengono tolti, quelli rimossi tornano e l'ordine torna qu
       <source>Python scripts (*.py)</source>
       <translation>Script Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Confronta immagini...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Confronta due immagini aperte con un divisore prima/dopo trascinabile</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -56636,6 +56644,10 @@ Carta disegnata: una carta stellare vettoriale (SVG / PDF / PNG / nuova immagine
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 Il riepilogo icone nel menu Aiuto mostra a colpo d'occhio ogni icona della barra strumenti con la sua funzione.</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Confronto immagini mostra due immagini aperte qualsiasi ai lati di un divisore trascinabile — ottimo per valutare le modifiche di elaborazione.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -59520,6 +59532,10 @@ Rilascia direttamente su un'immagine per applicarle senza interfaccia.</translat
     <message>
       <source>Gaia Local Library</source>
       <translation>Libreria locale Gaia</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Confronto immagini</translation>
     </message>
   </context>
   <context>
@@ -96806,6 +96822,20 @@ Il primo elemento selezionato diventa l'HDU primario.</translation>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Frame {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Scrittura con {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Impossibile aprire il file video in scrittura:
+{0}
+
+Suggerimento: installa FFmpeg o `pip install imageio[ffmpeg]`.</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -97367,6 +97397,14 @@ Puoi riprovare — i file già scaricati verranno saltati.</translation>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Come questo livello si combina con i livelli sottostanti. Screen va bene per le stelle; Overlay o Soft Light per un livello intermedio. Opacità qui sotto sfuma il risultato verso i livelli sottostanti.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Stabilizza i nuclei stellari (riduce lo sfarfallio)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Ammorbidisce leggermente i nuclei delle stelle, le renderizza a 2× e poi le riduce con media per area. Riduce lo sfarfallio da un fotogramma all'altro causato dal ricampionamento bilineare delle stelle più piccole di un pixel. Stelle leggermente più morbide; deseleziona per stelle più nitide che sfarfallano di più.</translation>
     </message>
   </context>
   <context>
@@ -108205,6 +108243,93 @@ Marca un alone, lascia che il profilo radiale si stabilizzi e sposta il cursore 
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>da {0:.1f}× quella dello sfondo</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Confronto immagini</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>A sinistra della linea rossa: Immagine A. A destra: Immagine B.  •  Trascina con il tasto sinistro: sposta la linea  •  Trascina con il tasto centrale o Spazio + tasto sinistro: panoramica  •  Ctrl+rotellina: zoom</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Scambia A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Scambia le immagini di sinistra e di destra.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Aggiorna</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Ricarica i dati dei pixel dalle viste selezionate (dopo una modifica nella finestra principale).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Apri due immagini, poi scegli Immagine A e Immagine B qui sopra (o trascina la scheda ⧉ di una vista su uno dei due menu a discesa).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Riduci</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Ingrandisci</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Adatta</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Attiva/Disattiva AutoStretch</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Schiarisce la visualizzazione di entrambe le immagini. Solo visualizzazione; nessun pixel cambia.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Immagine mostrata a sinistra del divisore. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Immagine mostrata a destra del divisore. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Immagine A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Immagine B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Scegli due immagini aperte da confrontare.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Immagine A e Immagine B sono la stessa vista — scegli due immagini diverse.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Un'immagine è mono e l'altra a colori — entrambe sono mostrate in RGB per il confronto.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A è {0}×{1} e B è {2}×{3} — disposte con bande nere su una tela comune, solo per la visualizzazione.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Confronto di {0} (sinistra) con {1} (destra).</translation>
     </message>
   </context>
 </TS>

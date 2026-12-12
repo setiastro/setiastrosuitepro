@@ -431,7 +431,7 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
         lines.append(f"SOLVNSTR={int(s['n_stars'])}")
     if s.get("distortion"):
         lines.append(f"DISTORT={s['distortion']}")
-    lines.append(f"PARITY={s.get('parity', 'flipped' if det > 0 else 'normal')}")
+    lines.append(f"PARITY={s.get('parity', _parity_word(det))}")
     # Stated as its own key rather than left to be inferred from the WARNING
     # text: a consumer deciding whether to accept a coarse solution should be
     # matching on a field, not on the wording of a human-readable sentence.
@@ -453,6 +453,18 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
 
 # ── reporting ───────────────────────────────────────────────────────────────
 
+def _parity_word(det: float) -> str:
+    """Return "normal" for an unmirrored image, "flipped" for a mirror image.
+
+    The CD matrix is in SASpro's top-down pixel frame, where an unmirrored
+    sky has det > 0. That is the sense astrometry.net (parity 1) and
+    N.I.N.A. (Flipped = false) give the same frame. It used to be the other
+    way round. The N.I.N.A. bridge never read this key; it works from the
+    CD terms.
+    """
+    return "normal" if det > 0 else "flipped"
+
+
 def _summarize(hdr, w_px: int, h_px: int) -> dict:
     """Pull the human-facing numbers out of a solved header."""
     from setiastro.saspro.plate_solver import _wcs_from_header_2d
@@ -472,7 +484,7 @@ def _summarize(hdr, w_px: int, h_px: int) -> dict:
         out["scale_arcsec_px"] = round(scale, 4)
         out["fov_w_deg"] = round(w_px * scale / 3600.0, 5)
         out["fov_h_deg"] = round(h_px * scale / 3600.0, 5)
-        out["parity"] = "flipped" if det > 0 else "normal"
+        out["parity"] = _parity_word(det)
 
         xn, yn = w.world_to_pixel_values(out["ra_deg"],
                                          out["dec_deg"] + 10.0 / 3600.0)

@@ -26704,3 +26704,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': "Comparaison d'images",
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'À gauche de la ligne rouge: Image A. À droite: Image B.  •  Glisser avec le bouton gauche: déplacer la ligne  •  Glisser avec le bouton du milieu ou Espace + bouton gauche: panoramique  •  Ctrl+molette: zoom',
+        'Swap A ↔ B': 'Échanger A ↔ B',
+        'Exchange left and right images.': 'Intervertit les images de gauche et de droite.',
+        'Refresh': 'Actualiser',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'Recharge les pixels des vues sélectionnées (après une modification dans la fenêtre principale).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": "Ouvrez deux images, puis choisissez Image A et Image B ci-dessus (ou glissez l'onglet ⧉ d'une vue sur l'une des deux listes).",
+        'Zoom Out': 'Zoom Arrière',
+        'Zoom In': 'Zoom Avant',
+        'Fit': 'Ajuster',
+        'Toggle AutoStretch': "Basculer l'Auto-étirement",
+        'Brighten the display of both images. Display only; no pixels change.': "Éclaircit l'affichage des deux images. Affichage seulement; aucun pixel n'est modifié.",
+        'Image shown to the left of the divider. {0}': 'Image affichée à gauche du séparateur. {0}',
+        'Image shown to the right of the divider. {0}': 'Image affichée à droite du séparateur. {0}',
+        'Image A:': 'Image A:',
+        'Image B:': 'Image B:',
+        'Pick two open images to compare.': 'Choisissez deux images ouvertes à comparer.',
+        'Image A and Image B are the same view — pick two different images.': 'Image A et Image B sont la même vue — choisissez deux images différentes.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': "Une image est mono et l'autre en couleur — les deux sont affichées en RGB pour la comparaison.",
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': "A fait {0}×{1} et B {2}×{3} — placées avec des bandes noires sur un canevas commun, pour l'affichage seulement.",
+        'Comparing {0} (left) with {1} (right).': 'Comparaison de {0} (gauche) avec {1} (droite).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': "Comparaison d'images...",
+        'Wipe between two open images with a draggable before/after divider': 'Comparez deux images ouvertes avec un séparateur avant/après déplaçable',
+    },
+    'HelpSupport': {
+        'Image Compare': "Comparaison d'images",
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': "💡 La Comparaison d'images affiche deux images ouvertes quelconques de part et d'autre d'un séparateur déplaçable — idéal pour juger les changements de traitement.",
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'Stabiliser le cœur des étoiles (réduire le scintillement)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': "Adoucit légèrement le cœur des étoiles, les rend en 2× puis les réduit par moyenne de surface. Réduit le scintillement d'une image à l'autre causé par le rééchantillonnage bilinéaire des étoiles plus petites qu'un pixel. Étoiles un peu plus douces; décochez pour des étoiles plus nettes qui scintillent davantage.",
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'Écriture avec {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': "Impossible d'ouvrir le fichier vidéo en écriture:\n{0}\n\nAstuce: installez FFmpeg ou `pip install imageio[ffmpeg]`.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

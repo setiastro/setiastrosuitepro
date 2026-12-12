@@ -5307,6 +5307,14 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Python scripts (*.py)</source>
       <translation>Hati za Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Kulinganisha Picha...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Linganisha picha mbili zilizofunguliwa kwa kigawanyaji cha kabla/baada kinachoweza kuburutwa</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53007,6 +53015,10 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 Icon Cheat Sheet chini ya menyu ya Msaada huonyesha kila ikoni ya upau wa zana na kazi yake kwa haraka.</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Kulinganisha Picha hukuonyesha picha zozote mbili zilizofunguliwa kwa kigawanyaji unachoweza kuburuta — bora kwa kutathmini mabadiliko ya uchakataji.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -55891,6 +55903,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>Gaia Local Library</source>
       <translation>Maktaba ya Ndani ya Gaia</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Kulinganisha Picha</translation>
     </message>
   </context>
   <context>
@@ -93188,6 +93204,20 @@ Kipengee cha kwanza kilichowekwa alama kinakuwa Primary HDU.</translation>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Fremu {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Inaandika kwa {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Haikuweza kufungua faili ya video kwa kuandika:
+{0}
+
+Kidokezo: sakinisha FFmpeg au endesha `pip install imageio[ffmpeg]`.</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -93749,6 +93779,14 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Jinsi tabaka hili linavyochanganyika na tabaka zilizo chini yake. Screen inafaa nyota; Overlay au Soft Light zinafaa tabaka la kati. Opacity iliyo hapa chini hufifisha matokeo kurudi kuelekea tabaka zilizo chini.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Imarisha viini vya nyota (punguza kumetameta)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Hulainisha kidogo viini vya nyota, huzichora kwa 2× kisha hupunguza kwa wastani wa eneo. Hupunguza kumetameta kwa fremu hadi fremu kunakotokana na sampuli upya ya bilinear ya nyota ndogo kuliko pikseli. Nyota laini kidogo; ondoa alama kwa nyota kali zaidi zinazometameta zaidi.</translation>
     </message>
   </context>
   <context>
@@ -104587,6 +104625,93 @@ Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za 
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>kutoka mara {0:.1f} ya mandharinyuma</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Kulinganisha Picha</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Ctrl+gurudumu: kuza</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Badilisha A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Badilisha nafasi za picha za kushoto na kulia.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Onyesha upya</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Pakia upya data ya pikseli kutoka kwa mionekano iliyochaguliwa (baada ya kuhariri kwenye dirisha kuu).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Fungua picha mbili, kisha chagua Picha A na Picha B hapo juu (au buruta kichupo cha ⧉ cha mwonekano kwenye orodha kunjuzi yoyote kati ya hizo mbili).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Washa/Zima AutoStretch</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Ongeza mwangaza wa onyesho la picha zote mbili. Onyesho tu; hakuna pikseli inayobadilika.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Picha inayoonyeshwa kushoto mwa kigawanyaji. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Picha inayoonyeshwa kulia mwa kigawanyaji. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Picha A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Picha B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Chagua picha mbili zilizofunguliwa ili kulinganisha.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Picha A na Picha B ni mwonekano uleule — chagua picha mbili tofauti.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Picha moja ni mono na nyingine ni ya rangi — zote mbili zinaonyeshwa kama RGB kwa ajili ya kulinganisha.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A ni {0}×{1} na B ni {2}×{3} — zimewekwa na kingo nyeusi kwenye turubai moja kwa ajili ya onyesho tu.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Inalinganisha {0} (kushoto) na {1} (kulia).</translation>
     </message>
   </context>
 </TS>

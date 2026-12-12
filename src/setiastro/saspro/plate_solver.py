@@ -354,9 +354,11 @@ def _set_astrometry_api_key(settings, key: str) -> None:
 
 def _wcs_header_from_astrometry_calib(calib: dict, image_shape: tuple[int, ...]) -> Header:
     """
-    calib: dict with keys 'ra','dec','pixscale'(arcsec/px),'orientation'(deg, +CCW from North).
-           Also uses 'parity' (1.0 = flipped/mirrored, -1.0 = normal) when present.
+    calib: astrometry.net's calibration dict: 'ra', 'dec', 'pixscale'
+           (arcsec/px), 'orientation' (deg) and 'parity' (+1 or -1).
     image_shape: (H, W) or (H, W, C).
+
+    Only used when the WCS file itself cannot be downloaded.
     """
     H = int(image_shape[0]); W = int(image_shape[1])
     h = Header()
@@ -368,17 +370,28 @@ def _wcs_header_from_astrometry_calib(calib: dict, image_shape: tuple[int, ...])
     h["CRVAL2"] = float(calib["dec"])
 
     scale_deg = float(calib["pixscale"]) / 3600.0  # deg/px
-    theta = math.radians(float(calib.get("orientation", 0.0)))
 
-    # parity: Astrometry.net returns 1.0 when the solution required
-    # an E/W flip (i.e. the image is mirrored). -1.0 = normal orientation.
-    # When parity=1 we must negate the RA axis to un-mirror.
-    parity = float(calib.get("parity", -1.0))  # default -1.0 = normal
-    parity_sign = -1.0 if parity > 0 else 1.0   # flip RA axis when mirrored
+    # Both numbers are astrometry.net's own (net/wcs.py, copied from
+    # util/sip.c), measured on the file we uploaded:
+    #     parity      = +1 if det(CD) >= 0 else -1
+    #     orientation = -atan2(p*CD2_1 - CD1_2, p*CD1_1 + CD2_2)
+    # We upload the image row for row as FITS, so that is our own top-down
+    # frame (no JPEG up/down flip applies), where det > 0 is an UNmirrored
+    # image. Inverting the orientation formula for _cd_matrix's theta:
+    #     parity +1 (det > 0):  theta = -orientation - 180
+    #     parity -1 (det < 0):  theta = -orientation
+    # This used to read parity +1 as "mirrored" and take theta straight
+    # from orientation, which rebuilt every solve mirrored -- both parities,
+    # every roll.
+    orient = float(calib.get("orientation", 0.0))
+    mirrored = float(calib.get("parity", 1.0)) < 0
+    theta = math.radians(-orient if mirrored else -orient - 180.0)
 
     (h["CD1_1"], h["CD1_2"]), (h["CD2_1"], h["CD2_2"]) = _cd_matrix(
-        scale_deg, theta, mirrored=(parity_sign < 0))
-    h["CROTA2"] = float(calib.get("orientation", 0.0))
+        scale_deg, theta, mirrored=mirrored)
+    # Position angle of north, in the convention _make_seed_wcs documents
+    # for _cd_matrix (det > 0: theta + 180; det < 0: -theta).
+    h["CROTA2"] = (orient if mirrored else -orient) % 360.0
 
     h["RADECSYS"] = "ICRS"
     h["WCSAXES"]  = 2
@@ -1600,8 +1613,9 @@ def _merge_wcs_into_base_header(base_header: Header | None, wcs_header: Header |
     # FLIPPED is written alongside, because a position angle cannot carry
     # parity on its own: the +180 below folds the det > 0 case onto the
     # same number the det < 0 case gives. det > 0 is the ordinary state of
-    # a top-down frame -- it is what the solve popup calls "Parity:
-    # flipped". Without this card the synthesis in _ensure_wcs_cd_matrix
+    # a top-down frame -- what the solve popup calls "Parity: normal"; the
+    # card keeps its older det > 0 sense so files already written still
+    # round-trip. Without this card the synthesis in _ensure_wcs_cd_matrix
     # rebuilds every such header mirrored; with it, PA + FLIPPED
     # reconstruct the original CD exactly, on both parities.
     try:
@@ -5976,11 +5990,17 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
         except Exception:
             pass
 
-        # Parity from det(CD): det > 0 = mirrored vs standard orientation
+        # Parity from det(CD), named the way the image is seen. Rows here are
+        # top-down, so an unmirrored view of the sky (north up puts east on
+        # the left) has det > 0: that is "normal", as astrometry.net's
+        # parity 1 and N.I.N.A.'s Flipped = false call it. det < 0 is a
+        # mirror image (a star diagonal, say). This label used to be the
+        # other way round -- right for a bottom-up FITS frame, wrong for
+        # the frame SASpro actually holds.
         try:
             cd = w.pixel_scale_matrix
             det = float(cd[0, 0] * cd[1, 1] - cd[0, 1] * cd[1, 0])
-            lines.append(tr("<b>Parity:</b>  flipped") if det > 0 else tr("<b>Parity:</b>  normal"))
+            lines.append(tr("<b>Parity:</b>  normal") if det > 0 else tr("<b>Parity:</b>  flipped"))
         except Exception:
             pass
 

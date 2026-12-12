@@ -5598,6 +5598,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Скрипти Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Порівняння зображень...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Порівняння двох відкритих зображень із перетягуваним роздільником «до/після»</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53740,6 +53748,10 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 Шпаргалка іконок у меню «Довідка» показує кожну іконку панелі інструментів з її функцією.</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Порівняння зображень показує будь-які два відкриті зображення з перетягуваним роздільником між ними — зручно, щоб оцінити зміни після обробки.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -56624,6 +56636,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Gaia Local Library</source>
       <translation>Локальна бібліотека Gaia</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Порівняння зображень</translation>
     </message>
   </context>
   <context>
@@ -93956,6 +93972,20 @@ The first checked item becomes the Primary HDU.</source>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Кадр {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Запис через {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Не вдалося відкрити відеофайл для запису:
+{0}
+
+Порада: встановіть FFmpeg або виконайте `pip install imageio[ffmpeg]`.</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -94517,6 +94547,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Як цей шар поєднується з шарами під ним. Screen підходить для зірок; Overlay або Soft Light — для середнього шару. «Непрозорість» нижче послаблює результат у бік шарів під ним.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Стабілізувати ядра зірок (менше мерехтіння)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Злегка пом'якшує ядра зірок, рендерить їх у 2× і потім зменшує усередненням за площею. Зменшує мерехтіння від кадру до кадру, спричинене білінійною передискретизацією зірок, менших за піксель. Зірки трохи м'якші; зніміть позначку, щоб зірки були різкішими, але мерехтіли сильніше.</translation>
     </message>
   </context>
   <context>
@@ -105355,6 +105393,93 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>з {0:.1f}× від фону</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Порівняння зображень</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Ctrl+коліщатко: масштаб</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Поміняти A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Поміняти місцями ліве та праве зображення.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Оновити</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Повторно завантажити пікселі з вибраних видів (після редагування в головному вікні).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Відкрийте два зображення, потім виберіть вище зображення A та зображення B (або перетягніть вкладку ⧉ виду на будь-який із випадних списків).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Перемкнути авто-стретч</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Робить відображення обох зображень яскравішим. Лише відображення; пікселі не змінюються.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Зображення ліворуч від роздільника. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Зображення праворуч від роздільника. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Зображення A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Зображення B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Виберіть два відкриті зображення для порівняння.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Зображення A та зображення B — той самий вид; виберіть два різні зображення.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Одне зображення монохромне, а інше кольорове — обидва показано як RGB для порівняння.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>Розмір A: {0}×{1}, розмір B: {2}×{3} — для відображення їх розміщено з чорними полями на спільному полотні.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Порівняння {0} (ліворуч) з {1} (праворуч).</translation>
     </message>
   </context>
 </TS>

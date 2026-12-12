@@ -660,8 +660,10 @@ def _blink_bin_and_size(hdr):
 # left unaligned: shown as captured, never placed by a guess.
 # 6 is astroalign's own floor. Chance pairings within 3 px are ~0.1 a frame
 # even for 100 stars on a 1920x1080 sensor, so 6 cannot happen by accident.
+# Radii are in native px for stars measured at 1:2, the metrics' scale;
+# _blink_match_stars rescales lists measured coarser (PreLoad at 1:4, 1:8).
 _ALIGN_MIN_PAIRS = 6        # matched stars needed to accept a fit
-_ALIGN_FINAL_TOL = 3.0      # native px: the last re-match radius
+_ALIGN_FINAL_TOL = 3.0      # the last re-match radius
 
 
 def _blink_similarity_fit(src, dst):
@@ -711,11 +713,34 @@ def _blink_shift_guess(src, ref, n=50, cell=8.0):
     return np.median(d[inv.reshape(-1) == best], axis=0)
 
 
-def _blink_match_stars(src, ref):
+def _blink_match_stars(src, ref, unit=None):
     """3x3 matrix taking a frame's native pixels to the reference frame's,
-    or None when the two star lists do not match."""
+    or None when the two star lists do not match.
+
+    ``unit`` is the native pixels per measured pixel of the coarser list.
+    The radii here (and astroalign's own 2 px) are for the metrics' usual
+    1:2 measurement. A frame loaded at 1:8 and measured as held puts its
+    stars four times less precisely in native pixels, so the lists are
+    matched in 1:2-equivalent units: the same radii in measured pixels, and
+    the same odds of a chance pairing, at every load scale.
+    """
     src = np.asarray(src, dtype=np.float64).reshape(-1, 2)
     ref = np.asarray(ref, dtype=np.float64).reshape(-1, 2)
+    try:
+        f = float(unit) / _METRICS_STEP
+    except (TypeError, ValueError):
+        f = 1.0
+    if not (np.isfinite(f) and f > 1.0):
+        return _blink_match_core(src, ref)
+    M = _blink_match_core(src / f, ref / f)
+    if M is None:
+        return None
+    S = np.diag((f, f, 1.0))
+    return S @ M @ np.diag((1.0 / f, 1.0 / f, 1.0))
+
+
+def _blink_match_core(src, ref):
+    """_blink_match_stars on float64 (N, 2) lists in 1:2-equivalent units."""
     if len(src) < _ALIGN_MIN_PAIRS or len(ref) < _ALIGN_MIN_PAIRS:
         return None
 
@@ -1005,11 +1030,12 @@ class MetricsPanel(QWidget):
 
 
     @staticmethod
-    def _compute_one(i_entry, measure=None):
+    def _compute_one(i_entry, measure=None, reread=True):
         """One frame's metrics. ``measure`` runs the SEP core on the frame at
         1:_METRICS_STEP of native resolution -- in a worker process when
         compute_all_metrics has a pool, else blink_measure_worker.measure_ds
-        in this thread."""
+        in this thread. ``reread=False`` measures a coarser load as it is
+        instead of reading the file again at 1:_METRICS_STEP."""
         import cv2
         import numpy as np
         from setiastro.saspro.blink_measure_worker import measure_ds as _measure_ds
@@ -1114,12 +1140,13 @@ class MetricsPanel(QWidget):
 
         # The 11th field of every return is the frame's brightest star
         # positions in NATIVE pixels (None when there are none), for Align
-        # Stars. See _blink_match_stars.
+        # Stars; the 12th is the native pixels per pixel they were measured
+        # on, which sets how far apart a match may be. See _blink_match_stars.
         try:
             if img is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
             # Stars are measured at 1:_METRICS_STEP of native resolution
             # whatever scale the frames were loaded at for display. Halving
@@ -1129,9 +1156,11 @@ class MetricsPanel(QWidget):
             # found 106, and graded the whole set 0 as "no stars in this
             # set". FWHM just tracked the pixel (3.2 px at 1:1, 11.9 at 1:4).
             # So a 1:2 load is measured as it is, and a coarser one is read
-            # again at 1:2 for the measurement only.
+            # again at 1:2 for the measurement only. Not for Align Stars'
+            # star positions (reread=False): lining frames up needs only the
+            # frame as loaded, and a PreLoad frame is already in RAM.
             meas_scale = load_scale
-            if load_scale > _METRICS_STEP:
+            if reread and load_scale > _METRICS_STEP:
                 _path = entry.get("file_path")
                 if _path:
                     try:
@@ -1180,7 +1209,7 @@ class MetricsPanel(QWidget):
             if res is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
             # Compat: older 3/4-tuples → pad noise/patch/trail.
             vals = list(res) + [float("nan")] * 6
@@ -1189,32 +1218,35 @@ class MetricsPanel(QWidget):
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, int(star_cnt or 0),
                         float(noise), float(patch), float(trail), _temp_c, _bg_rate,
-                        None)
+                        None, None)
 
             # Measured pixel centres to native ones: SEP puts the first
             # pixel's centre at 0, and a measured pixel covers px_scale native
             # pixels, so x_native = (x + 0.5) * scale - 0.5.
             stars = res[6] if len(res) > 6 else None
+            star_unit = None
             if stars is not None:
                 stars = np.asarray(stars, dtype=np.float32).reshape(-1, 2)
                 stars = ((stars + 0.5) * np.asarray(px_scale, dtype=np.float32)
                          - 0.5).astype(np.float32)
+                star_unit = float(max(px_scale))
 
             fwhm = float(fwhm_ds) * float(meas_scale)
             orig_back = entry.get("orig_background", np.nan)
             return (idx, fwhm, float(ecc), orig_back, int(star_cnt),
                     float(noise), float(patch), float(trail), _temp_c, _bg_rate,
-                    stars)
+                    stars, star_unit)
 
         except Exception:
             orig_back = entry.get("orig_background", np.nan)
             return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                    np.nan, np.nan, np.nan, _temp_c, _bg_rate, None)
+                    np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
 
 
     def compute_all_metrics(self, loaded_images, loader=None,
-                            shape_hint=None, *, stash=True) -> bool:
+                            shape_hint=None, *, stash=True,
+                            reread=True) -> bool:
         """
         Run SEP over the full list in parallel using threads and cache results.
         Uses *downsampled* SEP for speed + lower RAM.
@@ -1231,6 +1263,9 @@ class MetricsPanel(QWidget):
         ``stash=False`` stops there: no grades and no cached metric arrays,
         for measuring part of the list without replacing the whole list's
         cache. ``loader`` and ``shape_hint`` index ``loaded_images`` as passed.
+        ``reread=False`` measures frames loaded coarser than 1:2 as they are,
+        without reading their files again (see _compute_one); only for
+        stash=False, as the metrics need the 1:2 measurement.
         """
         from concurrent.futures import ThreadPoolExecutor, as_completed
         import os
@@ -1302,6 +1337,8 @@ class MetricsPanel(QWidget):
             h0, w0 = 2048, 2048
         ds_pixels = (h0 // 2) * (w0 // 2)
         _ls = max(1, int(loaded_images[0].get("load_scale", 1) or 1))
+        if not reread:
+            _ls = 1             # no fresh 1:2 read: size by the frames as held
         if _ls > _METRICS_STEP:
             # Coarse loads are measured from a fresh 1:2 read (_compute_one).
             ds_pixels = (h0 * _ls // _METRICS_STEP) * (w0 * _ls // _METRICS_STEP)
@@ -1408,7 +1445,8 @@ class MetricsPanel(QWidget):
 
         try:
             with ThreadPoolExecutor(max_workers=workers) as exe:
-                futures = {exe.submit(self._compute_one, t, _measure): t[0] for t in tasks}
+                futures = {exe.submit(self._compute_one, t, _measure, reread): t[0]
+                           for t in tasks}
                 for fut in as_completed(futures):
                     if prog.wasCanceled():
                         canceled = True
@@ -1425,19 +1463,20 @@ class MetricsPanel(QWidget):
                     try:
                         (idx, fwhm, ecc, orig_back, star_cnt,
                          noise, patch, trail, temp_c, bg_rate,
-                         stars) = fut.result()
+                         stars, star_unit) = fut.result()
                     except Exception:
                         idx = futures.get(fut, 0)
                         fwhm, ecc, orig_back, star_cnt = np.nan, np.nan, np.nan, 0
                         noise, patch, trail = np.nan, np.nan, np.nan
                         temp_c, bg_rate = np.nan, np.nan
-                        stars = None
+                        stars, star_unit = None, None
 
                     if 0 <= idx < n:
                         # On the entry, not in metrics_data: Align Stars
                         # reads it, and it has to follow the frame through
                         # sorts, removals and appends.
                         loaded_images[idx]["blink_stars"] = stars
+                        loaded_images[idx]["blink_stars_unit"] = star_unit
                         m0[idx] = fwhm
                         m1[idx] = ecc
                         m2[idx] = orig_back
@@ -2393,6 +2432,7 @@ class BlinkTab(QWidget):
         # here, so closing Blink can still free its pixels.
         self._align_gen = 0
         self._align_ref_stars = None    # set while Align Stars is on
+        self._align_ref_unit = None     # native px per measured px of those
         self._align_ref_name = ""
         self._align_ref_hw = None       # reference's displayed (h, w)
         self._align_ref_ls = 1          # reference's load scale
@@ -8531,6 +8571,7 @@ class BlinkTab(QWidget):
         gen = self._align_gen
         ref["blink_align_ref_gen"] = gen
         self._align_ref_stars = np.array(stars, dtype=np.float32)
+        self._align_ref_unit = ref.get("blink_stars_unit")
         self._align_ref_name = name
         stored = self._pixels_for(ref_idx, prefetch=False)
         self._align_ref_hw = (tuple(int(v) for v in stored.shape[:2])
@@ -8584,13 +8625,21 @@ class BlinkTab(QWidget):
         They come from the metrics pass. With nothing measured yet that is one
         full pass, which also fills the metric columns and the cache Pre-flag
         reads; frames added since are measured on their own.
+
+        Except PreLoad coarser than 1:2: the metrics read every file again at
+        1:2 for that (_compute_one), and the frames are already in RAM. So
+        there the stars are found on the frames as held, nothing is read from
+        disk, and the metrics wait for the Metrics button.
         """
         missing = [i for i, e in enumerate(self.loaded_images)
                    if "blink_stars" not in e]
         if not missing:
             return True
         mp = self._ensure_metrics_window()
-        if len(missing) == len(self.loaded_images):
+        coarse = any(max(1, int(e.get("load_scale", 1) or 1)) > _METRICS_STEP
+                     for e in self.loaded_images)
+        if (len(missing) == len(self.loaded_images)
+                and (self._stream_mode or not coarse)):
             ok = mp.compute_all_metrics(self.loaded_images)
             if ok:
                 self._update_tree_metrics_columns()
@@ -8600,7 +8649,7 @@ class BlinkTab(QWidget):
             [self.loaded_images[i] for i in missing],
             loader=(lambda j: loader(missing[j])) if loader is not None else None,
             shape_hint=(lambda j: hint(missing[j])) if hint is not None else None,
-            stash=False)
+            stash=False, reread=False)
 
     def _align_solve_stale(self):
         """Match every frame not yet solved against the current reference."""
@@ -8625,8 +8674,11 @@ class BlinkTab(QWidget):
                     e["blink_align"] = np.eye(3)
                 else:
                     stars = e.get("blink_stars")
+                    units = [u for u in (e.get("blink_stars_unit"),
+                                         self._align_ref_unit) if u]
                     e["blink_align"] = (None if stars is None else
-                                        _blink_match_stars(stars, self._align_ref_stars))
+                                        _blink_match_stars(stars, self._align_ref_stars,
+                                                           max(units) if units else None))
                 e["blink_align_gen"] = gen
                 now = time.monotonic()
                 if now - last >= 0.1:

@@ -3174,13 +3174,18 @@ class ShortcutManager:
                 except Exception:
                     pass
 
-                # Pass the whole payload as cfg so things like bundle_key, etc., are available.
-                cfg = dict(payload)
-                try:
-                    run_function_bundle_command(self.mw, preset=payload.get("preset") or None, cfg=cfg)
-                except TypeError:
-                    # older signature: (ctx, cfg)
-                    run_function_bundle_command(self.mw, cfg)
+                # The runner takes (ctx, preset). ctx needs .app and .active_subwindow();
+                # the main window has neither, so wrap it in a ScriptContext pinned to
+                # this drop target. Bundle fields may sit in payload["preset"] or at
+                # the payload's top level.
+                from setiastro.saspro.ops.scripts import ScriptContext
+                ctx = ScriptContext(self.mw)
+                ctx.active_subwindow = lambda sw=subwin: sw
+                preset = dict(payload.get("preset") or {})
+                for k in ("bundle_name", "name", "inherit_target", "targets"):
+                    if k in payload and k not in preset:
+                        preset[k] = payload[k]
+                run_function_bundle_command(ctx, preset=preset)
                 print("[Shortcuts] function_bundle: run_function_bundle_command finished", flush=True)
                 QApplication.processEvents()
                 return

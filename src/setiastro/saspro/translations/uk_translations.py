@@ -26726,3 +26726,52 @@ _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'Порівняння зображень',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Ctrl+коліщатко: масштаб',
+        'Swap A ↔ B': 'Поміняти A ↔ B',
+        'Exchange left and right images.': 'Поміняти місцями ліве та праве зображення.',
+        'Refresh': 'Оновити',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'Повторно завантажити пікселі з вибраних видів (після редагування в головному вікні).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'Відкрийте два зображення, потім виберіть вище зображення A та зображення B (або перетягніть вкладку ⧉ виду на будь-який із випадних списків).',
+        'Zoom Out': 'Зменшити',
+        'Zoom In': 'Збільшити',
+        'Fit': 'Вписати',
+        'Toggle AutoStretch': 'Перемкнути авто-стретч',
+        'Brighten the display of both images. Display only; no pixels change.': 'Робить відображення обох зображень яскравішим. Лише відображення; пікселі не змінюються.',
+        'Image shown to the left of the divider. {0}': 'Зображення ліворуч від роздільника. {0}',
+        'Image shown to the right of the divider. {0}': 'Зображення праворуч від роздільника. {0}',
+        'Image A:': 'Зображення A:',
+        'Image B:': 'Зображення B:',
+        'Pick two open images to compare.': 'Виберіть два відкриті зображення для порівняння.',
+        'Image A and Image B are the same view — pick two different images.': 'Зображення A та зображення B — той самий вид; виберіть два різні зображення.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'Одне зображення монохромне, а інше кольорове — обидва показано як RGB для порівняння.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'Розмір A: {0}×{1}, розмір B: {2}×{3} — для відображення їх розміщено з чорними полями на спільному полотні.',
+        'Comparing {0} (left) with {1} (right).': 'Порівняння {0} (ліворуч) з {1} (праворуч).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'Порівняння зображень...',
+        'Wipe between two open images with a draggable before/after divider': 'Порівняння двох відкритих зображень із перетягуваним роздільником «до/після»',
+    },
+    'HelpSupport': {
+        'Image Compare': 'Порівняння зображень',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 Порівняння зображень показує будь-які два відкриті зображення з перетягуваним роздільником між ними — зручно, щоб оцінити зміни після обробки.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'Стабілізувати ядра зірок (менше мерехтіння)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': "Злегка пом'якшує ядра зірок, рендерить їх у 2× і потім зменшує усередненням за площею. Зменшує мерехтіння від кадру до кадру, спричинене білінійною передискретизацією зірок, менших за піксель. Зірки трохи м'якші; зніміть позначку, щоб зірки були різкішими, але мерехтіли сильніше.",
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'Запис через {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'Не вдалося відкрити відеофайл для запису:\n{0}\n\nПорада: встановіть FFmpeg або виконайте `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

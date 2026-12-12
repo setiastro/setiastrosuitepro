@@ -1612,7 +1612,7 @@ class _LayerPanel(QGroupBox):
         self.chk_stabilize.setToolTip(self.tr(
             "Softens star cores slightly and renders them at 2× then area-downsamples. "
             "Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. "
-            "Slightly softer stars; untick for the old sharp (flickery) look."))
+            "Slightly softer stars; untick for sharper stars that flicker more."))
         if self._star_stabilize:
             fx_v.addWidget(self.chk_stabilize)
         else:

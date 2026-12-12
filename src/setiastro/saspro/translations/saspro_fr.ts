@@ -5598,6 +5598,14 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>Python scripts (*.py)</source>
       <translation>Scripts Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Comparaison d'images...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Comparez deux images ouvertes avec un séparateur avant/après déplaçable</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -53522,6 +53530,10 @@ Carte dessinée: une carte stellaire vectorielle (SVG / PDF / PNG / nouvelle ima
       <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
       <translation>💡 L'aide-mémoire des icônes dans le menu Aide montre d'un coup d'œil chaque icône de la barre d'outils avec sa fonction.</translation>
     </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 La Comparaison d'images affiche deux images ouvertes quelconques de part et d'autre d'un séparateur déplaçable — idéal pour juger les changements de traitement.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -56406,6 +56418,10 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
     <message>
       <source>Gaia Local Library</source>
       <translation>Bibliothèque Gaia locale</translation>
+    </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Comparaison d'images</translation>
     </message>
   </context>
   <context>
@@ -93703,6 +93719,20 @@ Le premier élément coché devient le HDU primaire.</translation>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Image {1}/{2}</translation>
     </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Écriture avec {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Impossible d'ouvrir le fichier vidéo en écriture:
+{0}
+
+Astuce: installez FFmpeg ou `pip install imageio[ffmpeg]`.</translation>
+    </message>
   </context>
   <context>
     <name>_FormatOptionsSection</name>
@@ -94264,6 +94294,14 @@ Vous pouvez réessayer — les fichiers déjà téléchargés seront ignorés.</
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Façon dont cette couche se combine avec les couches inférieures. « Screen » convient aux étoiles; « Overlay » ou « Soft Light » à une couche intermédiaire. « Opacité » ci-dessous atténue le résultat vers les couches inférieures.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Stabiliser le cœur des étoiles (réduire le scintillement)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Adoucit légèrement le cœur des étoiles, les rend en 2× puis les réduit par moyenne de surface. Réduit le scintillement d'une image à l'autre causé par le rééchantillonnage bilinéaire des étoiles plus petites qu'un pixel. Étoiles un peu plus douces; décochez pour des étoiles plus nettes qui scintillent davantage.</translation>
     </message>
   </context>
   <context>
@@ -105102,6 +105140,93 @@ Marquez un halo, laissez le profil radial se stabiliser et déplacez le curseur 
     <message>
       <source>from {0:.1f}x the background</source>
       <translation>depuis {0:.1f}× celle du fond</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Comparaison d'images</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>À gauche de la ligne rouge: Image A. À droite: Image B.  •  Glisser avec le bouton gauche: déplacer la ligne  •  Glisser avec le bouton du milieu ou Espace + bouton gauche: panoramique  •  Ctrl+molette: zoom</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Échanger A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Intervertit les images de gauche et de droite.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Actualiser</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Recharge les pixels des vues sélectionnées (après une modification dans la fenêtre principale).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Ouvrez deux images, puis choisissez Image A et Image B ci-dessus (ou glissez l'onglet ⧉ d'une vue sur l'une des deux listes).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Zoom Arrière</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Zoom Avant</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajuster</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Basculer l'Auto-étirement</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Éclaircit l'affichage des deux images. Affichage seulement; aucun pixel n'est modifié.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Image affichée à gauche du séparateur. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Image affichée à droite du séparateur. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Image A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Image B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Choisissez deux images ouvertes à comparer.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Image A et Image B sont la même vue — choisissez deux images différentes.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Une image est mono et l'autre en couleur — les deux sont affichées en RGB pour la comparaison.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A fait {0}×{1} et B {2}×{3} — placées avec des bandes noires sur un canevas commun, pour l'affichage seulement.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Comparaison de {0} (gauche) avec {1} (droite).</translation>
     </message>
   </context>
 </TS>

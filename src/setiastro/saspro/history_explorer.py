@@ -27,6 +27,7 @@ _NAME_TO_COMMAND_ID = {
     "background neutralization": "background_neutral",
     "background neutralisation": "background_neutral",
     "background neutral": "background_neutral",
+    "bn": "background_neutral",
     "white balance": "white_balance",
 
     # Simple tools with no real preset
@@ -57,6 +58,7 @@ _NAME_TO_COMMAND_ID = {
 
     # Convolution / deconvolution
     "convo / deconvo": "convo",
+    "convo/deconvo": "convo",
     "convolution / deconvolution": "convo",
     "convolution": "convo",
     "deconvolution": "convo",
@@ -224,65 +226,6 @@ def _extract_cmd_payload_from_meta(meta: dict | None) -> dict | None:
         "command_id": str(inferred_cid),
         "preset": preset,
     }
-
-# Map human step names → command_id used by replay_last_action_on_base
-_NAME_TO_COMMAND_ID = {
-    "pedestal removal": "pedestal",
-    "pedestal": "pedestal",
-
-    "statistical stretch": "stat_stretch",
-    "stat stretch": "stat_stretch",
-
-    "curves": "curves",
-
-    "remove green": "remove_green",
-
-    "background neutralization": "background_neutral",
-    "background neutralisation": "background_neutral",
-    "background neutral": "background_neutral",
-    "bn": "background_neutral",
-
-    "white balance": "white_balance",
-
-    "convo/deconvo": "convo",
-    "convolution / deconvolution": "convo",
-    "convolution": "convo",
-    "deconvolution": "convo",
-
-    "ghs": "ghs",
-    "generalized hyperbolic stretch": "ghs",
-
-    "automatic background extraction": "abe",
-    "abe": "abe",
-
-    "graxpert": "graxpert",
-
-    "remove stars": "remove_stars",
-
-    "star stretch": "star_stretch",
-
-    "wavescale hdr": "wavescale_hdr",
-    "wave scale hdr": "wavescale_hdr",
-
-    "wavescale dark enhancer": "wavescale_dark_enhance",
-    "dark structure enhance": "wavescale_dark_enhance",
-
-    "clahe": "clahe",
-
-    "morphology": "morphology",
-
-    "pixel math": "pixel_math",
-    "pixelmath": "pixel_math",
-
-    "halo-b-gon": "halo_b_gon",
-    "halo b gon": "halo_b_gon",
-
-    "aberration ai": "aberrationai",
-
-    "cosmic clarity": "cosmic_clarity",
-
-    "linear fit": "linear_fit",
-}
 
 
 def _norm_step_label(label: str) -> str:
