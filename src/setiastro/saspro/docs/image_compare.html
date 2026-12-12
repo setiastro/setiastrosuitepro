@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Image Compare</title>
+<style>
+  body { background:#1b1b1b; color:#dcdcdc; font-family:"Segoe UI",sans-serif;
+         font-size:13px; line-height:1.55; margin:18px; }
+  h1 { color:#3dbf9f; font-size:21px; margin:0 0 4px 0; }
+  h2 { color:#3dbf9f; font-size:16px; margin:22px 0 6px 0;
+       border-bottom:1px solid #333; padding-bottom:3px; }
+  h3 { color:#8fd7c6; font-size:14px; margin:14px 0 4px 0; }
+  p, li, td, th { color:#dcdcdc; }
+  b, strong { color:#ffffff; }
+  code { background:#2a2a2a; color:#9fe0cf; padding:1px 4px; border-radius:3px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; }
+  .hero { background:#15211e; border:1px solid #2c5a4e; border-left:3px solid #3dbf9f;
+          padding:11px 14px; margin:10px 0; }
+  ul { margin:4px 0; } li { margin:3px 0; }
+  .sub { color:#9a9a9a; font-size:12px; margin-top:0; }
+  .tip { background:#20302c; border-left:3px solid #3dbf9f; padding:8px 12px;
+         margin:10px 0; color:#cfe8e0; }
+  .warn { background:#2d2015; border-left:3px solid #d47c3e; padding:8px 12px;
+          margin:10px 0; color:#eccda6; }
+  .keys { background:#1b2130; border-left:3px solid #4e78a0; padding:9px 13px;
+          margin:10px 0; color:#c9d7e3; font-size:12px; }
+  .workflow { background:#1a1f2a; border-left:3px solid #4e78a0; padding:9px 13px;
+              margin:10px 0; color:#c9d7e3; }
+</style>
+</head>
+<body>
+
+<h1>Image Compare</h1>
+<p class="sub">Wipe between any two open images with a draggable vertical divider — compare processing versions, stretches, or unrelated frames side by side on the same canvas.</p>
+
+<div class="hero">
+<b>Display-only.</b> Image Compare never writes pixels back to your documents. Zoom, pan, AutoStretch, and the divider are all preview controls. Use History Explorer when you want to compare a history step against the current image of the <i>same</i> document; use this tool when the two images are independent views.
+</div>
+
+<h2>1. Overview</h2>
+
+<p>Open <b>Analysis → Image Compare…</b> (or the matching toolbar button). Choose <b>Image A</b> (left of the red line) and <b>Image B</b> (right). Drag the red divider to reveal more of one side or the other. Both views stay locked in pan and zoom so the same region is always under the cursor.</p>
+
+<p>Typical uses:</p>
+<ul>
+  <li>Compare two processing runs of the same target (e.g. different stretches or denoising strengths) opened as separate views.</li>
+  <li>Judge a before/after pair after exporting and reopening a saved intermediate.</li>
+  <li>Visually check alignment or framing differences between two frames of similar size.</li>
+</ul>
+
+<div class="tip">
+Prefer a rapid A↔B blink across many frames? Use the <b>Blink Comparator</b> instead. Image Compare is for a continuous wipe between exactly two images.
+</div>
+
+<h2>2. Choosing images</h2>
+
+<ol>
+  <li>Open the images you want in the main window (File → Open, or any tool that creates a new view).</li>
+  <li>In Image Compare, pick them from the <b>Image A</b> and <b>Image B</b> combos.</li>
+  <li>Or drag a view's <b>⧉</b> tab onto either combo — the same drop used by Image Combine and other view selectors.</li>
+</ol>
+
+<p><b>Swap A ↔ B</b> exchanges the two sides without re-picking. <b>Refresh</b> reloads the current pixel data from both views after you edit one of them in the main window.</p>
+
+<p>When a new image is opened or closed, the combos update automatically and keep your selection when that document is still open.</p>
+
+<h2>3. Different sizes and channel counts</h2>
+
+<div class="warn">
+If A and B have different widths or heights, Image Compare <b>letterboxes</b> both onto a common black canvas (centred) for display only. Nothing is cropped or resampled in the source documents. Mono vs colour pairs are shown as RGB so the wipe stays readable.
+</div>
+
+<p>For a pixel-perfect wipe, use two images of the same dimensions (aligned stacks, matching crops, or history versions of one document).</p>
+
+<h2>4. Controls</h2>
+
+<div class="keys">
+<b>Mouse and keyboard.</b>
+<br><b>Left-drag</b> — move the red divider.
+<br><b>Middle-drag</b>, or <b>Space + left-drag</b> — pan both images together.
+<br><b>Ctrl + mouse wheel</b> — zoom in / out.
+<br><b>Zoom Out / Zoom In / Fit / 1:1</b> — toolbar buttons under the preview.
+<br><b>Toggle AutoStretch</b> — brighten a dark (linear) display for both sides. Display only; Restore / Apply elsewhere still uses the real pixels.
+</div>
+
+<div class="workflow">
+<b>Suggested workflow.</b> Open the “before” and “after” views → Analysis → Image Compare → set A and B → Fit → drag the divider across stars, gradients, or noise to judge the change at the same zoom.
+</div>
+
+<h2>5. Related tools</h2>
+
+<ul>
+  <li><b>History Explorer → Compare to Current…</b> — wipe a history step against the live image of that same document.</li>
+  <li><b>Blink Comparator</b> — blink through a folder of frames for quality assessment.</li>
+  <li><b>Image Combine</b> — blend two same-size images into a new result (Average, Blend, Difference, …).</li>
+</ul>
+
+</body>
+</html>

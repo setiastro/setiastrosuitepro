@@ -788,6 +788,54 @@ TRANSLATIONS = {
             "Load Project": "Charger projet",
             "Saving project...": "Enregistrement du projet...",
             "No documents to save.": "Aucun document à enregistrer.",
+            "Image Compare...": "Comparaison d'images...",
+            "Wipe between two open images with a draggable before/after divider":
+                "Comparez deux images ouvertes avec un séparateur avant/après déplaçable",
+            "Image Compare": "Comparaison d'images",
+        },
+        "HelpSupport": {
+            "Image Compare": "Comparaison d'images",
+        },
+        "ImageCompareWindow": {
+            "Image Compare": "Comparaison d'images",
+            "Left of the red line: Image A. Right: Image B.  •  "
+            "Left-drag: move the line  •  "
+            "Middle-drag or Space+left-drag: pan  •  "
+            "Ctrl+wheel: zoom":
+                "À gauche de la ligne rouge : Image A. À droite : Image B.  •  "
+                "Clic gauche + glisser : déplacer la ligne  •  "
+                "Clic molette ou Espace + clic gauche : panoramiquer  •  "
+                "Ctrl + molette : zoom",
+            "Image A:": "Image A :",
+            "Image B:": "Image B :",
+            "Image shown to the left of the divider. {0}":
+                "Image affichée à gauche du séparateur. {0}",
+            "Image shown to the right of the divider. {0}":
+                "Image affichée à droite du séparateur. {0}",
+            "Swap A ↔ B": "Échanger A ↔ B",
+            "Exchange left and right images.": "Intervertit les images gauche et droite.",
+            "Refresh": "Actualiser",
+            "Reload the pixel data from the selected views (after an edit in the main window).":
+                "Recharge les pixels des vues sélectionnées (après une modification dans la fenêtre principale).",
+            "Open two images, then pick Image A and Image B above "
+            "(or drag a view's ⧉ tab onto a combo).":
+                "Ouvrez deux images, puis choisissez Image A et Image B ci-dessus "
+                "(ou glissez l'onglet ⧉ d'une vue sur une liste).",
+            "Zoom Out": "Zoom arrière",
+            "Zoom In": "Zoom avant",
+            "Fit": "Ajuster",
+            "Toggle AutoStretch": "Basculer AutoStretch",
+            "Brighten the display of both images. Display only; no pixels change.":
+                "Éclaircit l'affichage des deux images. Affichage seulement ; les pixels ne changent pas.",
+            "Pick two open images to compare.": "Choisissez deux images ouvertes à comparer.",
+            "Image A and Image B are the same view — pick two different images.":
+                "Image A et Image B sont la même vue — choisissez deux images différentes.",
+            "A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.":
+                "A fait {0}×{1} et B {2}×{3} — affichées avec bandes noires sur un canevas commun (affichage seulement).",
+            "One image is mono and the other is colour — both shown as RGB for comparison.":
+                "Une image est mono et l'autre couleur — les deux sont affichées en RGB pour la comparaison.",
+            "Comparing {0} (left) with {1} (right).":
+                "Comparaison de {0} (gauche) avec {1} (droite).",
         },
         "GhsDialogPro": {
             "Hyperbolic Stretch": "Étirement Hyperbolique",
