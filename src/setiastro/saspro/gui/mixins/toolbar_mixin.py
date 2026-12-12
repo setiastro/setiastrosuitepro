@@ -35,7 +35,7 @@ from setiastro.saspro.resources import (
     lunarsolver_path,
     signature_icon_path, livestacking_path, quickstack_path, convoicon_path, spcc_icon_path, atlas_path,flythrough_path, unwarp_path,
     exoicon_path, peeker_icon, dse_icon_path, isophote_path, statstretch_path,resizecanvas_path,nbextract_icon,
-    starstretch_path, curves_path, disk_path, uhs_path, blink_path, ppp_path, narrowbandnormalization_path,
+    starstretch_path, curves_path, disk_path, uhs_path, blink_path, imagecompare_path, ppp_path, narrowbandnormalization_path,
     nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wims_path, wimi_path, linearfit_path, snr_path,
     debayer_path, aberration_path, functionbundles_path, viewbundles_path, planetarystacker_path,syqon_path,rcastro_path,sssc_path,
@@ -362,6 +362,7 @@ class ToolbarMixin:
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb_star)
 
         tb_star.addAction(self.act_blink)          # on Tools until 2.0, as are
+        tb_star.addAction(self.act_image_compare)
         tb_star.addAction(self.act_image_peeker)   # Magnitude and SNR below
         tb_star.addAction(self.act_psf_viewer)
         tb_star.addAction(self.act_dither_analysis)
@@ -2092,7 +2093,13 @@ class ToolbarMixin:
         #Tools
         self.act_blink = QAction(QIcon(blink_path), self.tr("Blink Comparator..."), self)
         self.act_blink.setStatusTip(self.tr("Compare a stack of images by blinking"))
-        self.act_blink.triggered.connect(self._open_blink_tool)        
+        self.act_blink.triggered.connect(self._open_blink_tool)
+
+        self.act_image_compare = QAction(QIcon(imagecompare_path), self.tr("Image Compare..."), self)
+        self.act_image_compare.setIconVisibleInMenu(True)
+        self.act_image_compare.setStatusTip(
+            self.tr("Wipe between two open images with a draggable before/after divider"))
+        self.act_image_compare.triggered.connect(self._open_image_compare)
 
         self.act_ppp = QAction(QIcon(ppp_path), self.tr("Perfect Palette Picker..."), self)
         self.act_ppp.setStatusTip(self.tr("Pick the perfect palette for your image"))
@@ -2463,6 +2470,7 @@ class ToolbarMixin:
         reg("satchroma", self.act_satchroma)
         reg("ghs",            self.act_ghs)
         reg("blink",          self.act_blink)
+        reg("image_compare",  self.act_image_compare)
         reg("ppp",            self.act_ppp)
         reg("nbtorgb",       self.act_nbtorgb)
         reg("freqsep",       self.act_freqsep)

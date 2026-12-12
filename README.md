@@ -64,7 +64,7 @@ SASpro works in 32-bit floating point from start to finish, and opens FITS, XISF
 | **Narrowband** | Narrowband Channel Extractor, Narrowband Normalization, Perfect Palette Picker, NB→RGB Stars, Continuum Subtraction and Narrowband Integration. |
 | **Stars** | Remove Stars, Add Stars, Halo-B-Gon, Diffraction Spikes and AstroSpike. |
 | **Astrometry** | Plate Solver (with a local Gaia library, including blind solving), Lunar Solver and Unwarp. |
-| **Analysis** | Blink Comparator, PSF Viewer, Image Peeker, Dither Analysis, Magnitude / Surface Brightness, Object SNR, GLIMR isophote modelling, Variable Stars & Exoplanets, and Supernova / Asteroid Hunter. |
+| **Analysis** | Blink Comparator, Image Compare, PSF Viewer, Image Peeker, Dither Analysis, Magnitude / Surface Brightness, Object SNR, GLIMR isophote modelling, Variable Stars & Exoplanets, and Supernova / Asteroid Hunter. |
 | **Sky and visualization** | What's In My Sky, What's In My Image, Finder Chart and Sky Chart, Seti Astro Atlas, 3D Projection (including the Moon on its real terrain) and Nebula Flythrough. |
 | **Workspace** | Masks, layers, Pixel Math, View Bundles, Function Bundles, the Workflow Assistant, projects, undo history, checkpoints, command search and desktop shortcuts. |
 

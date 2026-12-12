@@ -39,6 +39,7 @@ SASPRO_TIPS = [
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Create an ROI to preview how a tool will affect just a small region before committing."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Don't forget about History Explorer — every edit is tracked and reversible."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 The Blink Comparator lets you rapidly compare multiple images to spot differences."),
+    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Right-click on tree widgets, images, and panels — there are often extra options lurking there."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 SASpro remembers your panel positions and sizes — float them anywhere and they'll be there next time."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Right-click on most tree widgets in the Stacking Suite for extra options and session assignment."),

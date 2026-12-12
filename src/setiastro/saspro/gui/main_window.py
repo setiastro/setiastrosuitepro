@@ -181,7 +181,7 @@ from setiastro.saspro.resources import (
     jwstpupil_path, signature_icon_path, livestacking_path, quickstack_path, hrdiagram_path,
     convoicon_path, spcc_icon_path, sasp_data_path, exoicon_path, peeker_icon,rotatearbitrary_path,
     dse_icon_path, astrobin_filters_csv_path, isophote_path, statstretch_path,
-    starstretch_path, curves_path, disk_path, uhs_path, blink_path, ppp_path,gaia_path, unwarp_path,
+    starstretch_path, curves_path, disk_path, uhs_path, blink_path, imagecompare_path, ppp_path,gaia_path, unwarp_path,
     nbtorgb_path, freqsep_path, contsub_path, halo_path, cosmic_path,dithericon_path,flythrough_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wrench_path, eye_icon_path,multiscale_decomp_path, nbi_path,surfacemosaic_path,
     lunarsolver_path,
@@ -5090,6 +5090,29 @@ class AstroSuiteProMainWindow(
         )
         dlg.show()
         return dlg   # the Stacking Suite's Check Subs in Blink loads its lights into it
+
+    def _open_image_compare(self):
+        win = getattr(self, "_image_compare_win", None)
+        if win is not None:
+            try:
+                if win.isVisible():
+                    win.raise_()
+                    win.activateWindow()
+                    return
+            except RuntimeError:
+                self._image_compare_win = None
+        from setiastro.saspro.image_compare import ImageCompareWindow
+        self._image_compare_win = ImageCompareWindow(self, parent=self)
+        self._image_compare_win.setWindowFlag(Qt.WindowType.Window, True)
+        self._image_compare_win.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self._image_compare_win.destroyed.connect(
+            lambda: setattr(self, "_image_compare_win", None)
+        )
+        try:
+            self._image_compare_win.setWindowIcon(QIcon(imagecompare_path))
+        except Exception:
+            pass
+        self._image_compare_win.show()
 
     def _open_narrowband_normalization_tool(self):
         # Correct module import

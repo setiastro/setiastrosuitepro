@@ -1219,6 +1219,13 @@ class ComparisonSlider(QWidget):
         self.autostretch_on = not self.autostretch_on
         self._rebuild(); self.update()
 
+    def set_images(self, before_image: np.ndarray, after_image: np.ndarray):
+        """Replace both sides and rebuild the display (keeps zoom/pan/split)."""
+        self.before = np.asarray(before_image)
+        self.after = np.asarray(after_image)
+        self._rebuild()
+        self.update()
+
     # painting & input
     def paintEvent(self, _ev):
         if not self._q_before or not self._q_after:
