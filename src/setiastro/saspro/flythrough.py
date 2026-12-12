@@ -13,6 +13,7 @@
 #    • Radial edge stretch
 #    • Zoom blur (warp-speed star streaks)
 #    • Chromatic aberration (R/G/B channel split)
+#    • Stars stabilize — soft cores + supersampled remap to reduce flicker
 #
 #  Written by Franklin Marek  |  www.setiastro.com
 #
@@ -313,31 +314,34 @@ def _build_depth_map(img: np.ndarray,
 def _zoom_crop(img: np.ndarray,
                zoom: float,
                cx_frac: float, cy_frac: float,
-               out_h: int, out_w: int) -> np.ndarray:
+               out_h: int, out_w: int,
+               interpolation: int | None = None) -> np.ndarray:
     """
     Zoom crop with torus (wrap-around) boundary — no edge streaks or reflections.
     When the crop window extends beyond the image edge it wraps to the opposite side,
     like a seamless tileable texture.
+
+    Crop extents stay continuous in float space (no integer round) so the sampling
+    lattice does not stair-step as zoom changes — important for point-like stars.
     """
     H, W = img.shape[:2]
-    crop_w = max(1, int(round(W / zoom)))
-    crop_h = max(1, int(round(H / zoom)))
+    z = max(float(zoom), 1e-4)
+    # Continuous float window — matches GPU / depth paths. Do NOT int(round(...)).
+    crop_w = max(1e-3, W / z)
+    crop_h = max(1e-3, H / z)
     cx_px  = cx_frac * W
     cy_px  = cy_frac * H
 
     if HAS_CV2:
-        # Build source coordinates in image pixel space, then wrap with modulo.
-        out_ys = np.linspace(cy_px - crop_h / 2.0, cy_px + crop_h / 2.0,
-                              out_h, dtype=np.float32)
-        out_xs = np.linspace(cx_px - crop_w / 2.0, cx_px + crop_w / 2.0,
-                              out_w, dtype=np.float32)
-        # Torus wrap: modulo keeps coords in [0, W) and [0, H)
-        out_xs = (out_xs % W).reshape(1, -1).repeat(out_h, axis=0)
-        out_ys = (out_ys % H).reshape(-1, 1).repeat(out_w, axis=1)
-        return cv2.remap(img,
-                         out_xs.astype(np.float32),
-                         out_ys.astype(np.float32),
-                         interpolation=cv2.INTER_LINEAR,
+        interp = cv2.INTER_LINEAR if interpolation is None else interpolation
+        # Half-pixel centered sample grid (stable under continuous zoom/pan).
+        cols = (np.arange(out_w, dtype=np.float32) + 0.5) / out_w - 0.5
+        rows = (np.arange(out_h, dtype=np.float32) + 0.5) / out_h - 0.5
+        u, v = np.meshgrid(cols, rows)
+        out_xs = ((cx_px + u * crop_w) % W).astype(np.float32)
+        out_ys = ((cy_px + v * crop_h) % H).astype(np.float32)
+        return cv2.remap(img, out_xs, out_ys,
+                         interpolation=interp,
                          borderMode=cv2.BORDER_WRAP).astype(np.float32)
 
     # Fallback (no cv2): nearest-neighbour with integer wrap
@@ -347,6 +351,46 @@ def _zoom_crop(img: np.ndarray,
                       out_w).astype(np.int32)) % W
     return (img[ys][:, xs] if img.ndim == 2
             else img[np.ix_(ys, xs)]).astype(np.float32)
+
+
+def _soften_stars(img: np.ndarray, sigma: float = 0.55) -> np.ndarray:
+    """Slight Gaussian soften so star cores span >1 px before resampling."""
+    if sigma <= 1e-4 or not HAS_CV2:
+        return img.astype(np.float32, copy=False)
+    return cv2.GaussianBlur(img, (0, 0), float(sigma)).astype(np.float32)
+
+
+def _zoom_crop_stars(img: np.ndarray,
+                     zoom: float,
+                     cx_frac: float, cy_frac: float,
+                     out_h: int, out_w: int,
+                     supersample: int = 2,
+                     depth_map: np.ndarray | None = None,
+                     depth_strength: float = 0.0) -> np.ndarray:
+    """
+    Star-aware zoom crop: supersample with linear remap, then area-downsample.
+    Area averaging of a 2× (or more) render reduces temporal peak scintillation
+    from bilinear phase walking on sub-pixel stars.
+    """
+    ss = max(1, int(supersample))
+    hi_h, hi_w = out_h * ss, out_w * ss
+    if depth_map is not None and depth_strength > 1e-4:
+        hi = _zoom_crop_depth(img, depth_map, zoom, depth_strength,
+                              cx_frac, cy_frac, hi_h, hi_w)
+    else:
+        # CUBIC at 1×; LINEAR is enough when we supersample (AREA finishes it).
+        interp = None
+        if HAS_CV2 and ss == 1:
+            interp = cv2.INTER_CUBIC
+        hi = _zoom_crop(img, zoom, cx_frac, cy_frac, hi_h, hi_w,
+                        interpolation=interp)
+    if ss == 1:
+        return hi
+    if HAS_CV2:
+        return cv2.resize(hi, (out_w, out_h),
+                          interpolation=cv2.INTER_AREA).astype(np.float32)
+    # crude box downsample fallback
+    return hi.reshape(out_h, ss, out_w, ss, -1).mean(axis=(1, 3)).astype(np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -567,8 +611,22 @@ def _zoom_crop_gpu(t, zoom: float, cx_frac: float, cy_frac: float,
     hx = 1.0 / max(zoom, 1e-4)
     hy = 1.0 / max(zoom, 1e-4)
 
-    gx = torch.linspace(cx_n - hx, cx_n + hx, out_w, device=t.device, dtype=torch.float32)
-    gy = torch.linspace(cy_n - hy, cy_n + hy, out_h, device=t.device, dtype=torch.float32)
+    # Half-pixel centered linspace equivalent: endpoints inset by 0.5/out_*
+    # of the half-extent, matching the CPU half-pixel grid.
+    if out_w > 1:
+        step_x = (2.0 * hx) / out_w
+        gx = torch.linspace(cx_n - hx + 0.5 * step_x,
+                            cx_n + hx - 0.5 * step_x,
+                            out_w, device=t.device, dtype=torch.float32)
+    else:
+        gx = torch.tensor([cx_n], device=t.device, dtype=torch.float32)
+    if out_h > 1:
+        step_y = (2.0 * hy) / out_h
+        gy = torch.linspace(cy_n - hy + 0.5 * step_y,
+                            cy_n + hy - 0.5 * step_y,
+                            out_h, device=t.device, dtype=torch.float32)
+    else:
+        gy = torch.tensor([cy_n], device=t.device, dtype=torch.float32)
     grid_y, grid_x = torch.meshgrid(gy, gx, indexing="ij")
 
     # Torus wrap: fold any out-of-range normalised coords back into [-1, 1]
@@ -579,6 +637,23 @@ def _zoom_crop_gpu(t, zoom: float, cx_frac: float, cy_frac: float,
     # zeros padding_mode is fine here because _wrap_norm_coords already keeps
     # all coords inside [-1, 1], so the padding zone is never reached.
     return F.grid_sample(t, grid, mode="bilinear", padding_mode="zeros", align_corners=True)
+
+
+def _zoom_crop_stars_gpu(t, zoom, cx_frac, cy_frac, out_h, out_w,
+                         supersample: int = 2,
+                         depth_t=None, depth_strength: float = 0.0):
+    """GPU star-aware crop: supersample then average-pool (≈ INTER_AREA)."""
+    import torch.nn.functional as F
+    ss = max(1, int(supersample))
+    hi_h, hi_w = out_h * ss, out_w * ss
+    if depth_t is not None and depth_strength > 1e-4:
+        hi = _zoom_crop_depth_gpu(t, depth_t, zoom, depth_strength,
+                                   cx_frac, cy_frac, hi_h, hi_w)
+    else:
+        hi = _zoom_crop_gpu(t, zoom, cx_frac, cy_frac, hi_h, hi_w)
+    if ss == 1:
+        return hi
+    return F.avg_pool2d(hi, kernel_size=ss, stride=ss)
 
 
 # ---------------------------------------------------------------------------
@@ -798,11 +873,28 @@ def render_frame(
     sl_rgb = _apply_layer_effects(_ensure_rgb(sl_frame), t, sl_cx, sl_cy, sl_fx_post)
 
     if stars is not None:
-        if st_depth_map is not None and dw_st > 1e-4:
-            st_frame = _zoom_crop_depth(stars, st_depth_map, st_zoom, dw_st,
+        # Stars: optional soft + supersample path to curb sub-pixel scintillation.
+        stabilize = bool((st_fx or {}).get("stabilize_stars", True))
+        ss = int((st_fx or {}).get("stars_supersample", 2 if stabilize else 1))
+        stars_src = stars
+        if stabilize and float((st_fx or {}).get("stabilize_sigma", 0.55)) > 1e-4:
+            # Softening is expected to be pre-applied by the worker/preview for
+            # full-res export; re-check via a cheap marker to avoid double-blur.
+            if not bool((st_fx or {}).get("_stars_pre_softened", False)):
+                stars_src = _soften_stars(
+                    stars, float((st_fx or {}).get("stabilize_sigma", 0.55)))
+        if stabilize or ss > 1:
+            st_frame = _zoom_crop_stars(
+                stars_src, st_zoom, st_cx, st_cy, out_h, out_w,
+                supersample=ss,
+                depth_map=st_depth_map if dw_st > 1e-4 else None,
+                depth_strength=dw_st if dw_st > 1e-4 else 0.0,
+            )
+        elif st_depth_map is not None and dw_st > 1e-4:
+            st_frame = _zoom_crop_depth(stars_src, st_depth_map, st_zoom, dw_st,
                                          st_cx, st_cy, out_h, out_w)
         else:
-            st_frame = _zoom_crop(stars, st_zoom, st_cx, st_cy, out_h, out_w)
+            st_frame = _zoom_crop(stars_src, st_zoom, st_cx, st_cy, out_h, out_w)
         st_fx_post = {k: v for k, v in st_fx.items() if k != "depth_warp"}
         st_fx_post["zoom_velocity"] = st_zoom_vel
         st_rgb = _apply_layer_effects(_ensure_rgb(st_frame), t, st_cx, st_cy, st_fx_post)
@@ -924,7 +1016,16 @@ def render_frame_gpu(
     # Stars effects (optional)
     st_frame = None
     if stars_t is not None:
-        if st_depth_t is not None and dw_st > 1e-4:
+        stabilize = bool((st_fx or {}).get("stabilize_stars", True))
+        ss = int((st_fx or {}).get("stars_supersample", 2 if stabilize else 1))
+        if stabilize or ss > 1:
+            st_frame = _zoom_crop_stars_gpu(
+                stars_t, st_zoom, st_cx, st_cy, out_h, out_w,
+                supersample=ss,
+                depth_t=st_depth_t if dw_st > 1e-4 else None,
+                depth_strength=dw_st if dw_st > 1e-4 else 0.0,
+            )
+        elif st_depth_t is not None and dw_st > 1e-4:
             st_frame = _zoom_crop_depth_gpu(stars_t, st_depth_t, st_zoom, dw_st,
                                              st_cx, st_cy, out_h, out_w)
         else:
@@ -993,6 +1094,61 @@ def render_frame_gpu(
 
 
 # ---------------------------------------------------------------------------
+# Portable video writer  (OpenCV codecs → imageio-ffmpeg fallback)
+# ---------------------------------------------------------------------------
+
+def _open_video_writer_portable(requested_path: str, size: tuple[int, int], fps: float):
+    """
+    Try several (container, fourcc) combos. Prefer H.264 when available —
+    mp4v alone tends to mosquito-noise bright star cores.
+    Returns (writer, out_path, backend_name) or (None, None, None).
+    """
+    if not HAS_CV2:
+        return None, None, None
+
+    tw, th = size
+    candidates = [
+        (".mp4", "avc1", "OpenCV-avc1"),
+        (".mp4", "H264", "OpenCV-H264"),
+        (".mp4", "mp4v", "OpenCV-mp4v"),
+        (".avi", "MJPG", "OpenCV-MJPG"),
+    ]
+    base, _ = os.path.splitext(requested_path)
+
+    for ext, fourcc_tag, label in candidates:
+        out_path = base + ext
+        fourcc = cv2.VideoWriter_fourcc(*fourcc_tag)
+        vw = cv2.VideoWriter(out_path, fourcc, float(fps), (tw, th))
+        ok = vw.isOpened()
+        try:
+            vw.release()
+        except Exception:
+            pass
+        try:
+            if os.path.exists(out_path) and os.path.getsize(out_path) < 1024:
+                os.remove(out_path)
+        except Exception:
+            pass
+        if ok:
+            vw2 = cv2.VideoWriter(out_path, fourcc, float(fps), (tw, th))
+            if vw2.isOpened():
+                return vw2, out_path, label
+
+    try:
+        import imageio
+        out_path = base + ".mp4"
+        writer = imageio.get_writer(out_path, fps=float(fps), macro_block_size=None)
+        return writer, out_path, "imageio-ffmpeg"
+    except Exception:
+        return None, None, None
+
+
+def _frame_to_u8(frame_f32: np.ndarray) -> np.ndarray:
+    """Round-to-nearest uint8 (truncation chatters on oscillating star peaks)."""
+    return np.rint(np.clip(frame_f32, 0.0, 1.0) * 255.0).astype(np.uint8)
+
+
+# ---------------------------------------------------------------------------
 # Render worker thread
 # ---------------------------------------------------------------------------
 
@@ -1025,9 +1181,9 @@ class _FlythroughWorker(QThread):
             sl_ease_fn  = EASE_FUNCTIONS.get(p.get("sl_ease",  "Ease In-Out"), _ease_in_out)
             st_ease_fn  = EASE_FUNCTIONS.get(p.get("st_ease",  "Ease In-Out"), _ease_in_out)
             mid_ease_fn = EASE_FUNCTIONS.get(p.get("mid_ease", "Ease In-Out"), _ease_in_out)
-            sl_fx  = p.get("sl_fx",  {})
-            st_fx  = p.get("st_fx",  {})
-            mid_fx = p.get("mid_fx", {})
+            sl_fx  = dict(p.get("sl_fx",  {}) or {})
+            st_fx  = dict(p.get("st_fx",  {}) or {})
+            mid_fx = dict(p.get("mid_fx", {}) or {})
 
             mid_blend_mode = str(p.get("mid_blend_mode", "Screen"))
             mid_opacity    = float(p.get("mid_opacity", 1.0))
@@ -1037,6 +1193,16 @@ class _FlythroughWorker(QThread):
             if not HAS_CV2:
                 self.finished.emit(False, self.tr("OpenCV (cv2) is required for video export."))
                 return
+
+            # Soften stars once up-front so cores span >1 px before motion resample.
+            if (stars_np is not None
+                    and bool(st_fx.get("stabilize_stars", True))
+                    and float(st_fx.get("stabilize_sigma", 0.55)) > 1e-4):
+                stars_np = _soften_stars(stars_np, float(st_fx.get("stabilize_sigma", 0.55)))
+                st_fx["_stars_pre_softened"] = True
+            st_fx.setdefault("stabilize_stars", True)
+            if st_fx.get("stabilize_stars", True):
+                st_fx.setdefault("stars_supersample", 2)
 
             # Pre-compute depth maps
             sl_depth_map = None
@@ -1085,16 +1251,24 @@ class _FlythroughWorker(QThread):
                     print(f"[Flythrough] GPU init failed, falling back to CPU: {e}")
                     use_gpu = False
 
-            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-            writer = cv2.VideoWriter(out_path, fourcc, fps, (out_w, out_h))
-            if not writer.isOpened():
+            writer, out_path, backend = _open_video_writer_portable(
+                out_path, (out_w, out_h), float(fps))
+            if writer is None:
                 self.finished.emit(False,
-                    self.tr("Could not open video file for writing:\n{0}").format(out_path))
+                    self.tr("Could not open video file for writing:\n{0}\n\n"
+                            "Tip: install FFmpeg or `pip install imageio[ffmpeg]`.").format(
+                                p.get("out_path", "")))
                 return
+            using_imageio = (backend == "imageio-ffmpeg")
+            self.progress.emit(0, n_frames,
+                               self.tr("Writing with {0}").format(backend))
 
             for i in range(n_frames):
                 if self._cancel:
-                    writer.release()
+                    try:
+                        writer.close() if using_imageio else writer.release()
+                    except Exception:
+                        pass
                     try:
                         os.unlink(out_path)
                     except Exception:
@@ -1168,14 +1342,19 @@ class _FlythroughWorker(QThread):
                         mid_depth_map=mid_depth_map,
                     )
 
-                frame_u8  = (frame_f32 * 255.0).clip(0, 255).astype(np.uint8)
-                frame_bgr = cv2.cvtColor(frame_u8, cv2.COLOR_RGB2BGR)
-                writer.write(frame_bgr)
-                backend = "GPU" if use_gpu else "CPU"
+                frame_u8 = _frame_to_u8(frame_f32)
+                if using_imageio:
+                    writer.append_data(frame_u8)  # RGB
+                else:
+                    writer.write(cv2.cvtColor(frame_u8, cv2.COLOR_RGB2BGR))
+                render_backend = "GPU" if use_gpu else "CPU"
                 self.progress.emit(i + 1, n_frames,
-                                   self.tr("[{0}] Frame {1}/{2}").format(backend, i + 1, n_frames))
+                                   self.tr("[{0}] Frame {1}/{2}").format(render_backend, i + 1, n_frames))
 
-            writer.release()
+            try:
+                writer.close() if using_imageio else writer.release()
+            except Exception:
+                pass
             self.finished.emit(True, out_path)
 
         except Exception as e:
@@ -1294,10 +1473,13 @@ def _slider_row(label: str, lo: float, hi: float, default: float,
 # ---------------------------------------------------------------------------
 
 class _LayerPanel(QGroupBox):
-    def __init__(self, title: str, accent_colour: str, parent=None, has_source: bool = False, has_blend: bool = True):
+    def __init__(self, title: str, accent_colour: str, parent=None,
+                 has_source: bool = False, has_blend: bool = True,
+                 star_stabilize: bool = False):
         super().__init__(title, parent)
         self._accent    = accent_colour
         self._pick_mode = "start"
+        self._star_stabilize = bool(star_stabilize)
 
         self.setStyleSheet(f"""
             QGroupBox {{
@@ -1423,6 +1605,18 @@ class _LayerPanel(QGroupBox):
             "easing curve: full where it is fastest, none where it is still (Linear gives one third). "
             "Untick for full strength in every frame."))
         fx_v.addWidget(self.chk_animate_fx)
+
+        # Stars-only: soft cores + supersampled remap to reduce temporal scintillation.
+        self.chk_stabilize = QCheckBox(self.tr("Stabilize star cores (reduce flicker)"))
+        self.chk_stabilize.setChecked(True)
+        self.chk_stabilize.setToolTip(self.tr(
+            "Softens star cores slightly and renders them at 2× then area-downsamples. "
+            "Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. "
+            "Slightly softer stars; untick for the old sharp (flickery) look."))
+        if self._star_stabilize:
+            fx_v.addWidget(self.chk_stabilize)
+        else:
+            self.chk_stabilize.setVisible(False)
 
         self.chk_depth_warp = QCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
         self.chk_depth_warp.setToolTip(self.tr(
@@ -1603,6 +1797,11 @@ class _LayerPanel(QGroupBox):
 
     def get_fx(self) -> dict:
         fx: dict = {"animate_effects": self.chk_animate_fx.isChecked()}
+        if self._star_stabilize:
+            stabilize = self.chk_stabilize.isChecked()
+            fx["stabilize_stars"] = stabilize
+            fx["stabilize_sigma"] = 0.55 if stabilize else 0.0
+            fx["stars_supersample"] = 2 if stabilize else 1
         if self.chk_depth_warp.isChecked():
             fx["depth_warp"]       = (self.sld_depth_warp.value() / 100.0) * 10.0
             fx["depth_blur_sigma"] = self.sld_depth_blur.value() / 10.0
@@ -1630,6 +1829,8 @@ class _LayerPanel(QGroupBox):
         for k, v in p.items():
             s.setValue(f"flythrough/{key}_{k}", v)
         s.setValue(f"flythrough/{key}_animate_fx", self.chk_animate_fx.isChecked())
+        if self._star_stabilize:
+            s.setValue(f"flythrough/{key}_stabilize", self.chk_stabilize.isChecked())
         s.setValue(f"flythrough/{key}_dw_on",      self.chk_depth_warp.isChecked())
         s.setValue(f"flythrough/{key}_dw",         self.sld_depth_warp.value())
         s.setValue(f"flythrough/{key}_dblur",      self.sld_depth_blur.value())
@@ -1654,6 +1855,9 @@ class _LayerPanel(QGroupBox):
         self.sp_cy_end.setValue(    float(s.value(f"flythrough/{key}_cy_end",     0.5)))
         self.cmb_ease.setCurrentText(str(s.value(f"flythrough/{key}_ease", "Ease In-Out")))
         self.chk_animate_fx.setChecked(bool(s.value(f"flythrough/{key}_animate_fx", True,  type=bool)))
+        if self._star_stabilize:
+            self.chk_stabilize.setChecked(
+                bool(s.value(f"flythrough/{key}_stabilize", True, type=bool)))
         self.chk_depth_warp.setChecked(bool(s.value(f"flythrough/{key}_dw_on",    False, type=bool)))
         self.sld_depth_warp.setValue(   int( s.value(f"flythrough/{key}_dw",      30)))
         self.sld_depth_blur.setValue(   int( s.value(f"flythrough/{key}_dblur",   80)))
@@ -1873,7 +2077,8 @@ class FlythroughDialog(QDialog):
         layers_row = QHBoxLayout()
         self.panel_sl  = _LayerPanel(self.tr("Starless Layer"), "#88aaff", has_source=True, has_blend=False)
         self.panel_mid = _MidLayerPanel("#88cc88")   # mid already embeds has_source=True
-        self.panel_st  = _LayerPanel(self.tr("Stars Layer"),    "#ffcc66", has_source=True, has_blend=True)
+        self.panel_st  = _LayerPanel(self.tr("Stars Layer"),    "#ffcc66",
+                                     has_source=True, has_blend=True, star_stabilize=True)
         # Expose top-level source combos for _populate_combos / _on_source_changed
         self.cmb_starless = self.panel_sl.cmb_source
         self.cmb_stars    = self.panel_st.cmb_source
@@ -2081,7 +2286,7 @@ class FlythroughDialog(QDialog):
                 sld.valueChanged.connect(self._schedule_preview)
             for chk in (panel.chk_barrel, panel.chk_zoom_blur, panel.chk_chroma,
                         panel.chk_animate_fx, panel.chk_depth_warp,
-                        panel.chk_depth_invert):
+                        panel.chk_depth_invert, panel.chk_stabilize):
                 chk.toggled.connect(self._schedule_preview)
             panel.cmb_blend.currentTextChanged.connect(self._schedule_preview)
 
@@ -2391,7 +2596,7 @@ class FlythroughDialog(QDialog):
                 mid_opacity=self.panel_mid.opacity(),
                 mid_depth_map=mid_dm,
             )
-            buf8 = np.ascontiguousarray((frame * 255.0).clip(0, 255).astype(np.uint8))
+            buf8 = np.ascontiguousarray(_frame_to_u8(frame))
             h, w, _ = buf8.shape
             qimg = QImage(buf8.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
             pm = QPixmap.fromImage(qimg).scaled(
