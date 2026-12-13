@@ -1344,6 +1344,10 @@ class LegacyProjectReader:
             # Undo/Redo
             doc._undo = self._coerce_legacy_stack(undo_by_slot.get(slot) or [])
             doc._redo = self._coerce_legacy_stack(redo_by_slot.get(slot) or [])
+            try:
+                doc._pin_last_undos(keep=5)
+            except Exception:
+                pass
 
             doc_for_slot[slot] = doc
 
@@ -1394,7 +1398,11 @@ class LegacyProjectReader:
                     arr = entry
                     meta, name = {}, "Edit"
                 arr = np.asarray(arr).astype(np.float32, copy=False)
-                out.append((arr, meta, name))
+                # Undo entries hold swap ids, as ProjectReader builds them; an
+                # array here made the first undo raise.
+                sid = get_swap_manager().save_state(arr)
+                if sid:
+                    out.append((sid, meta, name))
             except Exception:
                 continue
         return out            
