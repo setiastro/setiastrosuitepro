@@ -612,8 +612,10 @@ class HaloBlasterMode(QObject):
 
         self.btn_blast = QPushButton(tr("⚡ Blast Halo"))
         self.btn_blast.setToolTip(tr(
-            "Remove the marked halo from the working image as one step (Undo takes it back), then clear the "
-            "marking for the next halo; the settings are kept. Apply to Document writes every change back."))
+            "Write the measured correction into the working image as one step (Undo takes it back), then clear "
+            "the marking for the next halo; the settings are kept.\n\n"
+            "Live preview only overlays the result — without this step, Apply to Document "
+            "saves the image unchanged. Apply to Document writes every blasted change back."))
         self.btn_blast.clicked.connect(self._blast)
         iv.addWidget(self.btn_blast)
 
@@ -1112,6 +1114,8 @@ class HaloBlasterMode(QObject):
                     self._note(f"Texture not reduced - {reason}.")
             else:
                 self.texture_label.setText(self.tr("from {0:.1f}x the background").format(tex.ratio[0]))
+                if reason:
+                    self._note(f"Texture {reason}.")
             self._request_preview()
         elif kind == "blast":
             self._blast_done(serial, res, err)
@@ -1243,6 +1247,61 @@ class HaloBlasterMode(QObject):
             pass
         self._refresh_enabled()
 
+    def has_unblasted_halo(self) -> bool:
+        """True when a marking would change pixels but has not been blasted yet.
+
+        Live preview only overlays that correction; Apply to Document writes
+        dlg._image, which still holds the pre-blast pixels until Blast Halo.
+        """
+        if not self.active or not self.sel.is_defined():
+            return False
+        st = self.st
+        if st.subtracts:
+            return self.profile is not None and (st.strength > 0 or st.texturing)
+        return abs(st.midtones[0] - 0.5) > 1e-9
+
+    def blast_into_image_sync(self) -> tuple[bool, str]:
+        """Blast the current marking into dlg._image on this thread.
+
+        Used by Apply to Document when a halo is still only in the live
+        preview. Returns (ok, error_message).
+        """
+        img3 = self._img3()
+        if img3 is None or not self.sel.is_defined():
+            return False, self.tr("No halo is marked.")
+        if self._profile_pending:
+            self._profile_timer.stop()
+            self._profile_serial += 1
+            st = self.st
+            try:
+                self.profile = hb.measure(img3, self.sel, st.extent, st.ring_fit, st.star_model,
+                                          st.star_radius, st.sharp_rim)
+            except Exception as e:
+                self.profile = None
+                return False, self.tr("Could not measure the radial profile: {0}").format(e)
+            self._profile_pending = False
+            self._refresh_plot()
+        tb = self._table()
+        st = hb.HaloSettings.from_dict(self.st.to_dict())
+        if st.subtracts and tb is None:
+            return False, self.tr(
+                "Subtracting the model needs a measured halo.\n\nMark a halo and let the radial "
+                "profile settle - the model is that measurement.")
+        if st.profile_mask and not st.subtracts and tb is None:
+            return False, self.tr(
+                "The profile mask needs a measured profile and a midtones balance other than 0.5.")
+        tex = None
+        if st.texturing and self._texture is not None and self._texture_key == self._texture_wanted_key():
+            tex = self._texture
+        try:
+            blk, tex, reason, st = _blast_job(img3, self.sel.clone(), st, tb, tex)
+        except Exception as e:
+            return False, str(e)
+        # invalidate any in-flight async blast so a late result cannot overwrite
+        self._blast_serial += 1
+        self._blast_done(self._blast_serial, (blk, tex, reason, st), None)
+        return True, ""
+
     def _blast(self):
         img3 = self._img3()
         if img3 is None or self._busy or not self.sel.is_defined():
@@ -1292,7 +1351,10 @@ class HaloBlasterMode(QObject):
             return
         blk, tex, reason, st = res
         if reason:
-            self._note(f"** Texture not reduced - {reason}.")
+            if tex is None:
+                self._note(f"** Texture not reduced - {reason}.")
+            else:
+                self._note(f"** Texture {reason}.")
         bh, bw = blk.data.shape[:2]
         y0, x0 = int(blk.y0), int(blk.x0)
         pre = (y0, x0, d._image[y0:y0 + bh, x0:x0 + bw].copy())

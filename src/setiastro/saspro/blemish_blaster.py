@@ -815,7 +815,9 @@ class BlemishBlasterDialogPro(QDialog):
         self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
         self.btn_apply.setToolTip(self.tr(
             "Write the edited image back to its image window as one undoable step, "
-            "then close. Close without applying discards the edits."))
+            "then close. Close without applying discards the edits.\n\n"
+            "Halo Blaster: Live preview only overlays the correction — use "
+            "⚡ Blast Halo first (or choose Blast & Apply when prompted)."))
 
         self.btn_undo.setEnabled(False)
         self.btn_redo.setEnabled(False)
@@ -1885,6 +1887,47 @@ class BlemishBlasterDialogPro(QDialog):
 
     # ── Commit back to the document
     def _commit_to_doc(self):
+        # Halo live preview is an overlay only — without Blast Halo the working
+        # image is unchanged and Apply would silently write the original.
+        h = getattr(self, "_halo", None)
+        if (h is not None and getattr(self, "_mode", 0) == 4
+                and h.has_unblasted_halo()):
+            if getattr(h, "_busy", False):
+                QMessageBox.information(self, self.tr("Blemish Blaster"), self.tr(
+                    "A halo blast is still running. Wait for it to finish, then Apply."))
+                return
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Warning)
+            box.setWindowTitle(self.tr("Halo not blasted"))
+            box.setText(self.tr(
+                "A halo is marked but has not been blasted into the working image."))
+            box.setInformativeText(self.tr(
+                "Live preview only overlays the correction. "
+                "⚡ Blast Halo writes it into the image; Apply to Document then "
+                "saves that image back.\n\n"
+                "Blast & Apply does both. Apply without blasting keeps the "
+                "working image as it is (the halo stays)."))
+            blast_btn = box.addButton(self.tr("Blast & Apply"),
+                                      QMessageBox.ButtonRole.AcceptRole)
+            skip_btn = box.addButton(self.tr("Apply without blasting"),
+                                     QMessageBox.ButtonRole.DestructiveRole)
+            box.addButton(QMessageBox.StandardButton.Cancel)
+            box.exec()
+            clicked = box.clickedButton()
+            if clicked is None or clicked not in (blast_btn, skip_btn):
+                return
+            if clicked is blast_btn:
+                self.setCursor(Qt.CursorShape.WaitCursor)
+                try:
+                    ok, err = h.blast_into_image_sync()
+                finally:
+                    self.unsetCursor()
+                if not ok:
+                    QMessageBox.critical(
+                        self, self.tr("Halo Blaster"),
+                        self.tr("Failed to blast the halo:\n{0}").format(err))
+                    return
+
         # convert back to original channels if needed
         out = self._image
         if self._orig_mono:
