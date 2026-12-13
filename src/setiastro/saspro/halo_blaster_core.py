@@ -176,7 +176,17 @@ TX_MAX_HOLE = 4096
 TX_CALIB_MIN, TX_CALIB_MAX = 0.5, 2.0
 TX_PASSES = 3
 TX_RINGS_PER_PX = 2
-TX_MAX_PIXELS = 4_000_000
+# Reduce texture's neighbourhood is the ellipse × reach (+ pad), clipped to
+# the image — not a fixed megapixel cap. Peak working set is roughly:
+#   channels×(1 + n_layers) float32  (crop + à trous 4..32 px)
+#   + n_layers float32 model + ~8 scratch planes
+# ≈ 180 B/px RGB, ≈ 100 B/px mono. HaloHalo hard-capped at 4 MP for JS;
+# here the budget is half of currently free RAM (see texture_pixel_budget).
+TX_BYTES_PER_PX_RGB = 180
+TX_BYTES_PER_PX_MONO = 100
+TX_RAM_FRACTION = 0.5
+TX_MIN_PIXELS = 4_000_000          # never refuse below HaloHalo's old cap
+TX_MIN_SCALE = 0.25                # low-RAM fallback: never go below 1/4 res
 TX_MAX_STAT_SAMPLES = 40_000
 TX_MIN_STAT_SAMPLES = 200
 
@@ -2658,6 +2668,40 @@ def warnings_for(settings: HaloSettings, profile: Optional[HaloProfile], tb: Opt
 _B3 = np.array([1 / 16, 1 / 4, 6 / 16, 1 / 4, 1 / 16])
 
 
+def _available_ram_bytes() -> int:
+    """Best-effort free RAM. Falls back to 4 GiB when the OS will not say."""
+    try:
+        with open("/proc/meminfo", "r", encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except Exception:
+        pass
+    try:
+        import os
+        pages = int(os.sysconf("SC_PHYS_PAGES"))
+        page = int(os.sysconf("SC_PAGE_SIZE"))
+        if pages > 0 and page > 0:
+            return (pages * page) // 4          # assume a quarter is free
+    except Exception:
+        pass
+    return 4 * 1024 ** 3
+
+
+def texture_pixel_budget(channels: int = 3) -> int:
+    """Max neighbourhood pixels Reduce texture may allocate.
+
+    ``needed = w * h`` of the crop
+    ``[cx ± extent_x·reach ± pad] × [cy ± extent_y·reach ± pad]``
+    clipped to the image (``reach = max(ρ_max, 1.45)``). On a 24 MP master a
+    halo that fills the frame needs ~24e6; the budget is
+    ``max(4e6, 0.5 · free_RAM / bytes_per_px)`` so a machine with ~8 GiB free
+    accepts a full-frame 24 MP RGB pass (~4.3 GiB peak).
+    """
+    bpp = TX_BYTES_PER_PX_RGB if channels >= 3 else TX_BYTES_PER_PX_MONO
+    return max(TX_MIN_PIXELS, int(_available_ram_bytes() * TX_RAM_FRACTION) // bpp)
+
+
 def _b3_smooth(img, hole):
     k = np.zeros(4 * hole + 1)
     k[::hole] = _B3
@@ -2833,6 +2877,10 @@ class TexturePrep:
     noise_ref: list = field(default_factory=list)
     zone: Optional[np.ndarray] = None
     ref: Optional[np.ndarray] = None
+    # full-res crop size when working at ``scale`` < 1 (for upsample)
+    full_width: int = 0
+    full_height: int = 0
+    scale: float = 1.0
 
 
 @dataclass
@@ -2841,59 +2889,92 @@ class TextureField(Raster):
     ratio: list = field(default_factory=list)
 
 
-def texture_prepare_image(img, sel: HaloSelection, settings: HaloSettings, tb: Optional[HaloTable]) -> TexturePrep:
-    if tb is None or not sel.is_defined():
-        return TexturePrep(False, "there is no measured model")
+def texture_neighbourhood(img, sel: HaloSelection, tb: HaloTable):
+    """Full-res crop ``(x0, y0, x1, y1)`` Reduce texture would use."""
     img3 = as3d(img)
-    Hh, Ww, C = img3.shape
-    s_rho = tb.rho_max
-    ann_in = s_rho * ANN_IN / ANN_OUT
-    reach = max(s_rho, TX_FADE_RHO)
+    Hh, Ww = img3.shape[:2]
+    reach = max(tb.rho_max, TX_FADE_RHO)
     cx, cy = sel.center_x(), sel.center_y()
     x0 = max(0, int(math.floor(cx - sel.extent_x() * reach)) - TX_PAD)
     x1 = min(Ww, int(math.ceil(cx + sel.extent_x() * reach)) + TX_PAD)
     y0 = max(0, int(math.floor(cy - sel.extent_y() * reach)) - TX_PAD)
     y1 = min(Hh, int(math.ceil(cy + sel.extent_y() * reach)) + TX_PAD)
+    return x0, y0, x1, y1
+
+
+def texture_prepare_image(img, sel: HaloSelection, settings: HaloSettings, tb: Optional[HaloTable],
+                          scale: float = 1.0) -> TexturePrep:
+    if tb is None or not sel.is_defined():
+        return TexturePrep(False, "there is no measured model")
+    img3 = as3d(img)
+    C = img3.shape[2]
+    x0, y0, x1, y1 = texture_neighbourhood(img3, sel, tb)
     p, m = x1 - x0, y1 - y0
     if p < 8 or m < 8:
         return TexturePrep(False, "the halo lies outside the image")
-    if p * m > TX_MAX_PIXELS:
-        return TexturePrep(False, "the halo's neighbourhood is {:.1f} megapixels, more than this step handles".format(
-            p * m / 1e6))
     M = 3 if C >= 3 else 1
-    A = [img3[y0:y1, x0:x1, c].astype(np.float32).copy() for c in range(M)]
-    YY, XX = np.mgrid[y0:y1, x0:x1].astype(np.float64)
+    scale = float(max(TX_MIN_SCALE, min(1.0, scale)))
+    s_rho = tb.rho_max
+    ann_in = s_rho * ANN_IN / ANN_OUT
+    # Pixel-sized constants shrink with the working grid so physical scales stay close.
+    px = scale
+    star_grow = max(1, int(round(TX_STAR_GROW * px))) if TX_STAR_GROW > 0 else 0
+    core_fade = max(1.0, TX_CORE_FADE * px)
+    star_r = settings.star_radius * px
+    star_sig_search = TX_CORE_SEARCH * min(sel.semi_x(), sel.semi_y()) * px
+
+    crop = img3[y0:y1, x0:x1, :M].astype(np.float32, copy=False)
+    if scale < 1.0 - 1e-9:
+        hs = max(8, int(round(m * scale)))
+        ws = max(8, int(round(p * scale)))
+        A = [ndimage.zoom(crop[:, :, c], (hs / m, ws / p), order=1).astype(np.float32, copy=False)
+             for c in range(M)]
+        # Full-image coordinates of each working pixel (so the halo table matches).
+        yy_i, xx_i = np.mgrid[0:hs, 0:ws].astype(np.float64)
+        XX = x0 + (xx_i + 0.5) * p / ws - 0.5
+        YY = y0 + (yy_i + 0.5) * m / hs - 0.5
+        # Star position in working-grid pixels.
+        sx_w = (sel.star_x() - x0 + 0.5) * ws / p - 0.5
+        sy_w = (sel.star_y() - y0 + 0.5) * hs / m - 0.5
+    else:
+        hs, ws = m, p
+        A = [crop[:, :, c].copy() for c in range(M)]
+        YY, XX = np.mgrid[y0:y1, x0:x1].astype(np.float64)
+        sx_w = sel.star_x() - x0
+        sy_w = sel.star_y() - y0
+
     rho, _ = sel.elliptic(XX, YY)
     P = np.nonzero(rho.ravel() < TX_CORE_RHO)[0]
     Hn = np.nonzero(((rho >= ann_in) & (rho <= s_rho)).ravel())[0]
-    F = np.zeros((m, p), dtype=bool)
+    F = np.zeros((hs, ws), dtype=bool)
     Pt, Ht = _thin(P, TX_MAX_STAT_SAMPLES), _thin(Hn, TX_MAX_STAT_SAMPLES)
     for c in range(M):
         fl = _fine(A[c]).ravel()
         sp = max(_mad_sigma(fl[Pt]) if Pt.size else 0.0, _mad_sigma(fl[Ht]) if Ht.size else 0.0)
         if sp > 0:
-            F |= (fl > TX_STAR_K * sp).reshape(m, p)
+            F |= (fl > TX_STAR_K * sp).reshape(hs, ws)
     for c in range(M):
         F |= ~((A[c] > 0) & (A[c] < 1))
-    if TX_STAR_GROW > 0:
-        F = ndimage.maximum_filter(F, size=2 * TX_STAR_GROW + 1, mode="nearest")
+    if star_grow > 0:
+        F = ndimage.maximum_filter(F, size=2 * star_grow + 1, mode="nearest")
     # close small holes not connected to the border
     lab, nl = ndimage.label(~F)
     if nl:
         sizes = np.bincount(lab.ravel())
         border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-        small = sizes <= TX_MAX_HOLE
+        hole_cap = max(64, int(round(TX_MAX_HOLE * scale * scale)))
+        small = sizes <= hole_cap
         small[0] = False
         small[border] = False
         F |= small[lab]
     E = settings.star_model or settings.star_protection
-    Cr = max(TX_CORE_RADII * settings.star_radius, 2 * TX_STAR_GROW) if E else 0.0
-    I = Cr if E else TX_CORE_SEARCH * min(sel.semi_x(), sel.semi_y())
-    vx, vy = _star_centre(A[0], sel.star_x() - x0, sel.star_y() - y0, I)
+    Cr = max(TX_CORE_RADII * star_r, 2 * star_grow) if E else 0.0
+    I = Cr if E else star_sig_search
+    vx, vy = _star_centre(A[0], sx_w, sy_w, I)
     B = max(Cr, float(_core_of(F, vx, vy, max(Cr, I))))
     ringed = E or B > 0
     if B > 0:
-        yy, xx = np.mgrid[0:m, 0:p]
+        yy, xx = np.mgrid[0:hs, 0:ws]
         F |= (xx - vx) ** 2 + (yy - vy) ** 2 <= B * B
     Ff = F.ravel()
     D = _thin(P[~Ff[P]], TX_MAX_STAT_SAMPLES)
@@ -2917,15 +2998,29 @@ def texture_prepare_image(img, sel: HaloSelection, settings: HaloSettings, tb: O
                           0.5 * (1 + np.cos(np.pi * (rho - TX_FULL_RHO) / (TX_FADE_RHO - TX_FULL_RHO))), 0.0))
     o = np.ones_like(s)
     if B > 0:
-        yy, xx = np.mgrid[0:m, 0:p]
+        yy, xx = np.mgrid[0:hs, 0:ws]
         dd = np.hypot(xx - vx, yy - vy) - B
-        o = np.where(dd < TX_CORE_FADE, np.where(dd <= 0, 0.0, 0.5 * (1 - np.cos(np.pi * dd / TX_CORE_FADE))), 1.0)
+        o = np.where(dd < core_fade, np.where(dd <= 0, 0.0, 0.5 * (1 - np.cos(np.pi * dd / core_fade))), 1.0)
     weight = np.where(F, 0.0, s * o * (1 - np.minimum(1.0, z))).astype(np.float32)
-    return TexturePrep(True, "", x0, y0, p, m, M, W, None, weight, F, (x0 + vx, y0 + vy), ringed, B, G, U, D, X)
+    # star_centre in full-image pixels for the model step / callers
+    if scale < 1.0 - 1e-9:
+        star_cx = x0 + (vx + 0.5) * p / ws - 0.5
+        star_cy = y0 + (vy + 0.5) * m / hs - 0.5
+    else:
+        star_cx, star_cy = x0 + vx, y0 + vy
+    return TexturePrep(True, "", x0, y0, ws, hs, M, W, None, weight, F,
+                       (star_cx, star_cy), ringed, B / max(scale, 1e-6), G, U, D, X,
+                       full_width=p, full_height=m, scale=scale)
 
 
 def texture_prepare_model(prep: TexturePrep, sel: HaloSelection, settings: HaloSettings, tb: HaloTable):
-    YY, XX = np.mgrid[prep.y0:prep.y0 + prep.height, prep.x0:prep.x0 + prep.width].astype(np.float64)
+    hs, ws = prep.height, prep.width
+    if prep.scale < 1.0 - 1e-9 and prep.full_width > 0:
+        yy_i, xx_i = np.mgrid[0:hs, 0:ws].astype(np.float64)
+        XX = prep.x0 + (xx_i + 0.5) * prep.full_width / ws - 0.5
+        YY = prep.y0 + (yy_i + 0.5) * prep.full_height / hs - 0.5
+    else:
+        YY, XX = np.mgrid[prep.y0:prep.y0 + hs, prep.x0:prep.x0 + ws].astype(np.float64)
     rho, theta = sel.elliptic(XX, YY)
     uu, vv = sel.elliptic_uv(XX, YY)
     mr = model_at(tb, rho, theta, XX, YY, uu, vv)
@@ -2935,7 +3030,14 @@ def texture_prepare_model(prep: TexturePrep, sel: HaloSelection, settings: HaloS
     mr = mr.astype(np.float32)
     chans = [mr]
     if prep.ringed:
-        _remove_rings(chans, prep.star_centre[0] - prep.x0, prep.star_centre[1] - prep.y0, prep.star)
+        # star mask is on the working grid; centre in working pixels
+        if prep.scale < 1.0 - 1e-9 and prep.full_width > 0:
+            vx = (prep.star_centre[0] - prep.x0 + 0.5) * ws / prep.full_width - 0.5
+            vy = (prep.star_centre[1] - prep.y0 + 0.5) * hs / prep.full_height - 0.5
+        else:
+            vx = prep.star_centre[0] - prep.x0
+            vy = prep.star_centre[1] - prep.y0
+        _remove_rings(chans, vx, vy, prep.star)
     _fill_holes(chans, prep.star)
     prep.model_layers = _layers(chans[0])
     return prep
@@ -2950,6 +3052,7 @@ def texture_field(prep: TexturePrep, scales, amount) -> Optional[TextureField]:
     gains = _noise_gains()
     weight = prep.weight
     zone, ref = prep.zone, prep.ref
+    # TX_LOCAL is in working-grid pixels (already smaller when scale < 1).
     data, kept, ratio = [], [], []
     for ch in range(prep.channels):
         sc = scales[min(ch, len(scales) - 1)]
@@ -2968,7 +3071,7 @@ def texture_field(prep: TexturePrep, scales, amount) -> Optional[TextureField]:
                 if t > 0 and R[g] is None:
                     continue
                 Mg = S[g] if cur is None else S[g] - cur[g]
-                rad = TX_LOCAL << (TX_FIRST + g)
+                rad = max(1, TX_LOCAL << (TX_FIRST + g))
                 f = np.sqrt(np.maximum(_box_blur3(Mg * Mg, rad), 0.0))
                 if t == 0:
                     flat = S[g].ravel()
@@ -3003,14 +3106,63 @@ def texture_field(prep: TexturePrep, scales, amount) -> Optional[TextureField]:
     return TextureField(prep.x0, prep.y0, np.stack(data), kept, ratio)
 
 
+def _upsample_texture_field(field: TextureField, prep: TexturePrep) -> TextureField:
+    """Bring a low-res texture field back to the full-res crop size."""
+    if field is None or prep.scale >= 1.0 - 1e-9:
+        return field
+    fh, fw = prep.full_height, prep.full_width
+    if fh <= 0 or fw <= 0:
+        return field
+    planes = []
+    for c in range(field.data.shape[0]):
+        z = ndimage.zoom(field.data[c], (fh / field.data.shape[1], fw / field.data.shape[2]), order=1)
+        # zoom can be off by a pixel — crop/pad to exact size
+        out = np.zeros((fh, fw), np.float32)
+        h = min(fh, z.shape[0])
+        w = min(fw, z.shape[1])
+        out[:h, :w] = z[:h, :w]
+        planes.append(out)
+    return TextureField(prep.x0, prep.y0, np.stack(planes), field.kept, field.ratio)
+
+
 def compute_texture(img, sel, settings, tb) -> tuple[Optional[TextureField], str]:
-    prep = texture_prepare_image(img, sel, settings, tb)
+    """Build the texture field to subtract. May run at reduced resolution.
+
+    Returns ``(field, note)``. ``field`` is None only when texture cannot run;
+    ``note`` is a short status (empty on a full-res success, or explains the
+    low-RAM downsample / the failure reason).
+    """
+    if tb is None or not sel.is_defined():
+        return None, "there is no measured model"
+    img3 = as3d(img)
+    M = 3 if img3.shape[2] >= 3 else 1
+    x0, y0, x1, y1 = texture_neighbourhood(img3, sel, tb)
+    needed = max(0, (x1 - x0) * (y1 - y0))
+    if needed < 64:
+        return None, "the halo lies outside the image"
+    budget = texture_pixel_budget(M)
+    scale = 1.0
+    note = ""
+    if needed > budget:
+        scale = math.sqrt(budget / needed)
+        if scale < TX_MIN_SCALE:
+            return None, (
+                "the halo's neighbourhood is {:.1f} megapixels; about {:.1f} megapixels fit in free RAM "
+                "even at {:.0%} resolution. Free memory, mark a tighter ellipse, or lower Measure to"
+            ).format(needed / 1e6, budget / 1e6, TX_MIN_SCALE)
+        scale = max(TX_MIN_SCALE, min(1.0, scale))
+        note = "reduced at {:.0%} resolution to fit free RAM ({:.1f} → {:.1f} MP)".format(
+            scale, needed / 1e6, needed * scale * scale / 1e6)
+    prep = texture_prepare_image(img3, sel, settings, tb, scale=scale)
     if not prep.usable:
         return None, prep.reason
     texture_prepare_model(prep, sel, settings, tb)
     C = prep.channels
     scales = [channel_scale(settings, tb, c) for c in range(C)]
-    return texture_field(prep, scales, settings.texture_amount), ""
+    field = texture_field(prep, scales, settings.texture_amount)
+    if field is None:
+        return None, note or "texture field could not be built"
+    return _upsample_texture_field(field, prep), note
 
 
 # --------------------------------------------------------------------------
