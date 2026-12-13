@@ -1135,8 +1135,15 @@ def abe_run(
         img_rgb_stretched, stretch_state = _legacy_stretch_unlinked(
             img_rgb, _channels_identical=(mono and img_rgb is not img_src_work))
 
+    # A fit grid narrower than two sample patches leaves too few points for the
+    # polynomial (96x128 at downsample 4 kept 7 points for 6 terms), and the
+    # background overshoots. Use the largest downsample that keeps two patches.
+    downsample_requested = int(downsample)
+    downsample = max(1, min(int(downsample), min(img_rgb_stretched.shape[:2]) // (2 * int(patch_size))))
+
     orig_med = float(_median_exact(img_rgb_stretched))
     if info is not None:
+        info.update(downsample_requested=downsample_requested)
         info.update(mono=bool(mono), work_scale=float(work_scale), degree=int(degree),
                     use_rbf=bool(use_rbf), rbf_smooth=float(rbf_smooth),
                     downsample=int(downsample), patch_size=int(patch_size),
