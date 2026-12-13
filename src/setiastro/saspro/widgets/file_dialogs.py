@@ -82,10 +82,13 @@ _state = "native dialogs (not macOS)"
 # sidebar code can be tested off a Mac.
 _VOLUMES = "/Volumes"
 
-# The drives that were mounted when the sidebar was last brought up to date.
-# Only a drive missing from here is added to an open dialog's sidebar, so a
-# drive the user removed from the sidebar comes back only once it has been
-# ejected and mounted again.
+# The drives that were mounted when the sidebar was last brought up to date,
+# as the ids _volumes_now() gives. Only a drive missing from here is added to
+# an open dialog's sidebar, so a drive the user removed from the sidebar comes
+# back only once it has been ejected and mounted again. The id changes when a
+# drive is mounted again, so that counts even when SASpro didn't look while
+# the drive was away (a share that dropped and reconnected while the user was
+# in Finder).
 _seen_volumes: set = set()
 
 
@@ -100,20 +103,30 @@ def _local_key(u: QUrl) -> str:
 
 
 def _volumes_now():
-    """(every entry in /Volumes, the mounted drives) as paths, or None when
-    /Volumes can't be read. Read from the /Volumes listing alone: nothing
-    here stats a mount point, because a stat on a network share that has
-    dropped can hang for a long time. The boot volume's entry is a symlink to
-    / and is not a drive to add; dot entries (Time Machine) are skipped."""
+    """(every entry in /Volumes, the mounted drives, an id for each mounted
+    drive) as paths and {path: id}, or None when /Volumes can't be read.
+    Read from the /Volumes listing alone: nothing here stats a mount point,
+    because a stat on a network share that has dropped can hang for a long
+    time. The boot volume's entry is a symlink to / and is not a drive to
+    add; dot entries (Time Machine) are skipped.
+
+    The id is the name and the inode of the drive's entry in /Volumes, which
+    readdir gives without a stat. It is the inode of the mount-point folder,
+    not of the mounted drive's root (a stat would give 2 for every APFS
+    drive), and macOS makes a new mount-point folder at every mount, so the id
+    changes when a drive is ejected and mounted again (macOS 15.7, disk
+    images, 2026-12-12)."""
     try:
         with os.scandir(_VOLUMES) as it:
-            entries = [(e.name, e.is_dir(follow_symlinks=False)) for e in it]
+            entries = [(e.name, e.is_dir(follow_symlinks=False), e.inode()) for e in it]
     except OSError:
         return None
-    present = {_norm(_VOLUMES + "/" + n) for n, _ in entries}
-    mounted = sorted(_VOLUMES + "/" + n for n, is_dir in entries
-                     if is_dir and not n.startswith("."))
-    return present, mounted
+    present = {_norm(_VOLUMES + "/" + n) for n, _, _ in entries}
+    drives = sorted((_VOLUMES + "/" + n, ino) for n, is_dir, ino in entries
+                    if is_dir and not n.startswith("."))
+    mounted = [p for p, _ in drives]
+    ids = {p: (_norm(p), ino) for p, ino in drives}
+    return present, mounted, ids
 
 
 def _user_folders() -> list:
@@ -164,7 +177,7 @@ def _merge_sidebar_shortcuts() -> int:
     folders were added."""
     global _seen_volumes
     vols = _volumes_now()
-    present, mounted = vols if vols is not None else (None, [])
+    present, mounted, ids = vols if vols is not None else (None, [], {})
     wanted = _user_folders() + ([_VOLUMES] + mounted if vols is not None else [])
     s = QSettings(QSettings.Scope.UserScope, "QtProject")
     s.beginGroup("FileDialog")
@@ -181,7 +194,7 @@ def _merge_sidebar_shortcuts() -> int:
         s.setValue("shortcuts", [u.toString(QUrl.ComponentFormattingOption.FullyEncoded) for u in kept])
     s.endGroup()
     s.sync()
-    _seen_volumes = {_norm(p) for p in mounted}
+    _seen_volumes = set(ids.values())
     return added
 
 
@@ -199,9 +212,9 @@ def _sync_dialog_sidebar(dlg) -> None:
     vols = _volumes_now()
     if vols is None:
         return
-    present, mounted = vols
-    new_mounts = [p for p in mounted if _norm(p) not in _seen_volumes]
-    _seen_volumes = {_norm(p) for p in mounted}
+    present, mounted, ids = vols
+    new_mounts = [p for p in mounted if ids[p] not in _seen_volumes]
+    _seen_volumes = set(ids.values())
     cur = list(dlg.sidebarUrls())
     urls, added, dropped = _merge_urls(cur, new_mounts, present)
     if not added and not dropped:
