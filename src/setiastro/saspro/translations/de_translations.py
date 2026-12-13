@@ -26520,30 +26520,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'Mond-Referenzkarten werden geladen',
         'Downloading the Moon reference maps': 'Mond-Referenzkarten werden heruntergeladen',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Die Mond-Referenzkarten konnten nicht geladen werden ({0}), daher wurden die Kacheln allein über ihre Überlappungen zugeordnet.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Keine Kachel konnte auf dem Mond platziert werden, daher wurden die Kacheln allein über ihre Überlappungen zugeordnet.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Der Lunar Solver konnte keine Kachel lösen, daher wurden die Kacheln allein über ihre Überlappungen zugeordnet.',
         "at the anchor's scale it would be too large, or it shows nothing": 'im Maßstab des Ankers wäre sie zu groß, oder sie zeigt nichts',
-        'Placing tiles by their overlap': 'Kacheln werden über ihre Überlappung platziert',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Weniger als zwei Kacheln konnten auf dem Mond platziert werden, daher wurden die Kacheln allein über ihre Überlappungen zugeordnet.',
+        'Fitting unsolved tiles by their overlap': 'Ungelöste Kacheln werden über ihre Überlappung eingepasst',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'Weniger als zwei Kacheln konnten per Lunar-Solve gelöst und eingepasst werden, daher wurden die Kacheln allein über ihre Überlappungen zugeordnet.',
         'Measuring seams': 'Nähte werden vermessen',
         'Reprojecting tiles': 'Kacheln werden umprojiziert',
-        'no reliable overlap with a placed tile': 'keine zuverlässige Überlappung mit einer platzierten Kachel',
+        'no reliable overlap with a fitted tile': 'keine zuverlässige Überlappung mit einer eingepassten Kachel',
         'Solving tiles with the Lunar Solver': 'Kacheln werden mit dem Lunar Solver gelöst',
         'Solving tiles with the Lunar Solver (second try)': 'Kacheln werden mit dem Lunar Solver gelöst (zweiter Versuch)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'Kacheln auf dem Mond platzieren (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'Nur für den Mond. Der Lunar Solver platziert jede Kachel anhand der Mondoberfläche selbst, danach verfeinern die Überlappungen die Nähte. Gedrehte oder gespiegelte Kacheln, Kacheln in anderem Maßstab, aus einer anderen Nacht oder ohne Überlappung mit einer anderen Kachel landen trotzdem an der richtigen Stelle. Eine Kachel, die der Solver nicht platzieren kann, wird über ihre Überlappung an eine platzierte angeschlossen. Das Lösen dauert etwa 15 Sekunden pro Kachel, wenn die Datei keine Aufnahmezeit hat; mit Aufnahmezeit wird auch der Beobachtungsort des Lunar Solver verwendet. Eine Platzierung, die der Lunar Solver bereits mit einem Bild gespeichert hat, wird wiederverwendet.',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Mosaik geöffnet. Auf dem Mond platziert: {0}; über ihre Überlappung platziert: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'Mosaik geöffnet: alle {0} Kacheln auf dem Mond platziert.',
-        'Some tiles could not be placed': 'Einige Kacheln konnten nicht platziert werden',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'Diese Kacheln konnten nicht auf dem Mond platziert werden, und keine Überlappung verband sie mit einer platzierten Kachel, daher wurden sie aus dem Mosaik ausgelassen:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'Lunar-Solve und Einpassen (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'Nur für den Mond. Funktioniert wie das Plate-Solving in Mosaic Master: Der Lunar Solver löst jede Kachel anhand der Mondoberfläche selbst, die Kacheln werden anhand ihrer Lösungen zusammen eingepasst, danach verfeinern die Überlappungen die Nähte. Gedrehte oder gespiegelte Kacheln, Kacheln in anderem Maßstab, aus einer anderen Nacht oder ohne Überlappung mit einer anderen Kachel werden trotzdem an der richtigen Stelle eingepasst. Eine Kachel, die der Lunar Solver nicht lösen kann, wird über ihre Überlappung an eine gelöste eingepasst. Das Lösen dauert etwa 15 Sekunden pro Kachel, wenn die Datei keine Aufnahmezeit hat; mit Aufnahmezeit wird auch der Beobachtungsort des Lunar Solver verwendet. Eine Mondlösung, die bereits mit einem Bild gespeichert wurde, wird wiederverwendet.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'Mosaik geöffnet. Per Lunar-Solve gelöst: {0}; über ihre Überlappung eingepasst: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'Mosaik geöffnet: alle {0} Kacheln per Lunar-Solve gelöst und eingepasst.',
+        'Some tiles could not be fitted': 'Einige Kacheln konnten nicht eingepasst werden',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'Diese Kacheln konnten nicht per Lunar-Solve eingepasst werden, und keine Überlappung verband sie mit einer eingepassten Kachel, daher wurden sie aus dem Mosaik ausgelassen:\n\n{0}',
         'Built from the overlaps': 'Aus den Überlappungen erstellt',
         'Some tiles are turned': 'Einige Kacheln sind gedreht',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Weniger als zwei Kacheln konnten zusammen platziert werden, daher wurde kein Mosaik erstellt.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'Diese Kacheln sind gegenüber dem Anker (der ersten angehakten Kachel) gedreht. Solange „Rotation lösen“ aus ist, könnten sie nur ungedreht eingefügt werden, was falsch wäre, daher wurden sie ausgelassen:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Schaltet „Rotation lösen“ ein, womit gedrehte Kacheln platziert werden, und erstellt das Mosaik dann in einer neuen Ansicht neu.',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Schaltet „Rotation lösen“ ein, womit gedrehte Kacheln platziert werden, und erstellt das Mosaik dann neu.',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '„Kacheln auf dem Mond platzieren“ wird ausgeschaltet: Es konnte diese Kacheln nicht platzieren.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '„Lunar-Solve und Einpassen“ wird ausgeschaltet: Es konnte diese Kacheln nicht einpassen.',
         'Turn On Solve Rotation and Rebuild': 'Rotation lösen einschalten und neu erstellen',
     },
 }
@@ -26588,5 +26588,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'Die Dark- und Flat-Zeilen jeder Gruppe auf dem Reiter Lights zeigen den Grund (Größe, bei Flats auch Filter) und können einer Gruppe einen Master von Hand zuweisen. Wählen Sie dort Keine, um eine Gruppe ohne Master zu kalibrieren, ohne erneut gefragt zu werden.',
+        'Continue Without Them': 'Ohne sie fortfahren',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Diese Gruppen werden ohne den fehlenden Master kalibriert; die kosmetische Korrektur und die übrigen Schritte laufen trotzdem. Das Log listet die Master jedes Frames auf.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} Light-Gruppe(n) haben keinen passenden Master: Master sind geladen, aber keiner passt zu ihnen. Sie werden ohne Master kalibriert.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

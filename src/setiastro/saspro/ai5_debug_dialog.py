@@ -56,8 +56,30 @@ the active view, the way the training evaluations run it.
                   bands (Frank: the net itself must find the large blotchy
                   noise). "Older net" under Frequency = n1 - n4: the sliders
                   and walking are given to the net itself.
+                  "Coarse only below SNR" (Frank 2026-12-13: "we probably
+                  shouldnt be running low freq denoise on higher snr areas and
+                  only on low snr areas where background blotchiness is
+                  apparent"): the Low frequency mode's removal is taken only
+                  where the smoothed signal is below that many times the
+                  noise above the local sky (_dn_snr_gate), fading out by
+                  twice that; 0 = everywhere. The mask can be opened as a view.
+  AI5 Dust and    The dust net (G:/data/ai5_dust, runs/d1, d2, ...) through the
+  Donut Remover   training scripts' own apply code (dust_apply.py, imported from
+                  that folder so there is one copy of it): each channel is
+                  shrunk to a working width, put in noise units, and the net
+                  writes a smooth map of the light the dust took (or added,
+                  where a flat over-corrected). The image is divided by the
+                  dust flat made from that map (or has the map added back:
+                  Subtract). Meant for LINEAR images: no stretch, no tiling,
+                  no pipeline of the engines below; 0.0 stays 0.0. Option
+                  "three sizes agree": the map from three working widths, kept
+                  only where they agree (d2 / d3 invent patches that change
+                  with the size; real donuts do not). The map can be opened as
+                  its own view (mid grey = nothing found, dark = dust shadow,
+                  bright = light the dust added), drawn at +-3 sigma of the
+                  frame's noise.
 
-Pipeline (all): each engine's own linear test, stretch and unstretch, so a
+Pipeline (Sharpen, Dark Star, Denoise): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
 median - min < 0.08; Dark Star: darkstar_engine, < 0.125; Denoise:
 denoise_engine, < 0.05, unstretched by the exact inverse; each channel's
@@ -110,7 +132,11 @@ CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
 # with n6 the 512 px tile is the worst size. When AI5 Denoise moves into the Cosmic Clarity dialog it must ignore
 # that dialog's Chunk Size combo and use this tiling.
 DN_TILE_GPU, DN_TILE_CPU = 1024, 2048
-TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)"}
+DUST_RUNS = r"G:\data\ai5_dust\runs"                 # AI5 Dust and Donut Remover (d1, d2, ...)
+DUST_SCRIPTS = r"G:\data\ai5_dust\scripts"           # its apply code is imported from here (dust_apply.py)
+DUST_WIDTH = 1152                                    # working width its checks ran at (trained on 640 - 1536 px frames)
+TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)",
+          "dust": "AI5 Dust and Donut Remover (debug)"}
 
 _LIVE = set()           # running workers: kept alive here until finished, whatever the dialog does
 
@@ -121,8 +147,8 @@ class Cancelled(Exception):
 
 # ----------------------------------------------------------------------------- checkpoints
 def _is_correct_run(path: str) -> bool:
-    """The correct-only nets live in runs/c1, runs/c2, ..."""
-    return re.fullmatch(r"c\d+", os.path.basename(os.path.dirname(path))) is not None
+    """The correct-only nets live in runs/c1, runs/c2, ... and their follow-ups (runs/c7b)."""
+    return re.fullmatch(r"c\d+[a-z]?", os.path.basename(os.path.dirname(path))) is not None
 
 
 def _is_mono_run(path: str) -> bool:
@@ -143,6 +169,8 @@ def newest_checkpoint(kind: str) -> str:
                  if _is_correct_run(f) == (kind == "correct") and "_init" not in os.path.basename(f)]
     elif kind == "denoise":
         files = glob.glob(os.path.join(DENOISE_RUNS, "*", "step*.pt"))
+    elif kind == "dust":
+        files = glob.glob(os.path.join(DUST_RUNS, "*", "step*.pt"))
     elif kind == "darkstar_mono":
         files = [f for f in glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt")) if _is_mono_run(f)]
     else:
@@ -182,16 +210,19 @@ def training_status() -> str:
     logs = (glob.glob(os.path.join(SHARPEN_RUNS, "*", "log.txt")) + glob.glob(os.path.join(DARKSTAR_RUNS, "*", "log.txt"))
             + glob.glob(os.path.join(DARKSTAR_POC_RUNS, "DS*", "log.txt"))
             + glob.glob(os.path.join(DENOISE_RUNS, "*", "log.txt")))
+    dust = glob.glob(os.path.join(DUST_RUNS, "*_console.txt"))           # the dust trainer logs beside its run folders
+    up = os.path.dirname
+    proj_of = lambda f: up(up(f)) if f in dust else up(up(up(f)))        # that run's own project: its PAUSE file
     # only that run's own PAUSE file (<project>/PAUSE) counts: one trainer can hold another paused while it trains
     # (run_d2.sh keeps ai5_denoise/PAUSE for all of d2), and any PAUSE silenced the warning for every run
-    logs = [f for f in logs if time.time() - os.path.getmtime(f) <= 180
-            and not os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(f))), "PAUSE"))]
+    logs = [f for f in logs + dust if time.time() - os.path.getmtime(f) <= 180
+            and not os.path.exists(os.path.join(proj_of(f), "PAUSE"))]
     if not logs:
         return ""
     newest = max(logs, key=os.path.getmtime)
     age = time.time() - os.path.getmtime(newest)
-    run = os.path.basename(os.path.dirname(newest))
-    proj = os.path.dirname(os.path.dirname(os.path.dirname(newest)))     # that run's own project: its PAUSE file
+    run = os.path.basename(newest)[:-len("_console.txt")] if newest in dust else os.path.basename(up(newest))
+    proj = proj_of(newest)
     cmd = os.path.join(proj, "pause_training.cmd")
     how = cmd if os.path.isfile(cmd) else f"create {os.path.join(proj, 'PAUSE')}"
     return (f"Training is running ({run}, log written {age:.0f} s ago): the 8 GB card has no room for this. "
@@ -442,21 +473,56 @@ def _dn_freq_weights(lum_fine, lum_coarse, col_fine, col_coarse):
     return out
 
 
-def _dn_mix(x, outs, weights):
+def _dn_snr_gate(x, limit, smooth=12.0):
+    """Where the Low frequency mode may work (Frank 2026-12-13: "for low frequency noise, maybe size is only half the
+    issue, maybe snr is the other, we probably shouldnt be running low freq denoise on higher snr areas and only on
+    low snr areas where background blotchiness is apparent").
+    x: the network's input (HWC, its own stretch). -> (weight HW, 0 - 1: 1 = the Low frequency mode's removal is taken
+    whole there, 0 = none of it; the share of the frame with weight above 0.5; the noise sigma used).
+    Signal: the luminance with the stars opened away (9 px) and smoothed over `smooth` px, above the LOCAL sky (the
+    smoothed minimum over a third of the frame, so a gradient is not read as signal; 0.0 = no data is left out).
+    Noise: the fine grain's sigma (MAD of the luminance minus its 1.5 px blur). Weight 1 while the signal is below
+    `limit` x the noise, falling smoothly to 0 at twice that."""
+    import cv2
+    Y = (np.asarray(x, np.float32) @ np.array(_DN_LUMA, np.float32)).astype(np.float32)
+    H, W = Y.shape
+    valid = Y > 0
+    if not valid.any():
+        return np.ones((H, W), np.float32), 1.0, 0.0
+    fine = (Y - cv2.GaussianBlur(Y, (0, 0), 1.5))[valid]
+    sig = 1.4826 * float(np.median(np.abs(fine - np.median(fine)))) + 1e-6
+    Yo = cv2.morphologyEx(cv2.GaussianBlur(Y, (0, 0), 2.0), cv2.MORPH_OPEN,
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    Ys = cv2.GaussianBlur(Yo, (0, 0), float(smooth))
+    ws = min(W, 96)
+    hs = max(2, int(round(H * ws / W)))
+    small = cv2.resize(np.where(valid, Ys, float(Ys.max())).astype(np.float32), (ws, hs), interpolation=cv2.INTER_AREA)
+    k = max(3, int(round(max(ws, hs) / 3.0)) | 1)
+    sky = cv2.GaussianBlur(cv2.erode(small, np.ones((k, k), np.uint8)), (0, 0), k / 3.0)
+    sky = cv2.resize(sky, (W, H), interpolation=cv2.INTER_CUBIC)
+    t = np.clip(((Ys - sky) / sig - float(limit)) / max(float(limit), 1e-6), 0.0, 1.0)
+    w = (1.0 - t * t * (3.0 - 2.0 * t)).astype(np.float32)
+    return w, float((w > 0.5).mean()), sig
+
+
+def _dn_mix(x, outs, weights, gate=None):
     """x = the network's input, outs = {mode: its result on x} (HWC, the network's own stretch), weights =
     {mode: (luminance share, colour share)}. out = x + sum over the modes of [wL x luminance(result - x) + wC x colour(result - x)]
     (Frank 2026-12-12: "L vs color we dont need to train on actually. if we are removing l or color we just run the
-    denoiser on that specific part and blend them back."). One mode at 1 / 1 returns its result itself."""
+    denoiser on that specific part and blend them back."). One mode at 1 / 1 returns its result itself.
+    gate (HW, 0 - 1, _dn_snr_gate): the share of the LOW frequency mode's removal taken at each pixel; other modes are
+    not touched by it."""
     if len(weights) == 1:
         name, (wl, wc) = next(iter(weights.items()))
-        if abs(wl - 1.0) < 1e-6 and abs(wc - 1.0) < 1e-6:
+        if abs(wl - 1.0) < 1e-6 and abs(wc - 1.0) < 1e-6 and (gate is None or name != "low"):
             return outs[name]
     out = np.array(x, np.float32, copy=True)
     k = np.array(_DN_LUMA, np.float32)
     for name, (wl, wc) in weights.items():
         d = (outs[name] - x).astype(np.float32)
         luma = (d @ k)[..., None]
-        out += float(wl) * luma + float(wc) * (d - luma)
+        d = float(wl) * luma + float(wc) * (d - luma)
+        out += d * gate[..., None] if (gate is not None and name == "low") else d
     return np.clip(out, 0.0, 1.0).astype(np.float32)
 
 
@@ -503,11 +569,13 @@ def _dn_stitch(outs, shape):
 
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
-              blend=None):
+              blend=None, gate=None):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
-    run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results."""
+    run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results.
+    gate (Denoise, with the Low frequency mode in blend): the SNR limit of _dn_snr_gate, in units of the noise; the
+    second result is then the mask (HW, 1 = Low frequency denoise applied) in place of a star layer."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -612,8 +680,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
     out = s
+    gate_map = gate_note = None
     if modes:                                           # in the network's own stretch, before the unstretch
-        out = _dn_mix(s_in, mode_out, blend)
+        if gate and "low" in blend:
+            gate_map, share, gsig = _dn_snr_gate(s_in, float(gate))
+            gate_note = (f", Low frequency only below {float(gate):g} x the noise above the local sky "
+                         f"({100 * share:.0f} % of the frame; noise {gsig:.4f} in the net's stretch)")
+        out = _dn_mix(s_in, mode_out, blend, gate_map)
     desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
 
     if linear:                                          # the engine's unstretch: median back, + min, clip
@@ -634,11 +707,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         if a.ndim == 3:
             out = out[..., None]
             stars = None if stars is None else stars[..., None]
+    if gate_map is not None:                            # Denoise: the second picture is the low-SNR mask
+        stars = gate_map
     info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}, {dev.type.upper()}, "
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
-               if modes else ""))
+               if modes else "") + (gate_note or ""))
     return out, stars, info
 
 
@@ -716,17 +791,84 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     return S, stars, info
 
 
+def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelled=lambda: False):
+    """AI5 Dust and Donut Remover on the view's image, channel by channel, with the training scripts' own apply code
+    (DUST_SCRIPTS/dust_apply.py; predict: shrink to the working width, noise units, the net's map averaged over four
+    flips, kept only where three working widths agree when asked, 0.0 = no data masked; correct: divide by the dust
+    flat made from the map, or add the map back). opts: (strength, 'divide' | 'subtract', agree, working width).
+    No stretch and no tiling: the net was trained on whole linear masters. The values are kept inside the input's own
+    range (or 0 - 1), so a star under a donut cannot push the view into its HDR display.
+    -> (result like img, the map as a 0 - 1 picture shaped like img: 0.5 = nothing found, +-3 sigma = 0 / 1, info)."""
+    import sys
+    from setiastro.saspro.runtime_torch import import_torch
+    t0 = time.time()
+    strength, mode, agree, width = opts
+    torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
+    if not os.path.isfile(os.path.join(DUST_SCRIPTS, "dust_apply.py")):
+        raise RuntimeError(f"dust_apply.py not found in {DUST_SCRIPTS}")
+    if DUST_SCRIPTS not in sys.path:
+        sys.path.append(DUST_SCRIPTS)
+    import cv2
+    import dust_apply as da                             # one copy of the apply code: the training scripts' own
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    a = np.nan_to_num(np.asarray(img, np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    mono = a.ndim == 2 or a.shape[2] == 1
+    chans = [a.reshape(a.shape[0], a.shape[1])] if mono else [a[..., c] for c in range(min(a.shape[2], 3))]
+    lo, hi = min(0.0, float(a.min())), max(1.0, float(a.max()))
+    linear = float(np.median(a - float(a.min()))) < 0.125
+    net = da.load_net(path, bool(ema), dev)
+    outs, maps, notes = [], [], []
+    try:
+        for c, L in enumerate(chans):
+            if cancelled():
+                raise Cancelled()
+            L = np.ascontiguousarray(L, np.float32)
+            p = da.predict(net, L, int(width), agree=bool(agree))
+            if strength != 1.0:
+                p["D"] = (p["D"] * float(strength)).astype(np.float32)
+            o, _ = da.correct(L, p, mode)
+            outs.append(np.clip(o, lo, hi).astype(np.float32))
+            m = np.clip(0.5 - p["D"] / (6.0 * p["sig"]), 0.0, 1.0).astype(np.float32)
+            maps.append(np.clip(cv2.resize(m, (L.shape[1], L.shape[0]), interpolation=cv2.INTER_CUBIC), 0.0, 1.0))
+            # what it found, in plain words (dust_apply.found's numbers): the dust flat's deepest and brightest spot
+            ok = p["M"] > 5.0 * p["sig"]
+            r = cv2.GaussianBlur(np.where(ok, p["D"] / np.maximum(p["M"], 1e-12), 0.0).astype(np.float32), (0, 0), 2.0)
+            notes.append(f"deepest shadow {100 * max(float(r.max()), 0.0):.2f} %, brightest patch "
+                         f"{100 * max(float(-r.min()), 0.0):.2f} %, "
+                         f"{100 * float((np.abs(p['D']) > 0.3 * p['sig']).mean()):.1f} % of the frame touched")
+            progress(c + 1, len(chans))
+    finally:
+        del net
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+    if mono:
+        out, dmap = outs[0].reshape(a.shape), maps[0].reshape(a.shape)
+    else:
+        out, dmap = np.stack(outs, -1), np.stack(maps, -1)
+        if a.shape[2] > 3:                               # (never seen: a 4th channel passes through)
+            out = np.concatenate([out, a[..., 3:]], 2)
+    run = os.path.basename(os.path.dirname(path))
+    found = notes[0] if len(notes) == 1 else "; ".join(f"{n}: {t}" for n, t in zip("RGB", notes))
+    info = (f"{run}/{os.path.basename(path)}, {'EMA' if ema else 'raw'}, {mode}, strength {strength:g}, working width "
+            f"{int(width)} px" + (", three sizes agree" if agree else "") + f", {dev.type.upper()}, "
+            f"{time.time() - t0:.0f} s. Found: {found}."
+            + ("" if linear else " This image looks stretched: the net was trained on linear data."))
+    return out.astype(np.float32), dmap.astype(np.float32), info
+
+
 class _Worker(QThread):
     progress = pyqtSignal(int, int)
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
-    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None):
+    def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, dust=None, gate=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
         self.blend = blend                               # Denoise mode nets: {mode: (luminance, colour weight)}
+        self.gate = gate                                 # Denoise: the Low frequency mode's SNR limit (x noise) or None
         self.engine = engine                             # Dark Star: (mono checkpoint, processing path)
+        self.dust = dust                                 # Dust: (strength, divide | subtract, agree, working width)
         self._cancel = False
 
     def cancel(self):
@@ -735,13 +877,16 @@ class _Worker(QThread):
     def run(self):
         try:
             prog, canc = (lambda i, n: self.progress.emit(i, n)), (lambda: self._cancel)
-            if self.engine is not None:
+            if self.dust is not None:
+                kind, path, ema, img, ctrl, use_gpu = self.args
+                out, stars, info = run_dust(path, ema, img, self.dust, use_gpu, progress=prog, cancelled=canc)
+            elif self.engine is not None:
                 kind, path, ema, img, ctrl, use_gpu = self.args
                 out, stars, info = run_darkstar_engine(path, self.engine[0], ema, img, self.engine[1], use_gpu,
                                                        progress=prog, cancelled=canc)
             else:
                 out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
-                                             blend=self.blend)
+                                             blend=self.blend, gate=self.gate)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -885,10 +1030,64 @@ class AI5DebugDialog(QDialog):
                     form.addRow("", self.cb_old)
                 form.addRow(lab, sb)
                 self.sp.append(sb)
+            # Frank 2026-12-13: the Low frequency (coarse) denoise only where the signal is weak (_dn_snr_gate)
+            self.sp_snr = QDoubleSpinBox()
+            self.sp_snr.setRange(0.0, 50.0)
+            self.sp_snr.setSingleStep(0.5)
+            self.sp_snr.setDecimals(1)
+            self.sp_snr.setSpecialValueText("Off (everywhere)")
+            self.sp_snr.setValue(st.value("ai5debug/denoise_snr", 2.0, type=float))
+            self.sp_snr.setToolTip("The coarse (Low frequency) denoise works only where the signal is weak: where the\n"
+                                   "smoothed image is less than this many times the noise above the local sky. It fades\n"
+                                   "out by twice that. Bright, high-SNR nebula is left alone. The fine sliders are not\n"
+                                   "affected. 0 = off: coarse denoise everywhere, as before.")
+            form.addRow("Coarse only below SNR:", self.sp_snr)
+            self.cb_gate = QCheckBox("Also open the low-SNR mask as a new view (white = coarse denoise applied)")
+            self.cb_gate.setChecked(st.value("ai5debug/denoise_gate_view", False, type=bool))
+            form.addRow("", self.cb_gate)
             self._dn_form = form
             self.cmb_mode.currentIndexChanged.connect(self._dn_mode_changed)
             self.cb_old.toggled.connect(self._dn_mode_changed)
             self._dn_mode_changed()
+        elif kind == "dust":
+            # The net writes a map of the light the dust took; these rows only say how that map is used.
+            self.sp_strength = QDoubleSpinBox()
+            self.sp_strength.setRange(0.0, 2.0)
+            self.sp_strength.setSingleStep(0.05)
+            self.sp_strength.setDecimals(2)
+            self.sp_strength.setValue(st.value("ai5debug/dust_strength", 1.0, type=float))
+            self.sp_strength.setToolTip("How much of what the net found is corrected: 1 = all of it.")
+            form.addRow("Strength:", self.sp_strength)
+            self.cmb_dust = QComboBox()
+            self.cmb_dust.addItem("Divide (as a flat would)", "divide")
+            self.cmb_dust.addItem("Subtract (add the missing light back)", "subtract")
+            self.cmb_dust.setCurrentIndex(max(self.cmb_dust.findData(st.value("ai5debug/dust_mode", "divide", type=str)), 0))
+            self.cmb_dust.setToolTip("Divide: the image is divided by a dust flat made from the map, so stars and nebula\n"
+                                     "under a mote are lifted by the same share as the sky (what a real flat does).\n"
+                                     "Subtract: the missing light is added back as a smooth amount.")
+            form.addRow("Correction:", self.cmb_dust)
+            self.sp_width = QDoubleSpinBox()
+            self.sp_width.setRange(640, 3072)
+            self.sp_width.setSingleStep(128)
+            self.sp_width.setDecimals(0)
+            self.sp_width.setValue(st.value("ai5debug/dust_width", float(DUST_WIDTH), type=float))
+            self.sp_width.setToolTip("The image is shrunk to this width for the net (trained on frames 640 - 1536 px wide;\n"
+                                     f"its checks ran at {DUST_WIDTH}). Larger: small sharp motes are seen better, very\n"
+                                     "large donuts worse.")
+            form.addRow("Working width (px):", self.sp_width)
+            self.cb_agree = QCheckBox("Keep only what three working sizes agree on (slower, far fewer false patches)")
+            self.cb_agree.setToolTip("The map is made at this width, 3/4 of it and 1/2 of it, and kept only where all three\n"
+                                     "see the same thing. Real donuts agree; patches the net invents change with the size.")
+            self.cb_agree.setChecked(st.value("ai5debug/dust_agree", True, type=bool))
+            form.addRow("", self.cb_agree)
+            self.cb_map = QCheckBox("Also open the dust map as a new view (mid grey = nothing found)")
+            self.cb_map.setToolTip("Dark = a dust shadow, bright = light the dust added (a moved mote the flat\n"
+                                   "over-corrected). Drawn at +-3 sigma of the frame's noise.")
+            self.cb_map.setChecked(st.value("ai5debug/dust_map", True, type=bool))
+            form.addRow("", self.cb_map)
+            lin = QLabel("Run it on the linear image, before any stretch: the net was trained on linear masters.")
+            lin.setWordWrap(True)
+            form.addRow("", lin)
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -913,6 +1112,11 @@ class AI5DebugDialog(QDialog):
         self.lbl_status.setWordWrap(True)
         lay.addWidget(self.lbl_status)
         btns = QHBoxLayout()
+        b_lic = QPushButton("AI5 licence…")
+        b_lic.setToolTip("The window a member sees: enter the licence key, download the released AI5 models.\n"
+                         "This dialog still runs the checkpoint files named above, not the released models.")
+        b_lic.clicked.connect(self._licence)
+        btns.addWidget(b_lic)
         btns.addStretch(1)
         self.b_run, self.b_cancel, b_close = QPushButton("Run on active view"), QPushButton("Cancel"), QPushButton("Close")
         self.b_cancel.setEnabled(False)
@@ -924,9 +1128,13 @@ class AI5DebugDialog(QDialog):
         lay.addLayout(btns)
 
     # ------------------------------------------------------------------ helpers
+    def _licence(self):
+        from setiastro.saspro.ai5_license_dialog import open_ai5_licence_dialog
+        open_ai5_licence_dialog(self)
+
     def _browse(self, ed):
-        start = os.path.dirname(ed.text()) or {"sharpen": SHARPEN_RUNS, "denoise": DENOISE_RUNS}.get(self.kind,
-                                                                                                   DARKSTAR_RUNS)
+        start = os.path.dirname(ed.text()) or {"sharpen": SHARPEN_RUNS, "denoise": DENOISE_RUNS,
+                                               "dust": DUST_RUNS}.get(self.kind, DARKSTAR_RUNS)
         fn, _ = QFileDialog.getOpenFileName(self, "AI5 checkpoint", start, "Checkpoints (*.pt *.pth);;All files (*)")
         if fn:
             ed.setText(fn)
@@ -935,8 +1143,10 @@ class AI5DebugDialog(QDialog):
         """Denoise: Normal and Walking noise have the luminance / colour amounts, Frequency the fine / coarse sliders;
         rows the option does not use are hidden."""
         freq = self.cmb_mode.currentData() == "freq"
+        new = freq and not self.cb_old.isChecked()          # the SNR limit acts on a trained Low frequency mode
         rows = ([(self.sp_lum, not freq), (self.sp_col, not freq), (self.cb_old, freq),
-                 (self.sp[5], freq and self.cb_old.isChecked())] + [(self.sp[k], freq) for k in range(5)])
+                 (self.sp[5], freq and self.cb_old.isChecked()), (self.sp_snr, new), (self.cb_gate, new)]
+                + [(self.sp[k], freq) for k in range(5)])
         hide = getattr(self._dn_form, "setRowVisible", None)     # Qt 6.4 on; older: greyed out instead
         for w, on in rows:
             w.setEnabled(on)
@@ -985,7 +1195,7 @@ class AI5DebugDialog(QDialog):
         st.setValue(f"ai5debug/{self.kind}_ckpt", path)
         st.setValue(f"ai5debug/{self.kind}_ema", self.cb_ema.isChecked())
         ctrl = tuple(round(sb.value(), 4) for sb in self.sp)
-        pre = blend = None
+        pre = blend = gate = None
         if self.kind == "sharpen":
             for key, v in zip(("star", "neb", "corr"), ctrl):
                 st.setValue(f"ai5debug/sharpen_{key}", v)
@@ -1026,6 +1236,12 @@ class AI5DebugDialog(QDialog):
                     return
                 ctrl = ctrl[:5] + (0.0, 0.0)
                 self._dn_name = "AI5 Denoise debug Frequency, L {0:g}/{1:g} C {2:g}/{3:g} at {4:g} px".format(*ctrl)
+                snr = round(self.sp_snr.value(), 2)
+                st.setValue("ai5debug/denoise_snr", snr)
+                st.setValue("ai5debug/denoise_gate_view", self.cb_gate.isChecked())
+                if snr > 0 and "low" in blend:
+                    gate = snr
+                    self._dn_name += f", coarse below SNR {snr:g}"
             sc = math.log(ctrl[4] / DN_SCALE_LO) / math.log(DN_SCALE_HI / DN_SCALE_LO)    # dn_generator.scale_to_ctrl
             ctrl = ctrl[:4] + (round(sc, 4),) + ctrl[5:]
         engine = None
@@ -1040,11 +1256,24 @@ class AI5DebugDialog(QDialog):
             st.setValue("ai5debug/darkstar_mono_ckpt_t", time.time())
             st.setValue("ai5debug/darkstar_path", self.cmb_path.currentData())
             engine = (mono, self.cmb_path.currentData())
+        dust = None
+        if self.kind == "dust":
+            dust = (round(self.sp_strength.value(), 4), self.cmb_dust.currentData(), self.cb_agree.isChecked(),
+                    int(self.sp_width.value()))
+            for key, v in zip(("strength", "mode", "agree", "width"), dust):
+                st.setValue(f"ai5debug/dust_{key}", v)
+            st.setValue("ai5debug/dust_map", self.cb_map.isChecked())
+            if dust[0] <= 0:
+                QMessageBox.information(self, TITLES[self.kind], "Strength is 0: nothing to correct.")
+                return
+            self._dust_name = ("AI5 Dust Remover debug (" + os.path.basename(os.path.dirname(path)) + "/"
+                               + os.path.splitext(os.path.basename(path))[0] + ", " + dust[1]
+                               + (", 3 sizes" if dust[2] else "") + (f", x{dust[0]:g}" if dust[0] != 1.0 else "") + ")")
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
         w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
-                    engine, blend)
+                    engine, blend, dust, gate)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -1074,7 +1303,7 @@ class AI5DebugDialog(QDialog):
             return
         self.bar.setRange(0, n)
         self.bar.setValue(i)
-        self.lbl_status.setText(f"Tile {i} / {n}")
+        self.lbl_status.setText(f"{'Channel' if self.kind == 'dust' else 'Tile'} {i} / {n}")
 
     def _on_failed(self, msg):
         if self._closed:
@@ -1094,6 +1323,8 @@ class AI5DebugDialog(QDialog):
             name += f" ({step})" if step else ""
         elif self.kind == "denoise":
             name = self._dn_name + (f" ({step})" if step else "")
+        elif self.kind == "dust":
+            name = self._dust_name
         elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
             name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:
@@ -1104,7 +1335,10 @@ class AI5DebugDialog(QDialog):
             traceback.print_exc()
             self.lbl_status.setText(f"Could not apply the result: {e}")
             return
-        if stars is not None and getattr(self, "cb_stars", None) is not None and self.cb_stars.isChecked():
+        # the second picture: Dark Star's star layer, the Dust Remover's map, or Denoise's low-SNR mask
+        extra = {"dust": ("cb_map", "dustmap"), "denoise": ("cb_gate", "lowSNR_mask")}.get(self.kind, ("cb_stars", "stars"))
+        cb_extra = getattr(self, extra[0], None)
+        if stars is not None and cb_extra is not None and cb_extra.isChecked():
             dm = self._docman()
             try:
                 base = os.path.splitext(str(doc.display_name() if callable(getattr(doc, "display_name", None))
@@ -1114,7 +1348,7 @@ class AI5DebugDialog(QDialog):
             if dm is not None:
                 dm.open_array(stars, metadata={"bit_depth": "32-bit floating point",
                                                "is_mono": stars.ndim == 2 or stars.shape[-1] == 1},
-                              title=f"{base}_AI5_stars")
+                              title=f"{base}_AI5_{extra[1]}")
         self.lbl_status.setText(f"Done: {info}")
         print(f"[ai5debug] {name}: {info}")
 

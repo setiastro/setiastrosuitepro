@@ -27341,78 +27341,68 @@ class StackingSuiteDialog(QDialog):
         return out
 
     def _confirm_unmatched_masters(self, leaf_paths, quiet: bool = False) -> bool:
-        """Warn before calibrating groups that no loaded master fits. Offers
-        to add a master (then checks again). False = the user cancelled.
+        """Say before calibrating which groups no loaded master fits. Masters
+        are never required (Frank, 2026-12-12): those groups are calibrated
+        without the missing one, and cosmetic correction, trail removal and the
+        rest still run, so the warning's one action is Continue. (It used to
+        offer a file picker first, which sent a user in circles re-adding a
+        flat that fits none of their lights.) False = the user cancelled.
         quiet (Full Pipeline): log only, never block."""
-        while True:
-            try:
-                miss = self._unmatched_light_master_groups(leaf_paths)
-            except Exception as e:
-                self.update_status(f"ℹ️ Master match check skipped: {e}")
-                return True
-            if not miss["dark"] and not miss["flat"]:
-                return True
+        try:
+            miss = self._unmatched_light_master_groups(leaf_paths)
+        except Exception as e:
+            self.update_status(f"ℹ️ Master match check skipped: {e}")
+            return True
+        if not miss["dark"] and not miss["flat"]:
+            return True
 
-            def _grp(key):
-                s = f"{key[0]} — {key[1]}"
-                if len(key) > 2 and key[2] and key[2] != "Default":
-                    s += f" [{key[2]}]"
-                return s
+        def _grp(key):
+            s = f"{key[0]} — {key[1]}"
+            if len(key) > 2 and key[2] and key[2] != "Default":
+                s += f" [{key[2]}]"
+            return s
 
-            for kind in ("dark", "flat"):
-                for key, n in miss[kind].items():
-                    self.update_status(f"⚠️ No loaded master {kind} fits {_grp(key)} "
-                                       f"({n} frame(s)).")
-            if quiet:
-                self.update_status("▶️ Full Pipeline: calibrating the groups above without "
-                                   "the missing master.")
-                return True
+        for kind in ("dark", "flat"):
+            for key, n in miss[kind].items():
+                self.update_status(f"⚠️ No loaded master {kind} fits {_grp(key)} "
+                                   f"({n} frame(s)).")
+        if quiet:
+            self.update_status("▶️ Full Pipeline: calibrating the groups above without "
+                               "the missing master.")
+            return True
 
-            n_groups = len({k[:2] for k in miss["dark"]} | {k[:2] for k in miss["flat"]})
-            details = []
-            if miss["dark"]:
-                details.append(self.tr("No master dark fits:"))
-                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
-                            for k, n in miss["dark"].items()]
-            if miss["flat"]:
-                if details:
-                    details.append("")
-                details.append(self.tr("No master flat fits:"))
-                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
-                            for k, n in miss["flat"].items()]
-            details.append("")
-            details.append(self.tr(
-                "Each group's Dark and Flat rows on the Lights tab show why (size, or filter "
-                "for flats). To calibrate a group without a master on purpose, pick None there."))
+        n_groups = len({k[:2] for k in miss["dark"]} | {k[:2] for k in miss["flat"]})
+        details = []
+        if miss["dark"]:
+            details.append(self.tr("No master dark fits:"))
+            details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                        for k, n in miss["dark"].items()]
+        if miss["flat"]:
+            if details:
+                details.append("")
+            details.append(self.tr("No master flat fits:"))
+            details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                        for k, n in miss["flat"].items()]
+        details.append("")
+        details.append(self.tr(
+            "Each group's Dark and Flat rows on the Lights tab show why (size, or filter "
+            "for flats), and can give a group a master by hand. Pick None there to "
+            "calibrate a group without one and not be asked again."))
 
-            acts = []
-            if miss["dark"]:
-                acts.append(Action("dark", self.tr("Choose a Master Dark…"), "recommended",
-                                   self.tr("Opens the file picker to add a master dark, then "
-                                           "checks again.")))
-            if miss["flat"]:
-                acts.append(Action("flat", self.tr("Choose a Master Flat…"), "recommended",
-                                   self.tr("Opens the file picker to add a master flat, then "
-                                           "checks again.")))
-            acts.append(Action("proceed", self.tr("Calibrate Without Them"), "risky",
-                               self.tr("These groups are calibrated without the missing "
-                                       "master; the log lists each frame's masters.")))
-            choice = ask_action(
-                self, self.tr("Calibrate Lights: No Matching Master"),
-                self.tr("{0} light group(s) have no matching master: masters are loaded, but "
-                        "none fits them, so they would be calibrated without one.").format(n_groups),
-                acts, details="\n".join(details))
-            if choice == "dark":
-                self.load_master_dark()
-                continue
-            if choice == "flat":
-                self.load_master_flat()
-                continue
-            if choice == "proceed":
-                self.update_status("▶️ Calibrating the groups above without the missing "
-                                   "master (user confirmed).")
-                return True
-            return False
+        acts = [Action("proceed", self.tr("Continue Without Them"), "recommended",
+                       self.tr("These groups are calibrated without the missing master; "
+                               "cosmetic correction and the other steps still run. The log "
+                               "lists each frame's masters."))]
+        choice = ask_action(
+            self, self.tr("Calibrate Lights: No Matching Master"),
+            self.tr("{0} light group(s) have no matching master: masters are loaded, but "
+                    "none fits them. They will be calibrated without one.").format(n_groups),
+            acts, details="\n".join(details))
+        if choice == "proceed":
+            self.update_status("▶️ Calibrating the groups above without the missing "
+                               "master (user confirmed).")
+            return True
+        return False
 
     def calibrate_lights(self):
         """

@@ -36780,6 +36780,22 @@ Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Safu za Dark na Flat za kila kikundi kwenye kichupo cha Lights huonyesha sababu (ukubwa, au kichujio kwa flats), na zinaweza kukipa kikundi master kwa mkono. Chagua Hakuna hapo ili kufanya calibration ya kikundi bila master na usiulizwe tena.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Endelea Bila Hizo</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Vikundi hivi hufanyiwa calibration bila master inayokosekana; Cosmetic Correction na hatua nyingine bado huendeshwa. Log huorodhesha masters za kila fremu.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Kikundi {0} cha light hakina master inayolingana: masters zimepakiwa, lakini hakuna inayovifaa. Vitafanyiwa calibration bila master.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85652,20 +85668,8 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
       <translation>Ramani za marejeleo za Mwezi hazikuweza kupakiwa ({0}), kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
     </message>
     <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Hakuna kigae kilichoweza kuwekwa kwenye Mwezi, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
-    </message>
-    <message>
       <source>at the anchor's scale it would be too large, or it shows nothing</source>
       <translation>kwa kipimo cha nanga kingekuwa kikubwa mno, au hakionyeshi chochote</translation>
-    </message>
-    <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Inaweka vigae kwa mwingiliano wao</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Vigae chini ya viwili viliweza kuwekwa kwenye Mwezi, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
     </message>
     <message>
       <source>Measuring seams</source>
@@ -85676,16 +85680,28 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
       <translation>Inaprojekti upya vigae</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>hakuna mwingiliano unaoaminika na kigae kilichowekwa</translation>
-    </message>
-    <message>
       <source>Solving tiles with the Lunar Solver</source>
       <translation>Inatatua vigae kwa Lunar Solver</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Inatatua vigae kwa Lunar Solver (jaribio la pili)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver haikuweza kutatua kigae chochote, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Inapachika vigae visivyotatuliwa kwa mwingiliano wao</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Vigae chini ya viwili viliweza kutatuliwa kwa utatuzi wa Mwezi na kupachikwa, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>hakuna mwingiliano unaoaminika na kigae kilichopachikwa</translation>
     </message>
   </context>
   <context>
@@ -86143,34 +86159,6 @@ Hii kwa kawaida inamaanisha kuingiliana kidogo mno au muundo mdogo mno (seeing m
       <translation>Baki na Mosaic Hii</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Weka vigae kwenye Mwezi (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Kwa Mwezi pekee. Lunar Solver huweka kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hufika mahali sahihi. Kigae ambacho solver haiwezi kukiweka huunganishwa na kigae kilichowekwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Uwekaji ambao Lunar Solver tayari imehifadhi pamoja na picha hutumika tena.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Mosaic imefunguliwa. Vilivyowekwa kwenye Mwezi: {0}; vilivyowekwa kwa mwingiliano: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Mosaic imefunguliwa: vigae vyote {0} vimewekwa kwenye Mwezi.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Baadhi ya vigae havikuweza kuwekwa</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Vigae hivi havikuweza kuwekwa kwenye Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichowekwa, kwa hiyo viliachwa nje ya mosaic:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Imejengwa kutokana na mwingiliano</translation>
     </message>
@@ -86199,10 +86187,6 @@ Hii kwa kawaida inamaanisha kuingiliana kidogo mno au muundo mdogo mno (seeing m
       <translation>Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>“Weka vigae kwenye Mwezi” huzimwa: haikuweza kuweka vigae hivi.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Washa Tatua Mzunguko na Ujenge Upya</translation>
     </message>
@@ -86213,6 +86197,38 @@ Hii kwa kawaida inamaanisha kuingiliana kidogo mno au muundo mdogo mno (seeing m
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Huonyesha kila kigae kikiingia kwenye mosaic katika paneli ya Mpangilio wa vigae kinapochanganywa, ili uone mosaic ikikamilika hatua kwa hatua. Huongeza takriban nusu sekunde kwa kila kigae. Imezimwa: paneli huonyesha mpangilio wa vigae mosaic ikishakamilika.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Utatuzi wa Mwezi na kupachika (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Kwa Mwezi pekee. Hufanya kazi kama plate solving katika Mosaic Master: Lunar Solver hutatua kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, vigae hupachikwa pamoja kutokana na suluhisho zao, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hupachikwa mahali sahihi. Kigae ambacho Lunar Solver haiwezi kukitatua hupachikwa kwenye kigae kilichotatuliwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Suluhisho la Mwezi lililokwisha hifadhiwa pamoja na picha hutumika tena.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaic imefunguliwa. Vilivyotatuliwa kwa utatuzi wa Mwezi: {0}; vilivyopachikwa kwa mwingiliano: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaic imefunguliwa: vigae vyote {0} vimetatuliwa kwa utatuzi wa Mwezi na kupachikwa.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Baadhi ya vigae havikuweza kupachikwa</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Vigae hivi havikuweza kupachikwa kwa utatuzi wa Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichopachikwa, kwa hiyo viliachwa nje ya mosaic:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“Utatuzi wa Mwezi na kupachika” huzimwa: haikuweza kupachika vigae hivi.</translation>
     </message>
   </context>
   <context>

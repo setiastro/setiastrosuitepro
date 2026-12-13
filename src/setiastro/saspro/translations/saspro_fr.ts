@@ -37735,6 +37735,22 @@ Désactivé : les exécutions démarrent immédiatement. La page Pipeline les li
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Les sous-poses rouges sont marquées. Marquez (F) ou retirez celles dont vous ne voulez pas, puis cliquez ici : sans sélection, chaque sous-pose non marquée est renvoyée, ou sélectionnez celles à envoyer. Pour chaque filtre envoyé, les sous-poses envoyées sont celles qui sont empilées et les autres quittent les listes du Stacking Suite (fichiers intacts). N'envoyer que des sous-poses rouges ne fait que les ajouter. Relancez ensuite l'empilement.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Les lignes Dark et Flat de chaque groupe dans l'onglet Brutes indiquent pourquoi (taille, ou filtre pour les flats) et permettent d'attribuer un master à la main. Choisissez Aucun à cet endroit pour calibrer un groupe sans master sans que la question revienne.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Continuer sans eux</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Ces groupes sont calibrés sans le master manquant; la correction cosmétique et les autres étapes s'exécutent quand même. Le journal liste les masters de chaque image.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} groupe(s) de brutes n'ont aucun master correspondant: des masters sont chargés, mais aucun ne leur convient. Ils seront calibrés sans.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -86167,10 +86183,6 @@ Les fichiers de lumière d'origine sont supprimés, ainsi que leurs copies calib
       <translation>à l'échelle de l'ancre elle serait trop grande, ou elle ne montre rien</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Placement des tuiles par leur recouvrement</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>Mesure des jointures</translation>
     </message>
@@ -86179,20 +86191,8 @@ Les fichiers de lumière d'origine sont supprimés, ainsi que leurs copies calib
       <translation>Reprojection des tuiles</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>aucun recouvrement fiable avec une tuile placée</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>Les cartes de référence de la Lune n'ont pas pu être chargées ({0}), les tuiles ont donc été appariées par leurs seuls recouvrements.</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Aucune tuile n'a pu être placée sur la Lune, les tuiles ont donc été appariées par leurs seuls recouvrements.</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Moins de deux tuiles ont pu être placées sur la Lune, les tuiles ont donc été appariées par leurs seuls recouvrements.</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -86201,6 +86201,22 @@ Les fichiers de lumière d'origine sont supprimés, ainsi que leurs copies calib
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Résolution des tuiles avec le Lunar Solver (deuxième essai)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Le Lunar Solver n'a pu résoudre aucune tuile, les tuiles ont donc été appariées par leurs seuls recouvrements.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Ajustement des tuiles non résolues par leur recouvrement</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Moins de deux tuiles ont pu être résolues et ajustées par la résolution lunaire, les tuiles ont donc été appariées par leurs seuls recouvrements.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>aucun recouvrement fiable avec une tuile ajustée</translation>
     </message>
   </context>
   <context>
@@ -86658,34 +86674,6 @@ Cela signifie généralement trop peu de recouvrement ou trop peu de structure (
       <translation>Garder cette mosaïque</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Placer les tuiles sur la Lune (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Lune uniquement. Le Lunar Solver place chaque tuile par rapport à la surface même de la Lune, puis les recouvrements affinent les jointures. Les tuiles tournées, en miroir, à une autre échelle, d'une autre nuit, ou qui ne recouvrent aucune autre tuile arrivent quand même au bon endroit. Une tuile que le solveur ne parvient pas à placer est rattachée à une tuile placée par son recouvrement. La résolution prend environ 15 secondes par tuile quand le fichier n'a pas d'heure de prise de vue; s'il en a une, le site d'observation du Lunar Solver est aussi utilisé. Un placement que le Lunar Solver a déjà enregistré avec une image est réutilisé.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Mosaïque ouverte. Placées sur la Lune: {0}; placées par leur recouvrement: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Mosaïque ouverte: les {0} tuiles ont toutes été placées sur la Lune.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Certaines tuiles n'ont pas pu être placées</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Ces tuiles n'ont pas pu être placées sur la Lune, et aucun recouvrement ne les rattachait à une tuile placée; elles ont donc été exclues de la mosaïque:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Construite à partir des recouvrements</translation>
     </message>
@@ -86714,10 +86702,6 @@ Cela signifie généralement trop peu de recouvrement ou trop peu de structure (
       <translation>Active Résoudre la rotation, qui place les tuiles tournées, puis reconstruit la mosaïque.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>Placer les tuiles sur la Lune est désactivé: l'option n'a pas pu placer ces tuiles.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Activer Résoudre la rotation et reconstruire</translation>
     </message>
@@ -86728,6 +86712,38 @@ Cela signifie généralement trop peu de recouvrement ou trop peu de structure (
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Affiche chaque tuile qui entre dans la mosaïque dans le panneau Disposition des tuiles à mesure qu'elle est fusionnée, pour voir la mosaïque se former. Ajoute environ une demi-seconde par tuile. Désactivé: le panneau affiche la disposition des tuiles une fois la mosaïque terminée.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Résolution lunaire et ajustement (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Lune uniquement. Fonctionne comme la résolution astrométrique dans Mosaic Master: le Lunar Solver résout chaque tuile par rapport à la surface même de la Lune, les tuiles sont ajustées entre elles d'après leurs solutions, puis les recouvrements affinent les jointures. Les tuiles tournées, en miroir, à une autre échelle, d'une autre nuit, ou qui ne recouvrent aucune autre tuile sont quand même ajustées au bon endroit. Une tuile que le Lunar Solver ne parvient pas à résoudre est ajustée sur une tuile résolue par son recouvrement. La résolution prend environ 15 secondes par tuile quand le fichier n'a pas d'heure de prise de vue; s'il en a une, le site d'observation du Lunar Solver est aussi utilisé. Une solution lunaire déjà enregistrée avec une image est réutilisée.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaïque ouverte. Résolues par la résolution lunaire: {0}; ajustées par leur recouvrement: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaïque ouverte: les {0} tuiles ont toutes été résolues et ajustées par la résolution lunaire.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Certaines tuiles n'ont pas pu être ajustées</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Ces tuiles n'ont pas pu être ajustées par la résolution lunaire, et aucun recouvrement ne les rattachait à une tuile ajustée; elles ont donc été exclues de la mosaïque:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>Résolution lunaire et ajustement est désactivé: l'option n'a pas pu ajuster ces tuiles.</translation>
     </message>
   </context>
   <context>

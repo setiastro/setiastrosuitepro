@@ -26808,30 +26808,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'جارٍ قراءة خرائط القمر المرجعية',
         'Downloading the Moon reference maps': 'جارٍ تنزيل خرائط القمر المرجعية',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'تعذر الحصول على خرائط القمر المرجعية ({0})، لذا طوبقت البلاطات من تداخلاتها وحدها.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'تعذر وضع أي بلاطة على القمر، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'تعذر على Lunar Solver حل أي بلاطة، لذا طوبقت البلاطات من تداخلاتها وحدها.',
         "at the anchor's scale it would be too large, or it shows nothing": 'ستكون كبيرة جدًا بمقياس المرساة، أو لا تُظهر شيئًا',
-        'Placing tiles by their overlap': 'جارٍ وضع البلاطات حسب تداخلها',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'أمكن وضع أقل من بلاطتين على القمر، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'Fitting unsolved tiles by their overlap': 'جارٍ مواءمة البلاطات غير المحلولة حسب تداخلها',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'أمكن حل ومواءمة أقل من بلاطتين بالحل القمري، لذا طوبقت البلاطات من تداخلاتها وحدها.',
         'Measuring seams': 'جارٍ قياس الدروز',
         'Reprojecting tiles': 'جارٍ إعادة إسقاط البلاطات',
-        'no reliable overlap with a placed tile': 'لا يوجد تداخل موثوق مع بلاطة موضوعة',
+        'no reliable overlap with a fitted tile': 'لا يوجد تداخل موثوق مع بلاطة مُواءَمة',
         'Solving tiles with the Lunar Solver': 'جارٍ حلّ البلاطات بـ Lunar Solver',
         'Solving tiles with the Lunar Solver (second try)': 'جارٍ حلّ البلاطات بـ Lunar Solver (المحاولة الثانية)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'وضع البلاطات على القمر (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'للقمر فقط. يضع Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تصل مع ذلك إلى مكانها الصحيح. البلاطة التي يتعذر على المحلل وضعها تُربط ببلاطة موضوعة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي وضع سبق أن حفظه Lunar Solver مع الصورة.',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'فُتحت الفسيفساء. وُضعت على القمر: {0}؛ وُضعت حسب تداخلها: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'فُتحت الفسيفساء: وُضعت كل البلاطات ({0}) على القمر.',
-        'Some tiles could not be placed': 'تعذر وضع بعض البلاطات',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'تعذر وضع هذه البلاطات على القمر، ولم يربطها أي تداخل ببلاطة موضوعة، لذا استُبعدت من الفسيفساء:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'الحل القمري والمواءمة (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'للقمر فقط. يعمل مثل حل اللوحات في Mosaic Master: يحل Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، وتُواءَم البلاطات معًا من حلولها، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تُواءَم مع ذلك في مكانها الصحيح. البلاطة التي يتعذر على Lunar Solver حلها تُواءَم مع بلاطة محلولة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي حل قمري سبق حفظه مع الصورة.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'فُتحت الفسيفساء. حُلّت بالحل القمري: {0}؛ وُوئمت حسب تداخلها: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'فُتحت الفسيفساء: حُلّت كل البلاطات ({0}) ووُوئمت بالحل القمري.',
+        'Some tiles could not be fitted': 'تعذرت مواءمة بعض البلاطات',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'تعذرت مواءمة هذه البلاطات بالحل القمري، ولم يربطها أي تداخل ببلاطة مُواءَمة، لذا استُبعدت من الفسيفساء:\n\n{0}',
         'Built from the overlaps': 'بُنيت من التداخلات',
         'Some tiles are turned': 'بعض البلاطات مُدوَّرة',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'أمكن وضع أقل من بلاطتين معًا، لذا لم تُنتج فسيفساء.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'هذه البلاطات مُدوَّرة بالنسبة إلى المرساة (أول بلاطة محددة). عندما يكون «حل الدوران» متوقفًا لا يمكن لصقها إلا دون تدوير، وهذا سيكون خطأ، لذا استُبعدت:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا في عرض جديد.',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا.',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': 'يُوقَف «وضع البلاطات على القمر»: لم يتمكن من وضع هذه البلاطات.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'يُوقَف «الحل القمري والمواءمة»: لم يتمكن من مواءمة هذه البلاطات.',
         'Turn On Solve Rotation and Rebuild': 'تفعيل حل الدوران وإعادة البناء',
     },
 }
@@ -26876,5 +26876,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'يُظهر صفا Dark وFlat لكل مجموعة في تبويب Lights السبب (الحجم، أو المرشح لإطارات Flat)، ويمكن منهما إعطاء مجموعة ملف Master يدويًا. اختر «لا شيء» هناك لمعايرة مجموعة دون Master دون أن تُسأل مجددًا.',
+        'Continue Without Them': 'المتابعة من دونها',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'تُعاير هذه المجموعات دون ملف Master المفقود؛ ويستمر التصحيح التجميلي والخطوات الأخرى مع ذلك. ويسرد السجل ملفات Master لكل إطار.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} مجموعة Light ليس لها Master مطابق: ملفات Master محمّلة، لكن لا يناسبها أي منها. ستُعاير دون Master.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

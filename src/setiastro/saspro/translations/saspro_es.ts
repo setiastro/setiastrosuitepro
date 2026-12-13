@@ -38043,6 +38043,22 @@ Desactivado: las ejecuciones empiezan de inmediato. La página Proceso los sigue
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Los subs en rojo están marcados. Marque (F) o quite los subs que no quiera y haga clic aquí: sin nada seleccionado vuelve cada sub sin marcar, o seleccione los que quiere enviar. Para cada filtro que envíe, los subs enviados son los que se apilan y el resto sale de las listas de la Suite de Apilado (archivos intactos). Enviar solo subs en rojo únicamente los añade. Luego vuelva a ejecutar el apilado.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Las filas Dark y Flat de cada grupo en la pestaña Lights muestran por qué (tamaño, o filtro en los flats) y permiten asignar un master a mano. Elija Ninguno allí para calibrar un grupo sin master y que no se vuelva a preguntar.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Continuar sin ellos</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Estos grupos se calibran sin el master que falta; la corrección cosmética y los demás pasos se ejecutan igualmente. El registro indica los masters de cada cuadro.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} grupo(s) de lights no tienen master coincidente: hay masters cargados, pero ninguno encaja con ellos. Se calibrarán sin él.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -86475,10 +86491,6 @@ Se borran los archivos de luz originales y las copias calibradas de SASpro. No s
       <translation>a la escala del ancla sería demasiado grande, o no muestra nada</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Colocando teselas por su solapamiento</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>Midiendo costuras</translation>
     </message>
@@ -86487,20 +86499,8 @@ Se borran los archivos de luz originales y las copias calibradas de SASpro. No s
       <translation>Reproyectando teselas</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>ningún solapamiento fiable con una tesela colocada</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>No se pudieron cargar los mapas de referencia de la Luna ({0}), así que las teselas se emparejaron solo por sus solapamientos.</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Ninguna tesela pudo colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Menos de dos teselas pudieron colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -86509,6 +86509,22 @@ Se borran los archivos de luz originales y las copias calibradas de SASpro. No s
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Resolviendo teselas con el Lunar Solver (segundo intento)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>El Lunar Solver no pudo resolver ninguna tesela, así que las teselas se emparejaron solo por sus solapamientos.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Ajustando las teselas no resueltas por su solapamiento</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Menos de dos teselas pudieron resolverse y ajustarse con la resolución lunar, así que las teselas se emparejaron solo por sus solapamientos.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>ningún solapamiento fiable con una tesela ajustada</translation>
     </message>
   </context>
   <context>
@@ -86966,34 +86982,6 @@ Normalmente significa demasiado poco solapamiento o demasiada poca estructura (m
       <translation>Conservar este mosaico</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Colocar las teselas en la Luna (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Solo para la Luna. El Lunar Solver coloca cada tesela respecto a la propia superficie de la Luna y luego los solapamientos afinan las costuras. Las teselas giradas, reflejadas, a otra escala, de otra noche o que no se solapan con ninguna otra quedan igualmente en su sitio. Una tesela que el solver no logra colocar se une a una ya colocada mediante su solapamiento. La resolución tarda unos 15 segundos por tesela cuando el archivo no tiene hora de captura; si la tiene, también se usa el lugar de observación del Lunar Solver. Una colocación que el Lunar Solver ya guardó con una imagen se reutiliza.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Mosaico abierto. Colocadas en la Luna: {0}; colocadas por su solapamiento: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Mosaico abierto: las {0} teselas se colocaron en la Luna.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Algunas teselas no se pudieron colocar</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Estas teselas no se pudieron colocar en la Luna y ningún solapamiento las unía a una tesela colocada, así que se dejaron fuera del mosaico:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Construido a partir de los solapamientos</translation>
     </message>
@@ -87022,10 +87010,6 @@ Normalmente significa demasiado poco solapamiento o demasiada poca estructura (m
       <translation>Activa Resolver rotación, que coloca las teselas giradas, y luego vuelve a crear el mosaico.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>Se desactiva Colocar las teselas en la Luna: no pudo colocar estas teselas.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Activar Resolver rotación y recrear</translation>
     </message>
@@ -87036,6 +87020,38 @@ Normalmente significa demasiado poco solapamiento o demasiada poca estructura (m
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Muestra cada tesela entrando en el mosaico en el panel Disposición de teselas a medida que se funde, para que pueda ver cómo se forma el mosaico. Añade aproximadamente medio segundo por tesela. Desactivado: el panel muestra la disposición de las teselas cuando el mosaico está terminado.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Resolución lunar y ajuste (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Solo para la Luna. Funciona como la resolución astrométrica en Mosaic Master: el Lunar Solver resuelve cada tesela respecto a la propia superficie de la Luna, las teselas se ajustan entre sí a partir de sus soluciones y luego los solapamientos afinan las costuras. Las teselas giradas, reflejadas, a otra escala, de otra noche o que no se solapan con ninguna otra se ajustan igualmente en su sitio. Una tesela que el Lunar Solver no logra resolver se ajusta a una ya resuelta mediante su solapamiento. La resolución tarda unos 15 segundos por tesela cuando el archivo no tiene hora de captura; si la tiene, también se usa el lugar de observación del Lunar Solver. Una solución lunar que ya se guardó con una imagen se reutiliza.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaico abierto. Resueltas por resolución lunar: {0}; ajustadas por su solapamiento: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaico abierto: las {0} teselas se resolvieron y ajustaron con la resolución lunar.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Algunas teselas no pudieron ajustarse</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Estas teselas no pudieron ajustarse con la resolución lunar y ningún solapamiento las unía a una tesela ajustada, así que se dejaron fuera del mosaico:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>Resolución lunar y ajuste se desactiva: no pudo ajustar estas teselas.</translation>
     </message>
   </context>
   <context>

@@ -38040,6 +38040,22 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Червоні кадри позначені. Позначте (F) або приберіть непотрібні кадри, потім натисніть тут: без виділення повертаються всі непозначені кадри, або виберіть ті, які треба надіслати. Для кожного надісланого фільтра складаються надіслані кадри, а решта зникає зі списків Stacking Suite (файли не змінюються). Якщо надіслати лише червоні кадри, вони просто додадуться. Потім запустіть складання знову.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Рядки Dark і Flat кожної групи на вкладці «Лайти» показують причину (розмір або, для флетів, фільтр) і дають змогу призначити групі майстер вручну. Виберіть там «Немає», щоб калібрувати групу без майстра й більше не отримувати цього запитання.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Продовжити без них</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Ці групи калібруються без відсутнього майстра; косметична корекція та інші кроки все одно виконуються. Лог перелічує майстер-кадри кожного кадру.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Груп лайтів без відповідного майстра: {0}. Майстер-кадри завантажено, але жоден їм не підходить. Їх буде калібровано без нього.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -86420,10 +86436,6 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>у масштабі якоря він був би завеликим або нічого не показує</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Розміщення тайлів за їхнім перекриттям</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>Вимірювання швів</translation>
     </message>
@@ -86432,20 +86444,8 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>Перепроєктування тайлів</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>немає надійного перекриття з розміщеним тайлом</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>Не вдалося отримати опорні карти Місяця ({0}), тому тайли зіставлено лише за їхніми перекриттями.</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Жоден тайл не вдалося розмістити на Місяці, тому тайли зіставлено лише за їхніми перекриттями.</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>На Місяці вдалося розмістити менше двох тайлів, тому тайли зіставлено лише за їхніми перекриттями.</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -86454,6 +86454,22 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Вирішення тайлів у Lunar Solver (друга спроба)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver не зміг розв'язати жоден тайл, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Припасування нерозв'язаних тайлів за їхнім перекриттям</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Менше двох тайлів вдалося розв'язати й припасувати місячним розв'язанням, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>немає надійного перекриття з припасованим тайлом</translation>
     </message>
   </context>
   <context>
@@ -86911,34 +86927,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>Залишити цю мозаїку</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Розмістити тайли на Місяці (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Лише для Місяця. Lunar Solver розміщує кожен тайл за самою поверхнею Місяця, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно потрапляють на правильне місце. Тайл, який розв'язувач не може розмістити, приєднується до розміщеного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Розміщення, яке Lunar Solver уже зберіг разом із зображенням, використовується повторно.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Мозаїку відкрито. Розміщено на Місяці: {0}; розміщено за перекриттям: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Мозаїку відкрито: усі тайли ({0}) розміщено на Місяці.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Деякі тайли не вдалося розмістити</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Ці тайли не вдалося розмістити на Місяці, і жодне перекриття не пов'язувало їх із розміщеним тайлом, тому їх виключено з мозаїки:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Побудовано з перекриттів</translation>
     </message>
@@ -86967,10 +86955,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>«Розмістити тайли на Місяці» вимикається: ця опція не змогла розмістити ці тайли.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Увімкнути розв'язування обертання й перебудувати</translation>
     </message>
@@ -86981,6 +86965,38 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Показує на панелі «Розміщення тайлів», як кожен тайл входить у мозаїку під час змішування, тож можна дивитися, як мозаїка складається. Додає близько пів секунди на тайл. Вимкнено: панель показує розміщення тайлів, коли мозаїка готова.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Місячне розв'язання та припасування (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Лише для Місяця. Працює як розв'язання координат (plate solving) у Mosaic Master: Lunar Solver розв'язує кожен тайл за самою поверхнею Місяця, тайли припасовуються один до одного за їхніми розв'язками, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно припасовуються на правильне місце. Тайл, який Lunar Solver не може розв'язати, припасовується до розв'язаного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Місячний розв'язок, уже збережений разом із зображенням, використовується повторно.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Мозаїку відкрито. Розв'язано місячним розв'язанням: {0}; припасовано за перекриттям: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Мозаїку відкрито: усі тайли ({0}) розв'язано й припасовано місячним розв'язанням.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Деякі тайли не вдалося припасувати</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Ці тайли не вдалося припасувати місячним розв'язанням, і жодне перекриття не пов'язувало їх із припасованим тайлом, тому їх виключено з мозаїки:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>«Місячне розв'язання та припасування» вимикається: ця опція не змогла припасувати ці тайли.</translation>
     </message>
   </context>
   <context>

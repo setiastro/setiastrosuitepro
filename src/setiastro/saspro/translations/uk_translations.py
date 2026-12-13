@@ -26830,30 +26830,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'Читання опорних карт Місяця',
         'Downloading the Moon reference maps': 'Завантаження опорних карт Місяця',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Не вдалося отримати опорні карти Місяця ({0}), тому тайли зіставлено лише за їхніми перекриттями.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Жоден тайл не вдалося розмістити на Місяці, тому тайли зіставлено лише за їхніми перекриттями.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': "Lunar Solver не зміг розв'язати жоден тайл, тому тайли зіставлено лише за їхніми перекриттями.",
         "at the anchor's scale it would be too large, or it shows nothing": 'у масштабі якоря він був би завеликим або нічого не показує',
-        'Placing tiles by their overlap': 'Розміщення тайлів за їхнім перекриттям',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'На Місяці вдалося розмістити менше двох тайлів, тому тайли зіставлено лише за їхніми перекриттями.',
+        'Fitting unsolved tiles by their overlap': "Припасування нерозв'язаних тайлів за їхнім перекриттям",
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': "Менше двох тайлів вдалося розв'язати й припасувати місячним розв'язанням, тому тайли зіставлено лише за їхніми перекриттями.",
         'Measuring seams': 'Вимірювання швів',
         'Reprojecting tiles': 'Перепроєктування тайлів',
-        'no reliable overlap with a placed tile': 'немає надійного перекриття з розміщеним тайлом',
+        'no reliable overlap with a fitted tile': 'немає надійного перекриття з припасованим тайлом',
         'Solving tiles with the Lunar Solver': 'Вирішення тайлів у Lunar Solver',
         'Solving tiles with the Lunar Solver (second try)': 'Вирішення тайлів у Lunar Solver (друга спроба)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'Розмістити тайли на Місяці (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": "Лише для Місяця. Lunar Solver розміщує кожен тайл за самою поверхнею Місяця, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно потрапляють на правильне місце. Тайл, який розв'язувач не може розмістити, приєднується до розміщеного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Розміщення, яке Lunar Solver уже зберіг разом із зображенням, використовується повторно.",
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Мозаїку відкрито. Розміщено на Місяці: {0}; розміщено за перекриттям: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'Мозаїку відкрито: усі тайли ({0}) розміщено на Місяці.',
-        'Some tiles could not be placed': 'Деякі тайли не вдалося розмістити',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': "Ці тайли не вдалося розмістити на Місяці, і жодне перекриття не пов'язувало їх із розміщеним тайлом, тому їх виключено з мозаїки:\n\n{0}",
+        'Lunar solve and fit (Lunar Solver)': "Місячне розв'язання та припасування (Lunar Solver)",
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": "Лише для Місяця. Працює як розв'язання координат (plate solving) у Mosaic Master: Lunar Solver розв'язує кожен тайл за самою поверхнею Місяця, тайли припасовуються один до одного за їхніми розв'язками, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно припасовуються на правильне місце. Тайл, який Lunar Solver не може розв'язати, припасовується до розв'язаного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Місячний розв'язок, уже збережений разом із зображенням, використовується повторно.",
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': "Мозаїку відкрито. Розв'язано місячним розв'язанням: {0}; припасовано за перекриттям: {1}.",
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': "Мозаїку відкрито: усі тайли ({0}) розв'язано й припасовано місячним розв'язанням.",
+        'Some tiles could not be fitted': 'Деякі тайли не вдалося припасувати',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': "Ці тайли не вдалося припасувати місячним розв'язанням, і жодне перекриття не пов'язувало їх із припасованим тайлом, тому їх виключено з мозаїки:\n\n{0}",
         'Built from the overlaps': 'Побудовано з перекриттів',
         'Some tiles are turned': 'Деякі тайли повернуті',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Разом вдалося розмістити менше двох тайлів, тож мозаїку не створено.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': "Ці тайли повернуті відносно якоря (першого позначеного тайла). Коли «Розв'язувати обертання» вимкнено, їх можна було б вставити лише без повороту, а це було б неправильно, тому їх виключено:\n\n{0}",
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': "Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку в новому виді.",
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': "Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку.",
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '«Розмістити тайли на Місяці» вимикається: ця опція не змогла розмістити ці тайли.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': "«Місячне розв'язання та припасування» вимикається: ця опція не змогла припасувати ці тайли.",
         'Turn On Solve Rotation and Rebuild': "Увімкнути розв'язування обертання й перебудувати",
     },
 }
@@ -26898,5 +26898,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'Рядки Dark і Flat кожної групи на вкладці «Лайти» показують причину (розмір або, для флетів, фільтр) і дають змогу призначити групі майстер вручну. Виберіть там «Немає», щоб калібрувати групу без майстра й більше не отримувати цього запитання.',
+        'Continue Without Them': 'Продовжити без них',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Ці групи калібруються без відсутнього майстра; косметична корекція та інші кроки все одно виконуються. Лог перелічує майстер-кадри кожного кадру.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': 'Груп лайтів без відповідного майстра: {0}. Майстер-кадри завантажено, але жоден їм не підходить. Їх буде калібровано без нього.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

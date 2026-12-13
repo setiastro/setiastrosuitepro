@@ -26849,30 +26849,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'Cargando los mapas de referencia de la Luna',
         'Downloading the Moon reference maps': 'Descargando los mapas de referencia de la Luna',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'No se pudieron cargar los mapas de referencia de la Luna ({0}), así que las teselas se emparejaron solo por sus solapamientos.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Ninguna tesela pudo colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'El Lunar Solver no pudo resolver ninguna tesela, así que las teselas se emparejaron solo por sus solapamientos.',
         "at the anchor's scale it would be too large, or it shows nothing": 'a la escala del ancla sería demasiado grande, o no muestra nada',
-        'Placing tiles by their overlap': 'Colocando teselas por su solapamiento',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Menos de dos teselas pudieron colocarse en la Luna, así que las teselas se emparejaron solo por sus solapamientos.',
+        'Fitting unsolved tiles by their overlap': 'Ajustando las teselas no resueltas por su solapamiento',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'Menos de dos teselas pudieron resolverse y ajustarse con la resolución lunar, así que las teselas se emparejaron solo por sus solapamientos.',
         'Measuring seams': 'Midiendo costuras',
         'Reprojecting tiles': 'Reproyectando teselas',
-        'no reliable overlap with a placed tile': 'ningún solapamiento fiable con una tesela colocada',
+        'no reliable overlap with a fitted tile': 'ningún solapamiento fiable con una tesela ajustada',
         'Solving tiles with the Lunar Solver': 'Resolviendo teselas con el Lunar Solver',
         'Solving tiles with the Lunar Solver (second try)': 'Resolviendo teselas con el Lunar Solver (segundo intento)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'Colocar las teselas en la Luna (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'Solo para la Luna. El Lunar Solver coloca cada tesela respecto a la propia superficie de la Luna y luego los solapamientos afinan las costuras. Las teselas giradas, reflejadas, a otra escala, de otra noche o que no se solapan con ninguna otra quedan igualmente en su sitio. Una tesela que el solver no logra colocar se une a una ya colocada mediante su solapamiento. La resolución tarda unos 15 segundos por tesela cuando el archivo no tiene hora de captura; si la tiene, también se usa el lugar de observación del Lunar Solver. Una colocación que el Lunar Solver ya guardó con una imagen se reutiliza.',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Mosaico abierto. Colocadas en la Luna: {0}; colocadas por su solapamiento: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'Mosaico abierto: las {0} teselas se colocaron en la Luna.',
-        'Some tiles could not be placed': 'Algunas teselas no se pudieron colocar',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'Estas teselas no se pudieron colocar en la Luna y ningún solapamiento las unía a una tesela colocada, así que se dejaron fuera del mosaico:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'Resolución lunar y ajuste (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'Solo para la Luna. Funciona como la resolución astrométrica en Mosaic Master: el Lunar Solver resuelve cada tesela respecto a la propia superficie de la Luna, las teselas se ajustan entre sí a partir de sus soluciones y luego los solapamientos afinan las costuras. Las teselas giradas, reflejadas, a otra escala, de otra noche o que no se solapan con ninguna otra se ajustan igualmente en su sitio. Una tesela que el Lunar Solver no logra resolver se ajusta a una ya resuelta mediante su solapamiento. La resolución tarda unos 15 segundos por tesela cuando el archivo no tiene hora de captura; si la tiene, también se usa el lugar de observación del Lunar Solver. Una solución lunar que ya se guardó con una imagen se reutiliza.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'Mosaico abierto. Resueltas por resolución lunar: {0}; ajustadas por su solapamiento: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'Mosaico abierto: las {0} teselas se resolvieron y ajustaron con la resolución lunar.',
+        'Some tiles could not be fitted': 'Algunas teselas no pudieron ajustarse',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'Estas teselas no pudieron ajustarse con la resolución lunar y ningún solapamiento las unía a una tesela ajustada, así que se dejaron fuera del mosaico:\n\n{0}',
         'Built from the overlaps': 'Construido a partir de los solapamientos',
         'Some tiles are turned': 'Algunas teselas están giradas',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Menos de dos teselas pudieron colocarse juntas, así que no se generó ningún mosaico.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'Estas teselas están giradas respecto al ancla (la primera tesela marcada). Con Resolver rotación desactivado solo podrían pegarse sin girar, lo que sería incorrecto, así que se dejaron fuera:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Activa Resolver rotación, que coloca las teselas giradas, y luego vuelve a crear el mosaico en una vista nueva.',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Activa Resolver rotación, que coloca las teselas giradas, y luego vuelve a crear el mosaico.',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': 'Se desactiva Colocar las teselas en la Luna: no pudo colocar estas teselas.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'Resolución lunar y ajuste se desactiva: no pudo ajustar estas teselas.',
         'Turn On Solve Rotation and Rebuild': 'Activar Resolver rotación y recrear',
     },
 }
@@ -26917,5 +26917,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'Las filas Dark y Flat de cada grupo en la pestaña Lights muestran por qué (tamaño, o filtro en los flats) y permiten asignar un master a mano. Elija Ninguno allí para calibrar un grupo sin master y que no se vuelva a preguntar.',
+        'Continue Without Them': 'Continuar sin ellos',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Estos grupos se calibran sin el master que falta; la corrección cosmética y los demás pasos se ejecutan igualmente. El registro indica los masters de cada cuadro.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} grupo(s) de lights no tienen master coincidente: hay masters cargados, pero ninguno encaja con ellos. Se calibrarán sin él.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

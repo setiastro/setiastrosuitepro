@@ -37703,6 +37703,22 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>الإطارات الفرعية الحمراء مُعلَّمة. علّم (F) أو أزل الإطارات التي لا تريدها، ثم انقر هنا: دون تحديد يعود كل إطار غير مُعلَّم، أو حدد ما تريد إرساله. لكل مرشح ترسله، الإطارات المرسلة هي التي تُكدَّس والباقي يخرج من قوائم Stacking Suite (الملفات لا تُمس). إرسال الإطارات الحمراء وحدها يضيفها فقط. ثم شغّل التكديس مرة أخرى.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>يُظهر صفا Dark وFlat لكل مجموعة في تبويب Lights السبب (الحجم، أو المرشح لإطارات Flat)، ويمكن منهما إعطاء مجموعة ملف Master يدويًا. اختر «لا شيء» هناك لمعايرة مجموعة دون Master دون أن تُسأل مجددًا.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>المتابعة من دونها</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>تُعاير هذه المجموعات دون ملف Master المفقود؛ ويستمر التصحيح التجميلي والخطوات الأخرى مع ذلك. ويسرد السجل ملفات Master لكل إطار.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} مجموعة Light ليس لها Master مطابق: ملفات Master محمّلة، لكن لا يناسبها أي منها. ستُعاير دون Master.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -86279,20 +86295,8 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>تعذر الحصول على خرائط القمر المرجعية ({0})، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
     </message>
     <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>تعذر وضع أي بلاطة على القمر، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
-    </message>
-    <message>
       <source>at the anchor's scale it would be too large, or it shows nothing</source>
       <translation>ستكون كبيرة جدًا بمقياس المرساة، أو لا تُظهر شيئًا</translation>
-    </message>
-    <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>جارٍ وضع البلاطات حسب تداخلها</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>أمكن وضع أقل من بلاطتين على القمر، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
     </message>
     <message>
       <source>Measuring seams</source>
@@ -86303,16 +86307,28 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>جارٍ إعادة إسقاط البلاطات</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>لا يوجد تداخل موثوق مع بلاطة موضوعة</translation>
-    </message>
-    <message>
       <source>Solving tiles with the Lunar Solver</source>
       <translation>جارٍ حلّ البلاطات بـ Lunar Solver</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>جارٍ حلّ البلاطات بـ Lunar Solver (المحاولة الثانية)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>تعذر على Lunar Solver حل أي بلاطة، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>جارٍ مواءمة البلاطات غير المحلولة حسب تداخلها</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>أمكن حل ومواءمة أقل من بلاطتين بالحل القمري، لذا طوبقت البلاطات من تداخلاتها وحدها.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>لا يوجد تداخل موثوق مع بلاطة مُواءَمة</translation>
     </message>
   </context>
   <context>
@@ -86770,34 +86786,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>الإبقاء على هذه الفسيفساء</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>وضع البلاطات على القمر (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>للقمر فقط. يضع Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تصل مع ذلك إلى مكانها الصحيح. البلاطة التي يتعذر على المحلل وضعها تُربط ببلاطة موضوعة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي وضع سبق أن حفظه Lunar Solver مع الصورة.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>فُتحت الفسيفساء. وُضعت على القمر: {0}؛ وُضعت حسب تداخلها: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>فُتحت الفسيفساء: وُضعت كل البلاطات ({0}) على القمر.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>تعذر وضع بعض البلاطات</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>تعذر وضع هذه البلاطات على القمر، ولم يربطها أي تداخل ببلاطة موضوعة، لذا استُبعدت من الفسيفساء:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>بُنيت من التداخلات</translation>
     </message>
@@ -86826,10 +86814,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>يُوقَف «وضع البلاطات على القمر»: لم يتمكن من وضع هذه البلاطات.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>تفعيل حل الدوران وإعادة البناء</translation>
     </message>
@@ -86840,6 +86824,38 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>يعرض في لوحة «تخطيط البلاطات» دخول كل بلاطة إلى الفسيفساء أثناء مزجها، لتشاهد الفسيفساء وهي تتشكّل. يضيف نحو نصف ثانية لكل بلاطة. عند الإيقاف: تعرض اللوحة تخطيط البلاطات عندما تكتمل الفسيفساء.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>الحل القمري والمواءمة (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>للقمر فقط. يعمل مثل حل اللوحات في Mosaic Master: يحل Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، وتُواءَم البلاطات معًا من حلولها، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تُواءَم مع ذلك في مكانها الصحيح. البلاطة التي يتعذر على Lunar Solver حلها تُواءَم مع بلاطة محلولة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي حل قمري سبق حفظه مع الصورة.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>فُتحت الفسيفساء. حُلّت بالحل القمري: {0}؛ وُوئمت حسب تداخلها: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>فُتحت الفسيفساء: حُلّت كل البلاطات ({0}) ووُوئمت بالحل القمري.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>تعذرت مواءمة بعض البلاطات</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>تعذرت مواءمة هذه البلاطات بالحل القمري، ولم يربطها أي تداخل ببلاطة مُواءَمة، لذا استُبعدت من الفسيفساء:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>يُوقَف «الحل القمري والمواءمة»: لم يتمكن من مواءمة هذه البلاطات.</translation>
     </message>
   </context>
   <context>

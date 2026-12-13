@@ -36531,6 +36531,22 @@ SASpro はこのスタックの品質を下げるもの (フレームが少な�
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>「ライト」タブの各グループの「ダーク」と「フラット」の行に理由 (サイズ、フラットの場合はフィルター) が表示され、そこでグループにマスターを手動で割り当てることもできます。そこで「なし」を選ぶと、そのグループはマスターなしでキャリブレーションされ、今後は確認されません。</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>なしで続行</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>これらのグループは不足しているマスターなしでキャリブレーションされます。コスメティック補正などの他の処理はそのまま実行されます。各フレームのマスターはログに記録されます。</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} 個のライトグループに一致するマスターがありません: マスターは読み込まれていますが、どれも合いません。マスターなしでキャリブレーションされます。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85246,10 +85262,6 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>アンカーの縮尺では大きすぎるか、何も写っていません</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>重なりからタイルを配置中</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>継ぎ目を測定中</translation>
     </message>
@@ -85258,20 +85270,8 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>タイルを再投影中</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>配置済みのタイルとの確実な重なりがありません</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>月の参照マップを読み込めなかったため ({0})、重なりだけでタイルを照合しました。</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>月の上に配置できたタイルがなかったため、重なりだけでタイルを照合しました。</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>月の上に配置できたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -85280,6 +85280,22 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Lunar Solver でタイルをソルブ中 (2 回目)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver がどのタイルもソルブできなかったため、重なりだけでタイルを照合しました。</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>ソルブできなかったタイルを重なりでフィット中</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>月面ソルブでフィットできたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>フィット済みのタイルとの確実な重なりがありません</translation>
     </message>
   </context>
   <context>
@@ -85737,34 +85753,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>このモザイクを残す</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>タイルを月の上に配置 (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>月専用です。Lunar Solver が月の表面そのものを基準に各タイルを配置し、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置に置かれます。ソルバーが配置できないタイルは、重なりによって配置済みのタイルにつなげます。ファイルに撮影時刻がない場合、解析にはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。Lunar Solver が画像と一緒に保存した配置は再利用します。</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>モザイクを開きました。月の上に配置: {0}、重なりで配置: {1}。</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>モザイクを開きました: {0} 枚のタイルをすべて月の上に配置しました。</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>一部のタイルを配置できませんでした</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>次のタイルは月の上に配置できず、配置済みのタイルにつながる重なりもなかったため、モザイクから除外されました:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>重なりから作成しました</translation>
     </message>
@@ -85793,10 +85781,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>「回転を求める」をオンにして回転したタイルを配置できるようにし、モザイクを再作成します。</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>「タイルを月の上に配置」はオフになります。このタイルを配置できなかったためです。</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>「回転を求める」をオンにして再作成</translation>
     </message>
@@ -85807,6 +85791,38 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>各タイルがブレンドされてモザイクに加わる様子を「タイル配置」パネルに表示し、モザイクができあがっていく過程を見られます。タイルごとに約 0.5 秒かかります。オフ: モザイクが完成するとパネルにタイル配置が表示されます。</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>月面ソルブとフィット (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>月専用です。Mosaic Master のプレートソルブと同じように働きます。Lunar Solver が月の表面そのものを基準に各タイルをソルブし、その結果からタイル同士をフィットさせ、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置にフィットします。Lunar Solver がソルブできないタイルは、重なりによってソルブ済みのタイルにフィットさせます。ファイルに撮影時刻がない場合、ソルブにはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。画像と一緒に保存済みの月面ソルブ結果は再利用します。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>モザイクを開きました。月面ソルブ: {0}、重なりでフィット: {1}。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>モザイクを開きました: {0} 枚のタイルをすべて月面ソルブでフィットしました。</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>一部のタイルをフィットできませんでした</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>次のタイルは月面ソルブでフィットできず、フィット済みのタイルにつながる重なりもなかったため、モザイクから除外されました:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>「月面ソルブとフィット」はオフになります。このタイルをフィットできなかったためです。</translation>
     </message>
   </context>
   <context>

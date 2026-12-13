@@ -36477,6 +36477,22 @@ SNR वेटिंग, दो बार घटाया गया बायस,
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>लाइट्स टैब पर हर समूह की डार्क और फ्लैट पंक्तियाँ कारण दिखाती हैं (आकार, या फ्लैट के लिए फ़िल्टर), और वहाँ किसी समूह को हाथ से मास्टर दिया जा सकता है। किसी समूह को बिना मास्टर के कैलिब्रेट करने और दोबारा न पूछे जाने के लिए, वहाँ कोई नहीं चुनें।</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>उनके बिना जारी रखें</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>ये समूह गायब मास्टर के बिना कैलिब्रेट होते हैं; कॉस्मेटिक सुधार और बाकी चरण फिर भी चलते हैं। लॉग हर फ़्रेम के मास्टर सूचीबद्ध करता है।</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} लाइट समूहों का कोई मेल खाता मास्टर नहीं है: मास्टर लोड हैं, लेकिन कोई भी उनसे मेल नहीं खाता। वे बिना मास्टर के कैलिब्रेट होंगे।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85161,20 +85177,8 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>चंद्रमा के संदर्भ मानचित्र लोड नहीं हो सके ({0}), इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
     </message>
     <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>कोई भी टाइल चंद्रमा पर नहीं रखी जा सकी, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
-    </message>
-    <message>
       <source>at the anchor's scale it would be too large, or it shows nothing</source>
       <translation>एंकर के पैमाने पर यह बहुत बड़ी होगी, या इसमें कुछ नहीं दिखता</translation>
-    </message>
-    <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>ओवरलैप से टाइलें रखी जा रही हैं</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>दो से कम टाइलें चंद्रमा पर रखी जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
     </message>
     <message>
       <source>Measuring seams</source>
@@ -85185,16 +85189,28 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>टाइलें पुनः प्रक्षेपित की जा रही हैं</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>रखी गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं</translation>
-    </message>
-    <message>
       <source>Solving tiles with the Lunar Solver</source>
       <translation>Lunar Solver से टाइलें सॉल्व की जा रही हैं</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Lunar Solver से टाइलें सॉल्व की जा रही हैं (दूसरा प्रयास)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver कोई भी टाइल सॉल्व नहीं कर सका, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>बिना सॉल्व हुई टाइलें ओवरलैप से फ़िट की जा रही हैं</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>दो से कम टाइलें लूनर सॉल्व करके फ़िट की जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>फ़िट की गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं</translation>
     </message>
   </context>
   <context>
@@ -85652,34 +85668,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>यह मोज़ेक रखें</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>टाइलें चंद्रमा पर रखें (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>केवल चंद्रमा के लिए। Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर रखता है, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर पहुँचती हैं। जिस टाइल को सॉल्वर नहीं रख पाता, उसे उसके ओवरलैप से किसी रखी गई टाइल से जोड़ा जाता है। फ़ाइल में कैप्चर समय न होने पर हल करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। Lunar Solver द्वारा किसी छवि के साथ पहले से सहेजी गई स्थिति दोबारा उपयोग की जाती है।</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>मोज़ेक खुल गया। चंद्रमा पर रखी गईं: {0}; ओवरलैप से रखी गईं: {1}।</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>मोज़ेक खुल गया: सभी {0} टाइलें चंद्रमा पर रखी गईं।</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>कुछ टाइलें रखी नहीं जा सकीं</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>ये टाइलें चंद्रमा पर नहीं रखी जा सकीं, और कोई ओवरलैप इन्हें किसी रखी गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>ओवरलैप से बनाया गया</translation>
     </message>
@@ -85708,10 +85696,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर मोज़ेक फिर से बनाता है।</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>“टाइलें चंद्रमा पर रखें” बंद कर दिया जाता है: यह इन टाइलों को नहीं रख सका।</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>घूर्णन हल करें चालू करें और फिर से बनाएं</translation>
     </message>
@@ -85722,6 +85706,38 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>हर टाइल को ब्लेंड किए जाते समय टाइल लेआउट पैनल में मोज़ेक में जुड़ते हुए दिखाता है, ताकि आप मोज़ेक को आकार लेते देख सकें। हर टाइल पर लगभग आधा सेकंड बढ़ता है। बंद: मोज़ेक पूरा होने पर पैनल टाइल लेआउट दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>लूनर सॉल्व और फ़िट (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>केवल चंद्रमा के लिए। यह Mosaic Master के प्लेट सॉल्विंग की तरह काम करता है: Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर सॉल्व करता है, टाइलें अपने समाधानों से एक साथ फ़िट की जाती हैं, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर फ़िट होती हैं। जिस टाइल को Lunar Solver सॉल्व नहीं कर पाता, उसे उसके ओवरलैप से किसी सॉल्व हुई टाइल पर फ़िट किया जाता है। फ़ाइल में कैप्चर समय न होने पर सॉल्व करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। किसी छवि के साथ पहले से सहेजा गया लूनर समाधान दोबारा उपयोग किया जाता है।</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>मोज़ेक खुल गया। लूनर सॉल्व हुईं: {0}; ओवरलैप से फ़िट हुईं: {1}।</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>मोज़ेक खुल गया: सभी {0} टाइलें लूनर सॉल्व करके फ़िट की गईं।</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>कुछ टाइलें फ़िट नहीं की जा सकीं</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>ये टाइलें लूनर सॉल्व से फ़िट नहीं की जा सकीं, और कोई ओवरलैप इन्हें किसी फ़िट की गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“लूनर सॉल्व और फ़िट” बंद कर दिया जाता है: यह इन टाइलों को फ़िट नहीं कर सका।</translation>
     </message>
   </context>
   <context>

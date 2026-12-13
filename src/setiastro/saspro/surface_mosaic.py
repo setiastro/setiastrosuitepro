@@ -2985,8 +2985,8 @@ def _run_lunar_mosaic(tiles: List[Tile], cfg: SurfaceMosaicConfig,
     _lunar_solve_tiles(tiles, cfg, progress_cb, failures)
     placed = [t for t in tiles if t.lunar is not None]
     if not placed:
-        return None, [_tr("No tile could be placed on the Moon, so the tiles were matched by their "
-                          "overlaps alone.")]
+        return None, [_tr("The Lunar Solver could not solve any tile, so the tiles were matched by "
+                          "their overlaps alone.")]
     anchor = int(np.clip(cfg.anchor_index, 0, len(tiles) - 1))
     ref = tiles[anchor] if tiles[anchor].lunar is not None else placed[0]
     sol_ref = ref.lunar
@@ -3022,7 +3022,7 @@ def _run_lunar_mosaic(tiles: List[Tile], cfg: SurfaceMosaicConfig,
         while pending and progress and stand_by_tile:
             progress = False
             for k, t in enumerate(list(pending)):
-                _phase(k, len(pending), _tr("Placing tiles by their overlap"))
+                _phase(k, len(pending), _tr("Fitting unsolved tiles by their overlap"))
                 got = _lunar_place_by_overlap(t, list(stand_by_tile.values()), sol_ref, cfg)
                 if got is None:
                     continue
@@ -3045,7 +3045,7 @@ def _run_lunar_mosaic(tiles: List[Tile], cfg: SurfaceMosaicConfig,
     keys = sorted(stand_by_tile)
     stands = [stand_by_tile[k] for k in keys]
     if len(stands) < 2 or ref.idx not in stand_by_tile:
-        return None, [_tr("Fewer than two tiles could be placed on the Moon, so the tiles were "
+        return None, [_tr("Fewer than two tiles could be lunar-solved and fitted, so the tiles were "
                           "matched by their overlaps alone.")]
     origs = [tile_by_idx[k] for k in keys]     # stand-in position -> its tile
     for pos, p in enumerate(stands):
@@ -3133,7 +3133,7 @@ def _run_lunar_mosaic(tiles: List[Tile], cfg: SurfaceMosaicConfig,
     left_out = [t for t in tiles if t.idx not in stand_by_tile]
     result.unplaced = [t.name for t in left_out]
     for t in left_out:
-        why = dropped.get(t.idx) or failures.get(t.name) or _tr("no reliable overlap with a placed tile")
+        why = dropped.get(t.idx) or failures.get(t.name) or _tr("no reliable overlap with a fitted tile")
         notes.append(f"{t.name}: {why}")
     result.notes = notes
     return result, []
@@ -3422,19 +3422,19 @@ if _HAVE_QT:
                     continue
                 if touching is not None and (pr.i, pr.j) not in touching:
                     links.append((centres[pi], centres[pj]))
-                else:
+                else:      # thinner than the schematic's: the mosaic must show through
                     edges.append((centres[pi], centres[pj],
-                                  1.0 + 3.0 * float(np.clip(pr.conf, 0.0, 1.0))))
+                                  0.8 + 1.7 * float(np.clip(pr.conf, 0.0, 1.0))))
             for a, b in links:
                 p.setPen(QPen(QColor(0, 0, 0, 90), 2.2, Qt.PenStyle.DashLine))
                 p.drawLine(a, b)
                 p.setPen(QPen(QColor(255, 255, 255, 130), 1.0, Qt.PenStyle.DashLine))
                 p.drawLine(a, b)
             for a, b, lw in edges:
-                p.setPen(QPen(shade, lw + 1.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                p.setPen(QPen(shade, lw + 1.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
                 p.drawLine(a, b)
             for a, b, lw in edges:
-                p.setPen(QPen(QColor(255, 255, 255, 220), lw,
+                p.setPen(QPen(QColor(255, 255, 255, 200), lw,
                               Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
                 p.drawLine(a, b)
 
@@ -3821,16 +3821,17 @@ if _HAVE_QT:
             left.addLayout(opt_row)
 
             lunar_row = QHBoxLayout()
-            self.chk_lunar = QCheckBox(self.tr("Place tiles on the Moon (Lunar Solver)"))
+            self.chk_lunar = QCheckBox(self.tr("Lunar solve and fit (Lunar Solver)"))
             self.chk_lunar.setChecked(False)
             self.chk_lunar.setToolTip(self.tr(
-                "Moon only. The Lunar Solver places each tile against the Moon's own surface, "
-                "then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at "
-                "another scale, from another night, or that overlap no other tile still land in "
-                "the right place. A tile the solver can't place is joined to a placed one by its "
-                "overlap. Solving takes about 15 seconds per tile when the file has no capture "
-                "time; with one, the Lunar Solver's observing site is used too. A placement the "
-                "Lunar Solver already saved with an image is reused."))
+                "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves "
+                "each tile against the Moon's own surface, the tiles are fitted together from "
+                "their solutions, and the overlaps then fine-tune the seams. Tiles that are "
+                "rotated, mirrored, at another scale, from another night, or that overlap no "
+                "other tile still fit in the right place. A tile the Lunar Solver can't solve is "
+                "fitted to a solved one by its overlap. Solving takes about 15 seconds per tile "
+                "when the file has no capture time; with one, the Lunar Solver's observing site "
+                "is used too. A lunar solution already saved with an image is reused."))
             self.chk_lunar.toggled.connect(self._on_lunar_toggled)
             lunar_row.addWidget(self.chk_lunar)
             lunar_row.addStretch(1)
@@ -4449,11 +4450,11 @@ if _HAVE_QT:
                     n_overlap = how.count("overlap")
                     if n_overlap:
                         self.status.setText(self.tr(
-                            "Mosaic opened. Placed on the Moon: {0}; placed by their overlap: "
+                            "Mosaic opened. Lunar-solved: {0}; fitted by their overlap: "
                             "{1}.").format(len(how) - n_overlap, n_overlap))
                     else:
                         self.status.setText(self.tr(
-                            "Mosaic opened: all {0} tiles placed on the Moon.").format(len(how)))
+                            "Mosaic opened: all {0} tiles lunar-solved and fitted.").format(len(how)))
                 if unreadable:
                     names = "\n".join(f"  • {n}" for n in unreadable)
                     QMessageBox.warning(
@@ -4469,9 +4470,9 @@ if _HAVE_QT:
             if lunar and unplaced:
                 # each note is "tile: why" — the solver's reason, or no overlap to tie it in
                 QMessageBox.warning(
-                    self, self.tr("Some tiles could not be placed"),
-                    self.tr("These tiles could not be placed on the Moon, and no overlap tied "
-                            "them to a placed tile, so they were left out of the mosaic:"
+                    self, self.tr("Some tiles could not be fitted"),
+                    self.tr("These tiles could not be fitted by the lunar solve, and no overlap "
+                            "tied them to a fitted tile, so they were left out of the mosaic:"
                             "\n\n{0}").format("\n".join(f"  • {n}" for n in notes)))
                 return
             if notes and not lunar:             # the Moon placement was asked for but fell back
@@ -4539,8 +4540,8 @@ if _HAVE_QT:
                           else self.tr("Turns on Solve rotation, which places turned tiles, then "
                                        "builds the mosaic again."))
                 if self.chk_lunar.isChecked():
-                    detail += " " + self.tr("Place tiles on the Moon is turned off: it could not "
-                                            "place these tiles.")
+                    detail += " " + self.tr("Lunar solve and fit is turned off: it could not "
+                                            "fit these tiles.")
                 actions.append(Action(
                     "rotation", self.tr("Turn On Solve Rotation and Rebuild"), "recommended", detail))
             if off:

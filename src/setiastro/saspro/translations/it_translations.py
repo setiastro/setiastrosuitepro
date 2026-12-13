@@ -27377,30 +27377,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'Caricamento delle mappe di riferimento della Luna',
         'Downloading the Moon reference maps': 'Download delle mappe di riferimento della Luna',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Non è stato possibile caricare le mappe di riferimento della Luna ({0}), quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Nessun riquadro è stato posizionato sulla Luna, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Il Lunar Solver non è riuscito a risolvere nessun riquadro, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.',
         "at the anchor's scale it would be too large, or it shows nothing": "alla scala dell'ancora sarebbe troppo grande, oppure non mostra nulla",
-        'Placing tiles by their overlap': 'Posizionamento dei riquadri tramite la sovrapposizione',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Meno di due riquadri sono stati posizionati sulla Luna, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.',
+        'Fitting unsolved tiles by their overlap': 'Adattamento dei riquadri non risolti tramite la sovrapposizione',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'Meno di due riquadri hanno potuto essere risolti e adattati con la risoluzione lunare, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.',
         'Measuring seams': 'Misurazione delle giunzioni',
         'Reprojecting tiles': 'Riproiezione dei riquadri',
-        'no reliable overlap with a placed tile': 'nessuna sovrapposizione affidabile con un riquadro posizionato',
+        'no reliable overlap with a fitted tile': 'nessuna sovrapposizione affidabile con un riquadro adattato',
         'Solving tiles with the Lunar Solver': 'Risoluzione dei riquadri con il Lunar Solver',
         'Solving tiles with the Lunar Solver (second try)': 'Risoluzione dei riquadri con il Lunar Solver (secondo tentativo)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'Posiziona i riquadri sulla Luna (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": "Solo per la Luna. Il Lunar Solver posiziona ogni riquadro rispetto alla superficie stessa della Luna, poi le sovrapposizioni rifiniscono le giunzioni. I riquadri ruotati, speculari, a un'altra scala, di un'altra notte o che non si sovrappongono a nessun altro finiscono comunque al posto giusto. Un riquadro che il solver non riesce a posizionare viene unito a uno già posizionato tramite la sua sovrapposizione. La risoluzione richiede circa 15 secondi per riquadro quando il file non ha l'ora di acquisizione; se ce l'ha, viene usato anche il sito di osservazione del Lunar Solver. Un posizionamento che il Lunar Solver ha già salvato con un'immagine viene riutilizzato.",
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Mosaico aperto. Posizionati sulla Luna: {0}; posizionati tramite la sovrapposizione: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'Mosaico aperto: tutti i {0} riquadri posizionati sulla Luna.',
-        'Some tiles could not be placed': 'Alcuni riquadri non sono stati posizionati',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'Questi riquadri non sono stati posizionati sulla Luna e nessuna sovrapposizione li collegava a un riquadro posizionato, quindi sono stati esclusi dal mosaico:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'Risoluzione lunare e adattamento (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": "Solo per la Luna. Funziona come il plate solving in Mosaic Master: il Lunar Solver risolve ogni riquadro rispetto alla superficie stessa della Luna, i riquadri vengono adattati tra loro in base alle loro soluzioni, poi le sovrapposizioni rifiniscono le giunzioni. I riquadri ruotati, speculari, a un'altra scala, di un'altra notte o che non si sovrappongono a nessun altro vengono comunque adattati al posto giusto. Un riquadro che il Lunar Solver non riesce a risolvere viene adattato a uno risolto tramite la sua sovrapposizione. La risoluzione richiede circa 15 secondi per riquadro quando il file non ha l'ora di acquisizione; se ce l'ha, viene usato anche il sito di osservazione del Lunar Solver. Una soluzione lunare già salvata con un'immagine viene riutilizzata.",
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'Mosaico aperto. Risolti con la risoluzione lunare: {0}; adattati tramite la sovrapposizione: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'Mosaico aperto: tutti i {0} riquadri risolti e adattati con la risoluzione lunare.',
+        'Some tiles could not be fitted': 'Alcuni riquadri non sono stati adattati',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'Questi riquadri non hanno potuto essere adattati con la risoluzione lunare e nessuna sovrapposizione li collegava a un riquadro adattato, quindi sono stati esclusi dal mosaico:\n\n{0}',
         'Built from the overlaps': 'Costruito dalle sovrapposizioni',
         'Some tiles are turned': 'Alcuni riquadri sono ruotati',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Meno di due riquadri hanno potuto essere posizionati insieme, quindi non è stato prodotto alcun mosaico.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': "Questi riquadri sono ruotati rispetto all'ancora (il primo riquadro spuntato). Con Risolvi rotazione disattivato potrebbero solo essere incollati senza rotazione, il che sarebbe sbagliato, quindi sono stati esclusi:\n\n{0}",
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Attiva Risolvi rotazione, che posiziona i riquadri ruotati, poi crea di nuovo il mosaico in una nuova vista.',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Attiva Risolvi rotazione, che posiziona i riquadri ruotati, poi crea di nuovo il mosaico.',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': 'Posiziona i riquadri sulla Luna viene disattivato: non è riuscito a posizionare questi riquadri.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'Risoluzione lunare e adattamento viene disattivato: non è riuscito ad adattare questi riquadri.',
         'Turn On Solve Rotation and Rebuild': 'Attiva Risolvi rotazione e ricrea',
     },
 }
@@ -27445,5 +27445,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'Le righe Dark e Flat di ogni gruppo nella scheda Light mostrano il motivo (dimensione, o filtro per i flat) e permettono di assegnare un master a mano. Scegli lì Nessuno per calibrare un gruppo senza master e non ricevere più la domanda.',
+        'Continue Without Them': 'Continua senza master',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Questi gruppi vengono calibrati senza il master mancante; la correzione cosmetica e gli altri passaggi vengono eseguiti comunque. Il log elenca i master di ogni frame.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} gruppi di light non hanno un master corrispondente: i master sono caricati, ma nessuno si adatta a loro. Verranno calibrati senza.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

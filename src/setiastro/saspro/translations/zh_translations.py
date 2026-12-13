@@ -26559,30 +26559,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': '正在加载月球参考地图',
         'Downloading the Moon reference maps': '正在下载月球参考地图',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': '无法加载月球参考地图（{0}），因此仅根据重叠匹配了图块。',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': '没有图块能放置到月球上，因此仅根据重叠匹配了图块。',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver 未能解析任何图块，因此仅根据重叠匹配了图块。',
         "at the anchor's scale it would be too large, or it shows nothing": '按锚点的比例会过大，或其中没有内容',
-        'Placing tiles by their overlap': '正在根据重叠放置图块',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': '能放置到月球上的图块少于两个，因此仅根据重叠匹配了图块。',
+        'Fitting unsolved tiles by their overlap': '正在根据重叠拟合未解析的图块',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': '能通过月面解析并拟合的图块少于两个，因此仅根据重叠匹配了图块。',
         'Measuring seams': '正在测量接缝',
         'Reprojecting tiles': '正在重投影图块',
-        'no reliable overlap with a placed tile': '与已放置的图块没有可靠的重叠',
+        'no reliable overlap with a fitted tile': '与已拟合的图块没有可靠的重叠',
         'Solving tiles with the Lunar Solver': '正在用 Lunar Solver 解析图块',
         'Solving tiles with the Lunar Solver (second try)': '正在用 Lunar Solver 解析图块（第二次尝试）',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': '将图块放置到月球上（Lunar Solver）',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": '仅适用于月球。Lunar Solver 根据月球表面本身放置每个图块，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会落在正确的位置。求解器无法放置的图块会通过重叠连接到已放置的图块。文件没有拍摄时间时，每个图块求解约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。Lunar Solver 已随图像保存的放置结果会被复用。',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': '已打开马赛克。放置到月球上：{0}；根据重叠放置：{1}。',
-        'Mosaic opened: all {0} tiles placed on the Moon.': '已打开马赛克：全部 {0} 个图块均已放置到月球上。',
-        'Some tiles could not be placed': '部分图块无法放置',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': '以下图块无法放置到月球上，也没有重叠将其连接到已放置的图块，因此已从马赛克中排除：\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': '月面解析与拟合（Lunar Solver）',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": '仅适用于月球。工作方式与 Mosaic Master 中的星图解析相同：Lunar Solver 根据月球表面本身解析每个图块，再根据各自的解析结果把图块拟合在一起，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会拟合到正确的位置。Lunar Solver 无法解析的图块会通过重叠拟合到已解析的图块上。文件没有拍摄时间时，每个图块解析约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。已随图像保存的月面解析结果会被复用。',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': '已打开马赛克。月面解析：{0}；根据重叠拟合：{1}。',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': '已打开马赛克：全部 {0} 个图块均已完成月面解析与拟合。',
+        'Some tiles could not be fitted': '部分图块无法拟合',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': '以下图块无法通过月面解析拟合，也没有重叠将其连接到已拟合的图块，因此已从马赛克中排除：\n\n{0}',
         'Built from the overlaps': '根据重叠构建',
         'Some tiles are turned': '部分图块有旋转',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': '能放在一起的图块少于两个，因此未生成马赛克。',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': '以下图块相对于锚点（第一个勾选的图块）有旋转。关闭“求解旋转”时，它们只能不经旋转直接贴上，这样会出错，因此已将其排除：\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '开启“求解旋转”（可放置有旋转的图块），然后在新视图中重新构建马赛克。',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '开启“求解旋转”（可放置有旋转的图块），然后重新构建马赛克。',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '“将图块放置到月球上”将被关闭：它无法放置这些图块。',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '“月面解析与拟合”将被关闭：它无法拟合这些图块。',
         'Turn On Solve Rotation and Rebuild': '开启求解旋转并重新构建',
     },
 }
@@ -26627,5 +26627,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": '亮场 选项卡上各组的 暗场 和 平场 行会显示原因（尺寸，平场还有滤镜），也可以在那里手动为某组指定主校准帧。在那里选择 无，即可在没有主校准帧的情况下校准该组，且不会再被询问。',
+        'Continue Without Them': '不使用它们继续',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": '这些组将在缺少主校准帧的情况下进行校准；瑕疵修复和其他步骤仍会照常运行。日志会列出每帧所用的主校准帧。',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} 个亮场组没有匹配的主校准帧：已加载主校准帧，但没有一个适合它们。它们将在没有主校准帧的情况下进行校准。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

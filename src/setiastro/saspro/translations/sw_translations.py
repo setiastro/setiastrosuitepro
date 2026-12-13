@@ -26605,30 +26605,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'Inapakia ramani za marejeleo za Mwezi',
         'Downloading the Moon reference maps': 'Inapakua ramani za marejeleo za Mwezi',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Ramani za marejeleo za Mwezi hazikuweza kupakiwa ({0}), kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Hakuna kigae kilichoweza kuwekwa kwenye Mwezi, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver haikuweza kutatua kigae chochote, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.',
         "at the anchor's scale it would be too large, or it shows nothing": 'kwa kipimo cha nanga kingekuwa kikubwa mno, au hakionyeshi chochote',
-        'Placing tiles by their overlap': 'Inaweka vigae kwa mwingiliano wao',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'Vigae chini ya viwili viliweza kuwekwa kwenye Mwezi, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.',
+        'Fitting unsolved tiles by their overlap': 'Inapachika vigae visivyotatuliwa kwa mwingiliano wao',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'Vigae chini ya viwili viliweza kutatuliwa kwa utatuzi wa Mwezi na kupachikwa, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.',
         'Measuring seams': 'Inapima mishono',
         'Reprojecting tiles': 'Inaprojekti upya vigae',
-        'no reliable overlap with a placed tile': 'hakuna mwingiliano unaoaminika na kigae kilichowekwa',
+        'no reliable overlap with a fitted tile': 'hakuna mwingiliano unaoaminika na kigae kilichopachikwa',
         'Solving tiles with the Lunar Solver': 'Inatatua vigae kwa Lunar Solver',
         'Solving tiles with the Lunar Solver (second try)': 'Inatatua vigae kwa Lunar Solver (jaribio la pili)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'Weka vigae kwenye Mwezi (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'Kwa Mwezi pekee. Lunar Solver huweka kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hufika mahali sahihi. Kigae ambacho solver haiwezi kukiweka huunganishwa na kigae kilichowekwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Uwekaji ambao Lunar Solver tayari imehifadhi pamoja na picha hutumika tena.',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'Mosaic imefunguliwa. Vilivyowekwa kwenye Mwezi: {0}; vilivyowekwa kwa mwingiliano: {1}.',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'Mosaic imefunguliwa: vigae vyote {0} vimewekwa kwenye Mwezi.',
-        'Some tiles could not be placed': 'Baadhi ya vigae havikuweza kuwekwa',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'Vigae hivi havikuweza kuwekwa kwenye Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichowekwa, kwa hiyo viliachwa nje ya mosaic:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'Utatuzi wa Mwezi na kupachika (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'Kwa Mwezi pekee. Hufanya kazi kama plate solving katika Mosaic Master: Lunar Solver hutatua kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, vigae hupachikwa pamoja kutokana na suluhisho zao, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hupachikwa mahali sahihi. Kigae ambacho Lunar Solver haiwezi kukitatua hupachikwa kwenye kigae kilichotatuliwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Suluhisho la Mwezi lililokwisha hifadhiwa pamoja na picha hutumika tena.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'Mosaic imefunguliwa. Vilivyotatuliwa kwa utatuzi wa Mwezi: {0}; vilivyopachikwa kwa mwingiliano: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'Mosaic imefunguliwa: vigae vyote {0} vimetatuliwa kwa utatuzi wa Mwezi na kupachikwa.',
+        'Some tiles could not be fitted': 'Baadhi ya vigae havikuweza kupachikwa',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'Vigae hivi havikuweza kupachikwa kwa utatuzi wa Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichopachikwa, kwa hiyo viliachwa nje ya mosaic:\n\n{0}',
         'Built from the overlaps': 'Imejengwa kutokana na mwingiliano',
         'Some tiles are turned': 'Baadhi ya vigae vimezungushwa',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Vigae chini ya viwili viliweza kuwekwa pamoja, kwa hiyo hakuna mosaic iliyotengenezwa.',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'Vigae hivi vimezungushwa ukilinganisha na nanga (kigae cha kwanza kilichowekwa alama). “Tatua mzunguko” ikiwa imezimwa, vingeweza tu kubandikwa bila kuzungushwa, jambo ambalo lingekuwa kosa, kwa hiyo viliachwa nje:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena katika mwonekano mpya.',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena.',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '“Weka vigae kwenye Mwezi” huzimwa: haikuweza kuweka vigae hivi.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '“Utatuzi wa Mwezi na kupachika” huzimwa: haikuweza kupachika vigae hivi.',
         'Turn On Solve Rotation and Rebuild': 'Washa Tatua Mzunguko na Ujenge Upya',
     },
 }
@@ -26673,5 +26673,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'Safu za Dark na Flat za kila kikundi kwenye kichupo cha Lights huonyesha sababu (ukubwa, au kichujio kwa flats), na zinaweza kukipa kikundi master kwa mkono. Chagua Hakuna hapo ili kufanya calibration ya kikundi bila master na usiulizwe tena.',
+        'Continue Without Them': 'Endelea Bila Hizo',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Vikundi hivi hufanyiwa calibration bila master inayokosekana; Cosmetic Correction na hatua nyingine bado huendeshwa. Log huorodhesha masters za kila fremu.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': 'Kikundi {0} cha light hakina master inayolingana: masters zimepakiwa, lakini hakuna inayovifaa. Vitafanyiwa calibration bila master.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

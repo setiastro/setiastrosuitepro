@@ -38582,6 +38582,22 @@ Disattivato: le esecuzioni partono subito. La pagina Pipeline le elenca comunque
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>I sub rossi sono contrassegnati. Contrassegna (F) o rimuovi i sub che non vuoi, poi fai clic qui: senza selezione torna ogni sub non contrassegnato, oppure seleziona quelli da inviare. Per ogni filtro che invii, i sub inviati sono quelli impilati e gli altri escono dagli elenchi della Stacking Suite (file intatti). Inviare solo sub rossi li aggiunge e basta. Poi esegui di nuovo lo stack.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Le righe Dark e Flat di ogni gruppo nella scheda Light mostrano il motivo (dimensione, o filtro per i flat) e permettono di assegnare un master a mano. Scegli lì Nessuno per calibrare un gruppo senza master e non ricevere più la domanda.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Continua senza master</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Questi gruppi vengono calibrati senza il master mancante; la correzione cosmetica e gli altri passaggi vengono eseguiti comunque. Il log elenca i master di ogni frame.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} gruppi di light non hanno un master corrispondente: i master sono caricati, ma nessuno si adatta a loro. Verranno calibrati senza.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -89270,10 +89286,6 @@ Vengono eliminati i file light originali e le copie calibrate di SASpro. Non si 
       <translation>alla scala dell'ancora sarebbe troppo grande, oppure non mostra nulla</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Posizionamento dei riquadri tramite la sovrapposizione</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>Misurazione delle giunzioni</translation>
     </message>
@@ -89282,20 +89294,8 @@ Vengono eliminati i file light originali e le copie calibrate di SASpro. Non si 
       <translation>Riproiezione dei riquadri</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>nessuna sovrapposizione affidabile con un riquadro posizionato</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>Non è stato possibile caricare le mappe di riferimento della Luna ({0}), quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Nessun riquadro è stato posizionato sulla Luna, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Meno di due riquadri sono stati posizionati sulla Luna, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -89304,6 +89304,22 @@ Vengono eliminati i file light originali e le copie calibrate di SASpro. Non si 
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Risoluzione dei riquadri con il Lunar Solver (secondo tentativo)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Il Lunar Solver non è riuscito a risolvere nessun riquadro, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Adattamento dei riquadri non risolti tramite la sovrapposizione</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Meno di due riquadri hanno potuto essere risolti e adattati con la risoluzione lunare, quindi i riquadri sono stati abbinati solo tramite le sovrapposizioni.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>nessuna sovrapposizione affidabile con un riquadro adattato</translation>
     </message>
   </context>
   <context>
@@ -89761,34 +89777,6 @@ Di solito significa sovrapposizione insufficiente o troppo poca struttura (seein
       <translation>Mantieni questo mosaico</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Posiziona i riquadri sulla Luna (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Solo per la Luna. Il Lunar Solver posiziona ogni riquadro rispetto alla superficie stessa della Luna, poi le sovrapposizioni rifiniscono le giunzioni. I riquadri ruotati, speculari, a un'altra scala, di un'altra notte o che non si sovrappongono a nessun altro finiscono comunque al posto giusto. Un riquadro che il solver non riesce a posizionare viene unito a uno già posizionato tramite la sua sovrapposizione. La risoluzione richiede circa 15 secondi per riquadro quando il file non ha l'ora di acquisizione; se ce l'ha, viene usato anche il sito di osservazione del Lunar Solver. Un posizionamento che il Lunar Solver ha già salvato con un'immagine viene riutilizzato.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Mosaico aperto. Posizionati sulla Luna: {0}; posizionati tramite la sovrapposizione: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Mosaico aperto: tutti i {0} riquadri posizionati sulla Luna.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Alcuni riquadri non sono stati posizionati</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Questi riquadri non sono stati posizionati sulla Luna e nessuna sovrapposizione li collegava a un riquadro posizionato, quindi sono stati esclusi dal mosaico:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Costruito dalle sovrapposizioni</translation>
     </message>
@@ -89817,10 +89805,6 @@ Di solito significa sovrapposizione insufficiente o troppo poca struttura (seein
       <translation>Attiva Risolvi rotazione, che posiziona i riquadri ruotati, poi crea di nuovo il mosaico.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>Posiziona i riquadri sulla Luna viene disattivato: non è riuscito a posizionare questi riquadri.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Attiva Risolvi rotazione e ricrea</translation>
     </message>
@@ -89831,6 +89815,38 @@ Di solito significa sovrapposizione insufficiente o troppo poca struttura (seein
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Mostra ogni riquadro che entra nel mosaico nel pannello Disposizione riquadri mentre viene fuso, così puoi vedere il mosaico prendere forma. Aggiunge circa mezzo secondo per riquadro. Disattivato: il pannello mostra la disposizione dei riquadri quando il mosaico è finito.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Risoluzione lunare e adattamento (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Solo per la Luna. Funziona come il plate solving in Mosaic Master: il Lunar Solver risolve ogni riquadro rispetto alla superficie stessa della Luna, i riquadri vengono adattati tra loro in base alle loro soluzioni, poi le sovrapposizioni rifiniscono le giunzioni. I riquadri ruotati, speculari, a un'altra scala, di un'altra notte o che non si sovrappongono a nessun altro vengono comunque adattati al posto giusto. Un riquadro che il Lunar Solver non riesce a risolvere viene adattato a uno risolto tramite la sua sovrapposizione. La risoluzione richiede circa 15 secondi per riquadro quando il file non ha l'ora di acquisizione; se ce l'ha, viene usato anche il sito di osservazione del Lunar Solver. Una soluzione lunare già salvata con un'immagine viene riutilizzata.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaico aperto. Risolti con la risoluzione lunare: {0}; adattati tramite la sovrapposizione: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaico aperto: tutti i {0} riquadri risolti e adattati con la risoluzione lunare.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Alcuni riquadri non sono stati adattati</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Questi riquadri non hanno potuto essere adattati con la risoluzione lunare e nessuna sovrapposizione li collegava a un riquadro adattato, quindi sono stati esclusi dal mosaico:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>Risoluzione lunare e adattamento viene disattivato: non è riuscito ad adattare questi riquadri.</translation>
     </message>
   </context>
   <context>

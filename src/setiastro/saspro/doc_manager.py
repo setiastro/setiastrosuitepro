@@ -809,6 +809,199 @@ def _note_stars_removed(doc, metadata, step_name):
         return metadata
 
 
+# Image size in metadata follows the pixels. Every key a document may keep a
+# header under describes the pixel array, so after a crop, rotation, resample,
+# bin or channel change its size cards must say so, solved image or not (the
+# WCS refit only runs on solved images). The rule is the FITS save's
+# (_apply_fits_shape_keywords): NAXIS1 = width, NAXIS2 = height, NAXIS3 =
+# channels on colour. wcs_header keeps its NAXIS / NAXIS3: a third axis there
+# would turn WCS(header) into a cube.
+_SIZE_HEADER_KEYS = (
+    ("original_header", True),
+    ("fits_header", True),
+    ("header", True),
+    ("wcs_header", False),
+)
+_XISF_GEOMETRY_CARD = "XISF:Image:geometry"
+
+
+def _card_int(v):
+    try:
+        return int(float(str(v).strip().split()[0]))
+    except Exception:
+        return None
+
+
+def _size_card_fixes(has, get, dims, axes):
+    """(fix, drop) for one header: `fix` maps each size card that is wrong or
+    missing to its value, `drop` lists cards to remove. A header with none of
+    NAXIS / NAXIS1 / NAXIS2 is not an image header and is left alone."""
+    w, h, c = dims
+    if not any(has(k) for k in ("NAXIS", "NAXIS1", "NAXIS2")):
+        return {}, []
+    want = {"NAXIS1": w, "NAXIS2": h}
+    drop = []
+    if axes and has("NAXIS"):
+        want["NAXIS"] = 3 if c > 1 else 2
+        if c > 1:
+            want["NAXIS3"] = c
+        elif has("NAXIS3"):
+            drop.append("NAXIS3")
+    fix = {k: v for k, v in want.items() if not (has(k) and _card_int(get(k)) == v)}
+    return fix, drop
+
+
+def _header_with_size(hdr, dims, axes):
+    """A copy of `hdr` whose size cards match `dims`, or None when they
+    already do. Never edits `hdr`: the undo snapshot holds the same object."""
+    if isinstance(hdr, fits.Header):
+        fix, drop = _size_card_fixes(hdr.__contains__, hdr.get, dims, axes)
+        geo = "x".join(str(d) for d in dims)
+        geo_stale = _XISF_GEOMETRY_CARD in hdr and str(hdr[_XISF_GEOMETRY_CARD]).strip() != geo
+        if not (fix or drop or geo_stale):
+            return None
+        out = hdr.copy()
+        for k in drop:
+            del out[k]
+        for k, v in fix.items():
+            if k == "NAXIS3" and k not in out and "NAXIS2" in out:
+                out.insert("NAXIS2", (k, v), after=True)
+            else:
+                out[k] = v
+        if geo_stale:
+            out[_XISF_GEOMETRY_CARD] = geo
+        return out
+
+    if not isinstance(hdr, dict):
+        return None
+    fk = hdr.get("FITSKeywords")
+    if isinstance(fk, dict):
+        # XISF property dict: {"FITSKeywords": {key: [{"value", "comment"}, ...]}}
+        def _get(k):
+            try:
+                return fk[k][0].get("value")
+            except Exception:
+                return None
+        fix, drop = _size_card_fixes(fk.__contains__, _get, dims, axes)
+        if not (fix or drop):
+            return None
+        new_fk = dict(fk)
+        for k in drop:
+            new_fk.pop(k, None)
+        for k, v in fix.items():
+            entries = list(new_fk.get(k) or [{}])
+            first = dict(entries[0]) if isinstance(entries[0], dict) else {}
+            first["value"] = str(v) if isinstance(first.get("value", ""), str) else v
+            new_fk[k] = [first] + entries[1:]
+        out = dict(hdr)
+        out["FITSKeywords"] = new_fk
+        return out
+
+    # Plain {key: value} header.
+    fix, drop = _size_card_fixes(hdr.__contains__, hdr.get, dims, axes)
+    if not (fix or drop):
+        return None
+    out = dict(hdr)
+    for k in drop:
+        out.pop(k, None)
+    out.update(fix)
+    return out
+
+
+def _snapshot_with_size(snap, dims):
+    """The JSON header snapshot (__header_snapshot__) with its size cards
+    matching `dims`, or None when they already do."""
+    if not isinstance(snap, dict):
+        return None
+    fmt = snap.get("format")
+    if fmt == "dict" and isinstance(snap.get("items"), dict):
+        items = _header_with_size(snap["items"], dims, True)
+        return None if items is None else dict(snap, items=items)
+    if fmt != "fits-cards" or not isinstance(snap.get("cards"), list):
+        return None
+    rows = snap["cards"]
+    idx = {}
+    for i, row in enumerate(rows):
+        try:
+            idx.setdefault(str(row[0]).upper(), i)
+        except Exception:
+            pass
+    fix, drop = _size_card_fixes(idx.__contains__, lambda k: rows[idx[k]][1], dims, True)
+    if not (fix or drop):
+        return None
+    out = list(rows)
+    for k, v in fix.items():
+        if k in idx:
+            row = list(out[idx[k]])
+            row[1] = v
+            out[idx[k]] = row
+    out = [r for r in out if not (r and str(r[0]).upper() in drop)]
+    for k, v in fix.items():
+        if k not in idx:
+            keys = [str(r[0]).upper() if r else "" for r in out]
+            at = next((i + 1 for i in range(len(keys) - 1, -1, -1)
+                       if keys[i] in ("NAXIS", "NAXIS1", "NAXIS2", "NAXIS3")), len(out))
+            out.insert(at, [k, v, ""])
+    return dict(snap, cards=out)
+
+
+def _xisf_meta_with_size(xm, dims):
+    """XISF image metadata (a dict, or a list of them with the document's
+    image first) with its geometry (width, height, channels) matching
+    `dims`, or None when it already does."""
+    if isinstance(xm, dict):
+        g = xm.get("geometry")
+        if (isinstance(g, (list, tuple)) and len(g) == 3
+                and tuple(_card_int(x) for x in g) != tuple(dims)):
+            return dict(xm, geometry=tuple(dims))
+        return None
+    if isinstance(xm, (list, tuple)) and xm and isinstance(xm[0], dict):
+        first = _xisf_meta_with_size(xm[0], dims)
+        if first is not None:
+            return [first] + list(xm[1:])
+    return None
+
+
+def _metadata_with_size(meta, img):
+    """`meta` with every image size it records matching `img`: the NAXIS
+    cards of each header, the JSON header snapshot and the XISF geometry.
+    Returns a new dict holding edited copies, or None when nothing was stale.
+    Never edits `meta` or anything in it."""
+    shape = getattr(img, "shape", None)
+    if not isinstance(meta, dict) or shape is None or len(shape) < 2:
+        return None
+    dims = (int(shape[1]), int(shape[0]), int(shape[2]) if len(shape) == 3 else 1)
+    updates = {}
+    copies = {}     # id(header) -> its copy: headers shared between keys stay shared
+    for key, axes in _SIZE_HEADER_KEYS:
+        hdr = meta.get(key)
+        if hdr is None:
+            continue
+        if id(hdr) not in copies:
+            try:
+                copies[id(hdr)] = _header_with_size(hdr, dims, axes)
+            except Exception:
+                copies[id(hdr)] = None
+        if copies[id(hdr)] is not None:
+            updates[key] = copies[id(hdr)]
+    try:
+        snap = _snapshot_with_size(meta.get("__header_snapshot__"), dims)
+        if snap is not None:
+            updates["__header_snapshot__"] = snap
+    except Exception:
+        pass
+    for key in ("xisf_meta", "image_meta"):
+        try:
+            xm = _xisf_meta_with_size(meta.get(key), dims)
+            if xm is not None:
+                updates[key] = xm
+        except Exception:
+            pass
+    if not updates:
+        return None
+    return {**meta, **updates}
+
+
 def _is_sticky_key(key) -> bool:
     """True if the metadata key represents document-level sticky state."""
     return isinstance(key, str) and key in _STICKY_KEYS
@@ -1180,6 +1373,17 @@ class ImageDocument(QObject):
     def sync_strata_from_metadata(self):
         """Public alias for _sync_strata_from_metadata."""
         self._sync_strata_from_metadata()
+
+    def _sync_size_metadata(self):
+        """Make the image size recorded in metadata (NAXIS cards, header
+        snapshot, XISF geometry) match the current image. Swaps in copies, so
+        undo snapshots keep their own size. Never raises."""
+        try:
+            new = _metadata_with_size(self.metadata, self.image)
+            if new is not None:
+                self.metadata = new
+        except Exception:
+            pass
 
     def _overlay_strata_onto_metadata(self):
         """
@@ -1577,6 +1781,7 @@ class ImageDocument(QObject):
                 parent._redo.clear()
 
                 parent.image = new_full
+                parent._sync_size_metadata()
                 parent.dirty = True
                 parent.changed.emit()
 
@@ -1678,6 +1883,9 @@ class ImageDocument(QObject):
         )
 
         self.image = img
+        # Crop / rotate / resample / bin: the header must say the new size,
+        # solved or not (the WCS refit only covers solved images).
+        self._sync_size_metadata()
         self.dirty = True
         self.changed.emit()
 
@@ -1805,6 +2013,8 @@ class ImageDocument(QObject):
             self._overlay_strata_onto_metadata()
         except Exception:
             pass
+        # The sticky overlay can carry a header sized for the undone edit.
+        self._sync_size_metadata()
         # NEW: move op-log playhead back one step (bounded at 0).
         if self._op_log_playhead > 0:
             self._op_log_playhead -= 1
@@ -1919,6 +2129,7 @@ class ImageDocument(QObject):
             self._overlay_strata_onto_metadata()
         except Exception:
             pass
+        self._sync_size_metadata()
         # NEW: advance op-log playhead (bounded at len(_op_log)).
         if self._op_log_playhead < len(self._op_log):
             self._op_log_playhead += 1
@@ -4652,6 +4863,11 @@ class DocManager(QObject):
         if isinstance(img_ref, np.ndarray):
             meta["is_mono"] = (img_ref.ndim == 2 or (img_ref.ndim == 3 and img_ref.shape[2] == 1))
 
+        # A duplicated preview is the region's size, not its parent's.
+        try:
+            meta = _metadata_with_size(meta, img_ref) or meta
+        except Exception:
+            pass
         _snapshot_header_for_metadata(meta)
 
         dup = ImageDocument(img_ref, meta, parent=self.parent())
@@ -4710,6 +4926,12 @@ class DocManager(QObject):
             pass
         meta.setdefault("bit_depth", meta.get("bit_depth", "32-bit floating point"))
 
+        # A tool's new view often carries its source's header over a resized
+        # image (bin, crop to new view, upscale).
+        try:
+            meta = _metadata_with_size(meta, img) or meta
+        except Exception:
+            pass
         _snapshot_header_for_metadata(meta)
 
         doc = ImageDocument(img, meta, parent=self.parent())

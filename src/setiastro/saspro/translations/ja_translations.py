@@ -26487,30 +26487,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': '月の参照マップを読み込み中',
         'Downloading the Moon reference maps': '月の参照マップをダウンロード中',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': '月の参照マップを読み込めなかったため ({0})、重なりだけでタイルを照合しました。',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': '月の上に配置できたタイルがなかったため、重なりだけでタイルを照合しました。',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver がどのタイルもソルブできなかったため、重なりだけでタイルを照合しました。',
         "at the anchor's scale it would be too large, or it shows nothing": 'アンカーの縮尺では大きすぎるか、何も写っていません',
-        'Placing tiles by their overlap': '重なりからタイルを配置中',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': '月の上に配置できたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。',
+        'Fitting unsolved tiles by their overlap': 'ソルブできなかったタイルを重なりでフィット中',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': '月面ソルブでフィットできたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。',
         'Measuring seams': '継ぎ目を測定中',
         'Reprojecting tiles': 'タイルを再投影中',
-        'no reliable overlap with a placed tile': '配置済みのタイルとの確実な重なりがありません',
+        'no reliable overlap with a fitted tile': 'フィット済みのタイルとの確実な重なりがありません',
         'Solving tiles with the Lunar Solver': 'Lunar Solver でタイルをソルブ中',
         'Solving tiles with the Lunar Solver (second try)': 'Lunar Solver でタイルをソルブ中 (2 回目)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'タイルを月の上に配置 (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": '月専用です。Lunar Solver が月の表面そのものを基準に各タイルを配置し、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置に置かれます。ソルバーが配置できないタイルは、重なりによって配置済みのタイルにつなげます。ファイルに撮影時刻がない場合、解析にはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。Lunar Solver が画像と一緒に保存した配置は再利用します。',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'モザイクを開きました。月の上に配置: {0}、重なりで配置: {1}。',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'モザイクを開きました: {0} 枚のタイルをすべて月の上に配置しました。',
-        'Some tiles could not be placed': '一部のタイルを配置できませんでした',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': '次のタイルは月の上に配置できず、配置済みのタイルにつながる重なりもなかったため、モザイクから除外されました:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': '月面ソルブとフィット (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": '月専用です。Mosaic Master のプレートソルブと同じように働きます。Lunar Solver が月の表面そのものを基準に各タイルをソルブし、その結果からタイル同士をフィットさせ、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置にフィットします。Lunar Solver がソルブできないタイルは、重なりによってソルブ済みのタイルにフィットさせます。ファイルに撮影時刻がない場合、ソルブにはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。画像と一緒に保存済みの月面ソルブ結果は再利用します。',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'モザイクを開きました。月面ソルブ: {0}、重なりでフィット: {1}。',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'モザイクを開きました: {0} 枚のタイルをすべて月面ソルブでフィットしました。',
+        'Some tiles could not be fitted': '一部のタイルをフィットできませんでした',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': '次のタイルは月面ソルブでフィットできず、フィット済みのタイルにつながる重なりもなかったため、モザイクから除外されました:\n\n{0}',
         'Built from the overlaps': '重なりから作成しました',
         'Some tiles are turned': '一部のタイルが回転しています',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': '一緒に配置できたタイルが 2 枚未満だったため、モザイクは作成されませんでした。',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': '次のタイルはアンカー (最初にチェックしたタイル) に対して回転しています。「回転を求める」がオフのままでは回転させずに貼るしかなく、それでは誤った結果になるため、除外しました:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '「回転を求める」をオンにして回転したタイルを配置できるようにし、新しいビューでモザイクを再作成します。',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '「回転を求める」をオンにして回転したタイルを配置できるようにし、モザイクを再作成します。',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '「タイルを月の上に配置」はオフになります。このタイルを配置できなかったためです。',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '「月面ソルブとフィット」はオフになります。このタイルをフィットできなかったためです。',
         'Turn On Solve Rotation and Rebuild': '「回転を求める」をオンにして再作成',
     },
 }
@@ -26555,5 +26555,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": '「ライト」タブの各グループの「ダーク」と「フラット」の行に理由 (サイズ、フラットの場合はフィルター) が表示され、そこでグループにマスターを手動で割り当てることもできます。そこで「なし」を選ぶと、そのグループはマスターなしでキャリブレーションされ、今後は確認されません。',
+        'Continue Without Them': 'なしで続行',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'これらのグループは不足しているマスターなしでキャリブレーションされます。コスメティック補正などの他の処理はそのまま実行されます。各フレームのマスターはログに記録されます。',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} 個のライトグループに一致するマスターがありません: マスターは読み込まれていますが、どれも合いません。マスターなしでキャリブレーションされます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

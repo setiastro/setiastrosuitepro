@@ -36747,6 +36747,22 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>红色子帧已标记。标记 (F) 或移除不需要的子帧，然后点击这里：未选中任何项时，所有未标记的子帧都会送回；也可以选中要送回的子帧。对每个送回的滤镜，送回的子帧就是要叠加的子帧，其余的会离开 Stacking Suite 的列表（文件不受影响）。只送回红色子帧只会把它们加回列表。然后重新运行叠加。</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>亮场 选项卡上各组的 暗场 和 平场 行会显示原因（尺寸，平场还有滤镜），也可以在那里手动为某组指定主校准帧。在那里选择 无，即可在没有主校准帧的情况下校准该组，且不会再被询问。</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>不使用它们继续</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>这些组将在缺少主校准帧的情况下进行校准；瑕疵修复和其他步骤仍会照常运行。日志会列出每帧所用的主校准帧。</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} 个亮场组没有匹配的主校准帧：已加载主校准帧，但没有一个适合它们。它们将在没有主校准帧的情况下进行校准。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85431,10 +85447,6 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>按锚点的比例会过大，或其中没有内容</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>正在根据重叠放置图块</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>正在测量接缝</translation>
     </message>
@@ -85443,20 +85455,8 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <translation>正在重投影图块</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>与已放置的图块没有可靠的重叠</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>无法加载月球参考地图（{0}），因此仅根据重叠匹配了图块。</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>没有图块能放置到月球上，因此仅根据重叠匹配了图块。</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>能放置到月球上的图块少于两个，因此仅根据重叠匹配了图块。</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -85465,6 +85465,22 @@ The original light files go, and SASpro's calibrated copies of them. There is no
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>正在用 Lunar Solver 解析图块（第二次尝试）</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver 未能解析任何图块，因此仅根据重叠匹配了图块。</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>正在根据重叠拟合未解析的图块</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>能通过月面解析并拟合的图块少于两个，因此仅根据重叠匹配了图块。</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>与已拟合的图块没有可靠的重叠</translation>
     </message>
   </context>
   <context>
@@ -85922,34 +85938,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>保留此马赛克</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>将图块放置到月球上（Lunar Solver）</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>仅适用于月球。Lunar Solver 根据月球表面本身放置每个图块，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会落在正确的位置。求解器无法放置的图块会通过重叠连接到已放置的图块。文件没有拍摄时间时，每个图块求解约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。Lunar Solver 已随图像保存的放置结果会被复用。</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>已打开马赛克。放置到月球上：{0}；根据重叠放置：{1}。</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>已打开马赛克：全部 {0} 个图块均已放置到月球上。</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>部分图块无法放置</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>以下图块无法放置到月球上，也没有重叠将其连接到已放置的图块，因此已从马赛克中排除：
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>根据重叠构建</translation>
     </message>
@@ -85978,10 +85966,6 @@ This usually means too little overlap or too little structure (poor seeing). Mor
       <translation>开启“求解旋转”（可放置有旋转的图块），然后重新构建马赛克。</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>“将图块放置到月球上”将被关闭：它无法放置这些图块。</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>开启求解旋转并重新构建</translation>
     </message>
@@ -85992,6 +85976,38 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>在混合时，于“图块布局”面板中显示每个图块加入马赛克的过程，让您看着马赛克逐步成形。每个图块约多用半秒。关闭时，马赛克完成后该面板才显示图块布局。</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>月面解析与拟合（Lunar Solver）</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>仅适用于月球。工作方式与 Mosaic Master 中的星图解析相同：Lunar Solver 根据月球表面本身解析每个图块，再根据各自的解析结果把图块拟合在一起，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会拟合到正确的位置。Lunar Solver 无法解析的图块会通过重叠拟合到已解析的图块上。文件没有拍摄时间时，每个图块解析约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。已随图像保存的月面解析结果会被复用。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>已打开马赛克。月面解析：{0}；根据重叠拟合：{1}。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>已打开马赛克：全部 {0} 个图块均已完成月面解析与拟合。</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>部分图块无法拟合</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>以下图块无法通过月面解析拟合，也没有重叠将其连接到已拟合的图块，因此已从马赛克中排除：
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“月面解析与拟合”将被关闭：它无法拟合这些图块。</translation>
     </message>
   </context>
   <context>

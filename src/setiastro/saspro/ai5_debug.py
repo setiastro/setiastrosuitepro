@@ -43,6 +43,7 @@ def add_menu(mw, menubar):
     m.addAction("AI5 Sharpen...", lambda: open_dialog(mw, "sharpen"))
     m.addAction("AI5 Dark Star...", lambda: open_dialog(mw, "darkstar"))
     m.addAction("AI5 Denoise...", lambda: open_dialog(mw, "denoise"))
+    m.addAction("AI5 Dust and Donut Remover...", lambda: open_dialog(mw, "dust"))
     return m
 
 

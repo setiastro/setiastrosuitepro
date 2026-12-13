@@ -36586,6 +36586,22 @@ Desligado: as execuções começam imediatamente. A página Pipeline continua li
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Os subs vermelhos estão marcados. Marque (F) ou remova os subs que não quiser e clique aqui: sem nada selecionado, cada sub não marcado volta, ou selecione os que quer enviar. Para cada filtro enviado, os subs enviados são os empilhados e os demais saem das listas do Stacking Suite (arquivos intactos). Enviar só subs vermelhos apenas os adiciona. Depois execute o empilhamento de novo.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>As linhas Dark e Flat de cada grupo na aba Lights mostram o motivo (tamanho, ou filtro no caso dos flats) e permitem atribuir um master manualmente. Escolha Nenhum ali para calibrar um grupo sem master e não ser perguntado de novo.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Continuar sem eles</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Estes grupos são calibrados sem o master que falta; a correção cosmética e os outros passos são executados mesmo assim. O log lista os masters de cada frame.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} grupo(s) de lights não têm master compatível: há masters carregados, mas nenhum serve para eles. Serão calibrados sem um.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -85489,10 +85505,6 @@ Os arquivos de luz originais são excluídos, e as cópias calibradas do SASpro 
       <translation>na escala da âncora ficaria grande demais, ou não mostra nada</translation>
     </message>
     <message>
-      <source>Placing tiles by their overlap</source>
-      <translation>Posicionando blocos pela sobreposição</translation>
-    </message>
-    <message>
       <source>Measuring seams</source>
       <translation>Medindo emendas</translation>
     </message>
@@ -85501,20 +85513,8 @@ Os arquivos de luz originais são excluídos, e as cópias calibradas do SASpro 
       <translation>Reprojetando blocos</translation>
     </message>
     <message>
-      <source>no reliable overlap with a placed tile</source>
-      <translation>nenhuma sobreposição confiável com um bloco posicionado</translation>
-    </message>
-    <message>
       <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
       <translation>Não foi possível carregar os mapas de referência da Lua ({0}), então os blocos foram correspondidos apenas pelas sobreposições.</translation>
-    </message>
-    <message>
-      <source>No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Nenhum bloco pôde ser posicionado na Lua, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
-    </message>
-    <message>
-      <source>Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.</source>
-      <translation>Menos de dois blocos puderam ser posicionados na Lua, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
     </message>
     <message>
       <source>Solving tiles with the Lunar Solver</source>
@@ -85523,6 +85523,22 @@ Os arquivos de luz originais são excluídos, e as cópias calibradas do SASpro 
     <message>
       <source>Solving tiles with the Lunar Solver (second try)</source>
       <translation>Resolvendo blocos com o Lunar Solver (segunda tentativa)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>O Lunar Solver não conseguiu resolver nenhum bloco, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Ajustando blocos não resolvidos pela sobreposição</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Menos de dois blocos puderam ser resolvidos e ajustados pela resolução lunar, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>nenhuma sobreposição confiável com um bloco ajustado</translation>
     </message>
   </context>
   <context>
@@ -85980,34 +85996,6 @@ Isso geralmente significa sobreposição insuficiente ou estrutura insuficiente 
       <translation>Manter este mosaico</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon (Lunar Solver)</source>
-      <translation>Posicionar os blocos na Lua (Lunar Solver)</translation>
-    </message>
-    <message>
-      <source>Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.</source>
-      <translation>Somente para a Lua. O Lunar Solver posiciona cada bloco em relação à própria superfície da Lua e, depois, as sobreposições refinam as emendas. Blocos girados, espelhados, em outra escala, de outra noite ou que não se sobrepõem a nenhum outro ainda assim vão para o lugar certo. Um bloco que o solver não consegue posicionar é ligado a um bloco posicionado pela sua sobreposição. A resolução leva cerca de 15 segundos por bloco quando o arquivo não tem horário de captura; com ele, o local de observação do Lunar Solver também é usado. Um posicionamento que o Lunar Solver já salvou com uma imagem é reutilizado.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.</source>
-      <translation>Mosaico aberto. Posicionados na Lua: {0}; posicionados pela sobreposição: {1}.</translation>
-    </message>
-    <message>
-      <source>Mosaic opened: all {0} tiles placed on the Moon.</source>
-      <translation>Mosaico aberto: todos os {0} blocos posicionados na Lua.</translation>
-    </message>
-    <message>
-      <source>Some tiles could not be placed</source>
-      <translation>Alguns blocos não puderam ser posicionados</translation>
-    </message>
-    <message>
-      <source>These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:
-
-{0}</source>
-      <translation>Estes blocos não puderam ser posicionados na Lua, e nenhuma sobreposição os ligava a um bloco posicionado, então ficaram fora do mosaico:
-
-{0}</translation>
-    </message>
-    <message>
       <source>Built from the overlaps</source>
       <translation>Montado a partir das sobreposições</translation>
     </message>
@@ -86036,10 +86024,6 @@ Isso geralmente significa sobreposição insuficiente ou estrutura insuficiente 
       <translation>Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente.</translation>
     </message>
     <message>
-      <source>Place tiles on the Moon is turned off: it could not place these tiles.</source>
-      <translation>Posicionar os blocos na Lua é desativado: não conseguiu posicionar estes blocos.</translation>
-    </message>
-    <message>
       <source>Turn On Solve Rotation and Rebuild</source>
       <translation>Ativar Resolver rotação e remontar</translation>
     </message>
@@ -86050,6 +86034,38 @@ Isso geralmente significa sobreposição insuficiente ou estrutura insuficiente 
     <message>
       <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
       <translation>Mostra cada bloco entrando no mosaico no painel Disposição dos blocos à medida que é mesclado, para você ver o mosaico tomar forma. Acrescenta cerca de meio segundo por bloco. Desligado: o painel mostra a disposição dos blocos quando o mosaico estiver pronto.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Resolução lunar e ajuste (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Somente para a Lua. Funciona como o plate solve no Mosaic Master: o Lunar Solver resolve cada bloco em relação à própria superfície da Lua, os blocos são ajustados entre si a partir das suas soluções e, depois, as sobreposições refinam as emendas. Blocos girados, espelhados, em outra escala, de outra noite ou que não se sobrepõem a nenhum outro ainda assim são ajustados no lugar certo. Um bloco que o Lunar Solver não consegue resolver é ajustado a um bloco resolvido pela sua sobreposição. A resolução leva cerca de 15 segundos por bloco quando o arquivo não tem horário de captura; com ele, o local de observação do Lunar Solver também é usado. Uma solução lunar já salva com uma imagem é reutilizada.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaico aberto. Resolvidos pela resolução lunar: {0}; ajustados pela sobreposição: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaico aberto: todos os {0} blocos resolvidos e ajustados pela resolução lunar.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Alguns blocos não puderam ser ajustados</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Estes blocos não puderam ser ajustados pela resolução lunar, e nenhuma sobreposição os ligava a um bloco ajustado, então ficaram fora do mosaico:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>Resolução lunar e ajuste é desativado: não conseguiu ajustar estes blocos.</translation>
     </message>
   </context>
   <context>

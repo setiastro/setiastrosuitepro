@@ -26455,30 +26455,30 @@ _ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
         'Loading the Moon reference maps': 'चंद्रमा के संदर्भ मानचित्र लोड हो रहे हैं',
         'Downloading the Moon reference maps': 'चंद्रमा के संदर्भ मानचित्र डाउनलोड हो रहे हैं',
         'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'चंद्रमा के संदर्भ मानचित्र लोड नहीं हो सके ({0}), इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
-        'No tile could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'कोई भी टाइल चंद्रमा पर नहीं रखी जा सकी, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver कोई भी टाइल सॉल्व नहीं कर सका, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
         "at the anchor's scale it would be too large, or it shows nothing": 'एंकर के पैमाने पर यह बहुत बड़ी होगी, या इसमें कुछ नहीं दिखता',
-        'Placing tiles by their overlap': 'ओवरलैप से टाइलें रखी जा रही हैं',
-        'Fewer than two tiles could be placed on the Moon, so the tiles were matched by their overlaps alone.': 'दो से कम टाइलें चंद्रमा पर रखी जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
+        'Fitting unsolved tiles by their overlap': 'बिना सॉल्व हुई टाइलें ओवरलैप से फ़िट की जा रही हैं',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'दो से कम टाइलें लूनर सॉल्व करके फ़िट की जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।',
         'Measuring seams': 'सीम मापे जा रहे हैं',
         'Reprojecting tiles': 'टाइलें पुनः प्रक्षेपित की जा रही हैं',
-        'no reliable overlap with a placed tile': 'रखी गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं',
+        'no reliable overlap with a fitted tile': 'फ़िट की गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं',
         'Solving tiles with the Lunar Solver': 'Lunar Solver से टाइलें सॉल्व की जा रही हैं',
         'Solving tiles with the Lunar Solver (second try)': 'Lunar Solver से टाइलें सॉल्व की जा रही हैं (दूसरा प्रयास)',
     },
     'SurfaceMosaicDialog': {
-        'Place tiles on the Moon (Lunar Solver)': 'टाइलें चंद्रमा पर रखें (Lunar Solver)',
-        "Moon only. The Lunar Solver places each tile against the Moon's own surface, then the overlaps fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still land in the right place. A tile the solver can't place is joined to a placed one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A placement the Lunar Solver already saved with an image is reused.": 'केवल चंद्रमा के लिए। Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर रखता है, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर पहुँचती हैं। जिस टाइल को सॉल्वर नहीं रख पाता, उसे उसके ओवरलैप से किसी रखी गई टाइल से जोड़ा जाता है। फ़ाइल में कैप्चर समय न होने पर हल करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। Lunar Solver द्वारा किसी छवि के साथ पहले से सहेजी गई स्थिति दोबारा उपयोग की जाती है।',
-        'Mosaic opened. Placed on the Moon: {0}; placed by their overlap: {1}.': 'मोज़ेक खुल गया। चंद्रमा पर रखी गईं: {0}; ओवरलैप से रखी गईं: {1}।',
-        'Mosaic opened: all {0} tiles placed on the Moon.': 'मोज़ेक खुल गया: सभी {0} टाइलें चंद्रमा पर रखी गईं।',
-        'Some tiles could not be placed': 'कुछ टाइलें रखी नहीं जा सकीं',
-        'These tiles could not be placed on the Moon, and no overlap tied them to a placed tile, so they were left out of the mosaic:\n\n{0}': 'ये टाइलें चंद्रमा पर नहीं रखी जा सकीं, और कोई ओवरलैप इन्हें किसी रखी गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:\n\n{0}',
+        'Lunar solve and fit (Lunar Solver)': 'लूनर सॉल्व और फ़िट (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'केवल चंद्रमा के लिए। यह Mosaic Master के प्लेट सॉल्विंग की तरह काम करता है: Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर सॉल्व करता है, टाइलें अपने समाधानों से एक साथ फ़िट की जाती हैं, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर फ़िट होती हैं। जिस टाइल को Lunar Solver सॉल्व नहीं कर पाता, उसे उसके ओवरलैप से किसी सॉल्व हुई टाइल पर फ़िट किया जाता है। फ़ाइल में कैप्चर समय न होने पर सॉल्व करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। किसी छवि के साथ पहले से सहेजा गया लूनर समाधान दोबारा उपयोग किया जाता है।',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'मोज़ेक खुल गया। लूनर सॉल्व हुईं: {0}; ओवरलैप से फ़िट हुईं: {1}।',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'मोज़ेक खुल गया: सभी {0} टाइलें लूनर सॉल्व करके फ़िट की गईं।',
+        'Some tiles could not be fitted': 'कुछ टाइलें फ़िट नहीं की जा सकीं',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'ये टाइलें लूनर सॉल्व से फ़िट नहीं की जा सकीं, और कोई ओवरलैप इन्हें किसी फ़िट की गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:\n\n{0}',
         'Built from the overlaps': 'ओवरलैप से बनाया गया',
         'Some tiles are turned': 'कुछ टाइलें घूमी हुई हैं',
         'Fewer than two tiles could be placed together, so no mosaic was produced.': 'दो से कम टाइलें एक साथ रखी जा सकीं, इसलिए कोई मोज़ेक नहीं बना।',
         'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'ये टाइलें एंकर (पहली टिक की गई टाइल) के सापेक्ष घूमी हुई हैं। “घूर्णन हल करें” बंद होने पर इन्हें बिना घुमाए ही चिपकाया जा सकता था, जो गलत होता, इसलिए इन्हें बाहर रखा गया:\n\n{0}',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर एक नए व्यू में मोज़ेक फिर से बनाता है।',
         'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर मोज़ेक फिर से बनाता है।',
-        'Place tiles on the Moon is turned off: it could not place these tiles.': '“टाइलें चंद्रमा पर रखें” बंद कर दिया जाता है: यह इन टाइलों को नहीं रख सका।',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '“लूनर सॉल्व और फ़िट” बंद कर दिया जाता है: यह इन टाइलों को फ़िट नहीं कर सका।',
         'Turn On Solve Rotation and Rebuild': 'घूर्णन हल करें चालू करें और फिर से बनाएं',
     },
 }
@@ -26523,5 +26523,19 @@ _ADDITIONS_2026_12_12_ACCEL_SWAP = {
 }
 
 for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'लाइट्स टैब पर हर समूह की डार्क और फ्लैट पंक्तियाँ कारण दिखाती हैं (आकार, या फ्लैट के लिए फ़िल्टर), और वहाँ किसी समूह को हाथ से मास्टर दिया जा सकता है। किसी समूह को बिना मास्टर के कैलिब्रेट करने और दोबारा न पूछे जाने के लिए, वहाँ कोई नहीं चुनें।',
+        'Continue Without Them': 'उनके बिना जारी रखें',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'ये समूह गायब मास्टर के बिना कैलिब्रेट होते हैं; कॉस्मेटिक सुधार और बाकी चरण फिर भी चलते हैं। लॉग हर फ़्रेम के मास्टर सूचीबद्ध करता है।',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} लाइट समूहों का कोई मेल खाता मास्टर नहीं है: मास्टर लोड हैं, लेकिन कोई भी उनसे मेल नहीं खाता। वे बिना मास्टर के कैलिब्रेट होंगे।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs

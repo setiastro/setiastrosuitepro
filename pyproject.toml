@@ -103,6 +103,9 @@ pypdfium2 = "*"
 pytz = "*"
 py-cpuinfo = "*"
 
+# licence keys and encrypted model files (Cosmic Clarity AI5)
+cryptography = ">=42"
+
 # GUI
 PyQt6 = "*"
 pyqtgraph = "*"
