@@ -32,7 +32,7 @@ from setiastro.saspro.layers import LayerTransform
 from setiastro.saspro.dnd_mime import MIME_VIEWSTATE, MIME_MASK
 from setiastro.saspro.layers import (
     composite_stack, ImageLayer, BLEND_MODES, _apply_levels, _ensure_3c, _float01,
-    _is_identity_transform,
+    _is_identity_transform, collapse_mono_composite,
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcut_registry import declare_gesture
@@ -3399,8 +3399,12 @@ class LayersDock(QDockWidget):
             if merged is None:
                 QMessageBox.warning(self, self.tr("Layers"), self.tr("Composite failed."))
                 return
+            # Mono base and all-mono layers: the composite is 3 identical
+            # channels (the canvas needs RGB); keep the document mono.
+            merged = collapse_mono_composite(merged, base_doc.image)
             meta = dict(getattr(base_doc, "metadata", {}) or {})
             meta["step_name"] = "Layers Merge"
+            meta["is_mono"] = (merged.ndim == 2 or (merged.ndim == 3 and merged.shape[-1] == 1))
             base_doc.apply_edit(merged.copy(), metadata=meta, step_name="Layers Merge")
             vw._layers      = []
             vw._base_levels = None
@@ -3431,6 +3435,8 @@ class LayersDock(QDockWidget):
             if merged is None:
                 QMessageBox.warning(self, self.tr("Layers"), self.tr("Composite failed."))
                 return
+            # Keep a mono image mono: see _merge_and_push.
+            merged = collapse_mono_composite(merged, base_doc.image)
             self._push_merged_as_new_doc(base_doc, merged)
             self._status(self.tr("Merged visible layers and created a new document."))
         except Exception as ex:
