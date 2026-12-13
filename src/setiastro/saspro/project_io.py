@@ -592,11 +592,17 @@ class ProjectWriter:
         # --- Shortcuts dump ---
         sc_dump = []
         if shortcuts is not None:
+            # Same rule as ShortcutManager.save_shortcuts: keep shortcuts that are
+            # not shown yet, store the intended position (_desired_pos, not a
+            # clamped pos()), and take out the canvas's home-corner growth.
+            try:
+                shift = shortcuts._home_offset()
+            except Exception:
+                shift = QPoint(0, 0)
             for sid, w in list(getattr(shortcuts, "widgets", {}).items()):
                 try:
-                    if hasattr(w, "isVisible") and not w.isVisible():
-                        continue
-                    p = w.pos()
+                    d = getattr(w, "_desired_pos", None) or w.pos()
+                    p = QPoint(max(0, int(d.x()) - shift.x()), max(0, int(d.y()) - shift.y()))
                     try:
                         preset = w._load_preset()
                     except Exception:
