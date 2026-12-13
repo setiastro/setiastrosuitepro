@@ -211,22 +211,18 @@ def run_command(ctx, command_id: str, preset: Optional[Dict[str, Any]] = None,
                 kwargs[name] = preset
                 continue
 
-        # ✅ First try pure kwargs (best match for your headless via_preset funcs)
-        try:
-            return fn(**kwargs)
-        except TypeError:
-            # ---------- safe fallbacks ----------
-            # common module-level patterns
+        # Pick the call shape by binding the signature, then call once: a
+        # TypeError raised inside the tool must not run it again another way.
+        # Pure kwargs first (best match for the headless via_preset funcs),
+        # then the common module-level patterns.
+        shapes = [((), kwargs), ((app, doc, preset), {}), ((doc, preset), {}), ((doc,), {}), ((preset,), {})]
+        for args, kw in shapes:
             try:
-                return fn(app, doc, preset)
+                sig.bind(*args, **kw)
             except TypeError:
-                try:
-                    return fn(doc, preset)
-                except TypeError:
-                    try:
-                        return fn(doc)
-                    except TypeError:
-                        return fn(preset)
+                continue
+            return fn(*args, **kw)
+        return fn(preset)
 
     except Exception as e:
         raise CommandError(f"{spec.id}: executor failed: {e}") from e

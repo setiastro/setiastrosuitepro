@@ -1734,17 +1734,19 @@ class ImageDocument(QObject):
             )
             return None
 
-        # Consume previous image from swap (exactly once)
+        # Consume previous image from swap (exactly once). Delete it only once
+        # it has loaded: on a failed load the step goes back on the stack.
         sm.unpin_state(prev_sid)
         prev_img = sm.load_state(prev_sid)
+        if prev_img is None:
+            self._undo.append((prev_sid, prev_meta, name))
+            self._pin_last_undos(keep=5)
+            print(f"[ImageDocument] undo: failed to load swap state {prev_sid}")
+            return None
         sm.delete_state(prev_sid)
 
         # Re-pin last N undos after pop
         self._pin_last_undos(keep=5)
-
-        if prev_img is None:
-            print(f"[ImageDocument] undo: failed to load swap state {prev_sid}")
-            return None
 
         # Normalize previous image before using it
         import numpy as np
@@ -1849,14 +1851,15 @@ class ImageDocument(QObject):
 
         nxt_sid, nxt_meta, name = self._redo.pop()
 
-        # Consume next image from swap (exactly once)
+        # Consume next image from swap (exactly once). Delete it only once it
+        # has loaded: on a failed load the step goes back on the stack.
         sm.unpin_state(nxt_sid)
         nxt_img = sm.load_state(nxt_sid)
-        sm.delete_state(nxt_sid)
-
         if nxt_img is None:
+            self._redo.append((nxt_sid, nxt_meta, name))
             print(f"[ImageDocument] redo: failed to load swap state {nxt_sid}")
             return None
+        sm.delete_state(nxt_sid)
 
         # Normalize next image before using it
         import numpy as np

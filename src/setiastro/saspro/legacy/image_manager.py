@@ -1902,6 +1902,8 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
                     if "No image HDU found" in str(e):
                         # Not an image FITS; let DocManager enumerate tables instead
                         print(f"FITS file contains no image HDU, deferring to table/extension handling: {filename}")
+                        if return_metadata:
+                            return None, None, None, None, None
                         return None, None, None, None
                     raise
 
@@ -3010,6 +3012,14 @@ def load_image(filename, max_retries=3, wait_seconds=3, return_metadata: bool = 
                         print("RAW decode failed; using embedded JPEG preview (non-linear, 8-bit).")
 
                     image = _finalize_loaded_image(image)
+                    if return_metadata:
+                        raw_meta = {
+                            "file_path": filename,
+                            "fits_header": original_header,
+                            "bit_depth": bit_depth,
+                            "mono": is_mono,
+                        }
+                        return image, original_header, bit_depth, is_mono, raw_meta
                     return image, original_header, bit_depth, is_mono
 
                 except Exception as e_raw:

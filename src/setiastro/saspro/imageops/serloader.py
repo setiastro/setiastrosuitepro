@@ -10,7 +10,6 @@ from typing import Optional, Tuple, Dict, List, Sequence, Union, Callable
 from collections import OrderedDict
 import numpy as np
 import time
-from PyQt6 import sip
 
 import cv2
 if cv2 is not None:

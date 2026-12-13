@@ -221,7 +221,14 @@ def normalize_cid(cid: str | None) -> str:
 
 
 def get_spec(cid: str | None) -> CommandSpec | None:
-    return COMMAND_REGISTRY.get(normalize_cid(cid))
+    spec = COMMAND_REGISTRY.get(normalize_cid(cid))
+    if spec is None and cid:
+        # The aliases each CommandSpec lists (and help shows), e.g. "statstretch".
+        c = cid.strip().lower()
+        for s in COMMAND_REGISTRY.values():
+            if any(c == a.strip().lower() for a in s.aliases):
+                return s
+    return spec
 
 
 def list_commands() -> Dict[str, str]:
