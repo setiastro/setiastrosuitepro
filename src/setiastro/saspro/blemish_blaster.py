@@ -1,5 +1,6 @@
 #saspro/blemish_blaster.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import numpy as np
 from typing import Optional
@@ -13,7 +14,6 @@ from setiastro.saspro.widgets.before_after import display_stretch_params, apply_
 from setiastro.saspro.widgets.settings_scroll import SettingsScroll
 
 from dataclasses import dataclass
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.clone_stamp import _circle_mask, _reset_eraser_fill
 from setiastro.saspro.eraser_brush import EraserFillPicker, StrokeTiles, fill_dab_inplace, display_fill
@@ -514,9 +514,6 @@ class BlemishBlasterDialogPro(QDialog):
         # --- Zoom controls (standard themed toolbuttons) ---------------
         self._zoom = 1.0  # initial zoom factor
 
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
 
         # ── Controls
@@ -847,9 +844,7 @@ class BlemishBlasterDialogPro(QDialog):
 
         _zoom_btn_row = QHBoxLayout()
         _zoom_btn_row.addStretch(1)
-        _zoom_btn_row.addWidget(self.btn_zoom_out)
-        _zoom_btn_row.addWidget(self.btn_zoom_in)
-        _zoom_btn_row.addWidget(self.btn_zoom_fit)
+        zoom_position = _zoom_btn_row, _zoom_btn_row.count()
         _zoom_btn_row.addStretch(1)
         zoom_lay.addLayout(_zoom_btn_row)
 
@@ -936,9 +931,6 @@ class BlemishBlasterDialogPro(QDialog):
             pass
 
         # zoom buttons
-        self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         self.btn_apply.clicked.connect(self._commit_to_doc)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -977,6 +969,17 @@ class BlemishBlasterDialogPro(QDialog):
             self._halo.panel))
         self.finished.connect(lambda _r=0: self._halo.shutdown())
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_zoom(1.0),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            fit=self._fit_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
+
     def _reset_to_factory(self):
         # A heal / blast worker disables the whole dialog, Reset with it.
         if self._erasing:
@@ -984,6 +987,7 @@ class BlemishBlasterDialogPro(QDialog):
         restore_controls(self._factory)
         _reset_eraser_fill(self.eraser_fill)
         self._halo.defaults()
+
 
     # # === SASpro Blaster shortcut fix v1 ===
     def event(self, e):
@@ -1765,7 +1769,7 @@ class BlemishBlasterDialogPro(QDialog):
             step = 1.25 if ctrl_down else 1.15
             factor = step if dy > 0 else 1.0 / step
 
-        new_zoom = max(0.05, min(4.0, self._zoom * factor))
+        new_zoom = zoom_step(self._zoom, factor, 0.05, 4.0)
         if abs(new_zoom - self._zoom) < 1e-6:
             ev.accept()
             return
@@ -1786,7 +1790,7 @@ class BlemishBlasterDialogPro(QDialog):
 
     def _set_zoom(self, z: float):
         """Clamp and apply zoom to the graphics view."""
-        z = float(max(0.05, min(4.0, z)))
+        z = zoom_step(self._zoom, float(z) / self._zoom, 0.05, 4.0)
         if abs(z - self._zoom) < 1e-4:
             return
         self._zoom = z

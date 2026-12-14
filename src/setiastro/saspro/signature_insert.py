@@ -1,5 +1,7 @@
 #saspro/signature_insert.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import math
 import numpy as np
 
@@ -13,7 +15,6 @@ from PyQt6.QtWidgets import (
     QMessageBox, QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem,QFontComboBox, QGraphicsTextItem,
     QGraphicsPixmapItem, QGraphicsEllipseItem, QGraphicsRectItem, QSpinBox, QScrollArea, QToolButton, QSizePolicy
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -486,7 +487,7 @@ class OutlinedTextItem(QGraphicsTextItem):
 
 
 class InsertView(QGraphicsView):
-    """Pannable view + Ctrl+wheel zoom, with a right-click menu on inserts."""
+    """Pannable view + mouse wheel zoom, with a right-click menu on inserts."""
     def __init__(self, scene: QGraphicsScene, owner: "SignatureInsertDialogPro"):
         super().__init__(scene)
         self.owner = owner
@@ -498,7 +499,7 @@ class InsertView(QGraphicsView):
 
     # --- zoom/pan ---
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             step = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             self.set_zoom(self.zoom_factor * step)
             e.accept()
@@ -506,7 +507,7 @@ class InsertView(QGraphicsView):
         super().wheelEvent(e)
 
     def set_zoom(self, z):
-        z = max(self.min_zoom, min(self.max_zoom, z))
+        z = zoom_step(self.zoom_factor, z / self.zoom_factor, self.min_zoom, self.max_zoom)
         self.zoom_factor = z
         self.setTransform(QTransform().scale(z, z))
 
@@ -516,7 +517,7 @@ class InsertView(QGraphicsView):
         r = self.scene().itemsBoundingRect()
         if r.isEmpty(): return
         self.fitInView(r, Qt.AspectRatioMode.KeepAspectRatio)
-        self.zoom_factor = 1.0  # logical reset
+        self.zoom_factor = abs(self.transform().m11())
 
     def contextMenuEvent(self, e):
         scene_pos = self.mapToScene(e.pos())
@@ -1056,7 +1057,7 @@ class SignatureInsertDialogPro(QDialog):
         lbl_canvas = QLabel(self.tr(
             "On the image: drag an overlay to move it (text: drag its edge; click inside to "
             "type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to "
-            "a corner, an edge or the center. Drag empty space to pan; Ctrl+wheel zooms."))
+            "a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom."))
         lbl_canvas.setWordWrap(True)
         soft_text(lbl_canvas)
         g.addWidget(lbl_canvas, 3, 0, 1, 2)
@@ -1152,20 +1153,9 @@ class SignatureInsertDialogPro(QDialog):
         self.grp_zoom = zoom_grp
         zg = QHBoxLayout(zoom_grp)
 
-        b_zo = QPushButton("–")
-        b_zo.setToolTip(self.tr("Zoom out"))
-        b_zo.clicked.connect(self.view.zoom_out)
-        b_zi = QPushButton("+")
-        b_zi.setToolTip(self.tr("Zoom in"))
-        b_zi.clicked.connect(self.view.zoom_in)
-        b_fit = QPushButton(self.tr("Fit"))
-        b_fit.setToolTip(self.tr("Fit the whole image in the view."))
-        b_fit.clicked.connect(self.view.fit_to_view)
 
-        zg.addWidget(QLabel(self.tr("Zoom (Ctrl+Wheel):")))
-        zg.addWidget(b_zo)
-        zg.addWidget(b_zi)
-        zg.addWidget(b_fit)
+        zg.addWidget(QLabel(self.tr("Zoom (Mouse Wheel):")))
+        zoom_position = zg, zg.count()
         zg.addStretch(1)
 
 
@@ -1265,7 +1255,18 @@ class SignatureInsertDialogPro(QDialog):
         self.view.viewport().installEventFilter(self)
         self.view.setToolTip(self.tr(
             "Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. "
-            "Right-click an overlay: snap to a position. Ctrl+wheel: zoom."))
+            "Right-click an overlay: snap to a position. Mouse wheel: zoom."))
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=lambda: self.view.set_zoom(1.0),
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=self.view.fit_to_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _begin_create_insert_from_current(self):
         mb = QMessageBox(self)

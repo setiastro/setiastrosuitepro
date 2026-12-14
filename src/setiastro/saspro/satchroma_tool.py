@@ -20,6 +20,7 @@
 # ============================================================
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import math
 from typing import List, Optional, Tuple
 
@@ -257,23 +258,33 @@ class _SplitPreviewWidget(QWidget):
         if dy == 0:
             return
         factor = 1.15 if dy > 0 else 1.0 / 1.15
+        self.zoom_by(factor, ev.position().toPoint(), minimum=0.05, maximum=32.0)
+        ev.accept()
+
+    def zoom_by(self, factor, pos=None, *, minimum=1e-6, maximum=128.0):
+        """Zoom around a viewport point, defaulting to its center."""
         old_zoom = self._zoom
-        self._zoom = max(0.05, min(32.0, self._zoom * factor))
+        self._zoom = zoom_step(self._zoom, factor, minimum, maximum)
         self._fit_mode = False
-        # zoom toward cursor
-        pos = ev.position().toPoint()
+        if pos is None:
+            pos = self.rect().center()
         self._offset = QPoint(
             int(pos.x() - (pos.x() - self._offset.x()) * self._zoom / old_zoom),
             int(pos.y() - (pos.y() - self._offset.y()) * self._zoom / old_zoom),
         )
         self.update()
-        ev.accept()
 
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
         if self._before is not None and self._fit_mode:
             self._fit()
             self.update()
+
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
 
 # ─────────────────────────────────────────────────────────────
 # Hue-curve canvas widget
@@ -802,13 +813,9 @@ class SatChromaTool(QDialog):
         prev_hdr_row = QHBoxLayout()
         prev_hdr = QLabel(self.tr("Preview"), self)
         prev_hdr.setStyleSheet("color: #999; font-size: 10px; font-weight: bold;")
-        btn_fit = QPushButton(self.tr("Fit"))
-        btn_fit.setFixedWidth(50)
-        btn_fit.setToolTip(self.tr("Reset zoom/pan to fit the preview.\n(Double-click the preview also does this.)"))
-        btn_fit.clicked.connect(self._fit_preview_view)
         prev_hdr_row.addWidget(prev_hdr)
         prev_hdr_row.addStretch(1)
-        prev_hdr_row.addWidget(btn_fit)
+        zoom_position = prev_hdr_row, prev_hdr_row.count()
         right_lay.addLayout(prev_hdr_row)
 
         self.preview = _SplitPreviewWidget(self)
@@ -829,6 +836,24 @@ class SatChromaTool(QDialog):
         splitter.setSizes([380, 340])
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
+
+        def ratio():
+            return preview_ratio(self._preview_src, self._source)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.preview,
+            position=zoom_position,
+            zoom_in=lambda: self.preview.zoom_by(1.25),
+            zoom_out=lambda: self.preview.zoom_by(0.8),
+            actual=lambda: self.preview.zoom_by(
+                1.0 / max(self.preview._zoom * ratio(), 1e-09),
+            ),
+            fit=self._fit_preview_view,
+            scale=lambda: self.preview._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+            auto_refit=False,
+        )
     # ── change / debounce ─────────────────────────────────────
 
     def _on_changed(self):

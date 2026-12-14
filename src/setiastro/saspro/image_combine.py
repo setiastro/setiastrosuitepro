@@ -1,5 +1,6 @@
 #saspro/image_combine.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 
 from PyQt6.QtCore import Qt, QPoint, QRect, QEvent, QTimer, QSettings, QByteArray, QThread, pyqtSignal
@@ -20,7 +21,6 @@ from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.luminancerecombine import recombine_luminance_linear_scale as _recombine_luma_into_rgb
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -450,17 +450,9 @@ class ImageCombineDialog(QDialog):
         # zoom (themed)
         zrow = QHBoxLayout()
 
-        btnOut = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        btnFit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        btnIn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
 
-        btnOut.clicked.connect(self._zoom_out)
-        btnIn .clicked.connect(self._zoom_in)
-        btnFit.clicked.connect(self._fit)
 
-        zrow.addWidget(btnOut)
-        zrow.addWidget(btnFit)
-        zrow.addWidget(btnIn)
+        zoom_position = zrow, zrow.count()
 
 
         root.addLayout(zrow)
@@ -527,6 +519,18 @@ class ImageCombineDialog(QDialog):
         self._factory = snapshot_controls(self, exclude=(
             self.cbA, self.cbB, self.chkOverlay, self.slOverlay))
         self._update_preview()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: (setattr(self, 'zoom', 1.0), self._apply_zoom()),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit,
+            scale=lambda: self.zoom,
+            wheel_buttons=True,
+        )
 
     def _k(self, key: str) -> str:
         return f"{self._persist_prefix}/{key}"

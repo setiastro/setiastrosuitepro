@@ -16,6 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+
 # ---------------------------------------------------------------------------
 # DEBUG: when True, an ADBE run with Multiscale Gradient Refinement enabled
 # also pushes the raw median+k*MAD signal-protection mask to a new document,
@@ -46,7 +48,6 @@ from .doc_manager import ImageDocument
 from setiastro.saspro.legacy.numba_utils import build_poly_terms, evaluate_polynomial
 from .autostretch import autostretch as hard_autostretch
 from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.abe_multiscale_gradient import multiscale_gradient_correct
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -1360,8 +1361,6 @@ class ABEDialog(QDialog):
                 "it does not change what is processed."))
 
         self._base_pixmap = None  # clean, scaled image with no overlays
-        self.preview_scroll.viewport().installEventFilter(self)
-        self.preview_label.installEventFilter(self)
         self._install_zoom_filters()
         self._populate_initial_preview()
         self.sp_degree.valueChanged.connect(self._degree_changed) 
@@ -1990,9 +1989,13 @@ class ABEDialog(QDialog):
         bar.setContentsMargins(0, 0, 0, 0)
         bar.setSpacing(6)
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
+        self.zoom_bar = PreviewZoomBar(
+            self, self.preview_scroll.viewport(), zoom_in=self.zoom_in,
+            zoom_out=self.zoom_out, actual=self._zoom_actual,
+            fit=self.fit_to_preview, scale=lambda: self._preview_scale,
+            native_middle=True,
+        )
+        bar.addWidget(self.zoom_bar, 1)
 
         # Use a plain QToolButton so it is always visible even if the theme icon is missing.
         self.btn_autostr = QToolButton(self)
@@ -2005,17 +2008,9 @@ class ABEDialog(QDialog):
         self.btn_autostr.setMinimumHeight(24)
         self.btn_autostr.setMinimumWidth(44)
 
-        self.btn_zoom_in.clicked.connect(self.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.zoom_out)
-        self.btn_fit.clicked.connect(self.fit_to_preview)
         self.btn_autostr.clicked.connect(self.autostretch_preview)
 
-        # Keep all toolbar buttons together on the left
-        bar.addWidget(self.btn_zoom_in)
-        bar.addWidget(self.btn_zoom_out)
-        bar.addWidget(self.btn_fit)
         bar.addWidget(self.btn_autostr)
-        bar.addStretch(1)
 
         return bar
 
@@ -2411,7 +2406,7 @@ class ABEDialog(QDialog):
             vw, vh = max(1, vp.width()), max(1, vp.height())
             if iw == 0 or ih == 0:
                 return None
-            return max(0.05, min(min(vw / iw, vh / ih), 8.0))
+            return max(1e-6, min(vw / iw, vh / ih))
         except Exception:
             return None
 
@@ -3441,7 +3436,7 @@ class ABEDialog(QDialog):
                     ev.buttons() & Qt.MouseButton.LeftButton and (ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
                 ):
                     self._panning = True
-                    self._pan_last = ev.position().toPoint()
+                    self._pan_last = ev.globalPosition().toPoint()
                     self.preview_label.setCursor(Qt.CursorShape.ClosedHandCursor)
                     return True
 
@@ -3505,8 +3500,9 @@ class ABEDialog(QDialog):
 
             elif ev.type() == QEvent.Type.MouseMove:
                 if getattr(self, "_panning", False):
-                    pos = ev.position().toPoint()
-                    delta = pos - (self._pan_last or pos)
+                    # The label moves under the pointer as the scroll bars change.
+                    pos = ev.globalPosition().toPoint()
+                    delta = pos - self._pan_last
                     self._pan_last = pos
                     hsb = self.preview_scroll.horizontalScrollBar()
                     vsb = self.preview_scroll.verticalScrollBar()
@@ -3561,7 +3557,7 @@ class ABEDialog(QDialog):
         (a QPoint in viewport coordinates) stationary.
         """
         old_scale = float(self._preview_scale)
-        new_scale = max(0.05, min(old_scale * factor, 8.0))
+        new_scale = max(1e-6, min(old_scale * factor, max(8.0, old_scale)))
         if abs(new_scale - old_scale) < 1e-6:
             return
         factor = new_scale / old_scale
@@ -3594,6 +3590,11 @@ class ABEDialog(QDialog):
         vp = self.preview_scroll.viewport()
         self._zoom_at(0.8, vp.rect().center())
 
+    def _zoom_actual(self):
+        if self._preview_qimg is not None:
+            self._zoom_at(1.0 / self._preview_scale,
+                          self.preview_scroll.viewport().rect().center())
+
     def fit_to_preview(self, *, _prescaled=None) -> None:
         """Set scale so the image fits inside the viewport (keeps aspect)."""
         if self._preview_qimg is None:
@@ -3604,7 +3605,7 @@ class ABEDialog(QDialog):
         if iw == 0 or ih == 0:
             return
         scale = min(vw / iw, vh / ih)
-        self._preview_scale = max(0.05, min(scale, 8.0))
+        self._preview_scale = max(1e-6, scale)
         self._update_preview_scaled(_prescaled=_prescaled)
         self._redraw_overlay()
 

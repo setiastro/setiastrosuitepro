@@ -1,5 +1,6 @@
 #saspro/nbtorgb_stars.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
 
@@ -20,7 +21,6 @@ from PyQt6.QtGui import (
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
 
 from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturation_numba
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -407,17 +407,9 @@ class NBtoRGBStars(QWidget):
 
         tools = QHBoxLayout()
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
-        tools.addWidget(self.btn_zoom_in)
-        tools.addWidget(self.btn_zoom_out)
-        tools.addWidget(self.btn_fit)
+        zoom_position = tools, tools.count()
         tools.addStretch(1)
         right.addLayout(tools)
 
@@ -451,6 +443,17 @@ class NBtoRGBStars(QWidget):
         self.sld_sat.valueChanged.connect(lambda *_: None)
         self.setLayout(root)
         self.setMinimumSize(980, 640)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom,
+        )
 
     def _spinner_on(self, text: str = "Working…"):
         # optional: disable button to prevent re-entry
@@ -766,15 +769,16 @@ class NBtoRGBStars(QWidget):
         self.preview.setPixmap(scaled)
         self.preview.resize(scaled.size())
 
-    def _set_zoom(self, new_zoom: float):
-        self._zoom = max(self._min_zoom, min(self._max_zoom, new_zoom))
+    def _set_zoom(self, new_zoom: float, *, fitting=False):
+        self._zoom = max(1e-6, float(new_zoom)) if fitting else zoom_step(
+            self._zoom, new_zoom / self._zoom, self._min_zoom, self._max_zoom)
         self._update_preview_pixmap()
 
     def _zoom_at(self, factor: float = 1.25, anchor_vp: QPoint | None = None):
         if self._base_pm is None: return
 
         old_zoom = self._zoom
-        new_zoom = max(self._min_zoom, min(self._max_zoom, old_zoom * factor))
+        new_zoom = zoom_step(old_zoom, factor, self._min_zoom, self._max_zoom)
         ratio = new_zoom / max(1e-6, old_zoom)
 
         vp = self.scroll.viewport()
@@ -807,7 +811,7 @@ class NBtoRGBStars(QWidget):
         pm = self._base_pm.size()
         if pm.width() == 0 or pm.height() == 0: return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._set_zoom(max(self._min_zoom, min(self._max_zoom, k)))
+        self._set_zoom(k, fitting=True)
         self._center_scrollbars()
 
     def _center_scrollbars(self):

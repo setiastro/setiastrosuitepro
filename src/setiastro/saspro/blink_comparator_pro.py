@@ -2,6 +2,7 @@
 # thread safe version
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.main_helpers import non_blocking_sleep
 
 # ⬇️ keep your existing imports used by the code you pasted
@@ -55,7 +56,6 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
     ArtifactMapBuilder,
 )
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.help_support import make_help_button
@@ -3556,15 +3556,7 @@ class BlinkTab(QWidget):
         right_layout.setContentsMargins(0, 0, 0, 0)
 
         zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        self.zoom_in_btn.clicked.connect(self.zoom_in)
-        self.zoom_out_btn.clicked.connect(self.zoom_out)
-        self.fit_btn.clicked.connect(self.fit_to_preview)
-        zoom_controls_layout.addWidget(self.zoom_in_btn)
-        zoom_controls_layout.addWidget(self.zoom_out_btn)
-        zoom_controls_layout.addWidget(self.fit_btn)
+        zoom_position = zoom_controls_layout, zoom_controls_layout.count()
         zoom_controls_layout.addStretch(1)
 
         zoom_hint = QLabel(self.tr(
@@ -3674,6 +3666,21 @@ class BlinkTab(QWidget):
         )
         self.imagesChanged.connect(self._update_loaded_count_label)
         self._apply_button_palette()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            actual=lambda: (
+                self._set_auto_fit(False),
+                setattr(self, 'zoom_level', 1.0),
+                self.apply_zoom(),
+            ),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
+            scale=lambda: self.zoom_level,
+        )
 
     def _apply_button_palette(self):
         """
@@ -7360,7 +7367,7 @@ class BlinkTab(QWidget):
 
     def zoom_in(self):
         """Increase the zoom level and refresh the image."""
-        self.zoom_level = min(self.zoom_level * 1.2, 3.0)  # Cap at 3x
+        self.zoom_level = zoom_step(self.zoom_level, 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -7368,7 +7375,7 @@ class BlinkTab(QWidget):
 
     def zoom_out(self):
         """Decrease the zoom level and refresh the image."""
-        self.zoom_level = max(self.zoom_level / 1.2, 0.05)  # Cap at 0.2x
+        self.zoom_level = zoom_step(self.zoom_level, 1 / 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -8302,7 +8309,7 @@ class BlinkTab(QWidget):
             factor = step if dy > 0 else 1.0 / step
 
         old_zoom = float(self.zoom_level)
-        new_zoom = max(0.05, min(old_zoom * factor, 3.0))
+        new_zoom = zoom_step(old_zoom, factor, 0.05, 3.0)
 
         if abs(new_zoom - old_zoom) < 1e-6:
             event.accept()

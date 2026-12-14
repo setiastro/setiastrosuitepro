@@ -5,6 +5,7 @@
 #  All rights reserved.
 # ============================================================
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from typing import Optional
 import dataclasses
 import json
@@ -620,16 +621,18 @@ class _PreviewCanvas(QWidget):
         if dy == 0:
             return
         factor = 1.15 if dy > 0 else 1.0 / 1.15
+        self._zoom_around(factor, ev.position().toPoint())
+        ev.accept()
+
+    def _zoom_around(self, factor, pos):
         old_zoom = self._zoom
-        self._zoom = max(0.05, min(32.0, self._zoom * factor))
+        self._zoom = zoom_step(self._zoom, factor, 1e-6, 32.0)
         self._fit_mode = False
-        pos = ev.position().toPoint()
         self._offset = QPoint(
             int(pos.x() - (pos.x() - self._offset.x()) * self._zoom / old_zoom),
             int(pos.y() - (pos.y() - self._offset.y()) * self._zoom / old_zoom),
         )
         self.update()
-        ev.accept()
 
     # ── keys ─────────────────────────────────────────────────
 
@@ -682,6 +685,16 @@ class _PreviewCanvas(QWidget):
             self._fit()
             self.update()
 
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+
+    def zoom_by(self, factor):
+        self._zoom_around(factor, self.rect().center())
+
+
 
 # ─────────────────────────────────────────────────────────────
 # Layers Preview Window
@@ -728,8 +741,6 @@ class LayersPreviewWindow(QDialog):
             "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits."))
         self.btn_split.toggled.connect(self._on_split_toggled)
 
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.setToolTip(self.tr("Reset zoom/pan to fit  (double-click preview also does this)"))
 
         self.btn_refresh = QPushButton(self.tr("⟳  Refresh"))
         self.btn_refresh.setToolTip(
@@ -742,7 +753,7 @@ class LayersPreviewWindow(QDialog):
         self.lbl_info.setStyleSheet("color: #888; font-size: 10px;")
 
         bar.addWidget(self.btn_split)
-        bar.addWidget(self.btn_fit)
+        zoom_position = bar, bar.count()
         bar.addWidget(self.btn_refresh)
         bar.addStretch(1)
         bar.addWidget(self.lbl_info)
@@ -755,7 +766,25 @@ class LayersPreviewWindow(QDialog):
         # ── canvas ───────────────────────────────────────────
         self.canvas = _PreviewCanvas(self)
         root.addWidget(self.canvas, 1)
-        self.btn_fit.clicked.connect(self.canvas.reset_view)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.canvas,
+            position=zoom_position,
+            zoom_in=lambda: self.canvas._zoom_around(
+                1.25,
+                self.canvas.rect().center(),
+            ),
+            zoom_out=lambda: self.canvas._zoom_around(
+                0.8,
+                self.canvas.rect().center(),
+            ),
+            actual=lambda: self._actual_preview_size(),
+            fit=self.canvas.reset_view,
+            scale=lambda: self.canvas._zoom,
+            native_middle=True,
+            auto_refit=False,
+        )
 
         # Enter must not "click" whichever button has focus.
         for b in self.findChildren(QPushButton):
@@ -766,6 +795,10 @@ class LayersPreviewWindow(QDialog):
         self._tf_orig: Optional[LayerTransform] = None   # put back on Cancel
         self._tf_cb = None                               # (t, final) -> None
         self._tf_split_was = True
+
+    def _actual_preview_size(self):
+        self.canvas._zoom_around(1.0 / max(self.canvas._zoom, 1e-9),
+                                 self.canvas.rect().center())
 
     # ── transform bar ────────────────────────────────────────
 

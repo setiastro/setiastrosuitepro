@@ -1,5 +1,6 @@
 #saspro/image_peeker_pro.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import math
 import re
@@ -31,7 +32,6 @@ from scipy.ndimage import zoom as _ndzoom
 
 import sep
 sep.set_extract_pixstack(20000000)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -103,20 +103,6 @@ class PreviewPane(QWidget):
         self.scroll_area.setMinimumSize(450, 450)
         self.scroll_area.viewport().installEventFilter(self)
 
-        # zoom controls
-        self.zoom_slider = QSlider(Qt.Orientation.Horizontal)
-        self.zoom_slider.setRange(1, 400)
-        self.zoom_slider.setValue(100)
-        self.zoom_slider.setToolTip(self.tr("Preview zoom, from 1% to 400%. The mouse wheel over the preview also zooms."))
-        self.zoom_slider.valueChanged.connect(self.on_zoom_changed)
-
-        self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        self.zoom_in_btn.clicked .connect(lambda: self.adjust_zoom(10))
-        self.zoom_out_btn.clicked.connect(lambda: self.adjust_zoom(-10))
-        self.fit_btn.clicked .connect(self.fit_to_view)        
-
         self.stretch_btn  = QPushButton(self.tr("AutoStretch"))
         self.stretch_btn.setToolTip(self.tr(
             "Brightens this preview so faint stars show; click again to turn it off. "
@@ -124,10 +110,7 @@ class PreviewPane(QWidget):
         self.stretch_btn.clicked.connect(self.toggle_stretch)
 
         zl = QHBoxLayout()
-        zl.addWidget(self.zoom_out_btn)
-        zl.addWidget(self.zoom_slider)
-        zl.addWidget(self.zoom_in_btn)
-        zl.addWidget(self.fit_btn)
+        zoom_position = zl, zl.count()
         zl.addWidget(self.stretch_btn)
 
         layout = QVBoxLayout(self)
@@ -135,6 +118,17 @@ class PreviewPane(QWidget):
         layout.addLayout(zl)
 
         self.fit_to_view()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_preview_zoom(1.0),
+            zoom_out=lambda: self.adjust_zoom(-10),
+            zoom_in=lambda: self.adjust_zoom(10),
+            fit=self.fit_to_view,
+            scale=lambda: self.zoom_factor,
+        )
 
     def load_qimage(self, img: QImage, source_float: np.ndarray | None = None):
         """
@@ -153,7 +147,6 @@ class PreviewPane(QWidget):
         self.stretched_image  = None
         self.is_autostretched = False
         self.zoom_factor      = 1.0
-        self.zoom_slider.setValue(100)
         self._update_display()
 
     def set_overlay(self, overlays):
@@ -256,13 +249,12 @@ class PreviewPane(QWidget):
         else:
             raise ValueError(f"Cannot convert array of shape {arr.shape} to QImage")
 
-    def on_zoom_changed(self, val):
-        self.zoom_factor = val/100
+    def _set_preview_zoom(self, scale):
+        self.zoom_factor = max(1e-6, min(4.0, scale))
         self._update_display()
 
     def adjust_zoom(self, delta):
-        v = self.zoom_slider.value() + delta
-        self.zoom_slider.setValue(min(max(v,1),400))
+        self._set_preview_zoom(self.zoom_factor + delta / 100.0)
 
     def fit_to_view(self):
         if not self.original_image:
@@ -270,9 +262,7 @@ class PreviewPane(QWidget):
         avail = self.scroll_area.viewport().size()
         iw, ih = self.original_image.width(), self.original_image.height()
         f = min(avail.width()/iw, avail.height()/ih)
-        self.zoom_factor = f
-        self.zoom_slider.setValue(int(f*100))
-        self._update_display()
+        self._set_preview_zoom(f)
 
     def _update_display(self):
         """
@@ -351,10 +341,6 @@ class PreviewPane(QWidget):
                 return True
 
             elif evt.type() == QEvent.Type.Wheel:
-                # _SASPRO_STRENGTH_WHEEL: zoom about the pointer, so the pixel under the
-                # cursor stays under the cursor. Driving the slider keeps the
-                # two controls from disagreeing; signals are blocked so the
-                # display is updated once, after the new zoom is in place.
                 try:
                     dy = evt.angleDelta().y()
                     if dy == 0:
@@ -372,11 +358,7 @@ class PreviewPane(QWidget):
                     # Point of the IMAGE currently under the cursor.
                     ix = (hb.value() + pos.x()) / old
                     iy = (vb.value() + pos.y()) / old
-                    blocked = self.zoom_slider.blockSignals(True)
-                    self.zoom_slider.setValue(int(round(new * 100)))
-                    self.zoom_slider.blockSignals(blocked)
-                    self.zoom_factor = new
-                    self._update_display()
+                    self._set_preview_zoom(new)
                     hb.setValue(int(round(ix * new - pos.x())))
                     vb.setValue(int(round(iy * new - pos.y())))
                 except Exception:
@@ -4320,13 +4302,9 @@ class SurfaceDialog(QDialog):
             if arr is None:
                 return
             pane = self._view
-            z = getattr(pane, "zoom_factor", 1.0)
+            scale = pane.zoom_factor
             pane.load_numpy(arr)
-            try:
-                pane.zoom_factor = z
-                pane.zoom_slider.setValue(int(round(z * 100)))
-            except Exception:
-                pane.fit_to_view()
+            pane._set_preview_zoom(scale)
             self._btn_toggle.setText(
                 self.tr("Show heatmap") if on else self.tr("Show axis ticks"))
         except Exception as exc:

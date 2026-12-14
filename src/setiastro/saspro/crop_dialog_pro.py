@@ -1,6 +1,7 @@
 #saspro/crop_dialog_pro.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import os
 import sys
@@ -22,7 +23,6 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.wcs_update import update_wcs_after_crop
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import get_icon_path
@@ -1874,12 +1874,7 @@ class CropDialogPro(QDialog):
 
         zoom_row = QHBoxLayout()
         zoom_row.addStretch(1)
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom 100%"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_100, self.btn_zoom_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         main.addLayout(zoom_row)
 
@@ -1898,10 +1893,6 @@ class CropDialogPro(QDialog):
         dim_row.addStretch(1)
         main.addLayout(dim_row)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_100.clicked.connect(self._zoom_reset_100)
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         # buttons row
         btn_row = QHBoxLayout()
@@ -2002,6 +1993,17 @@ class CropDialogPro(QDialog):
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
         self._load_guide_settings()                 # after the snapshot
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self._zoom_by(1 / 1.25),
+            zoom_in=lambda: self._zoom_by(1.25),
+            actual=self._zoom_reset_100,
+            fit=self._fit_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
+
     def _reset_to_factory(self):
         restore_controls(self._factory)
         if self._guide_orient:
@@ -2072,6 +2074,7 @@ class CropDialogPro(QDialog):
                 txt = self.tr("x {0}  y {1}").format(int(x), int(y))
         self.lbl_cursor.setText(txt)
         self.view.set_ruler_mark(scene_pt)
+
 
     # =========================================================================
     # Overlap panel integration
@@ -2549,8 +2552,9 @@ class CropDialogPro(QDialog):
         self._apply_zoom_transform()
 
     def _zoom_by(self, factor: float):
+        self._zoom = abs(self.view.transform().m11())
         self._fit_mode = False
-        newz = min(16.0, max(0.05, self._zoom * float(factor)))
+        newz = zoom_step(self._zoom, float(factor), 0.05, 16.0)
         if abs(newz - self._zoom) < 1e-4: return
         self._zoom = newz
         self._apply_zoom_transform()

@@ -1,5 +1,6 @@
 #saspro/frequency_separation.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
 from setiastro.saspro.help_support import make_help_button
@@ -162,7 +163,6 @@ from PyQt6.QtGui import (
 
 from .doc_manager import ImageDocument  # add this import
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1072,16 +1072,8 @@ class FrequencySeperationTab(QWidget):
         top_row = QHBoxLayout()
         top_row.addStretch(1)
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In (Mouse Wheel Up)"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out (Mouse Wheel Down)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit image to preview area"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at_pair(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at_pair(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
-        top_row.addWidget(self.btn_zoom_in)
-        top_row.addWidget(self.btn_zoom_out)
-        top_row.addWidget(self.btn_fit)
+        zoom_position = top_row, top_row.count()
 
 
         right.addLayout(top_row)
@@ -1129,6 +1121,23 @@ class FrequencySeperationTab(QWidget):
             for w in widgets:
                 install_view_drop(
                     w, lambda dv, which=which: self._load_component_from_doc(which, dv.base))
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scrollLF.viewport(),
+            position=zoom_position,
+            actual=lambda: self._zoom_at_pair(
+                1.0 / max(self.zoom_factor, 1e-09),
+            ),
+            zoom_out=lambda: self._zoom_at_pair(0.8),
+            zoom_in=lambda: self._zoom_at_pair(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self.zoom_factor,
+        )
+        self.scrollLF.viewport().pan_by = lambda delta: self._move_scrolls(
+            self.scrollLF, self.scrollHF, delta)
+        self.scrollHF.viewport().pan_by = lambda delta: self._move_scrolls(
+            self.scrollHF, self.scrollLF, delta)
+        self.zoom_bar.watch_viewport(self.scrollHF.viewport())
 
     def _try_autoload_active(self) -> bool:
         # 1) DocManager paths
@@ -2148,7 +2157,7 @@ class FrequencySeperationTab(QWidget):
             return
 
         old = self.zoom_factor
-        new = max(0.05, min(8.0, old * factor))
+        new = zoom_step(old, factor, 1e-6, 8.0)
         ratio = new / max(1e-6, old)
 
         def _center(sc):
@@ -2194,7 +2203,10 @@ class FrequencySeperationTab(QWidget):
         if base_w is None:
             return
         vpw = min(self.scrollHF.viewport().width(), self.scrollLF.viewport().width())
-        self.zoom_factor = max(0.05, min(8.0, vpw / float(base_w)))
+        vph = min(self.scrollHF.viewport().height(),
+                  self.scrollLF.viewport().height())
+        self.zoom_factor = max(
+            1e-6, min(vpw / float(base_w), vph / float(base_h)))
         self._update_previews()
 
     # --------------- pushing to new views ---------------

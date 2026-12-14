@@ -1,6 +1,7 @@
 #saspro/narrowbandintegration.py
 
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 try:
@@ -16,15 +17,6 @@ from PyQt6.QtWidgets import (
     QScrollArea, QFrame, QSplitter, QSizePolicy, QCheckBox, QLineEdit,
     QInputDialog, QSlider
 )
-
-try:
-    from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-except Exception:
-    def themed_toolbtn(name, tooltip=""):
-        btn = QPushButton(name)
-        btn.setToolTip(tooltip)
-        btn.setFixedSize(28, 28)
-        return btn
 
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -976,21 +968,10 @@ class NarrowbandIntegrationDialog(QDialog):
         right.setSpacing(6)
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_1)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         lbl_help = QLabel(self.tr("🖱️  <b>Drag</b>: pan  &nbsp;•&nbsp;  <b>Wheel</b>: zoom"))
         lbl_help.setTextFormat(Qt.TextFormat.RichText)
@@ -1023,6 +1004,24 @@ class NarrowbandIntegrationDialog(QDialog):
             self.setMaximumHeight(max_h)
         except Exception:
             self.resize(1100, 720)
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_cached_result_pm', None),
+                getattr(self.cmb_rgb.currentData(), 'image', None),
+            )
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # -----------------------------------------------------------------------
     # Dynamic filter management
@@ -1326,7 +1325,11 @@ class NarrowbandIntegrationDialog(QDialog):
 
     def _apply_zoom(self, new_zoom: float, anchor_label_pos=None):
         old_zoom = self._zoom
-        new_zoom = max(0.05, min(16.0, float(new_zoom)))
+        ratio = preview_ratio(
+            self._cached_result_pm,
+            getattr(self.cmb_rgb.currentData(), 'image', None),
+        )
+        new_zoom = max(1e-6, min(16.0 / ratio, float(new_zoom)))
         if abs(new_zoom - old_zoom) < 1e-6:
             return
         sx, sy, _, _ = self._current_scroll()

@@ -1,5 +1,6 @@
 #saspro/wavescale_hdr.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import numpy as np
 
@@ -13,7 +14,6 @@ from PyQt6.QtWidgets import (
 
 # Import centralized widget
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 # Import shared wavelet utilities
@@ -393,7 +393,7 @@ class WaveScaleHDRDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(self.tr("Drag to pan; mouse wheel to zoom."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
 
@@ -511,14 +511,7 @@ class WaveScaleHDRDialogPro(QDialog):
 
         # ↓ NEW: zoom controls
         zoom_row = QHBoxLayout()
-        self.btn_zoom_in  = QPushButton(self.tr("Zoom In"))
-        self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit      = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zoom_in.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
-        self.btn_zoom_out.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         form.addRow(zoom_row)
 
         #sasprogress group (unchanged)
@@ -591,9 +584,6 @@ class WaveScaleHDRDialogPro(QDialog):
         self.btn_reset.clicked.connect(self._reset)
         self.btn_toggle.clicked.connect(self._toggle)
 
-        self.btn_zoom_in.clicked.connect(self.view.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.view.zoom_out)
-        self.btn_fit.clicked.connect(lambda: self.view.fit_item(self.pix))
 
         # ── Mask shown immediately ───────────────────────────────────────────
         # L from the original (Lab), the initial mask and the original's display
@@ -611,6 +601,17 @@ class WaveScaleHDRDialogPro(QDialog):
 
         # show initial mask (and the image) as soon as the job is done
         self._update_mask_from_gamma()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=self.view.reset_zoom,
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_item(self.pix),
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def apply_preset(self, p: dict):
         # sliders are integer; map floats to their scales
