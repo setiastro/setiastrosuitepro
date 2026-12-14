@@ -35,6 +35,7 @@ from setiastro.saspro.help_support import make_help_button
 # Patch revision marker — used by the patcher for idempotency. Do not remove.
 _SASPRO_CLAHE_UI_REV = 4
 
+from setiastro.saspro.widgets.hold_preview import HoldPreview
 from setiastro.saspro.tool_cores.clahe import (   # noqa: F401  (the computation moved to the core)
     DEFAULT_PRECISION, _LEVELS, _clahe16_luts, _clahe16_rows, _clahe16_cap, _split, _clahe16,
     _clahe_plane, apply_clahe, tile_grid_from_px, resolve_grid_from_preset, preset_precision,
@@ -450,7 +451,7 @@ class CLAHEDialogPro(QDialog):
 
         self.btn_hold = QToolButton()
         self.btn_hold.setText(self.tr("Hold to compare"))
-        self.btn_hold.setToolTip(self.tr("Press and hold (or hold Space) to peek at the original"))
+        self.btn_hold.setToolTip(self.tr("Press and hold (or hold Space in the preview) to peek at the original"))
         self.btn_hold.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.btn_hold.pressed.connect(lambda: self._set_hold(True))
         self.btn_hold.released.connect(lambda: self._set_hold(False))
@@ -492,6 +493,9 @@ class CLAHEDialogPro(QDialog):
             "Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. "
             "Hold Space to see the original."))
         self.scene.addItem(self.pix)
+        self._hold_sbs = QGraphicsPixmapItem()
+        self._hold_sbs.setVisible(False)
+        self.scene.addItem(self._hold_sbs)
 
         self._clip = QGraphicsRectItem()
         self._clip.setPen(QPen(Qt.PenStyle.NoPen))
@@ -531,6 +535,9 @@ class CLAHEDialogPro(QDialog):
             _it.setVisible(False)
 
         self.view.viewport().installEventFilter(self)
+        self._keyboard_hold = HoldPreview(
+            self, self.view, self._set_hold, lambda: self._pm_before is not None
+        )
         v.addWidget(self.view, 1)
 
         z = QHBoxLayout()
@@ -675,6 +682,7 @@ class CLAHEDialogPro(QDialog):
         """Drop full-frame orig/preview buffers and pixmaps on close."""
         if getattr(self, "_memory_released", False):
             return
+        self._keyboard_hold.release()
         self._memory_released = True
         # The dialog is only deleted when control gets back to the event loop
         # it was closed in; a modal loop running first lets a pending preview
@@ -917,7 +925,7 @@ class CLAHEDialogPro(QDialog):
         if self._pm_before is None:
             return
         smooth = self._view_scale() < 0.999
-        for it in (self.pix, self._pix_after):
+        for it in (self.pix, self._pix_after, self._hold_sbs):
             it.setTransform(QTransform())
             it.setTransformationMode(Qt.TransformationMode.SmoothTransformation if smooth
                                      else Qt.TransformationMode.FastTransformation)
@@ -949,10 +957,17 @@ class CLAHEDialogPro(QDialog):
         else:
             self.pix.setPixmap(self._pm_before)
 
+        hold_sbs = self._hold_before and self.grp_mode.checkedId() == _MODE_SBS
+        self._hold_sbs.setVisible(hold_sbs)
+        self._hold_sbs.setPixmap(self._pm_before if hold_sbs else QPixmap())
+        if hold_sbs:
+            self._hold_sbs.setPos(self._pm_before.width() + 4, 0)
         self._apply_layer_transform()
         for it in (self._clip, self._divider, self._divider_bg, self._grip):
             it.setVisible(split)
         rect = self.pix.sceneBoundingRect()
+        if hold_sbs:
+            rect = rect.united(self._hold_sbs.sceneBoundingRect())
         if rect != self.scene.sceneRect():
             self.scene.setSceneRect(rect)
         if split:
@@ -1053,16 +1068,6 @@ class CLAHEDialogPro(QDialog):
             return
         self._hold_before = on
         self._compose_and_show()
-
-    def keyPressEvent(self, ev):
-        if ev.key() == Qt.Key.Key_Space and not ev.isAutoRepeat():
-            self._set_hold(True); ev.accept(); return
-        super().keyPressEvent(ev)
-
-    def keyReleaseEvent(self, ev):
-        if ev.key() == Qt.Key.Key_Space and not ev.isAutoRepeat():
-            self._set_hold(False); ev.accept(); return
-        super().keyReleaseEvent(ev)
 
     def eventFilter(self, obj, ev):
         """Drag the split divider directly in the preview.
@@ -1180,6 +1185,7 @@ class CLAHEDialogPro(QDialog):
 
     def _rebind_doc(self, doc):
         """Point the dialog at doc and rebuild every preview cache."""
+        self._keyboard_hold.release()
         prev_hw = self._full_hw()
         self.doc = doc
         self.orig = np.clip(np.asarray(doc.image, dtype=np.float32), 0.0, 1.0)

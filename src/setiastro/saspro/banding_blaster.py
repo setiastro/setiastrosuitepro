@@ -500,6 +500,7 @@ class BandingBlasterDialog(QDialog):
             return
         if getattr(doc, "image", None) is None:
             return
+        self._cmp.set_before(None)
         self.doc = doc
         self._offsets = None
         self._stretch = None
