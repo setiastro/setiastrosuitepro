@@ -45,7 +45,7 @@ from scipy.interpolate import RBFInterpolator
 from .doc_manager import ImageDocument
 from setiastro.saspro.legacy.numba_utils import build_poly_terms, evaluate_polynomial
 from .autostretch import autostretch as hard_autostretch
-from .widgets.hold_preview import HoldPreview
+from .widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.abe_multiscale_gradient import multiscale_gradient_correct
@@ -1144,7 +1144,7 @@ class ABEDialog(QDialog):
         self.preview_label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setMinimumSize(QSize(480, 360))
         self.preview_label.setScaledContents(False)
-        self.preview_label.setToolTip(self.tr("Hold Space to compare after rendering a preview."))
+        self.preview_label.setToolTip(compare_hint())
         self.preview_scroll = QScrollArea()
         self.preview_scroll.setWidgetResizable(False)
         self.preview_scroll.setWidget(self.preview_label)

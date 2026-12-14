@@ -48,6 +48,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.psf_utils import detect_stars_waterfall, median_star_stamp
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import compare_hint
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
@@ -524,8 +525,8 @@ class ConvoDeconvoDialog(QDialog):
 
         self.scene = QGraphicsScene()
         self.view = InteractiveGraphicsView(self.scene)
-        self.view.setToolTip(self.tr("Wheel to zoom (hold Ctrl for faster), drag to pan. For Larson-Sekanina, "
-                                     "hold Shift and click the comet nucleus to set the center."))
+        self.view.setToolTip(compare_hint(self.tr("Wheel to zoom (hold Ctrl for faster), drag to pan. For Larson-Sekanina, "
+                                     "hold Shift and click the comet nucleus to set the center.")))
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.pixmap_item = QGraphicsPixmapItem(); self.scene.addItem(self.pixmap_item)

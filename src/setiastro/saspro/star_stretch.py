@@ -13,7 +13,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 # Shared utilities
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import starstretch_path
 from setiastro.saspro.help_support import make_help_button
@@ -301,10 +301,10 @@ class StarStretchDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        self.scroll.viewport().setToolTip(self.tr(
+        self.scroll.viewport().setToolTip(compare_hint(self.tr(
             "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
             "drag with the left button to pan."
-        ))
+        )))
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.label)

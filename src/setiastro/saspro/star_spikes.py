@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushBut
 
 from PyQt6.QtGui import QPixmap, QImage, QPainter
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
@@ -339,8 +339,8 @@ class StarSpikesDialogPro(QDialog):
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.view.setMinimumSize(600, 450)
-        self.view.setToolTip(self.tr(
-            "Result of Generate Spikes. Drag to pan; zoom with the buttons above."))
+        self.view.setToolTip(compare_hint(self.tr(
+            "Result of Generate Spikes. Drag to pan; zoom with the buttons above.")))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         self._comparison = CachedComparison(

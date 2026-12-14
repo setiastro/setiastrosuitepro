@@ -11,7 +11,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
 from PyQt6.QtWidgets import QProgressDialog, QApplication
 from .doc_manager import ImageDocument
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
     stretch_mono_image,
@@ -451,10 +451,10 @@ class StatisticalStretchDialog(QDialog):
         self._comparison = HoldPreview(
             self, self.preview_scroll, self._show_before, self._can_compare
         )
-        self.preview_scroll.viewport().setToolTip(self.tr(
+        self.preview_scroll.viewport().setToolTip(compare_hint(self.tr(
             "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
-            "drag with the left or middle button to pan. Hold Space to compare."
-        ))
+            "drag with the left or middle button to pan."
+        )))
 
         # Zoom buttons
         zoom_row = QHBoxLayout()

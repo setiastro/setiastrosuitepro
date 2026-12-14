@@ -34,7 +34,7 @@ from .curve_editor_pro import (
     StretchCurveView,
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -863,9 +863,9 @@ class GhsDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Double-click or Ctrl+click a pixel to set the pivot (SP) to its brightness. "
-            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram."))
+            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram.")))
         self.editor.canvas.setToolTip(self.tr(
             "Histogram before (faint) and after (bright) the stretch, with the curve drawn over it. "
             "Double-click or Ctrl+click to set the pivot (SP) there; scroll to zoom the horizontal axis."))

@@ -18,7 +18,7 @@ try:
 except Exception:
     cv2 = None
 
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
@@ -850,8 +850,8 @@ class FXDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        self.scroll.setToolTip(self.tr(
-            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor."))
+        self.scroll.setToolTip(compare_hint(self.tr(
+            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor.")))
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.preview_lbl)
         self._comparison = CachedComparison(

@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtWidgets import QSizePolicy
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1113,11 +1113,11 @@ class SelectiveColorCorrection(QDialog):
         vp.setMouseTracking(True)
         vp.installEventFilter(self)
 
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Click to read the hue under the cursor; Shift+click selects that hue "
             "±15°. Alt+drag draws a region that limits the mask. Ctrl+drag pans; "
             "the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are Cmd/Option on a Mac."
-        ))
+        )))
         self.btn_zoom_in.setToolTip(self.tr("Zoom in (centers view)"))
         self.btn_zoom_out.setToolTip(self.tr("Zoom out (centers view)"))
         self.btn_zoom_1.setToolTip(self.tr("Reset zoom to 1:1"))

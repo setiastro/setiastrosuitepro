@@ -11,11 +11,19 @@ the original at the same zoom, pan and display stretch.
   show_before(bool) callback, check .held in the normal redraw path so zoom
   changes during the hold keep the original, and call release() before
   replacing the source image.
+
+Wrap the preview's tooltip in compare_hint() so users can discover it.
 """
 
-from PyQt6.QtCore import QEvent, QObject, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, QObject, Qt
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import QApplication
+
+
+def compare_hint(tooltip=""):
+    """Return tooltip with the translated "Hold Space to compare." hint added."""
+    hint = QCoreApplication.translate("HoldPreview", "Hold Space to compare.")
+    return f"{tooltip} {hint}" if tooltip else hint
 
 
 class HoldPreview(QObject):

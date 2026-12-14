@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtWidgets import QSizePolicy
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -1043,11 +1043,11 @@ class SelectiveLuminanceCorrection(QDialog):
 
         self.lbl_preview.setMouseTracking(True)
         self.lbl_preview.installEventFilter(self)
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Click to read the brightness under the cursor; Shift+click selects that "
             "brightness ±0.05. Alt+drag draws a region that limits the mask. "
             "Ctrl+drag pans; the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are "
-            "Cmd/Option on a Mac."))
+            "Cmd/Option on a Mac.")))
 
         # Luminance readout
         self.lbl_lum_readout = QLabel(self.tr("Picked luminance: —"))

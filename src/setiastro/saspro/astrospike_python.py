@@ -18,7 +18,7 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 # DATA TYPES
 # =============================================================================
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 @dataclass
 class Color:
@@ -1328,9 +1328,9 @@ class AstroSpikeWindow(QDialog):
         self.canvas.set_image(self.qimage)
         self.canvas.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.canvas.setMinimumSize(100, 100) 
-        self.canvas.setToolTip(self.tr(
+        self.canvas.setToolTip(compare_hint(self.tr(
             "Mouse wheel: zoom at the cursor. Left button: pan, add a star or erase, depending "
-            "on the tool picked above."))
+            "on the tool picked above.")))
         content_layout.addWidget(self.canvas, stretch=1)
         
         # Connect Zoom

@@ -587,6 +587,7 @@ class RecombineLuminanceDialog(QDialog):
     # ── UI ──────────────────────────────────────────────────────────────
     def _build_ui(self):
         from setiastro.saspro.widgets.before_after import BeforeAfterCompare
+        from setiastro.saspro.widgets.hold_preview import compare_hint
         from setiastro.saspro.widgets.factory_reset import make_reset_button, snapshot_controls
         from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
@@ -596,8 +597,8 @@ class RecombineLuminanceDialog(QDialog):
         left = QVBoxLayout()
         self.scene = QGraphicsScene(self)
         self.view = _PreviewView(self.scene, self)
-        hint = self.tr("Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, "
-                       "drag the divider line.")
+        hint = compare_hint(self.tr("Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, "
+                                    "drag the divider line."))
         self._pix_base = QGraphicsPixmapItem()
         self._pix_base.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
         self._pix_roi = QGraphicsPixmapItem()

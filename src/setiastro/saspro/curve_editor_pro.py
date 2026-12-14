@@ -23,7 +23,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 
@@ -1916,10 +1916,10 @@ class CurvesDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Hover to see a pixel's values and where it sits on the curve. Double-click a pixel to add "
             "a curve point at its level. Drag to pan; scroll to zoom (hold Ctrl, Cmd on a Mac, for "
-            "bigger steps). Hold Space to compare."))
+            "bigger steps).")))
         self.scroll.setWidget(self.label)
         self._before_pix = None
         self._comparison = HoldPreview(

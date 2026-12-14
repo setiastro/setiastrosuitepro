@@ -12,7 +12,7 @@ from PyQt6.QtGui import QPixmap, QImage, QIcon
 
 # Shared utilities (same helpers Star Stretch relies on)
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -367,7 +367,7 @@ class RemovePedestalDialog(QDialog):
         self.scroll.viewport().installEventFilter(self)
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.label.setToolTip(self.tr("Preview of the result. Mouse wheel zooms, drag pans."))
+        self.label.setToolTip(compare_hint(self.tr("Preview of the result. Mouse wheel zooms, drag pans.")))
         self.scroll.setWidget(self.label)
         self._comparison = CachedComparison(
             self, self.scroll, self._comparison_before_image, self._apply_zoom,

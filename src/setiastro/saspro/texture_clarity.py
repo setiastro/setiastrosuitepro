@@ -14,7 +14,7 @@ try:
 except Exception:
     cv2 = None
 
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc,
@@ -366,7 +366,7 @@ class TextureClarityDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        _pv_tip = self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor.")
+        _pv_tip = compare_hint(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
         self.scroll.viewport().setToolTip(_pv_tip)
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setToolTip(_pv_tip)

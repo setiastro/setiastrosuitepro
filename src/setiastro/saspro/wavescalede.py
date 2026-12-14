@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
     QMessageBox, QProgressBar, QMainWindow
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -263,7 +263,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(compare_hint(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor.")))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         self._comparison = HoldPreview(

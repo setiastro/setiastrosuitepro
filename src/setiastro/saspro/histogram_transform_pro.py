@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 
 
 from setiastro.saspro.histogram_transform_math import (  # noqa: F401  (Qt-free math, kept importable from here)
@@ -617,9 +617,9 @@ class HistogramTransformDialogPro(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold "
-            "Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above."))
+            "Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.")))
         self.scroll.setWidget(self.lbl_preview)
         self._comparison = CachedComparison(
             self, self.scroll, lambda: _to_pixmap(self._preview_base), self._apply_zoom,

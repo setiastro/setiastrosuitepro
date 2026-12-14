@@ -729,8 +729,8 @@ class LayersPreviewWindow(QDialog):
         self.btn_split.setChecked(True)
         self.btn_split.setToolTip(self.tr(
             "Show the base image left of the line and the layered result right of it; drag the "
-            "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits. "
-            "Hold Space in the preview to see the base image."))
+            "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits.")
+            + " " + self.tr("Hold Space in the preview to see the base image."))
         self.btn_split.toggled.connect(self._on_split_toggled)
 
         self.btn_fit = QPushButton(self.tr("Fit"))

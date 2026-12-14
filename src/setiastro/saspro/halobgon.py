@@ -23,7 +23,7 @@ except Exception:
 from setiastro.saspro.tool_cores.halo_b_gon import (  # noqa: F401
     compute_halo_b_gon, _halo_prep, _halo_f32, _HALO_GAMMAS)
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-from setiastro.saspro.widgets.hold_preview import CachedComparison
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
@@ -266,7 +266,7 @@ class HaloBGonDialogPro(QDialog):
             source_key=lambda: (self._pv_result[0],),
             can_compare=lambda: (self._pv_result is not None
                                  and self._pv_result[0] is self.orig))
-        self.view.setToolTip(self.tr("Preview of the result. Drag to pan; Ctrl+mouse wheel zooms."))
+        self.view.setToolTip(compare_hint(self.tr("Preview of the result. Drag to pan; Ctrl+mouse wheel zooms.")))
         v.addWidget(self.view, 1)
 
         # Buttons (themed)
