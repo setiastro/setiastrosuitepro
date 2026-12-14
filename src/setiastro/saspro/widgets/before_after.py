@@ -32,8 +32,8 @@ from PyQt6.QtWidgets import (
     QLabel, QSlider, QToolButton, QWidget,
 )
 
-
 from .hold_preview import HoldPreview
+
 
 # ---------------------------------------------------------------------------
 # Display stretch shared by both sides of a comparison

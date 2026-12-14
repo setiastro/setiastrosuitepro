@@ -624,7 +624,7 @@ class HistogramTransformDialogPro(QDialog):
         self._comparison = CachedComparison(
             self, self.scroll, lambda: _to_pixmap(self._preview_base), self._apply_zoom,
             source_key=lambda: (self._preview_base,),
-            can_compare=lambda: getattr(self, "_preview_base", None) is not None,
+            can_compare=lambda: self._preview_base is not None,
             surfaces=(self.lbl_preview,))
         right.addWidget(self.scroll, 1)
 
@@ -906,8 +906,7 @@ class HistogramTransformDialogPro(QDialog):
         self._img = img
         self._base = _ensure_rgb01(img)
 
-        if getattr(self, "_comparison", None) is not None:
-            self._comparison.invalidate()
+        self._comparison.invalidate()
         self._preview_base = self._make_preview_base(self._base)
 
         # Cache ORIGINAL RGB histograms once

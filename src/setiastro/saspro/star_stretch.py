@@ -309,6 +309,7 @@ class StarStretchDialog(QDialog):
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.label)
         self._preview_src = None      # source array of the shown result
+        self._job_src = None          # source array of the running preview job
         self._comparison = CachedComparison(
             self, self.scroll,
             lambda: _as_qimage_rgb8(_to_float01(self._preview_src)),
@@ -472,7 +473,7 @@ class StarStretchDialog(QDialog):
     def _on_preview_ready(self, out: np.ndarray, qimg=None):
         out_masked = self._blend_with_mask(out)
         self._preview = out_masked
-        self._preview_src = getattr(self, "_job_src", None)
+        self._preview_src = self._job_src
 
         # Did the controls move while this was computing?
         try:

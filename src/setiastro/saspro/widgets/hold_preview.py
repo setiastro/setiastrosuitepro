@@ -1,4 +1,17 @@
-"""Focus-scoped hold-Space input for tool previews."""
+"""Focus-scoped hold-Space Before/After comparison for tool previews.
+
+Add it to a tool that previews an edit of the open image; Space then shows
+the original at the same zoom, pan and display stretch.
+
+* The renderer draws one QImage/QPixmap: use CachedComparison. Pass every
+  result through image(result) before scaling it, or, with item=, call
+  show(result) instead of item.setPixmap(result). Call invalidate() when the
+  tool switches to another document or source image.
+* The renderer draws the pair itself: use HoldPreview with a
+  show_before(bool) callback, check .held in the normal redraw path so zoom
+  changes during the hold keep the original, and call release() before
+  replacing the source image.
+"""
 
 from PyQt6.QtCore import QEvent, QObject, Qt
 from PyQt6.QtGui import QImage, QPixmap
