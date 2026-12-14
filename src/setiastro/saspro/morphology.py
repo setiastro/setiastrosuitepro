@@ -18,6 +18,7 @@ from setiastro.saspro.widgets.image_utils import (
     blend_with_mask as _blend_with_mask
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 
@@ -167,6 +168,11 @@ class MorphologyDialogPro(QDialog):
         self.view.setToolTip(self.tr("Live preview. Drag to pan; Ctrl+wheel to zoom at the cursor."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
+        self._comparison = CachedComparison(
+            self, self.view, lambda: _qimage_from_u8(_to_u8(_morph_base(self._pv_result[0]))),
+            item=self.pix, source_key=lambda: (self._pv_result[0],),
+            can_compare=lambda: (self._pv_result is not None
+                                 and self._pv_result[0] is self.orig))
         v.addWidget(self.view, 1)
 
         # ---- Zoom bar (themed) ----
@@ -232,14 +238,14 @@ class MorphologyDialogPro(QDialog):
     def _debounce(self): self._timer.start(200)
 
     def _show_u8(self, u8: np.ndarray):
-        self.pix.setPixmap(QPixmap.fromImage(_qimage_from_u8(u8)))
+        self._comparison.show(QPixmap.fromImage(_qimage_from_u8(u8)))
         self.scene.setSceneRect(self.pix.boundingRect())
 
     def _set_pix(self, rgb):
         arr = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
         h, w, _ = arr.shape
         q = QImage(arr.data, w, h, 3*w, QImage.Format.Format_RGB888)
-        self.pix.setPixmap(QPixmap.fromImage(q))
+        self._comparison.show(QPixmap.fromImage(q))
         self.scene.setSceneRect(self.pix.boundingRect())
 
     def _params(self):
@@ -318,7 +324,7 @@ class MorphologyDialogPro(QDialog):
             QMessageBox.warning(self, self.tr("Morphology"), self.tr("Preview failed:\n{0}").format(res['error']))
             return
         self._pv_result = (res["orig"], res["key"], res["out"])
-        self.pix.setPixmap(QPixmap.fromImage(res["qimg"]))
+        self._comparison.show(QPixmap.fromImage(res["qimg"]))
         self.scene.setSceneRect(self.pix.boundingRect())
         if self._pv_fit:
             self._pv_fit = False
@@ -400,6 +406,7 @@ class MorphologyDialogPro(QDialog):
                 new_doc = main._active_doc()
                 if new_doc is not None and new_doc is not self.doc:
                     self.doc = new_doc
+                    self._comparison.invalidate()
                     # Refresh preview for new document
                     self.orig = np.clip(np.asarray(new_doc.image, dtype=np.float32), 0.0, 1.0)
                     self._pv_result = None

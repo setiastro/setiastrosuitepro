@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtWidgets import QSizePolicy
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import HoldPreview
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -1029,6 +1030,11 @@ class SelectiveLuminanceCorrection(QDialog):
         self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.lbl_preview.setMinimumSize(10, 10)
         self.scroll.setWidget(self.lbl_preview)
+        self._comparison = HoldPreview(
+            self, self.scroll, lambda _before: self._update_preview_pixmap(),
+            lambda: getattr(self, "_last_base", None) is not None
+                    and self.cb_live.isChecked(),
+            surfaces=(self.lbl_preview,))
         right.addWidget(self.scroll, 1)
 
         vp = self.scroll.viewport()
@@ -1648,8 +1654,12 @@ class SelectiveLuminanceCorrection(QDialog):
 
         base = self._last_base
         mask = getattr(self, "_mask", np.zeros(base.shape[:2], np.float32))
+        before = self._comparison.held
 
-        if self.cb_live.isChecked():
+        if before:
+            # Hold-Space comparison: the untouched preview base, no overlays.
+            out = _ensure_rgb01(base)
+        elif self.cb_live.isChecked():
             out = _apply_selective_adjustments(
                 base, mask,
                 cyan=float(self.ds_c.value()),
@@ -1671,7 +1681,7 @@ class SelectiveLuminanceCorrection(QDialog):
         else:
             out = _ensure_rgb01(base)
 
-        if self.cb_show_mask.isChecked():
+        if self.cb_show_mask.isChecked() and not before:
             show = self._overlay_mask(out, mask * float(self.ds_int.value()))
         else:
             show = out
@@ -1686,7 +1696,8 @@ class SelectiveLuminanceCorrection(QDialog):
         pm_scaled = pm.scaled(zw, zh,
                               Qt.AspectRatioMode.IgnoreAspectRatio,
                               Qt.TransformationMode.SmoothTransformation)
-        pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
+        if not before:
+            pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
         self.lbl_preview.setPixmap(pm_scaled)
         self.lbl_preview.resize(zw, zh)
 

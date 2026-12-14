@@ -23,6 +23,7 @@ from setiastro.saspro.legacy.image_manager import load_image as legacy_load_imag
 # (same signatures you use elsewhere)
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
@@ -742,6 +743,11 @@ class PaletteAdjustDialog(QDialog):
         self.preview_label.setMouseTracking(True)
         self.preview_area.setWidget(self.preview_label)
         self.preview_label.installEventFilter(self)
+        self._comparison = CachedComparison(
+            self, self.preview_area, lambda: self._orig_pixmap, self._rescale_pixmap,
+            source_key=lambda: (self._orig_pixmap,),
+            can_compare=lambda: self._adj_pixmap is not None and self.chk_show_adj.isChecked(),
+            surfaces=(self.preview_label,))
         self.preview_area.setToolTip(self.tr("Mouse wheel zooms; left-drag pans."))
         vlayout.addWidget(self.preview_area, stretch=1)
 
@@ -874,6 +880,7 @@ class PaletteAdjustDialog(QDialog):
         pm = self._active_pixmap()
         if pm is None:
             return
+        pm = self._comparison.image(pm)
         w = int(pm.width()  * self.zoom_factor)
         h = int(pm.height() * self.zoom_factor)
         scaled = pm.scaled(w, h, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
