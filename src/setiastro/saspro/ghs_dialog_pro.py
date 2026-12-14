@@ -34,6 +34,7 @@ from .curve_editor_pro import (
     StretchCurveView,
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -870,6 +871,14 @@ class GhsDialogPro(QDialog):
             "Double-click or Ctrl+click to set the pivot (SP) there; scroll to zoom the horizontal axis."))
 
         self.scroll.setWidget(self.label)
+        self._comparison = CachedComparison(
+            self, self.scroll,
+            lambda: _float_to_qimage_rgb8(self._display_stretch_for_view(self._preview_img)),
+            self._apply_zoom,
+            source_key=lambda: (self._preview_img, self._display_autostretch),
+            can_compare=lambda: (self._preview_img is not None
+                                 and self.btn_toggle_preview.isChecked()),
+            surfaces=(self.label,))
         self.scroll.viewport().installEventFilter(self)
 
         right.addWidget(self.scroll, 1)
@@ -1572,6 +1581,7 @@ class GhsDialogPro(QDialog):
         arr = np.asarray(img).astype(np.float32)
         if arr.dtype.kind in "ui":
             arr = arr / np.iinfo(img.dtype).max
+        self._comparison.invalidate()
         self._full_img    = arr
         self._preview_img = _downsample_for_preview(arr, 1200)
         self.editor.set_reference_image(self._preview_img)
@@ -1579,7 +1589,7 @@ class GhsDialogPro(QDialog):
 
     def _apply_zoom(self):
         if self._pix is None: return
-        scaled = self._pix.scaled(
+        scaled = self._comparison.image(self._pix).scaled(
             self._pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation)

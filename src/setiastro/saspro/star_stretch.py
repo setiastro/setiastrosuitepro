@@ -13,6 +13,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 # Shared utilities
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
+from setiastro.saspro.widgets.hold_preview import CachedComparison
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import starstretch_path
 from setiastro.saspro.help_support import make_help_button
@@ -307,6 +308,13 @@ class StarStretchDialog(QDialog):
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.label)
+        self._preview_src = None      # source array of the shown result
+        self._comparison = CachedComparison(
+            self, self.scroll,
+            lambda: _as_qimage_rgb8(_to_float01(self._preview_src)),
+            self._apply_zoom, source_key=lambda: (self._preview_src,),
+            can_compare=lambda: self._preview is not None and self._preview_src is not None,
+            surfaces=(self.label,))
 
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
@@ -359,6 +367,8 @@ class StarStretchDialog(QDialog):
             return
         self.doc = doc
         self._preview = None
+        self._preview_src = None
+        self._comparison.invalidate()
         self._preview_stale = True
         self._update_preview_pix(self.doc.image)
         # Switching to another image should re-stretch it if auto is on
@@ -440,6 +450,7 @@ class StarStretchDialog(QDialog):
         # Remember what this job is computing, so we can tell on completion
         # whether the result still matches the controls.
         self._job_params = self._star_stretch_params()
+        self._job_src = img
 
         self._busy = True
         self._show_spinner(True)
@@ -461,6 +472,7 @@ class StarStretchDialog(QDialog):
     def _on_preview_ready(self, out: np.ndarray, qimg=None):
         out_masked = self._blend_with_mask(out)
         self._preview = out_masked
+        self._preview_src = getattr(self, "_job_src", None)
 
         # Did the controls move while this was computing?
         try:
@@ -689,7 +701,7 @@ class StarStretchDialog(QDialog):
     def _apply_zoom(self):
         if self._pix is None:
             return
-        scaled = self._pix.scaled(self._pix.size()*self._zoom,
+        scaled = self._comparison.image(self._pix).scaled(self._pix.size()*self._zoom,
                                   Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)
         self.label.setPixmap(scaled)
