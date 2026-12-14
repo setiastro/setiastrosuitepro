@@ -5531,6 +5531,30 @@ Gli strumenti aggiunti vengono tolti, quelli rimossi tornano e l'ordine torna qu
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Confronta due immagini aperte con un divisore prima/dopo trascinabile</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Impossibile copiare la tabella:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>Gli appunti non contengono immagini, testo o file da incollare.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Colonna {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Impossibile incollare il testo come tabella:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -21477,6 +21501,10 @@ Disponibile in una scheda di anteprima (creata con ⟂) dopo che vi è stato ese
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Fai clic per aprire NBExtract, che separa un'immagine a colori come questa in un'immagine per riga.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Copia immagine</translation>
     </message>
   </context>
   <context>
@@ -82695,6 +82723,10 @@ Grazie per far parte di questo viaggio. Cieli sereni.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Suggerimento: trascina qui un pulsante della barra degli strumenti o la maniglia di una finestra strumento per creare una scorciatoia sul desktop</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Incolla dagli appunti</translation>
     </message>
   </context>
   <context>

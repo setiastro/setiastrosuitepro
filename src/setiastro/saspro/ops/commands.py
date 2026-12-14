@@ -1905,8 +1905,12 @@ register(CommandSpec(
     callable_name="run_cosmicclarity_via_preset",
     presets=[
         PresetSpec("mode", "enum", default="sharpen",
-                   enum=["sharpen", "denoise", "both", "superres"],
-                   desc="Which CC pipeline to run."),
+                   enum=["sharpen", "denoise", "both", "superres", "dust"],
+                   desc="Which CC pipeline to run. dust is the Dust and Donut Remover "
+                        "(Cosmic Clarity 5 only)."),
+        PresetSpec("ai_version", "enum", default="AI4", enum=["AI4", "AI5"],
+                   desc="Cosmic Clarity generation for sharpen / denoise / both: AI4, or AI5 "
+                        "(Cosmic Clarity 5; needs its licence and models on this computer)."),
 
         PresetSpec("gpu", "bool", default=True,
                    desc="Use GPU acceleration when available."),
@@ -1943,6 +1947,32 @@ register(CommandSpec(
         # --- SuperRes presets ---
         PresetSpec("scale", "int", default=2, min=2, max=4,
                    desc="Super-resolution scale factor."),
+
+        # --- Cosmic Clarity 5 (AI5) presets; the defaults are the dialog's ---
+        PresetSpec("ai5_spike_rule", "bool", default=True,
+                   desc="AI5 sharpen: keep the faint far ends of diffraction spikes as they are."),
+        PresetSpec("ai5_denoise_mode", "enum", default="normal",
+                   enum=["normal", "banding", "freq", "walking"],
+                   desc="AI5 denoise option: normal noise, whole-row / whole-column banding, "
+                        "fine / coarse by separate amounts, or walking noise."),
+        PresetSpec("ai5_dn_fine_luma", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of fine luminance noise removed."),
+        PresetSpec("ai5_dn_coarse_luma", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of coarse luminance noise removed."),
+        PresetSpec("ai5_dn_fine_color", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of fine color noise removed."),
+        PresetSpec("ai5_dn_coarse_color", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of coarse color noise removed."),
+        PresetSpec("ai5_dn_scale", "float", default=6.0, min=1.5, max=32.0,
+                   desc="AI5 denoise, freq option: detail size (px) where fine ends and coarse begins."),
+        PresetSpec("ai5_dn_snr", "float", default=3.0, min=0.0, max=50.0,
+                   desc="AI5 denoise, freq option: coarse noise is removed only below this SNR (0 = everywhere)."),
+        PresetSpec("dust_strength", "float", default=1.0, min=0.0, max=2.0,
+                   desc="Dust and Donut Remover: how much of the dust found is corrected."),
+        PresetSpec("dust_correction", "enum", default="divide", enum=["divide", "subtract"],
+                   desc="Dust and Donut Remover: divide by a dust flat, or add the missing light back."),
+        PresetSpec("dust_map", "bool", default=True,
+                   desc="Dust and Donut Remover: also open the dust map as a new image."),
     ],
     supports_mono=True,
     supports_rgb=True,
@@ -2050,6 +2080,9 @@ register(CommandSpec(
                    desc="Chunk/stride size for DarkStar."),
         PresetSpec("darkstar_exe", "path", default="",
                    desc="Optional DarkStar exe override; else uses CosmicClarity root."),
+        PresetSpec("ai5", "bool", default=False,
+                   desc="DarkStar with the Cosmic Clarity 5 models (needs the AI5 licence and "
+                        "models on this computer). Stride is then not used."),
     ],
     supports_mono=True,
     supports_rgb=True,

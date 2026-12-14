@@ -3085,6 +3085,13 @@ class ImageSubWindow(QWidget):
 
     def _show_ctx_menu(self, pos):
         menu = QMenu(self)
+        # Same as Ctrl+C: what this view shows, as a picture other programs
+        # (and Ctrl+V here) can paste. Text after the tab is the key, shown
+        # the platform's way (Ctrl+C, or Cmd+C on a Mac).
+        a_copy = menu.addAction(
+            self.tr("Copy Image") + "\t"
+            + QKeySequence(QKeySequence.StandardKey.Copy).toString(QKeySequence.SequenceFormat.NativeText))
+        menu.addSeparator()
         a_doc  = menu.addAction(self.tr("Rename Document…  (F2)"))
         menu.addSeparator()
         a_min  = menu.addAction(self.tr("Send to Shelf"))
@@ -3124,7 +3131,14 @@ class ImageSubWindow(QWidget):
 
         act = menu.exec(self.mapToGlobal(pos))
 
-        if act == a_doc:
+        if act == a_copy:
+            if mw is not None and hasattr(mw, "_copy_view_to_clipboard"):
+                mw._copy_view_to_clipboard(self)
+            else:
+                qimg = self.copy_viewport_to_clipboard_image()
+                if qimg is not None and not qimg.isNull():
+                    QGuiApplication.clipboard().setImage(qimg)
+        elif act == a_doc:
             self._rename_document()
         elif act == a_min:
             self._send_to_shelf()
@@ -8663,6 +8677,31 @@ class TableSubWindow(QWidget):
         txt = "\n".join(out_lines)
         QGuiApplication.clipboard().setText(txt)
         QMessageBox.information(self, self.tr("Copy"), self.tr("Copied {0} rows to clipboard as CSV.").format(len(proxy_rows)))
+
+    def clipboard_text(self) -> str:
+        """Ctrl+C on this view: the selected rows, or every row shown when
+        none is selected, with the column names on top, tab-separated, the
+        way a spreadsheet copies cells. Ctrl+V in SASpro reads it back."""
+        cols = self._src_model.columnCount()
+        if cols <= 0:
+            return ""
+        sel = self.table.selectionModel()
+        proxy_rows = sorted({r.row() for r in sel.selectedRows()}) if sel is not None else []
+        if not proxy_rows:
+            proxy_rows = list(range(self._proxy.rowCount()))
+
+        def cell(v) -> str:
+            # A tab or line break inside a cell would split it.
+            return re.sub(r"[\t\r\n]+", " ", _safe_str(v))
+
+        lines = ["\t".join(cell(self._src_model.headerData(c, Qt.Orientation.Horizontal))
+                           for c in range(cols))]
+        for pr in proxy_rows:
+            sr = self._proxy.mapToSource(self._proxy.index(pr, 0)).row()
+            if sr < 0:
+                continue
+            lines.append("\t".join(cell(self._src_model.raw_value(sr, c)) for c in range(cols)))
+        return "\n".join(lines) + "\n"
 
     def _persist_editable_table_back_to_document(self):
         if not self._editable:

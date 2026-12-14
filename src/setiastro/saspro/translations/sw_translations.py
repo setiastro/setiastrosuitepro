@@ -26835,3 +26835,23 @@ _ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: Copy Image on a view's menu, Paste from Clipboard on the canvas, clipboard text as a table.
+_ADDITIONS_2026_12_14_CLIPBOARD = {
+    'ImageSubWindow': {
+        'Copy Image': 'Nakili Picha',
+    },
+    'ShortcutCanvas': {
+        'Paste from Clipboard': 'Bandika kutoka Ubao wa Kunakili',
+    },
+    'AstroSuiteProMainWindow': {
+        'Failed to copy the table:\n\n{0}': 'Imeshindwa kunakili jedwali:\n\n{0}',
+        'The clipboard holds no image, text or file to paste.': 'Ubao wa kunakili hauna picha, maandishi wala faili la kubandika.',
+        'Column {0}': 'Safu wima {0}',
+        'Failed to paste the text as a table:\n\n{0}': 'Imeshindwa kubandika maandishi kama jedwali:\n\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

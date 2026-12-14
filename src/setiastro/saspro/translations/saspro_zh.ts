@@ -5315,6 +5315,30 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>用可拖动的前/后分隔线对比两张已打开的图像</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>复制表格失败：
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>剪贴板中没有可粘贴的图像、文本或文件。</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>列 {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>无法将文本粘贴为表格：
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20813,6 +20837,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>点击打开 NBExtract，它会将这样的彩色图像拆分为每条谱线一张图像。</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>复制图像</translation>
     </message>
   </context>
   <context>
@@ -78857,6 +78885,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>提示：将工具栏按钮或工具窗口的抓手拖到此处可创建桌面快捷方式</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>从剪贴板粘贴</translation>
     </message>
   </context>
   <context>

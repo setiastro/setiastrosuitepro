@@ -5606,6 +5606,30 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Comparez deux images ouvertes avec un séparateur avant/après déplaçable</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Impossible de copier le tableau:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>Le presse-papiers ne contient ni image, ni texte, ni fichier à coller.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Colonne {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Impossible de coller le texte comme tableau:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -22421,6 +22445,10 @@ Disponible sur un onglet d'aperçu (créé avec ⟂) une fois qu'un outil y a é
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Cliquez pour ouvrir NBExtract, qui sépare une image couleur comme celle-ci en une image par raie.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Copier l'image</translation>
     </message>
   </context>
   <context>
@@ -79581,6 +79609,10 @@ Merci de faire partie de cette aventure. Bon ciel.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Astuce: glissez ici un bouton de barre d'outils ou la poignée d'une fenêtre d'outil pour créer un raccourci du bureau</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Coller depuis le presse-papiers</translation>
     </message>
   </context>
   <context>

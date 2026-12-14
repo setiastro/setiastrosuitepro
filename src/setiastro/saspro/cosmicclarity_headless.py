@@ -145,9 +145,18 @@ def run_cosmicclarity_on_array(
 ) -> np.ndarray:
     """
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
+
+    Cosmic Clarity 5: "ai_version": "AI5" runs Sharpen / Denoise / Both with the AI5 models
+    (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover (AI5
+    only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
+    These need the Cosmic Clarity 5 licence and models on this computer; without them the
+    run raises a RuntimeError that says what is missing.
     """
     mode = str(preset.get("mode", "sharpen")).lower()
     use_gpu = bool(preset.get("gpu", True))
+    ai5 = (mode == "dust"
+           or str(preset.get("ai_version", "AI4") or "AI4").strip().upper() == "AI5"
+           or (mode == "darkstar" and bool(preset.get("ai5", False))))
 
     chunk_size = int(preset.get("chunk_size", 256))
     if chunk_size < 64:
@@ -173,6 +182,8 @@ def run_cosmicclarity_on_array(
         stages.append("satellite")
     elif mode == "darkstar":
         stages.append("darkstar")
+    elif mode == "dust":
+        stages.append("dust")
     else:
         raise RuntimeError(f"Unknown mode: {mode}")
 
@@ -195,7 +206,25 @@ def run_cosmicclarity_on_array(
     for i, stage in enumerate(stages):
         prog = stage_progress_adapter(i)
 
-        if stage == "sharpen":
+        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar"):
+            # Cosmic Clarity 5: the run path the Cosmic Clarity dialog uses (ai5_engine.run_stage).
+            # A mono image goes in as mono, as the models were tested.
+            if stage == "darkstar":
+                _get_darkstar()     # the Linux / PixInsight library-path fix, before Qt loads
+            from setiastro.saspro.cosmicclarity_engines import ai5_engine
+            stop5 = [False]
+
+            def _prog5(done, total, _prog=prog, _stop=stop5):
+                if _prog(int(done), int(total)) is False:
+                    _stop[0] = True
+
+            res5, _second5, _note5 = ai5_engine.run_stage(
+                stage, out[..., 0] if was_mono else out, preset, use_gpu=use_gpu,
+                progress=_prog5, cancelled=lambda _stop=stop5: _stop[0])
+            res5 = np.asarray(res5, dtype=np.float32)
+            out = np.repeat(res5[..., None], 3, axis=2) if res5.ndim == 2 else res5
+
+        elif stage == "sharpen":
             out = sharpen_rgb01(
                 out,
                 sharpening_mode=str(preset.get("sharpening_mode", "Both")),

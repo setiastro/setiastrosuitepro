@@ -5315,6 +5315,30 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>खिसकाए जा सकने वाले पहले/बाद विभाजक से दो खुली छवियों की तुलना करें</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>तालिका कॉपी करने में विफल:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>क्लिपबोर्ड में पेस्ट करने के लिए कोई छवि, टेक्स्ट या फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>स्तंभ {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>टेक्स्ट को तालिका के रूप में पेस्ट करने में विफल:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20801,6 +20825,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>NBExtract खोलने के लिए क्लिक करें, जो इस तरह की रंगीन छवि को हर रेखा के लिए एक छवि में बाँटता है।</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>छवि कॉपी करें</translation>
     </message>
   </context>
   <context>
@@ -78587,6 +78615,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>सुझाव: डेस्कटॉप शॉर्टकट बनाने के लिए किसी टूलबार बटन या टूल विंडो के ग्रिप को यहाँ खींचें</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>क्लिपबोर्ड से पेस्ट करें</translation>
     </message>
   </context>
   <context>

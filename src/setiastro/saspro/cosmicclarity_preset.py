@@ -323,7 +323,7 @@ def run_cosmicclarity_via_preset(main, preset: dict | None = None, *, doc=None, 
             dlg.apply_preset(p)
         except Exception:
             mode = str(p.get("mode","sharpen")).lower()
-            dlg.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3}.get(mode,0))
+            dlg.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3,"dust":5}.get(mode,0))
             dlg.cmb_gpu.setCurrentIndex(0 if p.get("gpu", True) else 1)
             dlg.cmb_target.setCurrentIndex(1 if p.get("create_new_view", False) else 0)
 
@@ -400,14 +400,30 @@ class _CosmicClarityPresetDialog(QDialog):
         f = QFormLayout(self)
 
         self.mode = QComboBox()
-        self.mode.addItems(["sharpen", "denoise", "both", "superres"])
+        self.mode.addItems(["sharpen", "denoise", "both", "superres", "dust"])
         self.mode.setCurrentText(str(p.get("mode", "sharpen")))
         self.mode.currentTextChanged.connect(self._mode_changed)
         f.addRow(self.tr("Mode:"), self.mode)
-        tip = self.tr("sharpen, denoise, both (sharpen, then denoise), or superres (Super Resolution: "
-                      "upscale 2x to 4x). Only the settings for the chosen mode are shown.")
+        tip = self.tr("sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: "
+                      "upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). "
+                      "Only the settings for the chosen mode are shown.")
         self.mode.setToolTip(tip)
         f.labelForField(self.mode).setToolTip(tip)
+
+        # Cosmic Clarity generation (sharpen / denoise / both). A preset without it is AI4.
+        self.ai = QComboBox()
+        self.ai.addItem("AI4", "AI4")
+        self.ai.addItem(self.tr("AI5 (Cosmic Clarity 5)"), "AI5")
+        self.ai.setCurrentIndex(1 if str(p.get("ai_version") or "AI4").strip().upper() == "AI5" else 0)
+        self._ai_label = QLabel(self.tr("AI Model:"))
+        tip = self.tr("AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and "
+                      "models on the computer the shortcut runs on.")
+        self._ai_label.setToolTip(tip)
+        self.ai.setToolTip(tip)
+        f.addRow(self._ai_label, self.ai)
+        self.ai.currentIndexChanged.connect(self._mode_changed)
+        self.ai.activated.connect(self._ai_picked)
+        self._scm_explicit = "stellar_correct_mode" in p
 
         self.gpu = QCheckBox(self.tr("Use GPU"))
         self.gpu.setChecked(bool(p.get("gpu", True)))
@@ -494,8 +510,9 @@ class _CosmicClarityPresetDialog(QDialog):
         f.addRow(self._corr_label, corr_row)
         self._corr_row_widget = corr_row
 
-        # Restore correction mode from preset
-        scm = p.get("stellar_correct_mode", "sharpen_only")
+        # Restore correction mode from preset (a Cosmic Clarity 5 preset without it means
+        # Correct + Sharpen, the Cosmic Clarity dialog's default)
+        scm = p.get("stellar_correct_mode", "correct_sharpen" if self.ai.currentData() == "AI5" else "sharpen_only")
         self.rb_correct_only.setChecked(scm == "correct_only")
         self.rb_correct_sharpen.setChecked(scm == "correct_sharpen")
         self.rb_sharpen_only.setChecked(scm not in ("correct_only", "correct_sharpen"))
@@ -504,6 +521,8 @@ class _CosmicClarityPresetDialog(QDialog):
         self.rb_correct_only.toggled.connect(self._mode_changed)
         self.rb_correct_sharpen.toggled.connect(self._mode_changed)
         self.rb_sharpen_only.toggled.connect(self._mode_changed)
+        for _rb in (self.rb_correct_only, self.rb_correct_sharpen, self.rb_sharpen_only):
+            _rb.clicked.connect(lambda *_: setattr(self, "_scm_explicit", True))
 
         # --- Sharpen controls ---
         self.sh_mode = QComboBox()
@@ -566,6 +585,12 @@ class _CosmicClarityPresetDialog(QDialog):
             "Use for difficult color data where channels need slightly different sharpening."
         ))
         f.addRow(self.sh_sep)
+        self.ai5_spike = QCheckBox(self.tr("Keep the faint far ends of diffraction spikes as they are"))
+        self.ai5_spike.setChecked(bool(p.get("ai5_spike_rule", True)))
+        self.ai5_spike.setToolTip(self.tr(
+            "Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width "
+            "it had, so long spikes stay straight out to their tips."))
+        f.addRow(self.ai5_spike)
         self.correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
         self.correct_conservative.setChecked(bool(p.get("correct_conservative", False)))
         self.correct_conservative.setToolTip(self.tr(
@@ -698,6 +723,69 @@ class _CosmicClarityPresetDialog(QDialog):
         f.addRow(self.dn_sep)
         f.addRow(self._dn_model_label, self.dn_model)
 
+        # --- Cosmic Clarity 5 Denoise: one option at a time ---
+        self.ai5_dn = QComboBox()
+        self.ai5_dn.addItems(["normal", "banding", "freq", "walking"])
+        _opt = str(p.get("ai5_denoise_mode", "normal"))
+        self.ai5_dn.setCurrentText(_opt if self.ai5_dn.findText(_opt) >= 0 else "normal")
+        self.ai5_dn.currentTextChanged.connect(self._mode_changed)
+        self._ai5_dn_label = QLabel(self.tr("Denoise Option:"))
+        tip = self.tr("normal: ordinary noise. banding: only banding along whole rows or columns. "
+                      "freq: fine and coarse noise by separate amounts. walking: walking noise, "
+                      "and ordinary noise too. One option runs at a time.")
+        self._ai5_dn_label.setToolTip(tip)
+        self.ai5_dn.setToolTip(tip)
+        f.addRow(self._ai5_dn_label, self.ai5_dn)
+        self._ai5_freq = {}
+        self._ai5_freq_widgets = []
+        for _key, _text, _lo, _hi, _step, _def in (
+                ("ai5_dn_fine_luma", self.tr("Fine Luminance (0-1):"), 0.0, 1.0, 0.05, 1.0),
+                ("ai5_dn_coarse_luma", self.tr("Coarse Luminance (0-1):"), 0.0, 1.0, 0.05, 1.0),
+                ("ai5_dn_fine_color", self.tr("Fine Color (0-1):"), 0.0, 1.0, 0.05, 1.0),
+                ("ai5_dn_coarse_color", self.tr("Coarse Color (0-1):"), 0.0, 1.0, 0.05, 1.0),
+                ("ai5_dn_scale", self.tr("Fine / Coarse Split (px):"), 1.5, 32.0, 0.5, 6.0),
+                ("ai5_dn_snr", self.tr("Coarse Only Below SNR (0 = everywhere):"), 0.0, 50.0, 0.5, 3.0)):
+            _sp = QDoubleSpinBox()
+            _sp.setRange(_lo, _hi)
+            _sp.setSingleStep(_step)
+            _sp.setDecimals(2 if _hi <= 1.0 else 1)
+            try:
+                _sp.setValue(float(p.get(_key, _def)))
+            except Exception:
+                _sp.setValue(_def)
+            _lab = QLabel(_text)
+            f.addRow(_lab, _sp)
+            self._ai5_freq[_key] = _sp
+            self._ai5_freq_widgets += [_lab, _sp]
+
+        # --- Dust and Donut Remover (Cosmic Clarity 5) ---
+        self.dust_strength = QDoubleSpinBox()
+        self.dust_strength.setRange(0.0, 2.0)
+        self.dust_strength.setSingleStep(0.05)
+        try:
+            self.dust_strength.setValue(float(p.get("dust_strength", 1.0)))
+        except Exception:
+            self.dust_strength.setValue(1.0)
+        self._dust_strength_label = QLabel(self.tr("Dust Strength (0-2):"))
+        tip = self.tr("How much of the dust that was found is corrected: 1 = all of it.")
+        self._dust_strength_label.setToolTip(tip)
+        self.dust_strength.setToolTip(tip)
+        f.addRow(self._dust_strength_label, self.dust_strength)
+        self.dust_corr = QComboBox()
+        self.dust_corr.addItems(["divide", "subtract"])
+        self.dust_corr.setCurrentText("subtract" if str(p.get("dust_correction", "divide")) == "subtract" else "divide")
+        self._dust_corr_label = QLabel(self.tr("Dust Correction:"))
+        tip = self.tr("divide: the image is divided by a dust flat made from what was found, as a real "
+                      "flat does. subtract: the missing light is added back as a smooth amount.")
+        self._dust_corr_label.setToolTip(tip)
+        self.dust_corr.setToolTip(tip)
+        f.addRow(self._dust_corr_label, self.dust_corr)
+        self.dust_map = QCheckBox(self.tr("Also open the dust map as a new image"))
+        self.dust_map.setChecked(bool(p.get("dust_map", True)))
+        f.addRow(self.dust_map)
+        self._dust_widgets = [self._dust_strength_label, self.dust_strength,
+                              self._dust_corr_label, self.dust_corr, self.dust_map]
+
         self._denoise_sub_widgets = [
             self._dn_lum_label, self.dn_lum,
             self._dn_col_label, self.dn_col,
@@ -727,28 +815,60 @@ class _CosmicClarityPresetDialog(QDialog):
 
         self._mode_changed()
 
+    def _ai5(self) -> bool:
+        """This preset runs Cosmic Clarity 5: dust always, sharpen / denoise / both when AI5 is chosen."""
+        m = self.mode.currentText()
+        return m == "dust" or (m in ("sharpen", "denoise", "both") and self.ai.currentData() == "AI5")
+
+    def _ai_picked(self, *_):
+        # Chosen by hand: Cosmic Clarity 5's default is Correct + Sharpen and this editor's AI4
+        # default is Sharpen Only, unless a correction mode was picked.
+        if not self._scm_explicit:
+            (self.rb_correct_sharpen if self.ai.currentData() == "AI5" else self.rb_sharpen_only).setChecked(True)
+
     def _mode_changed(self, *_):
         m = self.mode.currentText()
         show_sh = m in ("sharpen", "both")
         show_dn = m in ("denoise", "both")
         show_sr = m == "superres"
+        show_dust = m == "dust"
+        ai5 = self._ai5()
+        self._ai_label.setVisible(m in ("sharpen", "denoise", "both"))
+        self.ai.setVisible(m in ("sharpen", "denoise", "both"))
 
-        corr_visible = show_sh and self._correct_available
+        # (Cosmic Clarity 5 has its own Correct model.)
+        corr_visible = show_sh and (self._correct_available or ai5)
         self._corr_label.setVisible(corr_visible)
         self._corr_row_widget.setVisible(corr_visible)
-        self.correct_conservative.setVisible(corr_visible)  # ADD THIS
+        self.correct_conservative.setVisible(corr_visible and not ai5)
 
         sharpen_active = show_sh and not (
-            self._correct_available and self.rb_correct_only.isChecked()
+            (self._correct_available or ai5) and self.rb_correct_only.isChecked()
         )
         for w in self._sharpen_sub_widgets:
-            w.setVisible(sharpen_active)
+            w.setVisible(sharpen_active and not ai5)
+        if ai5:
+            # AI5 takes the two amounts as network inputs; the other sharpen choices are AI4's.
+            for w in (self._st_label, self.st_amt, self._nst_label, self.nst_amt):
+                w.setVisible(sharpen_active)
+        self.ai5_spike.setVisible(ai5 and sharpen_active)
 
         for w in self._denoise_sub_widgets:
-            w.setVisible(show_dn)
+            w.setVisible(show_dn and not ai5)
+        ai5_dn = ai5 and show_dn
+        opt = self.ai5_dn.currentText()
+        if ai5_dn:
+            for w in (self._dn_lum_label, self.dn_lum, self._dn_col_label, self.dn_col):
+                w.setVisible(opt in ("normal", "walking"))
+        self._ai5_dn_label.setVisible(ai5_dn)
+        self.ai5_dn.setVisible(ai5_dn)
+        for w in self._ai5_freq_widgets:
+            w.setVisible(ai5_dn and opt == "freq")
+        for w in self._dust_widgets:
+            w.setVisible(show_dust)
 
-        # temp-stretch / target-median / compat apply to sharpen+denoise, not superres
-        globals_active = not show_sr
+        # temp-stretch / target-median / compat apply to AI4 sharpen+denoise, not superres or AI5
+        globals_active = not show_sr and not ai5
         for w in (self.compat, self.temp_stretch,
                   self._target_median_label, self.target_median):
             w.setVisible(globals_active)
@@ -765,6 +885,7 @@ class _CosmicClarityPresetDialog(QDialog):
             "gpu": bool(self.gpu.isChecked()),
             "create_new_view": bool(self.newview.isChecked()),
             "aberration_first": False,
+            "ai_version": "AI5" if self._ai5() else "AI4",
 
             # global compatibility controls (mirror build_preset_from_ui's derivation)
             "compat_mode": compat,
@@ -776,10 +897,11 @@ class _CosmicClarityPresetDialog(QDialog):
                 "correct_only"    if self.rb_correct_only.isChecked()    else
                 "correct_sharpen" if self.rb_correct_sharpen.isChecked() else
                 "sharpen_only"
-            ) if self._correct_available else "sharpen_only"
+            ) if (self._correct_available or self._ai5()) else "sharpen_only"
 
             out.update({
                 "stellar_correct_mode": scm,
+                "ai5_spike_rule": bool(self.ai5_spike.isChecked()),
                 "sharpening_mode": self.sh_mode.currentText(),
                 "auto_psf": bool(self.auto_psf.isChecked()),
                 "nonstellar_psf": float(self.psf.value()),
@@ -802,6 +924,8 @@ class _CosmicClarityPresetDialog(QDialog):
             out.update({
                 "denoise_luma": float(self.dn_lum.value()),
                 "denoise_color": float(self.dn_col.value()),
+                "ai5_denoise_mode": self.ai5_dn.currentText(),
+                **{k: float(sp.value()) for k, sp in self._ai5_freq.items()},
                 "denoise_mode": self.dn_mode.currentText(),
                 "separate_channels": bool(self.dn_sep.isChecked()),
                 "denoise_lite":    (dn_model == "Lite (faster)"),
@@ -813,6 +937,12 @@ class _CosmicClarityPresetDialog(QDialog):
                 "denoise_batch_size_override": 1 if compat else 0,
                 "temp_stretch": bool(self.temp_stretch.isChecked()),
                 "target_median": float(self.target_median.value()),
+            })
+        if m == "dust":
+            out.update({
+                "dust_strength": float(self.dust_strength.value()),
+                "dust_correction": self.dust_corr.currentText(),
+                "dust_map": bool(self.dust_map.isChecked()),
             })
         if m == "superres":
             out["scale"] = int(self.scale.currentText())

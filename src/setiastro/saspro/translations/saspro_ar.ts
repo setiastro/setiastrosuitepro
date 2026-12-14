@@ -5313,6 +5313,30 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>المقارنة بين صورتين مفتوحتين بفاصل قبل/بعد يمكن سحبه</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>فشل نسخ الجدول:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>لا تحتوي الحافظة على صورة أو نص أو ملف للصق.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>العمود {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>فشل لصق النص كجدول:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20737,6 +20761,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>انقر لفتح NBExtract، الذي يقسم صورة ملونة مثل هذه إلى صورة واحدة لكل خط.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>نسخ الصورة</translation>
     </message>
   </context>
   <context>
@@ -79723,6 +79751,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>تلميح: اسحب زراً من شريط الأدوات أو مقبض نافذة أداة إلى هنا لإنشاء اختصار على سطح المكتب</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>لصق من الحافظة</translation>
     </message>
   </context>
   <context>

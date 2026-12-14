@@ -5315,6 +5315,30 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Linganisha picha mbili zilizofunguliwa kwa kigawanyaji cha kabla/baada kinachoweza kuburutwa</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Imeshindwa kunakili jedwali:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>Ubao wa kunakili hauna picha, maandishi wala faili la kubandika.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Safu wima {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Imeshindwa kubandika maandishi kama jedwali:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20781,6 +20805,10 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Bofya kufungua NBExtract, ambayo hugawanya picha ya rangi kama hii kuwa picha moja kwa kila mstari.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Nakili Picha</translation>
     </message>
   </context>
   <context>
@@ -79066,6 +79094,10 @@ Asante kwa kuwa sehemu ya safari hii. Anga safi.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Dokezo: buruta kitufe cha upau wa zana au kishikio cha dirisha la zana hapa ili kuunda njia ya mkato ya eneo-kazi</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Bandika kutoka Ubao wa Kunakili</translation>
     </message>
   </context>
   <context>

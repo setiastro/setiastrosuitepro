@@ -137,12 +137,34 @@ class DockMixin:
     _CONSOLE_MERGED_KEY = "ui/console_merged_into_system_log"
 
     def restoreState(self, state, version=0):
-        ok = super().restoreState(state, version)
+        # a floating panel restored at its saved size keeps that size
+        # (DockFloatSizer leaves restores alone)
+        self._restoring_layout = True
+        try:
+            ok = super().restoreState(state, version)
+        finally:
+            self._restoring_layout = False
         try:
             self._carry_console_panel_over(state)
         except Exception:
             pass
         return ok
+
+    def addDockWidget(self, *args):
+        """Every panel the main window adds is watched by DockFloatSizer:
+        pulled off a dock edge, it floats at a sensible size instead of the
+        whole width or height it had docked."""
+        super().addDockWidget(*args)
+        try:
+            dock = args[1] if len(args) > 1 else None
+            if isinstance(dock, QDockWidget):
+                sizer = getattr(self, "_dock_float_sizer", None)
+                if sizer is None:
+                    from setiastro.saspro.gui.dock_float_sizer import DockFloatSizer
+                    sizer = self._dock_float_sizer = DockFloatSizer(self)
+                sizer.watch(dock)
+        except Exception:
+            pass
 
     def _carry_console_panel_over(self, state):
         """Whoever kept the Console / Status panel open finds the System Log
@@ -898,10 +920,13 @@ class DockMixin:
 
         state = s.value(f"{k}/dock_host/state", None)
         if state is not None and len(state) > 0:
+            self._restoring_layout = True    # see restoreState
             try:
                 host.restoreState(state)
             except Exception:
                 pass
+            finally:
+                self._restoring_layout = False
 
     def _return_all_host_docks_to_main(self):
         default_areas = {

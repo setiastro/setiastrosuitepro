@@ -2245,6 +2245,21 @@ class ShortcutCanvas(QWidget):
         has_multi = sel_count > 1
         has_three = sel_count > 2
 
+        # Same as Ctrl+V, minus the text-box check (a right-click on the
+        # canvas means "here", even while a search box keeps focus): an
+        # image, copied files, or text as a table. Greyed out when the
+        # clipboard holds none of those.
+        mw = getattr(self._mgr, "mw", None)
+        a_paste = menu.addAction(
+            self.tr("Paste from Clipboard") + "\t"
+            + QKeySequence(QKeySequence.StandardKey.Paste).toString(QKeySequence.SequenceFormat.NativeText))
+        if mw is not None and hasattr(mw, "_paste_clipboard_to_workspace"):
+            a_paste.triggered.connect(mw._paste_clipboard_to_workspace)
+            a_paste.setEnabled(bool(mw._clipboard_can_paste()))
+        else:
+            a_paste.setEnabled(False)
+        menu.addSeparator()
+
         a_del = menu.addAction(self.tr("Delete Selected"), self._mgr.delete_selected)
         a_del.setEnabled(has_sel)
 

@@ -53,8 +53,8 @@ def _cc_subcommands() -> list[str]:
                 return sorted(a.choices)
     except Exception:
         pass
-    return ["both", "correct", "darkstar", "denoise", "satellite",
-            "sharpen", "superres"]
+    return ["both", "correct", "darkstar", "denoise", "dust", "licence", "license",
+            "satellite", "sharpen", "superres"]
 
 
 def _process_tools() -> list[str]:
@@ -119,6 +119,9 @@ COMMANDS
   cc           Cosmic Clarity image processing, in-process.
                {cc}
                These may be run directly, with or without the leading "cc".
+               --ai-version AI5 runs Cosmic Clarity 5 (sharpen, correct,
+               denoise, both, darkstar); "cc licence" unlocks it on this
+               computer with the key from your member page.
                Aliases: cosmicclarity
 
   process      Run SASpro's own processing tools on image files, with the
@@ -165,6 +168,10 @@ EXAMPLES
   Denoise an image on the GPU:
     setiastrosuitepro cc denoise -i in.tif -o out.tif --denoise-luma 0.6
 
+  Unlock Cosmic Clarity 5 on this computer, then sharpen with it:
+    setiastrosuitepro cc licence --key-file ai5_licence.txt
+    setiastrosuitepro cc sharpen -i in.fit -o out.fit --ai-version AI5
+
   Stretch an image:
     setiastrosuitepro process stat_stretch -i stack.fits -o stretched.fits --target-median 0.2
 
@@ -208,8 +215,138 @@ def build_cc_parser() -> argparse.ArgumentParser:
     # Derived from the specs in tool_specs/cc.py: options, defaults and choices live there.
     from setiastro.saspro.ops.tool_cli import build_command_parser
     from setiastro.saspro.tool_specs.cc import CC_COMMANDS
-    return build_command_parser(
+    ap = build_command_parser(
         "setiastrosuitepro cc", "SetiAstro Cosmic Clarity (in-process) CLI", CC_COMMANDS)
+    _add_cc_licence_parser(ap)
+    return ap
+
+
+# `cc licence` is not an image command (no input or output file), so it is not a ToolSpec.
+_LICENCE_CMDS = ("licence", "license")
+
+
+def _add_cc_licence_parser(ap: argparse.ArgumentParser) -> None:
+    sub = next(a for a in ap._actions if isinstance(a, argparse._SubParsersAction))
+    p = sub.add_parser(
+        "licence", aliases=["license"],
+        help="Cosmic Clarity 5 (AI5): enter or remove the licence key, download the models, show the status",
+        description=(
+            "Cosmic Clarity 5 (AI5) on this computer. With no option it shows whether AI5 is licensed and "
+            "whether its models are downloaded. The key is checked on this computer; entering it sends "
+            "nothing anywhere. Only the model download uses the network."),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "examples:\n"
+            "  setiastrosuitepro cc licence                         status\n"
+            "  setiastrosuitepro cc licence --key-file key.txt      save the key, download the models\n"
+            "  setiastrosuitepro cc licence --download              get new or missing AI5 models\n"
+            "  setiastrosuitepro cc licence --remove                forget the key on this computer\n"
+            "\n"
+            "then:  setiastrosuitepro cc sharpen -i in.fit -o out.fit --ai-version AI5\n"
+            "\n"
+            "exit codes: 0 = done (status alone: licensed and the models are here), 1 = not licensed, models\n"
+            "missing, or the key or download failed, 2 = usage or file error.\n"
+            "\n"
+            "licence terms: https://www.setiastro.com/cosmic-clarity-ai5-terms"))
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--key", metavar="KEY",
+                   help="The licence key from your member page (it starts with SASPRO-AI5). "
+                        "Use - to read it from standard input.")
+    g.add_argument("--key-file", metavar="FILE",
+                   help="A text file that holds the key (the member page's Save as a file). "
+                        "Keeps the key out of the shell history.")
+    g.add_argument("--remove", action="store_true",
+                   help="Forget the licence on this computer. The downloaded models stay; they cannot "
+                        "be used without a key.")
+    p.add_argument("--download", action="store_true",
+                   help="Download the AI5 models, or bring them up to the current release. "
+                        "Runs by itself after --key / --key-file.")
+    p.add_argument("--no-download", action="store_true",
+                   help="With --key / --key-file: save the key only.")
+    p.add_argument("--json", action="store_true", help="Print the status as JSON.")
+
+
+def _run_cc_licence(args) -> int:
+    from setiastro.saspro import ai5_license as lic
+
+    def _status() -> dict:
+        st = lic.status()
+        return {"licensed": bool(st.get("licensed")), "licensed_to": st.get("name"),
+                "models_ready": bool(st.get("models_ready")), "release": st.get("release"),
+                "models": list(st.get("models") or []), "folder": st.get("folder")}
+
+    def _show(st: dict) -> None:
+        if args.json:
+            import json
+            print(json.dumps(st, indent=2), flush=True)
+            return
+        print("Cosmic Clarity 5 (AI5)")
+        print("  Licence: " + (f"licensed to {st['licensed_to']}" if st["licensed"]
+                               else "not licensed on this computer"))
+        if st["models_ready"]:
+            print(f"  Models:  release {st['release']}, {len(st['models'])} models, in {st['folder']}")
+        else:
+            print(f"  Models:  not downloaded (folder: {st['folder']})")
+        if not st["licensed"]:
+            print("  Enter the key from your member page:  setiastrosuitepro cc licence --key-file FILE")
+        elif not st["models_ready"]:
+            print("  Download the models:  setiastrosuitepro cc licence --download")
+        else:
+            print("  Use it with --ai-version AI5 (sharpen, correct, denoise, both, darkstar) "
+                  "or the dust command.")
+        sys.stdout.flush()
+
+    acted = False
+    try:
+        if args.remove:
+            lic.clear_licence()
+            acted = True
+            if not args.json:
+                print("The AI5 licence was removed from this computer.")
+        text = None
+        if args.key_file:
+            try:
+                text = Path(args.key_file).read_text(encoding="utf-8", errors="ignore")
+            except OSError as e:
+                print(f"ERROR: could not read {args.key_file}: {e}", file=sys.stderr, flush=True)
+                return 2
+        elif args.key:
+            text = sys.stdin.read() if args.key == "-" else args.key
+        if text is not None:
+            info = lic.save_licence(text)
+            acted = True
+            if not args.json:
+                print(f"Licence saved. Licensed to {info['name']}.", flush=True)
+        if args.download or (text is not None and not args.no_download):
+            last = {"pct": -1, "text": ""}
+
+            def _prog(done, total, line):
+                if line and line != last["text"]:
+                    last["text"] = line
+                    print(line, flush=True)
+                if total:
+                    pct = int(100 * done / total)
+                    if pct != last["pct"]:
+                        last["pct"] = pct
+                        print(f"PROGRESS: {pct}%", flush=True)
+
+            out = lic.sync_models(progress=None if args.json else _prog)
+            acted = True
+            if not args.json:
+                print(f"AI5 models: release {out['release']}, {out['downloaded']} file(s) downloaded.",
+                      flush=True)
+    except KeyboardInterrupt:
+        print("Stopped. What arrived is kept: run the command again to carry on.", file=sys.stderr, flush=True)
+        return 1
+    except lic.Ai5Error as e:
+        print(f"ERROR: {e}", file=sys.stderr, flush=True)
+        if getattr(e, "detail", ""):
+            print(f"  details: {e.detail}", file=sys.stderr, flush=True)
+        return 1
+
+    st = _status()
+    _show(st)
+    return 0 if (acted or (st["licensed"] and st["models_ready"])) else 1
 
 
 def _run_cc(argv: list[str]) -> int:
@@ -218,6 +355,8 @@ def _run_cc(argv: list[str]) -> int:
     # loading torch, and made it fail outright on an install where the engine
     # is missing -- printing help is exactly when you can least afford that.
     args = build_cc_parser().parse_args(argv)
+    if args.cmd in _LICENCE_CMDS:
+        return _run_cc_licence(args)
 
     from setiastro.saspro.ops.tool_cli import preset_from_args
     from setiastro.saspro.tool_specs.cc import CC_BY_COMMAND
@@ -236,6 +375,16 @@ def _run_cc(argv: list[str]) -> int:
     except RuntimeError as e:
         msg = str(e)
         print(f"ERROR: {msg}", file=sys.stderr, flush=True)
+        if type(e).__name__ == "AI5NotReady":       # its message names the app's window; here it is:
+            print('       From the command line: "setiastrosuitepro cc licence" shows what is missing, '
+                  'and --key-file / --download fix it.', file=sys.stderr, flush=True)
+        return 2
+    except Exception as e:
+        # A Cosmic Clarity 5 licence or model problem: its message is already plain words.
+        from setiastro.saspro.ai5_license import Ai5Error
+        if not isinstance(e, Ai5Error):
+            raise
+        print(f"ERROR: {e}", file=sys.stderr, flush=True)
         return 2
 
 

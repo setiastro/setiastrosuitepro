@@ -5313,6 +5313,30 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Сравнение двух открытых изображений с перетаскиваемым разделителем «до/после»</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Не удалось скопировать таблицу:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>В буфере обмена нет изображения, текста или файла для вставки.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Столбец {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Не удалось вставить текст как таблицу:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -18700,6 +18724,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Нажмите, чтобы открыть NBExtract: он разделяет цветное изображение, как это, на отдельное изображение для каждой линии.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Копировать изображение</translation>
     </message>
   </context>
   <context>
@@ -77927,6 +77955,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Совет: перетащите сюда кнопку панели инструментов или маркер окна инструмента, чтобы создать ярлык на рабочем столе</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Вставить из буфера обмена</translation>
     </message>
   </context>
   <context>

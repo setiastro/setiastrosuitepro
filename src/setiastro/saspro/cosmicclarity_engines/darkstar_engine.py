@@ -27,6 +27,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
 # to get CUDA / DirectML / MPS / CPU fallback behavior.
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc, TLC_WINDOW
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
@@ -974,6 +975,7 @@ def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
 
 
 @gpu_thread_entry        # one thread for all runs: its compiled fp16 kernels persist (_gpu_thread)
+@keeps_nodata      # 0.0 = no-data stays out of the stretch (_stretch_guard)
 def darkstar_starremoval_rgb01(
     img_rgb01: np.ndarray,
     *,

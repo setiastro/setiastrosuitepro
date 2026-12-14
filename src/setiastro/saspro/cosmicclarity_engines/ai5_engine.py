@@ -1,0 +1,1157 @@
+# src/setiastro/saspro/cosmicclarity_engines/ai5_engine.py
+# SetiAstro Suite Pro -- Cosmic Clarity 5 (AI5): the networks and how they are run.
+#
+# Copyright (c) 2026 Franklin Marek / SetiAstro
+"""
+Cosmic Clarity 5. One copy of the run code for the tools (Cosmic Clarity, Remove Stars) and for the --ai5debug
+dialogs, which is where every rule below was measured and judged on real masters.
+
+  sharpen_ai5(img, ...)     Correct (aberrations) then Sharpen: two AI5Nets in one stretch. Sharpen takes the star
+                            amount and the nonstellar amount as inputs. After it, the far-spike rule (ai5_spikes).
+  denoise_ai5(img, ...)     One AI5Net at width 64 with trained modes. Four options, one at a time: Normal (the
+                            noise finer than DN_NORMAL_SCALE), Banding (whole rows and columns only), Frequency
+                            (fine = the High frequency mode, coarse = the Low frequency mode, the coarse part only
+                            where the signal is weak) and Walking noise.
+  darkstar_ai5(img, ...)    A mono and a colour model through darkstar_engine's own code (Hybrid: the mono model on
+                            the luminance, the colour model for the colour), starless = min(starless, input), then
+                            the spike-leftover clean-up (ai5_spikes).
+  dust_ai5(img, ...)        The Dust and Donut Remover (ai5_dust).
+
+The models are the released, licensed files (ai5_license): named "ai5:<file>" here and unlocked in memory. A plain
+path is a training checkpoint, which only the --ai5debug dialogs pass.
+
+Shared by Sharpen, Denoise and Dark Star: each engine's own linear test, stretch and unstretch (sharpen_engine,
+denoise_engine, darkstar_engine), so AI4 and AI5 differ only by the network; 0.0 = no-data is kept out of the
+stretch (NODATA_FILL); on colour, equal channel backgrounds for the net (EQ_BG_KINDS). Mono runs as R = G = B and
+comes back mono.
+
+run_stage(stage, img, preset) runs one of them from a Cosmic Clarity preset's keys (the dialog's, a shortcut's or a
+script's), after checking that the licence and the models it needs are on this computer.
+
+Devices: CUDA, or the CPU. Other backends are not used until they have been tested with these networks.
+numpy at import; torch, OpenCV, the engines (and, for Dark Star, remove_stars' two padding helpers) only when
+something runs.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import math
+import os
+import time
+
+import numpy as np
+
+from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, run_dust
+
+Cancelled = EngineCancelled            # raised when the cancelled() callback says so
+
+# The released models (ai5_license's manifest names)
+AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
+              "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
+              "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL}
+
+
+def released(kind: str) -> str:
+    """The name run_model / run_darkstar_engine / run_dust take for a released model."""
+    return "ai5:" + AI5_MODELS[kind]
+
+
+def _amp(torch, dev):
+    """bfloat16 autocast on a CUDA device that has it, else full precision."""
+    if dev.type == "cuda":
+        try:
+            if torch.cuda.is_bf16_supported():
+                return torch.autocast("cuda", dtype=torch.bfloat16)
+        except Exception:
+            pass
+    return contextlib.nullcontext()
+
+
+DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator's scale control (log 1.5 - 32)
+CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
+# AI5 Denoise has its own tiling, whatever CHUNK becomes: full-size tiles at steps of half a tile, blended with
+# weights that fall to 0 at a tile's edges over half the tile, so the image is built from tile centres (_dn_starts,
+# _dn_window, _dn_stitch); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
+# (512 px tiles, 64 px overlap): "look at the tiling pattern you can see here ... it is very apparent". Measured on
+# n6 30k (CPU, Polaris, a 1024 px tile against a 2048 px pass; large-scale difference x1000, pixel noise 12): a tile
+# edge moves the net's answer by 3 - 8 within 256 px of it, ~1 at 256 - 384 px, 0.5 beyond. A 512 px tile has no
+# pixel further than 256 px from an edge (Low freq: 19 - 43 everywhere in it), and a 64 px overlap hides none of
+# that. The net was trained on 256 px tiles, where every pixel is near an edge. So: tiles as large as the device
+# takes, and nothing used near a tile's edge unless it is the image's own edge.
+# 2026-12-11 (n2) this was locked to 512 px tiles, because single passes of 640 / 768 px moved the Polaris glow;
+# with n6 the 512 px tile is the worst size. When AI5 Denoise moves into the Cosmic Clarity dialog it must ignore
+# that dialog's Chunk Size combo and use this tiling.
+DN_TILE_GPU, DN_TILE_CPU = 1024, 2048
+# Frank 2026-12-13, n7 Normal on his IC 434 HO stack at a strong stretch: "still shows tiling ... the tile not knowing
+# the broader context it is sitting in so the brightness is shifting tile to tile slightly". Measured on that stack
+# (2560 px dark crop, the tile grid moved by 256 px; change above 32 px in units of the fine noise, rms / p99):
+# AI4 colour 0.003 / 0.015, n7 Normal 0.015 / 0.066, n6 Normal 0.042 / 0.166; the High frequency mode at 32 px:
+# n7 0.003 / 0.016, n6 0.004 / 0.014, with the fine noise left as AI4's (0.054 / 0.042 against 0.048). So it is not
+# the stitch or the pooling. The trained Normal mode removes banding and large-scale differences (row / column bars
+# are 12 - 25 % of what it removes at 24 - 200 px, 4 % for AI4 and for High frequency), and a tile can only guess
+# those; High frequency was trained to keep everything coarser than its scale, with no banding. Normal therefore
+# runs as High frequency at DN_NORMAL_SCALE. Against clean truth (val_plain's Normal tiles, error left, his AI4
+# pairs / our scenes): AI4 as SASpro runs it 0.137 / 0.245, n7 Normal as trained 0.078 / 0.158, n7 at 32 px
+# 0.091 / 0.166, n6 at 32 px 0.099 / 0.155 (at 16 px the same within 0.01, but coarser grain is left as mottle).
+DN_NORMAL_SCALE = 32.0
+# ... and nothing but the Low frequency mode may change the image above DN_KEEP_ABOVE px: what a mode did at that
+# size and above is undone (_dn_mix). On Frank's shrimp (walking noise added, truth known) the Walking mode ADDED
+# large-scale error: above 30 px n6 left 1.21 x the input's, n7 1.30, AI4 Walking 1.02; with this rule 1.00 / 1.01,
+# and the error left at all scales fell (n6 0.676 -> 0.664, n7 0.687 -> 0.670; AI4 Walking 0.660).
+DN_KEEP_ABOVE = 32.0
+# Banding, its own option (Frank 2026-12-13). A band runs the whole width (or height) of the frame, so it is never
+# removed tile by tile: the trained Normal mode (the one that was taught banding) runs once, and of what it removed
+# only the part that is the same along a whole row, then a whole column, is taken from the image (_dn_banding); the
+# rest of that pass (its denoise, its large-scale changes, its tile bars) is thrown away. Nothing wider than
+# DN_BAND_WINDOW lines is touched: known banding added to Frank's IC 434 HO stack (linear, whole frame, rows 0.5 x
+# the fine noise; n6), banding left by width - line to line / 6 - 40 lines / wider than 40: window 65 -> 0.08 /
+# 0.32 / 0.74, window 257 -> 0.08 / 0.42 / 1.64 (the net's guess at wide bands is as large as the band and only
+# 0.74 correlated with it, so a wide window ADDS error). The trained mode per tile removed the same line-to-line
+# part and ~30 % of the wide part, a different share in each tile (the bars).
+# The fixed Normal already takes line-to-line banding with the fine noise (0.06 left); this option takes it and the
+# bands up to DN_BAND_WINDOW lines without touching the grain.
+DN_BAND_WINDOW = 65
+# Wider bands (Frank 2026-12-13: "for the banding denoising, do you think it worth also running the banding blaster
+# algorithm"). Banding Blaster (Georg Viehoever's CanonBandingReduction) moves every line's median to the global
+# median: on a galaxy on plain sky it takes wide bands the net cannot (NGC 660 L, known banding added: 0.27 of it
+# left, 0.44 of the wide part), but where nebula crosses the frame the line medians ARE the picture (IC 434 HO:
+# 2.2 x the banding left, 1.07 x the fine noise of real signal removed). A band is the same number in every part
+# of its line and real structure is not, so after the net's step the frame is cut into DN_BAND_STRIPS strips
+# across the line, each strip's line medians are taken with Banding Blaster's highlight protection (pixels above
+# the global median + 1 x its robust sigma do not vote), each strip loses its own running median over
+# DN_BAND_WIDE lines, and only the MEDIAN ACROSS STRIPS is removed. Same test, rows left - all / line to line /
+# wide: IC 434 net only 0.51 / 0.10 / 0.82, with this step 0.31 / 0.12 / 0.49 (0.06 x the noise taken from the
+# clean frame); NGC 660 this step alone 0.26 / 0.11 / 0.42, as Banding Blaster. 0 = off.
+DN_BAND_WIDE = 513
+DN_BAND_STRIPS = 16
+
+
+def _ai5net_class(torch, n_ctrl=3):
+    """AI5 Sharpen's network (G:/data/cc_sharpen_ai5/scripts/ai5_model.py), same parameter names.
+    n_ctrl: 3 (Sharpen, Dark Star) or 7 (Denoise)."""
+    nn = torch.nn
+    F = torch.nn.functional
+    emb = 64
+
+    class LayerNorm2d(nn.Module):
+        def __init__(self, c, eps=1e-6):
+            super().__init__()
+            self.weight = nn.Parameter(torch.ones(1, c, 1, 1))
+            self.bias = nn.Parameter(torch.zeros(1, c, 1, 1))
+            self.eps = eps
+
+        def forward(self, x):
+            c = x.shape[1]
+            y = F.layer_norm(x.permute(0, 2, 3, 1), (c,), self.weight.view(c), self.bias.view(c), self.eps)
+            return y.permute(0, 3, 1, 2)
+
+    class SimpleGate(nn.Module):
+        def forward(self, x):
+            a, b = x.chunk(2, dim=1)
+            return a * b
+
+    class GlobalAvgPool2d(nn.Module):      # this name is how _tlc.set_tlc finds the SCA blocks
+        def forward(self, x):
+            return x.mean(dim=(2, 3), keepdim=True)
+
+    class NAFBlock(nn.Module):
+        def __init__(self, c):
+            super().__init__()
+            self.norm1 = LayerNorm2d(c)
+            self.conv1 = nn.Conv2d(c, c * 2, 1)
+            self.dwconv = nn.Conv2d(c * 2, c * 2, 3, padding=1, groups=c * 2)
+            self.sg = SimpleGate()
+            self.sca = nn.Sequential(GlobalAvgPool2d(), nn.Conv2d(c, c, 1))
+            self.conv2 = nn.Conv2d(c, c, 1)
+            self.norm2 = LayerNorm2d(c)
+            self.ffn1 = nn.Conv2d(c, c * 2, 1)
+            self.ffn2 = nn.Conv2d(c, c, 1)
+            self.beta = nn.Parameter(torch.zeros(1, c, 1, 1))
+            self.gamma = nn.Parameter(torch.zeros(1, c, 1, 1))
+            self.film = nn.Linear(emb, 4 * c)
+
+        def forward(self, x, e):
+            g1, b1, g2, b2 = self.film(e)[:, :, None, None].chunk(4, dim=1)
+            y = self.norm1(x) * (1 + g1) + b1
+            y = self.sg(self.dwconv(self.conv1(y)))
+            y = self.conv2(y * self.sca(y))
+            x = x + y * self.beta
+            y = self.norm2(x) * (1 + g2) + b2
+            y = self.ffn2(self.sg(self.ffn1(y)))
+            return x + y * self.gamma
+
+    class Stage(nn.ModuleList):
+        def forward(self, x, e):
+            for blk in self:
+                x = blk(x, e)
+            return x
+
+    # Nebula refiner (research, ai5_model.NebRefiner): a correction to the nonstellar layer, zero on and around
+    # the star head; present only when the checkpoint has refiner.* keys.
+    # the star mask's threshold / growth px are buffers in the checkpoint (mask_thr, mask_r); older ones used 0.004 / 7
+    ref_thr, ref_r = 0.004, 7
+
+    class NebRefiner(nn.Module):
+        def __init__(self, width=24, enc_blk_nums=(1, 1), middle_blk_num=2, feat=32):
+            super().__init__()
+            self.register_buffer("mask_thr", torch.tensor(float(ref_thr)))
+            self.register_buffer("mask_r", torch.tensor(float(ref_r)))
+            self.intro = nn.Conv2d(feat + 9, width, 3, padding=1)
+            self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
+            self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
+            ch = width
+            for n in enc_blk_nums:
+                self.encoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+                self.downs.append(nn.Conv2d(ch, ch * 2, 2, stride=2))
+                ch *= 2
+            self.middle = Stage([NAFBlock(ch) for _ in range(middle_blk_num)])
+            for n in reversed(enc_blk_nums):
+                self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
+                ch //= 2
+                self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+            self.ending = nn.Conv2d(width, 3, 3, padding=1)
+
+        def forward(self, x, out, st, e, feat):
+            thr, r = float(self.mask_thr), int(round(float(self.mask_r)))
+            m = (F.max_pool2d(st.float().amax(1, keepdim=True), 2 * r + 1, 1, r) / thr).clamp(0.0, 1.0)
+            m = F.avg_pool2d(F.avg_pool2d(m, 5, 1, 2, count_include_pad=False), 5, 1, 2, count_include_pad=False)
+            y = self.intro(torch.cat([feat, x, out - st, st], 1))
+            skips = []
+            for enc, down in zip(self.encoders, self.downs):
+                y = enc(y, e)
+                skips.append(y)
+                y = down(y)
+            y = self.middle(y, e)
+            for up, dec in zip(self.ups, self.decoders):
+                y = up(y) + skips.pop()
+                y = dec(y, e)
+            return out + (1.0 - m) * self.ending(y)
+
+    class AI5Net(nn.Module):
+        def __init__(self, width=32, enc_blk_nums=(2, 4, 6, 8), dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4):
+            super().__init__()
+            self.refiner = None
+            self.embed = nn.Sequential(nn.Linear(n_ctrl, emb), nn.SiLU(), nn.Linear(emb, emb), nn.SiLU())
+            self.intro = nn.Conv2d(3, width, 3, padding=1)
+            self.encoders, self.downs = nn.ModuleList(), nn.ModuleList()
+            self.decoders, self.ups = nn.ModuleList(), nn.ModuleList()
+            ch = width
+            for n in enc_blk_nums:
+                self.encoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+                self.downs.append(nn.Conv2d(ch, ch * 2, 2, stride=2))
+                ch *= 2
+            self.middle = Stage([NAFBlock(ch) for _ in range(middle_blk_num)])
+            for n in dec_blk_nums:
+                self.ups.append(nn.Sequential(nn.Conv2d(ch, ch * 2, 1), nn.PixelShuffle(2)))
+                ch //= 2
+                self.decoders.append(Stage([NAFBlock(ch) for _ in range(n)]))
+            self.ending = nn.Conv2d(width, 3, 3, padding=1)
+            self.ending_stars = nn.Conv2d(width, 3, 3, padding=1)
+
+        def forward(self, x, ctrl):
+            e = self.embed(ctrl)
+            y = self.intro(x)
+            skips = []
+            for enc, down in zip(self.encoders, self.downs):
+                y = enc(y, e)
+                skips.append(y)
+                y = down(y)
+            y = self.middle(y, e)
+            for up, dec in zip(self.ups, self.decoders):
+                y = up(y) + skips.pop()
+                y = dec(y, e)
+            out, st = x + self.ending(y), self.ending_stars(y)
+            if self.refiner is not None:
+                out = self.refiner(x, out, st, e, y)
+            return out, st
+
+        def load_state_dict(self, state_dict, *args, **kwargs):
+            if any(k.startswith("refiner.") for k in state_dict):
+                if "refiner.mask_thr" not in state_dict:
+                    state_dict = dict(state_dict)
+                    state_dict["refiner.mask_thr"] = torch.tensor(float(ref_thr))
+                    state_dict["refiner.mask_r"] = torch.tensor(float(ref_r))
+                if self.refiner is None:
+                    self.refiner = NebRefiner()
+            return super().load_state_dict(state_dict, *args, **kwargs)
+
+    return AI5Net
+
+
+def load_net(kind, path, ema, torch, dev):
+    """path: "ai5:<released model name>" or the path of a training checkpoint. -> (net on dev with TLC 256,
+    description)."""
+    from setiastro.saspro.cosmicclarity_engines._tlc import set_tlc
+    from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (_build_darkstar_nafnet_model,
+                                                                         _extract_state_dict, _strip_common_prefixes)
+    released = str(path).startswith("ai5:")              # a released model: unlocked in memory (ai5_license)
+    if released:
+        from setiastro.saspro import ai5_license
+        ck = ai5_license.load_checkpoint(str(path)[4:], torch)
+    else:
+        ck = torch.load(path, map_location="cpu", weights_only=False)    # a training file of one's own (--ai5debug)
+    which = "weights"
+    if isinstance(ck, dict) and ema and isinstance(ck.get("ema"), dict):
+        sd, which = ck["ema"], "EMA"
+    elif isinstance(ck, dict) and isinstance(ck.get("net"), dict):
+        sd, which = ck["net"], "raw"
+    else:
+        sd = _extract_state_dict(ck)
+    sd = _strip_common_prefixes(sd)
+    head = None                   # Dark Star only: None = AI4 layout; 'star' / 'out' = an AI5Net Dark Star (train_ds5)
+    if kind in ("sharpen", "denoise") or any(k.startswith("embed.") for k in sd):
+        # the control count and width as the checkpoint has them (Denoise: 7 controls, width 64)
+        n_ctrl = int(sd["embed.0.weight"].shape[1]) if "embed.0.weight" in sd else 3
+        width = int(sd["intro.weight"].shape[0]) if "intro.weight" in sd else 32
+        net = _ai5net_class(torch, n_ctrl)(width=width)
+        if kind == "darkstar":
+            head = (ck.get("head") if isinstance(ck, dict) else None) or "star"
+    else:
+        net = _build_darkstar_nafnet_model(torch)(in_ch=3, out_ch=3, width=32, enc_blk_nums=(2, 4, 6, 8),
+                                                  dec_blk_nums=(2, 2, 2, 2), middle_blk_num=4)
+    net.load_state_dict(sd, strict=True)
+    net = net.eval().to(dev)
+    set_tlc(net, TLC)
+    net.ds_head = head
+    # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
+    net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
+    step = None
+    if isinstance(ck, dict):
+        step = ck.get("step") or (ck.get("ai5_darkstar") or {}).get("step") or (ck.get("poc") or {}).get("iter")
+    # the run folder too (c2, s1, DS6_a ...): every run names its files step*.pt / last.pt
+    if released:
+        tag = (ck.get("ai5") or {}) if isinstance(ck, dict) else {}
+        label = f"AI5 {tag.get('kind', kind)} {tag.get('release', '')}".strip()
+    else:
+        label = f"{os.path.basename(os.path.dirname(path))}/{os.path.basename(path)}"
+    return net, (label + (f", step {step}" if step is not None else "") + f", {which}"
+                 + (f", AI5 head '{head}'" if head else "")
+                 + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
+
+
+# ----------------------------------------------------------------------------- inference
+def _pad16(t):
+    h, w = t.shape[:2]
+    ph, pw = (-h) % 16, (-w) % 16
+    if not (ph or pw):
+        return t, h, w
+    mode = "reflect" if min(h, w) > max(ph, pw) else "edge"
+    return np.pad(t, ((0, ph), (0, pw), (0, 0)), mode=mode), h, w
+
+
+# AI5 Denoise, mode nets (n6 on): the trained modes as (luma fine, luma coarse, colour fine, colour coarse, walking)
+_DN_MODES = {"high": (1.0, 0.0, 1.0, 0.0, 0.0), "low": (0.0, 1.0, 0.0, 1.0, 0.0),
+             "normal": (1.0, 1.0, 1.0, 1.0, 0.0), "walking": (1.0, 1.0, 1.0, 1.0, 1.0)}
+_DN_LUMA = (0.299, 0.587, 0.114)                        # BT.601
+
+
+def _dn_scale_ctrl(px):
+    """The net's scale control (0 - 1) for a fine / coarse split at px (dn_generator.scale_to_ctrl)."""
+    return round(math.log(float(px) / DN_SCALE_LO) / math.log(DN_SCALE_HI / DN_SCALE_LO), 4)
+
+
+def _dn_mode_ctrl(mode, ctrl, scheme, trained=False):
+    """The seven controls an AI5 Denoise net takes for one trained mode. ctrl: the dialog's values (the scale is
+    ctrl[4]). Normal is the High frequency mode at DN_NORMAL_SCALE (see there) for every net; trained = True gives
+    the Normal mode as the net was trained, for comparison (it shows tile bands).
+    n6: the fine / coarse / walking settings of _DN_MODES. 'plain' nets (n7 on, the clean retrain; Frank
+    2026-12-12: "Normal is just normal without any frequency stuff. then if you want to enable frequency based
+    denoising normal goes to 0 and we do the frequency based slider. walking would be yet a 3rd option where the
+    others are all 0"): one switch per option, the others all 0 - Normal is the last control, Walking the sixth,
+    High / Low are fine / coarse with the scale."""
+    if mode == "normal" and not trained:
+        return (1.0, 0.0, 1.0, 0.0, _dn_scale_ctrl(DN_NORMAL_SCALE), 0.0, 0.0)
+    if scheme == "plain":
+        if mode == "normal":
+            return (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+        if mode == "walking":
+            return (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+        return _DN_MODES[mode][:4] + (float(ctrl[4]), 0.0, 0.0)
+    return _DN_MODES[mode][:4] + (ctrl[4], _DN_MODES[mode][4]) + tuple(ctrl[6:])
+
+
+def _dn_freq_weights(lum_fine, lum_coarse, col_fine, col_coarse):
+    """AI5 Denoise, the Frequency option: the fine sliders are the share taken of what the High frequency mode removes
+    (luminance, colour), the coarse sliders of what the Low frequency mode removes. Normal is never used (Frank
+    2026-12-12: "if you want to enable frequency based denoising normal goes to 0 and we do the frequency based
+    slider ... that is how the net was trained"). -> {mode: (luminance share, colour share)}, only the modes that are
+    needed: one network pass each, their removals added (_dn_mix), so fine 1 / coarse 1 takes both whole.
+    Same day, before this: the dialog gave the net coarse = 1 for any value above 0 (Frank: coarse 0.10 and 1.00 came
+    out pixel identical), then it mixed Normal in for the amount fine and coarse share. Nothing here splits a result
+    into frequency bands (his rule: the net itself must find the large blotchy noise): both are whole results of
+    trained modes."""
+    lf, lc, cf, cc = (float(min(max(v, 0.0), 1.0)) for v in (lum_fine, lum_coarse, col_fine, col_coarse))
+    out = {}
+    if lf > 1e-6 or cf > 1e-6:
+        out["high"] = (lf, cf)
+    if lc > 1e-6 or cc > 1e-6:
+        out["low"] = (lc, cc)
+    return out
+
+
+def _dn_sky_fit(small, ok):
+    """A smooth sky under a small, star-free, smoothed image: a 2nd-order surface fitted to its LOWER side (points
+    more than 1 sigma of the residuals above the fit are dropped, 12 rounds), so a gradient is sky and nebula is not."""
+    h, w = small.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    u, v = xx / max(w - 1, 1) - 0.5, yy / max(h - 1, 1) - 0.5
+    A = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], -1).reshape(-1, 6)
+    z = small.reshape(-1).astype(np.float64)
+    ok = ok.reshape(-1)
+    if int(ok.sum()) < 24:
+        return np.full((h, w), float(np.median(z)), np.float32)
+    keep = ok.copy()
+    fit = np.full(z.shape, float(np.median(z[keep])))
+    for _ in range(12):
+        if int(keep.sum()) < 24:
+            break
+        fit = A @ np.linalg.lstsq(A[keep], z[keep], rcond=None)[0]
+        r = z - fit
+        sd = 1.4826 * float(np.median(np.abs(r[keep] - np.median(r[keep])))) + 1e-9
+        keep = ok & (r < sd) & (r > -3.0 * sd)
+    return fit.reshape(h, w).astype(np.float32)
+
+
+def _dn_snr_gate(x, limit, smooth=16.0, open_px=21):
+    """Where the Low frequency mode may work (Frank 2026-12-13: "for low frequency noise, maybe size is only half the
+    issue, maybe snr is the other, we probably shouldnt be running low freq denoise on higher snr areas and only on
+    low snr areas where background blotchiness is apparent").
+    x: the network's input (HWC, its own stretch). -> (weight HW, 0 - 1: 1 = the Low frequency mode's removal is taken
+    whole there, 0 = none of it; the share of the frame with weight above 0.5; the blotch amplitude used, as a share
+    of the fine noise).
+    Signal: the luminance with the stars opened away (open_px) and smoothed over `smooth` px, above a fitted smooth
+    sky (_dn_sky_fit: a gradient is not read as signal; 0.0 = no data is left out). Noise: the sky's own scatter at
+    that scale, from the side of it that lies below the fit: the blotchiness itself. Weight 1 while the signal is
+    below `limit` x that, falling smoothly to 0 at twice that. On real masters (Iris, M83, Wizard, Soul) a limit of 3
+    keeps the sky and drops the galaxy, the nebula and the bright stars' surroundings."""
+    import cv2
+    Y = (np.asarray(x, np.float32) @ np.array(_DN_LUMA, np.float32)).astype(np.float32)
+    H, W = Y.shape
+    valid = Y > 0
+    if not valid.any():
+        return np.ones((H, W), np.float32), 1.0, 0.0
+    fine = (Y - cv2.GaussianBlur(Y, (0, 0), 1.5))[valid]
+    sig = 1.4826 * float(np.median(np.abs(fine - np.median(fine)))) + 1e-6
+    Yo = cv2.morphologyEx(cv2.GaussianBlur(Y, (0, 0), 2.0), cv2.MORPH_OPEN,
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(open_px), int(open_px))))
+    Ys = cv2.GaussianBlur(Yo, (0, 0), float(smooth))
+    ws = min(W, 96)
+    hs = max(2, int(round(H * ws / W)))
+    small = cv2.resize(Ys, (ws, hs), interpolation=cv2.INTER_AREA)
+    ok = cv2.resize(valid.astype(np.float32), (ws, hs), interpolation=cv2.INTER_AREA) > 0.99
+    sky = cv2.resize(_dn_sky_fit(small, ok), (W, H), interpolation=cv2.INTER_CUBIC)
+    r = (Ys - sky)[valid]
+    neg = r[r < 0]
+    blotch = float(np.sqrt((neg.astype(np.float64) ** 2).mean())) + 1e-9 if neg.size > 100 else sig
+    t = np.clip(((Ys - sky) / blotch - float(limit)) / max(float(limit), 1e-6), 0.0, 1.0)
+    w = (1.0 - t * t * (3.0 - 2.0 * t)).astype(np.float32)
+    return w, float((w > 0.5).mean()), blotch / sig
+
+
+def _dn_run_median(p, win):
+    """Running median of a line profile p over win entries (mirrored ends)."""
+    win = int(min(win, 2 * (len(p) // 2) - 1)) | 1
+    if win < 3:
+        return np.full_like(p, np.median(p))
+    q = np.pad(p, win // 2, mode="reflect")
+    return np.median(np.lib.stride_tricks.sliding_window_view(q, win), axis=1).astype(p.dtype)
+
+
+def _dn_band_agree(img, strips=DN_BAND_STRIPS, window=DN_BAND_WIDE, protect=1.0):
+    """img HW, NaN = no vote. -> one number per ROW: what the strips across the row agree on (see DN_BAND_WIDE)."""
+    h, w = img.shape
+    strips = int(max(1, min(strips, w // 64)))
+    with np.errstate(all="ignore"):
+        gmed = float(np.nanmedian(img))
+        rs = float(1.4826 * np.nanmean(np.abs(img - gmed)))
+        a = np.where(img > gmed + protect * rs, np.nan, img) if (protect and rs > 0) else img
+        edges = np.linspace(0, w, strips + 1).astype(int)
+        prof = []
+        for s in range(strips):
+            p = np.nanmedian(a[:, edges[s]:edges[s + 1]], axis=1).astype(np.float32)
+            ok = np.isfinite(p)
+            if ok.sum() < max(8, h // 4):                # a strip of stars or no data: it has no say
+                continue
+            if not ok.all():
+                p[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), p[ok])
+            prof.append(p - _dn_run_median(p, window))
+    if len(prof) < 3:
+        return np.zeros(h, np.float32)
+    return np.median(np.array(prof), axis=0).astype(np.float32)
+
+
+def _dn_banding(x, out, window=DN_BAND_WINDOW, wide=None):
+    """x = the image (HWC), out = a net's result on it. -> (x minus the whole-line part of x - out, note): per
+    channel the median of what was removed along each whole row, then along each whole column, each less its own
+    running median over window lines. Then (wide lines, default DN_BAND_WIDE; 0 = off) the wider bands that every
+    part of a line agrees on, _dn_band_agree. The result differs from x by one number per row and one per column
+    only. Pixels that are exactly 0 (no data) stay 0 and do not vote."""
+    wide = DN_BAND_WIDE if wide is None else wide
+    res = np.array(x, np.float32, copy=True)
+    amp, amp_w = [], []
+    for ch in range(x.shape[2]):
+        r_img = (x[..., ch] - out[..., ch]).astype(np.float32)
+        nodata = x[..., ch] == 0.0
+        if nodata.any():
+            r_img = np.where(nodata, np.nan, r_img)
+            line = lambda a, ax: np.nan_to_num(np.nanmedian(a, axis=ax))
+        else:
+            line = lambda a, ax: np.median(a, axis=ax)
+        with np.errstate(all="ignore"):
+            r = line(r_img, 1).astype(np.float32)
+            r -= _dn_run_median(r, window)
+            k = line(r_img - r[:, None], 0).astype(np.float32)
+            k -= _dn_run_median(k, window)
+        res[..., ch] -= r[:, None] + k[None, :]
+        if wide and wide > window:
+            v = np.where(nodata, np.nan, res[..., ch]) if nodata.any() else res[..., ch]
+            rw = _dn_band_agree(v, window=wide)
+            kw = _dn_band_agree((v - rw[:, None]).T, window=wide)
+            res[..., ch] -= rw[:, None] + kw[None, :]
+            amp_w.append((float(rw.std()), float(kw.std())))
+        if nodata.any():
+            res[..., ch][nodata] = 0.0
+        amp.append((float(r.std()), float(k.std())))
+    note = (", Banding: whole lines only; found rows " + " / ".join(f"{1e4 * a[0]:.2f}" for a in amp)
+            + ", columns " + " / ".join(f"{1e4 * a[1]:.2f}" for a in amp) + " (rms x 1e-4, per channel)"
+            + ((f"; wider bands up to {int(wide)} lines, agreed by {DN_BAND_STRIPS} strips: rows "
+                + " / ".join(f"{1e4 * a[0]:.2f}" for a in amp_w) + ", columns "
+                + " / ".join(f"{1e4 * a[1]:.2f}" for a in amp_w)) if amp_w else ""))
+    return np.clip(res, 0.0, 1.0), note
+
+
+def _dn_lowpass(d, sigma):
+    """d (HWC float32) blurred by a Gaussian of sigma px, on a grid shrunk by sigma / 8 (the result is smooth: the
+    same within rounding, at a hundredth of the cost on a 60 MP image)."""
+    import cv2
+    h, w = d.shape[:2]
+    f = max(1, int(sigma // 8))
+    p = int(math.ceil(3.0 * sigma / f)) * f             # mirrored margin: the image's edges are blurred as inside
+    if f == 1 or min(h, w) <= p + 1:
+        return cv2.GaussianBlur(d, (0, 0), float(sigma)).reshape(d.shape)
+    big = cv2.copyMakeBorder(d, p, p + (-h) % f, p, p + (-w) % f, cv2.BORDER_REFLECT_101)
+    H, W = big.shape[:2]
+    small = cv2.resize(big, (W // f, H // f), interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (0, 0), float(sigma) / f)
+    big = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
+    return np.ascontiguousarray(big[p:p + h, p:p + w]).reshape(d.shape)
+
+
+def _dn_mix(x, outs, weights, gate=None, keep_above=0.0):
+    """x = the network's input, outs = {mode: its result on x} (HWC, the network's own stretch), weights =
+    {mode: (luminance share, colour share)}. out = x + sum over the modes of [wL x luminance(result - x) + wC x colour(result - x)]
+    (Frank 2026-12-12: "L vs color we dont need to train on actually. if we are removing l or color we just run the
+    denoiser on that specific part and blend them back."). One mode at 1 / 1 returns its result itself.
+    gate (HW, 0 - 1, _dn_snr_gate): the share of the LOW frequency mode's removal taken at each pixel; other modes are
+    not touched by it.
+    keep_above (px, 0 = off; DN_KEEP_ABOVE): what any mode but Low frequency did at that size and above is undone
+    (its change loses the part blurred by that sigma), so a tile cannot shift in brightness against its neighbours."""
+    keep = float(keep_above or 0.0)
+    if len(weights) == 1:
+        name, (wl, wc) = next(iter(weights.items()))
+        if (abs(wl - 1.0) < 1e-6 and abs(wc - 1.0) < 1e-6 and (gate is None or name != "low")
+                and (keep <= 0 or name == "low")):
+            return outs[name]
+    out = np.array(x, np.float32, copy=True)
+    k = np.array(_DN_LUMA, np.float32)
+    for name, (wl, wc) in weights.items():
+        d = (outs[name] - x).astype(np.float32)
+        if keep > 0 and name != "low":
+            d -= _dn_lowpass(d, keep)
+        luma = (d @ k)[..., None]
+        d = float(wl) * luma + float(wc) * (d - luma)
+        out += d * gate[..., None] if (gate is not None and name == "low") else d
+    return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+
+def _dn_starts(n, t):
+    """AI5 Denoise tiling: tile starts along an axis of n px for t px tiles. One tile when it fits, else full-size
+    tiles at even steps of at most half a tile, the first at 0 and the last ending at n (no short tile at the far
+    edge: a short tile is all edge)."""
+    if n <= t:
+        return [0]
+    k = int(math.ceil((n - t) / (t // 2))) + 1
+    return sorted({int(round(i * (n - t) / (k - 1))) for i in range(k)})
+
+
+def _dn_window(n, lo_edge, hi_edge):
+    """AI5 Denoise tiling: the blend weight along one axis of an n px tile. 1 at the centre, falling to ~0 at an edge
+    over half the tile (raised cosine); a side that is the image's own edge keeps weight 1."""
+    k = (np.arange(n, dtype=np.float32) + 0.5) / n
+    cw = (0.5 - 0.5 * np.cos(2.0 * np.pi * k)).astype(np.float32)
+    w = np.ones(n, np.float32)
+    h = n // 2
+    if not lo_edge:
+        w[:h] = cw[:h]
+    if not hi_edge:
+        w[n - h:] = cw[n - h:]
+    return np.maximum(w, 1e-4)
+
+
+def _dn_tiles(img, t):
+    """AI5 Denoise tiling: [(tile view, row, column)] of img (HWC) for t px tiles, see DN_TILE_GPU."""
+    return [(img[i:i + t, j:j + t], i, j) for i in _dn_starts(img.shape[0], t) for j in _dn_starts(img.shape[1], t)]
+
+
+def _dn_stitch(outs, shape):
+    """AI5 Denoise tiling: the tiles' results [(result, row, column)] blended into one image of shape (H, W, C)."""
+    H, W = shape[:2]
+    acc = np.zeros((H, W, shape[2]), np.float32)
+    wt = np.zeros((H, W, 1), np.float32)
+    for y, i, j in outs:
+        th, tw = y.shape[:2]
+        w2 = (_dn_window(th, i == 0, i + th >= H)[:, None] * _dn_window(tw, j == 0, j + tw >= W)[None, :])[..., None]
+        acc[i:i + th, j:j + tw] += y * w2
+        wt[i:i + th, j:j + tw] += w2
+    return acc / wt
+
+
+# Colour, linear data: the Sharpen engine stretches each channel by its own median above ONE global minimum, so
+# channels whose backgrounds differ get different curves and a star's profile differs per channel in the stretched
+# image the net sees. Sharpen then turns stars magenta and digs holes round them, and Dark Star cannot repair that
+# afterwards (Frank 2026-12-13: "if you run sharpen and denoise first then dark star it is a mess"). Measured on
+# his NGC 660 RGB (medians R 0.008 / G 0.023 / B 0.021), pixels within 45 px of a bright star more than 3 sigma
+# below Dark Star's own result on the unsharpened image: G 34 %, B 13 % as stacked; 0.0 % / 0.1 % with the
+# backgrounds made equal first. So for these kinds each channel is mapped x -> 1 - (1 - x) * k before the stretch
+# (k puts its median on the highest channel median; 1.0 stays 1.0, nothing clips) and mapped back exactly after
+# the unstretch: the image keeps its own backgrounds and colour.
+# Denoise has the same flaw (one global minimum, a curve per channel): on the same crop it leaves green specks in
+# the sky and Dark Star after it is off on 14 % (G) / 8 % (R) of those pixels; 0.3 % / 0.4 % equalised.
+EQ_BG_KINDS = ("sharpen", "denoise")
+
+
+def _eq_backgrounds(x):
+    """x HWC in 0..1 -> (x with equal channel medians, k per channel or None when they already are)."""
+    med = np.median(x.reshape(-1, x.shape[-1]), axis=0).astype(np.float64)
+    ref = float(med.max())
+    if not (ref < 0.5 and ref - float(med.min()) > 1e-6):
+        return x, None
+    k = ((1.0 - ref) / (1.0 - med)).astype(np.float32)
+    return (1.0 - (1.0 - x) * k).astype(np.float32), k
+
+
+# 0.0 = no-data in SASpro (the border of an uncropped registered stack, a clipped trail). The engines stretch from
+# the frame MINIMUM, so one such pixel changes what every net is given: on Frank's NGC 660 L the sky noise is 0.04
+# in the net's units as the master is and 0.0005 with a single 0.0 pixel (measured 12-14: Denoise then leaves 90 % of
+# the fine noise instead of 2 %, Dark Star leaves a bump on 13 of 58 stars instead of 0, Sharpen's stars change).
+# Every AI5 net was trained, tested and judged on masters without such pixels. So for the engines those pixels take
+# their channel's median (the frame's minimum and median are then those of the real pixels), and get 0.0 back after.
+NODATA_FILL = True
+
+
+def _fill_nodata(x):
+    """x: HW or HWC float32. -> (x with its no-data pixels (0.0 in every channel) at each channel's median of the
+    others, their HW mask), or (x, None) when there are none, or nothing else."""
+    # The rule, and when 0.0 is an ordinary value in a frame (a clipped sky, a disc on black: nothing is filled),
+    # live in _stretch_guard, shared with the AI4 engines.
+    if not NODATA_FILL:
+        return x, None
+    from setiastro.saspro.cosmicclarity_engines._stretch_guard import fill_nodata
+    return fill_nodata(x)
+
+
+def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
+              blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
+              spike_rule=False, star_colour=False):
+    """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
+    pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
+    blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
+    run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results.
+    gate (Denoise, with the Low frequency mode in blend): the SNR limit of _dn_snr_gate, in units of the sky's own
+    large-scale scatter; the second result is then the mask (HW, 1 = Low frequency denoise applied) in place of a
+    star layer.
+    keep_above (Denoise mode nets, px, 0 = off): see DN_KEEP_ABOVE. normal_trained: the Normal mode as the net was
+    trained, not the High frequency mode at DN_NORMAL_SCALE. banding (with blend = the trained Normal mode): the
+    Banding option, see DN_BAND_WINDOW - the result is the image less the whole-line part of what that pass removed.
+    equalize: equal channel backgrounds for the net (see EQ_BG_KINDS); None = the kind's default.
+    spike_rule (Sharpen): after the net, the faint far ends of diffraction spikes get back what the Sharpen pass was
+    given (ai5_spikes.guard). The nonstellar control thins a 2 - 5 sigma spike to a 3 px crest that
+    follows the noise (Frank 12-13: the spikes "wobble"); a tile cannot tell that line from a filament, the whole
+    frame can (bright stars, a cross of opposite arms at the same angles). No cross found = nothing changes.
+    star_colour (Sharpen, colour images): each star keeps the colour the Sharpen pass was given; the net decides only
+    how much light each pixel gains or loses (ai5_star_colour.keep_colour, with the net's own star layer as the
+    mask). On a faint linear image the channels of one star leave the net with very different gains (Frank 12-14:
+    peach stars came out with white cores and magenta halos). Nothing outside the star layer changes."""
+    from setiastro.saspro.runtime_torch import import_torch
+    from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
+    from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
+    from setiastro.saspro.cosmicclarity_engines import denoise_engine as de
+    from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
+                                                                         split_image_into_chunks_with_overlap,
+                                                                         stitch_chunks_soft_blend)
+    t0 = time.time()
+    torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    a = np.asarray(img, np.float32)
+    mono = a.ndim == 2 or a.shape[2] == 1
+    x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
+    x = np.clip(x, 0.0, 1.0)                            # both engines clip their input first
+    x, nodata = _fill_nodata(x)                         # 0.0 = no-data stays out of the stretch (NODATA_FILL)
+
+    # Each engine's own linear test, stretch and unstretch, so AI4 and AI5 differ only by the network.
+    # Sharpen: sharpen_engine (median - min < 0.08, one global min); Dark Star: darkstar_engine (< 0.125,
+    # per-channel min). Was the exact inverse + min, unclipped: stretched 1.0 came back as 1 + min (> 1), and
+    # the view treats max > 1 as HDR and rescales the whole display (Frank 2026-12-08, hiddengalaxy max 1.051).
+    linear = float(np.median(x - float(np.min(x)))) < {"sharpen": 0.08, "denoise": 0.05}.get(kind, 0.125)
+    xs, eq = x, None                                    # xs = what the engine stretches; x stays the image itself
+    if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
+        xs, eq = _eq_backgrounds(x)
+    if linear:
+        if kind == "sharpen":
+            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+        elif kind == "denoise":                         # denoise_rgb01: < 0.05, one global min
+            s, mn, meds = de.stretch_image_unlinked(xs, 0.25)
+        else:
+            s, mn, meds = ds.stretch_image_unlinked_rgb(xs, 0.25)
+    else:
+        s = x
+    s = np.ascontiguousarray(s, np.float32)
+
+    # passes: (network kind, checkpoint, controls); the optional Correct net runs first, the result feeds the next
+    passes = [("sharpen", pre, (0.0, 0.0, 1.0))] if (pre and kind == "sharpen") else []
+    if kind != "denoise":
+        blend = None
+    modes = list(blend) if blend else []                # Denoise mode nets: one pass per trained mode, each on the input
+    if modes:
+        passes += [(kind, path, _DN_MODES[m][:4] + (ctrl[4], _DN_MODES[m][4]) + tuple(ctrl[6:])) for m in modes]
+    else:
+        passes.append((kind, path, tuple(ctrl)))
+    s_in = s                                            # the network's input: every Denoise mode pass starts from it
+    mode_out = {}
+    chunk = CHUNK
+    dn = kind == "denoise"                              # its own tiling, see DN_TILE_GPU
+    if dn:
+        chunk = DN_TILE_GPU if dev.type == "cuda" else DN_TILE_CPU
+        n_tiles = len(_dn_tiles(s, chunk))
+    else:
+        n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
+    descs = []
+    s_last_in = s                                       # what the last pass is given (after Correct, when it runs)
+    want_heads = bool(star_colour) and kind == "sharpen" and not mono and not modes
+    star_heads = []                                     # per pass: the net's star layer, stitched like the image
+    for p, (pkind, ppath, pctrl) in enumerate(passes):
+        if p == len(passes) - 1 and not modes:
+            s_last_in = s
+        net, desc = load_net(pkind, ppath, ema, torch, dev)
+        descs.append(desc)
+        head = getattr(net, "ds_head", None)
+        if modes:                                       # the labels this net was trained with (n6 / 'plain')
+            pctrl = _dn_mode_ctrl(modes[p], ctrl, getattr(net, "dn_scheme", None), normal_trained)
+        try:
+            if pkind in ("sharpen", "denoise"):
+                c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
+            else:                                       # Dark Star: AI5Net at controls 0 / 0 / 0, AI4 layout none
+                c = torch.zeros(1, 3, dtype=torch.float32, device=dev) if head else None
+            # exactly as the engines: a 5 px median border (the stitch gives tile edges zero weight, so without
+            # it the image's first row and column come out black), their split, their stitch
+            if dn:                                      # Denoise: large half-overlapped tiles, no border needed
+                b = s_in if modes else s
+                chunks = _dn_tiles(b, chunk)
+            else:
+                b = add_border(s_in if modes else s, BORDER)
+                chunks = split_image_into_chunks_with_overlap(b, chunk, OVERLAP)
+            outs = []
+            hd_tiles = [] if (want_heads and pkind == "sharpen") else None
+            for k, (tile, i, j) in enumerate(chunks):
+                if cancelled():
+                    raise Cancelled("Cancelled.")
+                tp, h, w = _pad16(tile)
+                t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
+                amp = _amp(torch, dev)
+                with torch.no_grad(), amp:
+                    if c is None:
+                        y = net(t)                      # AI4-layout Dark Star
+                    else:
+                        y, st = net(t, c)
+                        if hd_tiles is not None:        # the star layer, for the star colour rule
+                            hd_tiles.append((st.float().amax(1)[0].cpu().numpy()[:h, :w], i, j))
+                        if head == "star":              # DS5: starless = input - star head
+                            y = t.float() - st.float()
+                y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w]
+                if not np.isfinite(y).all():
+                    raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
+                                       "Run it again with Use GPU set to No.")
+                if pkind == "darkstar" and head != "out":
+                    y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
+                outs.append((y, i, j))
+                progress(p * n_tiles + k + 1, len(passes) * n_tiles)
+            if dn:
+                s = _dn_stitch(outs, b.shape)
+            else:
+                s = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=chunk, overlap=OVERLAP,
+                                                           border_size=BORDER), BORDER)
+                if hd_tiles is not None:
+                    star_heads.append(remove_border(stitch_chunks_soft_blend(
+                        hd_tiles, b.shape[:2], chunk_size=chunk, overlap=OVERLAP, border_size=BORDER), BORDER))
+            if modes:
+                mode_out[modes[p]] = s
+        finally:
+            del net
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+    out = s
+    gate_map = gate_note = None
+    if modes:                                           # in the network's own stretch, before the unstretch
+        if gate and "low" in blend:
+            gate_map, share, gsig = _dn_snr_gate(s_in, float(gate))
+            gate_note = (f", Low frequency only where the signal is below {float(gate):g} x the sky's blotchiness "
+                         f"({100 * share:.0f} % of the frame; blotchiness {gsig:.2f} x the fine noise)")
+        out = _dn_mix(s_in, mode_out, blend, gate_map, keep_above)
+        if "normal" in blend:
+            gate_note = (gate_note or "") + (", Normal as trained" if normal_trained else
+                                             f", Normal = fine noise up to {DN_NORMAL_SCALE:g} px")
+        if keep_above and any(m != "low" for m in blend):
+            gate_note = (gate_note or "") + f", no change above {float(keep_above):g} px"
+    desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
+
+    if linear:                                          # the engine's unstretch: median back, + min, clip
+        if kind == "sharpen":
+            out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+        elif kind == "denoise":
+            out = de.unstretch_image_unlinked(out, meds, mn, 0.25)
+        else:
+            out = ds.unstretch_image_unlinked_rgb(out, meds, mn)
+    out = np.clip(out, 0.0, 1.0)
+    if eq is not None:                                  # back to the image's own backgrounds, exactly
+        out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
+    given_cache = []
+
+    def sharpen_given():                                # what the Sharpen pass was given, in the image's own units
+        if not given_cache:
+            g = x                                       # no Correct pass: Sharpen was given the image itself
+            if len(passes) > 1:                         # after Correct: its result, brought back like the output
+                g = np.array(s_last_in, np.float32)
+                if linear:
+                    g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25)
+                g = np.clip(g, 0.0, 1.0)
+                if eq is not None:
+                    g = np.clip(1.0 - (1.0 - g) / eq, 0.0, 1.0)
+            given_cache.append(np.ascontiguousarray(g, np.float32))
+        return given_cache[0]
+
+    spike_note = ""
+    if spike_rule and kind == "sharpen":                # in the image's own units, where a spike's SNR is what it is
+        from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg
+        out, _, notes = sg.guard(sharpen_given(), np.ascontiguousarray(out, np.float32))
+        spike_note = ", far-spike rule: " + "; ".join(notes)
+    colour_note = ""
+    if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
+        from setiastro.saspro.cosmicclarity_engines import ai5_star_colour as sc
+        out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
+                                   star_heads[-2] if len(star_heads) > 1 else None, cancelled)
+        if cancelled():
+            raise Cancelled("Cancelled.")
+        colour_note = ", star colour rule: " + note
+    band_note = ""
+    if banding and kind == "denoise":                   # in the image's own units: a band is one number per line there
+        out, band_note = _dn_banding(x, out)
+    if kind == "darkstar" and head != "out":            # DS6 (head 'out'): the starless image as the net made it
+        out = np.minimum(out, x)
+    out = out.astype(np.float32)
+    stars = np.clip(x - out, 0.0, None) if kind == "darkstar" else None
+    if nodata is not None:                              # no-data stays no-data
+        out[nodata] = 0.0
+        if stars is not None:
+            stars[nodata] = 0.0
+    if mono:
+        out = out.mean(-1)
+        stars = None if stars is None else stars.mean(-1)
+        if a.ndim == 3:
+            out = out[..., None]
+            stars = None if stars is None else stars[..., None]
+    if gate_map is not None:                            # Denoise: the second picture is the low-SNR mask
+        stars = gate_map
+    info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}"
+            + (", channel backgrounds equalised for the net" if eq is not None else "") + f", {dev.type.upper()}, "
+            f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
+            + f", {time.time() - t0:.0f} s"
+            + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
+               if modes else "") + (gate_note or "") + band_note + spike_note + colour_note
+            + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
+    return out, stars, info
+
+
+def _is_ai5net_ckpt(torch, path) -> bool:
+    if str(path).startswith("ai5:"):                    # the released Dark Star models are the engine's layout
+        return False
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    sd = ck.get("ema") or ck.get("net") or ck.get("model_state") or ck.get("model") or ck if isinstance(ck, dict) else {}
+    return isinstance(sd, dict) and any(str(k).split("module.")[-1].startswith("embed.") for k in sd)
+
+
+def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, progress=lambda i, n: None,
+                        cancelled=lambda: False, spike_clean=False):
+    """Two AI4-layout Dark Star checkpoints through SASpro's own Dark Star code: remove_stars' preparation (NaN -> 0,
+    / max when > 1, clip, 64 px reflect pad), darkstar_engine._darkstar_impl with these nets as its mono / colour
+    models (its linear test and stretch, its Hybrid / Colour only / Mono per channel, tiling, unstretch), unpad,
+    the max back; then the AI5 rule starless = min(starless, input). A bundle of our own is handed to the engine, so
+    its model cache (the shipped models Dark Star uses) is never touched. An AI5Net colour checkpoint (PoC DS5 / DS6)
+    runs alone as before (run_model). -> (result like img, star layer, info 'short | details').
+
+    spike_clean (12-14): Dark Star removes a sharp diffraction spike, and a soft one in a noisy image, but a soft far
+    spike that was DENOISED first stays as a faint straight line (Frank's NGC 660 L: 0.3 sky sigma after Denoise >
+    Dark Star, 0.55 after Sharpen with the far-spike rule > Denoise > Dark Star). A tile cannot tell that line from
+    a filament; the whole frame can, because the image WITH stars shows where every bright star's cross is.
+    ai5_spikes.clean_darkstar takes out only a narrow line ON a known arm (+-3 px, under half at 6 - 9 px
+    out) that beats the texture beside the arm and runs 80 px or more; the light goes to the star layer. Checked:
+    NGC 660 L, the line 0.31 / 0.55 / 0.66 sigma -> 0; the Soul Ha crop (nebula everywhere), and its starless image
+    shifted twelve ways against the stars, lose nothing. No cross found = no change (0 of 68 refractor frames)."""
+    from setiastro.saspro.runtime_torch import import_torch
+    from setiastro.saspro.cosmicclarity_engines import darkstar_engine as dse
+    from setiastro.saspro.remove_stars import _crop_unpad, _pad_reflect
+    t0 = time.time()
+    torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
+    if proc_path != "mono_per_channel" and _is_ai5net_ckpt(torch, color_path):
+        return run_model("darkstar", color_path, ema, img, (0.0, 0.0, 0.0), use_gpu, progress, cancelled)
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    a = np.asarray(img, np.float32)
+    x = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
+    if x.ndim == 3 and x.shape[2] > 3:
+        x = x[..., :3]
+    h, w = x.shape[:2]
+    sc = float(np.max(x)) if x.size else 1.0             # remove_stars: / max when > 1, clip, pad 64
+    if sc > 1.0:
+        x = x / sc
+    x = np.clip(x, 0.0, 1.0).astype(np.float32)
+    x, nodata = _fill_nodata(x)                           # 0.0 = no-data stays out of the engine's stretch
+    mono_in = x.ndim == 2 or x.shape[2] == 1
+    mono_net, mdesc = load_net("darkstar", mono_path, ema, torch, dev)
+    color_net, cdesc = (None, "") if (mono_in or proc_path == "mono_per_channel") else \
+        load_net("darkstar", color_path, ema, torch, dev)
+    models = dse.DarkStarModels(device=dev, is_onnx=False, mono_model=mono_net, color_model=color_net,
+                                torch=torch, chunk_size=512)
+    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, 512),
+                                overlap_frac=0.125, mode="unscreen", output_stars_only=False,
+                                processing_path=proc_path, edge_padding=64)
+    seen = {"n": 0}
+
+    def pcb(done, total, stage):
+        if cancelled():
+            raise Cancelled("Cancelled.")
+        seen["n"] = int(total)
+        progress(int(done), int(total))
+
+    try:
+        S, _, _ = dse._darkstar_impl(_pad_reflect(x, 64), models=models, params=params, progress_cb=pcb,
+                                     status_cb=print)
+    finally:
+        del models, mono_net, color_net
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+    S = _crop_unpad(np.asarray(S, np.float32), 64, h, w)
+    S = S.reshape(x.shape) if S.size == x.size else (S[..., 0] if x.ndim == 2 else S)
+    clean_note = ""
+    if spike_clean:                                     # in the engine's own 0 - 1 units, after the AI5 rule below
+        from setiastro.saspro.cosmicclarity_engines import ai5_spikes
+        S = np.minimum(S, x).astype(np.float32)
+        S, _, notes = ai5_spikes.clean_darkstar(np.ascontiguousarray(x, np.float32), np.ascontiguousarray(S, np.float32))
+        clean_note = "; spike leftovers: " + "; ".join(notes)
+    if sc > 1.0:
+        S, x = S * sc, x * sc
+    S = np.minimum(S, x).astype(np.float32)                # the AI5 rule: the star layer is never below 0
+    stars = np.clip(x - S, 0.0, None).astype(np.float32)
+    if nodata is not None:                                   # no-data stays no-data
+        S[nodata] = 0.0
+        stars[nodata] = 0.0
+    if a.ndim == 3 and a.shape[2] > 3:                       # (never seen: a 4th channel passes through)
+        S = np.concatenate([S, a[..., 3:]], 2)
+    way = {"hybrid_luma_color": "hybrid", "color_only": "colour only", "mono_per_channel": "mono per channel"}[proc_path]
+    run = lambda d: d.split(",")[0].replace(".pt", "")
+    if proc_path == "color_only" and not mono_in:       # colour only never uses the mono model on a colour image
+        short = f"{way}: colour {run(cdesc)}"
+    else:
+        short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
+    info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
+            f"; {dev.type.upper()}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
+            + (f"; {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
+    return S, stars, info
+
+
+# ----------------------------------------------------------------------------- the tools' entry points
+_NO_PROGRESS = lambda i, n: None
+_NOT_CANCELLED = lambda: False
+
+
+def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
+                use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True):
+    """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
+    correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
+    'correct_only' (the Correct net alone; the amounts are not used).
+    spike_rule: the faint far ends of diffraction spikes keep what Sharpen was given (no spikes found = no change).
+    star_colour: on a colour image each star keeps the colour Sharpen was given (see run_model). On by default.
+    -> (result like img, info)."""
+    if correct_mode not in ("correct_sharpen", "sharpen_only", "correct_only"):
+        raise ValueError(f"AI5 Sharpen: unknown correction mode {correct_mode!r}")
+    if correct_mode == "correct_only":
+        out, _, info = run_model("sharpen", released("correct"), True, img, (0.0, 0.0, 1.0), use_gpu,
+                                 progress=progress, cancelled=cancelled)
+        return out, info
+    pre = released("correct") if correct_mode == "correct_sharpen" else None
+    ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)
+    out, _, info = run_model("sharpen", released("sharpen"), True, img, ctrl, use_gpu, progress=progress,
+                             cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
+                             star_colour=bool(star_colour))
+    return out, info
+
+
+DN_OPTIONS = ("normal", "banding", "freq", "walking")
+
+
+def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
+                 coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0):
+    """The four AI5 Denoise options as run_model's arguments -> dict(ctrl, blend, gate, keep_above, normal_trained,
+    banding), or None when every amount is 0 (nothing to remove).
+      normal    the noise finer than DN_NORMAL_SCALE px; luma / color = the share removed of each
+      banding   whole rows and whole columns only; no amounts
+      freq      fine_* = the share taken of what the High frequency mode removes, coarse_* of the Low frequency
+                mode's; scale_px = where fine ends and coarse begins; snr = the coarse part only where the signal is
+                below that many times the sky's own blotchiness (0 = everywhere)
+      walking   the walking-noise denoiser; luma / color as for normal"""
+    if mode not in DN_OPTIONS:
+        raise ValueError(f"AI5 Denoise: unknown option {mode!r}")
+    luma, color = round(float(luma), 4), round(float(color), 4)
+    scale_px = float(min(max(float(scale_px), DN_SCALE_LO), DN_SCALE_HI))
+    gate = None
+    keep_above, normal_trained, banding = float(DN_KEEP_ABOVE), False, False
+    if mode == "banding":                               # the trained Normal mode finds it; whole lines only are taken
+        blend = {"normal": (1.0, 1.0)}
+        keep_above, normal_trained, banding = 0.0, True, True
+        ctrl = _DN_MODES["normal"][:4] + (scale_px, 0.0, 0.0)
+    elif mode != "freq":                                # Normal or Walking noise: that trained mode x the two amounts
+        if max(luma, color) <= 0:
+            return None
+        blend = {mode: (luma, color)}
+        ctrl = _DN_MODES[mode][:4] + (scale_px, _DN_MODES[mode][4], 0.0)
+    else:                                               # fine = the High frequency mode, coarse = the Low frequency mode
+        f = tuple(round(float(v), 4) for v in (fine_luma, coarse_luma, fine_color, coarse_color))
+        blend = _dn_freq_weights(*f)
+        if not blend:
+            return None
+        ctrl = f + (scale_px, 0.0, 0.0)
+        snr = round(float(snr), 2)
+        if snr > 0 and "low" in blend:
+            gate = snr
+    ctrl = ctrl[:4] + (_dn_scale_ctrl(ctrl[4]),) + ctrl[5:]
+    return dict(ctrl=ctrl, blend=blend, gate=gate, keep_above=keep_above, normal_trained=normal_trained,
+                banding=banding)
+
+
+def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
+                coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0, use_gpu=True, progress=_NO_PROGRESS,
+                cancelled=_NOT_CANCELLED):
+    """AI5 Denoise with the released model; the options are denoise_plan's.
+    -> (result like img, the low-SNR mask (HW) when the Frequency option used one, else None, info)."""
+    plan = denoise_plan(mode, luma, color, fine_luma, coarse_luma, fine_color, coarse_color, scale_px, snr)
+    if plan is None:
+        return np.asarray(img, np.float32), None, "AI5 Denoise: every amount is 0, nothing removed"
+    out, mask, info = run_model("denoise", released("denoise"), True, img, plan["ctrl"], use_gpu, progress=progress,
+                                cancelled=cancelled, blend=plan["blend"], gate=plan["gate"],
+                                keep_above=plan["keep_above"], normal_trained=plan["normal_trained"],
+                                banding=plan["banding"])
+    return out, mask, info
+
+
+def darkstar_ai5(img, processing_path="hybrid_luma_color", spike_clean=True, use_gpu=True, progress=_NO_PROGRESS,
+                 cancelled=_NOT_CANCELLED):
+    """AI5 Dark Star with the released mono and colour models. processing_path: 'hybrid_luma_color', 'color_only'
+    or 'mono_per_channel' (darkstar_engine's own). -> (starless like img, star layer = input - starless, info)."""
+    return run_darkstar_engine(released("darkstar_color"), released("darkstar_mono"), True, img,
+                               str(processing_path), use_gpu, progress=progress, cancelled=cancelled,
+                               spike_clean=bool(spike_clean))
+
+
+def dust_ai5(img, strength=1.0, correction="divide", agree=True, width=DUST_WIDTH, use_gpu=True,
+             progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED):
+    """AI5 Dust and Donut Remover with the released model, on a LINEAR image.
+    correction: 'divide' (as a flat would) or 'subtract' (the missing light added back).
+    -> (result like img, the dust map as a 0 - 1 picture like img (0.5 = nothing found), info)."""
+    if correction not in ("divide", "subtract"):
+        raise ValueError(f"AI5 Dust and Donut Remover: unknown correction {correction!r}")
+    return run_dust(released("dust"), True, img, (float(strength), str(correction), bool(agree), int(width)),
+                    use_gpu, progress=progress, cancelled=cancelled)
+
+
+# ----------------------------------------------------------------------------- one stage from a preset
+class AI5NotReady(RuntimeError):
+    """No licence on this computer, or a model the run needs has not been downloaded. The text is for the user."""
+
+
+STAGES = ("sharpen", "denoise", "darkstar", "dust")
+
+
+def needs(stage, preset=None) -> tuple:
+    """The released model names one stage loads with this preset."""
+    p = preset or {}
+    if stage == "sharpen":
+        kinds = {"correct_only": ("correct",), "sharpen_only": ("sharpen",)}.get(
+            str(p.get("stellar_correct_mode", "correct_sharpen")), ("correct", "sharpen"))
+    elif stage == "darkstar":
+        kinds = ("darkstar_mono", "darkstar_color")
+    elif stage in ("denoise", "dust"):
+        kinds = (stage,)
+    else:
+        raise ValueError(f"Cosmic Clarity 5: unknown stage {stage!r}")
+    return tuple(AI5_MODELS[k] for k in kinds)
+
+
+def ready(names=()) -> tuple:
+    """(True, "") when the licence and the released models `names` are on this computer, else (False, why)."""
+    from setiastro.saspro import ai5_license
+    try:
+        st = ai5_license.status()
+    except Exception as e:
+        return False, f"Cosmic Clarity 5 could not check its licence ({type(e).__name__}: {e})."
+    if not st.get("licensed"):
+        return False, ("Cosmic Clarity 5 is locked on this computer. In Cosmic Clarity choose AI Model: AI5 and "
+                       "enter your licence key.")
+    if not st.get("models_ready"):
+        return False, ("The Cosmic Clarity 5 models are not downloaded yet. In Cosmic Clarity choose AI Model: AI5 "
+                       "and open the licence window to download them.")
+    have = set(st.get("models") or ())
+    missing = [n for n in names if n not in have]
+    if missing:
+        return False, ("This needs a newer release of the Cosmic Clarity 5 models (" + ", ".join(missing) + "). "
+                       "In Cosmic Clarity open the AI5 licence window and click Check for New Models.")
+    return True, ""
+
+
+def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED):
+    """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
+      sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
+                 (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off)
+      denoise    ai5_denoise_mode 'normal' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5, denoise_color 0.5
+                 (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
+                 ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency)
+      darkstar   processing_path 'hybrid_luma_color'
+      dust       dust_strength 1.0, dust_correction 'divide'
+    img: HW, HW1 or HWC float in 0..1 (mono as mono). -> (result like img, second picture or None, info); the second
+    picture is Dark Star's star layer (input - starless) or the dust map. Raises AI5NotReady when the licence or a
+    model is missing, EngineCancelled when cancelled() says so."""
+    p = preset or {}
+    ok, why = ready(needs(stage, p))
+    if not ok:
+        raise AI5NotReady(why)
+    if stage == "sharpen":
+        out, info = sharpen_ai5(img, float(p.get("stellar_amount", 0.5)), float(p.get("nonstellar_amount", 0.5)),
+                                str(p.get("stellar_correct_mode", "correct_sharpen")),
+                                bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
+                                star_colour=bool(p.get("ai5_star_colour", True)))
+        return out, None, info
+    if stage == "denoise":
+        out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),
+                                   float(p.get("denoise_color", 0.5)), float(p.get("ai5_dn_fine_luma", 1.0)),
+                                   float(p.get("ai5_dn_coarse_luma", 1.0)), float(p.get("ai5_dn_fine_color", 1.0)),
+                                   float(p.get("ai5_dn_coarse_color", 1.0)),
+                                   float(p.get("ai5_dn_scale", DN_SCALE_DEFAULT)), float(p.get("ai5_dn_snr", 3.0)),
+                                   use_gpu, progress, cancelled)
+        return out, None, info
+    if stage == "darkstar":
+        return darkstar_ai5(img, str(p.get("processing_path", "hybrid_luma_color")), True, use_gpu, progress,
+                            cancelled)
+    strength = float(p.get("dust_strength", 1.0))
+    if strength <= 0:
+        return np.asarray(img, np.float32), None, "AI5 Dust and Donut Remover: strength 0, nothing corrected"
+    return dust_ai5(img, strength, str(p.get("dust_correction", "divide")), True, DUST_WIDTH, use_gpu, progress,
+                    cancelled)

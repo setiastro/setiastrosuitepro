@@ -27079,3 +27079,23 @@ _ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: Copy Image on a view's menu, Paste from Clipboard on the canvas, clipboard text as a table.
+_ADDITIONS_2026_12_14_CLIPBOARD = {
+    'ImageSubWindow': {
+        'Copy Image': 'Copiar imagen',
+    },
+    'ShortcutCanvas': {
+        'Paste from Clipboard': 'Pegar desde el portapapeles',
+    },
+    'AstroSuiteProMainWindow': {
+        'Failed to copy the table:\n\n{0}': 'No se pudo copiar la tabla:\n\n{0}',
+        'The clipboard holds no image, text or file to paste.': 'El portapapeles no contiene ninguna imagen, texto ni archivo para pegar.',
+        'Column {0}': 'Columna {0}',
+        'Failed to paste the text as a table:\n\n{0}': 'No se pudo pegar el texto como tabla:\n\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

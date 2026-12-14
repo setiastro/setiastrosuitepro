@@ -5315,6 +5315,30 @@ As ferramentas que você adicionou são retiradas, as que você removeu voltam e
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Compare duas imagens abertas com um divisor antes/depois arrastável</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Falha ao copiar a tabela:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>A área de transferência não contém imagem, texto nem arquivo para colar.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Coluna {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Falha ao colar o texto como tabela:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20647,6 +20671,10 @@ Disponível em uma aba de visualização (criada com ⟂) depois que uma ferrame
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Clique para abrir o NBExtract, que separa uma imagem colorida como esta em uma imagem por linha.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Copiar imagem</translation>
     </message>
   </context>
   <context>
@@ -78903,6 +78931,10 @@ Obrigado por fazer parte desta jornada. Céus limpos.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Dica: arraste para cá um botão da barra de ferramentas ou a alça de uma janela de ferramenta para criar um atalho na área de trabalho</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Colar da área de transferência</translation>
     </message>
   </context>
   <context>

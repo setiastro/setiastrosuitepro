@@ -218,6 +218,17 @@ def _warn_models_missing_and_close(parent: QWidget, detail: str = ""):
                 detail)
 
 
+def _cc_ai5_installed() -> bool:
+    """A saved Cosmic Clarity 5 licence with its models on this computer: the window can open
+    without AI4's models (an AI4 run still asks for them, in _run_main)."""
+    try:
+        from setiastro.saspro import ai5_license
+        st = ai5_license.status()
+        return bool(st.get("licensed") and st.get("models_ready"))
+    except Exception:
+        return False
+
+
 def resolve_cosmic_root(parent=None) -> str:
     s = QSettings()
     root = s.value("paths/cosmic_clarity", "", type=str) or ""
@@ -462,6 +473,7 @@ class CosmicClarityEngineWorker(QThread):
         "denoise": QT_TRANSLATE_NOOP("CosmicClarity", "Denoising"),
         "superres": QT_TRANSLATE_NOOP("CosmicClarity", "Super resolution"),
         "aberration": QT_TRANSLATE_NOOP("CosmicClarity", "Aberration correction"),
+        "dust": QT_TRANSLATE_NOOP("CosmicClarity", "Dust and donut removal"),
     }
 
     def __init__(self, img_rgb01: np.ndarray, preset: dict, parent=None, *,
@@ -475,6 +487,8 @@ class CosmicClarityEngineWorker(QThread):
         self._mask = mask
         self._collapse_to_mono = bool(collapse_to_mono)
         self._last_pct = -1
+        self.extra = None           # (array, name suffix): a second picture of the run (AI5's dust map)
+        self._mono_exact = False    # an AI5 mono result: R = G = B exactly, so channel 0 is the mono image
 
     def cancel(self):
         self._cancel = True
@@ -484,7 +498,8 @@ class CosmicClarityEngineWorker(QThread):
 
     def _finish_output(self, out: np.ndarray, src: np.ndarray, mode: str) -> np.ndarray:
         if self._collapse_to_mono and out.ndim == 3:
-            out = out.mean(axis=2).astype(np.float32)
+            out = (np.ascontiguousarray(out[..., 0]) if self._mono_exact
+                   else out.mean(axis=2).astype(np.float32))
         if self._mask is None:
             return out
         if mode == "superres":
@@ -525,6 +540,8 @@ class CosmicClarityEngineWorker(QThread):
             target_median = max(0.01, min(0.50, target_median))
             img = np.clip(self._img, 0.0, 1.0).astype(np.float32, copy=False)
             apply_aberration = bool(p.get("aberration_first", False))
+            # Cosmic Clarity 5 (AI5): Sharpen, Denoise and the Dust and Donut Remover, which is AI5 only.
+            ai5 = mode == "dust" or str(p.get("ai_version", "AI4")).strip().upper() == "AI5"
             ab_patch = int(p.get("aberration_patch", 512))
             ab_overlap = int(p.get("aberration_overlap", 64))
             ab_border = int(p.get("aberration_border_px", 10))
@@ -543,6 +560,8 @@ class CosmicClarityEngineWorker(QThread):
                 stages.extend(["sharpen", "denoise"])
             elif mode == "superres":
                 stages.append("superres")
+            elif mode == "dust":
+                stages.append("dust")
             else:
                 stages = ["sharpen"]
 
@@ -561,7 +580,28 @@ class CosmicClarityEngineWorker(QThread):
                 _lbl = self._STAGE_LABELS.get(st)
                 self.stage.emit((QCoreApplication.translate("CosmicClarity", _lbl) if _lbl else st.title()) + "…")
 
-                if st == "sharpen":
+                if ai5 and st in ("sharpen", "denoise", "dust"):
+                    # One run path for this dialog, shortcuts and scripts (ai5_engine.run_stage).
+                    # A mono image goes in as mono, as the models were tested.
+                    from setiastro.saspro.cosmicclarity_engines import ai5_engine
+                    prog = self._mk_progress_cb(st, stage_weight, base_pct, n)
+                    src5 = out[..., 0] if (self._collapse_to_mono and out.ndim == 3) else out
+                    res5, extra5, note5 = ai5_engine.run_stage(
+                        st, src5, p, use_gpu=bool(use_gpu),
+                        progress=lambda d, t, _p=prog: _p(int(d), int(t)),
+                        cancelled=self._stop_requested)
+                    self.log.emit(str(note5))
+                    if st == "dust" and extra5 is not None and bool(p.get("dust_map", True)):
+                        self.extra = (np.asarray(extra5, dtype=np.float32), "dustmap")
+                    res5 = np.asarray(res5, dtype=np.float32)
+                    if res5.ndim == 2:
+                        self._mono_exact = True
+                        out = np.repeat(res5[..., None], 3, axis=2)
+                    else:
+                        self._mono_exact = False
+                        out = res5
+
+                elif st == "sharpen":
                     sharpening_mode = p.get("sharpening_mode", "Both")
                     stellar_amount = float(p.get("stellar_amount", 0.5))
                     nonstellar_amount = float(p.get("nonstellar_amount", 0.5))
@@ -650,8 +690,12 @@ class CosmicClarityEngineWorker(QThread):
                 step_title = "Cosmic Clarity – Sharpen + Denoise"
             elif mode == "superres":
                 step_title = "Cosmic Clarity – Super Resolution"
+            elif mode == "dust":
+                step_title = "Cosmic Clarity 5 – Dust and Donut Remover"
             else:
                 step_title = f"Cosmic Clarity – {mode.title()}"
+            if ai5 and mode in ("sharpen", "denoise", "both"):
+                step_title = step_title.replace("Cosmic Clarity –", "Cosmic Clarity 5 –", 1)
 
             out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
             out = self._finish_output(out, img, mode)
@@ -694,6 +738,7 @@ class CosmicClarityDialogPro(QDialog):
     Mode 4, Dark Star, is Remove Stars' Dark Star (same settings, same run).
     """
     MODE_DARKSTAR = 4     # cmb_mode index
+    MODE_DUST = 5         # cmb_mode index: the Dust and Donut Remover (Cosmic Clarity 5 only)
 
     def __init__(self, parent, doc, icon: QIcon | None = None, *, headless: bool=False, bypass_guard: bool=False):
         super().__init__(parent)
@@ -714,7 +759,7 @@ class CosmicClarityDialogPro(QDialog):
             return
  
         ok, detail = _cc_models_installed("core")
-        if not ok:
+        if not ok and not _cc_ai5_installed():
             if headless:
                 # A preset / bundle / script run must not stop on a setup
                 # prompt: run_cosmicclarity_via_preset reports this instead
@@ -825,11 +870,13 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_mode = QComboBox()
         # Index order is stored (cc/mode) and used by every mode map: append only.
         self.cmb_mode.addItems([self.tr("Sharpen"), self.tr("Denoise"), self.tr("Both"), self.tr("Super Resolution"),
-                                self.tr("Dark Star (Star Removal)")])
+                                self.tr("Dark Star (Star Removal)"),
+                                self.tr("Dust and Donut Remover (AI5, beta)")])
         gen.addWidget(self.cmb_mode, 0, 1)
         tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution "
-                      "(upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, "
-                      "with the same settings). Only the settings for the chosen mode are shown.")
+                      "(upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, "
+                      "with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 "
+                      "only). Only the settings for the chosen mode are shown.")
         lbl_mode.setToolTip(tip)
         self.cmb_mode.setToolTip(tip)
 
@@ -854,6 +901,16 @@ class CosmicClarityDialogPro(QDialog):
         lbl_target.setToolTip(tip)
         self.cmb_target.setToolTip(tip)
  
+        # Cosmic Clarity generation: AI4 (free) or AI5 (Cosmic Clarity 5, licensed). One choice
+        # for every Cosmic Clarity tool: Remove Stars' Dark Star window shows the same one.
+        # Built at AI4, the factory state; the saved choice loads in Step 2.
+        from setiastro.saspro.ai5_license_dialog import AiModelPicker
+        self.lbl_ai = QLabel(self.tr("AI Model:"))
+        gen.addWidget(self.lbl_ai, 2, 0)
+        self.ai_picker = AiModelPicker(self, load=False, save=False)
+        gen.addWidget(self.ai_picker, 2, 1, 1, 3)
+        self.lbl_ai.setToolTip(self.ai_picker.cmb.toolTip())
+
         gen.setColumnStretch(1, 1)
         gen.setColumnStretch(3, 1)
         outer.addWidget(grp_general)
@@ -972,6 +1029,23 @@ class CosmicClarityDialogPro(QDialog):
         ))
         sh.addWidget(self.chk_correct_conservative, 8, 0, 1, 2)
 
+        # Cosmic Clarity 5 only (_apply_ai5_visibility shows it)
+        self.chk_ai5_spike = QCheckBox(self.tr("Keep the faint far ends of diffraction spikes as they are"))
+        self.chk_ai5_spike.setChecked(True)
+        self.chk_ai5_spike.setToolTip(self.tr(
+            "Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long "
+            "spikes stay straight out to their tips. The bright part of a spike is sharpened as "
+            "usual. For linear images; when no spikes are found, nothing changes."))
+        sh.addWidget(self.chk_ai5_spike, 9, 0, 1, 2)
+        # The amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
+        self._tip_amt_ai4 = (self.sld_st_amt.toolTip(), self.sld_nst_amt.toolTip())
+        self._tip_amt_ai5 = (
+            self.tr("How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes "
+                    "to the network itself, so 0.5 gives a star that really is half as sharpened, "
+                    "not a blend of two images."),
+            self.tr("How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. "
+                    "The amount goes to the network itself."))
+
         sh.setColumnStretch(1, 1)
         left_col.addWidget(grp_sh)
  
@@ -1043,6 +1117,97 @@ class CosmicClarityDialogPro(QDialog):
             "Recommended if sharpen or denoise fails, hangs, or produces GPU errors on older or fragile hardware."
         ))
         dn.addWidget(self.chk_dn_compat, 5, 0, 1, 2)
+
+        # ---- Cosmic Clarity 5 Denoise (_apply_ai5_visibility shows these): one option at a time
+        self.lbl_ai5_dn = QLabel(self.tr("Denoise Option:"))
+        self.cmb_ai5_dn = QComboBox()
+        self._ai5_dn_notes = {}
+        for _lab, _key, _note in (
+                (self.tr("Normal"), "normal",
+                 self.tr("Removes ordinary noise. Large-scale brightness is left exactly as it is.")),
+                (self.tr("Banding"), "banding",
+                 self.tr("Removes only banding that runs along whole rows or whole columns of the "
+                         "image. The noise itself is left; run Normal for that.")),
+                (self.tr("Frequency (fine / coarse)"), "freq",
+                 self.tr("Fine grain and coarse, blotchy noise are removed by separate amounts. "
+                         "Coarse noise is removed only where the signal is weak.")),
+                (self.tr("Walking Noise"), "walking",
+                 self.tr("For the streaks left by drift between frames (walking noise). "
+                         "It removes ordinary noise too."))):
+            self.cmb_ai5_dn.addItem(_lab, _key)
+            self.cmb_ai5_dn.setItemData(self.cmb_ai5_dn.count() - 1, _note, Qt.ItemDataRole.ToolTipRole)
+            self._ai5_dn_notes[_key] = _note
+        tip = self.tr("What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine "
+                      "two, run it again with the other option.")
+        self.lbl_ai5_dn.setToolTip(tip)
+        self.cmb_ai5_dn.setToolTip(tip)
+        dn.addWidget(self.lbl_ai5_dn, 6, 0)
+        dn.addWidget(self.cmb_ai5_dn, 6, 1)
+        self.lbl_ai5_dn_note = QLabel(self._ai5_dn_notes["normal"])
+        self.lbl_ai5_dn_note.setWordWrap(True)
+        dn.addWidget(self.lbl_ai5_dn_note, 7, 0, 1, 2)
+
+        # Frequency option: four shares, where fine ends and coarse begins, and the SNR limit
+        self.w_ai5_freq = QWidget()
+        fq = QGridLayout(self.w_ai5_freq)
+        fq.setContentsMargins(0, 0, 0, 0)
+        fq.setHorizontalSpacing(8)
+        fq.setVerticalSpacing(6)
+        self._ai5_freq = {}             # preset key suffix -> slider (0..100)
+        for _row, (_key, _text, _tip) in enumerate((
+                ("fine_luma", self.tr("Fine Luminance (0–1): {0:.2f}"),
+                 self.tr("Share removed of the fine brightness noise (grain): 1 = all of it.")),
+                ("coarse_luma", self.tr("Coarse Luminance (0–1): {0:.2f}"),
+                 self.tr("Share removed of the coarse, blotchy brightness noise: 1 = all of it.")),
+                ("fine_color", self.tr("Fine Color (0–1): {0:.2f}"),
+                 self.tr("Share removed of the fine color noise: 1 = all of it. Not used on a mono image.")),
+                ("coarse_color", self.tr("Coarse Color (0–1): {0:.2f}"),
+                 self.tr("Share removed of the coarse, blotchy color noise: 1 = all of it. "
+                         "Not used on a mono image.")))):
+            _lbl = QLabel(_text.format(1.0))
+            _sld = QSlider(Qt.Orientation.Horizontal)
+            _sld.setRange(0, 100)
+            _sld.setValue(100)
+            _lbl.setToolTip(_tip)
+            _sld.setToolTip(_tip)
+            _sld.valueChanged.connect(lambda v, _l=_lbl, _t=_text: _l.setText(_t.format(v / 100)))
+            _add_inline_slider(fq, _row, _lbl, _sld)
+            self._ai5_freq[_key] = _sld
+        self.lbl_ai5_scale = QLabel(self.tr("Fine / Coarse Split (px):"))
+        self.sp_ai5_scale = QDoubleSpinBox()
+        self.sp_ai5_scale.setRange(1.5, 32.0)
+        self.sp_ai5_scale.setSingleStep(0.5)
+        self.sp_ai5_scale.setDecimals(1)
+        self.sp_ai5_scale.setValue(6.0)
+        tip = self.tr("The detail size, in pixels, where fine noise ends and coarse noise begins. "
+                      "6 is the default.")
+        self.lbl_ai5_scale.setToolTip(tip)
+        self.sp_ai5_scale.setToolTip(tip)
+        fq.addWidget(self.lbl_ai5_scale, 4, 0)
+        fq.addWidget(self.sp_ai5_scale, 4, 1)
+        self.lbl_ai5_snr = QLabel(self.tr("Coarse Only Below SNR:"))
+        self.sp_ai5_snr = QDoubleSpinBox()
+        self.sp_ai5_snr.setRange(0.0, 50.0)
+        self.sp_ai5_snr.setSingleStep(0.5)
+        self.sp_ai5_snr.setDecimals(1)
+        self.sp_ai5_snr.setSpecialValueText(self.tr("Off (everywhere)"))
+        self.sp_ai5_snr.setValue(3.0)
+        tip = self.tr("Coarse noise is removed only where the signal is weak: where the smoothed image "
+                      "stands less than this many times the sky's own blotchiness above the sky. "
+                      "Nebulae, galaxies and the surroundings of bright stars are left alone. "
+                      "Higher = more of the image. 0 = everywhere. 3 is the default.")
+        self.lbl_ai5_snr.setToolTip(tip)
+        self.sp_ai5_snr.setToolTip(tip)
+        fq.addWidget(self.lbl_ai5_snr, 5, 0)
+        fq.addWidget(self.sp_ai5_snr, 5, 1)
+        fq.setColumnStretch(1, 1)
+        dn.addWidget(self.w_ai5_freq, 8, 0, 1, 2)
+        # The two amount sliders' tooltips, per generation (_apply_ai5_visibility swaps them).
+        self._tip_dn_lum_ai4 = self.sld_dn_lum.toolTip()
+        self._tip_dn_ai5 = (
+            self.tr("How much of the brightness noise that was found is removed: 1 = all of it, 0 = none."),
+            self.tr("How much of the color noise that was found is removed: 1 = all of it, 0 = none. "
+                    "Not used on a mono image."))
  
         dn.setColumnStretch(1, 1)
         left_col.addWidget(grp_dn)
@@ -1098,6 +1263,50 @@ class CosmicClarityDialogPro(QDialog):
 
         ds.setColumnStretch(1, 1)
         left_col.addWidget(grp_ds)
+
+        # ---------------- Dust and Donut Remover group (Cosmic Clarity 5 only) ----------------
+        grp_dust = QGroupBox(self.tr("Dust and Donut Remover"))
+        du = QGridLayout(grp_dust)
+        du.setContentsMargins(8, 8, 8, 8)
+        du.setHorizontalSpacing(8)
+        du.setVerticalSpacing(6)
+        self.lbl_dust_note = QLabel(self.tr(
+            "Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots "
+            "and donuts) and takes them out. Run it on a linear, calibrated image, before any "
+            "stretch. It is not for raw, uncalibrated frames."))
+        self.lbl_dust_note.setWordWrap(True)
+        du.addWidget(self.lbl_dust_note, 0, 0, 1, 2)
+        self._dust_strength_text = self.tr("Strength (0–2): {0:.2f}")
+        self.lbl_dust_strength = QLabel(self._dust_strength_text.format(1.0))
+        self.sld_dust_strength = QSlider(Qt.Orientation.Horizontal)
+        self.sld_dust_strength.setRange(0, 200)
+        self.sld_dust_strength.setValue(100)
+        _add_inline_slider(du, 1, self.lbl_dust_strength, self.sld_dust_strength)
+        self.sld_dust_strength.valueChanged.connect(
+            lambda v: self.lbl_dust_strength.setText(self._dust_strength_text.format(v / 100)))
+        tip = self.tr("How much of the dust that was found is corrected: 1 = all of it. Raise it if a "
+                      "faint ring is left, lower it if a spot comes out too bright.")
+        self.lbl_dust_strength.setToolTip(tip)
+        self.sld_dust_strength.setToolTip(tip)
+        self.lbl_dust_corr = QLabel(self.tr("Correction:"))
+        self.cmb_dust_corr = QComboBox()
+        self.cmb_dust_corr.addItem(self.tr("Divide (as a flat would)"), "divide")
+        self.cmb_dust_corr.addItem(self.tr("Subtract (add the missing light back)"), "subtract")
+        tip = self.tr("Divide: the image is divided by a dust flat made from what was found, so stars "
+                      "and nebula under a dust spot are lifted by the same share as the sky, as a real "
+                      "flat does. Subtract: the missing light is added back as a smooth amount.")
+        self.lbl_dust_corr.setToolTip(tip)
+        self.cmb_dust_corr.setToolTip(tip)
+        du.addWidget(self.lbl_dust_corr, 2, 0)
+        du.addWidget(self.cmb_dust_corr, 2, 1)
+        self.chk_dust_map = QCheckBox(self.tr("Also open the dust map as a new image"))
+        self.chk_dust_map.setChecked(True)
+        self.chk_dust_map.setToolTip(self.tr(
+            "Shows what was found, as a new image with a name ending in _dustmap: mid grey = "
+            "nothing, dark = a dust shadow, bright = light the dust added."))
+        du.addWidget(self.chk_dust_map, 3, 0, 1, 2)
+        du.setColumnStretch(1, 1)
+        left_col.addWidget(grp_dust)
         left_col.addStretch(1)
  
         # ---------------- Super Resolution group ----------------
@@ -1219,6 +1428,7 @@ class CosmicClarityDialogPro(QDialog):
         right_col.addStretch(1)
 
         self.grp_sh, self.grp_dn, self.grp_sr, self.grp_ds = grp_sh, grp_dn, grp_sr, grp_ds
+        self.grp_adv, self.grp_dust, self._right_col = grp_adv, grp_dust, right_col
  
         body.addLayout(left_col, 1)
         body.addLayout(right_col, 1)
@@ -1291,7 +1501,8 @@ class CosmicClarityDialogPro(QDialog):
  
         # Factory state, before any saved setting loads. The correction model
         # defaults to what is installed (Step 3), so it is recorded there.
-        self._factory = snapshot_controls(self, exclude=(self.cmb_correct_ver,))
+        # (Reset keeps the AI Model choice: it is which product runs, for every Cosmic Clarity tool.)
+        self._factory = snapshot_controls(self, exclude=(self.cmb_correct_ver, self.ai_picker.cmb))
 
         # ------------------------------------------------------------------
         # Step 1: load chunk/overlap (no save signals yet)
@@ -1309,6 +1520,7 @@ class CosmicClarityDialogPro(QDialog):
         # ------------------------------------------------------------------
         self._load_cc_ui_settings()
         self._load_darkstar_settings()
+        self._load_ai5_settings()
  
         # ------------------------------------------------------------------
         # Step 3: wire correct model availability FIRST so _mode_changed sees it
@@ -1432,6 +1644,17 @@ class CosmicClarityDialogPro(QDialog):
         self.rb_correct_sharpen.toggled.connect(self._save_cc_ui_settings)
         self.rb_sharpen_only.toggled.connect(self._save_cc_ui_settings)
         self.chk_correct_conservative.toggled.connect(self._save_cc_ui_settings)
+        # Cosmic Clarity 5: its own keys (cc/ai5_*, cc/dust_*). The AI Model choice is one setting
+        # for every Cosmic Clarity tool; a headless run leaves all of these as the user set them.
+        self.ai_picker.set_saving(not self._headless)
+        self.ai_picker.changed.connect(self._ai_version_changed)
+        self.cmb_ai5_dn.currentIndexChanged.connect(self._mode_changed)
+        for _sig in ((self.chk_ai5_spike.toggled, self.cmb_ai5_dn.currentIndexChanged,
+                      self.sp_ai5_scale.valueChanged, self.sp_ai5_snr.valueChanged,
+                      self.sld_dust_strength.valueChanged, self.cmb_dust_corr.currentIndexChanged,
+                      self.chk_dust_map.toggled)
+                     + tuple(_s.valueChanged for _s in self._ai5_freq.values())):
+            _sig.connect(self._save_ai5_settings)
         for _sig in (self.cmb_ds_mode.currentIndexChanged, self.cmb_ds_path.currentIndexChanged,
                      self.chk_ds_stars.toggled, self.chk_ds_compat.toggled,
                      self.cmb_ds_chunk.currentIndexChanged, self.cmb_ds_ov.currentIndexChanged,
@@ -1470,6 +1693,8 @@ class CosmicClarityDialogPro(QDialog):
             img = getattr(getattr(self, "doc", None), "image", None)
             if img is None or not self.isVisible():
                 return
+            if self._ai5_active():
+                return      # Cosmic Clarity 5 loads its models per run: nothing of AI4's to warm
             if self.cmb_mode.currentIndex() == self.MODE_DARKSTAR:
                 # As Remove Stars' Dark Star window warms it (_start_darkstar_warmup):
                 # the image plus its reflect edge padding.
@@ -1752,6 +1977,7 @@ class CosmicClarityDialogPro(QDialog):
             "overlap_frac": float(self.cmb_ds_ov.currentData()),
             "edge_padding": int(self.cmb_ds_pad.currentData()),
             "compatibility_mode": self.chk_ds_compat.isChecked(),
+            "ai5": self.ai_picker.is_ai5(),      # Cosmic Clarity 5's Dark Star models
         }
 
     def _save_darkstar_settings(self, *_):
@@ -1768,6 +1994,7 @@ class CosmicClarityDialogPro(QDialog):
             "mode": v["mode"],
             "show_extracted_stars": bool(v["show_extracted_stars"]),
             "stride": int(v["chunk_size"]),
+            "ai5": bool(v.get("ai5", False)),
         }
 
     def _run_darkstar(self):
@@ -1777,16 +2004,160 @@ class CosmicClarityDialogPro(QDialog):
         the run is over."""
         from setiastro.saspro.remove_stars import (
             _ensure_darkstar_model_available, _darkstar_run_with_values)
-        if not _ensure_darkstar_model_available(self):
-            return
         main = self.parent_ref or self.parent()
         v = self._darkstar_values()
+        # (AI5 has its own models; the run checks the licence and offers the key window.)
+        if not v.get("ai5") and not _ensure_darkstar_model_available(self):
+            return
         self._save_darkstar_settings()
         self._set_run_controls_enabled(False)
         try:
             _darkstar_run_with_values(main, self.doc, v)
         finally:
             self._set_run_controls_enabled(True)
+            try:
+                self.ai_picker.refresh()        # a key may have been entered on the way
+            except Exception:
+                pass
+
+    # ----- Cosmic Clarity 5 (AI5) -----
+    def _ai5_active(self) -> bool:
+        """This mode runs Cosmic Clarity 5: AI5 is chosen and the mode has AI5 models, or the mode
+        is AI5 only (the Dust and Donut Remover). Super Resolution has no AI5 model."""
+        idx = self.cmb_mode.currentIndex()
+        if idx == self.MODE_DUST:
+            return True
+        picker = getattr(self, "ai_picker", None)
+        return bool(picker is not None and picker.is_ai5() and idx in (0, 1, 2, self.MODE_DARKSTAR))
+
+    def _ai_version_changed(self, *_):
+        self._mode_changed()
+        timer = getattr(self, "_warm_timer", None)
+        if timer is not None:
+            timer.start()
+
+    def _load_ai5_settings(self):
+        """The saved Cosmic Clarity 5 settings (signals blocked: nothing saves while loading)."""
+        s = QSettings()
+        widgets = [self.chk_ai5_spike, self.cmb_ai5_dn, self.sp_ai5_scale, self.sp_ai5_snr,
+                   self.sld_dust_strength, self.cmb_dust_corr, self.chk_dust_map]
+        for w in widgets:
+            w.blockSignals(True)
+        try:
+            self.ai_picker.load()
+
+            def _f(key, default, lo, hi):
+                try:
+                    return max(lo, min(hi, float(s.value(key, default))))
+                except Exception:
+                    return default
+
+            self.chk_ai5_spike.setChecked(s.value("cc/ai5_spike_rule", True, type=bool))
+            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(
+                str(s.value("cc/ai5_denoise_mode", "normal")))))
+            for key, sld in self._ai5_freq.items():
+                sld.setValue(int(round(_f("cc/ai5_dn_" + key, 1.0, 0.0, 1.0) * 100)))
+            self.sp_ai5_scale.setValue(_f("cc/ai5_dn_scale", 6.0, 1.5, 32.0))
+            self.sp_ai5_snr.setValue(_f("cc/ai5_dn_snr", 3.0, 0.0, 50.0))
+            self.sld_dust_strength.setValue(int(round(_f("cc/dust_strength", 1.0, 0.0, 2.0) * 100)))
+            self.cmb_dust_corr.setCurrentIndex(max(0, self.cmb_dust_corr.findData(
+                str(s.value("cc/dust_correction", "divide")))))
+            self.chk_dust_map.setChecked(s.value("cc/dust_map", True, type=bool))
+        finally:
+            for w in widgets:
+                w.blockSignals(False)
+        self.lbl_dust_strength.setText(self._dust_strength_text.format(self.sld_dust_strength.value() / 100))
+
+    def _save_ai5_settings(self, *_):
+        if getattr(self, "_headless", False):
+            return          # a shortcut or script run never changes the user's saved settings
+        s = QSettings()
+        s.setValue("cc/ai5_spike_rule", self.chk_ai5_spike.isChecked())
+        s.setValue("cc/ai5_denoise_mode", str(self.cmb_ai5_dn.currentData()))
+        for key, sld in self._ai5_freq.items():
+            s.setValue("cc/ai5_dn_" + key, sld.value() / 100.0)
+        s.setValue("cc/ai5_dn_scale", float(self.sp_ai5_scale.value()))
+        s.setValue("cc/ai5_dn_snr", float(self.sp_ai5_snr.value()))
+        s.setValue("cc/dust_strength", self.sld_dust_strength.value() / 100.0)
+        s.setValue("cc/dust_correction", str(self.cmb_dust_corr.currentData()))
+        s.setValue("cc/dust_map", self.chk_dust_map.isChecked())
+
+    def _apply_ai5_visibility(self, idx: int):
+        """After _mode_changed's AI4 layout: what Cosmic Clarity 5 shows in its place. AI5 takes
+        its amounts as network inputs and has one tiling and one stretch, the ones it was tested
+        with, so the AI4-only choices (model versions, PSF, per-channel runs, compatibility mode,
+        chunk, overlap, temporary stretch) are hidden."""
+        ai5 = self._ai5_active()
+        is_dust = idx == self.MODE_DUST
+        ai5_sh = ai5 and idx in (0, 2)
+        ai5_dn = ai5 and idx in (1, 2)
+        ai5_ds = ai5 and idx == self.MODE_DARKSTAR
+        correct_only = self.rb_correct_only.isChecked()
+        if ai5_sh:
+            for w in (self.lbl_stellar_correct, self.rb_correct_only, self.rb_correct_sharpen,
+                      self.rb_sharpen_only):
+                w.setVisible(True)          # AI5 has its own Correct model
+            for w in (self.lbl_correct_ver, self.cmb_correct_ver, self.chk_correct_conservative,
+                      self.lbl_sh_mode, self.cmb_sh_mode, self.chk_sh_sep,
+                      self.chk_auto_psf, self.lbl_psf, self.sld_psf):
+                w.setVisible(False)
+            for w in (self.lbl_st_amt, self.sld_st_amt, self.lbl_nst_amt, self.sld_nst_amt):
+                w.setVisible(not correct_only)
+        self.chk_ai5_spike.setVisible(ai5_sh and not correct_only)
+        tips = self._tip_amt_ai5 if ai5_sh else self._tip_amt_ai4
+        for w in (self.lbl_st_amt, self.sld_st_amt):
+            w.setToolTip(tips[0])
+        for w in (self.lbl_nst_amt, self.sld_nst_amt):
+            w.setToolTip(tips[1])
+
+        opt = str(self.cmb_ai5_dn.currentData())
+        if ai5_dn:
+            for w in (self.lbl_dn_mode, self.cmb_dn_mode, self.chk_dn_sep,
+                      self.cmb_dn_model, self.lbl_dn_model):
+                w.setVisible(False)
+            for w in (self.lbl_dn_lum, self.sld_dn_lum, self.lbl_dn_col, self.sld_dn_col):
+                w.setVisible(opt in ("normal", "walking"))      # Banding has no amounts; Frequency has four
+            self.lbl_ai5_dn_note.setText(self._ai5_dn_notes.get(opt, ""))
+        # (The color amount's tooltip is set in _update_denoise_dependent_ui.)
+        tip = self._tip_dn_ai5[0] if ai5_dn else self._tip_dn_lum_ai4
+        for w in (self.lbl_dn_lum, self.sld_dn_lum):
+            w.setToolTip(tip)
+        for w in (self.lbl_ai5_dn, self.cmb_ai5_dn, self.lbl_ai5_dn_note):
+            w.setVisible(ai5_dn)
+        self.w_ai5_freq.setVisible(ai5_dn and opt == "freq")
+
+        if ai5:
+            self.chk_dn_compat.setVisible(False)
+            self.grp_dn.setVisible(ai5_dn)
+        self.chk_ds_compat.setVisible(not ai5_ds)
+        self.grp_dust.setVisible(is_dust)
+        # Advanced holds only AI4's tiling and stretch choices.
+        self.grp_adv.setVisible(not ai5)
+        self._body.setStretchFactor(self._right_col, 0 if ai5 else 1)
+        # The AI Model choice does nothing in the two single-generation modes.
+        self.ai_picker.cmb.setEnabled(idx in (0, 1, 2, self.MODE_DARKSTAR))
+
+    def _open_extra_view(self, arr: np.ndarray, suffix: str):
+        """A second picture of a run (the dust map) as a new image."""
+        try:
+            mw = self.parent_ref or self.parent()
+            dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+            if dm is None:
+                return
+            base_name = getattr(self.doc, "display_name", None)
+            base = base_name() if callable(base_name) else (base_name or "Image")
+            base = os.path.splitext(str(base))[0]
+            meta = {
+                "bit_depth": "32-bit floating point",
+                "is_mono": (arr.ndim == 2) or (arr.ndim == 3 and arr.shape[2] == 1),
+                "source": "Cosmic Clarity 5",
+                "original_header": getattr(self.doc, "original_header", None),
+            }
+            new_doc = dm.open_array(np.asarray(arr, dtype=np.float32), metadata=meta, title=f"{base}_{suffix}")
+            if hasattr(mw, "_spawn_subwindow_for"):     # as _spawn_new_doc_from_numpy does
+                mw._spawn_subwindow_for(new_doc)
+        except Exception as e:
+            print(f"[CosmicClarity] could not open the {suffix} image ({type(e).__name__}: {e})")
 
 
 
@@ -1801,7 +2172,8 @@ class CosmicClarityDialogPro(QDialog):
         if not denoise_active:
             return
 
-        sep = bool(self.chk_dn_sep.isChecked())
+        ai5 = self._ai5_active()
+        sep = bool(self.chk_dn_sep.isChecked()) and not ai5      # AI5 has no per-channel run
 
         # Option A: DISABLE (recommended: user sees it exists but is inactive)
         self.lbl_dn_col.setEnabled(not sep)
@@ -1819,8 +2191,9 @@ class CosmicClarityDialogPro(QDialog):
             self.lbl_dn_mode.setToolTip(tip)
             self.cmb_dn_mode.setToolTip(tip)
         else:
-            self.lbl_dn_col.setToolTip(self._tip_dn_col)
-            self.sld_dn_col.setToolTip(self._tip_dn_col)
+            _tip_col = self._tip_dn_ai5[1] if ai5 else self._tip_dn_col
+            self.lbl_dn_col.setToolTip(_tip_col)
+            self.sld_dn_col.setToolTip(_tip_col)
             self.lbl_dn_mode.setToolTip(self._tip_dn_mode)
             self.cmb_dn_mode.setToolTip(self._tip_dn_mode)
 
@@ -1987,6 +2360,7 @@ class CosmicClarityDialogPro(QDialog):
                 grip.set_command("cosmic_clarity", self._tip_grip)
 
         self._update_denoise_dependent_ui()
+        self._apply_ai5_visibility(idx)
         self._relayout_after_visibility_change()
 
     def _relayout_after_visibility_change(self):
@@ -2038,6 +2412,38 @@ class CosmicClarityDialogPro(QDialog):
             self._run_darkstar()
             return
 
+        # --- Cosmic Clarity 5: the licence and the models this run loads ---
+        # Before the run is recorded for Replay: a run that cannot start is not an action.
+        ai5_run = self._ai5_active()
+        if ai5_run:
+            from setiastro.saspro.cosmicclarity_engines import ai5_engine
+            _p5 = self.build_preset_from_ui()
+            _st5 = {"both": ("sharpen", "denoise")}.get(_p5["mode"], (_p5["mode"],))
+            _need5 = tuple(dict.fromkeys(n for st in _st5 for n in ai5_engine.needs(st, _p5)))
+            if self._headless:
+                # No licence window in a preset / script run; the runner reports this.
+                _ok5, _why5 = ai5_engine.ready(_need5)
+                if not _ok5:
+                    self._headless_error = "Cosmic Clarity: " + _why5
+                    return
+            else:
+                from setiastro.saspro.ai5_license_dialog import ensure_ai5_ready
+                _ok5 = ensure_ai5_ready(self, _need5)
+                self.ai_picker.refresh()
+                if not _ok5:
+                    return
+        else:
+            # (The window opens without AI4's models when Cosmic Clarity 5 is installed.)
+            _ok4, _detail4 = _cc_models_installed("core")
+            if not _ok4:
+                if self._headless:
+                    self._headless_error = (
+                        "Cosmic Clarity AI models are not installed. Install them in "
+                        "Preferences > AI Models > Download/Update Models.")
+                else:
+                    _warn_models_missing_and_close(self, _detail4)
+                return
+
         # --- Register this run as "last action" for replay (same as you had) ---
         try:
             main = self.parent_ref or self.parent()
@@ -2065,7 +2471,7 @@ class CosmicClarityDialogPro(QDialog):
         self._run_preset = dict(preset)     # recorded with the result, whatever the UI shows by then
 
         # --- Walking noise model availability check ---
-        if preset.get("denoise_walking", False) and mode in ("denoise", "both"):
+        if preset.get("denoise_walking", False) and mode in ("denoise", "both") and not ai5_run:
             try:
                 # Not through get_resources(): its lookup raises when the file is
                 # missing, which this try would swallow.
@@ -2134,6 +2540,9 @@ class CosmicClarityDialogPro(QDialog):
             "sharpen": self.tr("Cosmic Clarity – Sharpen"),
             "denoise": self.tr("Cosmic Clarity – Denoise"),
         }.get(mode) or ("Cosmic Clarity – " + mode.title())
+        if ai5_run:
+            title = (self.tr("Cosmic Clarity 5 – Dust and Donut Remover") if mode == "dust"
+                     else title.replace("Cosmic Clarity –", "Cosmic Clarity 5 –", 1))
         self._wait = WaitDialog(title, self)
         self._wait.append_output("Starting…")
         self._wait.set_stage(self.tr("Starting…"))
@@ -2271,6 +2680,11 @@ class CosmicClarityDialogPro(QDialog):
         else:
             self._apply_to_active(out_arr, step_title, preset=preset)
 
+        # A second picture of the run (Cosmic Clarity 5's dust map), when it was asked for.
+        extra = getattr(getattr(self, "_engine_thread", None), "extra", None)
+        if extra is not None:
+            self._open_extra_view(extra[0], extra[1])
+
         self.accept()
 
 
@@ -2346,9 +2760,39 @@ class CosmicClarityDialogPro(QDialog):
     def apply_preset(self, p: dict):
         # Mode
         mode = str(p.get("mode","sharpen")).lower()
-        self.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3}.get(mode,0))
+        self.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3,"dust":5}.get(mode,0))
         # GPU
         self.cmb_gpu.setCurrentIndex(0 if p.get("gpu", True) else 1)
+
+        # Cosmic Clarity 5. A preset without ai_version was made for AI4. A headless run takes the
+        # factory default for every missing key (so a shortcut or script always does the same
+        # thing); an open dialog keeps the user's own value for a key the preset does not name.
+        _headless = bool(getattr(self, "_headless", False))
+
+        def _has(key):
+            return key in p or _headless
+
+        if _has("ai_version"):
+            self.ai_picker.set_ai5(str(p.get("ai_version") or "AI4").strip().upper() == "AI5")
+        if _has("ai5_spike_rule"):
+            self.chk_ai5_spike.setChecked(bool(p.get("ai5_spike_rule", True)))
+        if _has("ai5_denoise_mode"):
+            self.cmb_ai5_dn.setCurrentIndex(max(0, self.cmb_ai5_dn.findData(
+                str(p.get("ai5_denoise_mode", "normal")))))
+        for _key, _sld in self._ai5_freq.items():
+            if _has("ai5_dn_" + _key):
+                _sld.setValue(int(max(0, min(100, round(float(p.get("ai5_dn_" + _key, 1.0)) * 100)))))
+        if _has("ai5_dn_scale"):
+            self.sp_ai5_scale.setValue(float(p.get("ai5_dn_scale", 6.0)))
+        if _has("ai5_dn_snr"):
+            self.sp_ai5_snr.setValue(float(p.get("ai5_dn_snr", 3.0)))
+        if _has("dust_strength"):
+            self.sld_dust_strength.setValue(int(max(0, min(200, round(float(p.get("dust_strength", 1.0)) * 100)))))
+        if _has("dust_correction"):
+            self.cmb_dust_corr.setCurrentIndex(max(0, self.cmb_dust_corr.findData(
+                str(p.get("dust_correction", "divide")))))
+        if _has("dust_map"):
+            self.chk_dust_map.setChecked(bool(p.get("dust_map", True)))
         # Target
         self.cmb_target.setCurrentIndex(1 if p.get("create_new_view", False) else 0)
         # Sharpen
@@ -2360,7 +2804,10 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_correct_conservative.setChecked(bool(p.get("correct_conservative", False)))
         # NEW: allow presets to opt into per-channel sharpen (still defaults off without a preset)
         self.chk_sh_sep.setChecked(bool(p.get("sharpen_channels_separately", False)))
-        scm = p.get("stellar_correct_mode", "sharpen_only")
+        # (A preset from before Correct existed has no key and means Sharpen Only. A Cosmic Clarity 5
+        # preset without the key gets the dialog's default, Correct + Sharpen, as ai5_engine.run_stage does.)
+        _ai5_preset = str(p.get("ai_version") or "AI4").strip().upper() == "AI5"
+        scm = p.get("stellar_correct_mode", "correct_sharpen" if _ai5_preset else "sharpen_only")
         self.rb_correct_only.setChecked(scm == "correct_only")
         self.rb_correct_sharpen.setChecked(scm == "correct_sharpen")
         self.rb_sharpen_only.setChecked(scm not in ("correct_only", "correct_sharpen"))
@@ -2412,7 +2859,8 @@ class CosmicClarityDialogPro(QDialog):
     def build_preset_from_ui(self) -> dict:
         """Snapshot current UI state into a preset dict usable by headless runner / replay."""
         idx = self.cmb_mode.currentIndex()  # 0 Sharpen, 1 Denoise, 2 Both, 3 Super-Res
-        mode = {0: "sharpen", 1: "denoise", 2: "both", 3: "superres"}.get(idx, "sharpen")
+        mode = {0: "sharpen", 1: "denoise", 2: "both", 3: "superres", 5: "dust"}.get(idx, "sharpen")
+        ai5 = mode == "dust" or (mode != "superres" and self.ai_picker.is_ai5())
 
         compat = self.chk_dn_compat.isChecked()
 
@@ -2421,6 +2869,9 @@ class CosmicClarityDialogPro(QDialog):
             "gpu": (self.cmb_gpu.currentIndex() == 0),
             "create_new_view": (self.cmb_target.currentIndex() == 1),
             "aberration_first": False,
+            # Cosmic Clarity generation: "AI4" or "AI5" (Sharpen, Denoise, Both; the Dust and
+            # Donut Remover is AI5 only, Super Resolution AI4 only).
+            "ai_version": "AI5" if ai5 else "AI4",
 
             # global compatibility controls
             "compat_mode": compat,
@@ -2450,8 +2901,9 @@ class CosmicClarityDialogPro(QDialog):
                         "correct_only"    if self.rb_correct_only.isChecked()    else
                         "correct_sharpen" if self.rb_correct_sharpen.isChecked() else
                         "sharpen_only"
-                    ) if getattr(self, "_correct_available", False) else "sharpen_only"
+                    ) if (getattr(self, "_correct_available", False) or ai5) else "sharpen_only"
                 ),
+                "ai5_spike_rule": self.chk_ai5_spike.isChecked(),
 
                 # sharpen compatibility controls
                 "sharpen_execution_mode": "compatibility" if compat else "auto",
@@ -2464,6 +2916,14 @@ class CosmicClarityDialogPro(QDialog):
             preset.update({
                 "denoise_luma": self.sld_dn_lum.value() / 100.0,
                 "denoise_color": self.sld_dn_col.value() / 100.0,
+                # Cosmic Clarity 5 Denoise: the option, and the Frequency option's own amounts
+                "ai5_denoise_mode": str(self.cmb_ai5_dn.currentData()),
+                "ai5_dn_fine_luma": self._ai5_freq["fine_luma"].value() / 100.0,
+                "ai5_dn_coarse_luma": self._ai5_freq["coarse_luma"].value() / 100.0,
+                "ai5_dn_fine_color": self._ai5_freq["fine_color"].value() / 100.0,
+                "ai5_dn_coarse_color": self._ai5_freq["coarse_color"].value() / 100.0,
+                "ai5_dn_scale": float(self.sp_ai5_scale.value()),
+                "ai5_dn_snr": float(self.sp_ai5_snr.value()),
                 "denoise_mode": self.cmb_dn_mode.currentText(),
                 "separate_channels": self.chk_dn_sep.isChecked(),
                 "denoise_lite":    (dn_model == "Lite (faster)"),
@@ -2478,6 +2938,14 @@ class CosmicClarityDialogPro(QDialog):
                 "chunk_size": int(self.cmb_chunk.currentText()),
                 "overlap_pct": parse_overlap_pct(self.cmb_ov.currentText()),
             })
+        # Dust and Donut Remover (Cosmic Clarity 5)
+        if mode == "dust":
+            preset.update({
+                "dust_strength": self.sld_dust_strength.value() / 100.0,
+                "dust_correction": str(self.cmb_dust_corr.currentData()),
+                "dust_map": self.chk_dust_map.isChecked(),
+            })
+
         # Super-res
         if mode == "superres":
             try:
@@ -2516,7 +2984,8 @@ class CosmicClarityDialogPro(QDialog):
         p = dict(p or {})
         if set(p) == {"mode"}:
             mode = str(p["mode"]).lower()
-            self.cmb_mode.setCurrentIndex({"sharpen": 0, "denoise": 1, "both": 2, "superres": 3}.get(mode, 0))
+            self.cmb_mode.setCurrentIndex(
+                {"sharpen": 0, "denoise": 1, "both": 2, "superres": 3, "dust": 5}.get(mode, 0))
             self._mode_changed()
             return
         self.apply_preset(p)

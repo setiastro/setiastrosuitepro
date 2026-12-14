@@ -5303,6 +5303,30 @@ Von Ihnen hinzugefügte Werkzeuge werden entfernt, entfernte kommen zurück, und
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Zwei geöffnete Bilder mit einer verschiebbaren Vorher/Nachher-Trennlinie vergleichen</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Tabelle konnte nicht kopiert werden:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>Die Zwischenablage enthält kein Bild, keinen Text und keine Datei zum Einfügen.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Spalte {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Text konnte nicht als Tabelle eingefügt werden:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -20621,6 +20645,10 @@ Verfügbar auf einem Vorschau-Reiter (mit ⟂ erstellt), sobald ein Werkzeug dar
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Klicken, um NBExtract zu öffnen. Es zerlegt ein Farbbild wie dieses in ein Bild pro Linie.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Bild kopieren</translation>
     </message>
   </context>
   <context>
@@ -78885,6 +78913,10 @@ Danke, dass Sie Teil dieser Reise sind. Clear Skies.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Tipp: Ziehen Sie eine Werkzeugleisten-Schaltfläche oder den Griff eines Werkzeugfensters hierher, um eine Desktop-Verknüpfung zu erstellen</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Aus Zwischenablage einfügen</translation>
     </message>
   </context>
   <context>

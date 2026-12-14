@@ -14,10 +14,11 @@ from __future__ import annotations
 
 import time
 
-from PyQt6.QtCore import Qt, QThread, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import Qt, QSettings, QThread, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QFontDatabase, QGuiApplication
 from PyQt6.QtWidgets import (
-    QDialog, QFileDialog, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout,
+    QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout,
+    QWidget,
 )
 
 from setiastro.saspro import ai5_license as lic
@@ -25,7 +26,26 @@ from setiastro.saspro.widgets.action_prompt import Action, ask_action, style_act
 from setiastro.saspro.widgets.theme_colors import soft_text
 
 # Where a user buys AI5 and, as a member, gets the key.
-AI5_PAGE_URL = "https://www.setiastro.com/"
+AI5_PAGE_URL = "https://www.setiastro.com/cosmic-clarity-ai5"
+AI5_TERMS_URL = "https://www.setiastro.com/cosmic-clarity-ai5-terms"
+
+# AI4 or AI5: one choice for every Cosmic Clarity tool (Cosmic Clarity itself and Remove Stars' Dark Star).
+AI_VERSION_KEY = "cc/ai_version"
+
+
+def ai5_selected() -> bool:
+    """The saved AI Model choice. AI4 (free, always there) until the user picks AI5."""
+    try:
+        return str(QSettings().value(AI_VERSION_KEY, "AI4")).strip().upper() == "AI5"
+    except Exception:
+        return False
+
+
+def set_ai5_selected(on: bool) -> None:
+    try:
+        QSettings().setValue(AI_VERSION_KEY, "AI5" if on else "AI4")
+    except Exception:
+        pass
 
 _STILL_RUNNING: list = []       # download threads of closed windows that have not ended yet
 
@@ -123,6 +143,15 @@ class AI5LicenceDialog(QDialog):
         self.lbl_private.setWordWrap(True)
         soft_text(self.lbl_private)
         lay.addWidget(self.lbl_private)
+
+        self.lbl_terms = QLabel(self.tr(
+            'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and '
+            'the models may not be copied, shared, or used to train other AI models.').replace("{url}", AI5_TERMS_URL))
+        self.lbl_terms.setWordWrap(True)
+        self.lbl_terms.setOpenExternalLinks(True)
+        self.lbl_terms.setToolTip(AI5_TERMS_URL)
+        soft_text(self.lbl_terms)
+        lay.addWidget(self.lbl_terms)
 
         # ---- the download
         self.bar = QProgressBar()
@@ -358,8 +387,103 @@ def open_ai5_licence_dialog(parent=None) -> bool:
     return ok
 
 
-def ensure_ai5_ready(parent=None) -> bool:
-    """True when AI5 can run. Opens the licence window only when the key or the models are missing."""
-    if lic.load_licence() is not None and lic.models_ready():
+def _ai5_have(need=()) -> bool:
+    if lic.load_licence() is None or not lic.models_ready():
+        return False
+    if not need:
         return True
-    return open_ai5_licence_dialog(parent)
+    have = set(lic.status().get("models") or ())
+    return all(n in have for n in need)
+
+
+def ensure_ai5_ready(parent=None, need=()) -> bool:
+    """True when AI5 can run. Opens the licence window only when the key or the models are missing.
+    need: the released model names this run loads (ai5_engine.needs). When the release on this computer is an
+    older one without them, the window opens and looks for the new release by itself."""
+    if _ai5_have(need):
+        return True
+    dlg = AI5LicenceDialog(parent)
+    dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
+    if dlg.ready():                                 # licensed, an older release: get the new one
+        QTimer.singleShot(0, dlg._start_download)
+    dlg.exec()
+    dlg.deleteLater()
+    return _ai5_have(need)
+
+
+class AiModelPicker(QWidget):
+    """'AI4 / AI5' and the AI5 licence button, for the tools that have both generations. The choice is one
+    setting for all of them (AI_VERSION_KEY). load=False starts at AI4, the factory state, for a dialog that
+    snapshots its controls before it loads settings (it then calls load()); save=False keeps a headless run
+    from changing the saved choice."""
+    changed = pyqtSignal(bool)                      # True = AI5
+
+    def __init__(self, parent=None, load: bool = True, save: bool = True):
+        super().__init__(parent)
+        self._save = bool(save)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        self.cmb = QComboBox(self)
+        self.cmb.addItem(self.tr("AI4"), "AI4")
+        self.cmb.addItem(self.tr("AI5 (Cosmic Clarity 5)"), "AI5")
+        self.cmb.setToolTip(self.tr(
+            "AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a "
+            "licence key from setiastro.com. Both stay installed; choose per run."))
+        self.btn = QPushButton(self)
+        self.btn.clicked.connect(self._open_licence)
+        row.addWidget(self.cmb, 0)
+        row.addWidget(self.btn, 0)
+        row.addStretch(1)
+        if load:
+            self.cmb.setCurrentIndex(1 if ai5_selected() else 0)
+        self.cmb.currentIndexChanged.connect(self._on_changed)
+        self.refresh()
+
+    def load(self) -> None:
+        """The saved choice, without saving or announcing it."""
+        self.cmb.blockSignals(True)
+        try:
+            self.cmb.setCurrentIndex(1 if ai5_selected() else 0)
+        finally:
+            self.cmb.blockSignals(False)
+        self.refresh()
+
+    def is_ai5(self) -> bool:
+        return self.cmb.currentData() == "AI5"
+
+    def set_ai5(self, on: bool) -> None:
+        self.cmb.setCurrentIndex(1 if on else 0)
+
+    def set_saving(self, on: bool) -> None:
+        self._save = bool(on)
+
+    def refresh(self) -> None:
+        """The button says what it does next: enter the key, download the models, or show the licence."""
+        try:
+            st = lic.status()
+        except Exception:
+            st = {"licensed": False, "models_ready": False, "name": None}
+        if not st.get("licensed"):
+            self.btn.setText(self.tr("Enter licence key…"))
+            self.btn.setToolTip(self.tr("Cosmic Clarity 5 is locked on this computer. Paste the licence key from "
+                                        "your member page at setiastro.com to unlock it."))
+        elif not st.get("models_ready"):
+            self.btn.setText(self.tr("Download AI5 models…"))
+            self.btn.setToolTip(self.tr("Licensed to {0}. The AI5 models still need to be downloaded.")
+                                .format(st.get("name") or ""))
+        else:
+            self.btn.setText(self.tr("AI5 licence…"))
+            self.btn.setToolTip(self.tr("Licensed to {0}. Opens the licence window, where you can also check for "
+                                        "new AI5 models.").format(st.get("name") or ""))
+        self.btn.setVisible(self.is_ai5() or not st.get("licensed"))
+
+    def _on_changed(self, *_):
+        if self._save:
+            set_ai5_selected(self.is_ai5())
+        self.refresh()
+        self.changed.emit(self.is_ai5())
+
+    def _open_licence(self):
+        open_ai5_licence_dialog(self.window())
+        self.refresh()

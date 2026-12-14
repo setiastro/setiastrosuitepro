@@ -2690,9 +2690,20 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
 # ------------------------------------------------------------
 # CosmicClarityDarkStar
 # ------------------------------------------------------------
+def _darkstar_ai5_installed() -> bool:
+    """A saved Cosmic Clarity 5 licence with its models on this computer: Dark Star's window
+    can open without the AI4 Dark Star model (an AI4 run still asks for it, on OK)."""
+    try:
+        from setiastro.saspro import ai5_license
+        st = ai5_license.status()
+        return bool(st.get("licensed") and st.get("models_ready"))
+    except Exception:
+        return False
+
+
 def _open_darkstar_config(main, doc, icon_path=None, preset=None):
     from PyQt6.QtWidgets import QMessageBox
-    if not _ensure_darkstar_model_available(main):
+    if not _darkstar_ai5_installed() and not _ensure_darkstar_model_available(main):
         return None
     cfg = DarkStarConfigDialog(main)
     try:
@@ -2731,6 +2742,8 @@ def _start_darkstar_warmup(cfg, doc):
             img = getattr(doc, "image", None)
             if img is None or not cfg.isVisible():
                 return
+            if cfg.ai_picker.is_ai5():
+                return                  # Cosmic Clarity 5 loads its own models when it runs
             shape = list(np.shape(img))
             pad = int(cfg.cmb_padding.currentData() or 0)
             if pad > 0:
@@ -2756,6 +2769,7 @@ def _start_darkstar_warmup(cfg, doc):
                 cfg.cmb_overlap.currentIndexChanged, cfg.cmb_padding.currentIndexChanged,
                 cfg.chk_compatibility.toggled, cfg.chk_disable_gpu.toggled):
         sig.connect(lambda *_: timer.start())
+    cfg.ai_picker.changed.connect(lambda *_: timer.start())     # back to AI4: warm it
     timer.start()
 
 
@@ -2772,14 +2786,23 @@ def _darkstar_run_from_dialog(main, doc, cfg):
         main._darkstar_cfg_dialog = None
     except Exception:
         pass
-    _darkstar_run_with_values(main, doc, cfg.get_values())
+    v = cfg.get_values()
+    # (The window may have opened on Cosmic Clarity 5's models alone.)
+    if not v.get("ai5") and not _ensure_darkstar_model_available(main):
+        return
+    _darkstar_run_with_values(main, doc, v)
 
 
 def _darkstar_run_with_values(main, doc, v: dict):
     """Run Dark Star on doc with DarkStarConfigDialog.get_values()'s keys.
     Remove Stars' Dark Star window and Cosmic Clarity's Dark Star mode both
     run through here, so both record the same history step, stars-only image,
-    mask blend and Replay Last Action."""
+    mask blend and Replay Last Action.
+
+    v["ai5"] True runs Cosmic Clarity 5's Dark Star models (ai5_engine): the same input,
+    result handling and history step, but the engine tiles, pads and crops by itself, so
+    chunk size, overlap, edge padding and compatibility mode are not used, and Cancel works.
+    Without the licence or the models the licence window is offered and nothing runs."""
     import numpy as np
     from PyQt6.QtWidgets import QMessageBox
 
@@ -2795,6 +2818,14 @@ def _darkstar_run_with_values(main, doc, v: dict):
     edge_padding = int(v.get("edge_padding", 64))
     output_stars_only = bool(show_extracted_stars)
 
+    ai5 = bool(v.get("ai5", False))
+    if ai5:
+        # Before anything is recorded for Replay: no licence or models = no run.
+        from setiastro.saspro.ai5_license_dialog import ensure_ai5_ready
+        from setiastro.saspro.cosmicclarity_engines import ai5_engine
+        if not ensure_ai5_ready(main, ai5_engine.needs("darkstar")):
+            return
+
     # 🔹 Stash parameters for replay-last (same structure as you had)
     try:
         ds_preset = {
@@ -2809,6 +2840,8 @@ def _darkstar_run_with_values(main, doc, v: dict):
             "edge_padding": int(edge_padding),
             "overlap_frac": float(overlap_frac),
         }
+        if ai5:
+            ds_preset["ai5"] = True
         remember = getattr(main, "_remember_last_headless_command", None)
         if callable(remember):
             # Also lists the run in Replay's history, as Cosmic Clarity's runs are.
@@ -2821,7 +2854,8 @@ def _darkstar_run_with_values(main, doc, v: dict):
                 f"mode={mode}, path={processing_path}, chunk_size={int(chunk_size)}, "
                 f"gpu={'off' if disable_gpu else 'on'}, "
                 f"compat={'on' if compatibility_mode else 'off'}, "
-                f"stars={'on' if show_extracted_stars else 'off'})"
+                f"stars={'on' if show_extracted_stars else 'off'}"
+                f"{', models=AI5' if ai5 else ''})"
             )
     except Exception:
         pass
@@ -2841,8 +2875,10 @@ def _darkstar_run_with_values(main, doc, v: dict):
     x = np.clip(x, 0.0, 1.0).astype(np.float32, copy=False)
 
     # Reflect-pad whole image before sending to Dark Star to reduce edge artifacts
-    if edge_padding > 0:
-        x = _pad_reflect(x, edge_padding)
+    # (Cosmic Clarity 5 pads and crops inside its own run.)
+    pad_px = 0 if ai5 else int(edge_padding)
+    if pad_px > 0:
+        x = _pad_reflect(x, pad_px)
 
     params = DarkStarParams(
         use_gpu=bool(use_gpu),
@@ -2856,26 +2892,41 @@ def _darkstar_run_with_values(main, doc, v: dict):
     )
     
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
-    dlg.append_text("Starting Dark Star (engine)…\n")
+    dlg.append_text("Starting Dark Star (Cosmic Clarity 5 models)…\n" if ai5
+                    else "Starting Dark Star (engine)…\n")
 
     # No Qt parent (CLAUDE.md): thread_keeper holds it until it finishes, so
     # closing the progress window mid-run can't destroy a running QThread.
-    thr = _DarkStarThread(x, params, parent=None)
+    if ai5:
+        thr = _DarkStarAI5Thread(x, processing_path, mode, use_gpu, output_stars_only, parent=None)
+
+        def _on_note(text):
+            dlg.append_text(str(text) + "\n")
+            if hasattr(main, "_log"):
+                main._log("Dark Star (Cosmic Clarity 5): " + str(text).split(" | ")[0])
+
+        thr.note_signal.connect(_on_note)
+    else:
+        thr = _DarkStarThread(x, params, parent=None)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
 
     def _on_done(starless, stars_only, was_mono, err):
         if err:
+            if getattr(thr, "was_cancelled", False):
+                dlg.append_text("Cancelled.\n")
+                dlg.close()
+                return
             QMessageBox.critical(main, _tr("Dark Star Error"), _tr("Dark Star failed:\n{0}").format(err))
             dlg.close()
             return
         # Remove UI-level reflect padding
-        if edge_padding > 0:
+        if pad_px > 0:
             try:
-                starless = _crop_unpad(starless, edge_padding, orig_h, orig_w)
+                starless = _crop_unpad(starless, pad_px, orig_h, orig_w)
                 if stars_only is not None:
-                    stars_only = _crop_unpad(stars_only, edge_padding, orig_h, orig_w)
+                    stars_only = _crop_unpad(stars_only, pad_px, orig_h, orig_w)
             except Exception as e:
                 QMessageBox.critical(main, _tr("Dark Star Error"), _tr("Failed to crop padded result:\n{0}").format(e))
                 dlg.close()
@@ -2977,7 +3028,7 @@ def _darkstar_run_with_values(main, doc, v: dict):
 
             doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
             if hasattr(main, "_log"):
-                main._log("Stars Removed (DarkStar)")
+                main._log("Stars Removed (DarkStar, Cosmic Clarity 5)" if ai5 else "Stars Removed (DarkStar)")
         except Exception as e:
             QMessageBox.critical(main, _tr("Dark Star Error"), _tr("Failed to apply result:\n{0}").format(e))
 
@@ -2987,7 +3038,13 @@ def _darkstar_run_with_values(main, doc, v: dict):
     thr.progress_signal.connect(_on_prog)
     thr.finished_signal.connect(_on_done)
 
-    dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
+    if ai5:
+        def _cancel():
+            thr.requestInterruption()           # the engine checks between tiles
+            dlg.append_text("Cancelling…\n")
+        dlg.cancel_button.clicked.connect(_cancel)
+    else:
+        dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
     dlg.show()
     from setiastro.saspro.thread_keeper import start_owned_thread
     start_owned_thread(thr)
@@ -3376,6 +3433,47 @@ class _DarkStarThread(QThread):
         except Exception as e:
             self.finished_signal.emit(None, None, False, str(e))
 
+class _DarkStarAI5Thread(QThread):
+    """Dark Star with the Cosmic Clarity 5 models (ai5_engine.run_stage, the one AI5 run
+    path), with _DarkStarThread's signals so one result handler serves both. The engine
+    prepares, pads and crops the image itself. The stars-only image is Dark Star's own
+    math for the chosen mode (darkstar_engine._compute_stars_only), on the 0-1 image this
+    thread was given. Cancel: requestInterruption(); was_cancelled then says so."""
+    progress_signal = pyqtSignal(int, int, str)   # done, total, stage
+    finished_signal = pyqtSignal(object, object, bool, str)  # starless, stars_only, was_mono, errstr
+    note_signal = pyqtSignal(str)                 # the engine's summary: 'short | details'
+
+    def __init__(self, img01: np.ndarray, processing_path: str, mode: str, use_gpu: bool,
+                 want_stars: bool, parent=None):
+        super().__init__(parent)
+        self._img = img01
+        self._path = str(processing_path)
+        self._mode = str(mode)
+        self._use_gpu = bool(use_gpu)
+        self._want_stars = bool(want_stars)
+        self.was_cancelled = False
+
+    def run(self):
+        try:
+            from setiastro.saspro.cosmicclarity_engines import ai5_engine
+            from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
+            x = np.asarray(self._img, dtype=np.float32)
+            was_mono = (x.ndim == 2) or (x.ndim == 3 and x.shape[2] == 1)
+            starless, _layer, info = ai5_engine.run_stage(
+                "darkstar", x, {"processing_path": self._path}, use_gpu=self._use_gpu,
+                progress=lambda d, t: self.progress_signal.emit(int(d), int(t), "Dark Star (Cosmic Clarity 5)"),
+                cancelled=self.isInterruptionRequested)
+            starless = np.asarray(starless, dtype=np.float32)
+            stars = None
+            if self._want_stars:
+                stars = _compute_stars_only(x.reshape(starless.shape), starless, self._mode)
+            self.note_signal.emit(str(info))
+            self.finished_signal.emit(starless, stars, bool(was_mono), "")
+        except Exception as e:
+            self.was_cancelled = bool(self.isInterruptionRequested())
+            self.finished_signal.emit(None, None, False, str(e) or type(e).__name__)
+
+
 class DarkStarConfigDialog(QDialog):
     """
     SASv2-style config UI:
@@ -3454,7 +3552,15 @@ class DarkStarConfigDialog(QDialog):
         self.chk_compatibility = QCheckBox(self.tr("GPU Compatibility Mode"))
         self.chk_compatibility.setChecked(bool(settings.value("darkstar/compatibility_mode", False, type=bool)))
 
+        # Cosmic Clarity generation: AI4 (free) or AI5 (Cosmic Clarity 5, licensed). One choice
+        # for every Cosmic Clarity tool (cc/ai_version): shown as saved, saved on OK with the rest.
+        from setiastro.saspro.ai5_license_dialog import AiModelPicker
+        self.ai_picker = AiModelPicker(self, load=True, save=False)
+
         form = QFormLayout()
+        self._form = form
+        form.addRow(self.tr("AI Model:"), self.ai_picker)
+        form.labelForField(self.ai_picker).setToolTip(self.ai_picker.cmb.toolTip())
         form.addRow(self.tr("Star Removal Mode:"), self.cmb_mode)
         form.addRow(self.tr("Processing Path:"), self.cmb_processing)
         form.addRow(self.tr("Chunk Size (power of two):"), self.cmb_chunk_size)
@@ -3520,6 +3626,8 @@ class DarkStarConfigDialog(QDialog):
 
         layout.addLayout(form)
         layout.addWidget(btns)
+        self.ai_picker.changed.connect(self._apply_ai5)
+        self._apply_ai5()
 
         # --- preset drag handle (grip) ---
         try:
@@ -3548,10 +3656,25 @@ class DarkStarConfigDialog(QDialog):
         except Exception:
             pass
 
+    def _apply_ai5(self, *_):
+        """Cosmic Clarity 5 tiles, pads and crops by itself: the rows that only the AI4
+        engine uses are hidden while AI5 is chosen."""
+        ai5 = self.ai_picker.is_ai5()
+        for w in (self.cmb_chunk_size, self.cmb_overlap, self.cmb_padding, self.chk_compatibility):
+            try:
+                self._form.setRowVisible(w, not ai5)        # Qt 6.4+
+            except Exception:
+                w.setVisible(not ai5)
+                lbl = self._form.labelForField(w)
+                if lbl is not None:
+                    lbl.setVisible(not ai5)
+        self.adjustSize()
+
     def _reset_to_factory(self):
         """Every setting back to its factory default. Each control reads its
         saved value while it is built, so these are the defaults those
-        QSettings reads fall back to. Saved at once (the tool saves on OK)."""
+        QSettings reads fall back to. Saved at once (the tool saves on OK).
+        The AI4 / AI5 choice is not a setting of this tool and stays as it is."""
         def _pick(cmb, data):
             i = cmb.findData(data)
             if i >= 0:
@@ -3575,6 +3698,7 @@ class DarkStarConfigDialog(QDialog):
             "mode": self.cmb_mode.currentText(),
             "show_extracted_stars": bool(self.chk_show_stars.isChecked()),
             "stride": int(self.cmb_chunk_size.currentData()),
+            "ai5": bool(self.ai_picker.is_ai5()),      # Cosmic Clarity 5's Dark Star models
         }
 
     def seed_from_preset(self, p: dict | None):
@@ -3595,6 +3719,14 @@ class DarkStarConfigDialog(QDialog):
                 idx = self.cmb_chunk_size.findData(int(stride))
                 if idx >= 0:
                     self.cmb_chunk_size.setCurrentIndex(idx)
+            if "ai5" in p:              # (a shortcut made before AI5 keeps the saved choice)
+                self.ai_picker.cmb.blockSignals(True)
+                try:
+                    self.ai_picker.set_ai5(bool(p.get("ai5")))
+                finally:
+                    self.ai_picker.cmb.blockSignals(False)
+                self.ai_picker.refresh()
+                self._apply_ai5()
         finally:
             for w in widgets:
                 try: w.blockSignals(False)
@@ -3610,8 +3742,14 @@ class DarkStarConfigDialog(QDialog):
             "overlap_frac": float(self.cmb_overlap.currentData()),
             "edge_padding": int(self.cmb_padding.currentData()),
             "compatibility_mode": self.chk_compatibility.isChecked(),
+            "ai5": self.ai_picker.is_ai5(),          # Cosmic Clarity 5's Dark Star models
         }
         _save_darkstar_values(vals)   # Cosmic Clarity's Dark Star mode reads these too
+        try:
+            from setiastro.saspro.ai5_license_dialog import set_ai5_selected
+            set_ai5_selected(vals["ai5"])            # the one AI choice of every Cosmic Clarity tool
+        except Exception:
+            pass
         return vals
 
 def _darkstar_saved_values() -> dict:

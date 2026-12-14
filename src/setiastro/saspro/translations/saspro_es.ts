@@ -5606,6 +5606,30 @@ Se quitan las herramientas que usted añadió, vuelven las que quitó y el orden
       <source>Wipe between two open images with a draggable before/after divider</source>
       <translation>Compare dos imágenes abiertas con un divisor antes/después arrastrable</translation>
     </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>No se pudo copiar la tabla:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>El portapapeles no contiene ninguna imagen, texto ni archivo para pegar.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Columna {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>No se pudo pegar el texto como tabla:
+
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -22239,6 +22263,10 @@ Disponible en una pestaña de previsualización (creada con ⟂) una vez que se 
     <message>
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Haga clic para abrir NBExtract, que separa una imagen en color como esta en una imagen por línea.</translation>
+    </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Copiar imagen</translation>
     </message>
   </context>
   <context>
@@ -79889,6 +79917,10 @@ Gracias por formar parte de este viaje. Cielos despejados.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Consejo: arrastre aquí un botón de la barra de herramientas o el agarre de una ventana de herramienta para crear un acceso directo del escritorio</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Pegar desde el portapapeles</translation>
     </message>
   </context>
   <context>
