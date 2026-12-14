@@ -69,9 +69,8 @@ _DEFAULT_RAIL_PLAN = [
     ("right",  "header_dock"),
     ("right",  "layers_dock"),
     ("right",  "resource_monitor_dock"),
-    ("bottom", "console_dock"),
+    ("bottom", "system_log_dock"),   # the Console / Status panel is merged into it
     ("bottom", "status_log_dock"),
-    ("bottom", "system_log_dock"),
 ]
 
 # Optional per-dock label overrides (objectName -> short text or emoji to paint

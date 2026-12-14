@@ -26914,3 +26914,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': "Default (без назви об'єкта)",
+        '{0} (1 frame)': '{0} (1 кадр)',
+        '{0} ({1} frames)': '{0} (кадрів: {1})',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'Режим зоряних треків: кадри ({0}) складаються в одне зображення треків',
+        'This run makes 1 master light': 'Цей запуск створить 1 майстер-лайт',
+        'This run makes {0} master lights': 'Цей запуск створить майстер-лайтів: {0}',
+        'This list makes 1 master': 'З цього списку вийде 1 майстер',
+        'This list makes {0} masters': 'З цього списку вийде майстрів: {0}',
+        ' in Set {0}': ' у наборі {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': "Виберіть набори, що належать до одного об'єкта, і задайте для них назву. Їхні кадри потраплять в один набір і складуться в один майстер на кожен фільтр. Панелі мозаїки та інші об'єкти залиште окремо.",
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'Кожен набір складається окремо.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': "Набори названо за об'єктом (OBJECT) у заголовках FITS, а у ваших кадрах він різний.",
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': 'Фільтр {0} є в кількох наборах ({1}), тому майстрів {0} теж {1}.',
+        'Your frames are in {0} Sets: {1}': 'Ваші кадри розподілено за наборами ({0}): {1}',
+        'Stack These Sets Together…': 'Скласти ці набори разом…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'Кожен набір вирівнюється за власним еталонним кадром і складається окремо, тому кожен набір дає власні майстри.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': "Ці набори названо за об'єктом (OBJECT) у заголовках FITS, а він не однаковий в усіх ваших кадрах.",
+        'Some of these names look like one target written differently.': "Деякі з цих назв схожі на один об'єкт, записаний по-різному.",
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': "Якщо це один об'єкт, складіть їх разом. Для панелей мозаїки або різних об'єктів залиште їх окремо.",
+        'Your frames are in {0} Sets': 'Ваші кадри розподілено за наборами ({0})',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → майстрів: {3}',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'Кадри одного фільтра, витримки яких відрізняються більше, ніж на «Допуск витримки» ({0} s), складаються в окремі майстри.',
+        'Exposures stacked apart': 'Витримки складаються окремо',
+        'Stack Exposures Together': 'Скласти витримки разом',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'Встановлює «Допуск витримки» {0} s, щоб кадри кожного фільтра складалися в один майстер за будь-якої витримки.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'Різні розміри кадрів',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'Кадри різного розміру (бінінг або камера) ніколи не складаються в один майстер.',
+        'Dual-band split is on': 'Розділення dual-band увімкнено',
+        'Each Set makes one master per emission line: {0}.': 'Кожен набір дає по одному майстру на кожну емісійну лінію: {0}.',
+        'Turn the Split Off': 'Вимкнути розділення',
+        'Unticks the dual-band split: each filter makes one master.': 'Знімає позначку розділення dual-band: кожен фільтр дає один майстер.',
+        'The split makes no master from some frames': 'Розділення не дає майстра з частини кадрів',
+        '{0}: left out while the dual-band split is on.': '{0}: не використовуються, поки увімкнено розділення dual-band.',
+        '1 frame from an earlier run is stacked too': 'Також складається 1 кадр із попереднього запуску',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'Він лежить у папці «Calibrated», але його немає серед завантажених зараз лайтів.',
+        'Leave It Out': 'Виключити його',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Прибирає його зі списку «Інтеграція зображень», доки ви не закриєте Stacking Suite. Файл залишається на диску.',
+        '{0} frames from an earlier run are stacked too': 'Також складаються кадри з попереднього запуску: {0}',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'Вони лежать у папці «Calibrated», але їх немає серед завантажених зараз лайтів.',
+        'Leave Them Out': 'Виключити їх',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Прибирає їх зі списку «Інтеграція зображень», доки ви не закриєте Stacking Suite. Файли залишаються на диску.',
+        'Star-Trail Mode is on': 'Режим зоряних треків увімкнено',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'Усі кадри ({0}) дають одне зображення зоряних треків; майстри не складаються.',
+        'Turn Star-Trail Off': 'Вимкнути зоряні треки',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'Знімає позначку «Режим зоряних треків»: кадри вирівнюються та складаються в майстри.',
+        'One master per filter: {0}': 'По одному майстру на фільтр: {0}',
+        '  ·  1 frame': '  ·  1 кадр',
+        '  ·  {0} frames': '  ·  кадрів: {0}',
+        'Stack Sets Together': 'Скласти набори разом',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': "Кадри позначених наборів потраплять в один набір: вони вирівнюються за одним еталонним кадром і складаються в один майстер на кожен фільтр. Не позначайте набір, щоб залишити його окремо (панель мозаїки або інший об'єкт).",
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 кадр  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  кадрів: {1}  ·  {2}',
+        'Name of the combined Set:': "Назва об'єднаного набору:",
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": "Введіть нову назву або виберіть зі списку. Майстри об'єднаного набору отримають її в назвах файлів.",
+        'Cancel': 'Скасувати',
+        'Stack Together': 'Скласти разом',
+        'Run Full Pipeline': 'Запустити повний конвеєр',
+        'Master': 'Майстер',
+        'Set': 'Набір',
+        'Filter': 'Фільтр',
+        'Exposure': 'Витримка',
+        'Frames': 'Кадри',
+        'Integration': 'Загальна витримка',
+        'Sessions': 'Сесії',
+        'Show this summary before each run': 'Показувати цей підсумок перед кожним запуском',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'Зніміть позначку, щоб кнопка «Запустити повний конвеєр» запускала обробку без цього вікна. Вкладка «Інтеграція зображень» і далі показує, скільки майстрів дасть її список.',
+        ' +{0} more': ' і ще {0}',
+        'Why one master:': 'Чому один майстер:',
+        'Why this many masters:': 'Чому стільки майстрів:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'Показувати перед стартом, що створить «Запустити повний конвеєр»',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': "Перед стартом «Запустити повний конвеєр» SASpro покаже його кроки,\nкожен майстер із кадрами, що до нього входять, і чому майстрів стільки\n(по одному на набір, фільтр, витримку...), з кнопками об'єднання наборів.\n\nВимк.: запуск починається одразу. Вкладка «Інтеграція зображень»\nі далі показує, скільки майстрів дасть її список.",
+        'With drizzle on, each master is also saved drizzled at {0}.': 'З увімкненим drizzle кожен майстер також зберігається в drizzle-версії з масштабом {0}.',
+        'Each master also gets an auto-cropped copy.': 'Для кожного майстра також зберігається копія з автообрізкою.',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv додає версію кожного майстра після деконволюції.',
+        'Comet mode also makes a comet-aligned stack.': 'Режим комети також створює стек, вирівняний по кометі.',
+        'Star trail': 'Зоряні треки',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'Режим зоряних треків: усі кадри йдуть в одне зображення зоряних треків.',
+        'No master': 'Без майстра',
+        'The dual-band split makes no master from these frames.': 'Розділення dual-band не дає майстра з цих кадрів.',
+        'Master {0}': 'Майстер {0}',
+        'These frames are stacked as master {0} of {1}.': 'Ці кадри складаються в майстер {0} з {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'Ці кадри складаються в майстер {0} з {1}, у наборі {2}.',
+        'Masters {0}': 'Майстри {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'Розділення dual-band складає ці кадри в один майстер на кожну емісійну лінію.',
+        'Build a master dark from 1 dark frame.': 'Створити майстер-дарк з 1 дарк-кадру.',
+        'Build master darks from {0} dark frames.': 'Створити майстер-дарки з дарк-кадрів ({0}).',
+        'Use the master dark on the Darks tab.': 'Використати майстер-дарк із вкладки «Дарки».',
+        'Use the {0} master darks on the Darks tab.': 'Використати майстер-дарки ({0}) із вкладки «Дарки».',
+        'No darks are loaded: the lights are not dark-subtracted.': 'Дарки не завантажено: дарк від лайтів не віднімається.',
+        'Build a master flat from 1 flat frame.': 'Створити майстер-флет з 1 флет-кадру.',
+        'Build master flats from {0} flat frames.': 'Створити майстер-флети з флет-кадрів ({0}).',
+        'Use the master flat on the Flats tab.': 'Використати майстер-флет із вкладки «Флети».',
+        'Use the {0} master flats on the Flats tab.': 'Використати майстер-флети ({0}) із вкладки «Флети».',
+        'No flats are loaded: the lights are not flat-fielded.': 'Флети не завантажено: лайти не коригуються флетом.',
+        'Calibrate the light again (Force clean slate is on).': 'Заново відкалібрувати лайт: увімкнено «Почати з чистого аркуша».',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'Заново відкалібрувати всі лайти ({0}): увімкнено «Почати з чистого аркуша».',
+        'Calibrate 1 light.': 'Відкалібрувати 1 лайт.',
+        'Calibrate {0} lights.': 'Відкалібрувати лайти ({0}).',
+        'Reuse the light an earlier run calibrated.': 'Повторно використати лайт, відкалібрований попереднім запуском.',
+        'Reuse the {0} lights an earlier run calibrated.': 'Повторно використати лайти ({0}), відкалібровані попереднім запуском.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'Відкалібрувати нові лайти ({0}) і повторно використати відкалібровані попереднім запуском ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'Скласти всі кадри в одне зображення зоряних треків (без вирівнювання).',
+        'Align each of the {0} Sets to its own reference frame.': 'Вирівняти кожен із наборів ({0}) за власним еталонним кадром.',
+        'Align every frame to one reference frame.': 'Вирівняти всі кадри за одним еталонним кадром.',
+        'Stack the frames into the masters listed below.': 'Скласти кадри в майстри, перелічені нижче.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'Наступний відкритий вид (не згорнутий)',
+        'Previous open view (not minimized)': 'Попередній відкритий вид (не згорнутий)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'Вивід програми',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'Усе, що SASpro виводить під час роботи: поступ, виміряні значення, попередження. Зніміть позначку, щоб бачити лише повідомлення, які інструменти показують під час роботи, як їх показувала панель Console / Status.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

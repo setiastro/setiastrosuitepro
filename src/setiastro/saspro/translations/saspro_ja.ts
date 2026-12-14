@@ -11395,6 +11395,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>その場所でこの画像を使用 (チャンネル、スロット、参照画像、パネルリスト)</translation>
     </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>次の開いているビュー（最小化されていないもの）</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>前の開いているビュー（最小化されていないもの）</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -36546,6 +36554,160 @@ SASpro はこのスタックの品質を下げるもの (フレームが少な�
     <message>
       <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
       <translation>{0} 個のライトグループに一致するマスターがありません: マスターは読み込まれていますが、どれも合いません。マスターなしでキャリブレーションされます。</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>「フルパイプラインを実行」の開始前に、作成されるものを表示</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>「フルパイプラインを実行」の開始前に、SASpro は処理の手順、スタックする各マスターと
+それに含まれるフレーム、マスターがその数になる理由 (セット、フィルター、露出...
+ごとに 1 枚) を表示し、セットをまとめてスタックするボタンも用意します。
+
+オフ: すぐに実行が始まります。画像統合タブには引き続き、
+リストから作成されるマスターの数が表示されます。</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>ドリズルがオンの場合、各マスターは {0} でドリズルした版も保存されます。</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>各マスターには自動切り抜きしたコピーも作成されます。</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv により、各マスターのデコンボリューション版も追加されます。</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>彗星モードでは、彗星に合わせたスタックも作成されます。</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>日周運動</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>日周運動モード: すべてのフレームが 1 枚の日周運動画像になります。</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>マスターなし</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>デュアルバンド分割では、これらのフレームからマスターは作成されません。</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>マスター {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>これらのフレームはマスター {0} (全 {1} 枚) としてスタックされます。</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>これらのフレームはセット {2} でマスター {0} (全 {1} 枚) としてスタックされます。</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>マスター {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>デュアルバンド分割により、これらのフレームは輝線ごとに 1 枚のマスターにスタックされます。</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>1 フレームのダークからマスターダークを作成します。</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>{0} フレームのダークからマスターダークを作成します。</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>ダークタブのマスターダークを使用します。</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>ダークタブの {0} 枚のマスターダークを使用します。</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>ダークが読み込まれていません: ライトはダーク減算されません。</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>1 フレームのフラットからマスターフラットを作成します。</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>{0} フレームのフラットからマスターフラットを作成します。</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>フラットタブのマスターフラットを使用します。</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>フラットタブの {0} 枚のマスターフラットを使用します。</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>フラットが読み込まれていません: ライトはフラット補正されません。</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>ライトを再キャリブレーションします (「完全にやり直す」がオン)。</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>ライト {0} フレームをすべて再キャリブレーションします (「完全にやり直す」がオン)。</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>ライト 1 フレームをキャリブレーションします。</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>ライト {0} フレームをキャリブレーションします。</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>以前の実行でキャリブレーション済みのライトを再利用します。</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>以前の実行でキャリブレーション済みのライト {0} フレームを再利用します。</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>新しいライト ({0}) をキャリブレーションし、以前の実行でキャリブレーション済みのライト ({1}) を再利用します。</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>すべてのフレームを 1 枚の日周運動画像にスタックします (位置合わせなし)。</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>{0} 個のセットを、それぞれのリファレンスフレームに位置合わせします。</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>すべてのフレームを 1 枚のリファレンスフレームに位置合わせします。</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>フレームをスタックして、以下に一覧表示された各マスターを作成します。</translation>
     </message>
   </context>
   <context>
@@ -87858,6 +88020,14 @@ AxiomV3 では使用できません (このモデルは各タイルを自身で�
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>ツールの実行中に、処理内容と計算した値を表示する小さなコンソールをウィンドウの右下に表示し、ツールが終わると非表示にします。このパネルが開いている間は、代わりにここに表示されます。エラーが発生した後は、閉じるまでコンソールが開いたままになります。</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>プログラム出力</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>SASpro が処理中に出力するすべての内容（進行状況、測定した値、警告）。チェックを外すと、ツールの実行時に表示されるメッセージだけになり、以前の Console / Status パネルと同じ表示になります。</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -104496,6 +104666,305 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
       <translation>SASpro はグラフィックカードを使うために PyTorch の CPU 版を一度置き換えましたが、このグラフィックドライバーでは {0} 版をインストールできなかったため、CPU 版のままになっています。グラフィックドライバーを更新してから、もう一度インストール/修復を実行してください。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (ターゲット名なし)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 フレーム)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} フレーム)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>日周運動モード: {0} フレームで 1 枚の日周運動画像を作成</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>この実行でマスターライトを 1 枚作成します</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>この実行でマスターライトを {0} 枚作成します</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>このリストからマスターを 1 枚作成します</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>このリストからマスターを {0} 枚作成します</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> (セット {0})</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>同じ対象のセットを選び、名前を付けてください。それらのフレームは 1 つのセットにまとめられ、フィルターごとに 1 枚のマスターとしてスタックされます。モザイクのパネルや別の対象は分けたままにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>各セットは個別にスタックされます。</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>セットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられ、その名前がフレームによって異なります。</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} は {1} 個のセットにあるため、{0} のマスターが {1} 枚作成されます。</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>フレームが {0} 個のセットに分かれています: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>これらのセットをまとめてスタック…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}。</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>各セットはそれぞれのリファレンスフレームに位置合わせされ、個別にスタックされるため、セットごとに独自のマスターが作成されます。</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>これらのセットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられていますが、その名前がすべてのフレームで同じではありません。</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>これらの名前の一部は、同じ対象を別の表記で書いたもののようです。</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>すべて同じ対象なら、まとめてスタックしてください。モザイクのパネルや別の対象であれば、分けたままにしてください。</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>フレームが {0} 個のセットに分かれています</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → マスター {3} 枚</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>同じフィルターのフレームでも、露出の差が露出公差 ({0} s) を超えると、別々のマスターとしてスタックされます。</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>露出ごとに別々にスタック</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>露出をまとめてスタック</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>露出公差を {0} s に設定し、露出に関係なく各フィルターのフレームを 1 枚のマスターとしてスタックします。</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>フレームサイズが異なる</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>サイズの異なるフレーム (ビニングやカメラの違い) が 1 枚のマスターにスタックされることはありません。</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>デュアルバンド分割がオン</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>各セットは輝線ごとに 1 枚のマスターを作成します: {0}。</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>分割をオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>デュアルバンド分割のチェックを外します: 各フィルターから 1 枚のマスターを作成します。</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>分割により一部のフレームからはマスターが作成されません</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: デュアルバンド分割がオンの間は除外されます。</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>以前の実行で処理された 1 フレームもスタックされます</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>このフレームは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>これを除外</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Stacking Suite を閉じるまで、このフレームを画像統合リストから外します。ファイルはディスクに残ります。</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>以前の実行で処理された {0} フレームもスタックされます</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>これらは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>これらを除外</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Stacking Suite を閉じるまで、これらのフレームを画像統合リストから外します。ファイルはディスクに残ります。</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>日周運動モードがオン</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>{0} フレームすべてで 1 枚の日周運動画像を作成します。マスターはスタックされません。</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>日周運動モードをオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>日周運動モードのチェックを外します: フレームは位置合わせされ、マスターにスタックされます。</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>フィルターごとに 1 枚のマスター: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 フレーム</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} フレーム</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>セットをまとめてスタック</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>チェックしたセットのフレームは 1 つのセットにまとめられ、1 枚のリファレンスフレームに位置合わせされて、フィルターごとに 1 枚のマスターとしてスタックされます。分けておくセット (モザイクのパネルや別の対象) はチェックを外したままにしてください。</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 フレーム  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} フレーム  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>まとめたセットの名前:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>新しい名前を入力するか、一覧から選んでください。まとめたセットのマスターのファイル名にこの名前が付きます。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>まとめてスタック</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>フルパイプラインを実行</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>マスター</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>セット</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>露出</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>フレーム数</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>総露出時間</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>セッション</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>実行のたびにこの概要を表示</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>チェックを外すと、このウィンドウを表示せずに「フルパイプラインを実行」を開始します。画像統合タブには、引き続きリストから作成されるマスターの数が表示されます。</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>マスターが 1 枚になる理由:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>マスターがこの枚数になる理由:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}。{1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>；</translation>
     </message>
   </context>
 </TS>

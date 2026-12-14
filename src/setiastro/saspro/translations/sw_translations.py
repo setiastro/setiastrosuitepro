@@ -26689,3 +26689,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (hakuna jina la lengo)',
+        '{0} (1 frame)': '{0} (fremu 1)',
+        '{0} ({1} frames)': '{0} (fremu {1})',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'Hali ya Star-Trail: fremu {0} zinaunda picha moja ya star-trail',
+        'This run makes 1 master light': 'Uendeshaji huu unaunda master light 1',
+        'This run makes {0} master lights': 'Uendeshaji huu unaunda master lights {0}',
+        'This list makes 1 master': 'Orodha hii inaunda master 1',
+        'This list makes {0} masters': 'Orodha hii inaunda master {0}',
+        ' in Set {0}': ' katika seti {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'Chagua seti ambazo ni lengo moja, na uzipe jina. Fremu zao zinaingia kwenye seti moja na kufanyiwa stack kama master moja kwa kila kichujio. Acha paneli za mosaic na malengo mengine kando.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'Kila seti hufanyiwa stack peke yake.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'Seti zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, na jina hilo linatofautiana kati ya fremu zako.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': 'Kichujio {0} kiko katika seti {1}, kwa hiyo kinaunda master {1} za {0}.',
+        'Your frames are in {0} Sets: {1}': 'Fremu zako ziko katika seti {0}: {1}',
+        'Stack These Sets Together…': 'Staki Seti Hizi Pamoja…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'Kila seti inapangiliwa kwenye picha yake ya marejeo na kufanyiwa stack peke yake, kwa hiyo kila seti inaunda master zake.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'Seti hizi zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, ambalo si lilelile kwenye fremu zako zote.',
+        'Some of these names look like one target written differently.': 'Baadhi ya majina haya yanaonekana kuwa lengo moja lililoandikwa kwa njia tofauti.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'Ikiwa zote ni lengo moja, zistaki pamoja. Ziache kando ikiwa ni paneli za mosaic au malengo tofauti.',
+        'Your frames are in {0} Sets': 'Fremu zako ziko katika seti {0}',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → master {3}',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'Fremu za kichujio kimoja ambazo mifiduo yake inatofautiana kwa zaidi ya Exposure Tolerance ({0} s) hufanyiwa stack kama master tofauti.',
+        'Exposures stacked apart': 'Mifiduo hufanyiwa stack kando',
+        'Stack Exposures Together': 'Staki Mifiduo Pamoja',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'Inaweka Exposure Tolerance kuwa {0} s, ili fremu za kila kichujio zifanyiwe stack kama master moja bila kujali mfiduo wake.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'Ukubwa tofauti wa fremu',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'Fremu za ukubwa tofauti (binning au kamera) hazifanyiwi stack kamwe kuwa master moja.',
+        'Dual-band split is on': 'Mgawanyo wa bendi mbili umewashwa',
+        'Each Set makes one master per emission line: {0}.': 'Kila seti inaunda master moja kwa kila mstari wa emission: {0}.',
+        'Turn the Split Off': 'Zima mgawanyo',
+        'Unticks the dual-band split: each filter makes one master.': 'Inaondoa tiki kwenye mgawanyo wa bendi mbili: kila kichujio kinaunda master moja.',
+        'The split makes no master from some frames': 'Mgawanyo hauundi master kutoka baadhi ya fremu',
+        '{0}: left out while the dual-band split is on.': '{0}: zimeachwa nje wakati mgawanyo wa bendi mbili umewashwa.',
+        '1 frame from an earlier run is stacked too': 'Fremu 1 kutoka uendeshaji wa awali inafanyiwa stack pia',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'Iko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.',
+        'Leave It Out': 'Iache Nje',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Inaiondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili linabaki kwenye diski.',
+        '{0} frames from an earlier run are stacked too': 'Fremu {0} kutoka uendeshaji wa awali zinafanyiwa stack pia',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'Ziko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.',
+        'Leave Them Out': 'Ziache Nje',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Inaziondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili zinabaki kwenye diski.',
+        'Star-Trail Mode is on': 'Hali ya Star-Trail imewashwa',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'Fremu zote {0} zinaunda picha moja ya star-trail; hakuna master inayofanyiwa stack.',
+        'Turn Star-Trail Off': 'Zima Star-Trail',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'Inaondoa tiki kwenye Hali ya Star-Trail: fremu zinapangiliwa na kufanyiwa stack kuwa master.',
+        'One master per filter: {0}': 'Master moja kwa kila kichujio: {0}',
+        '  ·  1 frame': '  ·  fremu 1',
+        '  ·  {0} frames': '  ·  fremu {0}',
+        'Stack Sets Together': 'Staki Seti Pamoja',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'Fremu za seti zilizowekwa tiki zinaingia kwenye seti moja: zinapangiliwa kwenye picha moja ya marejeo na kufanyiwa stack kama master moja kwa kila kichujio. Acha seti bila tiki ili kuiweka kando (paneli ya mosaic au lengo jingine).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  fremu 1  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  fremu {1}  ·  {2}',
+        'Name of the combined Set:': 'Jina la seti iliyounganishwa:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'Andika jina jipya au chagua moja. Master za seti iliyounganishwa zitakuwa na jina hilo kwenye majina ya faili zao.',
+        'Cancel': 'Ghairi',
+        'Stack Together': 'Staki Pamoja',
+        'Run Full Pipeline': 'Endesha Pipeline Kamili',
+        'Master': 'Master',
+        'Set': 'Seti',
+        'Filter': 'Kichujio',
+        'Exposure': 'Mfiduo',
+        'Frames': 'Fremu',
+        'Integration': 'Muda wa jumla',
+        'Sessions': 'Session',
+        'Show this summary before each run': 'Onyesha muhtasari huu kabla ya kila uendeshaji',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'Ondoa tiki ili kuanza “Endesha Pipeline Kamili” bila dirisha hili. Kichupo cha Image Integration bado kinaonyesha idadi ya master ambazo orodha yake inaunda.',
+        ' +{0} more': ' +{0} zaidi',
+        'Why one master:': 'Kwa nini master moja:',
+        'Why this many masters:': 'Kwa nini master nyingi hivi:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'Onyesha kile ambacho “Endesha Pipeline Kamili” itaunda kabla haijaanza',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'Kabla “Endesha Pipeline Kamili” haijaanza, SASpro inaonyesha hatua zake, kila master\nitakayofanyiwa stack pamoja na fremu zinazoingia ndani yake, na kwa nini ziko nyingi\nhivyo (moja kwa kila seti, kichujio, mfiduo...), pamoja na vitufe vya kustaki seti pamoja.\n\nImezimwa: uendeshaji unaanza moja kwa moja. Kichupo cha Image Integration bado\nkinaonyesha idadi ya master ambazo orodha yake inaunda.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'Drizzle ikiwa imewashwa, kila master inahifadhiwa pia katika toleo la drizzle kwa {0}.',
+        'Each master also gets an auto-cropped copy.': 'Kila master inapata pia nakala iliyokatwa otomatiki.',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv inaongeza toleo lililofanyiwa deconvolution la kila master.',
+        'Comet mode also makes a comet-aligned stack.': 'Hali ya comet inaunda pia stack iliyopangiliwa na comet.',
+        'Star trail': 'Star trail',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'Hali ya Star-Trail: kila fremu inaingia kwenye picha moja ya star-trail.',
+        'No master': 'Hakuna master',
+        'The dual-band split makes no master from these frames.': 'Mgawanyo wa bendi mbili hauundi master kutoka fremu hizi.',
+        'Master {0}': 'Master {0}',
+        'These frames are stacked as master {0} of {1}.': 'Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}, katika seti {2}.',
+        'Masters {0}': 'Master {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'Mgawanyo wa bendi mbili unafanyia stack fremu hizi kuwa master moja kwa kila mstari wa emission.',
+        'Build a master dark from 1 dark frame.': 'Jenga master dark kutoka fremu 1 ya dark.',
+        'Build master darks from {0} dark frames.': 'Jenga master darks kutoka fremu {0} za dark.',
+        'Use the master dark on the Darks tab.': 'Tumia master dark iliyo kwenye kichupo cha Darks.',
+        'Use the {0} master darks on the Darks tab.': 'Tumia master darks {0} zilizo kwenye kichupo cha Darks.',
+        'No darks are loaded: the lights are not dark-subtracted.': 'Hakuna darks zilizopakiwa: lights hazifanyiwi dark subtraction.',
+        'Build a master flat from 1 flat frame.': 'Jenga master flat kutoka fremu 1 ya flat.',
+        'Build master flats from {0} flat frames.': 'Jenga master flats kutoka fremu {0} za flat.',
+        'Use the master flat on the Flats tab.': 'Tumia master flat iliyo kwenye kichupo cha Flats.',
+        'Use the {0} master flats on the Flats tab.': 'Tumia master flats {0} zilizo kwenye kichupo cha Flats.',
+        'No flats are loaded: the lights are not flat-fielded.': 'Hakuna flats zilizopakiwa: lights hazifanyiwi flat correction.',
+        'Calibrate the light again (Force clean slate is on).': 'Calibrate light upya (“Lazimisha kuanza upya” imewashwa).',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'Calibrate upya lights zote {0} (“Lazimisha kuanza upya” imewashwa).',
+        'Calibrate 1 light.': 'Calibrate light 1.',
+        'Calibrate {0} lights.': 'Calibrate lights {0}.',
+        'Reuse the light an earlier run calibrated.': 'Tumia tena light iliyocalibratiwa na uendeshaji wa awali.',
+        'Reuse the {0} lights an earlier run calibrated.': 'Tumia tena lights {0} zilizocalibratiwa na uendeshaji wa awali.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'Calibrate lights mpya ({0}) na utumie tena zile zilizocalibratiwa na uendeshaji wa awali ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'Staki kila fremu kuwa picha moja ya star-trail (bila upangiliaji).',
+        'Align each of the {0} Sets to its own reference frame.': 'Pangilia kila moja ya seti {0} kwenye picha yake ya marejeo.',
+        'Align every frame to one reference frame.': 'Pangilia kila fremu kwenye picha moja ya marejeo.',
+        'Stack the frames into the masters listed below.': 'Staki fremu kuwa master zilizoorodheshwa hapa chini.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'Mwonekano unaofuata ulio wazi (usiopunguzwa)',
+        'Previous open view (not minimized)': 'Mwonekano uliotangulia ulio wazi (usiopunguzwa)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'Matokeo ya programu',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'Kila kitu ambacho SASpro huchapisha inapofanya kazi: maendeleo, thamani ilizopima, maonyo. Ondoa tiki ili kuona tu jumbe ambazo zana hutuma zinapoendeshwa, kama paneli ya Console / Status ilivyozionyesha.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

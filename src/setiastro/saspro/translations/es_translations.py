@@ -26933,3 +26933,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (sin nombre de objetivo)',
+        '{0} (1 frame)': '{0} (1 cuadro)',
+        '{0} ({1} frames)': '{0} ({1} cuadros)',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'Modo Star-Trail: {0} cuadros forman una única imagen de rastros de estrellas',
+        'This run makes 1 master light': 'Esta ejecución crea 1 master light',
+        'This run makes {0} master lights': 'Esta ejecución crea {0} master lights',
+        'This list makes 1 master': 'Esta lista crea 1 master',
+        'This list makes {0} masters': 'Esta lista crea {0} masters',
+        ' in Set {0}': ' en el conjunto {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'Elija los conjuntos que corresponden a un mismo objetivo y un nombre para ellos. Sus cuadros pasan a un solo conjunto y se apilan como un master por filtro. Deje separados los paneles de mosaico y los demás objetivos.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'Cada conjunto se apila por separado.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'Los conjuntos toman su nombre del nombre del objetivo (OBJECT) de sus cabeceras FITS, y este cambia entre sus cuadros.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} está en {1} conjuntos, así que genera {1} masters de {0}.',
+        'Your frames are in {0} Sets: {1}': 'Sus cuadros están en {0} conjuntos: {1}',
+        'Stack These Sets Together…': 'Apilar estos conjuntos juntos…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'Cada conjunto se alinea con su propio cuadro de referencia y se apila por separado, así que cada conjunto genera sus propios masters.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'Estos conjuntos toman su nombre del nombre del objetivo (OBJECT) de sus cabeceras FITS, que no es el mismo en todos sus cuadros.',
+        'Some of these names look like one target written differently.': 'Algunos de estos nombres parecen el mismo objetivo escrito de otra forma.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'Si todos son el mismo objetivo, apílelos juntos. Déjelos separados si son paneles de mosaico u objetivos distintos.',
+        'Your frames are in {0} Sets': 'Sus cuadros están en {0} conjuntos',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → {3} masters',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'Los cuadros de un mismo filtro cuyas exposiciones difieren más que la “Tolerancia Exposición” ({0} s) se apilan como masters separados.',
+        'Exposures stacked apart': 'Exposiciones apiladas por separado',
+        'Stack Exposures Together': 'Apilar exposiciones juntas',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'Pone “Tolerancia Exposición” en {0} s, para que los cuadros de cada filtro se apilen como un solo master sea cual sea su exposición.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'Tamaños de cuadro distintos',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'Los cuadros de distinto tamaño (binning o cámara) nunca se apilan en un mismo master.',
+        'Dual-band split is on': 'La separación dual-band está activada',
+        'Each Set makes one master per emission line: {0}.': 'Cada conjunto genera un master por línea de emisión: {0}.',
+        'Turn the Split Off': 'Desactivar la separación',
+        'Unticks the dual-band split: each filter makes one master.': 'Desmarca la separación dual-band: cada filtro genera un master.',
+        'The split makes no master from some frames': 'La separación deja algunos cuadros sin master',
+        '{0}: left out while the dual-band split is on.': '{0}: fuera del apilado mientras la separación dual-band esté activada.',
+        '1 frame from an earlier run is stacked too': 'También se apila 1 cuadro de una ejecución anterior',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'Está en la carpeta “Calibrated”, pero no está entre los lights cargados ahora.',
+        'Leave It Out': 'Dejarlo fuera',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Lo quita de la lista de Integración de Imagen hasta que cierre Stacking Suite. El archivo permanece en el disco.',
+        '{0} frames from an earlier run are stacked too': 'También se apilan {0} cuadros de una ejecución anterior',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'Están en la carpeta “Calibrated”, pero no están entre los lights cargados ahora.',
+        'Leave Them Out': 'Dejarlos fuera',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Los quita de la lista de Integración de Imagen hasta que cierre Stacking Suite. Los archivos permanecen en el disco.',
+        'Star-Trail Mode is on': 'El Modo Star-Trail está activado',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'Los {0} cuadros forman una única imagen de rastros de estrellas; no se apila ningún master.',
+        'Turn Star-Trail Off': 'Desactivar Star-Trail',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'Desmarca el Modo Star-Trail: los cuadros se alinean y se apilan en masters.',
+        'One master per filter: {0}': 'Un master por filtro: {0}',
+        '  ·  1 frame': '  ·  1 cuadro',
+        '  ·  {0} frames': '  ·  {0} cuadros',
+        'Stack Sets Together': 'Apilar conjuntos juntos',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'Los cuadros de los conjuntos marcados pasan a un solo conjunto: se alinean con un único cuadro de referencia y se apilan como un master por filtro. Deje un conjunto sin marcar para mantenerlo separado (un panel de mosaico u otro objetivo).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 cuadro  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} cuadros  ·  {2}',
+        'Name of the combined Set:': 'Nombre del conjunto combinado:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'Escriba un nombre nuevo o elija uno. Los masters del conjunto combinado lo llevan en sus nombres de archivo.',
+        'Cancel': 'Cancelar',
+        'Stack Together': 'Apilar juntos',
+        'Run Full Pipeline': 'Ejecutar proceso completo',
+        'Master': 'Master',
+        'Set': 'Conjunto',
+        'Filter': 'Filtro',
+        'Exposure': 'Exposición',
+        'Frames': 'Cuadros',
+        'Integration': 'Integración total',
+        'Sessions': 'Sesiones',
+        'Show this summary before each run': 'Mostrar este resumen antes de cada ejecución',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'Desmarque esta opción para que “Ejecutar proceso completo” empiece sin esta ventana. La pestaña Integración de Imagen sigue mostrando cuántos masters genera su lista.',
+        ' +{0} more': ' +{0} más',
+        'Why one master:': 'Por qué un solo master:',
+        'Why this many masters:': 'Por qué este número de masters:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'Mostrar lo que creará “Ejecutar proceso completo” antes de empezar',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'Antes de que empiece “Ejecutar proceso completo”, SASpro muestra sus pasos, cada\nmaster que apilará con los cuadros que entran en él y por qué hay ese número\n(uno por conjunto, filtro, exposición...), con botones para apilar conjuntos juntos.\n\nDesactivado: la ejecución empieza de inmediato. La pestaña Integración de Imagen\nsigue mostrando cuántos masters genera su lista.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'Con drizzle activado, cada master se guarda también con drizzle a {0}.',
+        'Each master also gets an auto-cropped copy.': 'Cada master recibe además una copia con auto-recorte.',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv añade una versión deconvolucionada de cada master.',
+        'Comet mode also makes a comet-aligned stack.': 'El modo cometa crea además un apilado alineado con el cometa.',
+        'Star trail': 'Rastros de estrellas',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'Modo Star-Trail: todos los cuadros van a una única imagen de rastros de estrellas.',
+        'No master': 'Sin master',
+        'The dual-band split makes no master from these frames.': 'La separación dual-band no genera ningún master con estos cuadros.',
+        'Master {0}': 'Master {0}',
+        'These frames are stacked as master {0} of {1}.': 'Estos cuadros se apilan como el master {0} de {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'Estos cuadros se apilan como el master {0} de {1}, en el conjunto {2}.',
+        'Masters {0}': 'Masters {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'La separación dual-band apila estos cuadros en un master por línea de emisión.',
+        'Build a master dark from 1 dark frame.': 'Crear un master dark a partir de 1 dark.',
+        'Build master darks from {0} dark frames.': 'Crear master darks a partir de {0} darks.',
+        'Use the master dark on the Darks tab.': 'Usar el master dark de la pestaña Darks.',
+        'Use the {0} master darks on the Darks tab.': 'Usar los {0} master darks de la pestaña Darks.',
+        'No darks are loaded: the lights are not dark-subtracted.': 'No hay darks cargados: a los lights no se les resta el dark.',
+        'Build a master flat from 1 flat frame.': 'Crear un master flat a partir de 1 flat.',
+        'Build master flats from {0} flat frames.': 'Crear master flats a partir de {0} flats.',
+        'Use the master flat on the Flats tab.': 'Usar el master flat de la pestaña Flats.',
+        'Use the {0} master flats on the Flats tab.': 'Usar los {0} master flats de la pestaña Flats.',
+        'No flats are loaded: the lights are not flat-fielded.': 'No hay flats cargados: los lights no se corrigen con flat.',
+        'Calibrate the light again (Force clean slate is on).': 'Volver a calibrar el light (“Forzar inicio limpio” está activado).',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'Volver a calibrar los {0} lights (“Forzar inicio limpio” está activado).',
+        'Calibrate 1 light.': 'Calibrar 1 light.',
+        'Calibrate {0} lights.': 'Calibrar {0} lights.',
+        'Reuse the light an earlier run calibrated.': 'Reutilizar el light calibrado en una ejecución anterior.',
+        'Reuse the {0} lights an earlier run calibrated.': 'Reutilizar los {0} lights calibrados en una ejecución anterior.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'Calibrar los lights nuevos ({0}) y reutilizar los calibrados en una ejecución anterior ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'Apilar todos los cuadros en una única imagen de rastros de estrellas (sin alineación).',
+        'Align each of the {0} Sets to its own reference frame.': 'Alinear cada uno de los {0} conjuntos con su propio cuadro de referencia.',
+        'Align every frame to one reference frame.': 'Alinear todos los cuadros con un único cuadro de referencia.',
+        'Stack the frames into the masters listed below.': 'Apilar los cuadros en los masters indicados abajo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'Siguiente vista abierta (no minimizada)',
+        'Previous open view (not minimized)': 'Vista abierta anterior (no minimizada)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'Salida del programa',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'Todo lo que SASpro imprime mientras trabaja: progreso, valores medidos, advertencias. Desmárquelo para ver solo los mensajes que publican las herramientas al ejecutarse, como los mostraba el panel Consola / Estado.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -26400,3 +26400,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (без имени объекта)',
+        '{0} (1 frame)': '{0} (1 кадр)',
+        '{0} ({1} frames)': '{0} (кадров: {1})',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'Режим звездных треков: кадры ({0}) складываются в одно изображение треков',
+        'This run makes 1 master light': 'Этот запуск создаст 1 мастер-лайт',
+        'This run makes {0} master lights': 'Этот запуск создаст мастер-лайтов: {0}',
+        'This list makes 1 master': 'Из этого списка получится 1 мастер',
+        'This list makes {0} masters': 'Из этого списка получится мастеров: {0}',
+        ' in Set {0}': ' в наборе {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'Выберите наборы, которые относятся к одному объекту, и задайте им имя. Их кадры попадут в один набор и сложатся в один мастер на каждый фильтр. Панели мозаики и другие объекты оставьте раздельно.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'Каждый набор складывается отдельно.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'Наборы названы по имени объекта (OBJECT) в заголовках FITS, а у ваших кадров оно разное.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': 'Фильтр {0} есть в нескольких наборах ({1}), поэтому мастеров {0} тоже {1}.',
+        'Your frames are in {0} Sets: {1}': 'Ваши кадры распределены по наборам ({0}): {1}',
+        'Stack These Sets Together…': 'Сложить эти наборы вместе…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'Каждый набор выравнивается по своему референсному кадру и складывается отдельно, поэтому каждый набор дает свои мастера.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'Эти наборы названы по имени объекта (OBJECT) в заголовках FITS, а оно не одинаково на всех ваших кадрах.',
+        'Some of these names look like one target written differently.': 'Некоторые из этих имен похожи на один объект, записанный по-разному.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'Если это один объект, сложите их вместе. Для панелей мозаики или разных объектов оставьте их раздельно.',
+        'Your frames are in {0} Sets': 'Ваши кадры распределены по наборам ({0})',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → мастеров: {3}',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'Кадры одного фильтра, выдержки которых различаются больше, чем на «Допуск выдержки» ({0} s), складываются в отдельные мастера.',
+        'Exposures stacked apart': 'Выдержки складываются раздельно',
+        'Stack Exposures Together': 'Сложить выдержки вместе',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'Задает «Допуск выдержки» {0} s, чтобы кадры каждого фильтра складывались в один мастер при любой выдержке.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'Разные размеры кадров',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'Кадры разного размера (биннинг или камера) никогда не складываются в один мастер.',
+        'Dual-band split is on': 'Двухполосное разделение включено',
+        'Each Set makes one master per emission line: {0}.': 'Каждый набор дает по одному мастеру на каждую эмиссионную линию: {0}.',
+        'Turn the Split Off': 'Выключить разделение',
+        'Unticks the dual-band split: each filter makes one master.': 'Снимает флажок двухполосного разделения: каждый фильтр дает один мастер.',
+        'The split makes no master from some frames': 'Разделение не дает мастера из части кадров',
+        '{0}: left out while the dual-band split is on.': '{0}: не используются, пока включено двухполосное разделение.',
+        '1 frame from an earlier run is stacked too': 'Также складывается 1 кадр из прошлого запуска',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'Он лежит в папке «Calibrated», но его нет среди загруженных сейчас лайтов.',
+        'Leave It Out': 'Исключить его',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Убирает его из списка «Сложение изображений», пока вы не закроете Stacking Suite. Файл остается на диске.',
+        '{0} frames from an earlier run are stacked too': 'Также складываются кадры из прошлого запуска: {0}',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'Они лежат в папке «Calibrated», но их нет среди загруженных сейчас лайтов.',
+        'Leave Them Out': 'Исключить их',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Убирает их из списка «Сложение изображений», пока вы не закроете Stacking Suite. Файлы остаются на диске.',
+        'Star-Trail Mode is on': 'Режим звездных треков включен',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'Все кадры ({0}) дают одно изображение звездных треков; мастера не складываются.',
+        'Turn Star-Trail Off': 'Выключить звездные треки',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'Снимает флажок «Режим звездных треков»: кадры выравниваются и складываются в мастера.',
+        'One master per filter: {0}': 'По одному мастеру на фильтр: {0}',
+        '  ·  1 frame': '  ·  1 кадр',
+        '  ·  {0} frames': '  ·  кадров: {0}',
+        'Stack Sets Together': 'Сложить наборы вместе',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'Кадры отмеченных наборов попадут в один набор: они выравниваются по одному референсному кадру и складываются в один мастер на каждый фильтр. Не отмечайте набор, чтобы оставить его отдельно (панель мозаики или другой объект).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 кадр  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  кадров: {1}  ·  {2}',
+        'Name of the combined Set:': 'Имя объединенного набора:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'Введите новое имя или выберите из списка. Мастера объединенного набора получат его в именах файлов.',
+        'Cancel': 'Отмена',
+        'Stack Together': 'Сложить вместе',
+        'Run Full Pipeline': 'Запустить полный конвейер',
+        'Master': 'Мастер',
+        'Set': 'Набор',
+        'Filter': 'Фильтр',
+        'Exposure': 'Выдержка',
+        'Frames': 'Кадры',
+        'Integration': 'Общая выдержка',
+        'Sessions': 'Сессии',
+        'Show this summary before each run': 'Показывать эту сводку перед каждым запуском',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'Снимите флажок, чтобы кнопка «Запустить полный конвейер» запускала обработку без этого окна. Вкладка «Сложение изображений» по-прежнему показывает, сколько мастеров даст ее список.',
+        ' +{0} more': ' и еще {0}',
+        'Why one master:': 'Почему один мастер:',
+        'Why this many masters:': 'Почему столько мастеров:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'Показывать перед стартом, что создаст «Запустить полный конвейер»',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'Перед стартом «Запустить полный конвейер» SASpro покажет его шаги,\nкаждый мастер с входящими в него кадрами и почему мастеров столько\n(по одному на набор, фильтр, выдержку...), с кнопками объединения наборов.\n\nВыкл.: запуск начинается сразу. Вкладка «Сложение изображений»\nпо-прежнему показывает, сколько мастеров даст ее список.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'При включенном drizzle каждый мастер также сохраняется в drizzle-версии с масштабом {0}.',
+        'Each master also gets an auto-cropped copy.': 'Для каждого мастера также сохраняется копия с авто-кропом.',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv добавляет версию каждого мастера после деконволюции.',
+        'Comet mode also makes a comet-aligned stack.': 'Режим кометы также создает стек, выровненный по комете.',
+        'Star trail': 'Звездные треки',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'Режим звездных треков: все кадры идут в одно изображение звездных треков.',
+        'No master': 'Без мастера',
+        'The dual-band split makes no master from these frames.': 'Двухполосное разделение не дает мастера из этих кадров.',
+        'Master {0}': 'Мастер {0}',
+        'These frames are stacked as master {0} of {1}.': 'Эти кадры складываются в мастер {0} из {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'Эти кадры складываются в мастер {0} из {1}, в наборе {2}.',
+        'Masters {0}': 'Мастера {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'Двухполосное разделение складывает эти кадры в один мастер на каждую эмиссионную линию.',
+        'Build a master dark from 1 dark frame.': 'Создать мастер-дарк из 1 дарк-кадра.',
+        'Build master darks from {0} dark frames.': 'Создать мастер-дарки из дарк-кадров ({0}).',
+        'Use the master dark on the Darks tab.': 'Использовать мастер-дарк с вкладки «Дарки».',
+        'Use the {0} master darks on the Darks tab.': 'Использовать мастер-дарки ({0}) с вкладки «Дарки».',
+        'No darks are loaded: the lights are not dark-subtracted.': 'Дарки не загружены: дарк из лайтов не вычитается.',
+        'Build a master flat from 1 flat frame.': 'Создать мастер-флэт из 1 флэт-кадра.',
+        'Build master flats from {0} flat frames.': 'Создать мастер-флэты из флэт-кадров ({0}).',
+        'Use the master flat on the Flats tab.': 'Использовать мастер-флэт с вкладки «Флэты».',
+        'Use the {0} master flats on the Flats tab.': 'Использовать мастер-флэты ({0}) с вкладки «Флэты».',
+        'No flats are loaded: the lights are not flat-fielded.': 'Флэты не загружены: лайты не корректируются флэтом.',
+        'Calibrate the light again (Force clean slate is on).': 'Заново откалибровать лайт: включено «С чистого листа».',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'Заново откалибровать все лайты ({0}): включено «С чистого листа».',
+        'Calibrate 1 light.': 'Откалибровать 1 лайт.',
+        'Calibrate {0} lights.': 'Откалибровать лайты ({0}).',
+        'Reuse the light an earlier run calibrated.': 'Повторно использовать лайт, откалиброванный прошлым запуском.',
+        'Reuse the {0} lights an earlier run calibrated.': 'Повторно использовать лайты ({0}), откалиброванные прошлым запуском.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'Откалибровать новые лайты ({0}) и повторно использовать откалиброванные прошлым запуском ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'Сложить все кадры в одно изображение звездных треков (без выравнивания).',
+        'Align each of the {0} Sets to its own reference frame.': 'Выровнять каждый из наборов ({0}) по своему референсному кадру.',
+        'Align every frame to one reference frame.': 'Выровнять все кадры по одному референсному кадру.',
+        'Stack the frames into the masters listed below.': 'Сложить кадры в мастера, перечисленные ниже.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'Следующий открытый вид (не свернутый)',
+        'Previous open view (not minimized)': 'Предыдущий открытый вид (не свернутый)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'Вывод программы',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'Всё, что SASpro выводит во время работы: ход выполнения, измеренные значения, предупреждения. Снимите флажок, чтобы видеть только сообщения, которые инструменты показывают во время работы, как их показывала панель Console / Status.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

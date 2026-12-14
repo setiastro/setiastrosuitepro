@@ -11539,6 +11539,14 @@ yaliyopunguzwa ukubwa, kwa hivyo unachokiona ndicho Apply itahifadhi.</translati
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Tumia picha hii hapo (chaneli, nafasi, picha ya marejeleo au orodha ya paneli)</translation>
     </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Mwonekano unaofuata ulio wazi (usiopunguzwa)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Mwonekano uliotangulia ulio wazi (usiopunguzwa)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -36795,6 +36803,160 @@ Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</
     <message>
       <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
       <translation>Kikundi {0} cha light hakina master inayolingana: masters zimepakiwa, lakini hakuna inayovifaa. Vitafanyiwa calibration bila master.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Onyesha kile ambacho “Endesha Pipeline Kamili” itaunda kabla haijaanza</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Kabla “Endesha Pipeline Kamili” haijaanza, SASpro inaonyesha hatua zake, kila master
+itakayofanyiwa stack pamoja na fremu zinazoingia ndani yake, na kwa nini ziko nyingi
+hivyo (moja kwa kila seti, kichujio, mfiduo...), pamoja na vitufe vya kustaki seti pamoja.
+
+Imezimwa: uendeshaji unaanza moja kwa moja. Kichupo cha Image Integration bado
+kinaonyesha idadi ya master ambazo orodha yake inaunda.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>Drizzle ikiwa imewashwa, kila master inahifadhiwa pia katika toleo la drizzle kwa {0}.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Kila master inapata pia nakala iliyokatwa otomatiki.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv inaongeza toleo lililofanyiwa deconvolution la kila master.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>Hali ya comet inaunda pia stack iliyopangiliwa na comet.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Star trail</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Hali ya Star-Trail: kila fremu inaingia kwenye picha moja ya star-trail.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Hakuna master</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>Mgawanyo wa bendi mbili hauundi master kutoka fremu hizi.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}, katika seti {2}.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>Mgawanyo wa bendi mbili unafanyia stack fremu hizi kuwa master moja kwa kila mstari wa emission.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Jenga master dark kutoka fremu 1 ya dark.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Jenga master darks kutoka fremu {0} za dark.</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Tumia master dark iliyo kwenye kichupo cha Darks.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Tumia master darks {0} zilizo kwenye kichupo cha Darks.</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Hakuna darks zilizopakiwa: lights hazifanyiwi dark subtraction.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Jenga master flat kutoka fremu 1 ya flat.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Jenga master flats kutoka fremu {0} za flat.</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Tumia master flat iliyo kwenye kichupo cha Flats.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Tumia master flats {0} zilizo kwenye kichupo cha Flats.</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Hakuna flats zilizopakiwa: lights hazifanyiwi flat correction.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Calibrate light upya (“Lazimisha kuanza upya” imewashwa).</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Calibrate upya lights zote {0} (“Lazimisha kuanza upya” imewashwa).</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>Calibrate light 1.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>Calibrate lights {0}.</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Tumia tena light iliyocalibratiwa na uendeshaji wa awali.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Tumia tena lights {0} zilizocalibratiwa na uendeshaji wa awali.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Calibrate lights mpya ({0}) na utumie tena zile zilizocalibratiwa na uendeshaji wa awali ({1}).</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Staki kila fremu kuwa picha moja ya star-trail (bila upangiliaji).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Pangilia kila moja ya seti {0} kwenye picha yake ya marejeo.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Pangilia kila fremu kwenye picha moja ya marejeo.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Staki fremu kuwa master zilizoorodheshwa hapa chini.</translation>
     </message>
   </context>
   <context>
@@ -88264,6 +88426,14 @@ Haipatikani kwa AxiomV3 (modeli hiyo husawazisha kila tile yenyewe).</translatio
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Zana inapoendeshwa, onyesha koni ndogo chini kulia mwa dirisha yenye kile inachofanya na thamani ilizokokotoa, na uifiche zana inapomaliza. Paneli hii ikiwa wazi, mistari huonekana hapa badala yake. Baada ya hitilafu koni hubaki wazi hadi uifunge.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Matokeo ya programu</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Kila kitu ambacho SASpro huchapisha inapofanya kazi: maendeleo, thamani ilizopima, maonyo. Ondoa tiki ili kuona tu jumbe ambazo zana hutuma zinapoendeshwa, kama paneli ya Console / Status ilivyozionyesha.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -105077,6 +105247,305 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
       <translation>SASpro tayari imebadilisha mara moja toleo lake la CPU la PyTorch ili kutumia kadi yako ya michoro, lakini toleo la {0} halikuweza kusakinishwa kwa kiendeshi hiki cha michoro, kwa hiyo toleo la CPU bado lipo. Sasisha kiendeshi cha michoro, kisha endesha Sakinisha/Rekebisha tena.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (hakuna jina la lengo)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (fremu 1)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (fremu {1})</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Hali ya Star-Trail: fremu {0} zinaunda picha moja ya star-trail</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Uendeshaji huu unaunda master light 1</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Uendeshaji huu unaunda master lights {0}</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>Orodha hii inaunda master 1</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>Orodha hii inaunda master {0}</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> katika seti {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Chagua seti ambazo ni lengo moja, na uzipe jina. Fremu zao zinaingia kwenye seti moja na kufanyiwa stack kama master moja kwa kila kichujio. Acha paneli za mosaic na malengo mengine kando.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Kila seti hufanyiwa stack peke yake.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Seti zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, na jina hilo linatofautiana kati ya fremu zako.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>Kichujio {0} kiko katika seti {1}, kwa hiyo kinaunda master {1} za {0}.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Fremu zako ziko katika seti {0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Staki Seti Hizi Pamoja…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Kila seti inapangiliwa kwenye picha yake ya marejeo na kufanyiwa stack peke yake, kwa hiyo kila seti inaunda master zake.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Seti hizi zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, ambalo si lilelile kwenye fremu zako zote.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Baadhi ya majina haya yanaonekana kuwa lengo moja lililoandikwa kwa njia tofauti.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Ikiwa zote ni lengo moja, zistaki pamoja. Ziache kando ikiwa ni paneli za mosaic au malengo tofauti.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Fremu zako ziko katika seti {0}</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → master {3}</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Fremu za kichujio kimoja ambazo mifiduo yake inatofautiana kwa zaidi ya Exposure Tolerance ({0} s) hufanyiwa stack kama master tofauti.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Mifiduo hufanyiwa stack kando</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Staki Mifiduo Pamoja</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Inaweka Exposure Tolerance kuwa {0} s, ili fremu za kila kichujio zifanyiwe stack kama master moja bila kujali mfiduo wake.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Ukubwa tofauti wa fremu</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Fremu za ukubwa tofauti (binning au kamera) hazifanyiwi stack kamwe kuwa master moja.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>Mgawanyo wa bendi mbili umewashwa</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Kila seti inaunda master moja kwa kila mstari wa emission: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Zima mgawanyo</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Inaondoa tiki kwenye mgawanyo wa bendi mbili: kila kichujio kinaunda master moja.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>Mgawanyo hauundi master kutoka baadhi ya fremu</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: zimeachwa nje wakati mgawanyo wa bendi mbili umewashwa.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>Fremu 1 kutoka uendeshaji wa awali inafanyiwa stack pia</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Iko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Iache Nje</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Inaiondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili linabaki kwenye diski.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>Fremu {0} kutoka uendeshaji wa awali zinafanyiwa stack pia</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Ziko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Ziache Nje</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Inaziondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili zinabaki kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>Hali ya Star-Trail imewashwa</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Fremu zote {0} zinaunda picha moja ya star-trail; hakuna master inayofanyiwa stack.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Zima Star-Trail</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Inaondoa tiki kwenye Hali ya Star-Trail: fremu zinapangiliwa na kufanyiwa stack kuwa master.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>Master moja kwa kila kichujio: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  fremu 1</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  fremu {0}</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Staki Seti Pamoja</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Fremu za seti zilizowekwa tiki zinaingia kwenye seti moja: zinapangiliwa kwenye picha moja ya marejeo na kufanyiwa stack kama master moja kwa kila kichujio. Acha seti bila tiki ili kuiweka kando (paneli ya mosaic au lengo jingine).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  fremu 1  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  fremu {1}  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Jina la seti iliyounganishwa:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Andika jina jipya au chagua moja. Master za seti iliyounganishwa zitakuwa na jina hilo kwenye majina ya faili zao.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Staki Pamoja</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Endesha Pipeline Kamili</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Master</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Seti</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Mfiduo</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Fremu</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Muda wa jumla</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Session</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Onyesha muhtasari huu kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Ondoa tiki ili kuanza “Endesha Pipeline Kamili” bila dirisha hili. Kichupo cha Image Integration bado kinaonyesha idadi ya master ambazo orodha yake inaunda.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} zaidi</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Kwa nini master moja:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Kwa nini master nyingi hivi:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
     </message>
   </context>
 </TS>

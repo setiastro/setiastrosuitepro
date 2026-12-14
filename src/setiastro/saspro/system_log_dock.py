@@ -2,13 +2,21 @@
 """
 System Log Dock — echoes stdout/stderr with ANSI color rendering,
 log-level filtering, search, and copy/clear controls.
+
+It is also the one log panel: the old Console / Status panel is merged in.
+The messages tools post for the user (main_window._log, the process
+console's action lines) land here as "tool" lines, drawn bold so they stand
+out from printed output; unticking "Program output" shows only those, the
+view the Console / Status panel used to give. ConsoleCompat is the hook that
+keeps every old ``mw.console`` / ``mw._log`` caller working.
 """
 from __future__ import annotations
 
 import re
+from collections import deque
 from datetime import datetime
 
-from PyQt6.QtCore import Qt, QTimer, QCoreApplication, QSettings
+from PyQt6.QtCore import Qt, QTimer, QCoreApplication, QSettings, QObject, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import (
     QColor, QFont, QTextCharFormat, QTextCursor, QGuiApplication
 )
@@ -88,15 +96,32 @@ def _parse_ansi(text: str) -> list[tuple[str, QTextCharFormat]]:
 
 _DEFAULT_FMT = QTextCharFormat()
 
+# Where a line came from: printed to stdout/stderr, or posted by a tool for
+# the user (what the Console / Status panel showed).
+SRC_OUTPUT = "output"
+SRC_TOOL = "tool"
+_TOOL_COLOR = QColor("#ffffff")
+
+SHOW_OUTPUT_KEY = "system_log/show_program_output"
+
+
+def _item_text(item) -> str:
+    """A QListWidgetItem's text, or the value itself as a string."""
+    t = getattr(item, "text", None)
+    if callable(t):
+        try:
+            return str(t())
+        except Exception:
+            pass
+    return str(item)
+
+
 class SystemLogDock(QDockWidget):
     """
-    Upgraded System Log dock.
-
-    Drop-in for the inline QPlainTextEdit used in dock_mixin.py.
-    Wire it the same way:
-
-        self.log_text = self.system_log_dock.log_text   # for _append_log_text compat
-        OR replace _append_log_text to call system_log_dock.append_text(msg)
+    The log panel: printed output (stdout/stderr, through
+    DockMixin._append_log_text) and the messages tools post (append_status,
+    reached through ConsoleCompat by main_window._log), in one time-ordered
+    list.
     """
 
     MAX_BLOCKS = 5_000
@@ -138,6 +163,21 @@ class SystemLogDock(QDockWidget):
             chk.setChecked(True)
             chk.toggled.connect(self._rebuild_visible)
             tb.addWidget(chk)
+
+        # Printed output vs the messages tools post. Unticked, the panel
+        # shows only the latter, as the Console / Status panel did.
+        self._chk_output = QCheckBox(self.tr("Program output"), root)
+        self._chk_output.setToolTip(self.tr(
+            "Everything SASpro prints while it works: progress, values it "
+            "measured, warnings. Untick it to see only the messages tools post "
+            "when they run, as the Console / Status panel showed them."))
+        try:
+            show_output = QSettings().value(SHOW_OUTPUT_KEY, True, type=bool)
+        except Exception:
+            show_output = True
+        self._chk_output.setChecked(bool(show_output))
+        self._chk_output.toggled.connect(self._on_output_toggled)
+        tb.addWidget(self._chk_output)
 
         tb.addStretch(1)
 
@@ -186,13 +226,17 @@ class SystemLogDock(QDockWidget):
             "  padding: 4px;"
             "}"
         )
+        # The view drops its oldest lines like _entries does; it grew without
+        # limit until a filter change rebuilt it.
+        self.log_text.document().setMaximumBlockCount(self.MAX_BLOCKS + 1)
         lay.addWidget(self.log_text, 1)
 
         self.setWidget(root)
 
         # ── internal state ────────────────────────────────────────────────
-        # Each entry: {"raw": str, "level": "info"|"warn"|"error", "ts": str}
-        self._entries: list[dict] = []
+        # Each entry: {"raw": str, "level": "info"|"warn"|"error", "ts": str,
+        #              "src": SRC_OUTPUT | SRC_TOOL}
+        self._entries: deque[dict] = deque(maxlen=self.MAX_BLOCKS)
         # error lines ever appended (never trimmed or cleared): the process
         # console keeps the panel open after a run that printed one
         self.error_count = 0
@@ -206,10 +250,12 @@ class SystemLogDock(QDockWidget):
 
     # ── public API ────────────────────────────────────────────────────────
 
-    def append_text(self, text: str):
+    def append_text(self, text: str, source: str = SRC_OUTPUT):
         """
         Main entry point.  Call this instead of log_text.insertPlainText().
         Handles ANSI codes, \r carriage-return overwrites, timestamps, and trimming.
+        ``source`` is SRC_OUTPUT for printed text, SRC_TOOL for a message a
+        tool posted for the user (see append_status).
         """
         if not text or not text.strip():
             return
@@ -226,17 +272,37 @@ class SystemLogDock(QDockWidget):
         if level == "error":
             self.error_count += 1
 
-        self._entries.append({"raw": text, "level": level, "ts": ts})
+        entry = {"raw": text, "level": level, "ts": ts, "src": source}
+        self._entries.append(entry)   # the deque drops the oldest past MAX_BLOCKS
 
-        # trim old entries
-        if len(self._entries) > self.MAX_BLOCKS:
-            self._entries = self._entries[-self.MAX_BLOCKS:]
+        # only append to view if the filters and the search let it through
+        if self._entry_visible(entry, self._search.text().strip().lower()):
+            self._append_to_view(text, level, ts, source)
 
-        # only append to view if this level is currently visible
-        if self._level_visible(level):
-            self._append_to_view(text, level, ts)
+    @pyqtSlot(str)
+    def append_status(self, text: str):
+        """A message a tool posts for the user: what the Console / Status
+        panel used to list. main_window._log() reaches this through
+        ConsoleCompat."""
+        self.append_text(str(text), SRC_TOOL)
 
     # ── internals ─────────────────────────────────────────────────────────
+
+    def _entry_visible(self, entry: dict, needle: str = "") -> bool:
+        if entry.get("src", SRC_OUTPUT) == SRC_OUTPUT and not self._chk_output.isChecked():
+            return False
+        if not self._level_visible(entry["level"]):
+            return False
+        if needle and needle not in _ANSI_RE.sub("", entry["raw"]).lower():
+            return False
+        return True
+
+    def _on_output_toggled(self, on: bool):
+        try:
+            QSettings().setValue(SHOW_OUTPUT_KEY, bool(on))
+        except Exception:
+            pass
+        self._rebuild_visible()
 
     def _classify(self, text: str) -> str:
         plain = _ANSI_RE.sub("", text)
@@ -260,7 +326,7 @@ class SystemLogDock(QDockWidget):
             return QColor("#ffcc44")
         return None  # use ANSI / default
     
-    def _append_to_view(self, raw: str, level: str, ts: str):
+    def _append_to_view(self, raw: str, level: str, ts: str, source: str = SRC_OUTPUT):
         cursor = self.log_text.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
 
@@ -270,10 +336,17 @@ class SystemLogDock(QDockWidget):
 
         chunks = _parse_ansi(raw)
         level_color = self._color_for_level(level)
+        tool = source == SRC_TOOL
 
         for chunk_text, chunk_fmt in chunks:
-            if level_color and chunk_fmt.foreground() == _DEFAULT_FMT.foreground():
-                chunk_fmt.setForeground(level_color)
+            if chunk_fmt.foreground() == _DEFAULT_FMT.foreground():
+                if level_color:
+                    chunk_fmt.setForeground(level_color)
+                elif tool:
+                    chunk_fmt.setForeground(_TOOL_COLOR)
+            if tool:
+                # tool messages stand out from the printed output around them
+                chunk_fmt.setFontWeight(QFont.Weight.Bold)
             cursor.insertText(chunk_text, chunk_fmt)
 
         plain_fmt = QTextCharFormat()
@@ -296,18 +369,10 @@ class SystemLogDock(QDockWidget):
         self.log_text.clear()
 
         for entry in self._entries:
-            level = entry["level"]
-            raw   = entry["raw"]
-            ts    = entry["ts"]
-
-            if not self._level_visible(level):
+            if not self._entry_visible(entry, needle):
                 continue
-
-            plain = _ANSI_RE.sub("", raw).lower()
-            if needle and needle not in plain:
-                continue
-
-            self._append_to_view(raw, level, ts)
+            self._append_to_view(entry["raw"], entry["level"], entry["ts"],
+                                 entry.get("src", SRC_OUTPUT))
 
     def _copy_all(self):
         lines = []
@@ -319,3 +384,39 @@ class SystemLogDock(QDockWidget):
     def _clear(self):
         self._entries.clear()
         self.log_text.clear()
+
+
+class ConsoleCompat(QObject):
+    """The hook for the old Console / Status panel, merged into the System Log.
+
+    Stands in for that panel's list as ``main_window.console``, so
+    main_window._log() (which calls ``self.console.addItem(msg)``), scripts'
+    ctx.log(), and anything else still writing to the console post into the
+    System Log as tool messages, with no change at the call sites.
+
+    Safe from any thread: a call from a worker thread is queued to the GUI
+    thread (the QListWidget it replaces was not safe there).
+    """
+
+    _posted = pyqtSignal(str)
+
+    def __init__(self, dock: SystemLogDock):
+        super().__init__(dock)
+        self._dock = dock
+        self._posted.connect(dock.append_status)
+
+    def addItem(self, item):
+        self._posted.emit(_item_text(item))
+
+    def addItems(self, items):
+        for it in items or ():
+            self.addItem(it)
+
+    def insertItem(self, _row, item):
+        self.addItem(item)
+
+    def scrollToBottom(self):
+        pass  # the System Log follows new lines while it is scrolled to the end
+
+    def clear(self):
+        self._dock._clear()

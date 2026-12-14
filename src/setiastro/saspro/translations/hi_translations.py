@@ -26539,3 +26539,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (कोई लक्ष्य नाम नहीं)',
+        '{0} (1 frame)': '{0} (1 फ़्रेम)',
+        '{0} ({1} frames)': '{0} ({1} फ़्रेम)',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'स्टार-ट्रेल मोड: {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं',
+        'This run makes 1 master light': 'यह रन 1 मास्टर लाइट बनाएगा',
+        'This run makes {0} master lights': 'यह रन {0} मास्टर लाइट बनाएगा',
+        'This list makes 1 master': 'यह सूची 1 मास्टर बनाएगी',
+        'This list makes {0} masters': 'यह सूची {0} मास्टर बनाएगी',
+        ' in Set {0}': ' सेट {0} में',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'उन सेटों को चुनें जो एक ही लक्ष्य हैं, और उनके लिए एक नाम चुनें। उनके फ़्रेम एक सेट में जाते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। मोज़ेक पैनल और अन्य लक्ष्यों को अलग रखें।',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'प्रत्येक सेट अलग से स्टैक होता है।',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए जाते हैं, और यह आपके फ़्रेमों में अलग-अलग है।',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} {1} सेटों में है, इसलिए इससे {1} {0} मास्टर बनते हैं।',
+        'Your frames are in {0} Sets: {1}': 'आपके फ़्रेम {0} सेटों में हैं: {1}',
+        'Stack These Sets Together…': 'इन सेटों को साथ स्टैक करें…',
+        '{0}.': '{0}।',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'प्रत्येक सेट अपने स्वयं के संदर्भ फ़्रेम से संरेखित होता है और अलग से स्टैक होता है, इसलिए हर सेट अपने स्वयं के मास्टर बनाता है।',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'इन सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए गए हैं, जो आपके सभी फ़्रेमों पर एक जैसा नहीं है।',
+        'Some of these names look like one target written differently.': 'इनमें से कुछ नाम एक ही लक्ष्य के अलग-अलग ढंग से लिखे गए रूप लगते हैं।',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'यदि ये सभी एक ही लक्ष्य हैं, तो इन्हें साथ स्टैक करें। मोज़ेक पैनल या अलग-अलग लक्ष्यों के लिए इन्हें अलग रखें।',
+        'Your frames are in {0} Sets': 'आपके फ़्रेम {0} सेटों में हैं',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → {3} मास्टर',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'एक ही फ़िल्टर के जिन फ़्रेमों के एक्सपोज़र में एक्सपोज़र सहिष्णुता ({0} s) से अधिक का अंतर है, वे अलग-अलग मास्टर के रूप में स्टैक होते हैं।',
+        'Exposures stacked apart': 'एक्सपोज़र अलग-अलग स्टैक होते हैं',
+        'Stack Exposures Together': 'एक्सपोज़र साथ स्टैक करें',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'एक्सपोज़र सहिष्णुता को {0} s पर सेट करता है, ताकि हर फ़िल्टर के फ़्रेम, एक्सपोज़र चाहे जो हो, एक मास्टर के रूप में स्टैक हों।',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'अलग-अलग फ़्रेम आकार',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'अलग-अलग आकार के फ़्रेम (बिनिंग या कैमरा) कभी एक मास्टर में स्टैक नहीं होते।',
+        'Dual-band split is on': 'डुअल-बैंड विभाजन चालू है',
+        'Each Set makes one master per emission line: {0}.': 'प्रत्येक सेट प्रति उत्सर्जन रेखा एक मास्टर बनाता है: {0}।',
+        'Turn the Split Off': 'विभाजन बंद करें',
+        'Unticks the dual-band split: each filter makes one master.': 'डुअल-बैंड विभाजन को अनचेक करता है: हर फ़िल्टर एक मास्टर बनाता है।',
+        'The split makes no master from some frames': 'विभाजन कुछ फ़्रेमों से कोई मास्टर नहीं बनाता',
+        '{0}: left out while the dual-band split is on.': '{0}: डुअल-बैंड विभाजन चालू रहने तक छोड़ दिए जाते हैं।',
+        '1 frame from an earlier run is stacked too': 'पिछले रन का 1 फ़्रेम भी स्टैक होगा',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'यह Calibrated फ़ोल्डर में है, लेकिन अभी लोड की गई लाइट्स में नहीं है।',
+        'Leave It Out': 'इसे बाहर रखें',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Stacking Suite बंद करने तक इसे छवि एकीकरण सूची से हटा देता है। फ़ाइल डिस्क पर बनी रहती है।',
+        '{0} frames from an earlier run are stacked too': 'पिछले रन के {0} फ़्रेम भी स्टैक होंगे',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'ये Calibrated फ़ोल्डर में हैं, लेकिन अभी लोड की गई लाइट्स में नहीं हैं।',
+        'Leave Them Out': 'इन्हें बाहर रखें',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Stacking Suite बंद करने तक इन्हें छवि एकीकरण सूची से हटा देता है। फ़ाइलें डिस्क पर बनी रहती हैं।',
+        'Star-Trail Mode is on': 'स्टार-ट्रेल मोड चालू है',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'सभी {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं; कोई मास्टर स्टैक नहीं होता।',
+        'Turn Star-Trail Off': 'स्टार-ट्रेल बंद करें',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'स्टार-ट्रेल मोड को अनचेक करता है: फ़्रेम संरेखित होकर मास्टर में स्टैक होते हैं।',
+        'One master per filter: {0}': 'प्रति फ़िल्टर एक मास्टर: {0}',
+        '  ·  1 frame': '  ·  1 फ़्रेम',
+        '  ·  {0} frames': '  ·  {0} फ़्रेम',
+        'Stack Sets Together': 'सेटों को साथ स्टैक करें',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'चेक किए गए सेटों के फ़्रेम एक सेट में जाते हैं: वे एक संदर्भ फ़्रेम से संरेखित होते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। किसी सेट को अलग रखने के लिए उसे अनचेक छोड़ दें (मोज़ेक पैनल या कोई अन्य लक्ष्य)।',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 फ़्रेम  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} फ़्रेम  ·  {2}',
+        'Name of the combined Set:': 'संयुक्त सेट का नाम:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'नया नाम टाइप करें या कोई एक चुनें। संयुक्त सेट के मास्टरों के फ़ाइल नामों में यही नाम रहता है।',
+        'Cancel': 'रद्द करें',
+        'Stack Together': 'साथ स्टैक करें',
+        'Run Full Pipeline': 'पूर्ण पाइपलाइन चलाएँ',
+        'Master': 'मास्टर',
+        'Set': 'सेट',
+        'Filter': 'फ़िल्टर',
+        'Exposure': 'एक्सपोज़र',
+        'Frames': 'फ़्रेम',
+        'Integration': 'कुल एक्सपोज़र',
+        'Sessions': 'सत्र',
+        'Show this summary before each run': 'हर रन से पहले यह सारांश दिखाएँ',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'इस विंडो के बिना “पूर्ण पाइपलाइन चलाएँ” शुरू करने के लिए अनचेक करें। छवि एकीकरण टैब फिर भी दिखाता है कि उसकी सूची कितने मास्टर बनाती है।',
+        ' +{0} more': ' +{0} और',
+        'Why one master:': 'एक ही मास्टर क्यों:',
+        'Why this many masters:': 'इतने मास्टर क्यों:',
+        '{0}. {1}': '{0}। {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'शुरू होने से पहले दिखाएँ कि “पूर्ण पाइपलाइन चलाएँ” क्या बनाएगा',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': '“पूर्ण पाइपलाइन चलाएँ” शुरू होने से पहले SASpro इसके चरण दिखाता है, हर वह मास्टर जो यह\nस्टैक करेगा उसमें जाने वाले फ़्रेमों सहित, और मास्टर इतने क्यों हैं (हर\nसेट, फ़िल्टर, एक्सपोज़र... के लिए एक), तथा सेटों को एक साथ स्टैक करने के बटन भी।\n\nबंद होने पर: रन तुरंत शुरू हो जाता है। छवि एकीकरण टैब फिर भी दिखाता है\nकि उसकी सूची कितने मास्टर बनाती है।',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'ड्रिज़ल चालू होने पर, हर मास्टर {0} पर ड्रिज़ल करके भी सहेजा जाता है।',
+        'Each master also gets an auto-cropped copy.': 'हर मास्टर की एक ऑटो-क्रॉप की गई प्रति भी बनती है।',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv हर मास्टर का एक डीकन्वोल्व किया गया संस्करण जोड़ता है।',
+        'Comet mode also makes a comet-aligned stack.': 'धूमकेतु मोड एक धूमकेतु-संरेखित स्टैक भी बनाता है।',
+        'Star trail': 'स्टार-ट्रेल',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'स्टार-ट्रेल मोड: हर फ़्रेम एक स्टार-ट्रेल छवि में जाता है।',
+        'No master': 'कोई मास्टर नहीं',
+        'The dual-band split makes no master from these frames.': 'डुअल-बैंड विभाजन इन फ़्रेमों से कोई मास्टर नहीं बनाता।',
+        'Master {0}': 'मास्टर {0}',
+        'These frames are stacked as master {0} of {1}.': 'ये फ़्रेम {1} में से मास्टर {0} के रूप में स्टैक होते हैं।',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'ये फ़्रेम सेट {2} में, {1} में से मास्टर {0} के रूप में स्टैक होते हैं।',
+        'Masters {0}': 'मास्टर {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'डुअल-बैंड विभाजन इन फ़्रेमों को प्रति उत्सर्जन रेखा एक मास्टर में स्टैक करता है।',
+        'Build a master dark from 1 dark frame.': '1 डार्क फ़्रेम से एक मास्टर डार्क बनाएँ।',
+        'Build master darks from {0} dark frames.': '{0} डार्क फ़्रेमों से मास्टर डार्क बनाएँ।',
+        'Use the master dark on the Darks tab.': 'डार्क टैब पर मौजूद मास्टर डार्क का उपयोग करें।',
+        'Use the {0} master darks on the Darks tab.': 'डार्क टैब पर मौजूद {0} मास्टर डार्क का उपयोग करें।',
+        'No darks are loaded: the lights are not dark-subtracted.': 'कोई डार्क लोड नहीं है: लाइट्स से डार्क नहीं घटाया जाता।',
+        'Build a master flat from 1 flat frame.': '1 फ्लैट फ़्रेम से एक मास्टर फ्लैट बनाएँ।',
+        'Build master flats from {0} flat frames.': '{0} फ्लैट फ़्रेमों से मास्टर फ्लैट बनाएँ।',
+        'Use the master flat on the Flats tab.': 'फ्लैट्स टैब पर मौजूद मास्टर फ्लैट का उपयोग करें।',
+        'Use the {0} master flats on the Flats tab.': 'फ्लैट्स टैब पर मौजूद {0} मास्टर फ्लैट का उपयोग करें।',
+        'No flats are loaded: the lights are not flat-fielded.': 'कोई फ्लैट लोड नहीं है: लाइट्स पर फ्लैट-फ़ील्डिंग नहीं होती।',
+        'Calibrate the light again (Force clean slate is on).': 'लाइट को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'सभी {0} लाइट्स को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।',
+        'Calibrate 1 light.': '1 लाइट कैलिब्रेट करें।',
+        'Calibrate {0} lights.': '{0} लाइट्स कैलिब्रेट करें।',
+        'Reuse the light an earlier run calibrated.': 'पिछले रन में कैलिब्रेट की गई लाइट का फिर से उपयोग करें।',
+        'Reuse the {0} lights an earlier run calibrated.': 'पिछले रन में कैलिब्रेट की गई {0} लाइट्स का फिर से उपयोग करें।',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'नई लाइट्स ({0}) को कैलिब्रेट करें और पिछले रन में कैलिब्रेट की गई लाइट्स ({1}) का फिर से उपयोग करें।',
+        'Stack every frame into one star-trail image (no alignment).': 'हर फ़्रेम को एक स्टार-ट्रेल छवि में स्टैक करें (कोई संरेखण नहीं)।',
+        'Align each of the {0} Sets to its own reference frame.': '{0} सेटों में से प्रत्येक को उसके अपने संदर्भ फ़्रेम से संरेखित करें।',
+        'Align every frame to one reference frame.': 'हर फ़्रेम को एक संदर्भ फ़्रेम से संरेखित करें।',
+        'Stack the frames into the masters listed below.': 'फ़्रेमों को नीचे सूचीबद्ध मास्टर में स्टैक करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'अगला खुला दृश्य (छोटा नहीं किया गया)',
+        'Previous open view (not minimized)': 'पिछला खुला दृश्य (छोटा नहीं किया गया)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'प्रोग्राम आउटपुट',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'काम करते समय SASpro जो कुछ भी प्रिंट करता है: प्रगति, मापे गए मान, चेतावनियाँ। केवल वे संदेश देखने के लिए इसका चयन हटाएँ जो टूल चलते समय दिखाते हैं, जैसे Console / Status पैनल उन्हें दिखाता था।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

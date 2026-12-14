@@ -26571,3 +26571,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (ターゲット名なし)',
+        '{0} (1 frame)': '{0} (1 フレーム)',
+        '{0} ({1} frames)': '{0} ({1} フレーム)',
+        'Star-Trail Mode: {0} frames make one star-trail image': '日周運動モード: {0} フレームで 1 枚の日周運動画像を作成',
+        'This run makes 1 master light': 'この実行でマスターライトを 1 枚作成します',
+        'This run makes {0} master lights': 'この実行でマスターライトを {0} 枚作成します',
+        'This list makes 1 master': 'このリストからマスターを 1 枚作成します',
+        'This list makes {0} masters': 'このリストからマスターを {0} 枚作成します',
+        ' in Set {0}': ' (セット {0})',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': '同じ対象のセットを選び、名前を付けてください。それらのフレームは 1 つのセットにまとめられ、フィルターごとに 1 枚のマスターとしてスタックされます。モザイクのパネルや別の対象は分けたままにしてください。',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': '各セットは個別にスタックされます。',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'セットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられ、その名前がフレームによって異なります。',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} は {1} 個のセットにあるため、{0} のマスターが {1} 枚作成されます。',
+        'Your frames are in {0} Sets: {1}': 'フレームが {0} 個のセットに分かれています: {1}',
+        'Stack These Sets Together…': 'これらのセットをまとめてスタック…',
+        '{0}.': '{0}。',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': '各セットはそれぞれのリファレンスフレームに位置合わせされ、個別にスタックされるため、セットごとに独自のマスターが作成されます。',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'これらのセットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられていますが、その名前がすべてのフレームで同じではありません。',
+        'Some of these names look like one target written differently.': 'これらの名前の一部は、同じ対象を別の表記で書いたもののようです。',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'すべて同じ対象なら、まとめてスタックしてください。モザイクのパネルや別の対象であれば、分けたままにしてください。',
+        'Your frames are in {0} Sets': 'フレームが {0} 個のセットに分かれています',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → マスター {3} 枚',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': '同じフィルターのフレームでも、露出の差が露出公差 ({0} s) を超えると、別々のマスターとしてスタックされます。',
+        'Exposures stacked apart': '露出ごとに別々にスタック',
+        'Stack Exposures Together': '露出をまとめてスタック',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": '露出公差を {0} s に設定し、露出に関係なく各フィルターのフレームを 1 枚のマスターとしてスタックします。',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'フレームサイズが異なる',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'サイズの異なるフレーム (ビニングやカメラの違い) が 1 枚のマスターにスタックされることはありません。',
+        'Dual-band split is on': 'デュアルバンド分割がオン',
+        'Each Set makes one master per emission line: {0}.': '各セットは輝線ごとに 1 枚のマスターを作成します: {0}。',
+        'Turn the Split Off': '分割をオフにする',
+        'Unticks the dual-band split: each filter makes one master.': 'デュアルバンド分割のチェックを外します: 各フィルターから 1 枚のマスターを作成します。',
+        'The split makes no master from some frames': '分割により一部のフレームからはマスターが作成されません',
+        '{0}: left out while the dual-band split is on.': '{0}: デュアルバンド分割がオンの間は除外されます。',
+        '1 frame from an earlier run is stacked too': '以前の実行で処理された 1 フレームもスタックされます',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'このフレームは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。',
+        'Leave It Out': 'これを除外',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Stacking Suite を閉じるまで、このフレームを画像統合リストから外します。ファイルはディスクに残ります。',
+        '{0} frames from an earlier run are stacked too': '以前の実行で処理された {0} フレームもスタックされます',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'これらは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。',
+        'Leave Them Out': 'これらを除外',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Stacking Suite を閉じるまで、これらのフレームを画像統合リストから外します。ファイルはディスクに残ります。',
+        'Star-Trail Mode is on': '日周運動モードがオン',
+        'All {0} frames make one star-trail image; no masters are stacked.': '{0} フレームすべてで 1 枚の日周運動画像を作成します。マスターはスタックされません。',
+        'Turn Star-Trail Off': '日周運動モードをオフにする',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': '日周運動モードのチェックを外します: フレームは位置合わせされ、マスターにスタックされます。',
+        'One master per filter: {0}': 'フィルターごとに 1 枚のマスター: {0}',
+        '  ·  1 frame': '  ·  1 フレーム',
+        '  ·  {0} frames': '  ·  {0} フレーム',
+        'Stack Sets Together': 'セットをまとめてスタック',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'チェックしたセットのフレームは 1 つのセットにまとめられ、1 枚のリファレンスフレームに位置合わせされて、フィルターごとに 1 枚のマスターとしてスタックされます。分けておくセット (モザイクのパネルや別の対象) はチェックを外したままにしてください。',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 フレーム  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} フレーム  ·  {2}',
+        'Name of the combined Set:': 'まとめたセットの名前:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": '新しい名前を入力するか、一覧から選んでください。まとめたセットのマスターのファイル名にこの名前が付きます。',
+        'Cancel': 'キャンセル',
+        'Stack Together': 'まとめてスタック',
+        'Run Full Pipeline': 'フルパイプラインを実行',
+        'Master': 'マスター',
+        'Set': 'セット',
+        'Filter': 'フィルター',
+        'Exposure': '露出',
+        'Frames': 'フレーム数',
+        'Integration': '総露出時間',
+        'Sessions': 'セッション',
+        'Show this summary before each run': '実行のたびにこの概要を表示',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'チェックを外すと、このウィンドウを表示せずに「フルパイプラインを実行」を開始します。画像統合タブには、引き続きリストから作成されるマスターの数が表示されます。',
+        ' +{0} more': ' ほか {0} 件',
+        'Why one master:': 'マスターが 1 枚になる理由:',
+        'Why this many masters:': 'マスターがこの枚数になる理由:',
+        '{0}. {1}': '{0}。{1}',
+        '; ': '；',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': '「フルパイプラインを実行」の開始前に、作成されるものを表示',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': '「フルパイプラインを実行」の開始前に、SASpro は処理の手順、スタックする各マスターと\nそれに含まれるフレーム、マスターがその数になる理由 (セット、フィルター、露出...\nごとに 1 枚) を表示し、セットをまとめてスタックするボタンも用意します。\n\nオフ: すぐに実行が始まります。画像統合タブには引き続き、\nリストから作成されるマスターの数が表示されます。',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'ドリズルがオンの場合、各マスターは {0} でドリズルした版も保存されます。',
+        'Each master also gets an auto-cropped copy.': '各マスターには自動切り抜きしたコピーも作成されます。',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv により、各マスターのデコンボリューション版も追加されます。',
+        'Comet mode also makes a comet-aligned stack.': '彗星モードでは、彗星に合わせたスタックも作成されます。',
+        'Star trail': '日周運動',
+        'Star-Trail Mode: every frame goes into one star-trail image.': '日周運動モード: すべてのフレームが 1 枚の日周運動画像になります。',
+        'No master': 'マスターなし',
+        'The dual-band split makes no master from these frames.': 'デュアルバンド分割では、これらのフレームからマスターは作成されません。',
+        'Master {0}': 'マスター {0}',
+        'These frames are stacked as master {0} of {1}.': 'これらのフレームはマスター {0} (全 {1} 枚) としてスタックされます。',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'これらのフレームはセット {2} でマスター {0} (全 {1} 枚) としてスタックされます。',
+        'Masters {0}': 'マスター {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'デュアルバンド分割により、これらのフレームは輝線ごとに 1 枚のマスターにスタックされます。',
+        'Build a master dark from 1 dark frame.': '1 フレームのダークからマスターダークを作成します。',
+        'Build master darks from {0} dark frames.': '{0} フレームのダークからマスターダークを作成します。',
+        'Use the master dark on the Darks tab.': 'ダークタブのマスターダークを使用します。',
+        'Use the {0} master darks on the Darks tab.': 'ダークタブの {0} 枚のマスターダークを使用します。',
+        'No darks are loaded: the lights are not dark-subtracted.': 'ダークが読み込まれていません: ライトはダーク減算されません。',
+        'Build a master flat from 1 flat frame.': '1 フレームのフラットからマスターフラットを作成します。',
+        'Build master flats from {0} flat frames.': '{0} フレームのフラットからマスターフラットを作成します。',
+        'Use the master flat on the Flats tab.': 'フラットタブのマスターフラットを使用します。',
+        'Use the {0} master flats on the Flats tab.': 'フラットタブの {0} 枚のマスターフラットを使用します。',
+        'No flats are loaded: the lights are not flat-fielded.': 'フラットが読み込まれていません: ライトはフラット補正されません。',
+        'Calibrate the light again (Force clean slate is on).': 'ライトを再キャリブレーションします (「完全にやり直す」がオン)。',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'ライト {0} フレームをすべて再キャリブレーションします (「完全にやり直す」がオン)。',
+        'Calibrate 1 light.': 'ライト 1 フレームをキャリブレーションします。',
+        'Calibrate {0} lights.': 'ライト {0} フレームをキャリブレーションします。',
+        'Reuse the light an earlier run calibrated.': '以前の実行でキャリブレーション済みのライトを再利用します。',
+        'Reuse the {0} lights an earlier run calibrated.': '以前の実行でキャリブレーション済みのライト {0} フレームを再利用します。',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': '新しいライト ({0}) をキャリブレーションし、以前の実行でキャリブレーション済みのライト ({1}) を再利用します。',
+        'Stack every frame into one star-trail image (no alignment).': 'すべてのフレームを 1 枚の日周運動画像にスタックします (位置合わせなし)。',
+        'Align each of the {0} Sets to its own reference frame.': '{0} 個のセットを、それぞれのリファレンスフレームに位置合わせします。',
+        'Align every frame to one reference frame.': 'すべてのフレームを 1 枚のリファレンスフレームに位置合わせします。',
+        'Stack the frames into the masters listed below.': 'フレームをスタックして、以下に一覧表示された各マスターを作成します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': '次の開いているビュー（最小化されていないもの）',
+        'Previous open view (not minimized)': '前の開いているビュー（最小化されていないもの）',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'プログラム出力',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'SASpro が処理中に出力するすべての内容（進行状況、測定した値、警告）。チェックを外すと、ツールの実行時に表示されるメッセージだけになり、以前の Console / Status パネルと同じ表示になります。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

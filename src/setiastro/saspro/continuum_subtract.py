@@ -682,6 +682,44 @@ class _CalibrationRunner(QThread):
     def run(self):
         self._t.run_calibration_only(self._name)
 
+
+def starless_scale_mismatch(starry, starless):
+    """None when a starless frame sits on its starry frame's scale, else
+    (starry median, starless median).
+
+    The starless pass runs a starless frame through the starry frame's
+    calibration (k, alignment, floor, continuum level), so the two must be
+    the same data with and without stars. A starless image made from a
+    stretched copy is not. On a Siril StarNet pair (2026-12-13) the
+    starless OSC had a median of 0.27 against the starry frame's 0.0087,
+    and 99.96% of the starless Ha result clipped to 0.
+
+    Lenient on purpose: removing stars only takes star light out, which
+    moves the median far less than the starry frame's p10-p90 spread, even
+    in a crowded field. So a pair is flagged only when the medians differ
+    by more than twice that spread AND by more than a factor of 2."""
+    def sample(a):
+        a = np.asarray(a)
+        if a.ndim == 3:
+            a = a[..., 0]                    # the plane the run uses (_mono_float)
+        step = max(1, int(np.sqrt(a.size / 250_000)))
+        s = a[::step, ::step].astype(np.float32)
+        if a.dtype.kind in "ui":
+            s /= np.float32(255.0 if a.dtype == np.uint8 else 65535.0)
+        return s[np.isfinite(s)]
+    st, sl = sample(starry), sample(starless)
+    if st.size == 0 or sl.size == 0:
+        return None
+    p10, med_st, p90 = (float(v) for v in np.percentile(st, [10, 50, 90]))
+    med_sl = float(np.median(sl))
+    if abs(med_sl - med_st) <= 2.0 * max(p90 - p10, 1e-6):
+        return None
+    lo, hi = sorted((max(med_st, 0.0), max(med_sl, 0.0)))
+    if lo > 0.0 and hi / lo <= 2.0:
+        return None
+    return med_st, med_sl
+
+
 # Photometric clip bounds, shared by the fit and the plot. A star
 # saturated in either axis has lost its photometry; one at the noise floor
 # never had any.
@@ -2051,6 +2089,39 @@ class ContinuumSubtractTab(QWidget):
                 return h
         return self.original_header
 
+    def _result_header(self, filt: str):
+        """The header for one result document ("Ha", "OIII (starless)", ...):
+        a copy of its own NB image's, the starless one for a starless result.
+        Results used to share the header of whichever image was loaded last,
+        so a starless continuum loaded after the NB image put its cards
+        (Siril's FILTER = Starless, no plate solution) on every result.
+        FILTER names the line unless it already did; STARLESS is set on the
+        starless results and taken off the others."""
+        line = filt.replace(" (starless)", "")
+        starless = filt != line
+        keys = {"Ha": ("Ha", "HaO3"), "SII": ("SII", "S2O3"),
+                "OIII": ("OIII", "HaO3", "S2O3")}.get(line, (line,))
+        hs = getattr(self, "_headers", {}) or {}
+        order = ([k + " (Starless)" for k in keys] if starless else []) + list(keys)
+        h = next((hs[k] for k in order if hs.get(k) is not None), None)
+        if h is None:
+            h = self._header_for(line)
+        try:
+            from astropy.io import fits
+            if not isinstance(h, fits.Header):
+                return h
+            from setiastro.saspro.nb_filter_names import classify_filter_name
+            h = h.copy()
+            if self._CLASS_SLOT.get(classify_filter_name(str(h.get("FILTER", "")))) != line:
+                h["FILTER"] = line
+            if starless:
+                h["STARLESS"] = (True, "starless Continuum Subtraction result")
+            elif "STARLESS" in h:
+                del h["STARLESS"]
+        except Exception as e:
+            print(f"[ContSub] result header for {filt} left as loaded: {e}")
+        return h
+
     def _refresh_filters_summary(self):
         c = self._curve_names()
         def short(n):
@@ -2358,8 +2429,9 @@ class ContinuumSubtractTab(QWidget):
 
         self.original_header = header
         self.is_mono         = is_mono
-        if not is_starless and header is not None:
-            self._headers[base] = header
+        if header is not None:
+            # the starless ones too: a starless result takes its own (_result_header)
+            self._headers[channel] = header
         self._sources[channel] = source
         self._gaia_waived.discard("no_wcs")     # a new image: ask about it again
 
@@ -2465,6 +2537,7 @@ class ContinuumSubtractTab(QWidget):
     # mark apply_edit leaves. The file name / view title is read only when
     # the metadata has no filter keyword at all -- a keyword naming something
     # else (L, UV/IR) is an answer too, as in the Stacking Suite and NBExtract.
+    # Siril's FILTER = Starless is the exception: a starless mark, not a filter.
     _CLASS_SLOT = {"MONO_HA": "Ha", "MONO_SII": "SII", "MONO_OIII": "OIII",
                    "DUAL_HA_OIII": "HaO3", "DUAL_SII_OIII": "S2O3"}
     _BB_SLOT = {"R": "Red", "G": "Green", "B": "Blue"}
@@ -2502,11 +2575,31 @@ class ContinuumSubtractTab(QWidget):
         name = os.path.basename(str(md.get("file_path") or "").split("::")[0])
         return name or str(title or "")
 
+    @staticmethod
+    def _doc_filter_name(md) -> str:
+        """The filter keyword's value, '' when there is none: through
+        nb_filter_names, then the identity keys a tool set directly."""
+        from setiastro.saspro.nb_filter_names import filter_name_from_metadata
+        name = str(filter_name_from_metadata(md) or "").strip()
+        if not name:
+            for key in ("FILTER", "FILTNAM", "FILTNAME"):
+                v = md.get(key)
+                if v is not None and str(v).strip():
+                    return str(v).strip()
+        return name
+
+    @staticmethod
+    def _is_starless_filter(name) -> bool:
+        """Siril's star removal writes FILTER = Starless (Siril 1.4.5,
+        2026-12-13): a starless mark, not a filter."""
+        return str(name or "").strip().lower() == "starless"
+
     def _doc_is_starless(self, doc, title: str) -> bool:
         """Starless when a star-removal tool marked the edit (StarNet, Dark
         Star, SyQon, StarXTerminator: DocManager.apply_edit records it), when
-        a saved file carries the STARLESS card it wrote, and -- only as a
-        fallback -- when the file name or title says 'starless'."""
+        a saved file carries the STARLESS card it wrote or Siril's FILTER =
+        Starless, and -- only as a fallback -- when the file name or title
+        says 'starless'."""
         md = getattr(doc, "metadata", None) or {}
         if md.get("stars_removed"):
             return True
@@ -2516,6 +2609,8 @@ class ContinuumSubtractTab(QWidget):
                 v = v.strip().upper() in ("T", "TRUE", "1", "YES")
             if v:
                 return True
+        if self._is_starless_filter(self._doc_filter_name(md)):
+            return True
         try:
             from setiastro.saspro.doc_manager import _descriptors_from_title
             for text in (self._doc_file_name(doc, title), title):
@@ -2530,20 +2625,15 @@ class ContinuumSubtractTab(QWidget):
         or None when its metadata (or, without a filter keyword, its name)
         does not say which slot it belongs in."""
         import re
-        from setiastro.saspro.nb_filter_names import (
-            filter_name_from_metadata, classify_filter_name, broadband_channel)
+        from setiastro.saspro.nb_filter_names import classify_filter_name, broadband_channel
         img = getattr(doc, "image", None)
         if not isinstance(img, np.ndarray) or img.ndim not in (2, 3):
             return None
         mono = img.ndim == 2 or img.shape[2] == 1
         md = getattr(doc, "metadata", None) or {}
-        name = filter_name_from_metadata(md)
-        if not name:                                # identity keys a tool set directly
-            for key in ("FILTER", "FILTNAM", "FILTNAME"):
-                v = md.get(key)
-                if v is not None and str(v).strip():
-                    name = str(v).strip()
-                    break
+        name = self._doc_filter_name(md)
+        if self._is_starless_filter(name):
+            name = ""               # Siril's starless mark names no filter: use the file name
         source = "keyword"
         if not name:
             name, source = self._doc_file_name(doc, title), "name"
@@ -3020,9 +3110,81 @@ class ContinuumSubtractTab(QWidget):
             return False
         return self._plate_solve_slot(key, src)
 
+    def _starless_pairs_ok(self, pairs, blue_starry, blue_starless, method) -> bool:
+        """Execute: each starless image runs with its starry image's
+        calibration, so it must be that image with the stars removed, on the
+        same scale (starless_scale_mismatch). When one isn't, say which and
+        offer to run without the starless images. True = run (`pairs` loses
+        its starless images when the user chose that); False = don't run."""
+        bad, memo = [], {}
+
+        def mismatch(a, b):
+            key = (id(a), id(b))
+            if key not in memo:
+                memo[key] = starless_scale_mismatch(a, b)
+            return memo[key]
+
+        for p in pairs:
+            if p["starless_only"] or p["nb_sl"] is None or p["cont_sl"] is None:
+                continue
+            checks = [(self.tr("NB image"), p["nb"], p["nb_sl"]),
+                      (self.tr("Continuum image"), p["cont"], p["cont_sl"])]
+            if p["name"] == "OIII" and method == CALIB_PHOTOMETRIC:
+                checks.append((self.tr("blue Continuum image"), blue_starry, blue_starless))
+            for what, a, b in checks:
+                if (a is None or b is None
+                        or np.asarray(a).shape[:2] != np.asarray(b).shape[:2]):
+                    continue
+                m = mismatch(a, b)
+                if m is not None:
+                    bad.append((p["name"], what, *m))
+        if not bad:
+            return True
+
+        lines = []
+        for name, what, med_st, med_sl in bad:
+            if med_sl > 0.1 and med_st < 0.05:
+                why = self.tr("it looks stretched")
+            elif med_st > 0.1 and med_sl < 0.05:
+                why = self.tr("the starry image looks stretched")
+            elif med_st > 0 and med_sl > 0:
+                r = med_sl / med_st
+                why = (self.tr("{0:.1f}× brighter").format(r) if r > 1
+                       else self.tr("{0:.1f}× fainter").format(1.0 / r))
+            else:
+                why = self.tr("not on the same scale")
+            lines.append("• " + self.tr("{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})")
+                         .format(name, what, med_sl, med_st, why))
+            print(f"[ContSub] {name}: starless {what} median {med_sl:.5g} vs starry {med_st:.5g}")
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Starless Images Don't Match"),
+            self.tr("Each starless image is subtracted with its starry image's calibration, so it "
+                    "has to be the starry image with the stars removed, on the same scale. "
+                    "These are not:") + "\n\n" + "\n".join(lines) + "\n\n"
+            + self.tr("As they are, those starless results would come out black or wrong. Remove the "
+                      "stars from the linear image with a tool that keeps it linear, then load it again."),
+            [Action("drop", self.tr("Run Without the Starless Images"), "recommended",
+                    self.tr("Makes the starry results as usual and skips the starless ones.")),
+             Action("go", self.tr("Run Anyway"), "risky",
+                    self.tr("Uses the starless images as they are; their results will not be right."))])
+        if choice == "drop":
+            for p in pairs:
+                if not p["starless_only"]:
+                    p["nb_sl"] = p["cont_sl"] = None
+            print("[ContSub] Starless images don't match their starry images: running without them "
+                  "(user's choice).")
+            return True
+        if choice == "go":
+            print("[ContSub] Starless images don't match their starry images: running anyway "
+                  "(user's choice).")
+            return True
+        return False
+
     def startContinuumSubtraction(self, ask_gaia: bool = False):
-        """ask_gaia: the Execute button. Before a Spectrophotometric (Gaia XP)
-        run that would skip Gaia, offer the fix; other callers never prompt."""
+        """ask_gaia: the Execute button, which may stop to ask first (starless
+        images that don't match their starry ones; a Spectrophotometric (Gaia
+        XP) run that would skip Gaia). Other callers never prompt."""
         cont_red_starry     = self.red_image   if self.red_image   is not None else (self.osc_image[..., 0]         if self.osc_image         is not None else None)
         cont_green_starry   = self.green_image if self.green_image is not None else (self.osc_image[..., 1]         if self.osc_image         is not None else None)
         cont_red_starless   = self.red_starless_image   if self.red_starless_image   is not None else (self.osc_starless_image[..., 0] if self.osc_starless_image is not None else None)
@@ -3085,6 +3247,9 @@ class ContinuumSubtractTab(QWidget):
             point_at(target, msg)
             return
 
+        if ask_gaia and not self._starless_pairs_ok(pairs, cont_blue_starry, cont_blue_starless,
+                                                     self._calib_method()):
+            return
         if (ask_gaia and self._calib_method() == CALIB_PHOTOMETRIC
                 and not self._gaia_ready_or_ask([p["name"] for p in pairs])):
             return
@@ -4051,7 +4216,7 @@ class ContinuumSubtractTab(QWidget):
                 "file_path": name,                    # placeholder path until user saves
                 "bit_depth": "32-bit floating point",
                 "is_mono": (img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1)),
-                "original_header": self.original_header,
+                "original_header": self._result_header(filt),
                 "source": "Continuum Subtract",
             }
 

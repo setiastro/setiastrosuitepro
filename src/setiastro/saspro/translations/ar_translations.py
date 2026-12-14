@@ -26892,3 +26892,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (بلا اسم هدف)',
+        '{0} (1 frame)': '{0} (إطار واحد)',
+        '{0} ({1} frames)': '{0} (عدد الإطارات: {1})',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'وضع مسارات النجوم: عدد الإطارات {0}، وتُدمج كلها في صورة واحدة لمسارات النجوم',
+        'This run makes 1 master light': 'ينتج هذا التشغيل ملف Master Light واحدًا',
+        'This run makes {0} master lights': 'ينتج هذا التشغيل {0} من ملفات Master Light',
+        'This list makes 1 master': 'تنتج هذه القائمة ملف Master واحدًا',
+        'This list makes {0} masters': 'تنتج هذه القائمة {0} من ملفات Master',
+        ' in Set {0}': ' في المجموعة {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'اختر المجموعات التي تمثل هدفًا واحدًا واختر لها اسمًا. تنتقل إطاراتها إلى مجموعة واحدة وتُكدَّس كملف Master واحد لكل مرشح. أبقِ لوحات الفسيفساء والأهداف الأخرى منفصلة.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'تُكدَّس كل مجموعة على حدة.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'تُسمّى المجموعات من اسم الهدف (OBJECT) في ترويسات FITS لديك، وهو يختلف بين إطاراتك.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': 'يوجد {0} في {1} من المجموعات، لذا ينتج {1} من ملفات Master لـ {0}.',
+        'Your frames are in {0} Sets: {1}': 'إطاراتك موزعة على {0} من المجموعات: {1}',
+        'Stack These Sets Together…': 'تكديس هذه المجموعات معًا…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'تُحاذى كل مجموعة إلى إطارها المرجعي الخاص وتُكدَّس على حدة، لذا تنتج كل مجموعة ملفات Master الخاصة بها.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'سُمّيت هذه المجموعات من اسم الهدف (OBJECT) في ترويسات FITS لديك، وهو ليس نفسه في جميع إطاراتك.',
+        'Some of these names look like one target written differently.': 'يبدو أن بعض هذه الأسماء لهدف واحد كُتب بطرق مختلفة.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'إذا كانت كلها هدفًا واحدًا، فكدّسها معًا. أبقها منفصلة إذا كانت لوحات فسيفساء أو أهدافًا مختلفة.',
+        'Your frames are in {0} Sets': 'إطاراتك موزعة على {0} من المجموعات',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → {3} من ملفات Master',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'إطارات المرشح الواحد التي تختلف تعرضاتها بأكثر من تسامح التعرض ({0} s) تُكدَّس كملفات Master منفصلة.',
+        'Exposures stacked apart': 'تُكدَّس التعرضات بشكل منفصل',
+        'Stack Exposures Together': 'تكديس التعرضات معًا',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'يضبط تسامح التعرض على {0} s، لتُكدَّس إطارات كل مرشح كملف Master واحد أيًّا كان تعرضها.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'أحجام إطارات مختلفة',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'لا تُكدَّس الإطارات ذات الأحجام المختلفة (binning أو كاميرا مختلفة) أبدًا في ملف Master واحد.',
+        'Dual-band split is on': 'الفصل ثنائي النطاق مُفعَّل',
+        'Each Set makes one master per emission line: {0}.': 'تنتج كل مجموعة ملف Master واحدًا لكل خط انبعاث: {0}.',
+        'Turn the Split Off': 'إيقاف الفصل',
+        'Unticks the dual-band split: each filter makes one master.': 'يلغي تحديد الفصل ثنائي النطاق: ينتج كل مرشح ملف Master واحدًا.',
+        'The split makes no master from some frames': 'لا ينتج الفصل أي ملف Master من بعض الإطارات',
+        '{0}: left out while the dual-band split is on.': '{0}: مستبعدة ما دام الفصل ثنائي النطاق مُفعَّلًا.',
+        '1 frame from an earlier run is stacked too': 'يُكدَّس أيضًا إطار واحد من تشغيل سابق',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'إنه موجود في مجلد Calibrated لكنه ليس ضمن إطارات Light المحمّلة الآن.',
+        'Leave It Out': 'استبعاده',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'يزيله من قائمة تكامل الصور حتى تُغلق Stacking Suite. يبقى الملف على القرص.',
+        '{0} frames from an earlier run are stacked too': 'تُكدَّس أيضًا إطارات من تشغيل سابق عددها {0}',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'إنها موجودة في مجلد Calibrated لكنها ليست ضمن إطارات Light المحمّلة الآن.',
+        'Leave Them Out': 'استبعادها',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'يزيلها من قائمة تكامل الصور حتى تُغلق Stacking Suite. تبقى الملفات على القرص.',
+        'Star-Trail Mode is on': 'وضع مسارات النجوم مُفعَّل',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'تُكوِّن جميع الإطارات ({0}) صورة واحدة لمسارات النجوم؛ ولا يُكدَّس أي ملف Master.',
+        'Turn Star-Trail Off': 'إيقاف مسارات النجوم',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'يلغي تحديد وضع مسارات النجوم: تُحاذى الإطارات وتُكدَّس في ملفات Master.',
+        'One master per filter: {0}': 'ملف Master واحد لكل مرشح: {0}',
+        '  ·  1 frame': '  ·  إطار واحد',
+        '  ·  {0} frames': '  ·  عدد الإطارات: {0}',
+        'Stack Sets Together': 'تكديس المجموعات معًا',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'تنتقل إطارات المجموعات المحددة إلى مجموعة واحدة: تُحاذى إلى إطار مرجعي واحد وتُكدَّس كملف Master واحد لكل مرشح. اترك المجموعة دون تحديد لإبقائها منفصلة (لوحة فسيفساء أو هدف آخر).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  إطار واحد  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  عدد الإطارات: {1}  ·  {2}',
+        'Name of the combined Set:': 'اسم المجموعة المدمجة:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'اكتب اسمًا جديدًا أو اختر اسمًا موجودًا. تحمل ملفات Master للمجموعة المدمجة هذا الاسم في أسماء ملفاتها.',
+        'Cancel': 'إلغاء',
+        'Stack Together': 'تكديس معًا',
+        'Run Full Pipeline': 'تشغيل خط المعالجة الكامل',
+        'Master': 'Master',
+        'Set': 'المجموعة',
+        'Filter': 'المرشح',
+        'Exposure': 'التعرض',
+        'Frames': 'الإطارات',
+        'Integration': 'إجمالي التعرض',
+        'Sessions': 'الجلسات',
+        'Show this summary before each run': 'عرض هذا الملخص قبل كل تشغيل',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'ألغِ التحديد لبدء «تشغيل خط المعالجة الكامل» دون هذه النافذة. يظل تبويب تكامل الصور يعرض عدد ملفات Master التي تنتجها قائمته.',
+        ' +{0} more': ' +{0} أخرى',
+        'Why one master:': 'لماذا ملف Master واحد:',
+        'Why this many masters:': 'لماذا هذا العدد من ملفات Master:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '؛ ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'عرض ما سينتجه «تشغيل خط المعالجة الكامل» قبل بدئه',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'قبل بدء «تشغيل خط المعالجة الكامل»، يعرض SASpro خطواته، وكل ملف Master سيُكدِّسه\nمع الإطارات الداخلة فيه، وسبب هذا العدد (ملف لكل\nمجموعة أو مرشح أو تعرض...)، مع أزرار لتكديس المجموعات معًا.\n\nعند الإيقاف: يبدأ التشغيل فورًا. يظل تبويب تكامل الصور يعرض\nعدد ملفات Master التي تنتجها قائمته.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'عند تمكين Drizzle، يُحفظ كل ملف Master أيضًا بنسخة Drizzle بمقياس {0}.',
+        'Each master also gets an auto-cropped copy.': 'يحصل كل ملف Master أيضًا على نسخة مقصوصة تلقائيًا.',
+        'MFDeconv adds a deconvolved version of each master.': 'يضيف MFDeconv نسخة من كل ملف Master بعد فك التداخل.',
+        'Comet mode also makes a comet-aligned stack.': 'ينتج وضع المذنب أيضًا تكديسًا بمحاذاة المذنب.',
+        'Star trail': 'مسارات النجوم',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'وضع مسارات النجوم: يدخل كل إطار في صورة واحدة لمسارات النجوم.',
+        'No master': 'بلا Master',
+        'The dual-band split makes no master from these frames.': 'لا ينتج الفصل ثنائي النطاق أي ملف Master من هذه الإطارات.',
+        'Master {0}': 'Master {0}',
+        'These frames are stacked as master {0} of {1}.': 'تُكدَّس هذه الإطارات كملف Master رقم {0} من {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'تُكدَّس هذه الإطارات كملف Master رقم {0} من {1}، في المجموعة {2}.',
+        'Masters {0}': 'ملفات Master {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'يُكدِّس الفصل ثنائي النطاق هذه الإطارات في ملف Master واحد لكل خط انبعاث.',
+        'Build a master dark from 1 dark frame.': 'بناء Master Dark من إطار Dark واحد.',
+        'Build master darks from {0} dark frames.': 'بناء ملفات Master Dark من {0} من إطارات Dark.',
+        'Use the master dark on the Darks tab.': 'استخدام Master Dark الموجود في تبويب Darks.',
+        'Use the {0} master darks on the Darks tab.': 'استخدام {0} من ملفات Master Dark الموجودة في تبويب Darks.',
+        'No darks are loaded: the lights are not dark-subtracted.': 'لا توجد ملفات Dark محمّلة: لن يُطرح Dark من إطارات Light.',
+        'Build a master flat from 1 flat frame.': 'بناء Master Flat من إطار Flat واحد.',
+        'Build master flats from {0} flat frames.': 'بناء ملفات Master Flat من {0} من إطارات Flat.',
+        'Use the master flat on the Flats tab.': 'استخدام Master Flat الموجود في تبويب Flats.',
+        'Use the {0} master flats on the Flats tab.': 'استخدام {0} من ملفات Master Flat الموجودة في تبويب Flats.',
+        'No flats are loaded: the lights are not flat-fielded.': 'لا توجد ملفات Flat محمّلة: لن يُطبَّق Flat على إطارات Light.',
+        'Calibrate the light again (Force clean slate is on).': 'إعادة معايرة إطار Light (خيار «فرض بداية نظيفة» مُفعَّل).',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'إعادة معايرة جميع إطارات Light وعددها {0} (خيار «فرض بداية نظيفة» مُفعَّل).',
+        'Calibrate 1 light.': 'معايرة إطار Light واحد.',
+        'Calibrate {0} lights.': 'معايرة {0} من إطارات Light.',
+        'Reuse the light an earlier run calibrated.': 'إعادة استخدام إطار Light الذي عايره تشغيل سابق.',
+        'Reuse the {0} lights an earlier run calibrated.': 'إعادة استخدام {0} من إطارات Light التي عايرها تشغيل سابق.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'معايرة إطارات Light الجديدة ({0}) وإعادة استخدام التي عايرها تشغيل سابق ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'تكديس كل الإطارات في صورة واحدة لمسارات النجوم (بلا محاذاة).',
+        'Align each of the {0} Sets to its own reference frame.': 'محاذاة كل مجموعة (من أصل {0}) إلى إطارها المرجعي الخاص.',
+        'Align every frame to one reference frame.': 'محاذاة كل الإطارات إلى إطار مرجعي واحد.',
+        'Stack the frames into the masters listed below.': 'تكديس الإطارات في ملفات Master المدرجة أدناه.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'العرض المفتوح التالي (غير المصغَّر)',
+        'Previous open view (not minimized)': 'العرض المفتوح السابق (غير المصغَّر)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'مخرجات البرنامج',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'كل ما يطبعه SASpro أثناء عمله: التقدم، والقيم التي قاسها، والتحذيرات. ألغِ تحديده لترى فقط الرسائل التي تعرضها الأدوات عند تشغيلها، كما كانت تعرضها لوحة Console / Status.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

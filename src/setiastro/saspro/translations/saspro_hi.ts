@@ -11563,6 +11563,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>इस छवि का वहाँ उपयोग करें (एक चैनल, एक स्लॉट, एक संदर्भ छवि या एक पैनल सूची)</translation>
     </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>अगला खुला दृश्य (छोटा नहीं किया गया)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>पिछला खुला दृश्य (छोटा नहीं किया गया)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -36492,6 +36500,160 @@ SNR वेटिंग, दो बार घटाया गया बायस,
     <message>
       <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
       <translation>{0} लाइट समूहों का कोई मेल खाता मास्टर नहीं है: मास्टर लोड हैं, लेकिन कोई भी उनसे मेल नहीं खाता। वे बिना मास्टर के कैलिब्रेट होंगे।</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>शुरू होने से पहले दिखाएँ कि “पूर्ण पाइपलाइन चलाएँ” क्या बनाएगा</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>“पूर्ण पाइपलाइन चलाएँ” शुरू होने से पहले SASpro इसके चरण दिखाता है, हर वह मास्टर जो यह
+स्टैक करेगा उसमें जाने वाले फ़्रेमों सहित, और मास्टर इतने क्यों हैं (हर
+सेट, फ़िल्टर, एक्सपोज़र... के लिए एक), तथा सेटों को एक साथ स्टैक करने के बटन भी।
+
+बंद होने पर: रन तुरंत शुरू हो जाता है। छवि एकीकरण टैब फिर भी दिखाता है
+कि उसकी सूची कितने मास्टर बनाती है।</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>ड्रिज़ल चालू होने पर, हर मास्टर {0} पर ड्रिज़ल करके भी सहेजा जाता है।</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>हर मास्टर की एक ऑटो-क्रॉप की गई प्रति भी बनती है।</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv हर मास्टर का एक डीकन्वोल्व किया गया संस्करण जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>धूमकेतु मोड एक धूमकेतु-संरेखित स्टैक भी बनाता है।</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>स्टार-ट्रेल</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>स्टार-ट्रेल मोड: हर फ़्रेम एक स्टार-ट्रेल छवि में जाता है।</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>कोई मास्टर नहीं</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>डुअल-बैंड विभाजन इन फ़्रेमों से कोई मास्टर नहीं बनाता।</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>मास्टर {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>ये फ़्रेम {1} में से मास्टर {0} के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>ये फ़्रेम सेट {2} में, {1} में से मास्टर {0} के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>मास्टर {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>डुअल-बैंड विभाजन इन फ़्रेमों को प्रति उत्सर्जन रेखा एक मास्टर में स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>1 डार्क फ़्रेम से एक मास्टर डार्क बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>{0} डार्क फ़्रेमों से मास्टर डार्क बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>डार्क टैब पर मौजूद मास्टर डार्क का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>डार्क टैब पर मौजूद {0} मास्टर डार्क का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>कोई डार्क लोड नहीं है: लाइट्स से डार्क नहीं घटाया जाता।</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>1 फ्लैट फ़्रेम से एक मास्टर फ्लैट बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>{0} फ्लैट फ़्रेमों से मास्टर फ्लैट बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>फ्लैट्स टैब पर मौजूद मास्टर फ्लैट का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>फ्लैट्स टैब पर मौजूद {0} मास्टर फ्लैट का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>कोई फ्लैट लोड नहीं है: लाइट्स पर फ्लैट-फ़ील्डिंग नहीं होती।</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>लाइट को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>सभी {0} लाइट्स को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>1 लाइट कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>{0} लाइट्स कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>पिछले रन में कैलिब्रेट की गई लाइट का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>पिछले रन में कैलिब्रेट की गई {0} लाइट्स का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>नई लाइट्स ({0}) को कैलिब्रेट करें और पिछले रन में कैलिब्रेट की गई लाइट्स ({1}) का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>हर फ़्रेम को एक स्टार-ट्रेल छवि में स्टैक करें (कोई संरेखण नहीं)।</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>{0} सेटों में से प्रत्येक को उसके अपने संदर्भ फ़्रेम से संरेखित करें।</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>हर फ़्रेम को एक संदर्भ फ़्रेम से संरेखित करें।</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>फ़्रेमों को नीचे सूचीबद्ध मास्टर में स्टैक करें।</translation>
     </message>
   </context>
   <context>
@@ -87773,6 +87935,14 @@ AxiomV3 के लिए उपलब्ध नहीं (वह मॉडल �
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>जब कोई टूल चलता है, तो विंडो के निचले दाएं कोने में एक छोटा कंसोल दिखाएं कि वह क्या कर रहा है और उसने कौन से मान गणना किए, और टूल समाप्त होने पर उसे छुपाएं। यह पैनल खुला रहने पर, पंक्तियाँ इसके बजाय यहाँ दिखाई देती हैं। किसी त्रुटि के बाद कंसोल तब तक खुला रहता है जब तक आप उसे बंद न करें।</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>प्रोग्राम आउटपुट</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>काम करते समय SASpro जो कुछ भी प्रिंट करता है: प्रगति, मापे गए मान, चेतावनियाँ। केवल वे संदेश देखने के लिए इसका चयन हटाएँ जो टूल चलते समय दिखाते हैं, जैसे Console / Status पैनल उन्हें दिखाता था।</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -104411,6 +104581,305 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
       <translation>आपके ग्राफ़िक्स कार्ड का उपयोग करने के लिए SASpro पहले ही एक बार PyTorch के अपने CPU संस्करण को बदल चुका है, लेकिन इस ग्राफ़िक्स ड्राइवर के साथ {0} संस्करण इंस्टॉल नहीं हो सका, इसलिए अभी भी CPU संस्करण ही लगा है। ग्राफ़िक्स ड्राइवर अपडेट करें, फिर इंस्टॉल/रिपेयर दोबारा चलाएँ।</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (कोई लक्ष्य नाम नहीं)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>स्टार-ट्रेल मोड: {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>यह रन 1 मास्टर लाइट बनाएगा</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>यह रन {0} मास्टर लाइट बनाएगा</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>यह सूची 1 मास्टर बनाएगी</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>यह सूची {0} मास्टर बनाएगी</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> सेट {0} में</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>उन सेटों को चुनें जो एक ही लक्ष्य हैं, और उनके लिए एक नाम चुनें। उनके फ़्रेम एक सेट में जाते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। मोज़ेक पैनल और अन्य लक्ष्यों को अलग रखें।</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>प्रत्येक सेट अलग से स्टैक होता है।</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए जाते हैं, और यह आपके फ़्रेमों में अलग-अलग है।</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} {1} सेटों में है, इसलिए इससे {1} {0} मास्टर बनते हैं।</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>आपके फ़्रेम {0} सेटों में हैं: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>इन सेटों को साथ स्टैक करें…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}।</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>प्रत्येक सेट अपने स्वयं के संदर्भ फ़्रेम से संरेखित होता है और अलग से स्टैक होता है, इसलिए हर सेट अपने स्वयं के मास्टर बनाता है।</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>इन सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए गए हैं, जो आपके सभी फ़्रेमों पर एक जैसा नहीं है।</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>इनमें से कुछ नाम एक ही लक्ष्य के अलग-अलग ढंग से लिखे गए रूप लगते हैं।</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>यदि ये सभी एक ही लक्ष्य हैं, तो इन्हें साथ स्टैक करें। मोज़ेक पैनल या अलग-अलग लक्ष्यों के लिए इन्हें अलग रखें।</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>आपके फ़्रेम {0} सेटों में हैं</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → {3} मास्टर</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>एक ही फ़िल्टर के जिन फ़्रेमों के एक्सपोज़र में एक्सपोज़र सहिष्णुता ({0} s) से अधिक का अंतर है, वे अलग-अलग मास्टर के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>एक्सपोज़र अलग-अलग स्टैक होते हैं</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>एक्सपोज़र साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>एक्सपोज़र सहिष्णुता को {0} s पर सेट करता है, ताकि हर फ़िल्टर के फ़्रेम, एक्सपोज़र चाहे जो हो, एक मास्टर के रूप में स्टैक हों।</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>अलग-अलग फ़्रेम आकार</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>अलग-अलग आकार के फ़्रेम (बिनिंग या कैमरा) कभी एक मास्टर में स्टैक नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>डुअल-बैंड विभाजन चालू है</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>प्रत्येक सेट प्रति उत्सर्जन रेखा एक मास्टर बनाता है: {0}।</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>विभाजन बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>डुअल-बैंड विभाजन को अनचेक करता है: हर फ़िल्टर एक मास्टर बनाता है।</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>विभाजन कुछ फ़्रेमों से कोई मास्टर नहीं बनाता</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: डुअल-बैंड विभाजन चालू रहने तक छोड़ दिए जाते हैं।</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>पिछले रन का 1 फ़्रेम भी स्टैक होगा</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>यह Calibrated फ़ोल्डर में है, लेकिन अभी लोड की गई लाइट्स में नहीं है।</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>इसे बाहर रखें</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Stacking Suite बंद करने तक इसे छवि एकीकरण सूची से हटा देता है। फ़ाइल डिस्क पर बनी रहती है।</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>पिछले रन के {0} फ़्रेम भी स्टैक होंगे</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>ये Calibrated फ़ोल्डर में हैं, लेकिन अभी लोड की गई लाइट्स में नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>इन्हें बाहर रखें</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Stacking Suite बंद करने तक इन्हें छवि एकीकरण सूची से हटा देता है। फ़ाइलें डिस्क पर बनी रहती हैं।</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>स्टार-ट्रेल मोड चालू है</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>सभी {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं; कोई मास्टर स्टैक नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>स्टार-ट्रेल बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>स्टार-ट्रेल मोड को अनचेक करता है: फ़्रेम संरेखित होकर मास्टर में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>प्रति फ़िल्टर एक मास्टर: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>सेटों को साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>चेक किए गए सेटों के फ़्रेम एक सेट में जाते हैं: वे एक संदर्भ फ़्रेम से संरेखित होते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। किसी सेट को अलग रखने के लिए उसे अनचेक छोड़ दें (मोज़ेक पैनल या कोई अन्य लक्ष्य)।</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 फ़्रेम  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} फ़्रेम  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>संयुक्त सेट का नाम:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>नया नाम टाइप करें या कोई एक चुनें। संयुक्त सेट के मास्टरों के फ़ाइल नामों में यही नाम रहता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>पूर्ण पाइपलाइन चलाएँ</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>मास्टर</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>सेट</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>फ़िल्टर</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>कुल एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>सत्र</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>हर रन से पहले यह सारांश दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>इस विंडो के बिना “पूर्ण पाइपलाइन चलाएँ” शुरू करने के लिए अनचेक करें। छवि एकीकरण टैब फिर भी दिखाता है कि उसकी सूची कितने मास्टर बनाती है।</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} और</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>एक ही मास्टर क्यों:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>इतने मास्टर क्यों:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}। {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
     </message>
   </context>
 </TS>

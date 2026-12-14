@@ -26643,3 +26643,149 @@ _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (无目标名称)',
+        '{0} (1 frame)': '{0} (1 帧)',
+        '{0} ({1} frames)': '{0} ({1} 帧)',
+        'Star-Trail Mode: {0} frames make one star-trail image': '星轨模式：{0} 帧合成一张星轨图像',
+        'This run makes 1 master light': '本次运行将生成 1 个主亮场',
+        'This run makes {0} master lights': '本次运行将生成 {0} 个主亮场',
+        'This list makes 1 master': '此列表将生成 1 个主场',
+        'This list makes {0} masters': '此列表将生成 {0} 个主场',
+        ' in Set {0}': ' (集合 {0})',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': '勾选属于同一目标的集合，并为其命名。它们的帧将并入一个集合，每个滤镜叠加为一个主场。拼接面板和其他目标请保持分开。',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': '每个集合单独叠加。',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': '集合按 FITS 头中的目标名称 (OBJECT) 命名，而各帧中的该名称不同。',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} 分布在 {1} 个集合中，因此会生成 {1} 个 {0} 主场。',
+        'Your frames are in {0} Sets: {1}': '帧分布在 {0} 个集合中：{1}',
+        'Stack These Sets Together…': '合并叠加这些集合…',
+        '{0}.': '{0}。',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': '每个集合都配准到各自的参考帧并单独叠加，因此每个集合都会生成自己的主场。',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': '这些集合按 FITS 头中的目标名称 (OBJECT) 命名，而该名称并非在所有帧中都相同。',
+        'Some of these names look like one target written differently.': '其中一些名称看起来是同一目标的不同写法。',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': '如果它们都是同一目标，请合并叠加。若是拼接面板或不同目标，请保持分开。',
+        'Your frames are in {0} Sets': '帧分布在 {0} 个集合中',
+        '{0}{1}: {2} → {3} masters': '{0}{1}：{2} → {3} 个主场',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': '同一滤镜的帧，若曝光时间相差超过曝光容差 ({0} s)，将分别叠加为不同的主场。',
+        'Exposures stacked apart': '不同曝光分开叠加',
+        'Stack Exposures Together': '合并叠加不同曝光',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": '将曝光容差设为 {0} s，使每个滤镜的帧无论曝光时间如何都叠加为一个主场。',
+        '{0}{1}: {2}': '{0}{1}：{2}',
+        'Different frame sizes': '帧尺寸不同',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': '尺寸不同的帧 (像素合并或相机不同) 绝不会叠加为同一个主场。',
+        'Dual-band split is on': '双窄带拆分已开启',
+        'Each Set makes one master per emission line: {0}.': '每个集合按发射线各生成一个主场：{0}。',
+        'Turn the Split Off': '关闭拆分',
+        'Unticks the dual-band split: each filter makes one master.': '取消勾选双窄带拆分：每个滤镜生成一个主场。',
+        'The split makes no master from some frames': '拆分后部分帧不生成主场',
+        '{0}: left out while the dual-band split is on.': '{0}：双窄带拆分开启时不参与叠加。',
+        '1 frame from an earlier run is stacked too': '之前运行中的 1 帧也会被叠加',
+        'It is in the Calibrated folder but is not among the lights loaded now.': '它位于 Calibrated 文件夹中，但不在当前加载的亮场帧之列。',
+        'Leave It Out': '排除此帧',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': '将其从图像集成列表中移除，直到关闭 Stacking Suite。文件仍保留在磁盘上。',
+        '{0} frames from an earlier run are stacked too': '之前运行中的 {0} 帧也会被叠加',
+        'They are in the Calibrated folder but are not among the lights loaded now.': '它们位于 Calibrated 文件夹中，但不在当前加载的亮场帧之列。',
+        'Leave Them Out': '排除这些帧',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': '将它们从图像集成列表中移除，直到关闭 Stacking Suite。文件仍保留在磁盘上。',
+        'Star-Trail Mode is on': '星轨模式已开启',
+        'All {0} frames make one star-trail image; no masters are stacked.': '全部 {0} 帧合成一张星轨图像；不叠加主场。',
+        'Turn Star-Trail Off': '关闭星轨模式',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': '取消勾选星轨模式：帧将被配准并叠加为主场。',
+        'One master per filter: {0}': '每个滤镜一个主场：{0}',
+        '  ·  1 frame': '  ·  1 帧',
+        '  ·  {0} frames': '  ·  {0} 帧',
+        'Stack Sets Together': '合并叠加集合',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': '勾选的集合中的帧将并入一个集合：它们配准到同一个参考帧，并按每个滤镜叠加为一个主场。不勾选某个集合即可使其保持分开 (拼接面板或其他目标)。',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 帧  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} 帧  ·  {2}',
+        'Name of the combined Set:': '合并后集合的名称：',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": '输入新名称或从列表中选择。合并后集合的主场文件名中将包含此名称。',
+        'Cancel': '取消',
+        'Stack Together': '合并叠加',
+        'Run Full Pipeline': '运行完整流程',
+        'Master': '主场',
+        'Set': '集合',
+        'Filter': '滤镜',
+        'Exposure': '曝光',
+        'Frames': '帧数',
+        'Integration': '总曝光',
+        'Sessions': '会话',
+        'Show this summary before each run': '每次运行前显示此摘要',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': '取消勾选后，“运行完整流程”将直接开始，不再显示此窗口。图像集成选项卡仍会显示其列表将生成多少个主场。',
+        ' +{0} more': ' 等另外 {0} 个',
+        'Why one master:': '为何只有一个主场：',
+        'Why this many masters:': '为何生成这么多主场：',
+        '{0}. {1}': '{0}。{1}',
+        '; ': '；',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': '在“运行完整流程”开始前显示将生成的内容',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': '在“运行完整流程”开始前，SASpro 会显示其步骤、将要叠加的每个主场\n及其包含的帧，以及主场数量的原因 (每个集合、滤镜、曝光...\n各一个)，并提供合并叠加集合的按钮。\n\n关闭：直接开始运行。图像集成选项卡仍会显示\n其列表将生成多少个主场。',
+        'With drizzle on, each master is also saved drizzled at {0}.': '启用 Drizzle 时，每个主场还会另存一份 {0} 的 Drizzle 版本。',
+        'Each master also gets an auto-cropped copy.': '每个主场还会生成一份自动裁剪的副本。',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv 会为每个主场额外生成一个反卷积版本。',
+        'Comet mode also makes a comet-aligned stack.': '彗星模式还会生成一个彗星对齐的叠加结果。',
+        'Star trail': '星轨',
+        'Star-Trail Mode: every frame goes into one star-trail image.': '星轨模式：所有帧合成一张星轨图像。',
+        'No master': '无主场',
+        'The dual-band split makes no master from these frames.': '双窄带拆分不会从这些帧生成主场。',
+        'Master {0}': '主场 {0}',
+        'These frames are stacked as master {0} of {1}.': '这些帧叠加为主场 {0} (共 {1} 个)。',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': '这些帧在集合 {2} 中叠加为主场 {0} (共 {1} 个)。',
+        'Masters {0}': '主场 {0}',
+        'The dual-band split stacks these frames into one master per emission line.': '双窄带拆分将这些帧按发射线各叠加为一个主场。',
+        'Build a master dark from 1 dark frame.': '从 1 帧暗场构建主暗场。',
+        'Build master darks from {0} dark frames.': '从 {0} 帧暗场构建主暗场。',
+        'Use the master dark on the Darks tab.': '使用暗场选项卡中的主暗场。',
+        'Use the {0} master darks on the Darks tab.': '使用暗场选项卡中的 {0} 个主暗场。',
+        'No darks are loaded: the lights are not dark-subtracted.': '未加载暗场：亮场帧不进行暗场扣除。',
+        'Build a master flat from 1 flat frame.': '从 1 帧平场构建主平场。',
+        'Build master flats from {0} flat frames.': '从 {0} 帧平场构建主平场。',
+        'Use the master flat on the Flats tab.': '使用平场选项卡中的主平场。',
+        'Use the {0} master flats on the Flats tab.': '使用平场选项卡中的 {0} 个主平场。',
+        'No flats are loaded: the lights are not flat-fielded.': '未加载平场：亮场帧不进行平场校正。',
+        'Calibrate the light again (Force clean slate is on).': '重新校准该亮场帧 (“强制从头开始”已开启)。',
+        'Calibrate all {0} lights again (Force clean slate is on).': '重新校准全部 {0} 帧亮场 (“强制从头开始”已开启)。',
+        'Calibrate 1 light.': '校准 1 帧亮场。',
+        'Calibrate {0} lights.': '校准 {0} 帧亮场。',
+        'Reuse the light an earlier run calibrated.': '重用之前运行已校准的亮场帧。',
+        'Reuse the {0} lights an earlier run calibrated.': '重用之前运行已校准的 {0} 帧亮场。',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': '校准新的亮场帧 ({0})，并重用之前运行已校准的亮场帧 ({1})。',
+        'Stack every frame into one star-trail image (no alignment).': '将所有帧叠加为一张星轨图像 (不配准)。',
+        'Align each of the {0} Sets to its own reference frame.': '将 {0} 个集合分别配准到各自的参考帧。',
+        'Align every frame to one reference frame.': '将所有帧配准到同一个参考帧。',
+        'Stack the frames into the masters listed below.': '将帧叠加为下面列出的各个主场。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': '下一个打开的视图（未最小化）',
+        'Previous open view (not minimized)': '上一个打开的视图（未最小化）',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': '程序输出',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'SASpro 工作时打印的所有内容：进度、测得的数值、警告。取消勾选后，只显示工具运行时发布的消息，与以前的 Console / Status 面板相同。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

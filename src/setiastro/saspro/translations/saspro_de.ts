@@ -11379,6 +11379,14 @@ Näherung — was Sie sehen, wird mit Anwenden übernommen.</translation>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Dieses Bild dort verwenden (ein Kanal, ein Slot, ein Referenzbild oder eine Panelliste)</translation>
     </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Nächste geöffnete Ansicht (nicht minimiert)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Vorherige geöffnete Ansicht (nicht minimiert)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -36571,6 +36579,160 @@ Aus: Läufe starten sofort. Die Pipeline-Seite listet sie weiterhin auf.</transl
     <message>
       <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
       <translation>{0} Light-Gruppe(n) haben keinen passenden Master: Master sind geladen, aber keiner passt zu ihnen. Sie werden ohne Master kalibriert.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Vor dem Start anzeigen, was „Vollständige Pipeline ausführen“ erzeugt</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Bevor „Vollständige Pipeline ausführen“ startet, zeigt SASpro die Schritte, jeden
+Master, der gestackt wird, samt seinen Frames, und warum es so viele sind (einer pro
+Satz, Filter, Belichtung ...), mit Schaltflächen, um Sätze zusammen zu stacken.
+
+Aus: Der Lauf startet sofort. Der Reiter „Bildintegration“ zeigt weiterhin,
+wie viele Master seine Liste ergibt.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>Bei aktivem Drizzle wird jeder Master zusätzlich mit {0} gedrizzelt gespeichert.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Jeder Master erhält zusätzlich eine automatisch beschnittene Kopie.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv fügt von jedem Master eine dekonvolvierte Version hinzu.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>Der Kometen-Modus erzeugt zusätzlich einen auf den Kometen ausgerichteten Stack.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Strichspur</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Strichspur-Modus: Jeder Frame geht in ein Strichspur-Bild ein.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Kein Master</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>Der Dual-Band-Split erzeugt aus diesen Frames keinen Master.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Diese Frames werden als Master {0} von {1} gestackt.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Diese Frames werden im Satz {2} als Master {0} von {1} gestackt.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>Der Dual-Band-Split stackt diese Frames zu einem Master pro Emissionslinie.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Ein Master-Dark aus 1 Dark-Frame erstellen.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Master-Darks aus {0} Dark-Frames erstellen.</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Das Master-Dark im Reiter „Darks“ verwenden.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Die {0} Master-Darks im Reiter „Darks“ verwenden.</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Keine Darks geladen: Bei den Lights wird kein Dark abgezogen.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Ein Master-Flat aus 1 Flat-Frame erstellen.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Master-Flats aus {0} Flat-Frames erstellen.</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Das Master-Flat im Reiter „Flats“ verwenden.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Die {0} Master-Flats im Reiter „Flats“ verwenden.</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Keine Flats geladen: Die Lights erhalten keine Flat-Korrektur.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Das Light erneut kalibrieren („Neuanfang erzwingen“ ist aktiv).</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Alle {0} Lights erneut kalibrieren („Neuanfang erzwingen“ ist aktiv).</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>1 Light kalibrieren.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>{0} Lights kalibrieren.</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Das von einem früheren Lauf kalibrierte Light wiederverwenden.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Die {0} von einem früheren Lauf kalibrierten Lights wiederverwenden.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Die neuen Lights ({0}) kalibrieren und die von einem früheren Lauf kalibrierten ({1}) wiederverwenden.</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Alle Frames zu einem Strichspur-Bild stacken (ohne Ausrichtung).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Jeden der {0} Sätze an seinem eigenen Referenzbild ausrichten.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Alle Frames an einem Referenzbild ausrichten.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Die Frames zu den unten aufgeführten Mastern stacken.</translation>
     </message>
   </context>
   <context>
@@ -88083,6 +88245,14 @@ Nicht verfügbar für AxiomV3 (dieses Modell normalisiert jede Kachel selbst).</
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Während ein Werkzeug läuft, unten rechts im Fenster eine kleine Konsole zeigen, was es gerade tut und welche Werte es berechnet hat, und sie ausblenden, wenn das Werkzeug fertig ist. Solange dieses Panel geöffnet ist, erscheinen die Zeilen stattdessen hier. Nach einem Fehler bleibt die Konsole offen, bis Sie sie schließen.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Programmausgabe</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Alles, was SASpro während der Arbeit ausgibt: Fortschritt, gemessene Werte, Warnungen. Deaktivieren, um nur die Meldungen zu sehen, die Werkzeuge bei ihrer Ausführung ausgeben, so wie das Panel Konsole / Status sie gezeigt hat.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -104896,6 +105066,305 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
     <message>
       <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
       <translation>SASpro hat seine CPU-Version von PyTorch bereits einmal ersetzt, um Ihre Grafikkarte zu nutzen, aber die {0}-Version ließ sich mit diesem Grafiktreiber nicht installieren, daher ist weiterhin die CPU-Version installiert. Aktualisieren Sie den Grafiktreiber und führen Sie dann Installieren/Reparieren erneut aus.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (kein Objektname)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 Frame)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} Frames)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Strichspur-Modus: {0} Frames ergeben ein Strichspur-Bild</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Dieser Lauf erzeugt 1 Master-Light</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Dieser Lauf erzeugt {0} Master-Lights</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>Diese Liste ergibt 1 Master</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>Diese Liste ergibt {0} Master</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> in Satz {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Wählen Sie die Sätze, die zu einem Objekt gehören, und einen Namen dafür. Ihre Frames kommen in einen Satz und werden zu einem Master pro Filter gestackt. Lassen Sie Mosaik-Panels und andere Objekte getrennt.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Jeder Satz wird für sich gestackt.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Die Sätze sind nach dem Objektnamen (OBJECT) in Ihren FITS-Headern benannt, und dieser ist nicht in allen Frames gleich.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} ist in {1} Sätzen und ergibt daher {1} {0}-Master.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Ihre Frames verteilen sich auf {0} Sätze: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Diese Sätze zusammen stacken…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Jeder Satz wird an seinem eigenen Referenzbild ausgerichtet und für sich gestackt, daher erzeugt jeder Satz seine eigenen Master.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Diese Sätze sind nach dem Objektnamen (OBJECT) in Ihren FITS-Headern benannt, der nicht in allen Ihren Frames gleich ist.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Einige dieser Namen sehen nach demselben Objekt aus, nur anders geschrieben.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Wenn alle zu einem Objekt gehören, stacken Sie sie zusammen. Bei Mosaik-Panels oder verschiedenen Objekten lassen Sie sie getrennt.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Ihre Frames verteilen sich auf {0} Sätze</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → {3} Master</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Frames eines Filters, deren Belichtungen mehr als die „Belichtungstoleranz“ ({0} s) auseinanderliegen, werden als getrennte Master gestackt.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Belichtungen getrennt gestackt</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Belichtungen zusammen stacken</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Setzt die „Belichtungstoleranz“ auf {0} s, damit die Frames jedes Filters unabhängig von ihrer Belichtung zu einem Master gestackt werden.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Unterschiedliche Frame-Größen</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Frames unterschiedlicher Größe (Binning oder Kamera) werden nie zu einem Master gestackt.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>Dual-Band-Split ist aktiv</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Jeder Satz erzeugt einen Master pro Emissionslinie: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Aufteilung ausschalten</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Deaktiviert den Dual-Band-Split: Jeder Filter ergibt einen Master.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>Der Split erzeugt aus einigen Frames keinen Master</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: ausgelassen, solange der Dual-Band-Split aktiv ist.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>1 Frame aus einem früheren Lauf wird mitgestackt</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Er liegt im Ordner „Calibrated“, gehört aber nicht zu den jetzt geladenen Lights.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Weglassen</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Entfernt ihn aus der Liste im Reiter „Bildintegration“, bis Sie die Stacking Suite schließen. Die Datei bleibt auf dem Datenträger.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>{0} Frames aus einem früheren Lauf werden mitgestackt</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Sie liegen im Ordner „Calibrated“, gehören aber nicht zu den jetzt geladenen Lights.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Weglassen</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Entfernt sie aus der Liste im Reiter „Bildintegration“, bis Sie die Stacking Suite schließen. Die Dateien bleiben auf dem Datenträger.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>Strichspur-Modus ist aktiv</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Alle {0} Frames ergeben ein Strichspur-Bild; es werden keine Master gestackt.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Strichspur-Modus ausschalten</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Deaktiviert den „Strichspur-Modus“: Die Frames werden ausgerichtet und zu Mastern gestackt.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>Ein Master pro Filter: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 Frame</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} Frames</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Sätze zusammen stacken</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Die Frames der angehakten Sätze kommen in einen Satz: Sie werden an einem Referenzbild ausgerichtet und zu einem Master pro Filter gestackt. Lassen Sie einen Satz ohne Häkchen, um ihn getrennt zu halten (ein Mosaik-Panel oder ein anderes Objekt).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 Frame  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} Frames  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Name des zusammengeführten Satzes:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Geben Sie einen neuen Namen ein oder wählen Sie einen aus. Die Master des zusammengeführten Satzes tragen ihn in ihren Dateinamen.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Zusammen stacken</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Vollständige Pipeline ausführen</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Master</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Satz</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filter</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Belichtung</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Frames</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Integrationszeit</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Sitzungen</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Diese Übersicht vor jedem Lauf anzeigen</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Häkchen entfernen, um „Vollständige Pipeline ausführen“ ohne dieses Fenster zu starten. Der Reiter „Bildintegration“ zeigt weiterhin, wie viele Master seine Liste ergibt.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} weitere</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Warum ein Master:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Warum diese Anzahl Master:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
     </message>
   </context>
 </TS>

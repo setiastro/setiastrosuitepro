@@ -737,9 +737,11 @@ class ProcessConsoleFollower(QObject):
     @_safe
     def _write(self, line: str, kind: str = "text"):
         """Into the System Log (the record) and, during a run, the console.
-        Not print(): its stream may be a cp1252 console that can't encode ▶ / ✓."""
+        Not print(): its stream may be a cp1252 console that can't encode ▶ / ✓.
+        Written as a tool message, so it stays when "Program output" is off."""
         try:
-            self._dock.append_text(line)
+            post = getattr(self._dock, "append_status", None) or self._dock.append_text
+            post(line)
         except Exception:
             pass
         if self._run_active():

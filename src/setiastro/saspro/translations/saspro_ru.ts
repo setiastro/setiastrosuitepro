@@ -9516,6 +9516,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Использовать это изображение там (канал, слот, опорное изображение или список панелей)</translation>
     </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Следующий открытый вид (не свернутый)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Предыдущий открытый вид (не свернутый)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -34020,6 +34028,160 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
     <message>
       <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
       <translation>Групп лайтов без подходящего мастера: {0}. Мастеры загружены, но ни один им не подходит. Они будут откалиброваны без мастера.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Показывать перед стартом, что создаст «Запустить полный конвейер»</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Перед стартом «Запустить полный конвейер» SASpro покажет его шаги,
+каждый мастер с входящими в него кадрами и почему мастеров столько
+(по одному на набор, фильтр, выдержку...), с кнопками объединения наборов.
+
+Выкл.: запуск начинается сразу. Вкладка «Сложение изображений»
+по-прежнему показывает, сколько мастеров даст ее список.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>При включенном drizzle каждый мастер также сохраняется в drizzle-версии с масштабом {0}.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Для каждого мастера также сохраняется копия с авто-кропом.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv добавляет версию каждого мастера после деконволюции.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>Режим кометы также создает стек, выровненный по комете.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Звездные треки</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Режим звездных треков: все кадры идут в одно изображение звездных треков.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Без мастера</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>Двухполосное разделение не дает мастера из этих кадров.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Мастер {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Эти кадры складываются в мастер {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Эти кадры складываются в мастер {0} из {1}, в наборе {2}.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Мастера {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>Двухполосное разделение складывает эти кадры в один мастер на каждую эмиссионную линию.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Создать мастер-дарк из 1 дарк-кадра.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Создать мастер-дарки из дарк-кадров ({0}).</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Использовать мастер-дарк с вкладки «Дарки».</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Использовать мастер-дарки ({0}) с вкладки «Дарки».</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Дарки не загружены: дарк из лайтов не вычитается.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Создать мастер-флэт из 1 флэт-кадра.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Создать мастер-флэты из флэт-кадров ({0}).</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Использовать мастер-флэт с вкладки «Флэты».</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Использовать мастер-флэты ({0}) с вкладки «Флэты».</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Флэты не загружены: лайты не корректируются флэтом.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Заново откалибровать лайт: включено «С чистого листа».</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Заново откалибровать все лайты ({0}): включено «С чистого листа».</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>Откалибровать 1 лайт.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>Откалибровать лайты ({0}).</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Повторно использовать лайт, откалиброванный прошлым запуском.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Повторно использовать лайты ({0}), откалиброванные прошлым запуском.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Откалибровать новые лайты ({0}) и повторно использовать откалиброванные прошлым запуском ({1}).</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Сложить все кадры в одно изображение звездных треков (без выравнивания).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Выровнять каждый из наборов ({0}) по своему референсному кадру.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Выровнять все кадры по одному референсному кадру.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Сложить кадры в мастера, перечисленные ниже.</translation>
     </message>
   </context>
   <context>
@@ -87125,6 +87287,14 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Пока работает инструмент, показывать в правом нижнем углу окна небольшую консоль с тем, что он делает, и вычисленными значениями, и скрывать ее по завершении. Пока эта панель открыта, строки показываются здесь. После ошибки консоль остается открытой, пока вы ее не закроете.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Вывод программы</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Всё, что SASpro выводит во время работы: ход выполнения, измеренные значения, предупреждения. Снимите флажок, чтобы видеть только сообщения, которые инструменты показывают во время работы, как их показывала панель Console / Status.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -103779,6 +103949,305 @@ nvidia-smi сообщает: {1}
     <message>
       <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
       <translation>SASpro уже один раз заменял CPU-версию PyTorch, чтобы использовать вашу видеокарту, но версию {0} не удалось установить с этим драйвером видеокарты, поэтому по-прежнему установлена CPU-версия. Обновите драйвер видеокарты, затем снова запустите «Установить/исправить».</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (без имени объекта)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 кадр)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (кадров: {1})</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Режим звездных треков: кадры ({0}) складываются в одно изображение треков</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Этот запуск создаст 1 мастер-лайт</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Этот запуск создаст мастер-лайтов: {0}</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>Из этого списка получится 1 мастер</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>Из этого списка получится мастеров: {0}</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> в наборе {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Выберите наборы, которые относятся к одному объекту, и задайте им имя. Их кадры попадут в один набор и сложатся в один мастер на каждый фильтр. Панели мозаики и другие объекты оставьте раздельно.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Каждый набор складывается отдельно.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Наборы названы по имени объекта (OBJECT) в заголовках FITS, а у ваших кадров оно разное.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>Фильтр {0} есть в нескольких наборах ({1}), поэтому мастеров {0} тоже {1}.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Ваши кадры распределены по наборам ({0}): {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Сложить эти наборы вместе…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Каждый набор выравнивается по своему референсному кадру и складывается отдельно, поэтому каждый набор дает свои мастера.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Эти наборы названы по имени объекта (OBJECT) в заголовках FITS, а оно не одинаково на всех ваших кадрах.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Некоторые из этих имен похожи на один объект, записанный по-разному.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Если это один объект, сложите их вместе. Для панелей мозаики или разных объектов оставьте их раздельно.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Ваши кадры распределены по наборам ({0})</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → мастеров: {3}</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Кадры одного фильтра, выдержки которых различаются больше, чем на «Допуск выдержки» ({0} s), складываются в отдельные мастера.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Выдержки складываются раздельно</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Сложить выдержки вместе</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Задает «Допуск выдержки» {0} s, чтобы кадры каждого фильтра складывались в один мастер при любой выдержке.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Разные размеры кадров</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Кадры разного размера (биннинг или камера) никогда не складываются в один мастер.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>Двухполосное разделение включено</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Каждый набор дает по одному мастеру на каждую эмиссионную линию: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Выключить разделение</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Снимает флажок двухполосного разделения: каждый фильтр дает один мастер.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>Разделение не дает мастера из части кадров</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: не используются, пока включено двухполосное разделение.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>Также складывается 1 кадр из прошлого запуска</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Он лежит в папке «Calibrated», но его нет среди загруженных сейчас лайтов.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Исключить его</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Убирает его из списка «Сложение изображений», пока вы не закроете Stacking Suite. Файл остается на диске.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>Также складываются кадры из прошлого запуска: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Они лежат в папке «Calibrated», но их нет среди загруженных сейчас лайтов.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Исключить их</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Убирает их из списка «Сложение изображений», пока вы не закроете Stacking Suite. Файлы остаются на диске.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>Режим звездных треков включен</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Все кадры ({0}) дают одно изображение звездных треков; мастера не складываются.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Выключить звездные треки</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Снимает флажок «Режим звездных треков»: кадры выравниваются и складываются в мастера.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>По одному мастеру на фильтр: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 кадр</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  кадров: {0}</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Сложить наборы вместе</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Кадры отмеченных наборов попадут в один набор: они выравниваются по одному референсному кадру и складываются в один мастер на каждый фильтр. Не отмечайте набор, чтобы оставить его отдельно (панель мозаики или другой объект).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 кадр  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  кадров: {1}  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Имя объединенного набора:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Введите новое имя или выберите из списка. Мастера объединенного набора получат его в именах файлов.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Сложить вместе</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Запустить полный конвейер</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Мастер</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Набор</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фильтр</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Выдержка</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Кадры</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Общая выдержка</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Сессии</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Показывать эту сводку перед каждым запуском</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Снимите флажок, чтобы кнопка «Запустить полный конвейер» запускала обработку без этого окна. Вкладка «Сложение изображений» по-прежнему показывает, сколько мастеров даст ее список.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> и еще {0}</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Почему один мастер:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Почему столько мастеров:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
     </message>
   </context>
 </TS>
