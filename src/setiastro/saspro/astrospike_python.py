@@ -18,6 +18,7 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 # DATA TYPES
 # =============================================================================
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import HoldPreview
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 @dataclass
 class Color:
@@ -1136,6 +1137,10 @@ class AstroSpikeWindow(QDialog):
         # Auto-detect stars on open
         QTimer.singleShot(100, self.detect_stars)
         
+    def _show_before(self, before):
+        self.canvas.hold_before = bool(before)
+        self.canvas.update()
+
     def _apply_dark_theme(self):
         """Apply dark theme to window."""
         dark_palette = QPalette()
@@ -1317,6 +1322,9 @@ class AstroSpikeWindow(QDialog):
         # Canvas
         self.canvas = CanvasPreview()
         self.canvas.stars_updated.connect(self.on_stars_updated)
+        self._comparison = HoldPreview(
+            self, self.canvas, self._show_before,
+            lambda: self.canvas.image is not None and bool(self.canvas.stars))
         self.canvas.set_image(self.qimage)
         self.canvas.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.canvas.setMinimumSize(100, 100) 
@@ -1783,6 +1791,7 @@ class CanvasPreview(QWidget):
         self.setMouseTracking(True)
         self.image: Optional[QImage] = None
         self.stars: List[Star] = []
+        self.hold_before = False   # Space held: draw the image without spikes
         self.config: Optional[SpikeConfig] = None
         self.renderer = Renderer()
         
@@ -1878,7 +1887,7 @@ class CanvasPreview(QWidget):
         target_rect = QRectF(0, 0, self.image.width(), self.image.height())
         painter.drawImage(target_rect, self.image)
         
-        if self.config:
+        if self.config and not self.hold_before:
             self.renderer.render(painter, self.image.width(), self.image.height(), self.stars, self.config)
             
         painter.restore()

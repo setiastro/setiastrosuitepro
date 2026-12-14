@@ -40,6 +40,7 @@ from setiastro.saspro.widgets.theme_colors import (
     theme_colors, restyle, PALETTE_EVENTS, CARD_RADIUS, CONTROL_RADIUS,
 )
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import HoldPreview
 
 # Cheat sheet: what LayersDock.dropEvent accepts.
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a view's ⧉ tab onto the Layers list"),
@@ -269,6 +270,7 @@ class _PreviewCanvas(QWidget):
         self._pan_start_offset = QPoint()
         self._dragging_split   = False
         self._space_down = False
+        self.hold_before = False   # Space held: the whole frame shows Before
 
         # On-canvas transform: {"W", "H", "get": () -> t, "set": (t, final)}
         self._tf: Optional[dict] = None
@@ -450,7 +452,9 @@ class _PreviewCanvas(QWidget):
 
         r = self._img_rect()
 
-        if not self._split_mode or self._before is None or self._after is None:
+        if self.hold_before and self._before is not None:
+            p.drawPixmap(r, self._before, QRectF(0, 0, self._before.width(), self._before.height()))
+        elif not self._split_mode or self._before is None or self._after is None:
             # Single-view: show after (or before if after missing)
             pm = self._after if self._after is not None else self._before
             p.drawPixmap(r, pm, QRectF(0, 0, pm.width(), pm.height()))
@@ -725,7 +729,8 @@ class LayersPreviewWindow(QDialog):
         self.btn_split.setChecked(True)
         self.btn_split.setToolTip(self.tr(
             "Show the base image left of the line and the layered result right of it; drag the "
-            "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits."))
+            "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits. "
+            "Hold Space in the preview to see the base image."))
         self.btn_split.toggled.connect(self._on_split_toggled)
 
         self.btn_fit = QPushButton(self.tr("Fit"))
@@ -755,6 +760,12 @@ class LayersPreviewWindow(QDialog):
         # ── canvas ───────────────────────────────────────────
         self.canvas = _PreviewCanvas(self)
         root.addWidget(self.canvas, 1)
+        # Hold Space to see Before across the whole preview. Not while
+        # transforming: there Space+drag pans the canvas.
+        self._comparison = HoldPreview(
+            self, self.canvas, self._show_before,
+            lambda: (self.canvas._before is not None and self.canvas._after is not None
+                     and not self.is_transforming()))
         self.btn_fit.clicked.connect(self.canvas.reset_view)
 
         # Enter must not "click" whichever button has focus.
@@ -896,6 +907,7 @@ class LayersPreviewWindow(QDialog):
         self.lbl_tf_title.setText(self.tr("Transform: {0}").format(title))
         self.btn_link.setChecked(abs(self._tf_t.sx - self._tf_t.sy) < 1e-9)
         self._sync_tf_spins()
+        self._comparison.release()
         self._tf_split_was = self.btn_split.isChecked()
         self.btn_split.setChecked(False)
         self.btn_split.setEnabled(False)
@@ -978,6 +990,10 @@ class LayersPreviewWindow(QDialog):
         if self._tf_t is not None:
             self.end_transform(True)
         super().hideEvent(ev)
+
+    def _show_before(self, before):
+        self.canvas.hold_before = bool(before)
+        self.canvas.update()
 
     def _on_split_toggled(self, on: bool):
         self.canvas.set_split_mode(on)
