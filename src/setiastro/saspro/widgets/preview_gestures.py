@@ -4,8 +4,20 @@ import sys
 
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
-from PyQt6.QtGui import QInputDevice
+from PyQt6.QtGui import QGuiApplication, QInputDevice
 from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
+
+
+def _wheel_device_is_known():
+    """False on Wayland, where Qt can't see which device a wheel event came from.
+
+    Qt's Wayland plugin tags every wheel event with the seat's primary pointing
+    device, and when the compositor offers touchpad gestures (KWin, Mutter) the
+    only device it registers is a placeholder "touchpad". A mouse wheel then
+    reports DeviceType.TouchPad. Scroll phases and pixel deltas, which Wayland
+    sends only for finger and continuous scrolling, still mark a real touchpad.
+    """
+    return not QGuiApplication.platformName().startswith('wayland')
 
 
 def is_image_zoom_wheel(event):
@@ -118,7 +130,8 @@ def pan_touchpad(widget, event):
         touchpad = phased or event.angleDelta().isNull()
     else:
         touchpad = (phased or pixels or (device is not None
-                    and device.type() == QInputDevice.DeviceType.TouchPad))
+                    and device.type() == QInputDevice.DeviceType.TouchPad
+                    and _wheel_device_is_known()))
     if not touchpad:
         return False
     pan = _pan_target(widget)
