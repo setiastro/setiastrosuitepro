@@ -18,17 +18,33 @@ THREADING_LAYER left at its 'default') picks the first AVAILABLE layer from
 THREADING_LAYER_PRIORITY. So instead of hard-forcing 'workqueue', we set an
 explicit priority that front-loads the threadsafe layers:
 
-    Windows ≥ 3.14 (TBB fragile):  omp  ->  workqueue  ->  tbb   (tbb unreachable)
-    Windows ≤ 3.13 (TBB healthy):  omp  ->  tbb        ->  workqueue
-    Linux / macOS (TBB healthy):   omp  ->  tbb        ->  workqueue
+    Windows ≥ 3.14 (TBB fragile):  omp        ->  workqueue  ->  tbb   (tbb unreachable)
+    Windows ≤ 3.13 (TBB healthy):  omp        ->  tbb        ->  workqueue
+    Intel Mac (omp hangs AI5):     workqueue  ->  omp        ->  tbb   (omp, tbb unreachable)
+    Linux / Apple Silicon Mac:     omp        ->  tbb        ->  workqueue
 
 omp and tbb are both threadsafe and keep real parallelism; workqueue is the
 always-available pure-C fallback but is NOT threadsafe. On the TBB-fragile combo
 (Windows + Python ≥ 3.14) we drop tbb behind the always-available workqueue so
-tbb can never be selected (and so can never trigger the 3.14 crash). Everywhere
-else tbb is healthy, so we keep both threadsafe layers ahead of workqueue and
-only land on workqueue when neither omp nor tbb is installed — which is the one
-case the blink loader must serialize around. Either way the app still boots.
+tbb can never be selected (and so can never trigger the 3.14 crash). On Intel
+Macs workqueue goes first (see below). Everywhere else we keep both threadsafe
+layers ahead of workqueue and only land on workqueue when neither omp nor tbb
+is installed. Whenever the layer is workqueue, NUMBA_PARALLEL_LOCK serializes
+parallel kernels (the blink loader relies on that). Either way the app boots.
+
+WHY WORKQUEUE ON INTEL MACS
+---------------------------
+On an x86_64 Mac numba's 'omp' layer is LLVM's libomp.dylib, and torch 2.2.2
+(the last Intel Mac torch) brings its own OpenMP runtime, libiomp5. With both in
+one process an AI5 Sharpen + Denoise run on a real Intel iMac hung for 22+ min
+at "correcting star shapes, pass 1 of 2", with OMP Warning #191 flooding the
+terminal; the same job on workqueue finished in about 5 min (2026-12-15). The
+Intel DMG bundles a libomp.dylib, so it resolved to omp too. numba's macOS
+x86_64 wheel ships no tbbpool, so workqueue is the only other layer there.
+"Intel Mac" means an x86_64 Python on macOS, which includes the Intel build
+running under Rosetta (Rosetta did not reproduce the hang, but it runs the
+same binaries). An explicit NUMBA_THREADING_LAYER or
+NUMBA_THREADING_LAYER_PRIORITY still wins, so omp stays reachable on purpose.
 
 WHY THE DETERMINISTIC LAYER PROBE
 ---------------------------------
@@ -67,9 +83,11 @@ numba_warmup._do_warmup() also re-logs it. Read either line in saspro.log:
                    and on Windows ≤ 3.13
   - 'workqueue' -> booted safely, but NOT threadsafe; NUMBA_PARALLEL_LOCK will
                    serialize to stay safe (loses ~2-3× in debayer/stretch
-                   throughput). Expected only when neither omp nor tbb is
-                   installed on this machine, OR when the user's Python is
-                   3.14+ on Windows (TBB demoted intentionally).
+                   throughput). Always the case on Intel Macs (chosen on
+                   purpose, logged at INFO). Elsewhere expected only when
+                   neither omp nor tbb is installed on this machine (on
+                   Windows + Python 3.14+ that means no omp, since TBB is
+                   demoted there).
 """
 from __future__ import annotations
 
@@ -96,6 +114,25 @@ _SAFE_PRIORITY = "omp workqueue tbb"
 # blink loader only has to serialize — when neither omp nor tbb is installed.
 _PREFER_SAFE_PRIORITY = "omp tbb workqueue"
 
+# Intel Mac priority: workqueue first, so numba never loads its OpenMP runtime
+# next to torch's (see WHY WORKQUEUE ON INTEL MACS). workqueue is always
+# available, so omp and tbb behind it are never reached.
+_INTEL_MAC_PRIORITY = "workqueue omp tbb"
+
+# Why an Intel Mac runs on workqueue. Logged after the layer name by the probe
+# below and by numba_warmup, in place of the "NOT threadsafe" warning.
+INTEL_MAC_WORKQUEUE_NOTE = (
+    "on purpose: on Intel Macs numba's 'omp' layer next to torch's own OpenMP "
+    "runtime hangs AI5 runs. NUMBA_PARALLEL_LOCK serializes parallel kernels "
+    "(~2-3x cost in debayer/stretch)."
+)
+
+
+def is_intel_mac() -> bool:
+    """True for an x86_64 Python on macOS: an Intel Mac, or the Intel build
+    under Rosetta, where platform.machine() also reports x86_64."""
+    return sys.platform == "darwin" and platform.machine() == "x86_64"
+
 
 def _tbb_is_fragile() -> bool:
     """True on the Python/OS combos where TBB is known to abort at JIT time.
@@ -116,6 +153,13 @@ def _tbb_is_fragile() -> bool:
     # version check matches the actual bug surface (CPython 3.14+ on Windows).
     is_3_14_plus = sys.version_info >= (3, 14)
     return is_windows and is_3_14_plus
+
+
+def _default_priority() -> str:
+    """The priority SASpro sets when the user hasn't chosen one."""
+    if is_intel_mac():
+        return _INTEL_MAC_PRIORITY
+    return _SAFE_PRIORITY if _tbb_is_fragile() else _PREFER_SAFE_PRIORITY
 
 
 def configure() -> str | None:
@@ -144,14 +188,15 @@ def configure() -> str | None:
 
     # Set an explicit priority on EVERY platform. Where TBB is fragile
     # (Windows ≥ 3.14) it goes last, behind the always-available workqueue, so
-    # tbb is unreachable and can't crash. Everywhere else we front-load the
-    # threadsafe layers (omp, then tbb) and leave workqueue as the last resort,
-    # so a box only lands on the non-threadsafe workqueue layer when neither
-    # omp nor tbb is installed. Leaving numba's own default here would have
-    # preferred tbb first, which is fine for safety but skips omp; being
-    # explicit also pins sane behavior against any future change to numba's
-    # built-in default.
-    prio = _SAFE_PRIORITY if _tbb_is_fragile() else _PREFER_SAFE_PRIORITY
+    # tbb is unreachable and can't crash. On Intel Macs workqueue goes first,
+    # because omp next to torch's OpenMP hangs AI5 there. Everywhere else we
+    # front-load the threadsafe layers (omp, then tbb) and leave workqueue as
+    # the last resort, so a box only lands on the non-threadsafe workqueue
+    # layer when neither omp nor tbb is installed. Leaving numba's own default
+    # here would have preferred tbb first, which is fine for safety but skips
+    # omp; being explicit also pins sane behavior against any future change to
+    # numba's built-in default.
+    prio = _default_priority()
     os.environ["NUMBA_THREADING_LAYER_PRIORITY"] = prio
     SELECTED_PRIORITY = prio
     return prio
@@ -177,7 +222,7 @@ def _fall_back_from_unloadable_layer(numba, err: Exception) -> bool:
     forced = str(numba.config.THREADING_LAYER).strip().lower()
     if forced == "default":
         return False
-    prio = _SAFE_PRIORITY if _tbb_is_fragile() else _PREFER_SAFE_PRIORITY
+    prio = _default_priority()
     numba.config.THREADING_LAYER = "default"
     numba.config.THREADING_LAYER_PRIORITY = prio.split()
     # Spawned worker processes re-read the environment: give them the fallback.
@@ -241,7 +286,12 @@ def _force_layer_resolution_on_main_thread() -> str | None:
             "thread: %s (priority was %r)",
             layer, SELECTED_PRIORITY,
         )
-        if layer not in ("tbb", "omp"):
+        if layer not in ("tbb", "omp") and is_intel_mac():
+            # Chosen on purpose, so INFO: no "how to get omp" advice, and no
+            # warning line in the terminal on every launch or CLI command.
+            logging.info("[numba_bootstrap] layer is '%s' %s",
+                         layer, INTEL_MAC_WORKQUEUE_NOTE)
+        elif layer not in ("tbb", "omp"):
             if sys.platform == "darwin":
                 # numba's omp layer on macOS is LLVM's libomp.dylib, which the
                 # 'intel-openmp' package does not supply.
