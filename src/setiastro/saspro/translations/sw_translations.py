@@ -27179,3 +27179,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'Bofya-kushoto na uvute kwenye muhtasari ulio hapa chini kuchora kisanduku juu ya anga tupu (bila nyota wala nebula), au bofya Tafuta Background ili kuchagua kimoja kiotomatiki. Vuta kwa kitufe cha kati, au shikilia %1 unapovuta, ili kusogeza picha. Tumia gurudumu la kipanya kukuza. Kisha bofya Tumia Neutralization.',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'Vuta kusogeza. Tumia gurudumu la kipanya kukuza. Katika hali ya Gawanya, vuta kishikio cha mviringo cha kigawanyo ili kukisogeza. Shikilia Space kuona asili.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'Bofya-kushoto kiini cha comet kwenye picha ili kukiwekea alama (duara la kijani); kisha vitufe vya mishale hukisogeza nusu pixel. Kagua fremu nyingine kwenye orodha. Tumia gurudumu la kipanya kukuza.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Bofya-kushoto kiini cha comet ili kukiwekea alama katika fremu hii; vitufe vya mishale husogeza alama nusu pixel. Tumia gurudumu la kipanya kukuza.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Gurudumu la kipanya: kuza. Vuta: sogeza.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'Kushoto mwa mstari mwekundu: toleo hili la historia. Kulia: picha ya sasa.  •  Bofya-kushoto + vuta: sogeza mstari  •  Bofya-katikati + vuta, au shikilia Space + bofya-kushoto + vuta: sogeza picha  •  Gurudumu la kipanya: kuza',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Shikilia Space kulinganisha.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Gurudumu la kipanya: kuza',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'Shikilia Space kwenye muhtasari kuona picha ya msingi.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Muhtasari wa moja kwa moja. Vuta kusogeza; gurudumu la kipanya kukuza.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Ukubwa Halisi',
+        'Fit': 'Toshea',
+        'Fit to Preview': 'Toshea kwenye Muhtasari',
+        'Reduced preview': 'Muhtasari uliopunguzwa',
+        'Zoom In': 'Kuza',
+        'Zoom Out': 'Punguza',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Gurudumu la kipanya: kuza. Vuta: sogeza.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'Buruta overlay ili kuisogeza, au nafasi tupu ili kusogeza picha. Nukta ya bluu: badilisha ukubwa na zungusha. Bofya-kulia overlay: iweke kwenye nafasi. Gurudumu la kipanya: kuza.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'Kwenye picha: buruta overlay ili kuisogeza (maandishi: buruta ukingo wake; bofya ndani ili kuandika). Buruta nukta ya bluu ili kubadilisha ukubwa na kuzungusha. Bofya-kulia overlay ili kuiweka kwenye pembe, ukingo au katikati. Buruta nafasi tupu ili kusogeza picha; tumia gurudumu la kipanya kukuza.',
+        'Zoom (Mouse Wheel):': 'Kuza (Gurudumu la kipanya):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Buruta ili kusogeza picha. Tumia gurudumu la kipanya kukuza.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'Bofya-kushoto katikati ya kiini cha comet kwenye picha; duara la kijani huonyesha mahali (bofya tena ili kuisogeza), kisha bofya OK. Tumia gurudumu la kipanya kukuza kwenye kielekezi.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

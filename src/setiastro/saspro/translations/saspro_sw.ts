@@ -6254,6 +6254,14 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Bado hakuna kisanduku cha sampuli. Bofya-kushoto na uvute kisanduku juu ya anga tupu kwenye muhtasari huu, au bofya Tafuta Background. Kisha bofya Tumia Neutralization tena.</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Bofya-kushoto na uvute kwenye muhtasari ulio hapa chini kuchora kisanduku juu ya anga tupu (bila nyota wala nebula), au bofya Tafuta Background ili kuchagua kimoja kiotomatiki. Vuta kwa kitufe cha kati, au shikilia %1 unapovuta, ili kusogeza picha. Tumia gurudumu la kipanya kukuza. Kisha bofya Tumia Neutralization.</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11338,6 +11346,14 @@ yaliyopunguzwa ukubwa, kwa hivyo unachokiona ndicho Apply itahifadhi.</translati
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Vuta kusogeza; Ctrl+zungusha gurudumu kukuza. Katika hali ya Gawanya, vuta kishikio cha mviringo cha kigawanyo ili kukisogeza. Shikilia Space kuona asili.</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Vuta kusogeza. Tumia gurudumu la kipanya kukuza. Katika hali ya Gawanya, vuta kishikio cha mviringo cha kigawanyo ili kukisogeza. Shikilia Space kuona asili.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -12816,6 +12832,10 @@ Chochote kinachobaki angavu baada ya hili ni line emission, si continuum.</trans
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>Hutumia picha zisizo na nyota kama zilivyo; matokeo yake hayatakuwa sahihi.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
     </message>
   </context>
   <context>
@@ -22246,6 +22266,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Tumia kwenye picha kama hatua moja inayoweza kutenguliwa. Dirisha hubaki wazi kisha hufuata picha inayotumika, ili uweze kutumia mipangilio ile ile kwenye nyingine.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Muhtasari wa moja kwa moja. Vuta kusogeza; gurudumu la kipanya kukuza.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -27455,6 +27479,18 @@ Baadhi ya fonti zina nafasi ndefu sana ya mistari (Sans Serif Collection, Javane
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Bado hakuna cha kubandika. Ongeza overlay kwanza: pakia picha hapa, ongeza maandishi (sehemu ya Maandishi) au washa Kadi ya Kiufundi.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Buruta overlay ili kuisogeza, au nafasi tupu ili kusogeza picha. Nukta ya bluu: badilisha ukubwa na zungusha. Bofya-kulia overlay: iweke kwenye nafasi. Gurudumu la kipanya: kuza.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>Kwenye picha: buruta overlay ili kuisogeza (maandishi: buruta ukingo wake; bofya ndani ili kuandika). Buruta nukta ya bluu ili kubadilisha ukubwa na kuzungusha. Bofya-kulia overlay ili kuiweka kwenye pembe, ukingo au katikati. Buruta nafasi tupu ili kusogeza picha; tumia gurudumu la kipanya kukuza.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Kuza (Gurudumu la kipanya):</translation>
     </message>
   </context>
   <context>
@@ -42208,6 +42244,10 @@ Shikilia Ctrl unapoburuta ili kunakili suluhisho la astrometric (WCS) kwenye mwo
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Bofya kiini cha comet kwenye picha kwanza; duara la kijani huonyesha mahali.</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Bofya-kushoto katikati ya kiini cha comet kwenye picha; duara la kijani huonyesha mahali (bofya tena ili kuisogeza), kisha bofya OK. Tumia gurudumu la kipanya kukuza kwenye kielekezi.</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -46435,6 +46475,10 @@ Hakuna taarifa binafsi zinazokusanywa — si jina lako, barua pepe, anwani ya IP
       <source>Vertical</source>
       <translation>Wima</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -47308,6 +47352,14 @@ Tumia [ na ] kupunguza/kuongeza ukubwa wa brashi.</translation>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Kuza hadi 100% (pixel moja ya skrini kwa kila pixel ya picha)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Bofya-kushoto kiini cha comet kwenye picha ili kukiwekea alama (duara la kijani); kisha vitufe vya mishale hukisogeza nusu pixel. Kagua fremu nyingine kwenye orodha. Tumia gurudumu la kipanya kukuza.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Bofya-kushoto kiini cha comet ili kukiwekea alama katika fremu hii; vitufe vya mishale husogeza alama nusu pixel. Tumia gurudumu la kipanya kukuza.</translation>
     </message>
   </context>
   <context>
@@ -57065,6 +57117,10 @@ Kidokezo: vuta uteuzi wa nyingi moja kwa moja hadi kwenye picha ili kuendesha ma
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Ng'arisha onyesho la picha zote mbili. Ni kwa kuonyesha tu; hakuna pixel zinazobadilika.</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: toleo hili la historia. Kulia: picha ya sasa.  •  Bofya-kushoto + vuta: sogeza mstari  •  Bofya-katikati + vuta, au shikilia Space + bofya-kushoto + vuta: sogeza picha  •  Gurudumu la kipanya: kuza</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -58704,6 +58760,10 @@ Muhtasari pekee; tabaka hubaki na hali yake ya mchanganyiko.</translation>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Urefu wa tabaka kama asilimia ya ukubwa wake asili (100% = bila kubadilika).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Shikilia Space kwenye muhtasari kuona picha ya msingi.</translation>
     </message>
   </context>
   <context>
@@ -70445,6 +70505,10 @@ zinafunika (kazi ya diski nzima hutumia seti ya 35 MB pekee).</translation>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Endesha utoaji kwa resolution kamili kwa kila kichujio, kila kimoja na Q yake, na ufungue matokeo kama picha mpya.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
     </message>
   </context>
   <context>
@@ -89431,6 +89495,10 @@ Hakuna kinachokatwa; nyeupe inabaki nyeupe.</translation>
       <source>Fit the whole image in the preview</source>
       <translation>Weka picha nzima ienee kwenye onyesho la awali</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha. Tumia gurudumu la kipanya kukuza.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -91030,6 +91098,10 @@ Juu -&gt; kina zaidi na polepole zaidi; juu ya 5 mara chache husaidia. Chaguo-ms
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Endesha WaveScale Dark Enhancer kwenye picha nzima kwa nyuma na uonyeshe matokeo hapo juu. Tumia kwa Hati hupatikana mara onyesho la awali linapokuwepo.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -91216,6 +91288,10 @@ Juu -&gt; muundo wa scale kubwa zaidi huboreshwa. Chaguo-msingi: 5.</translation
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Andika onyesho la awali, kwa Kiasi cha sasa, kwenye picha kama hatua moja inayoweza kutenduliwa na ufunge. Bofya Onyesho la awali kwanza.</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.</translation>
     </message>
   </context>
   <context>
@@ -106085,6 +106161,10 @@ Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za 
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Inalinganisha {0} (kushoto) na {1} (kulia).</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Gurudumu la kipanya: kuza</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -106694,6 +106774,40 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>Leseni imetolewa kwa {0}. Hufungua dirisha la leseni, ambapo unaweza pia kuangalia modeli mpya za AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Shikilia Space kulinganisha.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Ukubwa Halisi</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Toshea kwenye Muhtasari</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Muhtasari uliopunguzwa</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
     </message>
   </context>
 </TS>

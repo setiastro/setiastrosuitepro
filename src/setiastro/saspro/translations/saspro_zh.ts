@@ -6254,6 +6254,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>尚无采样框。请在此预览上的空白天空处按住左键拖动出方框，或单击“查找背景”。然后再次单击“应用中和”。</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>在下方预览上按住左键拖动，在空白天空（无恒星或星云）上绘制方框，或单击“查找背景”自动选取。用中键拖动，或拖动时按住 %1，可平移视图。使用鼠标滚轮缩放。然后单击“应用中和”。</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11374,6 +11382,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>拖动平移；Ctrl+滚轮缩放。在分屏模式下，拖动分隔线的圆形手柄可移动它。按住空格键可查看原图。</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>拖动平移。使用鼠标滚轮缩放。在分屏模式下，拖动分隔线的圆形手柄可移动它。按住空格键可查看原图。</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>按住（或在预览中按住空格键）可查看原图</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -12852,6 +12868,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>按原样使用无星图像；其结果将不正确。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>鼠标滚轮：缩放。拖动：平移。</translation>
     </message>
   </context>
   <context>
@@ -22278,6 +22298,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>以一个可撤销步骤应用到图像。对话框保持打开并跟随当前图像，因此您可以将相同设置应用到另一幅图像。</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>实时预览。拖动平移；鼠标滚轮缩放。</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -27487,6 +27511,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>还没有可固定的内容。请先添加叠加层：在此加载图像、添加文本（文本 部分）或开启技术卡片。</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>拖动叠加层可移动它，拖动空白处可平移。蓝点：调整大小和旋转。右键单击叠加层：对齐到某个位置。鼠标滚轮：缩放。</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>在图像上：拖动叠加层可移动它（文本：拖动其边缘；在内部单击可输入）。拖动蓝点可调整大小和旋转。右键单击叠加层可将其对齐到角、边或中心。拖动空白处可平移；使用鼠标滚轮缩放。</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>缩放 (鼠标滚轮)：</translation>
     </message>
   </context>
   <context>
@@ -42175,6 +42211,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>请先在图像上单击彗核；绿色圆圈会标记该位置。</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>在图像上左键单击彗核的中心；绿色圆圈会标记该位置（再次单击可移动它），然后单击 确定。使用鼠标滚轮在光标处缩放。</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -46402,6 +46442,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>垂直</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>按住（或在预览中按住空格键）可查看原图</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -47275,6 +47319,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>缩放到 100%（一个屏幕像素对应一个图像像素）</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>在图像上左键单击彗核即可标记（绿色圆圈）；之后可用方向键微调半个像素。请检查列表中的其他帧。使用鼠标滚轮缩放。</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>左键单击彗核即可在此帧中标记；方向键可将标记微调半个像素。使用鼠标滚轮缩放。</translation>
     </message>
   </context>
   <context>
@@ -56962,6 +57014,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>提亮两幅图像的显示。仅影响显示；像素不会改变。</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>红线左侧：此历史版本。右侧：当前图像。  •  左键 + 拖动：移动分隔线  •  中键 + 拖动，或按住空格 + 左键 + 拖动：平移图像  •  鼠标滚轮：缩放</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -58601,6 +58657,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>图层高度，占其原始尺寸的百分比（100% = 不变）。</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>在预览中按住空格键可查看基础图像。</translation>
     </message>
   </context>
   <context>
@@ -70300,6 +70360,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>以全分辨率对每个滤镜运行扣除，各自使用自己的 Q，并将结果作为新图像打开。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>鼠标滚轮：缩放。拖动：平移。</translation>
     </message>
   </context>
   <context>
@@ -89209,6 +89273,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>将整幅图像适应到预览中</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>拖动可平移。使用鼠标滚轮缩放。</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -90808,6 +90876,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>在后台对整幅图像运行 WaveScale Dark Enhancer，并在上方显示结果。生成预览后，应用到文档 才可用。</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>拖动可平移；鼠标滚轮可缩放。</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -90994,6 +91066,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>将当前 强度 下的预览作为一个可撤销步骤写入图像并关闭。请先单击 预览。</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>拖动可平移；鼠标滚轮可缩放。</translation>
     </message>
   </context>
   <context>
@@ -105688,6 +105764,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>正在比较 {0}（左）与 {1}（右）。</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  鼠标滚轮：缩放</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -106297,6 +106377,40 @@ nvidia-smi 显示：{1}
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>已授权给 {0}。打开许可证窗口，您还可以在其中检查新的 AI5 模型。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>按住空格键进行比较。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>实际大小</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>适应预览</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>降采样预览</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>放大</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>缩小</translation>
     </message>
   </context>
 </TS>

@@ -2010,7 +2010,7 @@ def _unbin_solution(res_b: Header, b: int, full_seed) -> Header:
             wcs[k] = (res_b[k], res_b.comments[k])
     base = _strip_wcs_keys(full_seed) if isinstance(full_seed, Header) else None
     out = _merge_wcs_into_base_header(base, wcs)
-    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR"):
+    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR", "BLNDWIDE"):
         if k in res_b:
             out[k] = (res_b[k], res_b.comments[k])
     out["SOLVBIN"] = (int(b), "Solved on a binned copy; WCS scaled to full res")
@@ -3440,6 +3440,26 @@ def _set_force_blind(settings, on: bool):
         settings.setValue("plate_solver/force_blind", bool(on))
 
 
+def _get_match_map(settings) -> bool:
+    """Open a match map (solve_match_map) after a dialog solve. Off by
+    default. A display choice of the dialog, not a solve option, so it is
+    not part of the preset and headless solves never draw one."""
+    if settings is None:
+        return False
+    try:
+        v = settings.value("plate_solver/match_map", False)
+        if isinstance(v, str):
+            return v.strip().lower() in ("true", "1", "yes")
+        return bool(v)
+    except Exception:
+        return False
+
+
+def _set_match_map(settings, on: bool):
+    if settings is not None:
+        settings.setValue("plate_solver/match_map", bool(on))
+
+
 def _blind_seed_header(image: np.ndarray, scale_hint, say) -> tuple[bool, object]:
     """
     Ask the quad index where this image points. Returns (True, Header) with
@@ -3467,6 +3487,51 @@ def _blind_seed_header(image: np.ndarray, scale_hint, say) -> tuple[bool, object
         traceback.print_exc()
         blind_say(f"Status: Blind solve failed: {type(e).__name__}: {e}")
         return False, f"blind solve raised {type(e).__name__}: {e}"
+
+
+def _wide_lens_header(blind: "Header", original: "Header | None",
+                      pointing_only: bool, say) -> "Header":
+    """
+    A camera-lens blind solve (gaia_blind_wide), handed out as it is.
+
+    The spiral, matcher and refinement in _solve_with_GAIA are built for
+    telescope fields and cannot converge on one this wide -- measured on a
+    17 mm frame, 11,731" RMS on 13 stars from a correct seed -- so a BLNDWIDE
+    header skips them. It still goes through _gaia_build_final_header like
+    every other solve, so FOCALLEN is recomputed and the acquisition header
+    kept. Pointing only drops the SIP; the TAN part is centred on the optical
+    axis, so it stays the right centre, scale and rotation.
+    """
+    h = _wcs_only_from_header(blind)
+    if pointing_only:
+        for k in list(h.keys()):
+            if re.match(r"^(A|B|AP|BP)_(\d+_\d+|ORDER)$", str(k).upper()):
+                del h[k]
+        h["CTYPE1"], h["CTYPE2"] = "RA---TAN", "DEC--TAN"
+    wcs = WCS(h, relax=True)
+    if not pointing_only:
+        # Residuals of the lens model; without its SIP they no longer apply.
+        wcs._sas_solve_rms = blind.get("SOLVRMS")
+        wcs._sas_solve_p95 = blind.get("SOLVP95")
+        wcs._sas_solve_nstars = blind.get("SOLVNSTR")
+    out = _gaia_build_final_header(wcs, original)
+    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR", "BLNDWIDE"):
+        if k in blind:
+            out[k] = (blind[k], blind.comments[k])
+    for line in blind.get("HISTORY", []) or []:
+        if str(line).startswith("SASpro:"):
+            out.add_history(str(line))
+    rms = blind.get("SOLVRMS")
+    if _is_seed_grade(out):
+        what = "placement only, no lens fit (see the log)"
+    elif rms is not None:
+        what = (f"lens model fitted, {blind.get('SOLVNSTR')} stars at "
+                f"{float(rms):.1f}\" RMS")
+    else:
+        what = "solved"
+    say("Status: Wide-field (camera lens) solve: " + what
+        + (" — pointing only, distortion dropped" if pointing_only else ""))
+    return out
 
 
 def _merge_blind_seed(original: "Header | None", blind: "Header") -> "Header":
@@ -3883,6 +3948,9 @@ def _solve_with_GAIA(image: np.ndarray,
         ok_b, blind = _blind_seed_header(image, scale, _say)
         if not ok_b:
             return False, f"Gaia solver: {blind}"
+        if blind.get("BLNDWIDE"):
+            return True, _wide_lens_header(blind, seed_header, _pointing_only,
+                                           _say)
         _from_blind = True
         ra = _parse_ra_deg(blind)
         dec = _parse_dec_deg(blind)
@@ -6749,6 +6817,21 @@ class PlateSolverDialog(QDialog):
         l2.addLayout(in_row); l2.addLayout(out_row); l2.addWidget(QLabel(self.tr("Status:"), p2)); l2.addWidget(self.log, 1)
         self.stack.addWidget(p2)
 
+        # ---------------- Output ----------------
+        self.chk_match_map = QCheckBox(self.tr("Show a match map after solving"), self)
+        self.chk_match_map.setToolTip(self.tr(
+            "After a successful solve, open a new view of the image with the\n"
+            "catalogue stars circled where the solution puts them:\n"
+            "  green — a star within 3 px\n"
+            "  amber — a star within 8 px: the solution is off there\n"
+            "  red — no star found\n\n"
+            "A good solve is green edge to edge. Amber gathering in the corners\n"
+            "is distortion the fit did not follow, a red patch inside green is\n"
+            "something in front of the sky, and red everywhere is a wrong\n"
+            "solution.\n\n"
+            "Active View and File modes."))
+        main.addWidget(self.chk_match_map)
+
         # ---------------- Status + buttons ----------------
         self.status = QLabel("", self)
         self.status.setMinimumHeight(20)
@@ -6798,6 +6881,8 @@ class PlateSolverDialog(QDialog):
 
         # ---------------- Connections ----------------
         self.mode_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)
+        self.mode_combo.currentIndexChanged.connect(
+            lambda i: self.chk_match_map.setEnabled(i != 2))
         btn_browse.clicked.connect(self._browse_file)
         b_in.clicked.connect(self._browse_in)
         b_out.clicked.connect(self._browse_out)
@@ -6827,6 +6912,8 @@ class PlateSolverDialog(QDialog):
         self.chk_blind.setChecked(_get_blind_enabled(self.settings))
         self.chk_force_blind.setChecked(_get_force_blind(self.settings))
         self.chk_blind.setEnabled(not self.chk_force_blind.isChecked())
+        self.chk_match_map.setChecked(_get_match_map(self.settings))
+        self.chk_match_map.setEnabled(self.mode_combo.currentIndex() != 2)
         self._refresh_quad_status()
 
         def _update_visibility():
@@ -6956,7 +7043,43 @@ class PlateSolverDialog(QDialog):
     def _persist_ui_to_settings(self) -> dict:
         spec = self.current_preset()
         apply_plate_solve_preset(self.settings, spec)
+        _set_match_map(self.settings, self.chk_match_map.isChecked())
         return spec
+
+    def _open_match_map(self, image, hdr, name: str):
+        """The match map of a finished solve, opened as a new view (see
+        solve_match_map). Never raises: the solve has already succeeded."""
+        if (image is None or not isinstance(hdr, Header)
+                or not self.chk_match_map.isChecked()):
+            return
+        mw = self.parent()
+        while mw is not None and not (hasattr(mw, "docman")
+                                      or hasattr(mw, "doc_manager")):
+            mw = mw.parent() if hasattr(mw, "parent") else None
+        dm = None
+        if mw is not None:
+            dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+        if dm is None or not hasattr(dm, "open_array"):
+            print("[PlateSolver] match map: no document manager to open it in")
+            return
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            from setiastro.saspro.solve_match_map import build_match_map
+            pic, info = build_match_map(np.asarray(image), hdr)
+        except Exception as e:
+            print(f"[PlateSolver] match map failed: {type(e).__name__}: {e}")
+            return
+        finally:
+            QApplication.restoreOverrideCursor()
+        print(f"[PlateSolver] match map: {info['text']}")
+        base = os.path.splitext(str(name or "image"))[0]
+        try:
+            dm.open_array(pic, metadata={"bit_depth": "32-bit floating point",
+                                         "is_mono": False,
+                                         "source": "Plate Solver match map"},
+                          title=f"{base}_match_map")
+        except Exception as e:
+            print(f"[PlateSolver] match map could not be opened: {e}")
 
     def _reset_to_factory(self):
         """Solve options back to their defaults. The defaults of an empty
@@ -6966,6 +7089,7 @@ class PlateSolverDialog(QDialog):
         if not self.btn_go.isEnabled():
             return                      # a solve is running
         self.seed_from_preset({})
+        self.chk_match_map.setChecked(False)
         self._persist_ui_to_settings()  # settings are otherwise saved on Start only
 
     def _lookup_catalog_object(self):
@@ -7366,6 +7490,9 @@ class PlateSolverDialog(QDialog):
                         show_solve_summary(self.parent() or self, hdr_final,
                                            int(img.shape[1]), int(img.shape[0]),
                                            seed_ra=seed_ra, seed_dec=seed_dec)
+                        _nm = getattr(doc, "display_name", None)
+                        self._open_match_map(img, hdr_final,
+                                             _nm() if callable(_nm) else "image")
                 except Exception as e:
                     print("solve summary popup failed:", e)
                 QTimer.singleShot(0, self.accept)
@@ -7426,6 +7553,9 @@ class PlateSolverDialog(QDialog):
             hdr_final = _merge_wcs_into_base_header(acq_base, solver_hdr)
         else:
             hdr_final = _sanitized_header_for_wcs(solver_hdr) if isinstance(solver_hdr, Header) else Header()
+
+        # Before the Save dialog, so the solve can be checked before saving it.
+        self._open_match_map(image_data, hdr_final, os.path.basename(path))
 
         # Save-as using legacy.save_image() with ORIGINAL pixels (not normalized)
         save_path, _ = QFileDialog.getSaveFileName(

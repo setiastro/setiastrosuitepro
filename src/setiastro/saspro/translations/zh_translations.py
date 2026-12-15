@@ -27133,3 +27133,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': '在下方预览上按住左键拖动，在空白天空（无恒星或星云）上绘制方框，或单击“查找背景”自动选取。用中键拖动，或拖动时按住 %1，可平移视图。使用鼠标滚轮缩放。然后单击“应用中和”。',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': '按住（或在预览中按住空格键）可查看原图',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": '拖动平移。使用鼠标滚轮缩放。在分屏模式下，拖动分隔线的圆形手柄可移动它。按住空格键可查看原图。',
+        'Press and hold (or hold Space in the preview) to peek at the original': '按住（或在预览中按住空格键）可查看原图',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": '在图像上左键单击彗核即可标记（绿色圆圈）；之后可用方向键微调半个像素。请检查列表中的其他帧。使用鼠标滚轮缩放。',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": '左键单击彗核即可在此帧中标记；方向键可将标记微调半个像素。使用鼠标滚轮缩放。',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': '鼠标滚轮：缩放。拖动：平移。',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': '红线左侧：此历史版本。右侧：当前图像。  •  左键 + 拖动：移动分隔线  •  中键 + 拖动，或按住空格 + 左键 + 拖动：平移图像  •  鼠标滚轮：缩放',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': '按住空格键进行比较。',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': '红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  鼠标滚轮：缩放',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': '在预览中按住空格键可查看基础图像。',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': '实时预览。拖动平移；鼠标滚轮缩放。',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': '实际大小',
+        'Fit': '适应',
+        'Fit to Preview': '适应预览',
+        'Reduced preview': '降采样预览',
+        'Zoom In': '放大',
+        'Zoom Out': '缩小',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': '鼠标滚轮：缩放。拖动：平移。',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': '拖动叠加层可移动它，拖动空白处可平移。蓝点：调整大小和旋转。右键单击叠加层：对齐到某个位置。鼠标滚轮：缩放。',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': '在图像上：拖动叠加层可移动它（文本：拖动其边缘；在内部单击可输入）。拖动蓝点可调整大小和旋转。右键单击叠加层可将其对齐到角、边或中心。拖动空白处可平移；使用鼠标滚轮缩放。',
+        'Zoom (Mouse Wheel):': '缩放 (鼠标滚轮)：',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': '拖动可平移。使用鼠标滚轮缩放。',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': '拖动可平移；鼠标滚轮可缩放。',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': '拖动可平移；鼠标滚轮可缩放。',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": '在图像上左键单击彗核的中心；绿色圆圈会标记该位置（再次单击可移动它），然后单击 确定。使用鼠标滚轮在光标处缩放。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

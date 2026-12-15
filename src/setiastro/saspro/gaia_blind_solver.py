@@ -477,6 +477,22 @@ def make_fetch_box(prefer_astrometric: bool = True) -> Optional[FetchBox]:
 #  Entry point used by plate_solver
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _try_wide(gray, det, lib, scale_hint_arcsec, say):
+    """gaia_blind_wide.wide_solution, never raising: (ok, Header | reason)."""
+    try:
+        from setiastro.saspro.gaia_blind_wide import wide_solution
+        layers = lib.layers_for_field(None)
+        if not layers:
+            return False, "no blind-solve layers built"
+        return wide_solution(gray, det, layers, scale_hint_arcsec,
+                             status_cb=say)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        say(f"Blind (wide field): skipped — {type(e).__name__}: {e}")
+        return False, f"wide-field pass raised {type(e).__name__}: {e}"
+
+
 def blind_seed(image: np.ndarray,
                scale_hint_arcsec: Optional[float] = None,
                status_cb: Optional[Callable[[str], None]] = None) -> Tuple[bool, object]:
@@ -486,6 +502,10 @@ def blind_seed(image: np.ndarray,
     The returned header carries only CRVAL1/2, a CD matrix and CROTA2 — enough
     for plate_solver's in-house Gaia path to take over and produce the real
     solution with SIP, refinement and the quality gate.
+
+    The one exception is a camera-lens field (gaia_blind_wide): that header is
+    a complete TAN-SIP solution marked BLNDWIDE, because the refinement cannot
+    converge on a field that wide.
     """
     from astropy.io.fits import Header
     from setiastro.saspro.gaia_quad_index import get_quad_library
@@ -516,6 +536,23 @@ def blind_seed(image: np.ndarray,
     field_arcmin = None
     if scale_hint_arcsec:
         field_arcmin = max(w, h) * scale_hint_arcsec / 60.0
+
+    # Camera-lens fields (about 30 degrees and up) cannot match below at all,
+    # however wide the index quads -- see gaia_blind_wide. Tried first when
+    # the header gives no scale or implies a field that wide: about a second
+    # when it does not apply, against minutes of a search that cannot succeed
+    # when it does.
+    try:
+        from setiastro.saspro.gaia_blind_wide import WIDE_MIN_FIELD_DEG
+    except Exception:               # never let it cost the telescope path
+        WIDE_MIN_FIELD_DEG = 30.0
+    wide_tried = False
+    if field_arcmin is None or field_arcmin / 60.0 >= WIDE_MIN_FIELD_DEG:
+        wide_tried = True
+        ok_w, out_w = _try_wide(gray, det, lib, scale_hint_arcsec, say)
+        if ok_w:
+            return True, out_w
+        say("Blind: not a camera-lens field; searching as a telescope field")
 
     fetch = make_fetch_box()
     if fetch is None:
@@ -574,6 +611,13 @@ def blind_seed(image: np.ndarray,
             break
 
     if not res.get("ok"):
+        if not wide_tried:
+            # The header's scale said telescope field; it may be wrong.
+            say("Blind: one more try as a camera-lens field, ignoring the "
+                "header's pixel scale…")
+            ok_w, out_w = _try_wide(gray, det, lib, None, say)
+            if ok_w:
+                return True, out_w
         say(f"Blind: FAILED — {res.get('error', 'no match')}")
         return False, res.get("error", "blind solve failed")
 

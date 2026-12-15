@@ -27029,3 +27029,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'खाली आकाश (बिना तारों या नीहारिका के) पर एक बॉक्स बनाने के लिए नीचे के पूर्वावलोकन पर बायाँ-क्लिक करके खींचें, या अपने आप चुनने के लिए "पृष्ठभूमि खोजें" पर क्लिक करें। पैन करने के लिए मध्य बटन से खींचें, या खींचते समय %1 दबाए रखें। ज़ूम करने के लिए माउस व्हील का उपयोग करें। फिर "तटस्थीकरण लागू करें" पर क्लिक करें।',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'पैन के लिए खींचें। ज़ूम के लिए माउस व्हील का उपयोग करें। विभाजित मोड में, विभाजक को हिलाने के लिए उसका गोल हैंडल खींचें। मूल देखने के लिए Space दबाए रखें।',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'धूमकेतु के नाभिक को चिह्नित करने (हरा वृत्त) के लिए छवि पर उस पर बायाँ-क्लिक करें; फिर तीर कुंजियाँ उसे आधा पिक्सेल खिसकाती हैं। सूची के अन्य फ़्रेम जाँचें। ज़ूम के लिए माउस व्हील का उपयोग करें।',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'इस फ़्रेम में धूमकेतु के नाभिक को चिह्नित करने के लिए उस पर बायाँ-क्लिक करें; तीर कुंजियाँ चिह्न को आधा पिक्सेल खिसकाती हैं। ज़ूम के लिए माउस व्हील का उपयोग करें।',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'माउस व्हील: ज़ूम। खींचें: पैन।',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'लाल रेखा के बाएँ: यह इतिहास संस्करण। दाएँ: वर्तमान छवि।  •  बायाँ-क्लिक + खींचें: रेखा हिलाएँ  •  मध्य-क्लिक + खींचें, या Space दबाकर बायाँ-क्लिक + खींचें: छवि पैन करें  •  माउस व्हील: ज़ूम',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'तुलना के लिए Space दबाए रखें।',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  माउस व्हील: ज़ूम',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'आधार छवि देखने के लिए पूर्वावलोकन में Space दबाए रखें।',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'लाइव पूर्वावलोकन। पैन के लिए खींचें; ज़ूम के लिए माउस व्हील।',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'वास्तविक आकार',
+        'Fit': 'फ़िट करें',
+        'Fit to Preview': 'पूर्वावलोकन में फिट करें',
+        'Reduced preview': 'डाउनसैंपल पूर्वावलोकन',
+        'Zoom In': 'ज़ूम इन',
+        'Zoom Out': 'ज़ूम आउट',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'माउस व्हील: ज़ूम। खींचें: पैन।',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'किसी ओवरले को खिसकाने के लिए उसे खींचें, या पैन करने के लिए खाली जगह। नीला बिंदु: आकार बदलें और घुमाएं। ओवरले पर राइट-क्लिक: किसी स्थिति पर स्नैप करें। माउस व्हील: ज़ूम।',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'छवि पर: किसी ओवरले को खिसकाने के लिए उसे खींचें (टेक्स्ट: उसका किनारा खींचें; टाइप करने के लिए अंदर क्लिक करें)। आकार बदलने और घुमाने के लिए नीला बिंदु खींचें। किसी ओवरले को कोने, किनारे या केंद्र पर स्नैप करने के लिए उस पर राइट-क्लिक करें। पैन करने के लिए खाली जगह खींचें; ज़ूम करने के लिए माउस व्हील का उपयोग करें।',
+        'Zoom (Mouse Wheel):': 'ज़ूम (माउस व्हील):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'पैन करने के लिए खींचें। ज़ूम करने के लिए माउस व्हील का उपयोग करें।',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'छवि पर धूमकेतु के नाभिक के केंद्र पर बायाँ-क्लिक करें; एक हरा वृत्त स्थान को चिह्नित करता है (खिसकाने के लिए फिर से क्लिक करें), फिर ठीक है पर क्लिक करें। कर्सर पर ज़ूम करने के लिए माउस व्हील का उपयोग करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

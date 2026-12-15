@@ -6250,6 +6250,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>サンプルボックスがまだありません。このプレビューの何もない空の上で左クリックしてドラッグしてボックスを描くか、「背景を検索」をクリックしてください。その後、もう一度「中和を適用」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>下のプレビュー上で左クリックしてドラッグし、何もない空 (星や星雲がない部分) にボックスを描くか、「背景を検索」をクリックして自動で選択します。中ボタンでドラッグするか、%1 を押しながらドラッグするとパンします。マウスホイールでズームします。その後「中和を適用」をクリックしてください。</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11194,6 +11202,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>ドラッグでパン、Ctrl+スクロールでズーム。分割モードでは、分割線の丸いハンドルをドラッグして移動します。スペースキーを押している間は元画像が表示されます。</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>ドラッグでパン。マウスホイールでズーム。分割モードでは、分割線の丸いハンドルをドラッグして移動します。スペースキーを押している間は元画像が表示されます。</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -12672,6 +12688,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>星なし画像をそのまま使用します。その結果は正しくなりません。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>マウスホイール: ズーム。ドラッグ: パン。</translation>
     </message>
   </context>
   <context>
@@ -22098,6 +22118,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>画像に 1 つの元に戻せるステップとして適用します。ダイアログは開いたままアクティブな画像に追従するので、同じ設定を別の画像にも適用できます。</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>ライブプレビュー。ドラッグでパン、マウスホイールでズームします。</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -27307,6 +27331,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>確定するものがまだありません。まずオーバーレイを追加してください: ここで画像を読み込むか、テキストを追加するか (「テキスト」セクション)、テクニカルカードをオンにします。</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>オーバーレイをドラッグすると移動、空いている場所をドラッグするとパンします。青い点: サイズ変更と回転。オーバーレイを右クリック: 位置に配置。マウスホイール: ズーム。</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>画像上で: オーバーレイをドラッグすると移動します (テキストは縁をドラッグし、内側をクリックすると入力できます)。青い点をドラッグすると、サイズ変更と回転ができます。オーバーレイを右クリックすると、隅、辺、または中央に配置できます。空いている場所のドラッグでパン、マウスホイールでズームします。</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>ズーム (マウスホイール):</translation>
     </message>
   </context>
   <context>
@@ -41990,6 +42026,10 @@ Ctrl を押しながらドラッグすると、アストロメトリ解 (WCS) �
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>まず画像上で彗星の核をクリックしてください。緑の円がその位置を示します。</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>画像上で彗星の核の中心を左クリックします。緑の円がその位置を示します (もう一度クリックすると移動します)。その後 OK をクリックしてください。マウスホイールでカーソル位置をズームします。</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -46217,6 +46257,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>垂直</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -47090,6 +47134,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>100% にズーム (画像の 1 ピクセルを画面の 1 ピクセルで表示)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>画像上で彗星の核を左クリックしてマークします (緑の円)。その後、矢印キーで半ピクセルずつ動かせます。リストの他のフレームも確認してください。マウスホイールでズームします。</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>彗星の核を左クリックすると、このフレームでマークします。矢印キーでマークを半ピクセルずつ動かせます。マウスホイールでズームします。</translation>
     </message>
   </context>
   <context>
@@ -56777,6 +56829,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>両方の画像の表示を明るくします。表示のみで、ピクセルは変更されません。</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>赤い線の左: この履歴のバージョン。右: 現在の画像。  •  左クリック + ドラッグ: 線を移動  •  中クリック + ドラッグ、または Space を押しながら左クリック + ドラッグ: 画像をパン  •  マウスホイール: ズーム</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -58416,6 +58472,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>元のサイズに対するレイヤーの高さのパーセント (100% = 変更なし)。</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>プレビューでスペースキーを押し続けるとベース画像が表示されます。</translation>
     </message>
   </context>
   <context>
@@ -70115,6 +70175,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>すべてのフィルターについて、それぞれの Q でフル解像度の減算を実行し、結果を新しい画像として開きます。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>マウスホイール: ズーム。ドラッグ: パン。</translation>
     </message>
   </context>
   <context>
@@ -89023,6 +89087,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>画像全体をプレビューに合わせる</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>ドラッグでパン。マウスホイールでズームします。</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -90622,6 +90690,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>バックグラウンドで画像全体に WaveScale Dark Enhancer を実行し、結果を上に表示します。プレビューができると「ドキュメントに適用」が使えるようになります。</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>ドラッグでパン、マウスホイールでズームします。</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -90808,6 +90880,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>現在の量でプレビューを、元に戻せる 1 つのステップとして画像に書き込み、閉じます。先に「プレビュー」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>ドラッグでパン、マウスホイールでズームします。</translation>
     </message>
   </context>
   <context>
@@ -105502,6 +105578,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>{0} (左) と {1} (右) を比較しています。</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  マウスホイール: ズーム</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -106111,6 +106191,40 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>ライセンス所有者: {0}。ライセンスウィンドウを開きます。そこで新しい AI5 モデルの確認もできます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>スペースキーを押し続けると比較できます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>実際のサイズ</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>プレビューに合わせる</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>縮小プレビュー</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
     </message>
   </context>
 </TS>

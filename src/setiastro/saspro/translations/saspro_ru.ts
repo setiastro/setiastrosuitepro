@@ -6252,6 +6252,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Рамки выборки пока нет. Нажмите левую кнопку и нарисуйте рамку на пустом небе в этом предпросмотре или нажмите «Найти фон». Затем снова нажмите «Применить нейтрализацию».</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Нажмите левую кнопку и перетащите в предпросмотре ниже, чтобы нарисовать рамку на пустом небе (без звезд и туманностей), или нажмите «Найти фон», чтобы выбрать ее автоматически. Для панорамирования перетаскивайте средней кнопкой или удерживайте %1 при перетаскивании. Колесо мыши — масштаб. Затем нажмите «Применить нейтрализацию».</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -9307,6 +9315,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Перетаскивание — панорамирование; Ctrl+прокрутка — масштаб. В режиме «Разделение» перетаскивайте круглую ручку разделителя. Удерживайте Пробел, чтобы увидеть оригинал.</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Перетаскивание — панорамирование. Колесо мыши — масштаб. В режиме «Разделение» перетаскивайте круглую ручку разделителя. Удерживайте Пробел, чтобы увидеть оригинал.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Нажмите и удерживайте (или удерживайте Пробел в предпросмотре), чтобы увидеть оригинал</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -10785,6 +10801,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>Использует беззвездные изображения как есть; их результаты будут неверными.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Колесо мыши: масштаб. Перетаскивание: панорама.</translation>
     </message>
   </context>
   <context>
@@ -20293,6 +20313,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Применить к изображению одним отменяемым шагом. Диалог остается открытым и затем следует за активным изображением, так что те же настройки можно применить к другому.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Живой предпросмотр. Перетаскивание — панорама; колесо мыши — масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -25703,6 +25727,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Закреплять пока нечего. Сначала добавьте наложение: загрузите изображение здесь, добавьте текст (раздел «Текст») или включите техническую карточку.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Перетащите наложение, чтобы переместить его, или пустое место для панорамы. Синяя точка: размер и поворот. Правый клик по наложению: привязать к позиции. Колесо мыши: масштаб.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>На изображении: перетащите наложение, чтобы переместить его (текст: тащите за край; щелкните внутри, чтобы печатать). Перетащите синюю точку, чтобы изменить размер и повернуть. Правый клик по наложению привязывает его к углу, краю или центру. Перетаскивание пустого места — панорама; колесо мыши — масштаб.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Масштаб (колесо мыши):</translation>
     </message>
   </context>
   <context>
@@ -39423,6 +39459,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Сначала щелкните ядро кометы на изображении; зеленый круг отметит точку.</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Щелкните левой кнопкой центр ядра кометы на изображении; зеленый круг отметит точку (щелкните снова, чтобы переместить ее), затем нажмите OK. Колесо мыши масштабирует относительно курсора.</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -43650,6 +43690,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>Вертикально</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Нажмите и удерживайте (или удерживайте Пробел в предпросмотре), чтобы увидеть оригинал</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -46014,6 +46058,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Масштаб 100% (один пиксель экрана на пиксель изображения)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Щелкните левой кнопкой по ядру кометы на изображении, чтобы отметить его (зеленый круг); затем клавиши со стрелками сдвигают отметку на полпикселя. Проверьте остальные кадры в списке. Колесо мыши — масштаб.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Щелкните левой кнопкой по ядру кометы, чтобы отметить его в этом кадре; клавиши со стрелками сдвигают отметку на полпикселя. Колесо мыши — масштаб.</translation>
     </message>
   </context>
   <context>
@@ -55771,6 +55823,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Осветлить отображение обоих изображений. Только отображение; пиксели не меняются.</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>Слева от красной линии — эта версия из истории. Справа — текущее изображение.  •  ЛКМ + перетаскивание: сдвиг линии  •  СКМ + перетаскивание или Пробел + ЛКМ + перетаскивание: панорама  •  Колесо мыши: масштаб</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -57410,6 +57466,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Высота слоя в процентах от исходного размера (100% = без изменений).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Удерживайте Пробел в предпросмотре, чтобы увидеть базовое изображение.</translation>
     </message>
   </context>
   <context>
@@ -69182,6 +69242,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Выполнить вычитание в полном разрешении для каждого фильтра, каждого со своим Q, и открыть результаты как новые изображения.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Колесо мыши: масштаб. Перетаскивание: панорама.</translation>
     </message>
   </context>
   <context>
@@ -88292,6 +88356,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>Вписать всё изображение в предпросмотр</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Перетаскивание — панорама. Колесо мыши — масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -89891,6 +89959,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Запустить WaveScale Dark Enhancer на всем изображении в фоне и показать результат выше. «Применить к документу» становится доступно, когда есть превью.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Перетаскивание — панорама; колесо мыши — масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -90077,6 +90149,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Записать превью с текущим количеством в изображение одним шагом, который можно отменить, и закрыть. Сначала нажмите «Предпросмотр».</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Перетаскивание — панорама; колесо мыши — масштаб.</translation>
     </message>
   </context>
   <context>
@@ -104787,6 +104863,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Сравнение {0} (слева) с {1} (справа).</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>Слева от красной линии: изображение A. Справа: изображение B.  •  Перетаскивание левой кнопкой: сдвинуть линию  •  Перетаскивание средней кнопкой или Пробел + левая кнопка: панорамирование  •  Колесо мыши: масштаб</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -105396,6 +105476,40 @@ nvidia-smi сообщает: {1}
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>Лицензия выдана: {0}. Открывает окно лицензии, где также можно проверить наличие новых моделей AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Удерживайте Пробел для сравнения.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Фактический размер</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписать</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Вписать в превью</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Уменьшенное превью</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Увеличить</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Уменьшить</translation>
     </message>
   </context>
 </TS>

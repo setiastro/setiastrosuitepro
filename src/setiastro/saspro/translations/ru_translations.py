@@ -26890,3 +26890,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'Нажмите левую кнопку и перетащите в предпросмотре ниже, чтобы нарисовать рамку на пустом небе (без звезд и туманностей), или нажмите «Найти фон», чтобы выбрать ее автоматически. Для панорамирования перетаскивайте средней кнопкой или удерживайте %1 при перетаскивании. Колесо мыши — масштаб. Затем нажмите «Применить нейтрализацию».',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Нажмите и удерживайте (или удерживайте Пробел в предпросмотре), чтобы увидеть оригинал',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'Перетаскивание — панорамирование. Колесо мыши — масштаб. В режиме «Разделение» перетаскивайте круглую ручку разделителя. Удерживайте Пробел, чтобы увидеть оригинал.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Нажмите и удерживайте (или удерживайте Пробел в предпросмотре), чтобы увидеть оригинал',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'Щелкните левой кнопкой по ядру кометы на изображении, чтобы отметить его (зеленый круг); затем клавиши со стрелками сдвигают отметку на полпикселя. Проверьте остальные кадры в списке. Колесо мыши — масштаб.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Щелкните левой кнопкой по ядру кометы, чтобы отметить его в этом кадре; клавиши со стрелками сдвигают отметку на полпикселя. Колесо мыши — масштаб.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Колесо мыши: масштаб. Перетаскивание: панорама.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'Слева от красной линии — эта версия из истории. Справа — текущее изображение.  •  ЛКМ + перетаскивание: сдвиг линии  •  СКМ + перетаскивание или Пробел + ЛКМ + перетаскивание: панорама  •  Колесо мыши: масштаб',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Удерживайте Пробел для сравнения.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'Слева от красной линии: изображение A. Справа: изображение B.  •  Перетаскивание левой кнопкой: сдвинуть линию  •  Перетаскивание средней кнопкой или Пробел + левая кнопка: панорамирование  •  Колесо мыши: масштаб',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'Удерживайте Пробел в предпросмотре, чтобы увидеть базовое изображение.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Живой предпросмотр. Перетаскивание — панорама; колесо мыши — масштаб.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Фактический размер',
+        'Fit': 'Вписать',
+        'Fit to Preview': 'Вписать в превью',
+        'Reduced preview': 'Уменьшенное превью',
+        'Zoom In': 'Увеличить',
+        'Zoom Out': 'Уменьшить',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Колесо мыши: масштаб. Перетаскивание: панорама.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'Перетащите наложение, чтобы переместить его, или пустое место для панорамы. Синяя точка: размер и поворот. Правый клик по наложению: привязать к позиции. Колесо мыши: масштаб.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'На изображении: перетащите наложение, чтобы переместить его (текст: тащите за край; щелкните внутри, чтобы печатать). Перетащите синюю точку, чтобы изменить размер и повернуть. Правый клик по наложению привязывает его к углу, краю или центру. Перетаскивание пустого места — панорама; колесо мыши — масштаб.',
+        'Zoom (Mouse Wheel):': 'Масштаб (колесо мыши):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Перетаскивание — панорама. Колесо мыши — масштаб.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Перетаскивание — панорама; колесо мыши — масштаб.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Перетаскивание — панорама; колесо мыши — масштаб.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'Щелкните левой кнопкой центр ядра кометы на изображении; зеленый круг отметит точку (щелкните снова, чтобы переместить ее), затем нажмите OK. Колесо мыши масштабирует относительно курсора.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

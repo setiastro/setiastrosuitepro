@@ -6534,6 +6534,14 @@ Rilascia direttamente su un'immagine per applicarle senza interfaccia.</translat
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Nessun riquadro campione ancora. Clic sinistro e trascina un riquadro su cielo vuoto in questa anteprima, oppure clicca Trova sfondo. Poi clicca di nuovo Applica neutralizzazione.</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Clic sinistro e trascina sull'anteprima qui sotto per disegnare un riquadro su cielo vuoto (senza stelle né nebulose), oppure clicca Trova sfondo per sceglierne uno automaticamente. Trascina con il tasto centrale, o tieni premuto %1 mentre trascini, per spostare la vista. Usa la rotellina del mouse per lo zoom. Poi clicca Applica neutralizzazione.</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11738,6 +11746,14 @@ ridotta, quindi ciò che vedi è ciò che Applica salverà.</translation>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Trascina per spostare la vista; Ctrl+rotellina per lo zoom. In modalità Divisa, trascina la maniglia rotonda del divisore per spostarlo. Tieni premuto Spazio per vedere l'originale.</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Trascina per spostare la vista. Usa la rotellina del mouse per lo zoom. In modalità Divisa, trascina la maniglia rotonda del divisore per spostarlo. Tieni premuto Spazio per vedere l'originale.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Tieni premuto (o tieni premuto Spazio nell'anteprima) per vedere l'originale</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -13260,6 +13276,10 @@ Ciò che resta ancora luminoso dopo questo è emissione di riga, non continuum.<
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>Usa le immagini senza stelle così come sono; i loro risultati non saranno corretti.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Rotellina del mouse: zoom. Trascina: sposta la vista.</translation>
     </message>
   </context>
   <context>
@@ -23134,6 +23154,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Applica all'immagine come unico passaggio annullabile. La finestra resta aperta e poi segue l'immagine attiva, così puoi applicare le stesse impostazioni a un'altra.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Anteprima in tempo reale. Trascina per spostare la vista; rotellina del mouse per lo zoom.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -29313,6 +29337,18 @@ Alcuni font hanno un'interlinea molto alta (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Ancora niente da fissare. Aggiungi prima un overlay: carica qui un'immagine, aggiungi testo (sezione Testo) o attiva la Scheda tecnica.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Trascina un overlay per spostarlo, o uno spazio vuoto per spostare la vista. Punto blu: ridimensiona e ruota. Clic destro su un overlay: aggancialo a una posizione. Rotellina del mouse: zoom.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>Sull'immagine: trascina un overlay per spostarlo (testo: trascina il suo bordo; fai clic all'interno per digitare). Trascina il punto blu per ridimensionare e ruotare. Clic destro su un overlay per agganciarlo a un angolo, a un bordo o al centro. Trascina uno spazio vuoto per spostare la vista; usa la rotellina del mouse per lo zoom.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Zoom (rotellina del mouse):</translation>
     </message>
   </context>
   <context>
@@ -44010,6 +44046,10 @@ Tieni premuto Ctrl durante il trascinamento per copiare la soluzione astrometric
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Fai prima clic sul nucleo della cometa nell'immagine; un cerchio verde segna il punto.</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Fai clic sinistro sul centro del nucleo della cometa nell'immagine; un cerchio verde segna il punto (fai di nuovo clic per spostarlo), poi fai clic su OK. Usa la rotellina del mouse per lo zoom sul cursore.</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -50064,6 +50104,10 @@ Non viene raccolta alcuna informazione personale — né il tuo nome, né l'emai
       <source>Vertical</source>
       <translation>Verticale</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Tieni premuto (o tieni premuto Spazio nell'anteprima) per vedere l'originale</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -50937,6 +50981,14 @@ Usa [ e ] per ridurre/aumentare la dimensione del pennello.</translation>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Zoom al 100% (un pixel dello schermo per pixel dell'immagine)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Clic sinistro sul nucleo della cometa nell'immagine per segnarlo (cerchio verde); poi i tasti freccia lo spostano di mezzo pixel. Controlla gli altri frame nell'elenco. Usa la rotellina del mouse per lo zoom.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Clic sinistro sul nucleo della cometa per segnarlo in questo frame; i tasti freccia spostano il segno di mezzo pixel. Usa la rotellina del mouse per lo zoom.</translation>
     </message>
   </context>
   <context>
@@ -60694,6 +60746,10 @@ Suggerimento: trascina una selezione multipla direttamente su un'immagine per es
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Schiarisce la visualizzazione di entrambe le immagini. Solo visualizzazione; nessun pixel cambia.</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>A sinistra della linea rossa: questa versione della cronologia. A destra: l'immagine attuale.  •  Clic sinistro + trascina: sposta la linea  •  Clic centrale + trascina, oppure Spazio + clic sinistro + trascina: sposta l'immagine  •  Rotellina del mouse: zoom</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -62333,6 +62389,10 @@ Solo nell'anteprima; il livello mantiene la sua modalità di fusione.</translati
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Altezza del livello come percentuale della sua dimensione originale (100% = invariata).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Tieni premuto Spazio nell'anteprima per vedere l'immagine di base.</translation>
     </message>
   </context>
   <context>
@@ -74074,6 +74134,10 @@ parziali (le riprese del disco intero usano solo il set da 35 MB).</translation>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Esegue la sottrazione a piena risoluzione per ogni filtro, ognuno con il proprio Q, e apre i risultati come nuove immagini.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Rotellina del mouse: zoom. Trascina: sposta la vista.</translation>
     </message>
   </context>
   <context>
@@ -93049,6 +93113,10 @@ Nulla viene tagliato; il bianco resta bianco.</translation>
       <source>Fit the whole image in the preview</source>
       <translation>Adatta l'intera immagine nell'anteprima</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Trascina per spostare la vista. Usa la rotellina del mouse per lo zoom.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -94648,6 +94716,10 @@ Più alto -&gt; più profondo e più lento; oltre 5 raramente aiuta. Predefinito
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Esegui WaveScale Dark Enhancer sull'intera immagine in background e mostra il risultato qui sopra. Applica al documento diventa disponibile quando esiste un'anteprima.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Trascina per spostare la vista; rotellina del mouse per lo zoom.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -94834,6 +94906,10 @@ Più alto -&gt; struttura su scala più ampia migliorata. Predefinito: 5.</trans
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Scrivi l'anteprima, con la Quantità corrente, nell'immagine come un unico passaggio annullabile e chiudi. Fai prima clic su Anteprima.</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Trascina per spostare la vista; rotellina del mouse per lo zoom.</translation>
     </message>
   </context>
   <context>
@@ -109703,6 +109779,10 @@ Marca un alone, lascia che il profilo radiale si stabilizzi e sposta il cursore 
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Confronto di {0} (sinistra) con {1} (destra).</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>A sinistra della linea rossa: Immagine A. A destra: Immagine B.  •  Trascina con il tasto sinistro: sposta la linea  •  Trascina con il tasto centrale o Spazio + tasto sinistro: panoramica  •  Rotellina del mouse: zoom</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -110312,6 +110392,40 @@ Per usare invece la CPU, apri Impostazioni &gt; Preferenze, imposta Preferenza s
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>Licenza intestata a {0}. Apre la finestra della licenza, dove puoi anche cercare nuovi modelli AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Tieni premuto Spazio per confrontare.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Dimensione reale</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Adatta</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Adatta all'anteprima</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Anteprima ridotta</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Ingrandisci</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Riduci</translation>
     </message>
   </context>
 </TS>

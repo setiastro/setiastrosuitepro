@@ -27382,3 +27382,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'انقر بالزر الأيسر واسحب على المعاينة أدناه لرسم مربع فوق سماء فارغة (بلا نجوم أو سدم)، أو انقر «البحث عن الخلفية» لاختيار واحد تلقائيًا. للتحريك، اسحب بالزر الأوسط أو اضغط مع الاستمرار على %1 أثناء السحب. استخدم عجلة الفأرة للتكبير. ثم انقر «تطبيق التحييد».',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'اسحب للتحريك. استخدم عجلة الفأرة للتكبير. في وضع «تقسيم»، اسحب المقبض الدائري للفاصل لتحريكه. اضغط مع الاستمرار على Space لرؤية الأصل.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'انقر بالزر الأيسر على نواة المذنب في الصورة لتعليمها (دائرة خضراء)؛ ثم تحرّكها مفاتيح الأسهم بمقدار نصف بكسل. افحص الإطارات الأخرى في القائمة. استخدم عجلة الفأرة للتكبير.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'انقر بالزر الأيسر على نواة المذنب لتعليمها في هذا الإطار؛ وتحرّك مفاتيح الأسهم العلامة بمقدار نصف بكسل. استخدم عجلة الفأرة للتكبير.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'عجلة الفأرة: تكبير. السحب: تحريك.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'يسار الخط الأحمر: إصدار السجل هذا. اليمين: الصورة الحالية.  •  نقر أيسر + سحب: تحريك الخط  •  نقر أوسط + سحب، أو الضغط مع الاستمرار على Space + نقر أيسر + سحب: تحريك الصورة  •  عجلة الفأرة: تكبير',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'اضغط مع الاستمرار على Space للمقارنة.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  عجلة الفأرة: تكبير/تصغير',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'اضغط مع الاستمرار على Space في المعاينة لرؤية الصورة الأساسية.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'معاينة حية. اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'الحجم الفعلي',
+        'Fit': 'ملاءمة',
+        'Fit to Preview': 'ملاءمة للمعاينة',
+        'Reduced preview': 'معاينة منخفضة الدقة',
+        'Zoom In': 'تكبير',
+        'Zoom Out': 'تصغير',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'عجلة الفأرة: تكبير. السحب: تحريك.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'اسحب تراكباً لتحريكه، أو مساحة فارغة للتحريك. النقطة الزرقاء: تغيير الحجم والتدوير. نقر أيمن على تراكب: إلصاقه بموضع. عجلة الفأرة: تكبير.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'على الصورة: اسحب تراكباً لتحريكه (النص: اسحب حافته؛ وانقر بداخله للكتابة). اسحب النقطة الزرقاء لتغيير الحجم والتدوير. انقر بزر الماوس الأيمن على تراكب لإلصاقه بزاوية أو حافة أو بالمركز. اسحب مساحة فارغة للتحريك؛ واستخدم عجلة الفأرة للتكبير.',
+        'Zoom (Mouse Wheel):': 'التكبير (عجلة الفأرة):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'اسحب للتحريك. استخدم عجلة الفأرة للتكبير.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'انقر بالزر الأيسر على مركز نواة المذنب في الصورة؛ تحدد دائرة خضراء الموضع (انقر مجدداً لنقلها)، ثم انقر «موافق». استخدم عجلة الفأرة للتكبير عند المؤشر.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

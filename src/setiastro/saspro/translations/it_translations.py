@@ -27951,3 +27951,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': "Clic sinistro e trascina sull'anteprima qui sotto per disegnare un riquadro su cielo vuoto (senza stelle né nebulose), oppure clicca Trova sfondo per sceglierne uno automaticamente. Trascina con il tasto centrale, o tieni premuto %1 mentre trascini, per spostare la vista. Usa la rotellina del mouse per lo zoom. Poi clicca Applica neutralizzazione.",
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': "Tieni premuto (o tieni premuto Spazio nell'anteprima) per vedere l'originale",
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": "Trascina per spostare la vista. Usa la rotellina del mouse per lo zoom. In modalità Divisa, trascina la maniglia rotonda del divisore per spostarlo. Tieni premuto Spazio per vedere l'originale.",
+        'Press and hold (or hold Space in the preview) to peek at the original': "Tieni premuto (o tieni premuto Spazio nell'anteprima) per vedere l'originale",
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": "Clic sinistro sul nucleo della cometa nell'immagine per segnarlo (cerchio verde); poi i tasti freccia lo spostano di mezzo pixel. Controlla gli altri frame nell'elenco. Usa la rotellina del mouse per lo zoom.",
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Clic sinistro sul nucleo della cometa per segnarlo in questo frame; i tasti freccia spostano il segno di mezzo pixel. Usa la rotellina del mouse per lo zoom.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Rotellina del mouse: zoom. Trascina: sposta la vista.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': "A sinistra della linea rossa: questa versione della cronologia. A destra: l'immagine attuale.  •  Clic sinistro + trascina: sposta la linea  •  Clic centrale + trascina, oppure Spazio + clic sinistro + trascina: sposta l'immagine  •  Rotellina del mouse: zoom",
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Tieni premuto Spazio per confrontare.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'A sinistra della linea rossa: Immagine A. A destra: Immagine B.  •  Trascina con il tasto sinistro: sposta la linea  •  Trascina con il tasto centrale o Spazio + tasto sinistro: panoramica  •  Rotellina del mouse: zoom',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': "Tieni premuto Spazio nell'anteprima per vedere l'immagine di base.",
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Anteprima in tempo reale. Trascina per spostare la vista; rotellina del mouse per lo zoom.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Dimensione reale',
+        'Fit': 'Adatta',
+        'Fit to Preview': "Adatta all'anteprima",
+        'Reduced preview': 'Anteprima ridotta',
+        'Zoom In': 'Ingrandisci',
+        'Zoom Out': 'Riduci',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Rotellina del mouse: zoom. Trascina: sposta la vista.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'Trascina un overlay per spostarlo, o uno spazio vuoto per spostare la vista. Punto blu: ridimensiona e ruota. Clic destro su un overlay: aggancialo a una posizione. Rotellina del mouse: zoom.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': "Sull'immagine: trascina un overlay per spostarlo (testo: trascina il suo bordo; fai clic all'interno per digitare). Trascina il punto blu per ridimensionare e ruotare. Clic destro su un overlay per agganciarlo a un angolo, a un bordo o al centro. Trascina uno spazio vuoto per spostare la vista; usa la rotellina del mouse per lo zoom.",
+        'Zoom (Mouse Wheel):': 'Zoom (rotellina del mouse):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Trascina per spostare la vista. Usa la rotellina del mouse per lo zoom.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Trascina per spostare la vista; rotellina del mouse per lo zoom.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Trascina per spostare la vista; rotellina del mouse per lo zoom.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": "Fai clic sinistro sul centro del nucleo della cometa nell'immagine; un cerchio verde segna il punto (fai di nuovo clic per spostarlo), poi fai clic su OK. Usa la rotellina del mouse per lo zoom sul cursore.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

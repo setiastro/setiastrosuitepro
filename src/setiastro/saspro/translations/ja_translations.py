@@ -27061,3 +27061,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': '下のプレビュー上で左クリックしてドラッグし、何もない空 (星や星雲がない部分) にボックスを描くか、「背景を検索」をクリックして自動で選択します。中ボタンでドラッグするか、%1 を押しながらドラッグするとパンします。マウスホイールでズームします。その後「中和を適用」をクリックしてください。',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': '押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'ドラッグでパン。マウスホイールでズーム。分割モードでは、分割線の丸いハンドルをドラッグして移動します。スペースキーを押している間は元画像が表示されます。',
+        'Press and hold (or hold Space in the preview) to peek at the original': '押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": '画像上で彗星の核を左クリックしてマークします (緑の円)。その後、矢印キーで半ピクセルずつ動かせます。リストの他のフレームも確認してください。マウスホイールでズームします。',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": '彗星の核を左クリックすると、このフレームでマークします。矢印キーでマークを半ピクセルずつ動かせます。マウスホイールでズームします。',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'マウスホイール: ズーム。ドラッグ: パン。',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': '赤い線の左: この履歴のバージョン。右: 現在の画像。  •  左クリック + ドラッグ: 線を移動  •  中クリック + ドラッグ、または Space を押しながら左クリック + ドラッグ: 画像をパン  •  マウスホイール: ズーム',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'スペースキーを押し続けると比較できます。',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': '赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  マウスホイール: ズーム',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'プレビューでスペースキーを押し続けるとベース画像が表示されます。',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'ライブプレビュー。ドラッグでパン、マウスホイールでズームします。',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': '実際のサイズ',
+        'Fit': 'フィット',
+        'Fit to Preview': 'プレビューに合わせる',
+        'Reduced preview': '縮小プレビュー',
+        'Zoom In': 'ズームイン',
+        'Zoom Out': 'ズームアウト',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'マウスホイール: ズーム。ドラッグ: パン。',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'オーバーレイをドラッグすると移動、空いている場所をドラッグするとパンします。青い点: サイズ変更と回転。オーバーレイを右クリック: 位置に配置。マウスホイール: ズーム。',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': '画像上で: オーバーレイをドラッグすると移動します (テキストは縁をドラッグし、内側をクリックすると入力できます)。青い点をドラッグすると、サイズ変更と回転ができます。オーバーレイを右クリックすると、隅、辺、または中央に配置できます。空いている場所のドラッグでパン、マウスホイールでズームします。',
+        'Zoom (Mouse Wheel):': 'ズーム (マウスホイール):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'ドラッグでパン。マウスホイールでズームします。',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'ドラッグでパン、マウスホイールでズームします。',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'ドラッグでパン、マウスホイールでズームします。',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": '画像上で彗星の核の中心を左クリックします。緑の円がその位置を示します (もう一度クリックすると移動します)。その後 OK をクリックしてください。マウスホイールでカーソル位置をズームします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

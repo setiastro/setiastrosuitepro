@@ -6254,6 +6254,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>अभी कोई नमूना बॉक्स नहीं है। इस पूर्वावलोकन पर खाली आकाश के ऊपर बायाँ-क्लिक करके एक बॉक्स खींचें, या "पृष्ठभूमि खोजें" पर क्लिक करें। फिर "तटस्थीकरण लागू करें" पर दोबारा क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>खाली आकाश (बिना तारों या नीहारिका के) पर एक बॉक्स बनाने के लिए नीचे के पूर्वावलोकन पर बायाँ-क्लिक करके खींचें, या अपने आप चुनने के लिए "पृष्ठभूमि खोजें" पर क्लिक करें। पैन करने के लिए मध्य बटन से खींचें, या खींचते समय %1 दबाए रखें। ज़ूम करने के लिए माउस व्हील का उपयोग करें। फिर "तटस्थीकरण लागू करें" पर क्लिक करें।</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11362,6 +11370,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>पैन के लिए खींचें; ज़ूम के लिए Ctrl+स्क्रॉल। विभाजित मोड में, विभाजक को हिलाने के लिए उसका गोल हैंडल खींचें। मूल देखने के लिए Space दबाए रखें।</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>पैन के लिए खींचें। ज़ूम के लिए माउस व्हील का उपयोग करें। विभाजित मोड में, विभाजक को हिलाने के लिए उसका गोल हैंडल खींचें। मूल देखने के लिए Space दबाए रखें।</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -12840,6 +12856,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>तारारहित छवियों का जैसी हैं वैसी ही उपयोग करता है; उनके परिणाम सही नहीं होंगे।</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
     </message>
   </context>
   <context>
@@ -22266,6 +22286,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>छवि पर पूर्ववत किए जा सकने वाले एक चरण के रूप में लागू करें। संवाद खुला रहता है और फिर सक्रिय छवि का अनुसरण करता है, ताकि आप वही सेटिंग्स किसी दूसरी छवि पर लागू कर सकें।</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>लाइव पूर्वावलोकन। पैन के लिए खींचें; ज़ूम के लिए माउस व्हील।</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -27475,6 +27499,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>चिपकाने के लिए अभी कुछ नहीं है। पहले एक ओवरले जोड़ें: यहाँ एक छवि लोड करें, टेक्स्ट जोड़ें (टेक्स्ट अनुभाग) या तकनीकी कार्ड चालू करें।</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>किसी ओवरले को खिसकाने के लिए उसे खींचें, या पैन करने के लिए खाली जगह। नीला बिंदु: आकार बदलें और घुमाएं। ओवरले पर राइट-क्लिक: किसी स्थिति पर स्नैप करें। माउस व्हील: ज़ूम।</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>छवि पर: किसी ओवरले को खिसकाने के लिए उसे खींचें (टेक्स्ट: उसका किनारा खींचें; टाइप करने के लिए अंदर क्लिक करें)। आकार बदलने और घुमाने के लिए नीला बिंदु खींचें। किसी ओवरले को कोने, किनारे या केंद्र पर स्नैप करने के लिए उस पर राइट-क्लिक करें। पैन करने के लिए खाली जगह खींचें; ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>ज़ूम (माउस व्हील):</translation>
     </message>
   </context>
   <context>
@@ -41905,6 +41941,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>पहले छवि पर धूमकेतु के नाभिक पर क्लिक करें; एक हरा वृत्त स्थान को चिह्नित करता है।</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>छवि पर धूमकेतु के नाभिक के केंद्र पर बायाँ-क्लिक करें; एक हरा वृत्त स्थान को चिह्नित करता है (खिसकाने के लिए फिर से क्लिक करें), फिर ठीक है पर क्लिक करें। कर्सर पर ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -46132,6 +46172,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>लंबवत</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -47005,6 +47049,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>100% पर ज़ूम करें (प्रति छवि पिक्सेल एक स्क्रीन पिक्सेल)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>धूमकेतु के नाभिक को चिह्नित करने (हरा वृत्त) के लिए छवि पर उस पर बायाँ-क्लिक करें; फिर तीर कुंजियाँ उसे आधा पिक्सेल खिसकाती हैं। सूची के अन्य फ़्रेम जाँचें। ज़ूम के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>इस फ़्रेम में धूमकेतु के नाभिक को चिह्नित करने के लिए उस पर बायाँ-क्लिक करें; तीर कुंजियाँ चिह्न को आधा पिक्सेल खिसकाती हैं। ज़ूम के लिए माउस व्हील का उपयोग करें।</translation>
     </message>
   </context>
   <context>
@@ -56692,6 +56744,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>दोनों छवियों का प्रदर्शन चमकीला करें। केवल प्रदर्शन; कोई पिक्सेल नहीं बदलता।</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>लाल रेखा के बाएँ: यह इतिहास संस्करण। दाएँ: वर्तमान छवि।  •  बायाँ-क्लिक + खींचें: रेखा हिलाएँ  •  मध्य-क्लिक + खींचें, या Space दबाकर बायाँ-क्लिक + खींचें: छवि पैन करें  •  माउस व्हील: ज़ूम</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -58331,6 +58387,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>लेयर की ऊँचाई उसके मूल आकार के प्रतिशत के रूप में (100% = अपरिवर्तित)।</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>आधार छवि देखने के लिए पूर्वावलोकन में Space दबाए रखें।</translation>
     </message>
   </context>
   <context>
@@ -70030,6 +70090,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>हर फ़िल्टर के लिए, उसके अपने Q के साथ, पूर्ण रिज़ॉल्यूशन पर घटाव चलाएँ और परिणामों को नई छवियों के रूप में खोलें।</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
     </message>
   </context>
   <context>
@@ -88940,6 +89004,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>पूरी छवि को प्रीव्यू में फ़िट करें</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें। ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -90539,6 +90607,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>पृष्ठभूमि में पूरी छवि पर WaveScale Dark Enhancer चलाएं और परिणाम ऊपर दिखाएं। पूर्वावलोकन बनने के बाद दस्तावेज़ पर लागू करें उपलब्ध होता है।</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -90725,6 +90797,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>वर्तमान मात्रा पर पूर्वावलोकन को छवि में एक पूर्ववत करने योग्य चरण के रूप में लिखें और बंद करें। पहले पूर्वावलोकन पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।</translation>
     </message>
   </context>
   <context>
@@ -105419,6 +105495,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>{0} (बाएँ) की तुलना {1} (दाएँ) से हो रही है।</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  माउस व्हील: ज़ूम</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -106028,6 +106108,40 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>लाइसेंसधारी: {0}। लाइसेंस विंडो खोलता है, जहाँ आप नए AI5 मॉडल भी जाँच सकते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>तुलना के लिए Space दबाए रखें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>वास्तविक आकार</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फ़िट करें</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>पूर्वावलोकन में फिट करें</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>डाउनसैंपल पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
     </message>
   </context>
 </TS>

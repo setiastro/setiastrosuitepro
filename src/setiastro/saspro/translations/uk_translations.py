@@ -27404,3 +27404,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'Затисніть ліву кнопку й перетягніть у перегляді нижче, щоб намалювати прямокутник на порожньому небі (без зірок і туманностей), або натисніть «Знайти фон», щоб вибрати його автоматично. Щоб панорамувати, перетягуйте середньою кнопкою або утримуйте %1 під час перетягування. Коліщатко миші змінює масштаб. Потім натисніть «Застосувати нейтралізацію».',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'Перетягування — панорамування. Коліщатко миші — масштаб. У режимі «Розділення» перетягуйте круглий маркер роздільника, щоб пересунути його. Утримуйте Пробіл, щоб побачити оригінал.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'Клацніть лівою кнопкою ядро комети на зображенні, щоб позначити його (зелене коло); потім клавіші зі стрілками зсувають позначку на пів пікселя. Перевірте інші кадри в списку. Коліщатко миші змінює масштаб.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Клацніть лівою кнопкою ядро комети, щоб позначити його в цьому кадрі; клавіші зі стрілками зсувають позначку на пів пікселя. Коліщатко миші змінює масштаб.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Коліщатко миші: масштаб. Перетягування: панорамування.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'Ліворуч від червоної лінії: ця версія з історії. Праворуч: поточне зображення.  •  Лівий клік + перетягування: рухати лінію  •  Середній клік + перетягування або Пробіл + лівий клік + перетягування: панорамування зображення  •  Коліщатко миші: масштаб',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Утримуйте Пробіл, щоб порівняти.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Коліщатко миші: масштаб',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'Утримуйте Пробіл у перегляді, щоб побачити базове зображення.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Живий перегляд. Перетягування — панорамування; коліщатко миші — масштаб.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Фактичний розмір',
+        'Fit': 'Вписати',
+        'Fit to Preview': 'Вписати в перегляд',
+        'Reduced preview': 'Зменшений перегляд',
+        'Zoom In': 'Збільшити',
+        'Zoom Out': 'Зменшити',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Коліщатко миші: масштаб. Перетягування: панорамування.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': "Перетягніть накладний елемент, щоб перемістити його, або порожнє місце, щоб панорамувати. Синя точка: розмір і поворот. Правий клік по накладному елементу: прив'язати до положення. Коліщатко миші: масштаб.",
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': "На зображенні: перетягніть накладний елемент, щоб перемістити його (текст: тягніть за край; клацніть усередині, щоб друкувати). Тягніть синю точку, щоб змінити розмір і повернути. Правий клік по накладному елементу прив'язує його до кута, краю чи центру. Перетягування порожнього місця панорамує; коліщатко миші змінює масштаб.",
+        'Zoom (Mouse Wheel):': 'Масштаб (коліщатко миші):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Тягніть, щоб панорамувати. Коліщатко миші змінює масштаб.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'Клацніть лівою кнопкою центр ядра комети на зображенні; зелене коло позначить місце (клацніть ще раз, щоб перемістити його), потім натисніть «OK». Коліщатко миші змінює масштаб навколо курсора.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

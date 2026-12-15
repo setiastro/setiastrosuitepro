@@ -27382,3 +27382,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': "Cliquez-glissez avec le bouton gauche sur l'aperçu ci-dessous pour tracer un cadre sur du ciel vide (sans étoiles ni nébuleuse), ou cliquez sur « Trouver le Fond » pour en choisir un automatiquement. Glissez avec le bouton du milieu, ou maintenez %1 en glissant, pour déplacer la vue. Utilisez la molette pour zoomer. Cliquez ensuite sur « Appliquer Neutralisation ».",
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': "Maintenez appuyé (ou maintenez Espace dans l'aperçu) pour voir l'original",
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": "Glissez pour déplacer. Utilisez la molette pour zoomer. En mode « Partagé », faites glisser la poignée ronde du séparateur pour le déplacer. Maintenez Espace pour voir l'original.",
+        'Press and hold (or hold Space in the preview) to peek at the original': "Maintenez appuyé (ou maintenez Espace dans l'aperçu) pour voir l'original",
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": "Clic gauche sur le noyau de la comète dans l'image pour le marquer (cercle vert); les flèches déplacent ensuite la marque d'un demi-pixel. Vérifiez les autres images de la liste. Utilisez la molette pour zoomer.",
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": "Clic gauche sur le noyau de la comète pour le marquer dans cette image; les flèches déplacent la marque d'un demi-pixel. Utilisez la molette pour zoomer.",
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Molette: zoom. Glisser: déplacer.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': "À gauche de la ligne rouge: cette version de l'historique. À droite: l'image actuelle.  •  Clic gauche + glisser: déplacer la ligne  •  Clic milieu + glisser, ou maintenir Espace + clic gauche + glisser: déplacer l'image  •  Molette: zoom",
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Maintenez Espace pour comparer.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'À gauche de la ligne rouge: Image A. À droite: Image B.  •  Glisser avec le bouton gauche: déplacer la ligne  •  Glisser avec le bouton du milieu ou Espace + bouton gauche: panoramique  •  Molette: zoom',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': "Maintenez Espace dans l'aperçu pour voir l'image de base.",
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Aperçu en direct. Glissez pour déplacer; molette pour zoomer.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Taille réelle',
+        'Fit': 'Ajuster',
+        'Fit to Preview': "Ajuster à l'aperçu",
+        'Reduced preview': 'Aperçu réduit',
+        'Zoom In': 'Zoom avant',
+        'Zoom Out': 'Zoom arrière',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Molette: zoom. Glisser: déplacer.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': "Faites glisser une incrustation pour la déplacer, ou un espace vide pour vous déplacer. Point bleu: redimensionner et pivoter. Clic droit sur une incrustation: l'aligner sur une position. Molette: zoom.",
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': "Sur l'image: faites glisser une incrustation pour la déplacer (texte: glissez son bord; cliquez à l'intérieur pour taper). Faites glisser le point bleu pour redimensionner et pivoter. Clic droit sur une incrustation pour l'aligner sur un coin, un bord ou le centre. Faites glisser un espace vide pour vous déplacer; utilisez la molette pour zoomer.",
+        'Zoom (Mouse Wheel):': 'Zoom (Molette):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Glisser pour déplacer. Utilisez la molette pour zoomer.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Glisser pour déplacer; molette pour zoomer.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Glisser pour déplacer; molette pour zoomer.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": "Cliquez avec le bouton gauche sur le centre du noyau de la comète dans l'image; un cercle vert marque l'endroit (cliquez à nouveau pour le déplacer), puis cliquez sur OK. Utilisez la molette pour zoomer sous le curseur.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

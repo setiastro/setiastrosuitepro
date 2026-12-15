@@ -6469,6 +6469,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Прямокутника вибірки ще немає. Намалюйте лівою кнопкою прямокутник на порожньому небі в цьому перегляді або натисніть «Знайти фон». Потім знову натисніть «Застосувати нейтралізацію».</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Затисніть ліву кнопку й перетягніть у перегляді нижче, щоб намалювати прямокутник на порожньому небі (без зірок і туманностей), або натисніть «Знайти фон», щоб вибрати його автоматично. Щоб панорамувати, перетягуйте середньою кнопкою або утримуйте %1 під час перетягування. Коліщатко миші змінює масштаб. Потім натисніть «Застосувати нейтралізацію».</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11705,6 +11713,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Перетягування — панорамування; Ctrl+прокрутка — масштаб. У режимі «Розділення» перетягуйте круглий маркер роздільника, щоб пересунути його. Утримуйте Пробіл, щоб побачити оригінал.</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Перетягування — панорамування. Коліщатко миші — масштаб. У режимі «Розділення» перетягуйте круглий маркер роздільника, щоб пересунути його. Утримуйте Пробіл, щоб побачити оригінал.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -13290,6 +13306,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>Використовує беззоряні зображення як є; їхні результати будуть хибними.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Коліщатко миші: масштаб. Перетягування: панорамування.</translation>
     </message>
   </context>
   <context>
@@ -24280,6 +24300,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Застосувати до зображення одним кроком, який можна скасувати. Діалог залишається відкритим і далі стежить за активним зображенням, тож ті самі налаштування можна застосувати до іншого.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Живий перегляд. Перетягування — панорамування; коліщатко миші — масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -30458,6 +30482,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Поки нічого закріплювати. Спершу додайте накладний елемент: завантажте тут зображення, додайте текст (розділ «Текст») або увімкніть «Технічну картку».</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Перетягніть накладний елемент, щоб перемістити його, або порожнє місце, щоб панорамувати. Синя точка: розмір і поворот. Правий клік по накладному елементу: прив'язати до положення. Коліщатко миші: масштаб.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>На зображенні: перетягніть накладний елемент, щоб перемістити його (текст: тягніть за край; клацніть усередині, щоб друкувати). Тягніть синю точку, щоб змінити розмір і повернути. Правий клік по накладному елементу прив'язує його до кута, краю чи центру. Перетягування порожнього місця панорамує; коліщатко миші змінює масштаб.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Масштаб (коліщатко миші):</translation>
     </message>
   </context>
   <context>
@@ -43005,6 +43041,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Спершу клацніть ядро комети на зображенні; зелене коло позначить місце.</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Клацніть лівою кнопкою центр ядра комети на зображенні; зелене коло позначить місце (клацніть ще раз, щоб перемістити його), потім натисніть «OK». Коліщатко миші змінює масштаб навколо курсора.</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -47168,6 +47208,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>Вертикально</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -48041,6 +48085,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Масштаб 100% (один піксель екрана на піксель зображення)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Клацніть лівою кнопкою ядро комети на зображенні, щоб позначити його (зелене коло); потім клавіші зі стрілками зсувають позначку на пів пікселя. Перевірте інші кадри в списку. Коліщатко миші змінює масштаб.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Клацніть лівою кнопкою ядро комети, щоб позначити його в цьому кадрі; клавіші зі стрілками зсувають позначку на пів пікселя. Коліщатко миші змінює масштаб.</translation>
     </message>
   </context>
   <context>
@@ -57798,6 +57850,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Освітлити відображення обох зображень. Лише відображення; пікселі не змінюються.</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: ця версія з історії. Праворуч: поточне зображення.  •  Лівий клік + перетягування: рухати лінію  •  Середній клік + перетягування або Пробіл + лівий клік + перетягування: панорамування зображення  •  Коліщатко миші: масштаб</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -59437,6 +59493,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Висота шару у відсотках від початкового розміру (100% = без змін).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Утримуйте Пробіл у перегляді, щоб побачити базове зображення.</translation>
     </message>
   </context>
   <context>
@@ -71178,6 +71238,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Виконати віднімання в повній роздільності для кожного фільтра, кожен із власним Q, і відкрити результати як нові зображення.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Коліщатко миші: масштаб. Перетягування: панорамування.</translation>
     </message>
   </context>
   <context>
@@ -90199,6 +90263,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>Вписати все зображення в попередній перегляд</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати. Коліщатко миші змінює масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -91798,6 +91866,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Запустити WaveScale Dark Enhancer на всьому зображенні у фоновому режимі й показати результат вище. «Застосувати до документа» стає доступним, щойно з'явиться перегляд.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -91984,6 +92056,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Записати перегляд із поточною «Сила» в зображення одним кроком, який можна скасувати, і закрити. Спершу натисніть «Попередній перегляд».</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.</translation>
     </message>
   </context>
   <context>
@@ -106853,6 +106929,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>Порівняння {0} (ліворуч) з {1} (праворуч).</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Коліщатко миші: масштаб</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -107462,6 +107542,40 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>Ліцензію видано: {0}. Відкриває вікно ліцензії, де також можна перевірити наявність нових моделей AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Утримуйте Пробіл, щоб порівняти.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Фактичний розмір</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Вписати в перегляд</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Зменшений перегляд</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
     </message>
   </context>
 </TS>

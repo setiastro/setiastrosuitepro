@@ -6500,6 +6500,14 @@ Drop directly on an image to apply them headlessly.</source>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>لا يوجد مربع عينة بعد. انقر بالزر الأيسر واسحب مربعًا فوق سماء فارغة في هذه المعاينة، أو انقر «البحث عن الخلفية». ثم انقر «تطبيق التحييد» مرة أخرى.</translation>
     </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>انقر بالزر الأيسر واسحب على المعاينة أدناه لرسم مربع فوق سماء فارغة (بلا نجوم أو سدم)، أو انقر «البحث عن الخلفية» لاختيار واحد تلقائيًا. للتحريك، اسحب بالزر الأوسط أو اضغط مع الاستمرار على %1 أثناء السحب. استخدم عجلة الفأرة للتكبير. ثم انقر «تطبيق التحييد».</translation>
+    </message>
   </context>
   <context>
     <name>BatchConvertDialog</name>
@@ -11298,6 +11306,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>اسحب للتحريك؛ Ctrl+التمرير للتكبير. في وضع «تقسيم»، اسحب المقبض الدائري للفاصل لتحريكه. اضغط مع الاستمرار على Space لرؤية الأصل.</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>اسحب للتحريك. استخدم عجلة الفأرة للتكبير. في وضع «تقسيم»، اسحب المقبض الدائري للفاصل لتحريكه. اضغط مع الاستمرار على Space لرؤية الأصل.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheet</name>
@@ -12776,6 +12792,10 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Uses the starless images as they are; their results will not be right.</source>
       <translation>يستخدم الصور بدون نجوم كما هي؛ ولن تكون نتائجها صحيحة.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>عجلة الفأرة: تكبير. السحب: تحريك.</translation>
     </message>
   </context>
   <context>
@@ -22202,6 +22222,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>التطبيق على الصورة كخطوة واحدة قابلة للتراجع. تبقى النافذة مفتوحة ثم تتبع الصورة النشطة، لتتمكن من تطبيق الإعدادات نفسها على صورة أخرى.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>معاينة حية. اسحب للتحريك؛ وعجلة الفأرة للتكبير.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -27411,6 +27435,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>لا يوجد ما يُثبَّت بعد. أضف تراكباً أولاً: حمّل صورة هنا، أو أضف نصاً (قسم النص)، أو فعّل البطاقة التقنية.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>اسحب تراكباً لتحريكه، أو مساحة فارغة للتحريك. النقطة الزرقاء: تغيير الحجم والتدوير. نقر أيمن على تراكب: إلصاقه بموضع. عجلة الفأرة: تكبير.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>على الصورة: اسحب تراكباً لتحريكه (النص: اسحب حافته؛ وانقر بداخله للكتابة). اسحب النقطة الزرقاء لتغيير الحجم والتدوير. انقر بزر الماوس الأيمن على تراكب لإلصاقه بزاوية أو حافة أو بالمركز. اسحب مساحة فارغة للتحريك؛ واستخدم عجلة الفأرة للتكبير.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>التكبير (عجلة الفأرة):</translation>
     </message>
   </context>
   <context>
@@ -43131,6 +43167,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>انقر نواة المذنب على الصورة أولاً؛ تحدد دائرة خضراء الموضع.</translation>
     </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>انقر بالزر الأيسر على مركز نواة المذنب في الصورة؛ تحدد دائرة خضراء الموضع (انقر مجدداً لنقلها)، ثم انقر «موافق». استخدم عجلة الفأرة للتكبير عند المؤشر.</translation>
+    </message>
   </context>
   <context>
     <name>_SolveStatusPopup</name>
@@ -47338,6 +47378,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>عمودي</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -48211,6 +48255,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>تكبير إلى 100% (بكسل شاشة واحد لكل بكسل صورة)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>انقر بالزر الأيسر على نواة المذنب في الصورة لتعليمها (دائرة خضراء)؛ ثم تحرّكها مفاتيح الأسهم بمقدار نصف بكسل. افحص الإطارات الأخرى في القائمة. استخدم عجلة الفأرة للتكبير.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>انقر بالزر الأيسر على نواة المذنب لتعليمها في هذا الإطار؛ وتحرّك مفاتيح الأسهم العلامة بمقدار نصف بكسل. استخدم عجلة الفأرة للتكبير.</translation>
     </message>
   </context>
   <context>
@@ -57864,6 +57916,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>تفتيح عرض الصورتين. للعرض فقط؛ لا تتغير أي بكسلات.</translation>
     </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>يسار الخط الأحمر: إصدار السجل هذا. اليمين: الصورة الحالية.  •  نقر أيسر + سحب: تحريك الخط  •  نقر أوسط + سحب، أو الضغط مع الاستمرار على Space + نقر أيسر + سحب: تحريك الصورة  •  عجلة الفأرة: تكبير</translation>
+    </message>
   </context>
   <context>
     <name>HorizonEditorDialog</name>
@@ -59499,6 +59555,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>ارتفاع الطبقة كنسبة مئوية من حجمها الأصلي (100% = دون تغيير).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>اضغط مع الاستمرار على Space في المعاينة لرؤية الصورة الأساسية.</translation>
     </message>
   </context>
   <context>
@@ -71174,6 +71234,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>تشغيل الطرح بالدقة الكاملة لكل مرشح، كلٌّ بقيمة Q الخاصة به، وفتح النتائج كصور جديدة.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>عجلة الفأرة: تكبير. السحب: تحريك.</translation>
     </message>
   </context>
   <context>
@@ -90058,6 +90122,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>ملاءمة الصورة كاملة في المعاينة</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>اسحب للتحريك. استخدم عجلة الفأرة للتكبير.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -91657,6 +91725,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>تشغيل WaveScale Dark Enhancer على الصورة كاملة في الخلفية وعرض النتيجة أعلاه. يصبح «تطبيق على المستند» متاحاً بعد وجود معاينة.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>اسحب للتحريك؛ وعجلة الفأرة للتكبير.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -91843,6 +91915,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>كتابة المعاينة، بالمقدار الحالي، في الصورة كخطوة واحدة قابلة للتراجع والإغلاق. انقر «معاينة» أولاً.</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>اسحب للتحريك؛ وعجلة الفأرة للتكبير.</translation>
     </message>
   </context>
   <context>
@@ -106537,6 +106613,10 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>Comparing {0} (left) with {1} (right).</source>
       <translation>مقارنة {0} (يسارًا) مع {1} (يمينًا).</translation>
     </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  عجلة الفأرة: تكبير/تصغير</translation>
+    </message>
   </context>
   <context>
     <name>AccelInstaller</name>
@@ -107146,6 +107226,40 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
       <translation>صاحب الترخيص: {0}. يفتح نافذة الترخيص، حيث يمكنك أيضًا التحقق من وجود نماذج AI5 جديدة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>اضغط مع الاستمرار على Space للمقارنة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>الحجم الفعلي</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>ملاءمة</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>ملاءمة للمعاينة</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>معاينة منخفضة الدقة</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>تكبير</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>تصغير</translation>
     </message>
   </context>
 </TS>

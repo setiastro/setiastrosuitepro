@@ -27094,3 +27094,72 @@ _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Strg',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'Ziehen Sie mit gedrückter linker Maustaste in der Vorschau unten einen Rahmen über leeren Himmel (ohne Sterne oder Nebel) oder klicken Sie auf „Hintergrund finden“, um automatisch einen zu wählen. Zum Verschieben der Ansicht mit der mittleren Maustaste ziehen oder beim Ziehen %1 gedrückt halten. Mit dem Mausrad zoomen. Klicken Sie dann auf „Neutralisierung anwenden“.',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Gedrückt halten (oder in der Vorschau die Leertaste halten), um das Original zu sehen',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'Ziehen zum Verschieben. Mit dem Mausrad zoomen. Im Modus „Geteilt“ den runden Griff der Trennlinie ziehen, um sie zu verschieben. Leertaste halten, um das Original zu sehen.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Gedrückt halten (oder in der Vorschau die Leertaste halten), um das Original zu sehen',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'Linksklick auf den Kern des Kometen im Bild markiert ihn (grüner Kreis); danach verschieben die Pfeiltasten ihn um einen halben Pixel. Prüfen Sie die anderen Frames in der Liste. Mit dem Mausrad zoomen.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Linksklick auf den Kern des Kometen markiert ihn in diesem Frame; die Pfeiltasten verschieben die Markierung um einen halben Pixel. Mit dem Mausrad zoomen.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Mausrad: Zoomen. Ziehen: Verschieben.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'Links der roten Linie: diese Version aus dem Verlauf. Rechts: das aktuelle Bild.  •  Linksklick + Ziehen: Linie verschieben  •  Mittelklick + Ziehen oder Leertaste + Linksklick + Ziehen: Bild verschieben  •  Mausrad: Zoomen',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Zum Vergleichen die Leertaste halten.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'Links der roten Linie: Bild A. Rechts: Bild B.  •  Mit links ziehen: Linie verschieben  •  Mit Mitteltaste ziehen oder Leertaste + links ziehen: Ansicht verschieben  •  Mausrad: zoomen',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'Halten Sie in der Vorschau die Leertaste, um das Basisbild zu sehen.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Live-Vorschau. Ziehen zum Verschieben; Mausrad zum Zoomen.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Originalgröße',
+        'Fit': 'Einpassen',
+        'Fit to Preview': 'An Vorschau anpassen',
+        'Reduced preview': 'Verkleinerte Vorschau',
+        'Zoom In': 'Vergrößern',
+        'Zoom Out': 'Verkleinern',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Mausrad: Zoomen. Ziehen: Verschieben.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'Ein Overlay ziehen, um es zu verschieben, oder eine leere Stelle, um zu schwenken. Blauer Punkt: Größe ändern und drehen. Rechtsklick auf ein Overlay: an einer Position einrasten. Mausrad: zoomen.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'Auf dem Bild: Ziehen Sie ein Overlay, um es zu verschieben (Text: am Rand ziehen; hineinklicken, um zu tippen). Ziehen Sie den blauen Punkt, um Größe und Drehung zu ändern. Rechtsklick auf ein Overlay setzt es an eine Ecke, einen Rand oder in die Mitte. Ziehen auf einer leeren Stelle schwenkt; mit dem Mausrad zoomen.',
+        'Zoom (Mouse Wheel):': 'Zoom (Mausrad):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Ziehen zum Schwenken. Mit dem Mausrad zoomen.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Ziehen zum Schwenken; Mausrad zum Zoomen.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Ziehen zum Schwenken; Mausrad zum Zoomen.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'Klicken Sie mit links im Bild auf die Mitte des Kometenkerns; ein grüner Kreis markiert die Stelle (erneut klicken, um ihn zu verschieben), und klicken Sie dann auf OK. Mit dem Mausrad am Cursor zoomen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
