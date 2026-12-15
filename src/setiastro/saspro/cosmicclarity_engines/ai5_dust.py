@@ -28,13 +28,15 @@ numpy and OpenCV at import; torch only when a net is built or run.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import time
 
 import cv2
 import numpy as np
 
-from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
+                                                                    mps_fallback, mps_verify)
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 DUST_MODEL = "dust_AI5.pth"                          # the released model (ai5_license)
@@ -215,9 +217,12 @@ def _raw_map(torch, net, Ls, med, sig, flips=True, flip_agree=None):
     x = np_to_torch(encode_in(Ls, med, sig), torch=torch)[None, None].to(dev)         # DLPack: see runtime_torch
     H, W = x.shape[-2:]
     acc = torch.zeros_like(x, dtype=torch.float32)
+    if dev.type == "mps":                                # once per session: a corner of the frame on the CPU too
+        mps_verify(torch, net, (x[..., :256, :256],), ("dust", "net"))
     each = []
     todo = list(zip(FLIPS, SHIFTS)) if flips else [((), (0, 0))]
-    with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
+    # the context is made for CUDA only: torch before 2.5 rejects torch.autocast("mps") even when disabled
+    with (torch.autocast("cuda", dtype=torch.float16) if dev.type == "cuda" else contextlib.nullcontext()):
         for fl, (dy, dx) in todo:
             xp = torch.nn.functional.pad(x, (dx, 16 - dx, dy, 16 - dy), mode="reflect") if flips else x
             o = net(torch.flip(xp, fl) if fl else xp).float()
@@ -448,6 +453,7 @@ def correct(L, p, mode="divide"):
 
 
 # ----------------------------------------------------------------------------- the whole run
+@mps_fallback
 def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, status=None):
     """AI5 Dust and Donut Remover on an image, channel by channel (predict: shrink to the working width, noise units,
     the net's map averaged over four flips and kept only where all four see the patch, and only where three working
@@ -471,7 +477,7 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     t0 = time.time()
     strength, mode, agree, width = opts
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
-    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.nan_to_num(np.asarray(img, np.float32), nan=0.0, posinf=0.0, neginf=0.0)
     mono = a.ndim == 2 or a.shape[2] == 1
     chans = [a.reshape(a.shape[0], a.shape[1])] if mono else [a[..., c] for c in range(min(a.shape[2], 3))]
@@ -520,6 +526,7 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
         del net
         if dev.type == "cuda":
             torch.cuda.empty_cache()
+        mps_empty_cache(torch, dev)
     say("finish")
     if mono:
         out, dmap = outs[0].reshape(a.shape), maps[0].reshape(a.shape)

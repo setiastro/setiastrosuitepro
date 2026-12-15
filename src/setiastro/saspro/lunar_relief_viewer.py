@@ -1986,6 +1986,11 @@ async function saveStill() {
 // outside the page is needed. With a file picker (Chrome, Edge) the video streams to disk:
 // the samples first, the index after them, then the sample box's size is patched in.
 // Other browsers build it in memory and download it.
+// Safari 27.0 (macOS 27) takes about 7 frames into its H.264 High or Main encoder, then
+// the encoder stops answering: no output, the queue never drains, flush never returns
+// (fixed upstream in WebKit PR 74602, not yet shipped; Baseline and VP9 are fine). A queue that stops moving counts as a
+// stall: the video starts again with the next plan that isn't High or Main, and plans
+// that stalled are skipped for the rest of the page's life.
 const VBPP = { avc: 0.2, vp9: 0.14 };           // bits per pixel per frame: about 12 Mbit/s at 1080p30
 const canVideo = () => typeof window.VideoEncoder === "function" && typeof window.VideoFrame === "function";
 const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(0.1, b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + " MB");
@@ -2010,14 +2015,15 @@ function vp9Level(w, h, fps) {
 function codecPlans(w, h, fps) {                 // in order of preference
   const px = w * h * fps, out = [], lv = avcLevel(w, h, fps), vl = vp9Level(w, h, fps);
   if (lv) for (const [p, c, name] of [[0x64, 0x00, "H.264 High"], [0x4D, 0x40, "H.264 Main"], [0x42, 0xE0, "H.264 Baseline"]])
-    out.push({ kind: "avc", name, cfg: { codec: "avc1." + hex2(p) + hex2(c) + hex2(lv), avc: { format: "avc" },
-                                         bitrate: Math.round(px * VBPP.avc) } });
+    out.push({ kind: "avc", name, reorder: p !== 0x42,   // High and Main may reorder frames; Baseline never does
+               cfg: { codec: "avc1." + hex2(p) + hex2(c) + hex2(lv), avc: { format: "avc" }, bitrate: Math.round(px * VBPP.avc) } });
   out.push({ kind: "vp9", name: "VP9", level: vl, cfg: { codec: "vp09.00." + String(vl).padStart(2, "0") + ".08",
                                                          bitrate: Math.round(px * VBPP.vp9) } });
   for (const o of out) Object.assign(o.cfg, { width: w, height: h, framerate: fps, bitrateMode: "variable", latencyMode: "quality" });
   return out;
 }
-const vAsk = new Map(), vKnown = new Map();
+const vAsk = new Map(), vKnown = new Map(), vStalled = new Set();
+const unstalled = (plans) => plans.filter((p) => !vStalled.has(p.name));   // by name: the level changes with the size
 function videoSupport(w, h, fps) {               // the plans this browser says it can encode (cached)
   const key = w + "x" + h + "@" + fps;
   if (!vAsk.has(key)) vAsk.set(key, (async () => {
@@ -2029,11 +2035,11 @@ function videoSupport(w, h, fps) {               // the plans this browser says 
     vKnown.set(key, ok);
     return ok;
   })());
-  return vAsk.get(key);
+  return vAsk.get(key).then(unstalled);
 }
 function videoKnown(w, h, fps) {                 // for the info line: null until the browser has answered
   const key = w + "x" + h + "@" + fps;
-  if (vKnown.has(key)) return vKnown.get(key);
+  if (vKnown.has(key)) return unstalled(vKnown.get(key));
   videoSupport(w, h, fps).then(() => { if (AN.fmt === "mp4") info(); });
   return null;
 }
@@ -2135,7 +2141,8 @@ function mp4File(sink, w, h, fps, plan) {
         }
       }
       if (!cfg) { err = new Error("the video encoder sent no stream header"); return; }
-      if (!(chunk.timestamp > lastTs)) { err = new Error("the video encoder sent frames out of order"); return; }
+      if (!(chunk.timestamp > lastTs)) {
+        err = Object.assign(new Error("the video encoder sent frames out of order"), { reordered: true }); return; }
       lastTs = chunk.timestamp;
       const u8 = new Uint8Array(chunk.byteLength); chunk.copyTo(u8);
       if (chunk.type === "key") keys.push(sizes.length + 1);
@@ -2152,6 +2159,7 @@ function mp4File(sink, w, h, fps, plan) {
       await sink.close();
     },
     async abort() { try { await q; } catch (e) { /* ignored */ } try { await sink.abort(); } catch (e) { /* ignored */ } },
+    async reset() { await q; await sink.reset(); },   // empty the file for a fresh start (q never rejects)
   };
 }
 async function openVideoSink(name, est) {        // must be the click's first await (saving needs the click)
@@ -2161,6 +2169,7 @@ async function openVideoSink(name, est) {        // must be the click's first aw
     const ws = await fh.createWritable();
     return { where: "“" + fh.name + "”", write: (u8) => ws.write(u8),
              patch: (at, u8) => ws.write({ type: "write", position: at, data: u8 }),
+             reset: () => ws.truncate(0),        // also moves the write position back to 0
              close: () => ws.close(), abort: () => ws.abort() };
   }
   if (est > 1.5e9 && !confirm(`This browser keeps the video in memory until it is finished (about ${fmtBytes(est)}), then ` +
@@ -2172,7 +2181,21 @@ async function openVideoSink(name, est) {        // must be the click's first aw
              for (let i = 0; i < parts.length; o += parts[i].length, i++) if (o === at && parts[i].length === u8.length) { parts[i] = u8; return; }
              throw new Error("could not finish the file");
            },
+           reset: async () => { parts.length = 0; },
            close: async () => download(new Blob(parts, { type: "video/mp4" }), name), abort: async () => { parts.length = 0; } };
+}
+// polls done() while the encoder keeps moving; false if neither its queue nor its output
+// changed for stallMs (time while the page is hidden or the computer sleeps doesn't count)
+async function encoderWait(enc, outs, stallMs, done) {
+  let sig = enc.encodeQueueSize + "/" + outs(), since = performance.now(), last = since;
+  while (!done()) {
+    await new Promise((r) => setTimeout(r, 2));
+    const now = performance.now(), s = enc.encodeQueueSize + "/" + outs();
+    if (s !== sig || document.hidden || now - last > 1000) { sig = s; since = now; }
+    else if (now - since > stallMs) return false;
+    last = now;
+  }
+  return true;
 }
 async function renderVideo() {
   if (AN.busy || AN.keys.length < 2) return;
@@ -2186,42 +2209,82 @@ async function renderVideo() {
     return;
   }
   if (!sink) return;
-  const gr = guideRect(), k = gr.k, lw = h / gr.h, ls = legendScale(w, h), t0 = performance.now(), gop = fps;   // a keyframe every second
+  const gr = guideRect(), k = gr.k, lw = h / gr.h, ls = legendScale(w, h), gop = fps;   // a keyframe every second
   AN.busy = true; AN.stop = false;
   showBox("Rendering a " + L.toFixed(1) + " s video", "Starting…", 0, true);
-  let enc = null, plan = null, mux = null, err = null, encErr = null;
+  let enc = null, plan = null, mux = null, err = null, encErr = null, outs = 0, stallMs = 5000, swap = "", t0 = performance.now();
+  const tAll = t0;                              // t0 restarts with the video; the time taken does not
+  const shut = () => { try { if (enc && enc.state !== "closed") enc.close(); } catch (e) { /* already closed */ } enc = null; };
+  const flushed = async () => {                  // false if the encoder stops answering
+    let fin = false, fe = null;
+    enc.flush().then(() => { fin = true; }, (e) => { fe = e; fin = true; });
+    if (!(await encoderWait(enc, () => outs, stallMs, () => fin || !!encErr))) return false;
+    if (fe) throw fe;
+    return true;
+  };
   try {
-    const plans = await videoSupport(w, h, fps);
+    let plans = await videoSupport(w, h, fps);
     if (!plans.length) throw new Error(`this browser cannot encode a ${w} × ${h} video; choose a smaller size, or PNG frames`);
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), px8 = new Uint8Array(img.data.buffer);
-    for (let f = 0; f < N && !AN.stop; f++) {
-      AN.t = N > 1 ? L * f / (N - 1) : 0;
-      applyPose(poseAt(AN.t));
-      drawOut(w, h, Math.tan(cam.fov / 2) * k, px8, lw);
-      ctx.putImageData(img, 0, 0);
-      burnLegend(ctx, w, h, ls);
-      const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+    for (;;) {                                   // runs again only if H.264 High or Main fails as in Safari 27
+      let why = "";
+      t0 = performance.now();
       try {
-        if (!enc) {
-          const s = await startEncoder(plans, vf, (e) => { encErr = encErr || e; });
-          enc = s.enc; plan = s.plan; mux = mp4File(sink, w, h, fps, plan);
-          s.feed((ch, md) => mux.add(ch, md));
-        } else enc.encode(vf, { keyFrame: f % gop === 0 });
-      } finally { vf.close(); }
-      while (enc.encodeQueueSize > 2 && !encErr) await new Promise((r) => setTimeout(r, 2));
-      if (encErr) throw encErr;
-      await mux.drain(64 << 20);
-      render(); showTime(); syncFov();
-      const per = (performance.now() - t0) / 1000 / (f + 1);
-      $("rtext").textContent = `Frame ${f + 1} of ${N} · ${w} × ${h} · ${plan.name} · about ${fmtDur(per * (N - f - 1))} left`;
-      $("rbar").firstElementChild.style.width = (100 * (f + 1) / N).toFixed(1) + "%";
-      await new Promise((r) => setTimeout(r, 0));
+        for (let f = 0; f < N && !AN.stop; f++) {
+          AN.t = N > 1 ? L * f / (N - 1) : 0;
+          applyPose(poseAt(AN.t));
+          drawOut(w, h, Math.tan(cam.fov / 2) * k, px8, lw);
+          ctx.putImageData(img, 0, 0);
+          burnLegend(ctx, w, h, ls);
+          const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+          try {
+            if (!enc) {
+              const ts = performance.now(), s = await startEncoder(plans, vf, (e) => { encErr = encErr || e; });
+              const m = mp4File(sink, w, h, fps, s.plan);
+              enc = s.enc; plan = s.plan; mux = m; outs = 0;
+              s.feed((ch, md) => { outs++; m.add(ch, md); });
+              stallMs = Math.max(5000, 20 * (performance.now() - ts));   // 20 first frames, which include starting up
+            } else enc.encode(vf, { keyFrame: f % gop === 0 });
+          } finally { vf.close(); }
+          if (!(await encoderWait(enc, () => outs, stallMs, () => enc.encodeQueueSize <= 2 || !!encErr))) { why = "stall"; break; }
+          if (encErr) throw encErr;
+          await mux.drain(64 << 20);
+          render(); showTime(); syncFov();
+          const per = (performance.now() - t0) / 1000 / (f + 1);
+          $("rtext").textContent = `Frame ${f + 1} of ${N} · ${w} × ${h} · ${plan.name} · about ${fmtDur(per * (N - f - 1))} left`;
+          $("rbar").firstElementChild.style.width = (100 * (f + 1) / N).toFixed(1) + "%";
+          await new Promise((r) => setTimeout(r, 0));
+        }
+        if (!why && enc && !encErr) {            // done or cancelled: what was already sent still goes into the file
+          if (!(await flushed())) why = "stall";
+          else { await mux.drain(0); shut(); }
+        }
+      } catch (e) {
+        if (!(e && e.reordered && plan && plan.reorder)) throw e;
+        why = "reorder";
+      }
+      if (!why) break;
+      const bad = plan, what = why === "stall" ? "stopped answering" : "sent frames out of order";
+      shut();
+      for (const p of plans) if (p === bad || (bad.reorder && p.reorder)) vStalled.add(p.name);
+      plans = plans.filter((p) => !vStalled.has(p.name));
+      console.warn(`Lunar Relief video: the ${bad.name} encoder ${what}` + (plans.length && !AN.stop ? `; starting again with ${plans[0].name}` : ""));
+      if (AN.stop || !plans.length) {
+        await mux.abort(); mux = null;
+        if (AN.stop) break;
+        throw new Error(`the browser's ${bad.name} video encoder ${what}; render PNG or JPEG frames instead`);
+      }
+      await mux.reset(); mux = null; plan = null; encErr = null;
+      swap = `This browser's ${bad.name} encoder ${what}, so ${plans[0].name} was used.`;
+      $("rtext").textContent = `The ${bad.name} encoder ${what}. Starting again with ${plans[0].name}…`;
+      $("rbar").firstElementChild.style.width = "0%";
     }
   } catch (e) { err = e; }
-  if (enc) {                                     // what was already sent still goes into the file
-    try { if (!encErr && enc.state === "configured") await enc.flush(); } catch (e) { err = err || e; }
-    try { if (enc.state !== "closed") enc.close(); } catch (e) { /* already closed */ }
+  if (enc) {                                     // after an error, what was already sent still goes into the file
+    try { if (!encErr && enc.state === "configured" && !(await flushed())) err = err || new Error("the video encoder stopped answering"); }
+    catch (e) { err = err || e; }
+    shut();
   }
   if (encErr) err = err || encErr;
   let saved = false;
@@ -2232,14 +2295,14 @@ async function renderVideo() {
   else { try { await sink.abort(); } catch (e) { /* nothing written */ } }
   AN.busy = false;
   render();
-  const took = fmtDur((performance.now() - t0) / 1000);
+  const took = fmtDur((performance.now() - tAll) / 1000);
   const nf = saved ? mux.count : 0;
   const part = saved ? ` The first ${(nf / fps).toFixed(1)} s (${nf} frame${nf === 1 ? "" : "s"}, ${fmtBytes(mux.bytes)}) ` +
                        `${nf === 1 ? "was" : "were"} saved to ${sink.where}.` : " No video was saved.";
   if (err) showBox("Rendering stopped", `${err.message || err}.` + part, 0, false);
   else if (AN.stop) showBox("Cancelled", part.trim(), 0, false);
   else showBox("Done", `A ${L.toFixed(1)} s video (${w} × ${h}, ${fps} fps, ${plan.name}, ${fmtBytes(mux.bytes)}) was saved to ` +
-               `${sink.where} in ${took}.`, 1, false);
+               `${sink.where} in ${took}.` + (swap ? " " + swap : ""), 1, false);
 }
 
 // ---- animation: saved paths (Moon-fixed, so a path also fits another image of the same area)

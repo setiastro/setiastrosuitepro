@@ -31,8 +31,9 @@ run_stage(stage, img, preset) runs one of them from a Cosmic Clarity preset's ke
 script's), after checking that the licence and the models it needs are on this computer.
 
 Devices: CUDA; on a Windows computer without it, the released nets' ONNX twins on ONNX Runtime with DirectML
-(ai5_onnx: AMD and Intel cards, as AI4 does there; the Dust net stays on the CPU); else the CPU. Apple's and
-Intel's PyTorch backends are not used until they have been tested with these networks.
+(ai5_onnx: AMD and Intel cards, as AI4 does there; the Dust net stays on the CPU); on an Apple Silicon Mac
+Apple's GPU (MPS, from 2.3.0.post2: _backend_guard.ai5_device, with a first-tile check against the CPU and a
+rerun on the CPU if MPS fails); else the CPU. Intel's PyTorch backend (XPU) is not used.
 numpy at import; torch, OpenCV, the engines (and, for Dark Star, remove_stars' two padding helpers) only when
 something runs.
 """
@@ -47,7 +48,8 @@ import time
 
 import numpy as np
 
-from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
+                                                                    mps_fallback, mps_verify)
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
@@ -91,6 +93,17 @@ CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
 # with n6 the 512 px tile is the worst size. When AI5 Denoise moves into the Cosmic Clarity dialog it must ignore
 # that dialog's Chunk Size combo and use this tiling.
 DN_TILE_GPU, DN_TILE_CPU = 1024, 2048
+DN_CPU_NEED_GB = 10.0       # free memory for 2048 px CPU tiles: one takes 6.5 GB (measured), a 1024 px one 2.2
+
+
+def _dn_cpu_tile() -> int:
+    """Denoise's tile on the CPU: 2048 px where the memory is free for it, else the GPU's 1024 px. One 2048 px
+    tile of the width-64 net takes 6.5 GB; on a 16 GB laptop that went to the swap file. Same time per megapixel."""
+    try:
+        import psutil
+        return DN_TILE_CPU if psutil.virtual_memory().available >= DN_CPU_NEED_GB * 2 ** 30 else DN_TILE_GPU
+    except Exception:
+        return DN_TILE_GPU
 # Frank 2026-12-13, n7 Normal on his IC 434 HO stack at a strong stretch: "still shows tiling ... the tile not knowing
 # the broader context it is sitting in so the brightness is shifting tile to tile slightly". Measured on that stack
 # (2560 px dark crop, the tile grid moved by 256 px; change above 32 px in units of the fine noise, rms / p99):
@@ -708,6 +721,7 @@ def _fill_nodata(x):
     return fill_nodata(x)
 
 
+@mps_fallback
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
               spike_rule=False, star_colour=False, star_light=False, status=None):
@@ -762,7 +776,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                                                                          stitch_chunks_soft_blend)
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
-    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.asarray(img, np.float32)
     mono = a.ndim == 2 or a.shape[2] == 1
     x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
@@ -802,7 +816,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     chunk = CHUNK
     dn = kind == "denoise"                              # its own tiling, see DN_TILE_GPU
     if dn:                                              # the ONNX twin is exported for the GPU tile
-        chunk = DN_TILE_GPU if (dev.type == "cuda" or _onnx_run(path, use_gpu, dev)) else DN_TILE_CPU
+        chunk = DN_TILE_GPU if (dev.type in ("cuda", "mps") or _onnx_run(path, use_gpu, dev)) else _dn_cpu_tile()
         n_tiles = len(_dn_tiles(s, chunk))
     else:
         n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
@@ -873,6 +887,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 tp, h, w = _pad16(src)
                 t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
                 amp = _amp(torch, dev)
+                if k == 0 and dev.type == "mps":        # once per model and session: this tile's corner on the CPU too
+                    tv = t[..., :256, :256]
+                    mps_verify(torch, net, (tv,) if c is None else (tv, c), (pkind, str(ppath)))
                 with torch.no_grad(), amp:
                     if c is None:
                         y = net(t)                      # AI4-layout Dark Star
@@ -911,6 +928,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             del net
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
+            mps_empty_cache(torch, dev)
     out = s
     gate_map = gate_note = None
     if modes:                                           # in the network's own stretch, before the unstretch
@@ -1000,6 +1018,7 @@ def _is_ai5net_ckpt(torch, path) -> bool:
     return isinstance(sd, dict) and any(str(k).split("module.")[-1].startswith("embed.") for k in sd)
 
 
+@mps_fallback
 def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, progress=lambda i, n: None,
                         cancelled=lambda: False, spike_clean=False, status=None):
     """Two AI4-layout Dark Star checkpoints through SASpro's own Dark Star code: remove_stars' preparation (NaN -> 0,
@@ -1036,7 +1055,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     if proc_path != "mono_per_channel" and _is_ai5net_ckpt(torch, color_path):
         return run_model("darkstar", color_path, ema, img, (0.0, 0.0, 0.0), use_gpu, progress, cancelled,
                          status=status)
-    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.asarray(img, np.float32)
     x = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
     if x.ndim == 3 and x.shape[2] > 3:
@@ -1082,6 +1101,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         del models, mono_net, color_net
         if dev.type == "cuda":
             torch.cuda.empty_cache()
+        mps_empty_cache(torch, dev)
     S = _crop_unpad(np.asarray(S, np.float32), 64, h, w)
     S = S.reshape(x.shape) if S.size == x.size else (S[..., 0] if x.ndim == 2 else S)
     clean_note = ""
