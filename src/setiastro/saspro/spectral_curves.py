@@ -72,6 +72,8 @@ def _pg():
     """pyqtgraph, imported on first use (SPCC/SSSC import this module just to
     hook the library-changed signal; they shouldn't pay for pyqtgraph)."""
     import pyqtgraph as pg
+    from setiastro.saspro.widgets.pg_guards import install_pg_guards
+    install_pg_guards()             # right-click Plot Options must not raise
     return pg
 
 

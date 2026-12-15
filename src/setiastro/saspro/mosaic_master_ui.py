@@ -353,6 +353,8 @@ class MosaicMapWidget(QWidget):
         self._hit = []             # (QPolygonF, kind, payload) for click / hover
         self._plan_rev = 0         # bumped by set_plan: invalidates the plan picture
         self._plan_cache = None    # (key, QPixmap, hit list)
+        self._live_prev = None     # what the map showed before a watched build
+        self._live_fade = 1.0      # 0..1: the newest picture fading in
 
     # ── data ─────────────────────────────────────────────────────────────
     def set_plan(self, panels, note: str = "", frame=None, dense: bool = False):
@@ -388,6 +390,8 @@ class MosaicMapWidget(QWidget):
         "frames": [canvas polygons]}."""
         self._result = {"image": image, "size": tuple(size), "panels": list(panels or []),
                         "seams": list(seams or []), "sigma": sigma, "coverage": coverage}
+        self._live_prev = None      # a finished result ends a watched build
+        self._live_fade = 1.0
         self._cov_img = None
         if coverage is not None and coverage.get("heat") is not None:
             self._cov_img = heat_qimage(coverage["heat"], max(float(coverage.get("max") or 1), 1.0),
@@ -399,6 +403,40 @@ class MosaicMapWidget(QWidget):
         if self._result is not None:
             self._mode = "result"
             self.update()
+
+    # ── a build being watched ────────────────────────────────────────────
+    def set_live(self, image: QImage, size, panels, seams, sigma, note: str = "",
+                 newest=None):
+        """One step of a watched build: the mosaic so far, drawn like a
+        result, the newest panel (index into panels) outlined in white and
+        fading in over the previous step (set_live_fade 0 -> 1). The first
+        step keeps what the map showed, for end_live(); set_result() ends
+        the watched build."""
+        if self._live_prev is None:
+            self._live_prev = (self._result, self._mode, getattr(self, "_cov_img", None))
+        prev = self._result.get("image") if (self._result or {}).get("live") else None
+        self._result = {"image": image, "size": tuple(size), "panels": list(panels or []),
+                        "seams": list(seams or []), "sigma": sigma, "coverage": None,
+                        "live": True, "note": note, "newest": newest, "prev_image": prev}
+        self._cov_img = None
+        self._live_fade = 0.0
+        self._mode = "result"
+        self.update()
+
+    def set_live_fade(self, t: float):
+        self._live_fade = float(min(max(t, 0.0), 1.0))
+        self.update()
+
+    def end_live(self) -> bool:
+        """A watched build stopped without a result: show what the map
+        showed before it started. True if there was one to end."""
+        if self._live_prev is None:
+            return False
+        self._result, self._mode, self._cov_img = self._live_prev
+        self._live_prev = None
+        self._live_fade = 1.0
+        self.update()
+        return True
 
     def has_result(self) -> bool:
         return self._result is not None
@@ -560,7 +598,15 @@ class MosaicMapWidget(QWidget):
         dw, dh = W * s, H * s
         ox = m + 0.5 * (avail_w - dw)
         oy = m + 0.5 * (avail_h - dh)
-        p.drawImage(QRectF(ox, oy, dw, dh), img)
+        live = bool(r.get("live"))
+        if live and self._live_fade < 1.0:
+            if r.get("prev_image") is not None:
+                p.drawImage(QRectF(ox, oy, dw, dh), r["prev_image"])
+            p.setOpacity(self._live_fade)
+            p.drawImage(QRectF(ox, oy, dw, dh), img)
+            p.setOpacity(1.0)
+        else:
+            p.drawImage(QRectF(ox, oy, dw, dh), img)
 
         def to_px(x, y):
             return QPointF(ox + x * s, oy + y * s)
@@ -621,6 +667,16 @@ class MosaicMapWidget(QWidget):
                 label = f"{num + 1}" + (" ★" if d.get("ref") else
                                       (f" · ×{g:.3f}" if g is not None else ""))
                 self._badge(p, c, label, f, col)
+        if live:
+            k = r.get("newest")
+            poly = (r["panels"][k].get("poly")
+                    if k is not None and 0 <= k < len(r["panels"]) else None)
+            if poly is not None and len(poly) >= 3:
+                pen = QPen(QColor(255, 255, 255, 235), 2.6); pen.setCosmetic(True)
+                p.setPen(pen); p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawPolygon(QPolygonF([to_px(x, y) for x, y in np.asarray(poly, float)]))
+            self._paint_note(p, r.get("note") or "")
+            return
         # legend / summary
         parts = []
         if r["seams"]:
@@ -777,7 +833,7 @@ class MosaicMapWidget(QWidget):
         super().mousePressEvent(e)
 
     def mouseDoubleClickEvent(self, e):
-        if self._mode == "result":
+        if self._mode == "result" and not (self._result or {}).get("live"):
             self.resultActivated.emit()
         super().mouseDoubleClickEvent(e)
 

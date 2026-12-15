@@ -1,5 +1,6 @@
 # saspro/mask_creation.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import uuid
 import numpy as np
 import math
@@ -35,7 +36,6 @@ from PyQt6.QtWidgets import (
 
 from .masks_core import MaskLayer
 from setiastro.saspro.widgets.image_utils import run_row_blocks
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.imageops.diffuse_structure_mask import (
     diffuse_structure_mask,
@@ -294,8 +294,9 @@ class _ZoomableImageView(QGraphicsView):
 
     # ── zoom API ──────────────────────────────────────────────────────────────
 
-    def set_zoom(self, z: float):
-        self._zoom = max(self._min_zoom, min(float(z), self._max_zoom))
+    def set_zoom(self, z: float, *, fitting=False):
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(
+            self._zoom, float(z) / self._zoom, self._min_zoom, self._max_zoom)
         self.resetTransform()
         self.scale(self._zoom, self._zoom)
         self._update_zoom_label()
@@ -324,7 +325,7 @@ class _ZoomableImageView(QGraphicsView):
         if iw == 0 or ih == 0:
             return
         s = min(vw / iw, vh / ih)
-        self.set_zoom(s)
+        self.set_zoom(s, fitting=True)
 
     def sync_view_from(self, other: "QGraphicsView"):
         """
@@ -439,16 +440,9 @@ class LivePreviewDialog(QDialog):
 
         # ── toolbar ────────────────────────────────────────────────────────
         tb = QHBoxLayout()
-        b_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out  (scroll wheel)"))
-        b_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In   (scroll wheel)"))
-        b_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window  (F)"))
 
-        b_out.clicked.connect(self._view.zoom_out)
-        b_in.clicked.connect(self._view.zoom_in)
-        b_fit.clicked.connect(self._view.fit_to_view)
 
-        for b in (b_out, b_in, b_fit):
-            tb.addWidget(b)
+        zoom_position = tb, tb.count()
         tb.addStretch()
 
         self._zoom_lbl = QLabel("100%")
@@ -460,6 +454,19 @@ class LivePreviewDialog(QDialog):
         lay.setSpacing(2)
         lay.addLayout(tb)
         lay.addWidget(self._view, 1)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self._view.viewport(),
+            position=zoom_position,
+            actual=lambda: self._view.set_zoom(1.0),
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._view.fit_to_view,
+            scale=lambda: self._view._zoom,
+            pinch_zoom=lambda f: self._view.set_zoom(self._view._zoom * f),
+            native_middle=True,
+        )
 
     # ── public API ────────────────────────────────────────────────────────────
 
@@ -774,9 +781,10 @@ class MaskCanvas(QGraphicsView):
         super().mouseDoubleClickEvent(ev)
 
     # ------------------- NEW: Zoom API -------------------
-    def set_zoom(self, z: float):
+    def set_zoom(self, z: float, *, fitting=False):
         """Absolute zoom setter (resets transform, then scales)."""
-        self._zoom = max(self._min_zoom, min(float(z), self._max_zoom))
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(
+            self._zoom, float(z) / self._zoom, self._min_zoom, self._max_zoom)
         self.resetTransform()
         self.scale(self._zoom, self._zoom)
 
@@ -798,7 +806,7 @@ class MaskCanvas(QGraphicsView):
         if iw == 0 or ih == 0:
             return
         s = min(vw / iw, vh / ih)
-        self.set_zoom(s)
+        self.set_zoom(s, fitting=True)
 
     def wheelEvent(self, ev):
         """Wheel zooms at the cursor, like the other SASpro image views
@@ -1084,21 +1092,15 @@ class MaskPreviewDialog(QDialog):
 
         # toolbar
         tb = QHBoxLayout()
-        b_out  = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        b_in   = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        b_fit  = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window"))
         b_push = QPushButton(self.tr("Push as New Document…"))
         b_push.setToolTip(self.tr(
             "Open this mask as a new image window, to save it or to use it as a mask "
             "on other images."))
 
-        b_out.clicked.connect(self._view.zoom_out)
-        b_in.clicked.connect(self._view.zoom_in)
-        b_fit.clicked.connect(self._view.fit_to_view)
         b_push.clicked.connect(self.push_as_new_document)
 
-        for w in (b_out, b_in, b_fit, b_push):
-            tb.addWidget(w)
+        zoom_position = tb, tb.count()
+        tb.addWidget(b_push)
         tb.addStretch()
 
         self._zoom_lbl = QLabel("")
@@ -1111,6 +1113,19 @@ class MaskPreviewDialog(QDialog):
         lay.addWidget(self._view, 1)
 
         self.setMinimumSize(640, 480)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self._view.viewport(),
+            position=zoom_position,
+            actual=lambda: self._view.set_zoom(1.0),
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._view.fit_to_view,
+            scale=lambda: self._view._zoom,
+            pinch_zoom=lambda f: self._view.set_zoom(self._view._zoom * f),
+            native_middle=True,
+        )
 
     def _make_pixmap(self, mask01: np.ndarray) -> QPixmap:
         m8 = _u8_rows(mask01)
@@ -1281,13 +1296,7 @@ class MaskCreationDialog(QDialog):
         right.addWidget(self.lbl_shape_hint)
 
         zoom_bar = QHBoxLayout()
-        z_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        z_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        z_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        z_out.clicked.connect(lambda: self._zoom_canvas(1/1.25))
-        z_in.clicked.connect(lambda: self._zoom_canvas(1.25))
-        z_fit.clicked.connect(self._fit_canvas)
-        zoom_bar.addWidget(z_out); zoom_bar.addWidget(z_in); zoom_bar.addWidget(z_fit)
+        zoom_position = zoom_bar, zoom_bar.count()
         right.addLayout(zoom_bar)
 
         # Display stretch toggle (display-only; never modifies image data)
@@ -1771,6 +1780,19 @@ class MaskCreationDialog(QDialog):
             col_w + self._left_scroll.verticalScrollBar().sizeHint().width() + 8)
 
         self.resize(1320, 780)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.canvas.viewport(),
+            position=zoom_position,
+            actual=lambda: self.canvas.set_zoom(1.0),
+            zoom_out=lambda: self._zoom_canvas(1 / 1.25),
+            zoom_in=lambda: self._zoom_canvas(1.25),
+            fit=self._fit_canvas,
+            scale=lambda: abs(self.canvas.transform().m11()),
+            pinch_zoom=lambda f: self.canvas.set_zoom(self.canvas._zoom * f),
+            native_middle=True,
+        )
 
     def _on_mask_type_changed(self, mask_type: str):
         is_star = (mask_type == "Star Mask")  # match your exact string
@@ -2979,7 +3001,7 @@ class MaskCreationDialog(QDialog):
                 return
             if hasattr(c, "set_zoom"):
                 z = getattr(c, "_zoom", 1.0)
-                c.set_zoom(max(0.05, min(z * float(factor), 8.0)))
+                c.set_zoom(zoom_step(z, float(factor), 0.05, 8.0))
                 return
             # If it's a QGraphicsView or similar, scale its view transform
             if isinstance(c, QGraphicsView):

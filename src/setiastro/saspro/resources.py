@@ -486,6 +486,7 @@ _LEGACY_ICON_MAP = {
     'disk_path': 'disk.png',
     'uhs_path': 'uhs.png',
     'blink_path': 'blink.png',
+    'imagecompare_path': 'imagecompare.png',
     'ppp_path': 'ppp.png',
     'nbtorgb_path': 'nbtorgb.png',
     'freqsep_path': 'freqsep.png',

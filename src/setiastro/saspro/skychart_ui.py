@@ -133,6 +133,8 @@ class _ChartView(QGraphicsView):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        from setiastro.saspro.widgets.preview_gestures import MiddleButtonPan
+        self._middle_pan = MiddleButtonPan(self.viewport())
         self.setScene(QGraphicsScene(self))
         self.setBackgroundBrush(QBrush(QColor("#2b2b2b")))
         self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)

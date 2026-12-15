@@ -1,4 +1,5 @@
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 try:
@@ -14,7 +15,7 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1058,17 +1059,8 @@ class SelectiveColorCorrection(QDialog):
         # Zoom toolbar (themed)
         zoom_row = QHBoxLayout()
 
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
-            "Fit the whole image in the preview and keep it fitted as the window is "
-            "resized."))
 
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_1)
-        zoom_row.addWidget(self.btn_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1101,20 +1093,22 @@ class SelectiveColorCorrection(QDialog):
         self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.lbl_preview.setMinimumSize(10, 10)
         self.scroll.setWidget(self.lbl_preview)
+        self._comparison = HoldPreview(
+            self, self.scroll, lambda _before: self._update_preview_pixmap(),
+            lambda: getattr(self, "_last_base", None) is not None
+                    and self.cb_live.isChecked(),
+            surfaces=(self.lbl_preview,))
         right.addWidget(self.scroll, 1)
 
         vp = self.scroll.viewport()
         vp.setMouseTracking(True)
         vp.installEventFilter(self)
 
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Click to read the hue under the cursor; Shift+click selects that hue "
             "±15°. Alt+drag draws a region that limits the mask. Ctrl+drag pans; "
             "the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are Cmd/Option on a Mac."
-        ))
-        self.btn_zoom_in.setToolTip(self.tr("Zoom in (centers view)"))
-        self.btn_zoom_out.setToolTip(self.tr("Zoom out (centers view)"))
-        self.btn_zoom_1.setToolTip(self.tr("Reset zoom to 1:1"))
+        )))
 
         # Hue readout
         self.lbl_hue_readout = QLabel(self.tr("Picked hue: —"))
@@ -1171,10 +1165,6 @@ class SelectiveColorCorrection(QDialog):
         self._fit_mode = True
 
 
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25, None))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25, None))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0, None))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         # Preview interactions
         self.lbl_preview.setMouseTracking(True)
@@ -1183,6 +1173,21 @@ class SelectiveColorCorrection(QDialog):
             self.splitter.splitterMoved.connect(lambda *_: self._save_window_state())
         except Exception:
             pass
+
+        def ratio():
+            return preview_ratio(getattr(self, '_last_base', None), self.img)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
         # First paint: done by the constructor right after this (the preset
         # change recomputes the mask); painting here too only built a mask
         # for the "Custom" range that was thrown away at once.
@@ -1197,6 +1202,8 @@ class SelectiveColorCorrection(QDialog):
             self._left_widget.setMinimumWidth(need)
         except Exception:
             pass
+
+
 
     # --- Lasso helpers ---------------------------------------------------
     def _clear_region_mask(self):
@@ -1333,7 +1340,8 @@ class SelectiveColorCorrection(QDialog):
         """
         self._fit_mode = False          # any zoom but Fit stops following the window
         old_zoom = getattr(self, "_zoom", 1.0)
-        new_zoom = max(0.05, min(16.0, float(new_zoom)))
+        ratio = preview_ratio(getattr(self, "_last_base", None), self.img)
+        new_zoom = max(1e-6, min(16.0 / ratio, float(new_zoom)))
         if abs(new_zoom - old_zoom) < 1e-6:
             return
 
@@ -2099,8 +2107,12 @@ class SelectiveColorCorrection(QDialog):
 
         base = self._last_base
         mask = getattr(self, "_mask", np.zeros(base.shape[:2], np.float32))
+        before = self._comparison.held
 
-        if self.cb_live.isChecked():
+        if before:
+            # Hold-Space comparison: the untouched preview base, no overlays.
+            out = _ensure_rgb01(base)
+        elif self.cb_live.isChecked():
             out = _apply_selective_adjustments(
                 base, mask,
                 cyan=float(self.ds_c.value()),
@@ -2121,7 +2133,7 @@ class SelectiveColorCorrection(QDialog):
         else:
             out = _ensure_rgb01(base)
 
-        if self.cb_show_mask.isChecked():
+        if self.cb_show_mask.isChecked() and not before:
             # fade overlay by intensity too
             mask_vis = mask * float(self.ds_int.value())
             show = self._overlay_mask(out, mask_vis)
@@ -2136,7 +2148,8 @@ class SelectiveColorCorrection(QDialog):
         zw, zh = max(1, int(round(w * self._zoom))), max(1, int(round(h * self._zoom)))
         pm_scaled = pm.scaled(zw, zh, Qt.AspectRatioMode.IgnoreAspectRatio,
                             Qt.TransformationMode.SmoothTransformation)
-        pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
+        if not before:
+            pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
         self.lbl_preview.setPixmap(pm_scaled)
         self.lbl_preview.resize(zw, zh)
 

@@ -10,9 +10,21 @@ from setiastro.saspro.runtime_torch import (
     import_torch, add_runtime_to_sys_path,
     _user_runtime_dir, _venv_paths, _SUPPORTED_PY_MINORS,
     mps_is_usable, directml_probe_ok, _clean_subprocess_env,
+    torch_build, torch_is_from_runtime, request_torch_swap, swap_note, clear_torch_swap,
+    _detect_cuda_version, _detect_rocm_version,
 )
 
 LogCB = Callable[[str], None]
+
+
+def _tr(text: str) -> str:
+    """Messages the user reads (Preferences and the setup window show them).
+    QCoreApplication.translate is safe from the install thread."""
+    try:
+        from PyQt6.QtCore import QCoreApplication
+        return QCoreApplication.translate("AccelInstaller", text)
+    except Exception:
+        return text
 
 
 def _run(cmd):
@@ -83,6 +95,50 @@ def _nvidia_driver_ok(log_cb: LogCB) -> bool:
         return False
 
 
+def _nvidia_driver_down() -> tuple[str, str] | None:
+    """Linux: (card, what nvidia-smi said) when lspci lists an NVIDIA card that
+    nvidia-smi can't see, i.e. its driver isn't running; None otherwise.
+    Installing then would quietly give the CPU build of PyTorch."""
+    if platform.system() != "Linux":
+        return None
+    try:
+        from setiastro.saspro.setup_manager import gpu_names
+        card = next((n for n in gpu_names()
+                     if "nvidia" in n.lower() or "geforce" in n.lower()), "")
+    except Exception:
+        card = ""
+    if not card:
+        return None
+    try:
+        r = subprocess.run(["nvidia-smi", "-L"], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, timeout=30)
+        said = (r.stdout or "").strip()
+    except FileNotFoundError:
+        said = "nvidia-smi: command not found"
+    except Exception as e:
+        said = f"{type(e).__name__}: {e}"
+    if "GPU" in said:
+        return None
+    return card, (said.splitlines()[0] if said else "no output")
+
+
+def _gpu_driver_signature(backend: str) -> str:
+    """What the driver offers for `backend` ("CUDA 12.8", ...). A swap that
+    ended on the CPU build is tried again only once this changes."""
+    try:
+        if backend == "cuda":
+            v = _detect_cuda_version(status_cb=lambda *_: None)
+            return f"CUDA {v[0]}.{v[1]}" if v else ""
+        if backend == "rocm":
+            return f"ROCm {_detect_rocm_version(status_cb=lambda *_: None)}"
+    except Exception:
+        pass
+    return ""
+
+
+_BACKEND_NAMES = {"cuda": "CUDA (NVIDIA)", "rocm": "ROCm (AMD)", "xpu": "Intel XPU"}
+
+
 def ensure_torch_installed(
     prefer_gpu: bool,
     log_cb: LogCB,
@@ -97,6 +153,25 @@ def ensure_torch_installed(
         has_nv = _has_nvidia() and platform.system() in ("Windows", "Linux")
         has_intel = (not has_nv) and _has_intel_arc() and platform.system() in ("Windows", "Linux")
         has_amd, amd_arch = ((False, "") if not is_linux else _has_amd_rocm())
+
+        # An NVIDIA card whose driver isn't running (often after a kernel or
+        # distribution upgrade): stop, rather than install the CPU build and
+        # call it done.
+        if prefer_gpu and is_linux and not has_nv and preferred_backend in ("auto", "cuda"):
+            down = _nvidia_driver_down()
+            if down:
+                log_cb(f"NVIDIA card found ({down[0]}) but nvidia-smi can't see it: {down[1]}. "
+                       "Nothing installed.")
+                return False, _tr(
+                    "Your NVIDIA card ({0}) was found, but its driver isn't running, so "
+                    "SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\n"
+                    "nvidia-smi says: {1}\n\n"
+                    "Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers "
+                    "install), restart the computer, and check that nvidia-smi in a terminal "
+                    "lists your card. Then run Install/Repair again.\n\n"
+                    "To run on the CPU instead, open Settings > Preferences, set Preference "
+                    "under Acceleration to CPU only, and run Install/Repair."
+                ).format(down[0], down[1])
 
         prefer_cuda = False
         prefer_xpu = False
@@ -135,6 +210,33 @@ def ensure_torch_installed(
         )
 
         add_runtime_to_sys_path(status_cb=log_cb)
+
+        # import_torch keeps whatever build is already there, so a CPU build
+        # stays even once the card is usable. The running SASpro has it loaded,
+        # so it is swapped as SASpro restarts (runtime_torch, "Swapping").
+        wanted = "cuda" if prefer_cuda else "rocm" if prefer_rocm else "xpu" if prefer_xpu else ""
+        built = torch_build(torch)
+        if wanted and built == "cpu" and torch_is_from_runtime(torch):
+            found = str(getattr(torch, "__version__", "cpu"))
+            hw = _gpu_driver_signature(wanted)
+            note = swap_note()
+            if (note and note.get("stage") == "installed" and note.get("backend") == wanted
+                    and note.get("hw", "") == hw):
+                # Swapped before with this same driver and still got the CPU
+                # build: the GPU build can't install here. Don't loop.
+                log_cb(f"PyTorch {found} is a CPU build; a swap to {wanted} with {hw or 'this driver'} "
+                       "already ended on the CPU build. Not swapping again.")
+                return False, _tr(
+                    "SASpro already replaced its CPU version of PyTorch once to use your "
+                    "graphics card, but the {0} version couldn't be installed with this "
+                    "graphics driver, so the CPU version is still in place. Update the "
+                    "graphics driver, then run Install/Repair again."
+                ).format(_BACKEND_NAMES.get(wanted, wanted))
+            request_torch_swap(wanted, preferred_backend, found, hw)
+            log_cb(f"PyTorch {found} is a CPU build; {wanted} wanted ({hw or 'no driver version'}). "
+                   "It is replaced when SASpro restarts.")
+            return True, None
+        clear_torch_swap()
 
         cuda_ok = bool(getattr(torch, "cuda", None) and torch.cuda.is_available())
         xpu_ok = bool(hasattr(torch, "xpu") and torch.xpu.is_available())

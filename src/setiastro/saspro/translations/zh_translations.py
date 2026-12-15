@@ -26166,3 +26166,1086 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': '图像的当前蒙版会同时保护无星结果和可选纯星点图像中的像素。超出 [0, 1] 的输入值会在处理前被截断。',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': '应用当前蒙版失败：\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': '完成。未应用当前蒙版：SyQon Studio 返回的图像尺寸不同。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': '现在',
+        '+7 days': '+7 天',
+        '+30 days': '+30 天',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': '将日期和时间设为您所在地点的当前时刻（按所选时区）。',
+        'Set Date to 7 days from today. Time stays as it is.': '将日期设为从今天起 7 天后。时间保持不变。',
+        'Set Date to 30 days from today. Time stays as it is.': '将日期设为从今天起 30 天后。时间保持不变。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Halo Blaster mode in Blemish Blaster (grm's PR #155 folded in as a mode): the HaloBlasterMode panel + 4 BlemishBlasterDialogPro strings.
+_ADDITIONS_2026_12_11_HALO_BLASTER = {
+    'HaloBlasterMode': {
+        'Live preview': '实时预览',
+        'Show the correction in the preview.': '在预览中显示校正效果。',
+        'Hide ellipse': '隐藏椭圆',
+        'Hide the ellipse and its handles to see the result unobstructed.': '隐藏椭圆及其控制柄，以便无遮挡地查看结果。',
+        'Clear marking': '清除标记',
+        'Remove the ellipse so a new halo can be marked.': '移除椭圆，以便标记新的光晕。',
+        'Halo': '光晕',
+        'Angle:': '角度：',
+        'Rotation of the ellipse, in degrees, clockwise on screen.': '椭圆的旋转角度，以度为单位，按屏幕上的顺时针方向计。',
+        'Circle': '圆形',
+        'Keep the marking circular.': '保持标记为圆形。',
+        'Auto fit': '自动拟合',
+        'Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.': '测量粗略标记下的光晕，并设置其余参数：椭圆、星点位置和大小、羽化、强度和中间调。附近的星点和星云会被剔除，而不会被拟合。任何无法可靠测量的项目都保持不变，并在“消息”中说明原因。',
+        'Radial profile': '径向轮廓',
+        'Mark a halo on the preview to measure it.': '在预览上标记光晕以进行测量。',
+        'Measure to (x ellipse):': '测量范围（椭圆倍数）：',
+        'How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.': '光晕向外测量的距离，以椭圆的倍数表示——也是校正所能达到的范围。背景取自最外侧的环带，因此如果校正后的光晕仍留有微弱的外环，请调高此值：那圈外环是被计入背景的光晕尾部。',
+        'Fit model': '拟合模型',
+        'Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.\n\nOn the plot, white is measured and green is what will be subtracted.': '对测量结果拟合一条平滑曲线，而不是逐点减去测量值。这样不会留下边缘，能修补标记过紧、未包住自身尾部的光晕，并且会从星芒下方穿过，而不是跟随星芒。\n\n在图上，白色为测量值，绿色为将要减去的部分。',
+        'Sharp rim': '锐利外缘',
+        'Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.\n\nThe edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.\n\nNeeds Fit model.': '让拟合曲线贴合陡峭的外缘，而不是将其圆滑处理。如果校正后的光晕在自身边界处留下一圈细暗环，且紧贴其内侧有一圈微弱的亮边——这种组合无论怎样设置“强度”都无法消除——请勾选此项。\n\n只有当测量显示边缘比曲线本身已能画出的更锐利时，此项才起作用，否则完全不会有任何改变。图下方的说明文字会指出属于哪种情况。\n\n需要启用“拟合模型”。',
+        'Follow rim (azimuthal)': '跟随外缘（方位向）',
+        'Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.': '让校正除了沿径向向外变化外，还能沿光晕一周变化。当校正后的光环不均匀时使用——例如一侧有较亮的弧，或光学系统造成的多边形轮廓。对于均匀的光晕，它只会增加噪声，因此默认关闭。',
+        'Mask': '蒙版',
+        'Feathering (sigma):': '羽化（sigma）：',
+        'How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.': '蒙版边缘渐隐的柔和程度，以像素为单位。光晕没有硬边，所以蒙版也不应该有——通常设为光晕半径的百分之几即可融入背景。',
+        'Show mask': '显示蒙版',
+        'Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.': '在蒙版完全覆盖处遮挡图像，并在羽化边缘处让图像逐渐重现，以便对照下方的光晕判断衰减效果。',
+        'Profile mask': '轮廓蒙版',
+        'Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.\n\nThe midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.': '根据测得的轮廓而非椭圆来塑造蒙版，使环形或波浪状的光晕按其真实的衰减方式进行混合。\n\n此时中间调平衡设定的是余量而不是强度：调高它，直到绿色曲线不再顶着图的上边缘被压平。',
+        'Star protection': '星点保护',
+        'Model the star': '为星点建模',
+        'Fit the star at the marker and take it out of the measurement.': '拟合标记处的星点，并将其从测量中剔除。',
+        'Protect the star': '保护星点',
+        'Leave a circular hole at the star marker, so the star is not darkened along with its halo.': '在星点标记处留出一个圆孔，使星点不会随其光晕一起变暗。',
+        'Radius:': '半径：',
+        "How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.\n\nAuto fit sets it from the star's footprint.": '保留多少星点，以像素为单位——即琥珀色圆圈。启用“为星点建模”时，星点自身的辉光在圆内大部分保留、在圆外大部分去除，并平滑过渡，使星点保持形状——半径越小，留下的星点越小。它也是拟合星点模型的最小作用范围。启用“保护星点”时，圆内完全不做任何减除。\n\n“自动拟合”会根据星点的覆盖范围设置此值。',
+        'Feathering:': '羽化：',
+        'How softly the protected circle fades in, in pixels. 0 gives a hard circle.': '受保护圆圈渐入的柔和程度，以像素为单位。0 为硬边圆。',
+        'Center': '居中',
+        'Put the star back at the center of the ellipse.': '将星点放回椭圆中心。',
+        'Correction': '校正',
+        'Subtract model': '减去模型',
+        "Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.\n\nUnticked, the midtones blend is used.": '直接减去光晕自身的亮度，而不是通过蒙版压暗。内部的星云保持其亮度，星点保留其流量，模型以外的天空不受影响，因此不会留下环纹。\n\n未勾选时，使用中间调混合。',
+        'Strength:': '强度：',
+        'Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.': '要减去的测得光晕的比例；1.0 将其全部去除。如果 1.0 看起来不对，那就是测量有误，图上会显示出来。模型过于自信时请调低；如果残留微弱的外环，可稍微超过 1。',
+        'Tail:': '尾部：',
+        "How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.\n\nLower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.": '去除光晕暗弱外围尾部的多少。1 去除整个测得的模型；较低的值会保留光晕所处的柔和辉光——椭圆外的部分，以及椭圆下方同等亮度的部分——而光晕主体仍会被去除。\n\n如果校正使光晕周围一大圈变暗，或在其外侧紧邻处留下一条暗带，请调低此值。',
+        'Reduce texture': '降低纹理',
+        "After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.\n\nDetails of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.": '减去模型后，将光晕内部残留的斑驳结构（鬼影自身的边缘和斑块，平滑模型无法去除）平滑到与背景环带相同的纹理水平。\n\n会削弱 4 到 32 像素大小的细节；像素级的噪声颗粒和所有星点保持不变。光晕内部同样大小的真实星云也会一并被削弱，因此如果光晕位于您想保留的结构上，请关闭此项。',
+        'Texture:': '纹理：',
+        "How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.": '将光晕的纹理向背景环带的纹理靠拢的程度。1 使两者一致；0 保留减除后的纹理。此步骤永远不会低于环带自身的纹理。',
+        'Midtones:': '中间调：',
+        'How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.': '通过蒙版压暗光晕的力度。0.5 不做任何改变，越高越暗。',
+        '⚡ Blast Halo': '⚡ 清除光晕',
+        'Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.': '将标记的光晕作为一个步骤从工作图像中去除（“撤销”可将其恢复），然后清除标记以便处理下一个光晕；设置保持不变。“应用到文档”会将所有更改写回。',
+        'Messages': '消息',
+        'Left:': '左：',
+        'Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.': '光晕边界框的左边缘，以图像像素为单位。它可以位于图像之外：位于画面边缘的光晕会被裁切，而不会被压扁。',
+        'Right:': '右：',
+        'Right edge of the halo bounding box, in image pixels.': '光晕边界框的右边缘，以图像像素为单位。',
+        'Top:': '上：',
+        'Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.': '光晕边界框的上边缘，以图像像素为单位，从图像顶部向下计算。',
+        'Bottom:': '下：',
+        'Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.': '光晕边界框的下边缘，以图像像素为单位，从图像顶部向下计算。',
+        "Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": '星点沿椭圆 x 轴的位置，以半轴长度的比例表示：0 为中心，1 为边缘。它随椭圆一起旋转。',
+        "Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": '星点沿椭圆 y 轴的位置，以半轴长度的比例表示：0 为中心，1 为边缘。它随椭圆一起旋转。',
+        'Star X:': '星点 X：',
+        'Star Y:': '星点 Y：',
+        'white: measured excess · green: what will be subtracted': '白色：测得的超出亮度 · 绿色：将要减去的部分',
+        'No halo marked.': '未标记光晕。',
+        'Halo Blaster': 'Halo Blaster',
+        'Subtracting the model needs a measured halo.\n\nMark a halo and let the radial profile settle - the model is that measurement.': '减去模型需要已测量的光晕。\n\n请标记一个光晕，并等待径向轮廓稳定下来——模型就是该测量结果。',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.\n\nMark a halo, let the radial profile settle, and move the midtones slider.': '轮廓蒙版需要已测量的轮廓，以及不等于 0.5 的中间调平衡。\n\n请标记一个光晕，等待径向轮廓稳定，然后移动中间调滑块。',
+        'white: measured excess · green: profile mask': '白色：测得的超出亮度 · 绿色：轮廓蒙版',
+        'white: measured excess · green: feathered ellipse mask': '白色：测得的超出亮度 · 绿色：羽化椭圆蒙版',
+        'computing…': '正在计算…',
+        'not reduced': '未降低',
+        'Failed to blast the halo:\n{0}': '清除光晕失败：\n{0}',
+        'from {0:.1f}x the background': '原为背景的 {0:.1f} 倍',
+    },
+    'BlemishBlasterDialogPro': {
+        'Halo Blaster': 'Halo Blaster',
+        'Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.': '去除星点光晕或反射鬼影：在预览上围绕它拖出一个椭圆。光晕会逐环测量，并减去其模型：用“实时预览”检查效果，然后单击“清除光晕”。',
+        'Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.': '撤销此窗口中上一次修复、线条、条纹处理、光晕或橡皮擦笔划（Ctrl+Z）。最多 20 步。',
+        'On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.': '在预览上：围绕光晕拖出一个椭圆。拖动方形控制柄可调整其大小和旋转（按住 Shift 保持角度），拖动琥珀色标记可移动星点，在椭圆内部拖动可移动椭圆。滚轮缩放；按住空格键并拖动以平移。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star（星点移除）',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': '锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）或 Dark Star（移除星点；“移除星点”中也有，设置相同）。仅显示所选模式的设置。',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': '对活动图像进行锐化、降噪、超分辨率和星点移除处理。',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': '使用 Dark Star 移除当前图像中的星点（此窗口会跟随您单击的图像窗口）。结果会替换图像（可用撤销恢复），当前蒙版会将更改限制在其白色区域。Dark Star 运行开始后无法取消。',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': '纯星点图像的计算方式；无论哪种方式，无星结果都相同。unscreen：用于以 滤色 混合加回星点。additive：原图减去无星图，用于以 相加 混合加回。',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": '逐通道单色 AI：在 R、G 和 B 上运行单色模型（三遍，最慢）。混合：单色模型的亮度加彩色模型的颜色（两遍）。仅彩色 AI：彩色模型运行一次（最快）。',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': '模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': '相邻分块的重叠量，以 块大小 的百分比表示。越高越能隐藏接缝，但速度更慢。默认为 12.5%。',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': '处理前在图像周围添加、处理后再裁掉的镜像边框（像素），使边缘的星点被干净地去除。默认为 64。',
+        'Star Removal Mode:': '星点移除模式：',
+        'Processing Path:': '处理路径：',
+        'Mono AI per channel': '逐通道单色 AI',
+        'Hybrid Luma + Color (best balance)': '混合亮度 + 颜色（最佳平衡）',
+        'Color AI only': '仅彩色 AI',
+        'Show Extracted Stars': '显示提取的星点',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': '同时将去除的星点作为新图像打开（名称以 _stars 结尾），以便稍后用 添加星点 加回。',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': '每次处理的图块更少。速度较慢，但占用的 GPU 内存更少；如果运行因 GPU 或内存不足错误而失败，请开启此项。',
+        'Chunk Size (power of two):': '块大小（2 的幂）：',
+        'Overlap (%):': '重叠 (%)：',
+        'Edge Padding:': '边缘填充：',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': '拖到画布上以使用这些完全相同的设置创建移除星点 (DarkStar) 快捷方式。\n直接拖放到图像上即可无头应用。',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": '选择一个工具：\n• SyQon Starless 需要 SyQon 模型或 SyQon 的独立程序（均在其窗口中设置）。\n• StarNet 需要单独的 StarNet 程序。\n• CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。\n• StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 想了解键盘快捷键？“帮助”菜单下有完整的速查表。',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 “帮助”菜单下的图标速查表可一目了然地显示每个工具栏图标及其功能。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': '图层覆盖其下方的内容。不透明度和蒙版决定它显示多少。',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': '变暗。图层中的白色不产生任何变化；黑色得到黑色。用于压暗型叠加层和应用星点蒙版。',
+        'Keeps the darker of the two, channel by channel.': '逐通道保留两者中较暗的值。',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': '保留亮度较低的整个像素（全部三个通道），因此颜色绝不会混合。',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': '变暗并增加对比度：图层越暗，对下方图像的加深越强。使阴影更深；很快裁剪为黑色。',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': '提亮。图层中的黑色不产生任何变化；白色得到白色。从不裁剪。这是将纯星点图层放回无星图像上的常用方法。',
+        'Keeps the brighter of the two, channel by channel.': '逐通道保留两者中较亮的值。',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': '保留亮度较高的整个像素（全部三个通道），因此颜色绝不会混合。',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': '强烈提亮：图层越亮，下方图像被提亮得越多。很快裁剪为白色；用于增强高光。',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': '将两者相加。超过 1 的部分裁剪为白色；Relativistic Addition 可避免这一点。',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': '将两者相加而不裁剪：总和趋近 1 但绝不会超过 1。用于在上方叠加 Hα 或其他信号而不使核心过曝。',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': '增加对比度，由下方图像控制：其暗的一半按 Multiply 混合，亮的一半按 Screen 混合。中灰图层不产生任何变化。',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': '更柔和的 Overlay：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。用于纹理和对比度图层。',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": '改由图层控制的 Overlay：图层暗的一半按 Multiply 混合，亮的一半按 Screen 混合。中灰图层不产生任何变化。',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': '图层的暗部替换下方较亮的像素，亮部替换较暗的像素，中灰不产生任何变化。用于选择性地替换阴影或高光。',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': '两者之间的差距；两者一致处为黑色。用于检查对齐和显现梯度。',
+        'Like Difference, but small differences sink toward black and large ones stand out.': '与 Difference 类似，但小的差异趋向黑色，大的差异更加突出。',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': '更柔和、对比度更低的 Difference。黑色图层不产生任何变化；白色图层会将其反转。',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': '两者之和为 1 处为白色，和离 1 越远越暗。黑色图层不产生任何变化。',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': '减去图层；低于 0 的部分裁剪为黑色。用于移除加性梯度或底数。',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': '除以图层；超过 1 的部分裁剪为白色。用于平场校正和校正不均匀的照明。',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': '以中灰为中心的差值：显示图层去除的内容。用于将梯度提取为分布图以供检查。',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': '以中灰为中心加上图层，可抵消 Grain Extract 的效果。用于将提取出的图层放回。',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': '两者的平均值。在 100 % 不透明度下，它与 50 % 的 Normal 相同。',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': '乘积的平方根：介于 Multiply 和 Average 之间，任一方为黑色处即为黑色。',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": '保留下方颜色并采用此图层的亮度：a 的每个通道加上 p 后按同一系数缩放，使像素的亮度变为图层的亮度。用于 LRGB：将更锐利的 L 放到彩色图像上。',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": '保留下方亮度并采用此图层的颜色：图层按下方图像的亮度缩放。用于为单色图像着色。',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': '根据下方的亮度混合：暗部保留下方图像，亮部采用图层，并在中心 (c) 处以平滑的 S 形曲线切换；强度 (k) 决定切换的急剧程度。用于将短曝光的星核覆盖到膨胀的星核上。',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = 此图层下方的图像，s = 此图层，每个通道取值 0 到 1。Y = 亮度，ε = 0.000001，clip 将结果限制在 0 到 1 之间。',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': '打开帮助页面并定位到此混合模式：查看其公式及作用。该页面打开期间，会跟随您所选的模式。',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': '将鼠标悬停在展开列表中的模式上可查看其公式；ƒx 会在帮助页面中打开所选模式。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': '此图像为单色，因此没有可调整的颜色。SatChroma 适用于彩色（RGB）图像。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': '比 Multiply 压得更暗：将两者相加再减去 1。图层中的白色不产生任何变化；低于 0 的部分裁剪为黑色。',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": '图层的暗半部分按 Color Burn 混合，亮半部分按 Color Dodge 混合：大幅提升对比度。中灰图层不产生任何变化；两端都很快裁剪。',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": '加上图层与中灰之差的两倍：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。效果强烈；两端都会裁剪。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': '未对齐：“星点对齐”未找到与参考帧匹配的星点，因此此帧按原样显示。',
+        'Align Stars': '星点对齐',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': '将每一帧与屏幕上的帧对齐，使放大视图在闪烁比对时始终停留在相同的星点上。请先单击要对齐到的帧。要更换参考帧，请关闭此功能，单击另一帧后再重新打开。\n\n使用帧指标测量的星点位置；如果尚未测量，会先进行测量。星点无法匹配的帧按原样显示，并在列表中以斜体列出。\n\n只改变显示内容（包括导出视频）：指标、标记、移动和发送到堆叠都使用原始帧。',
+        'Matching stars…': '正在匹配星点…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': '请先单击要对齐到的帧：“星点对齐”会将其他所有帧与它对齐。',
+        'Align Stars cancelled.': '已取消“星点对齐”。',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“星点对齐”已关闭：已加载一组新的帧。请单击要对齐到的帧，然后重新打开。',
+        '{0} is the frame the others are aligned to.': '{0} 是其他帧对齐的参考帧。',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': '在 {0} 上找到的星点太少，无法作为对齐参考。请单击星点更多的帧，然后再次点击“星点对齐”。',
+        'Aligned all {0} frames to {1}.': '已将全部 {0} 帧对齐到 {1}。',
+        'Aligned to {0}.': '已对齐到 {0}。',
+        'Not aligned: its stars do not match {0}. Shown as captured.': '未对齐：其星点与 {0} 不匹配。按原样显示。',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。另一帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': '未对齐：“星点对齐”未找到与参考帧匹配的星点，因此此帧按原样显示。',
+        'Align Stars': '星点对齐',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': '将每一帧与屏幕上的帧对齐，使放大视图在闪烁比对时始终停留在相同的星点上。请先单击要对齐到的帧。要更换参考帧，请关闭此功能，单击另一帧后再重新打开。\n\n使用帧指标测量的星点位置；如果尚未测量，会先进行测量。星点无法匹配的帧按原样显示，并在列表中以斜体列出。\n\n只改变显示内容（包括导出视频）：指标、标记、移动和发送到堆叠都使用原始帧。',
+        'Matching stars…': '正在匹配星点…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': '请先单击要对齐到的帧：“星点对齐”会将其他所有帧与它对齐。',
+        'Align Stars cancelled.': '已取消“星点对齐”。',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“星点对齐”已关闭：已加载一组新的帧。请单击要对齐到的帧，然后重新打开。',
+        '{0} is the frame the others are aligned to.': '{0} 是其他帧对齐的参考帧。',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': '在 {0} 上找到的星点太少，无法作为对齐参考。请单击星点更多的帧，然后再次点击“星点对齐”。',
+        'Aligned all {0} frames to {1}.': '已将全部 {0} 帧对齐到 {1}。',
+        'Aligned to {0}.': '已对齐到 {0}。',
+        'Not aligned: its stars do not match {0}. Shown as captured.': '未对齐：其星点与 {0} 不匹配。按原样显示。',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。另一帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': '图像比较',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': '红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  Ctrl+滚轮：缩放',
+        'Swap A ↔ B': '交换 A ↔ B',
+        'Exchange left and right images.': '交换左右两侧的图像。',
+        'Refresh': '刷新',
+        'Reload the pixel data from the selected views (after an edit in the main window).': '从所选视图重新加载像素数据（在主窗口中编辑后使用）。',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": '打开两张图像，然后在上方选择图像 A 和图像 B（或将视图的 ⧉ 标签拖到任一下拉列表上）。',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Fit': '适应',
+        'Toggle AutoStretch': '切换自动拉伸',
+        'Brighten the display of both images. Display only; no pixels change.': '提高两张图像的显示亮度。仅影响显示，不更改任何像素。',
+        'Image shown to the left of the divider. {0}': '显示在分隔线左侧的图像。{0}',
+        'Image shown to the right of the divider. {0}': '显示在分隔线右侧的图像。{0}',
+        'Image A:': '图像 A：',
+        'Image B:': '图像 B：',
+        'Pick two open images to compare.': '请选择两张已打开的图像进行比较。',
+        'Image A and Image B are the same view — pick two different images.': '图像 A 和图像 B 是同一视图——请选择两张不同的图像。',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': '一张图像为单色，另一张为彩色——两者均以 RGB 显示以便比较。',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A 为 {0}×{1}，B 为 {2}×{3}——仅为显示而居中放在带黑边的公共画布上。',
+        'Comparing {0} (left) with {1} (right).': '正在比较 {0}（左）与 {1}（右）。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': '图像比较...',
+        'Wipe between two open images with a draggable before/after divider': '用可拖动的前/后分隔线对比两张已打开的图像',
+    },
+    'HelpSupport': {
+        'Image Compare': '图像比较',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 图像比较用一条可拖动的分隔线对比任意两张已打开的图像——非常适合判断处理带来的变化。',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': '稳定星点核心（减少闪烁）',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': '略微柔化星点核心，以 2× 渲染后再按面积平均缩小。可减少亚像素星点在双线性重采样下产生的逐帧闪烁。星点会稍软；取消勾选可获得更锐利但闪烁更明显的星点。',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': '正在使用 {0} 写入',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': '无法打开视频文件进行写入：\n{0}\n\n提示：请安装 FFmpeg 或运行 `pip install imageio[ffmpeg]`。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': '在浏览器中下载',
+        'Links to the files still needed:': '仍需下载的文件的链接：',
+        'Try Again': '重试',
+        'Later': '稍后',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': '部分层是用比当前已安装星表更旧的 Gaia 数据版本构建的。打开此选项卡即可重新构建它们。',
+        'Not a File for This Group': '不是此分组的文件',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'SASpro 无法查到下载服务器（{0}）的地址。您的网络连接可能没有问题：是此计算机或网络上的某些东西拦截了这一次查询，或让它失败了。\n\n可以尝试以下方法：\n•  使用下方的“在浏览器中下载”。浏览器往往用自己的方式查询地址，因此 SASpro 查不到时，浏览器可能仍然可以。\n•  关闭 VPN、Pi-hole 或路由器过滤功能，或杀毒软件的“网页防护”功能，然后单击“重试”。\n•  将此计算机的 DNS 服务器设为 1.1.1.1 或 8.8.8.8。',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': '与下载服务器（{0}）的连接在到达服务器之前就被拒绝了。服务器本身运行正常：是此计算机或网络上的某些东西拒绝了这个连接。\n\n可以尝试以下方法：\n•  使用下方的“在浏览器中下载”。如果浏览器能下载该文件，说明只有 SASpro 被拦截：请在防火墙或杀毒软件中允许 SASpro。\n•  关闭 VPN 或代理，然后单击“重试”。',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': '下载服务器（{0}）停止了响应。可能是网络连接断开了，也可能是此计算机与服务器之间的某些东西在悄悄拦截它。\n\n可以尝试以下方法：\n•  检查网络连接，然后单击“重试”。下载了一部分的文件会从中断处继续下载。\n•  使用下方的“在浏览器中下载”。如果浏览器能下载该文件，请在防火墙或杀毒软件中允许 SASpro。\n•  关闭 VPN，或换一个网络试试，例如手机热点。',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": '此计算机目前无法访问互联网（无法连接到 {0}）。请检查网络连接，然后单击“重试”。',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": '下载服务器返回了错误（HTTP {0}）。这是服务器端的问题，不是您这边的问题，通常过一会儿就会恢复。请稍后再试；如果一直出现，请通过 www.setiastro.com 告知 SetiAstro。',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": '库文件夹（{0}）中没有足够的可用空间来存放此文件。请释放一些空间，或使用“更改位置”将库移到空间更大的驱动器，然后单击“重试”。',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'SASpro 无法写入库文件夹（{0}）。请检查驱动器是否已连接，或使用“更改位置”选取一个可以写入的文件夹，然后单击“重试”。',
+        'Error:': '错误：',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': '浏览器正在下载 {0}。下载完成后，单击“使用已有文件…”并选取该文件：SASpro 会检查它并将其复制到库中。',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'SASpro 无法打开网页浏览器，因此已改为复制链接。请将链接粘贴到浏览器中下载 {0}，然后单击“使用已有文件…”并选取该文件。',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': '您的盲解析索引（{0} 层）是用 Gaia {1} 构建的。要用现在已安装的 Gaia {2} 星表重新构建吗？',
+        'Rebuild Index': '重新构建索引',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': '打开“盲解析索引”选项卡，并根据此计算机上的 Gaia 数据重新构建这些层。不会下载任何内容。',
+        "Can't Use This File": '无法使用此文件',
+        'Proxy:': '代理：',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': '此分组还需要 {0} 个文件。“重试”会下载它们，您也可以用同样的方法逐个获取：“显示详细信息”中列出了链接。',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} 不是 {1} 所需的文件。它需要：\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': '在网页浏览器中打开 {0}。下载完成后，请用以下按钮选取该文件：使用已有文件…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} 来自 Gaia {1}，但 {2} 现在需要 Gaia {3}。请改为下载新文件。',
+        "{0} didn't download.": '{0} 未能下载。',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'SASpro 通过代理（{0}）进行下载，该代理由 HTTPS_PROXY 环境变量或系统代理设置指定。如果该代理没有运行，所有下载都会这样失败：请删除该设置或启动代理，然后重新启动 SASpro。',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': '在此文件失败之前，{1} 个文件中已有 {0} 个下载完成；“重试”会跳过它们。',
+        "{0} can't be used: {1}": '{0} 无法使用：{1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  已重新构建，但旧的层文件仍在使用中，因此盲解析暂时仍会使用它。请关闭其他 SASpro 窗口，或重新启动 SASpro，以切换到新文件。',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  基于 Gaia {0} 构建；已安装的星表现在是 Gaia {1}。请重新构建此层以使用新星表。',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': '重新构建这些层',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': '根据此计算机上已有的 Gaia 星表，重新构建标有 ⚠ 的层。不会下载任何内容。',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  有 {0} 个已构建的层来自 Gaia {1}，但已安装的星表现在是 Gaia {2}。请重新构建这些层，以便盲解析使用新星表。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': '正在加载月球参考地图',
+        'Downloading the Moon reference maps': '正在下载月球参考地图',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': '无法加载月球参考地图（{0}），因此仅根据重叠匹配了图块。',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'Lunar Solver 未能解析任何图块，因此仅根据重叠匹配了图块。',
+        "at the anchor's scale it would be too large, or it shows nothing": '按锚点的比例会过大，或其中没有内容',
+        'Fitting unsolved tiles by their overlap': '正在根据重叠拟合未解析的图块',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': '能通过月面解析并拟合的图块少于两个，因此仅根据重叠匹配了图块。',
+        'Measuring seams': '正在测量接缝',
+        'Reprojecting tiles': '正在重投影图块',
+        'no reliable overlap with a fitted tile': '与已拟合的图块没有可靠的重叠',
+        'Solving tiles with the Lunar Solver': '正在用 Lunar Solver 解析图块',
+        'Solving tiles with the Lunar Solver (second try)': '正在用 Lunar Solver 解析图块（第二次尝试）',
+    },
+    'SurfaceMosaicDialog': {
+        'Lunar solve and fit (Lunar Solver)': '月面解析与拟合（Lunar Solver）',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": '仅适用于月球。工作方式与 Mosaic Master 中的星图解析相同：Lunar Solver 根据月球表面本身解析每个图块，再根据各自的解析结果把图块拟合在一起，然后由重叠微调接缝。旋转、镜像、比例不同、来自另一夜或与其他图块都不重叠的图块，仍会拟合到正确的位置。Lunar Solver 无法解析的图块会通过重叠拟合到已解析的图块上。文件没有拍摄时间时，每个图块解析约需 15 秒；有拍摄时间时，还会使用 Lunar Solver 的观测地点。已随图像保存的月面解析结果会被复用。',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': '已打开马赛克。月面解析：{0}；根据重叠拟合：{1}。',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': '已打开马赛克：全部 {0} 个图块均已完成月面解析与拟合。',
+        'Some tiles could not be fitted': '部分图块无法拟合',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': '以下图块无法通过月面解析拟合，也没有重叠将其连接到已拟合的图块，因此已从马赛克中排除：\n\n{0}',
+        'Built from the overlaps': '根据重叠构建',
+        'Some tiles are turned': '部分图块有旋转',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': '能放在一起的图块少于两个，因此未生成马赛克。',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': '以下图块相对于锚点（第一个勾选的图块）有旋转。关闭“求解旋转”时，它们只能不经旋转直接贴上，这样会出错，因此已将其排除：\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': '开启“求解旋转”（可放置有旋转的图块），然后在新视图中重新构建马赛克。',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': '开启“求解旋转”（可放置有旋转的图块），然后重新构建马赛克。',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': '“月面解析与拟合”将被关闭：它无法拟合这些图块。',
+        'Turn On Solve Rotation and Rebuild': '开启求解旋转并重新构建',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': '观看构建过程',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': '在右侧地图上显示每个面板在放置和混合时\n加入马赛克的过程，让您看着马赛克逐步成形。\n每个面板约多用半秒。关闭时，马赛克完成后\n地图才会显示它。',
+        'Building: panel {0} of {1} — {2}': '正在构建：面板 {0}/{1} — {2}',
+        '<b>Building…</b>': '<b>正在构建…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': '观看构建过程',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': '在混合时，于“图块布局”面板中显示每个图块加入马赛克的过程，让您看着马赛克逐步成形。每个图块约多用半秒。关闭时，马赛克完成后该面板才显示图块布局。',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': '正在构建 — 图块 {0}/{1}：{2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": '已找到您的 NVIDIA 显卡 ({0})，但其驱动程序未运行，因此 SASpro 无法设置 PyTorch 的 GPU 版本。未做任何更改。\n\nnvidia-smi 显示：{1}\n\n请安装或修复 NVIDIA 驱动程序（Ubuntu 上：sudo ubuntu-drivers install），重启计算机，并在终端中确认 nvidia-smi 能列出您的显卡。然后再次运行安装/修复。\n\n若要改用 CPU，请打开 设置 > 首选项，将“加速”下的首选项设为“仅 CPU”，然后运行安装/修复。',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'SASpro 已为使用您的显卡替换过一次 PyTorch 的 CPU 版本，但使用当前显卡驱动程序无法安装 {0} 版本，因此仍在使用 CPU 版本。请更新显卡驱动程序，然后再次运行安装/修复。',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'SASpro 当前使用的是 PyTorch 的 CPU 版本，无法使用您的显卡。它将在 SASpro 重启时被替换：SASpro 启动时会移除 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。安装完成后，请再重启一次 SASpro。',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': '已准备好切换到您的显卡',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': '请重启 SASpro。SASpro 启动时会移除 PyTorch 的 CPU 版本，然后在后台安装 GPU 版本（约 2.5 GB）。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": '亮场 选项卡上各组的 暗场 和 平场 行会显示原因（尺寸，平场还有滤镜），也可以在那里手动为某组指定主校准帧。在那里选择 无，即可在没有主校准帧的情况下校准该组，且不会再被询问。',
+        'Continue Without Them': '不使用它们继续',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": '这些组将在缺少主校准帧的情况下进行校准；瑕疵修复和其他步骤仍会照常运行。日志会列出每帧所用的主校准帧。',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} 个亮场组没有匹配的主校准帧：已加载主校准帧，但没有一个适合它们。它们将在没有主校准帧的情况下进行校准。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (无目标名称)',
+        '{0} (1 frame)': '{0} (1 帧)',
+        '{0} ({1} frames)': '{0} ({1} 帧)',
+        'Star-Trail Mode: {0} frames make one star-trail image': '星轨模式：{0} 帧合成一张星轨图像',
+        'This run makes 1 master light': '本次运行将生成 1 个主亮场',
+        'This run makes {0} master lights': '本次运行将生成 {0} 个主亮场',
+        'This list makes 1 master': '此列表将生成 1 个主场',
+        'This list makes {0} masters': '此列表将生成 {0} 个主场',
+        ' in Set {0}': ' (集合 {0})',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': '勾选属于同一目标的集合，并为其命名。它们的帧将并入一个集合，每个滤镜叠加为一个主场。拼接面板和其他目标请保持分开。',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': '每个集合单独叠加。',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': '集合按 FITS 头中的目标名称 (OBJECT) 命名，而各帧中的该名称不同。',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} 分布在 {1} 个集合中，因此会生成 {1} 个 {0} 主场。',
+        'Your frames are in {0} Sets: {1}': '帧分布在 {0} 个集合中：{1}',
+        'Stack These Sets Together…': '合并叠加这些集合…',
+        '{0}.': '{0}。',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': '每个集合都配准到各自的参考帧并单独叠加，因此每个集合都会生成自己的主场。',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': '这些集合按 FITS 头中的目标名称 (OBJECT) 命名，而该名称并非在所有帧中都相同。',
+        'Some of these names look like one target written differently.': '其中一些名称看起来是同一目标的不同写法。',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': '如果它们都是同一目标，请合并叠加。若是拼接面板或不同目标，请保持分开。',
+        'Your frames are in {0} Sets': '帧分布在 {0} 个集合中',
+        '{0}{1}: {2} → {3} masters': '{0}{1}：{2} → {3} 个主场',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': '同一滤镜的帧，若曝光时间相差超过曝光容差 ({0} s)，将分别叠加为不同的主场。',
+        'Exposures stacked apart': '不同曝光分开叠加',
+        'Stack Exposures Together': '合并叠加不同曝光',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": '将曝光容差设为 {0} s，使每个滤镜的帧无论曝光时间如何都叠加为一个主场。',
+        '{0}{1}: {2}': '{0}{1}：{2}',
+        'Different frame sizes': '帧尺寸不同',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': '尺寸不同的帧 (像素合并或相机不同) 绝不会叠加为同一个主场。',
+        'Dual-band split is on': '双窄带拆分已开启',
+        'Each Set makes one master per emission line: {0}.': '每个集合按发射线各生成一个主场：{0}。',
+        'Turn the Split Off': '关闭拆分',
+        'Unticks the dual-band split: each filter makes one master.': '取消勾选双窄带拆分：每个滤镜生成一个主场。',
+        'The split makes no master from some frames': '拆分后部分帧不生成主场',
+        '{0}: left out while the dual-band split is on.': '{0}：双窄带拆分开启时不参与叠加。',
+        '1 frame from an earlier run is stacked too': '之前运行中的 1 帧也会被叠加',
+        'It is in the Calibrated folder but is not among the lights loaded now.': '它位于 Calibrated 文件夹中，但不在当前加载的亮场帧之列。',
+        'Leave It Out': '排除此帧',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': '将其从图像集成列表中移除，直到关闭 Stacking Suite。文件仍保留在磁盘上。',
+        '{0} frames from an earlier run are stacked too': '之前运行中的 {0} 帧也会被叠加',
+        'They are in the Calibrated folder but are not among the lights loaded now.': '它们位于 Calibrated 文件夹中，但不在当前加载的亮场帧之列。',
+        'Leave Them Out': '排除这些帧',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': '将它们从图像集成列表中移除，直到关闭 Stacking Suite。文件仍保留在磁盘上。',
+        'Star-Trail Mode is on': '星轨模式已开启',
+        'All {0} frames make one star-trail image; no masters are stacked.': '全部 {0} 帧合成一张星轨图像；不叠加主场。',
+        'Turn Star-Trail Off': '关闭星轨模式',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': '取消勾选星轨模式：帧将被配准并叠加为主场。',
+        'One master per filter: {0}': '每个滤镜一个主场：{0}',
+        '  ·  1 frame': '  ·  1 帧',
+        '  ·  {0} frames': '  ·  {0} 帧',
+        'Stack Sets Together': '合并叠加集合',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': '勾选的集合中的帧将并入一个集合：它们配准到同一个参考帧，并按每个滤镜叠加为一个主场。不勾选某个集合即可使其保持分开 (拼接面板或其他目标)。',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 帧  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} 帧  ·  {2}',
+        'Name of the combined Set:': '合并后集合的名称：',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": '输入新名称或从列表中选择。合并后集合的主场文件名中将包含此名称。',
+        'Cancel': '取消',
+        'Stack Together': '合并叠加',
+        'Run Full Pipeline': '运行完整流程',
+        'Master': '主场',
+        'Set': '集合',
+        'Filter': '滤镜',
+        'Exposure': '曝光',
+        'Frames': '帧数',
+        'Integration': '总曝光',
+        'Sessions': '会话',
+        'Show this summary before each run': '每次运行前显示此摘要',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': '取消勾选后，“运行完整流程”将直接开始，不再显示此窗口。图像集成选项卡仍会显示其列表将生成多少个主场。',
+        ' +{0} more': ' 等另外 {0} 个',
+        'Why one master:': '为何只有一个主场：',
+        'Why this many masters:': '为何生成这么多主场：',
+        '{0}. {1}': '{0}。{1}',
+        '; ': '；',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': '在“运行完整流程”开始前显示将生成的内容',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': '在“运行完整流程”开始前，SASpro 会显示其步骤、将要叠加的每个主场\n及其包含的帧，以及主场数量的原因 (每个集合、滤镜、曝光...\n各一个)，并提供合并叠加集合的按钮。\n\n关闭：直接开始运行。图像集成选项卡仍会显示\n其列表将生成多少个主场。',
+        'With drizzle on, each master is also saved drizzled at {0}.': '启用 Drizzle 时，每个主场还会另存一份 {0} 的 Drizzle 版本。',
+        'Each master also gets an auto-cropped copy.': '每个主场还会生成一份自动裁剪的副本。',
+        'MFDeconv adds a deconvolved version of each master.': 'MFDeconv 会为每个主场额外生成一个反卷积版本。',
+        'Comet mode also makes a comet-aligned stack.': '彗星模式还会生成一个彗星对齐的叠加结果。',
+        'Star trail': '星轨',
+        'Star-Trail Mode: every frame goes into one star-trail image.': '星轨模式：所有帧合成一张星轨图像。',
+        'No master': '无主场',
+        'The dual-band split makes no master from these frames.': '双窄带拆分不会从这些帧生成主场。',
+        'Master {0}': '主场 {0}',
+        'These frames are stacked as master {0} of {1}.': '这些帧叠加为主场 {0} (共 {1} 个)。',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': '这些帧在集合 {2} 中叠加为主场 {0} (共 {1} 个)。',
+        'Masters {0}': '主场 {0}',
+        'The dual-band split stacks these frames into one master per emission line.': '双窄带拆分将这些帧按发射线各叠加为一个主场。',
+        'Build a master dark from 1 dark frame.': '从 1 帧暗场构建主暗场。',
+        'Build master darks from {0} dark frames.': '从 {0} 帧暗场构建主暗场。',
+        'Use the master dark on the Darks tab.': '使用暗场选项卡中的主暗场。',
+        'Use the {0} master darks on the Darks tab.': '使用暗场选项卡中的 {0} 个主暗场。',
+        'No darks are loaded: the lights are not dark-subtracted.': '未加载暗场：亮场帧不进行暗场扣除。',
+        'Build a master flat from 1 flat frame.': '从 1 帧平场构建主平场。',
+        'Build master flats from {0} flat frames.': '从 {0} 帧平场构建主平场。',
+        'Use the master flat on the Flats tab.': '使用平场选项卡中的主平场。',
+        'Use the {0} master flats on the Flats tab.': '使用平场选项卡中的 {0} 个主平场。',
+        'No flats are loaded: the lights are not flat-fielded.': '未加载平场：亮场帧不进行平场校正。',
+        'Calibrate the light again (Force clean slate is on).': '重新校准该亮场帧 (“强制从头开始”已开启)。',
+        'Calibrate all {0} lights again (Force clean slate is on).': '重新校准全部 {0} 帧亮场 (“强制从头开始”已开启)。',
+        'Calibrate 1 light.': '校准 1 帧亮场。',
+        'Calibrate {0} lights.': '校准 {0} 帧亮场。',
+        'Reuse the light an earlier run calibrated.': '重用之前运行已校准的亮场帧。',
+        'Reuse the {0} lights an earlier run calibrated.': '重用之前运行已校准的 {0} 帧亮场。',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': '校准新的亮场帧 ({0})，并重用之前运行已校准的亮场帧 ({1})。',
+        'Stack every frame into one star-trail image (no alignment).': '将所有帧叠加为一张星轨图像 (不配准)。',
+        'Align each of the {0} Sets to its own reference frame.': '将 {0} 个集合分别配准到各自的参考帧。',
+        'Align every frame to one reference frame.': '将所有帧配准到同一个参考帧。',
+        'Stack the frames into the masters listed below.': '将帧叠加为下面列出的各个主场。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': '下一个打开的视图（未最小化）',
+        'Previous open view (not minimized)': '上一个打开的视图（未最小化）',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': '程序输出',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'SASpro 工作时打印的所有内容：进度、测得的数值、警告。取消勾选后，只显示工具运行时发布的消息，与以前的 Console / Status 面板相同。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Copy Image on a view's menu, Paste from Clipboard on the canvas, clipboard text as a table.
+_ADDITIONS_2026_12_14_CLIPBOARD = {
+    'ImageSubWindow': {
+        'Copy Image': '复制图像',
+    },
+    'ShortcutCanvas': {
+        'Paste from Clipboard': '从剪贴板粘贴',
+    },
+    'AstroSuiteProMainWindow': {
+        'Failed to copy the table:\n\n{0}': '复制表格失败：\n\n{0}',
+        'The clipboard holds no image, text or file to paste.': '剪贴板中没有可粘贴的图像、文本或文件。',
+        'Column {0}': '列 {0}',
+        'Failed to paste the text as a table:\n\n{0}': '无法将文本粘贴为表格：\n\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'ADBE 排除区域：{0}（第 {1} / {2} 张）',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": '按住左键拖动圈出星系或星云，ADBE 就不会在那里取样。右键单击区域可将其删除。滚轮缩放；中键拖动或 Ctrl+拖动可平移。',
+        'Autostretch': '自动拉伸',
+        'Display only; ADBE runs on the image as it is.': '仅用于显示；ADBE 按图像原样处理。',
+        'Undo Last Area': '撤销上一个区域',
+        'Clear Areas': '清除区域',
+        'Fit': '适应窗口',
+        'Stop': '停止',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': '在此停止运行。已处理的图像保留 ADBE 结果；其余图像保持不变。',
+        'Skip This Image': '跳过此图像',
+        'Leaves this image unchanged and goes to the next one.': '保持此图像不变并转到下一张。',
+        'Run All Remaining': '运行所有剩余图像',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': '用这些区域处理此图像以及所有剩余的同尺寸图像，不再停下。',
+        'Run': '运行',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': '用这些区域对此图像运行 ADBE。没有区域时对整幅画面取样。',
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': '这里画出了上一张图像的 {0} 个区域。可修改它们，或按“运行”。',
+        '{0} area(s)': '{0} 个区域',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': '对捆绑包运行 ADBE',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": 'ADBE 可以在每张图像前停下，让你在星系或星云周围画出排除区域，之后它不会在那里取样。在一张图像上画的区域会在下一张同尺寸图像上再次提供。',
+        'Draw Areas on Each Image': '在每张图像上画区域',
+        'Shows each image before ADBE runs on it.': '在 ADBE 处理每张图像之前先显示它。',
+        'Run Without Stopping': '不停顿地运行',
+        'Runs on every image with no exclusion areas.': '在所有图像上运行，不使用排除区域。',
+        'waiting for exclusion areas…': '正在等待排除区域…',
+        'Skipped {0} image(s); they were left unchanged.': '已跳过 {0} 张图像；它们保持不变。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': '帧按滤镜、曝光、尺寸和合并分组；每个分组生成一幅图像。在每个分组下，勾选其要使用的暗场和平场。按 Ctrl+单击 或 Shift+单击 可选择多行。右键单击所选内容，可手动设置其滤镜或曝光。',
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': '手动设置了滤镜或曝光的帧：{0}。文件本身不会被修改。',
+        'Set by hand; the file says {0}.': '手动设置；文件中为 {0}。',
+        'Set by hand; the file gives no exposure.': '手动设置；文件中没有曝光时间。',
+        'Set Filter': '设置滤镜',
+        'Other…': '其他…',
+        'Set Exposure': '设置曝光',
+        "Use the File's Filter and Exposure": '使用文件中的滤镜和曝光',
+        'Filter for the selected frames:': '所选帧的滤镜：',
+        'Exposure for the selected frames, in seconds:': '所选帧的曝光时间（秒）：',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': '就绪。右键单击帧，可手动设置其滤镜或曝光。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': '右键单击帧，可手动设置其滤镜或曝光。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': '功能捆绑包第 {0} 步（共 {1} 步）。之前的步骤已在此图像上运行。',
+        'Function Bundle step {0} of {1}.': '功能捆绑包第 {0} 步（共 {1} 步）。',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': '不再对此图像运行后续步骤，并转到下一张。文件保持不变；打开的图像保留已运行的步骤。',
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': '此功能捆绑包包含 ADBE 步骤。',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': '{0} 张打开的图像保留了在 ADBE 停顿之前运行的功能捆绑包步骤；“编辑 > 撤销”可将其撤回。',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': '已应用到 {0} 个打开的视图。',
+        'Stopped at the ADBE step; the remaining images were left untouched.': '已在 ADBE 步骤停止；其余图像保持不变。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': '边距',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': '在绘制或拖动裁剪框时，在图像上显示每个边距的大小。琥珀色表示旋转后的裁剪框有一个角超出图像这么多；该部分裁剪结果为黑色。',
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': '从图像此边裁掉的像素数。绘制或拖动裁剪框时，这些字段会随之更新（旋转的框显示其不旋转的外接矩形）。输入边距会重新绘制与图像对齐的裁剪框（无旋转）。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': '无法下载 AI5 模型。',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': '在此粘贴您的许可证密钥。它以 SASPRO-AI5 开头',
+        'Paste': '粘贴',
+        'Paste the key you copied on the member page.': '粘贴您在会员页面上复制的密钥。',
+        'Open Key File…': '打开密钥文件…',
+        'Use the key file saved from the member page.': '使用从会员页面保存的密钥文件。',
+        'Unlock AI5': '解锁 AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': '密钥在本计算机上验证。不会向任何地方发送有关您、您的密钥或您的图像的任何信息。',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'Cosmic Clarity 5 依据其<a href="{url}">许可条款</a>使用：密钥仅归您个人所有，模型不得复制、共享或用于训练其他 AI 模型。',
+        'Get a Licence…': '获取许可证…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': '在浏览器中打开 Cosmic Clarity AI5 页面。',
+        'Remove Licence…': '移除许可证…',
+        'Forget the licence key on this computer. The downloaded models stay.': '从本计算机中清除许可证密钥。已下载的模型会保留。',
+        'Download the AI5 Models': '下载 AI5 模型',
+        'Check for New Models': '检查新模型',
+        'Looks for a newer release of the AI5 models and downloads what changed.': '查找更新版本的 AI5 模型，并下载有变化的部分。',
+        'Stop': '停止',
+        'Close': '关闭',
+        'Licensed to {0}': '已授权给 {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': '正在下载 AI5 模型。如果您停止或关闭此窗口，已下载的部分会保留，下次下载将从该处继续。',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': 'Cosmic Clarity AI5 已解锁，可以使用。',
+        'Your key is good. The AI5 models still need to be downloaded.': '您的密钥有效。仍需下载 AI5 模型。',
+        'Cosmic Clarity AI5 is locked': 'Cosmic Clarity AI5 已锁定',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': '请在 setiastro.com 的 AI5 会员页面上复制您的许可证密钥，然后粘贴到下方。',
+        'The clipboard is empty. Press Copy key on the member page first.': '剪贴板为空。请先在会员页面上按“Copy key”。',
+        'Licence Key File': '许可证密钥文件',
+        'Text files (*.txt *.key);;All files (*)': '文本文件 (*.txt *.key);;所有文件 (*)',
+        'That file could not be read: {0}': '无法读取该文件：{0}',
+        'Remove Licence': '移除许可证',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': '要从本计算机中移除 AI5 许可证密钥吗？在您再次输入密钥之前，Cosmic Clarity AI5 在此计算机上将处于锁定状态。您随时可以在会员页面上再次获取同一密钥。',
+        'The downloaded AI5 models stay on this computer.': '已下载的 AI5 模型会保留在本计算机上。',
+        'Checking for the AI5 models…': '正在检查 AI5 模型…',
+        '{0}: {1} of {2} MB': '{0}：{1} / {2} MB',
+        'The AI5 models are downloaded ({0} MB).': 'AI5 模型已下载（{0} MB）。',
+        'You have the newest AI5 models.': '您已拥有最新的 AI5 模型。',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': '下载已停止。目前已下载的部分会保留；下次下载将从该处继续。',
+        'AI5 Download Failed': 'AI5 下载失败',
+        'Try Again': '重试',
+        'Carries on from what has already arrived.': '从已下载的部分继续。',
+    },
+    'MosaicMasterDialog': {
+        'Stop': '停止',
+        'Broken plate solution: {0}. Building offers to re-solve it.': '解析结果已损坏：{0}。构建时会提示重新解析。',
+        '⚠ Broken': '⚠ 已损坏',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': '其畸变项使像素最多移动 {0:.0f} px（天空上 {1:.0f}′），远超任何镜头对画面造成的畸变',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": '其畸变项使画面发生折叠：画面内 {1} 个点中有 {0} 个无法反向映射',
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': '以下面板带有已损坏的解析结果。无论“精确”还是“快速”放置，都无法将它们放到正确位置：',
+        'Broken Plate Solution': '解析结果已损坏',
+        'Re-solve and Build': '重新解析并构建',
+        'Plate-solves those panels again from their own stars, then builds.': '根据这些面板自身的恒星重新解析它们，然后构建。',
+        "Not built: a panel's plate solution is broken.": '未构建：某个面板的解析结果已损坏。',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4：免费的 Cosmic Clarity 模型。AI5：Cosmic Clarity 5，新一代模型，使用 setiastro.com 提供的许可证密钥解锁。两者都会保持安装；每次运行时可任选其一。',
+        'Enter licence key…': '输入许可证密钥…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'Cosmic Clarity 5 在本计算机上处于锁定状态。请粘贴 setiastro.com 会员页面上的许可证密钥以解锁。',
+        'Download AI5 models…': '下载 AI5 模型…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': '已授权给 {0}。仍需下载 AI5 模型。',
+        'AI5 licence…': 'AI5 许可证…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': '已授权给 {0}。打开许可证窗口，您还可以在其中检查新的 AI5 模型。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'AI 模型：',
+        'Keep the faint far ends of diffraction spikes as they are': '保持衍射星芒暗弱的远端不变',
+        'Denoise Option:': '降噪选项：',
+        'Fine / Coarse Split (px):': '细粒 / 粗粒分界 (px)：',
+        'Also open the dust map as a new image': '同时将灰尘图作为新图像打开',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍），或 dust（灰尘与甜甜圈去除，仅限 Cosmic Clarity 5）。仅显示所选模式的设置。',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 是免费的 Cosmic Clarity。AI5 是 Cosmic Clarity 5；运行此快捷方式的计算机上需要有其许可证和模型。',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5：在衍射星芒暗弱到无法锐化的部分，保持其原有宽度，使长星芒一直到尖端都保持笔直。',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal：普通噪声。banding：仅去除沿整行或整列的条纹。freq：按各自的数值去除细粒和粗粒噪声。walking：行走噪声，同时也去除普通噪声。每次只运行一个选项。',
+        'Fine Luminance (0-1):': '细粒亮度噪声 (0-1)：',
+        'Coarse Luminance (0-1):': '粗粒亮度噪声 (0-1)：',
+        'Fine Color (0-1):': '细粒色彩噪声 (0-1)：',
+        'Coarse Color (0-1):': '粗粒色彩噪声 (0-1)：',
+        'Coarse Only Below SNR (0 = everywhere):': '粗粒降噪的 SNR 上限（0 = 全图）：',
+        'Dust Strength (0-2):': '灰尘强度 (0-2)：',
+        'How much of the dust that was found is corrected: 1 = all of it.': '对检测到的灰尘校正多少：1 = 全部校正。',
+        'Dust Correction:': '灰尘校正：',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': 'divide：将图像除以根据检测结果生成的灰尘平场，与真正的平场作用相同。subtract：以平滑的量补回缺失的光。',
+        'Super-Res Grain (0-1):': '超分辨率颗粒 (0-1)：',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": '为放大后的图像添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。',
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': '将编辑后的图像以一个可撤销步骤写回其图像窗口，然后关闭。不应用就关闭会丢弃编辑。\n\nHalo Blaster：“实时预览”只是叠加显示校正效果——请先使用“⚡ 清除光晕”（或在提示时选择“清除并应用”）。',
+        'A halo blast is still running. Wait for it to finish, then Apply.': '光晕清除仍在进行中。请等待其完成，然后再应用。',
+        'Halo not blasted': '光晕尚未清除',
+        'A halo is marked but has not been blasted into the working image.': '已标记光晕，但尚未将清除结果写入工作图像。',
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': '“实时预览”只是叠加显示校正效果。“⚡ 清除光晕”会将校正写入图像；然后“应用到文档”会将该图像写回。\n\n“清除并应用”会同时完成这两步。“不清除直接应用”会保持工作图像不变（光晕仍然保留）。',
+        'Blast && Apply': '清除并应用',
+        'Apply without blasting': '不清除直接应用',
+        'Failed to blast the halo:\n{0}': '清除光晕失败：\n{0}',
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'NB 图像',
+        'Continuum image': '连续谱图像',
+        'blue Continuum image': '蓝色连续谱图像',
+        'it looks stretched': '它看起来已拉伸',
+        'the starry image looks stretched': '有星图像看起来已拉伸',
+        '{0:.1f}× brighter': '亮 {0:.1f}×',
+        '{0:.1f}× fainter': '暗 {0:.1f}×',
+        'not on the same scale': '不在同一尺度上',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}，无星的{1}：背景 {2:.4g}，有星图像 {3:.4g}（{4}）',
+        "Starless Images Don't Match": '无星图像不匹配',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": '每幅无星图像都使用其有星图像的校准进行扣除，因此它必须是去除了星点的有星图像，并且处于同一尺度。以下图像不符合：',
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': '按现状，这些无星结果会变黑或出错。请使用能保持线性的工具从线性图像中去除星点，然后重新加载。',
+        'Run Without the Starless Images': '不使用无星图像运行',
+        'Makes the starry results as usual and skips the starless ones.': '照常生成有星结果，跳过无星结果。',
+        'Run Anyway': '仍然运行',
+        'Uses the starless images as they are; their results will not be right.': '按原样使用无星图像；其结果将不正确。',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': '灰尘与甜甜圈去除',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': '灰尘与甜甜圈去除（AI5，测试版）',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': '锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）、Dark Star（移除星点；“移除星点”中也有，设置相同），或灰尘与甜甜圈去除（仅限 Cosmic Clarity 5）。仅显示所选模式的设置。',
+        'AI Model:': 'AI 模型：',
+        'Keep the faint far ends of diffraction spikes as they are': '保持衍射星芒暗弱的远端不变',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': '在衍射星芒暗弱到无法锐化的部分，保持其原有宽度，使长星芒一直到尖端都保持笔直。星芒的明亮部分照常锐化。适用于线性图像；未找到星芒时不做任何改变。',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': '恒星的锐化程度：0 = 完全不锐化，1 = 完全锐化。该数值直接输入网络本身，因此 0.5 得到的是真正锐化了一半的恒星，而不是两幅图像的混合。',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': '星云和星系细节的锐化程度：0 = 完全不锐化，1 = 完全锐化。该数值直接输入网络本身。',
+        'Denoise Option:': '降噪选项：',
+        'Normal': '普通',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': '去除普通噪声。大尺度亮度完全保持不变。',
+        'Banding': '条纹',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': '仅去除沿图像整行或整列分布的条纹。噪声本身保留；如需去除噪声，请运行“普通”。',
+        'Frequency (fine / coarse)': '频率（细粒 / 粗粒）',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': '细粒噪声（颗粒）与粗粒的斑块状噪声分别按各自的数值去除。粗粒噪声只在信号较弱处去除。',
+        'Walking Noise': '行走噪声',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': '用于去除帧间漂移留下的条纹（行走噪声）。也会去除普通噪声。',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': 'Cosmic Clarity 5 降噪要去除的内容。每次只运行一个选项；如需组合两个选项，请用另一个选项再运行一次。',
+        'Fine Luminance (0–1): {0:.2f}': '细粒亮度噪声 (0–1)：{0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': '细粒亮度噪声（颗粒）的去除比例：1 = 全部去除。',
+        'Coarse Luminance (0–1): {0:.2f}': '粗粒亮度噪声 (0–1)：{0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': '粗粒、斑块状亮度噪声的去除比例：1 = 全部去除。',
+        'Fine Color (0–1): {0:.2f}': '细粒色彩噪声 (0–1)：{0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': '细粒色彩噪声的去除比例：1 = 全部去除。不用于单色图像。',
+        'Coarse Color (0–1): {0:.2f}': '粗粒色彩噪声 (0–1)：{0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': '粗粒、斑块状色彩噪声的去除比例：1 = 全部去除。不用于单色图像。',
+        'Fine / Coarse Split (px):': '细粒 / 粗粒分界 (px)：',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': '细粒噪声结束、粗粒噪声开始的细节尺寸，单位为像素。默认为 6。',
+        'Coarse Only Below SNR:': '粗粒降噪的 SNR 上限：',
+        'Off (everywhere)': '关闭（全图）',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": '粗粒噪声只在信号较弱处去除：即平滑后的图像高出天空背景的幅度，小于天空自身斑驳程度的此倍数的区域。星云、星系和亮星周围不受影响。越高 = 处理的范围越大。0 = 全图。默认为 3。',
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': '检测到的亮度噪声去除多少：1 = 全部去除，0 = 不去除。',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': '检测到的色彩噪声去除多少：1 = 全部去除，0 = 不去除。不用于单色图像。',
+        'Dust and Donut Remover': '灰尘与甜甜圈去除',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': '测试版。查找平场未能完全去除的灰尘阴影（暗斑和甜甜圈），并将其去除。请在任何拉伸之前，对线性、已校准的图像运行。不适用于未经校准的原始帧。',
+        'Strength (0–2): {0:.2f}': '强度 (0–2)：{0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': '对检测到的灰尘校正多少：1 = 全部校正。如果残留微弱的环，请调高；如果斑点变得过亮，请调低。',
+        'Correction:': '校正：',
+        'Divide (as a flat would)': '除法（与平场相同）',
+        'Subtract (add the missing light back)': '减法（补回缺失的光）',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': '除法：将图像除以根据检测结果生成的灰尘平场，因此灰尘斑点下的恒星和星云会与天空背景按相同比例提亮，就像真正的平场一样。减法：以平滑的量补回缺失的光。',
+        'Also open the dust map as a new image': '同时将灰尘图作为新图像打开',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': '将检测结果显示为一幅新图像，名称以 _dustmap 结尾：中灰 = 无，暗 = 灰尘阴影，亮 = 灰尘增加的光。',
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': 'Cosmic Clarity 5 会放大图像，并找回放大所损失的锐度。它不会凭空生成细节。对于欠采样图像（星点只有一两个像素宽）效果最为显著。',
+        'Grain (0–1): {0:.2f}': '颗粒 (0–1)：{0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": '放大后的图像没有比原始像素更细的颗粒，因此与以该比例拍摄的图像相比可能显得过于平滑。此选项会添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。',
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – 灰尘与甜甜圈去除',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'AI 模型：',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': '未标记光晕。',
+        'Could not measure the radial profile: {0}': '无法测量径向轮廓：{0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': '轮廓蒙版需要已测量的轮廓，以及不等于 0.5 的中间调平衡。',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}：{1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': '使用 Cosmic Clarity 5 (AI5) 模型',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': '使用 Cosmic Clarity 5 模型运行 Dark Star。需要本计算机上有 AI5 许可证和模型。AI5 会自行设置分块大小，因此不使用“步幅”。',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>什么是 SSSC？</h2>\n<p>\nSSSC（光谱光度标准星校准）是 SetiAstro 的新一代\n经验色彩校准，直接源自 Gaia 空间任务内部使用的\n光度校准流程（Riello et al. 2021）。Gaia 用于自校准十亿颗恒星的\n同一数学框架在此被用于校准\n您的图像 &mdash; 以 Gaia 自身的 XP 恒星光谱作为参考标准。\n</p>\n<p>\n传统校准工具需要 <b>传感器 QE 曲线</b> 作为输入。问题在于\n大多数公开的 QE 曲线都是宣传材料 &mdash; 在室温下\n对裸芯片测量，往往代表最佳样品，而不是针对您这批传感器\n经过独立验证的响应。它们不了解您的增透膜、您的\n光学系统、您的大气或您的电子链路。您应用的曲线很少\n是您的相机实际具有的曲线。\n</p>\n<p>\n<b>SSSC 完全抛弃了 QE 曲线。</b> 它以 Gaia XP 恒星光谱作为校准参考，\n直接从您的图像数据中求解真实的有效系统通量 R(&lambda;)。\n没有假设。没有数据手册。只有您的实际系统，\n根据视场中的恒星经验测得。\n</p>\n \n<hr>\n \n<h2>它是如何工作的？</h2>\n<p>\n对于每颗校准星，Gaia 都测量了 ~330&ndash;1050&nbsp;nm 的连续通量光谱，\n分辨率约 ~2.5&nbsp;nm。SSSC 将这些光谱通过您的滤镜透过率\n曲线积分，并求解最能解释 Gaia 预测值与相机实际测量值之间差异的\nR(&lambda;)。核心方程为：\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) 吸收了数据手册无法告诉您的一切：工作温度下真实的传感器 QE、\n反射镜和透镜通量、增透膜、平场镜，\n以及大气消光。滤镜透过率曲线仍作为输入 &mdash;\n制造商会为其公布可靠的干涉测量数据。\n</p>\n \n<hr>\n \n<h2>自举阶段</h2>\n<p>\n随着可用校准星增多，解的质量会自动提高。\nSSSC 会选择您的视场所能支持的最高阶段：\n</p>\n<ul>\n  <li><span class="stage">阶段 1（&lt;50 颗星）：</span>\n      逐通道标量增益 k<sub>R</sub>、k<sub>G</sub>、k<sub>B</sub>。\n      这相当于传统的标量 SPCC &mdash; 每个通道一次白平衡\n      校正。始终作为基线运行。</li>\n  <li><span class="stage">阶段 2（50&ndash;200 颗星）：</span>\n      每个波段内与颜色相关的增益，根据最能描述您数据的形式，\n      拟合为斜率、仿射或二次函数。捕获每个滤镜通带内\n      主要的波长依赖性。可与 SASpro 的多项式\n      SPCC 拟合相媲美，后者在大多数普通星场上已超过传统标量 SPCC 的质量\n      &mdash; 而 SSSC 完全无需任何 QE 曲线假设即可做到这一点。</li>\n  <li><span class="stage">阶段 3（200+ 颗星，B&minus;V 跨度 &ge; 1.5）：</span>\n      通过精确的最小二乘拟合，在分段线性控制点上逐通道求解完整的 R(&lambda;) 形状。炽热的蓝星约束每个滤镜的蓝端；较冷的红星约束红端。每次运行的解都会保存到会话历史中，多夜的阶段 4 将合并这些历史。</li>\n  <li><span class="stage future">阶段 4（未来 &mdash; 多夜）：</span>\n      大气/硬件去相关。通过在多个夜晚以不同\n      大气质量成像，R(&lambda;) 可分离为稳定的硬件分量和可变的\n      大气分量。一旦收敛，您经验测得的 QE 曲线将被永久\n      锁定 &mdash; 校准将回到阶段 2 的速度，同时具备阶段 3+ 的\n      精度，使用您的实际曲线而非制造商的估计。</li>\n</ul>\n \n<hr>\n \n<h2>SSSC 目前借助 Gaia XP 光谱能做什么？</h2>\n<p>\nSASpro 的 Gaia DR4 光谱库收录了约 1.55 亿颗恒星（G&nbsp;4 至 G&nbsp;17）\n经过通量校准的 XP 光谱。早先从 DR3 安装的库约有 3400 万颗，至 G&nbsp;15；\n在典型的广域图像（0.5&ndash;2&deg; 视场）上，这已能提供 200&ndash;600 颗\n校准星，对大多数视场而言可轻松达到阶段 3。\n</p>\n<p>\n在真实数据的测试中，SSSC 的恒星颜色在不使用任何 QE 曲线的情况下与完整的分光光度标准相差在 1&ndash;2&nbsp;% 以内。每次运行时，已运行的每个阶段的残差 RMS 都会显示在校准质量瀑布面板中。\n</p>\n<p class="note">\n提示：在多个夜晚用同一套设备拍摄的图像上运行 SSSC。每次运行的 R(&lambda;) 都会保存到会话历史中，供多夜的阶段 4 使用。相机&nbsp;/&nbsp;设备标签字段会按传感器区分历史记录，因此不同成像系统之间的解不会混淆。\n</p>\n \n<hr>\n \n<h2>Gaia DR4 带来了什么变化？</h2>\n<p>\nDR4 库比 DR3 深两个星等，\n<b>光谱数量约为其 4.5 倍</b>。在大多数视场中，这意味着：\n</p>\n<ul>\n  <li>使用 DR3 只能达到阶段 2 的视场应能达到阶段 3</li>\n  <li>具有 16+ 个控制点的阶段 3 得到更好的约束</li>\n  <li>阶段 4 大气去相关（尚待推出）在每个会话中都能获得足够的恒星，\n      以解析 R(&lambda;) 中与大气质量相关的分量</li>\n</ul>\n<p>\n阶段 4 的最终目标：一旦您的硬件 R(&lambda;) 通过多夜数据收敛，\n它将被永久保存到您的会话缓存中。之后的每次校准\n运行都会将该曲线作为已知输入加载 &mdash; 无需求解器，阶段 2 的速度，\n经验上正确的精度。该曲线还能自我维护：反射镜氧化、\n传感器老化、滤镜更换都会表现为 R(&lambda;) 的漂移并触发更新。\n</p>\n \n<hr>\n \n<h2>参考文献</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; SSSC 所复现的校准流程</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC 是 SetiAstro Suite Pro 的一部分 &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': '仅按滤镜分组',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": '将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。',
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': '仅按滤镜分组',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": '将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': '在下方预览上按住左键拖动，在空白天空（无恒星或星云）上绘制方框，或单击“查找背景”自动选取。用中键拖动，或拖动时按住 %1，可平移视图。使用鼠标滚轮缩放。然后单击“应用中和”。',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': '按住（或在预览中按住空格键）可查看原图',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": '拖动平移。使用鼠标滚轮缩放。在分屏模式下，拖动分隔线的圆形手柄可移动它。按住空格键可查看原图。',
+        'Press and hold (or hold Space in the preview) to peek at the original': '按住（或在预览中按住空格键）可查看原图',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": '在图像上左键单击彗核即可标记（绿色圆圈）；之后可用方向键微调半个像素。请检查列表中的其他帧。使用鼠标滚轮缩放。',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": '左键单击彗核即可在此帧中标记；方向键可将标记微调半个像素。使用鼠标滚轮缩放。',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': '鼠标滚轮：缩放。拖动：平移。',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': '红线左侧：此历史版本。右侧：当前图像。  •  左键 + 拖动：移动分隔线  •  中键 + 拖动，或按住空格 + 左键 + 拖动：平移图像  •  鼠标滚轮：缩放',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': '按住空格键进行比较。',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': '红线左侧：图像 A。右侧：图像 B。  •  左键拖动：移动分隔线  •  中键拖动或空格 + 左键拖动：平移  •  鼠标滚轮：缩放',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': '在预览中按住空格键可查看基础图像。',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': '实时预览。拖动平移；鼠标滚轮缩放。',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': '实际大小',
+        'Fit': '适应',
+        'Fit to Preview': '适应预览',
+        'Reduced preview': '降采样预览',
+        'Zoom In': '放大',
+        'Zoom Out': '缩小',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': '鼠标滚轮：缩放。拖动：平移。',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': '拖动叠加层可移动它，拖动空白处可平移。蓝点：调整大小和旋转。右键单击叠加层：对齐到某个位置。鼠标滚轮：缩放。',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': '在图像上：拖动叠加层可移动它（文本：拖动其边缘；在内部单击可输入）。拖动蓝点可调整大小和旋转。右键单击叠加层可将其对齐到角、边或中心。拖动空白处可平移；使用鼠标滚轮缩放。',
+        'Zoom (Mouse Wheel):': '缩放 (鼠标滚轮)：',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': '拖动可平移。使用鼠标滚轮缩放。',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': '拖动可平移；鼠标滚轮可缩放。',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': '拖动可平移；鼠标滚轮可缩放。',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": '在图像上左键单击彗核的中心；绿色圆圈会标记该位置（再次单击可移动它），然后单击 确定。使用鼠标滚轮在光标处缩放。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': '正在检查 AI 模型和数据库...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': '新的 Cosmic Clarity 模型，尚未安装。',
+        'Aberration Correction V2 model': '像差校正 V2 模型',
+        'Aberration Correction model': '像差校正模型',
+        'Asteroid and comet orbits, for marking them on your images.': '小行星和彗星的轨道，用于在图像上标出它们。',
+        'Click Update to download the {0} files for this group.': '点击“更新”，下载该组的 {0} 文件。',
+        'Cosmic Clarity AI4 models': 'Cosmic Clarity AI4 模型',
+        'Cosmic Clarity AI5 models': 'Cosmic Clarity AI5 模型',
+        "Couldn't check: {0}. Check your internet connection and try again.": '无法检查：{0}。请检查网络连接后重试。',
+        'Download…': '下载…',
+        'Gaia Astrometry': 'Gaia 天体测量',
+        'Gaia Spectrum Library': 'Gaia 光谱库',
+        'Groups still on {0}: {1}.': '仍为 {0} 的组：{1}。',
+        'Minor-body catalog': '小天体星表',
+        'Missing:': '缺少：',
+        'Models and Data Updates': '模型和数据更新',
+        'Models folder: {0}': '模型文件夹：{0}',
+        'Not downloaded yet. {0}.': '尚未下载。{0}。',
+        'Not installed. About 2.8 GB.': '未安装。约 2.8 GB。',
+        'Open Gaia Library…': '打开 Gaia 库…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': '打开 Gaia 本地库并定位到第一个需要更新的组。每个组用它自己的“更新”按钮更新。',
+        'Release {0} is out (you have {1}). {2} to download.': '已发布 {0} 版（你的是 {1}）。需下载 {2}。',
+        'The {0} files are about {1}.': '{0} 文件约 {1}。',
+        'These AI models and data libraries have something new to download:': '以下 AI 模型和数据库有新内容可下载：',
+        'Update…': '更新…',
+        'Version {0} is out (you have {1}). About 350 MB.': '已发布 {0} 版（你的是 {1}）。约 350 MB。',
+        'Your AI models and data libraries are up to date too.': '你的 AI 模型和数据库也都是最新的。',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} 个文件缺失或不完整。需下载 {1}。',
+        '{0} of {1} files are missing.': '缺少 {0} 个文件（共 {1} 个）。',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': '解析成功后，打开图像的新视图，并在解算结果所指的位置\n圈出星表中的恒星：\n  绿色 — 3 px 内有星\n  琥珀色 — 8 px 内有星：该处解算有偏差\n  红色 — 未找到星\n\n好的解析从边到边都是绿色。琥珀色聚集在角落，是拟合没有跟上的\n畸变；绿色中间的一块红色，是天空前面有东西；到处都是红色，\n说明解算结果是错的。\n\n适用于“活动视图”和“文件”模式。',
+        'Show a match map after solving': '解析后显示匹配图',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

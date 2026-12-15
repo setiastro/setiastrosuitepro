@@ -9,7 +9,7 @@ import numpy as np
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch, seam_safe_overlap
-from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, sample as _sample
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, sample as _sample, keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (
@@ -1428,6 +1428,7 @@ class SharpenParams:
     correct_conservative: bool = False    
 
 
+@keeps_nodata      # 0.0 = no-data stays out of the stretch (_stretch_guard)
 def sharpen_image_array(image: np.ndarray,
                         params: SharpenParams,
                         progress_cb: Optional[ProgressCB] = None,

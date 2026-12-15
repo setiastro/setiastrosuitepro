@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import List, Tuple, Dict
 import numpy as np
 import json
-from PyQt6.QtCore import QSettings
 # optional PCHIP (same as editor)
 try:
     from scipy.interpolate import PchipInterpolator as _PCHIP
@@ -167,6 +166,12 @@ def _norm_mode(m: str | None) -> str:
 def _points_norm_to_scene(points_norm: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
     """
     normalized (x:[0..1], y:[0..1] up-is-positive) -> scene coords (x:[0..360], y:[0..360] down-is-positive)
+
+    (0,0) and (1,1) are added when missing, except where the curve already has its
+    black or white point: a lowest point on the bottom edge (y = 0) IS the black
+    point, slid right as the editor allows, and a highest point on the top edge
+    (y = 1) IS the white point. Adding (0,0) beside a slid black point would bend
+    the curve away from what the editor drew.
     """
     pts = []
     for x, y in points_norm:
@@ -176,8 +181,15 @@ def _points_norm_to_scene(points_norm: List[Tuple[float, float]]) -> List[Tuple[
         ys = 360.0 * (1.0 - y)   # invert Y for scene
         pts.append((xs, ys))
     # ensure endpoints exist
-    if not any(abs(px - 0.0)   < 1e-6 for px, _ in pts): pts.append((0.0, 360.0))
-    if not any(abs(px - 360.0) < 1e-6 for px, _ in pts): pts.append((360.0, 0.0))
+    if pts:
+        lo = min(pts, key=lambda t: t[0])
+        hi = max(pts, key=lambda t: t[0])
+        if not any(abs(px - 0.0) < 1e-6 for px, _ in pts) and abs(lo[1] - 360.0) > 1e-6:
+            pts.append((0.0, 360.0))
+        if not any(abs(px - 360.0) < 1e-6 for px, _ in pts) and abs(hi[1] - 0.0) > 1e-6:
+            pts.append((360.0, 0.0))
+    else:
+        pts = [(0.0, 360.0), (360.0, 0.0)]
     # x strictly increasing
     pts = sorted(pts, key=lambda t: t[0])
     out = []
@@ -207,11 +219,12 @@ def _interpolator_from_scene_points(points_scene: List[Tuple[float, float]]):
 
 def _lut_from_preset(preset: Dict) -> tuple[np.ndarray, str]:
     """
-    Build LUT from any compatible preset / last-action dict.
+    Build LUT from any compatible preset / last-action dict (the shared Curves LUT,
+    curves_math.curve_lut_from_scene).
     """
+    from setiastro.saspro.curves_math import curve_lut_from_scene
     pts_scene = _scene_points_from_preset(preset or {})
-    fn = _interpolator_from_scene_points(pts_scene)
-    lut01 = build_curve_lut(fn, size=65536)
+    lut01 = curve_lut_from_scene(pts_scene)
     mode = _norm_mode((preset or {}).get("mode"))
     return lut01, mode
 
@@ -256,8 +269,9 @@ def _unwrap_preset_dict(preset: Dict) -> Dict:
 
 _SETTINGS_KEY = "curves/custom_presets_v1"
 
-def _settings() -> QSettings | None:
+def _settings() -> "QSettings | None":
     try:
+        from PyQt6.QtCore import QSettings
         return QSettings()
     except Exception:
         return None
@@ -369,76 +383,13 @@ def delete_custom_preset(name: str) -> bool:
 
 # ---------------------- headless apply ----------------------
 def apply_curves_via_preset(main_window, doc, preset: Dict):
-    import numpy as _np
-    from setiastro.saspro.curves_preset import _unwrap_preset_dict  # self
-    # lazy import to avoid cycle
-    from setiastro.saspro.curve_editor_pro import _apply_mode_any
-
-    img = getattr(doc, "image", None)
-    if img is None:
+    """Headless Curves on `doc` (shortcuts, drops, replay and the command line): the shared core."""
+    if getattr(doc, "image", None) is None:
         return
-
-    core = _unwrap_preset_dict(preset or {})
-
-    arr = _np.asarray(img)
-    if arr.dtype.kind in "ui":
-        arr01 = arr.astype(_np.float32) / _np.iinfo(arr.dtype).max
-    elif arr.dtype.kind == "f":
-        mx = float(arr.max()) if arr.size else 1.0
-        arr01 = (arr / (mx if mx > 1.0 else 1.0)).astype(_np.float32)
-    else:
-        arr01 = arr.astype(_np.float32)
-
-    # -------- MULTI --------
-    if core.get("kind") == "curves_multi" or isinstance(core.get("modes"), dict):
-        modes = _coerce_modes_dict(core.get("modes", {}))
-
-        out01 = arr01
-        used_any = False
-
-        for mode_key in _APPLY_ORDER_KEYS:
-            pts = modes.get(mode_key)
-            if not pts:
-                continue
-            if _is_linear_points_norm(pts):
-                continue
-
-            pts_scene = _points_norm_to_scene(pts)
-            fn = _interpolator_from_scene_points(pts_scene)
-            lut01 = build_curve_lut(fn, size=65536)
-
-            mode_label = _MODE_KEY_TO_LABEL.get(mode_key, "K (Brightness)")
-            out01 = _apply_mode_any(out01, mode_label, lut01)
-            used_any = True
-
-        if not used_any:
-            return
-
-        meta = {
-            "step_name": "Curves",
-            "command_id": "curves",
-            "mode": _MODE_KEY_TO_LABEL.get(str(core.get("active") or "K"), "K (Brightness)"),
-            "preset": dict(core),
-        }
-        doc.apply_edit(out01, metadata=meta, step_name="Curves")
-        try:   # process console: the same lines as the editor's Apply
-            from setiastro.saspro.curve_editor_pro import describe_curves
-            describe_curves(modes, arr01.ndim == 2 or (arr01.ndim == 3 and arr01.shape[2] == 1))
-        except Exception:
-            pass
-        return
-
-    # -------- LEGACY SINGLE --------
-    lut01, mode = _lut_from_preset(core)
-    out01 = _apply_mode_any(arr01, mode, lut01)
-
-    meta = {
-        "step_name": "Curves",
-        "command_id": "curves",
-        "mode": mode,
-        "preset": dict(core),
-    }
-    doc.apply_edit(out01, metadata=meta, step_name="Curves")
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.curves import SPEC
+    run_core_on_document(SPEC, doc, dict(preset or {}), ToolContext())
 
 
 
@@ -492,15 +443,18 @@ def open_curves_with_preset(main_window, preset: Dict | None = None):
         return
 
     # -------- LEGACY SINGLE --------
-    want = _norm_mode(core.get("mode"))
+    # the same channel a headless run uses (a colour-channel curve is K on mono)
+    from setiastro.saspro.curves_math import single_curve_key
+    img = getattr(doc, "image", None)
+    mono = img is not None and (img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1))
+    key = single_curve_key(_LABEL_TO_MODE_KEY.get(_norm_mode(core.get("mode")), "K"), mono)
+    want = _MODE_KEY_TO_LABEL.get(key, "K (Brightness)")
     for b in dlg.mode_group.buttons():
         if b.text().lower() == want.lower():
             b.setChecked(True)
             break
 
-    pts_scene = _scene_points_from_preset(core)
-    filt = [(x, y) for (x, y) in pts_scene if x > 0.0 + 1e-6 and x < 360.0 - 1e-6]
-    dlg.editor.setControlHandles(filt)
+    dlg._editor_set_from_scene(_scene_points_from_preset(core))
 
     dlg.show()
     dlg.raise_()
@@ -511,7 +465,9 @@ def _sanitize_scene_points(points_scene: List[Tuple[float, float]]) -> List[Tupl
     """
     Take scene-space points (x,y in [0..360]) and:
       - clamp to [0..360]
-      - ensure endpoints at x=0 and x=360 exist
+      - ensure endpoints at x=0 and x=360 exist (the same rule as
+        _points_norm_to_scene: a slid black/white point on the bottom/top edge
+        counts as the endpoint)
       - enforce strictly increasing x
     """
     pts = []
@@ -523,10 +479,15 @@ def _sanitize_scene_points(points_scene: List[Tuple[float, float]]) -> List[Tupl
         pts.append((xs, ys))
 
     # ensure endpoints exist
-    if not any(abs(px - 0.0) < 1e-6 for px, _ in pts):
-        pts.append((0.0, 360.0))
-    if not any(abs(px - 360.0) < 1e-6 for px, _ in pts):
-        pts.append((360.0, 0.0))
+    if pts:
+        lo = min(pts, key=lambda t: t[0])
+        hi = max(pts, key=lambda t: t[0])
+        if not any(abs(px - 0.0) < 1e-6 for px, _ in pts) and abs(lo[1] - 360.0) > 1e-6:
+            pts.append((0.0, 360.0))
+        if not any(abs(px - 360.0) < 1e-6 for px, _ in pts) and abs(hi[1] - 0.0) > 1e-6:
+            pts.append((360.0, 0.0))
+    else:
+        pts = [(0.0, 360.0), (360.0, 0.0)]
 
     # x strictly increasing
     pts = sorted(pts, key=lambda t: t[0])
@@ -573,8 +534,9 @@ def _scene_points_from_preset(preset: Dict) -> List[Tuple[float, float]]:
                 return _sanitize_scene_points(pts)
 
     # 2) normalized points (what we already support)
+    # amount 1.0: the built-in shapes at the strength the Curves dialog's Built-ins menu applies
     shape  = str(p.get("shape", "linear"))
-    amount = float(p.get("amount", 0.5))
+    amount = float(p.get("amount", 1.0))
     ptsN   = p.get("points_norm")
 
     if isinstance(ptsN, (list, tuple)) and len(ptsN) >= 2:

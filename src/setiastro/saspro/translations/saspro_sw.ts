@@ -5307,6 +5307,42 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Python scripts (*.py)</source>
       <translation>Hati za Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Kulinganisha Picha...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Linganisha picha mbili zilizofunguliwa kwa kigawanyaji cha kabla/baada kinachoweza kuburutwa</translation>
+    </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Imeshindwa kunakili jedwali:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>Ubao wa kunakili hauna picha, maandishi wala faili la kubandika.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Safu wima {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Imeshindwa kubandika maandishi kama jedwali:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Inaangalia modeli za AI na maktaba za data...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -6221,6 +6257,14 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Bado hakuna kisanduku cha sampuli. Bofya-kushoto na uvute kisanduku juu ya anga tupu kwenye muhtasari huu, au bofya Tafuta Background. Kisha bofya Tumia Neutralization tena.</translation>
+    </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Bofya-kushoto na uvute kwenye muhtasari ulio hapa chini kuchora kisanduku juu ya anga tupu (bila nyota wala nebula), au bofya Tafuta Background ili kuchagua kimoja kiotomatiki. Vuta kwa kitufe cha kati, au shikilia %1 unapovuta, ili kusogeza picha. Tumia gurudumu la kipanya kukuza. Kisha bofya Tumia Neutralization.</translation>
     </message>
   </context>
   <context>
@@ -7414,6 +7458,64 @@ Vichujio baada ya mstari wima: {OBJECT|upper}, |lower, |strip, |slice:0:5 (heruf
     <message>
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Ponya chochote unachoweza kuzungushia duara (doa la vumbi, nyota iliyobaki, mwakisiko, doa la uchafu au mstari mfupi): kibofye kwenye muhtasari. Kila kitu ndani ya duara hujengwa upya kutoka kwa picha inayokizunguka, kikilingana na ukingo, umbile na chembechembe.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Ondoa halo ya nyota au ghost ya mwakisiko: vuta duaradufu kuizunguka kwenye muhtasari. Halo hupimwa kwa pete na modeli yake huondolewa: ikague kwa Muhtasari wa moja kwa moja, kisha bofya Lipua Halo.</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Tendua uponyaji, mstari, mzunguko wa banding, halo au mpigo wa kifutio wa mwisho katika dirisha hili (Ctrl+Z). Hadi hatua 20.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>Kwenye muhtasari: vuta duaradufu kuzunguka halo. Vuta vishikio vya mraba kubadilisha ukubwa na kuizungusha (Shift huhifadhi pembe), kiashiria cha kaharabu kusogeza nyota, na ndani ya duaradufu kuisogeza. Gurudumu hukuza; shikilia Space na uvute kusogeza.</translation>
+    </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>Andika picha iliyohaririwa kurudi kwenye dirisha lake la picha kama hatua moja inayoweza kutenguliwa, kisha funga. Kufunga bila kutumia hutupa mabadiliko.
+
+Halo Blaster: Muhtasari wa moja kwa moja huonyesha marekebisho juu ya picha tu — tumia ⚡ Lipua Halo kwanza (au chagua Lipua na Tumia unapoulizwa).</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>Ulipuaji wa halo bado unaendelea. Subiri ukamilike, kisha Tumia.</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>Halo haijalipuliwa</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>Halo imewekewa alama lakini haijalipuliwa kwenye picha ya kazi.</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>Muhtasari wa moja kwa moja huonyesha marekebisho juu ya picha tu. ⚡ Lipua Halo huyaandika kwenye picha; Tumia kwa Hati kisha huhifadhi picha hiyo kurudi kwenye dirisha lake.
+
+Lipua na Tumia hufanya yote mawili. Tumia bila kulipua huacha picha ya kazi kama ilivyo (halo hubaki).</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Lipua na Tumia</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Tumia bila kulipua</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Imeshindwa kulipua halo:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -8833,6 +8935,78 @@ Bofya-kulia fremu kwenye orodha kwa kubadilisha jina, kuhamisha, kufuta na zaidi
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
 Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Panga Nyota</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.
+
+Hutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.
+
+Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Inalinganisha nyota…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"Panga Nyota" imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} ndiyo fremu ambayo nyingine zimepangwa nayo.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Fremu zote {0} zimepangwa na {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Imepangwa na {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Panga kwa kichujio pekee</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
     </message>
   </context>
   <context>
@@ -10871,6 +11045,78 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Bofya fremu kwenye orodha ili kuiona. Bonyeza F kuweka au kuondoa alama kwenye fremu; Space hucheza na kusitisha.
 Bofya-kulia fremu kwa kubadilisha jina, kuhamisha, kufuta na zaidi, au kichwa ili kufanya hivyo kwa fremu zake zote.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Haijapangwa: "Panga Nyota" haikupata nyota zinazolingana na fremu ya marejeo, kwa hiyo fremu hii inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Panga Nyota</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Hupanga kila fremu na ile iliyo kwenye skrini, ili mwonekano uliokuzwa ubaki kwenye nyota zilezile unapofanya blink. Kwanza bofya fremu ya kupangilia nayo. Ili kuibadilisha, zima hii, bofya fremu nyingine na uiwashe tena.
+
+Hutumia nafasi za nyota zinazopimwa na vipimo vya fremu, na huzipima kwanza ikiwa bado hazijapimwa. Fremu ambayo nyota zake hazilingani inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.
+
+Hubadilisha tu unachokiona (pamoja na Hamisha Video): vipimo, alama, uhamishaji na kutuma kwa Stacking vyote hutumia fremu kama zilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Inalinganisha nyota…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Kwanza bofya fremu ya kupangilia nayo: "Panga Nyota" hupanga fremu nyingine zote na hiyo.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"Panga Nyota" imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"Panga Nyota" imezimwa: seti mpya ya fremu imepakiwa. Bofya fremu ya kupangilia nayo na uiwashe tena.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} ndiyo fremu ambayo nyingine zimepangwa nayo.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Nyota chache mno zimepatikana kwenye {0} kuweza kupangilia nayo. Bofya fremu yenye nyota zaidi, kisha "Panga Nyota" tena.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Fremu zote {0} zimepangwa na {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Imepangwa na {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Haijapangwa: nyota zake hazilingani na za {0}. Inaonyeshwa kama ilivyopigwa.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Fremu nyingine haina nyota zinazolingana: inaonyeshwa kama ilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Fremu {0} kati ya {1} zimepangwa na {2}. Nyingine {3} hazina nyota zinazolingana: zinaonyeshwa kama zilivyopigwa na kuorodheshwa kwa herufi za mlalo.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Panga kwa kichujio pekee</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -11103,6 +11349,14 @@ yaliyopunguzwa ukubwa, kwa hivyo unachokiona ndicho Apply itahifadhi.</translati
     <message>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Vuta kusogeza; Ctrl+zungusha gurudumu kukuza. Katika hali ya Gawanya, vuta kishikio cha mviringo cha kigawanyo ili kukisogeza. Shikilia Space kuona asili.</translation>
+    </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Vuta kusogeza. Tumia gurudumu la kipanya kukuza. Katika hali ya Gawanya, vuta kishikio cha mviringo cha kigawanyo ili kukisogeza. Shikilia Space kuona asili.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili</translation>
     </message>
   </context>
   <context>
@@ -11386,6 +11640,14 @@ yaliyopunguzwa ukubwa, kwa hivyo unachokiona ndicho Apply itahifadhi.</translati
     <message>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Tumia picha hii hapo (chaneli, nafasi, picha ya marejeleo au orodha ya paneli)</translation>
+    </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Mwonekano unaofuata ulio wazi (usiopunguzwa)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Mwonekano uliotangulia ulio wazi (usiopunguzwa)</translation>
     </message>
   </context>
   <context>
@@ -12510,6 +12772,74 @@ Chochote kinachobaki angavu baada ya hili ni line emission, si continuum.</trans
     <message>
       <source>No S2O3 (starless)</source>
       <translation>Hakuna S2O3 (isiyo na nyota)</translation>
+    </message>
+    <message>
+      <source>NB image</source>
+      <translation>picha ya NB</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>picha ya Continuum</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>picha ya Continuum ya bluu</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>inaonekana imefanyiwa stretch</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>picha yenye nyota inaonekana imefanyiwa stretch</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× angavu zaidi</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× hafifu zaidi</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>haziko kwenye kipimo kimoja</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}, {1} isiyo na nyota: mandharinyuma {2:.4g}, yenye nyota {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>Picha Zisizo na Nyota Hazilingani</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>Kila picha isiyo na nyota hutolewa kwa calibration ya picha yake yenye nyota, kwa hivyo lazima iwe picha hiyo yenye nyota ikiwa nyota zimeondolewa, kwenye kipimo kilekile. Hizi si hivyo:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>Zikiwa kama zilivyo, matokeo hayo yasiyo na nyota yangetoka meusi au yasiyo sahihi. Ondoa nyota kwenye picha ya linear kwa zana inayoiacha ikiwa linear, kisha uipakie tena.</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>Endesha Bila Picha Zisizo na Nyota</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>Hutengeneza matokeo yenye nyota kama kawaida na huruka yale yasiyo na nyota.</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Endesha Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>Hutumia picha zisizo na nyota kama zilivyo; matokeo yake hayatakuwa sahihi.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
     </message>
   </context>
   <context>
@@ -13817,6 +14147,280 @@ Lite: ndogo zaidi na ya haraka zaidi, maelezo kidogo pungufu.</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Ukubwa kwa pixel wa vigae ambavyo AI huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache; jaribu 128 au 192 kwenye GPU za 4 GB. 512 ni chaguo-msingi (256 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (Kuondoa Nyota)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), au Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>Sharpen, denoise, super-resolution na kuondoa nyota kwa picha amilifu.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Ondoa nyota kwenye picha inayotumika kwa Dark Star (dirisha hili hufuata dirisha la picha unalobofya). Matokeo hubadilisha picha (Tendua huirudisha), na maski inayotumika huzuia mabadiliko kwenye maeneo yake meupe. Uendeshaji wa Dark Star hauwezi kughairiwa ukishaanza.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>Jinsi picha ya nyota pekee inavyokokotolewa; matokeo ya starless ni yale yale kwa njia yoyote. unscreen: kwa kurudisha nyota kwa mchanganyiko wa Screen. additive: asili ukitoa starless, kwa kurudisha kwa mchanganyiko wa Add.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>AI ya Mono kwa kila chaneli: modeli ya mono kwenye R, G na B (mizunguko mitatu, polepole zaidi). Mseto: mwangaza wa modeli ya mono pamoja na rangi ya modeli ya rangi (mizunguko miwili). AI ya Rangi pekee: modeli ya rangi mara moja (haraka zaidi).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>Kiasi ambacho tiles jirani huingiliana, kama asilimia ya Ukubwa wa Kipande. Juu zaidi huficha mishono vizuri zaidi lakini ni polepole zaidi. 12.5% ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>Mpaka ulioakisiwa kwa pixel unaoongezwa kuzunguka picha kabla ya kuchakata na kukatwa baadaye, ili nyota kwenye kingo ziondolewe kwa usafi. 64 ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>Hali ya Kuondoa Nyota:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>Njia ya Uchakataji:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>AI ya Mono kwa kila chaneli</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>Mseto wa Luma + Rangi (uwiano bora)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>AI ya Rangi pekee</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>Onyesha Nyota Zilizotolewa</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>Pia hufungua nyota zilizoondolewa kama picha mpya (jina linaloishia na _stars), ili kuziongeza tena baadaye kwa Ongeza Nyota.</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>Huchakata vigae vichache kwa wakati mmoja. Polepole zaidi, lakini hutumia kumbukumbu kidogo ya GPU; iwashe ikiwa uendeshaji unashindwa kwa hitilafu ya GPU au ya kumbukumbu kuisha.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>Ukubwa wa Kipande (kipeo cha mbili):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>Mwingiliano (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>Padding ya Ukingo:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Ondoa Nyota (DarkStar) yenye mipangilio hii hasa.
+Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>Kiondoa Vumbi na Donati (AI5, beta)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile), au Kiondoa Vumbi na Donati (Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modeli ya AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Acha ncha hafifu za mbali za diffraction spikes kama zilivyo</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>Pale diffraction spike ilipo hafifu mno kunolewa, hubaki na upana iliokuwa nao, ili spikes ndefu zibaki zimenyooka hadi kwenye ncha zake. Sehemu angavu ya spike hunolewa kama kawaida. Kwa picha za linear; spikes zisipopatikana, hakuna kinachobadilika.</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>Kiasi ambacho nyota hunolewa: 0 = hakuna kabisa, 1 = kikamilifu. Kiasi hupelekwa moja kwa moja kwenye mtandao wa neva wenyewe, kwa hivyo 0.5 hutoa nyota iliyonolewa nusu kweli, si mchanganyiko wa picha mbili.</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>Kiasi ambacho maelezo ya nebula na galaksi hunolewa: 0 = hakuna kabisa, 1 = kikamilifu. Kiasi hupelekwa moja kwa moja kwenye mtandao wa neva wenyewe.</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Chaguo la Denoise:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Kawaida</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>Huondoa kelele ya kawaida. Mwangaza wa kiwango kikubwa huachwa kama ulivyo kabisa.</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>Banding</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>Huondoa banding pekee inayopita kwenye mistari mizima au safu wima nzima za picha. Kelele yenyewe huachwa; endesha Kawaida kwa hilo.</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>Masafa (chembe ndogo / kubwa)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>Chembe ndogo na kelele kubwa ya madoadoa huondolewa kwa viwango tofauti. Kelele kubwa huondolewa tu pale ishara ilipo dhaifu.</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>Kwa michirizi inayoachwa na kusogea kati ya fremu (walking noise). Pia huondoa kelele ya kawaida.</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Kile ambacho Denoise ya Cosmic Clarity 5 huondoa. Chaguo moja huendeshwa kwa wakati mmoja; ili kuunganisha mawili, iendeshe tena kwa chaguo jingine.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>Luminance ya Chembe Ndogo (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>Sehemu inayoondolewa ya kelele ndogo ya mwangaza (chembe): 1 = yote.</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>Luminance ya Chembe Kubwa (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>Sehemu inayoondolewa ya kelele kubwa ya mwangaza yenye madoadoa: 1 = yote.</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>Rangi ya Chembe Ndogo (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Sehemu inayoondolewa ya kelele ndogo ya rangi: 1 = yote. Haitumiki kwenye picha ya mono.</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>Rangi ya Chembe Kubwa (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Sehemu inayoondolewa ya kelele kubwa ya rangi yenye madoadoa: 1 = yote. Haitumiki kwenye picha ya mono.</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Mpaka wa Ndogo / Kubwa (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>Ukubwa wa maelezo, kwa pixel, ambapo kelele ndogo huishia na kelele kubwa huanzia. 6 ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>Kelele Kubwa Pekee Chini ya SNR:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>Imezimwa (kila mahali)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>Kelele kubwa huondolewa tu pale ishara ilipo dhaifu: pale ambapo picha iliyolainishwa iko juu ya anga kwa chini ya mara hizi za madoadoa ya anga yenyewe. Nebula, galaksi na mazingira ya nyota angavu huachwa bila kuguswa. Juu zaidi = sehemu kubwa zaidi ya picha. 0 = kila mahali. 3 ni chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>Kiasi cha kelele ya mwangaza iliyopatikana kinachoondolewa: 1 = yote, 0 = hakuna.</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>Kiasi cha kelele ya rangi iliyopatikana kinachoondolewa: 1 = yote, 0 = hakuna. Haitumiki kwenye picha ya mono.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>Kiondoa Vumbi na Donati</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>Beta. Hupata vivuli ambavyo vumbi huacha pale flats hazikuliondoa kikamilifu (madoa meusi na donati) na huviondoa. Kiendeshe kwenye picha ya linear iliyofanyiwa calibration, kabla ya stretch yoyote. Si kwa fremu ghafi zisizofanyiwa calibration.</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>Nguvu (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>Kiasi cha vumbi lililopatikana kinachorekebishwa: 1 = lote. Kiongeze ikiwa pete hafifu imebaki, kipunguze ikiwa doa linatoka angavu kupita kiasi.</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>Marekebisho:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>Gawanya (kama flat ingefanya)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>Toa (rudisha mwanga unaokosekana)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>Gawanya: picha hugawanywa kwa flat ya vumbi iliyotengenezwa kutoka kwa kilichopatikana, kwa hivyo nyota na nebula zilizo chini ya doa la vumbi huinuliwa kwa sehemu ileile kama anga, kama flat halisi inavyofanya. Toa: mwanga unaokosekana huongezwa tena kama kiasi laini.</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Pia fungua ramani ya vumbi kama picha mpya</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>Huonyesha kilichopatikana, kama picha mpya yenye jina linaloishia na _dustmap: kijivu cha kati = hakuna kitu, giza = kivuli cha vumbi, angavu = mwanga ulioongezwa na vumbi.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 hukuza picha na hurudisha ukali ambao ukuzaji hupoteza. Haibuni maelezo. Husaidia zaidi kwa picha zenye sampuli pungufu (undersampled), ambapo nyota zina upana wa pixel moja au mbili tu.</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>Chembe (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>Picha iliyokuzwa haina chembe ndogo kuliko pixel za picha asili, kwa hivyo inaweza kuonekana laini kando ya picha iliyopigwa kwa kipimo hicho. Hii huongeza chembe mpya ndogo, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Chembe huongezwa, hazirejeshwi.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – Kiondoa Vumbi na Donati</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14232,6 +14836,18 @@ O hubadilisha miongozo kwa zamu, Shift+O mwelekeo wake.</translation>
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>Hupunguza kila picha kwa kisanduku hiki. Kutendua kwenye picha huirejesha.</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>Pembezoni</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>Huonyesha ukubwa wa kila pembezoni kwenye picha unapochora au kuburuta kisanduku cha upunguzaji. Rangi ya kaharabu inamaanisha kona ya kisanduku kilichozungushwa iko nje ya picha kwa kiasi hicho; sehemu hiyo ya upunguzaji itatoka nyeusi.</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>Pixel za kupunguza kutoka ukingo huu wa picha. Sehemu hizi hufuata kisanduku cha upunguzaji unapokichora au kukiburuta (kwa kisanduku kilichozungushwa, mstatili unaokizunguka bila mzunguko). Kuandika pembezoni huchora upya kisanduku cha upunguzaji kikiwa sambamba na picha (bila mzunguko).</translation>
     </message>
   </context>
   <context>
@@ -18998,6 +19614,14 @@ Huathiri sehemu ya HF pekee</translation>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  (mionekano {1}, faili {2})</translation>
     </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>Imetumika kwa mionekano {0} iliyofunguliwa.</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>Imesimama kwenye hatua ya ADBE; picha zilizobaki hazikubadilishwa.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -20532,6 +21156,10 @@ Kinapatikana kwenye kichupo cha muhtasari (kilichoundwa kwa ⟂) mara zana inapo
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Bofya kufungua NBExtract, ambayo hugawanya picha ya rangi kama hii kuwa picha moja kwa kila mstari.</translation>
     </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Nakili Picha</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -21641,6 +22269,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Tumia kwenye picha kama hatua moja inayoweza kutenguliwa. Dirisha hubaki wazi kisha hufuata picha inayotumika, ili uweze kutumia mipangilio ile ile kwenye nyingine.</translation>
+    </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Muhtasari wa moja kwa moja. Vuta kusogeza; gurudumu la kipanya kukuza.</translation>
     </message>
   </context>
   <context>
@@ -22962,6 +23594,36 @@ quad index ya blind-solve kutoka kwa data uliyonayo tayari.</translation>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Gaia ya Ndani pekee imechaguliwa, lakini hakuna katalogi ya Gaia iliyosakinishwa.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Baada ya solve kufaulu, inafungua mwonekano mpya wa picha ambapo nyota
+za katalogi zimezungushiwa duara mahali suluhisho linapoziweka:
+  kijani — nyota ndani ya 3 px
+  kaharabu — nyota ndani ya 8 px: suluhisho limekosea hapo
+  nyekundu — hakuna nyota iliyopatikana
+
+Solve nzuri ni ya kijani kutoka ukingo hadi ukingo. Kaharabu inayokusanyika
+pembeni ni upotoshaji ambao ulinganishaji haukufuata, doa jekundu katikati ya
+kijani ni kitu kilicho mbele ya anga, na nyekundu kila mahali ni suluhisho
+lisilo sahihi.
+
+Hali za Mwonekano Unaotumika na Faili.</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Onyesha ramani ya ulinganifu baada ya kusolve</translation>
     </message>
   </context>
   <context>
@@ -25986,6 +26648,10 @@ separator between them.</source>
 fremu zilizorundikwa, tarehe, kamera, ...), kwa mpangilio upi, na
 kitenganishi kati yao.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>SASpro ina toleo la CPU la PyTorch, ambalo haliwezi kutumia kadi yako ya michoro. Linabadilishwa SASpro inapoanzishwa upya: toleo la CPU linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini. Anzisha upya SASpro mara moja zaidi hilo likikamilika.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -26847,6 +27513,18 @@ Baadhi ya fonti zina nafasi ndefu sana ya mistari (Sans Serif Collection, Javane
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Bado hakuna cha kubandika. Ongeza overlay kwanza: pakia picha hapa, ongeza maandishi (sehemu ya Maandishi) au washa Kadi ya Kiufundi.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Buruta overlay ili kuisogeza, au nafasi tupu ili kusogeza picha. Nukta ya bluu: badilisha ukubwa na zungusha. Bofya-kulia overlay: iweke kwenye nafasi. Gurudumu la kipanya: kuza.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>Kwenye picha: buruta overlay ili kuisogeza (maandishi: buruta ukingo wake; bofya ndani ili kuandika). Buruta nukta ya bluu ili kubadilisha ukubwa na kuzungusha. Bofya-kulia overlay ili kuiweka kwenye pembe, ukingo au katikati. Buruta nafasi tupu ili kusogeza picha; tumia gurudumu la kipanya kukuza.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Kuza (Gurudumu la kipanya):</translation>
     </message>
   </context>
   <context>
@@ -36534,6 +37212,176 @@ Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huviorodhesha.</
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Subs nyekundu zimewekewa alama. Wekea alama (F) au ondoa subs usizotaka, kisha bofya hapa: bila uteuzi, kila sub isiyo na alama inarudi, au chagua za kutuma. Kwa kila kichujio unachotuma, subs zilizotumwa ndizo zinazofanyiwa stack na zilizobaki zinaondoka kwenye orodha za Stacking Suite (faili haziguswi). Kutuma subs nyekundu pekee kunaziongeza tu. Kisha endesha stack tena.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Safu za Dark na Flat za kila kikundi kwenye kichupo cha Lights huonyesha sababu (ukubwa, au kichujio kwa flats), na zinaweza kukipa kikundi master kwa mkono. Chagua Hakuna hapo ili kufanya calibration ya kikundi bila master na usiulizwe tena.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Endelea Bila Hizo</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Vikundi hivi hufanyiwa calibration bila master inayokosekana; Cosmetic Correction na hatua nyingine bado huendeshwa. Log huorodhesha masters za kila fremu.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Kikundi {0} cha light hakina master inayolingana: masters zimepakiwa, lakini hakuna inayovifaa. Vitafanyiwa calibration bila master.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Onyesha kile ambacho “Endesha Pipeline Kamili” itaunda kabla haijaanza</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Kabla “Endesha Pipeline Kamili” haijaanza, SASpro inaonyesha hatua zake, kila master
+itakayofanyiwa stack pamoja na fremu zinazoingia ndani yake, na kwa nini ziko nyingi
+hivyo (moja kwa kila seti, kichujio, mfiduo...), pamoja na vitufe vya kustaki seti pamoja.
+
+Imezimwa: uendeshaji unaanza moja kwa moja. Kichupo cha Image Integration bado
+kinaonyesha idadi ya master ambazo orodha yake inaunda.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>Drizzle ikiwa imewashwa, kila master inahifadhiwa pia katika toleo la drizzle kwa {0}.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Kila master inapata pia nakala iliyokatwa otomatiki.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv inaongeza toleo lililofanyiwa deconvolution la kila master.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>Hali ya comet inaunda pia stack iliyopangiliwa na comet.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Star trail</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Hali ya Star-Trail: kila fremu inaingia kwenye picha moja ya star-trail.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Hakuna master</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>Mgawanyo wa bendi mbili hauundi master kutoka fremu hizi.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Fremu hizi zinafanyiwa stack kama master {0} kati ya {1}, katika seti {2}.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>Mgawanyo wa bendi mbili unafanyia stack fremu hizi kuwa master moja kwa kila mstari wa emission.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Jenga master dark kutoka fremu 1 ya dark.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Jenga master darks kutoka fremu {0} za dark.</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Tumia master dark iliyo kwenye kichupo cha Darks.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Tumia master darks {0} zilizo kwenye kichupo cha Darks.</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Hakuna darks zilizopakiwa: lights hazifanyiwi dark subtraction.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Jenga master flat kutoka fremu 1 ya flat.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Jenga master flats kutoka fremu {0} za flat.</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Tumia master flat iliyo kwenye kichupo cha Flats.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Tumia master flats {0} zilizo kwenye kichupo cha Flats.</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Hakuna flats zilizopakiwa: lights hazifanyiwi flat correction.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Calibrate light upya (“Lazimisha kuanza upya” imewashwa).</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Calibrate upya lights zote {0} (“Lazimisha kuanza upya” imewashwa).</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>Calibrate light 1.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>Calibrate lights {0}.</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Tumia tena light iliyocalibratiwa na uendeshaji wa awali.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Tumia tena lights {0} zilizocalibratiwa na uendeshaji wa awali.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Calibrate lights mpya ({0}) na utumie tena zile zilizocalibratiwa na uendeshaji wa awali ({1}).</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Staki kila fremu kuwa picha moja ya star-trail (bila upangiliaji).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Pangilia kila moja ya seti {0} kwenye picha yake ya marejeo.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Pangilia kila fremu kwenye picha moja ya marejeo.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Staki fremu kuwa master zilizoorodheshwa hapa chini.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40746,6 +41594,46 @@ Nakala zimehifadhiwa katika:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>Chagua picha zilizo wazi za kuongeza kwenye kifurushi hiki, kisha huendesha “{0}” juu yake.</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>ADBE kwenye Kifurushi</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE inaweza kusimama kabla ya kila picha ili uchore maeneo ya kutengwa kuzunguka galaksi au nebula, ambapo haitachukua sampuli. Maeneo yaliyochorwa kwenye picha moja yanatolewa tena kwenye picha inayofuata ya ukubwa uleule.</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>Chora Maeneo kwenye Kila Picha</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>Inaonyesha kila picha kabla ADBE haijaendeshwa juu yake.</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>Endesha Bila Kusimama</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>Inaendeshwa kwenye kila picha bila maeneo ya kutengwa.</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>inasubiri maeneo ya kutengwa…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>Picha {0} zimerukwa; hazikubadilishwa.</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>Kifurushi hiki cha Vitendakazi kina hatua ya ADBE.</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>Picha {0} zilizofunguliwa zinabaki na hatua za Kifurushi cha Vitendakazi zilizoendeshwa kabla ya kusimama kwa ADBE; Hariri &gt; Tendua huzirudisha.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -41389,6 +42277,10 @@ Shikilia Ctrl unapoburuta ili kunakili suluhisho la astrometric (WCS) kwenye mwo
     <message>
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Bofya kiini cha comet kwenye picha kwanza; duara la kijani huonyesha mahali.</translation>
+    </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Bofya-kushoto katikati ya kiini cha comet kwenye picha; duara la kijani huonyesha mahali (bofya tena ili kuisogeza), kisha bofya OK. Tumia gurudumu la kipanya kukuza kwenye kielekezi.</translation>
     </message>
   </context>
   <context>
@@ -44183,6 +45075,30 @@ Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya nda
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Andika mwinuko wa chini kabisa wa kuorodhesha hapa, kwa digrii (20), kisha bofya Kokotoa tena.</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Sasa</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+siku 7</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+siku 30</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Huweka Tarehe na Saa kuwa wakati wa sasa mahali pako, kwa Eneo la Wakati lililochaguliwa.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Huweka Tarehe kuwa siku 7 kuanzia leo. Saa inabaki ilivyo.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Huweka Tarehe kuwa siku 30 kuanzia leo. Saa inabaki ilivyo.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -45593,6 +46509,10 @@ Hakuna taarifa binafsi zinazokusanywa — si jina lako, barua pepe, anwani ya IP
       <source>Vertical</source>
       <translation>Wima</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Bonyeza na ushikilie (au shikilia Space kwenye muhtasari) kuchungulia picha asili</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -45982,6 +46902,18 @@ Endelea?</translation>
     <message>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Huelekeza SASpro kwenye folda mpya na huacha faili kwenye ya zamani, bila kutumika. Blind solving inahitaji tabaka zilizojengwa kwenye folda mpya.</translation>
+    </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Jenga Hizi Upya</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Hujenga upya tabaka zilizowekwa alama ⚠ kutoka katalogi ya Gaia ambayo tayari iko kwenye kompyuta hii. Hakuna kinachopakuliwa.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Tabaka zilizojengwa kutoka Gaia {1}: {0}. Katalogi iliyosakinishwa sasa ni Gaia {2}. Zijenge upya ili blind solves zitumie katalogi hiyo.</translation>
     </message>
   </context>
   <context>
@@ -46454,6 +47386,14 @@ Tumia [ na ] kupunguza/kuongeza ukubwa wa brashi.</translation>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Kuza hadi 100% (pixel moja ya skrini kwa kila pixel ya picha)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Bofya-kushoto kiini cha comet kwenye picha ili kukiwekea alama (duara la kijani); kisha vitufe vya mishale hukisogeza nusu pixel. Kagua fremu nyingine kwenye orodha. Tumia gurudumu la kipanya kukuza.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Bofya-kushoto kiini cha comet ili kukiwekea alama katika fremu hii; vitufe vya mishale husogeza alama nusu pixel. Tumia gurudumu la kipanya kukuza.</translation>
     </message>
   </context>
   <context>
@@ -48443,6 +49383,10 @@ RGGB / BGGR / GRBG / GBRG: lazimisha mpangilio huo, ili kila pixel ilinganishwe 
       <source>Super resolution</source>
       <translation>Super resolution</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>Inaondoa vumbi na donati</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49390,6 +50334,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modeli ya AI:</translation>
     </message>
   </context>
   <context>
@@ -52741,6 +53689,18 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Ficha kidokezo hiki. Kingine huonekana wakati ujao SASpro inapoanza.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Una hamu ya kujua njia za mkato za kibodi? Kuna cheat sheet kamili chini ya menyu ya Msaada.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 Icon Cheat Sheet chini ya menyu ya Msaada huonyesha kila ikoni ya upau wa zana na kazi yake kwa haraka.</translation>
+    </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Kulinganisha Picha hukuonyesha picha zozote mbili zilizofunguliwa kwa kigawanyaji unachoweza kuburuta — bora kwa kutathmini mabadiliko ya uchakataji.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -54437,6 +55397,154 @@ Inafaa kuweka faili kubwa nje ya diski ya mfumo wako.</translation>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>Hakuna spectrum iliyopatikana ndani ya {0:.0f}" ya {1}. Jaribu hali ya RA/Dec au source_id moja kwa moja. Kumbuka: nyota angavu zaidi ya G 4 hazimo kwenye maktaba ya Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Pakua kwenye Kivinjari</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Viungo vya faili ambazo bado zinahitajika:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Jaribu Tena</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Baadaye</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Baadhi ya tabaka zilijengwa kutoka toleo la Gaia la zamani kuliko lile la katalogi iliyosakinishwa sasa. Fungua kichupo hiki ili kuzijenga upya.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>Si Faili ya Kundi Hili</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro haikuweza kupata anwani ya seva ya upakuaji ({0}). Muunganisho wako wa intaneti unaweza kuwa sawa: kitu kwenye kompyuta hii au kwenye mtandao kinazuia utafutaji huo mmoja, au kuufanya ushindwe.
+
+Mambo ya kujaribu:
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Mara nyingi vivinjari hutafuta anwani kwa njia yao wenyewe, kwa hivyo vinaweza kufanya kazi pale SASpro inaposhindwa.
+•  Zima VPN, Pi-hole au kichujio cha router, au kipengele cha "ulinzi wa wavuti" cha antivirus yako, kisha bofya "Jaribu Tena".
+•  Weka seva ya DNS ya kompyuta hii kuwa 1.1.1.1 au 8.8.8.8.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>Muunganisho kwenye seva ya upakuaji ({0}) ulikataliwa kabla haujafika huko. Seva yenyewe inafanya kazi: kitu kwenye kompyuta hii au kwenye mtandao kiliukataa muunganisho.
+
+Mambo ya kujaribu:
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Ikiwa kivinjari chako kinaweza kupakua faili, kizuizi kiko kwa SASpro pekee: iruhusu SASpro kupitia firewall au antivirus yako.
+•  Zima VPN au proxy, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>Seva ya upakuaji ({0}) iliacha kujibu. Ama muunganisho wa intaneti ulikatika, au kitu kilicho kati ya kompyuta hii na seva kinauzuia kimyakimya.
+
+Mambo ya kujaribu:
+•  Kagua muunganisho wa intaneti, kisha bofya "Jaribu Tena". Faili iliyopakuliwa kwa sehemu huendelea pale ilipoishia.
+•  Bofya "Pakua kwenye Kivinjari" hapa chini. Ikiwa kivinjari chako kinaweza kupakua faili, iruhusu SASpro kupitia firewall au antivirus yako.
+•  Zima VPN, au jaribu mtandao mwingine, kama hotspot ya simu.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Kompyuta hii haiwezi kufikia intaneti kwa sasa ({0} haifikiki). Kagua muunganisho wa mtandao, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>Seva ya upakuaji ilijibu kwa hitilafu (HTTP {0}). Tatizo liko upande wa seva, si upande wako, na kwa kawaida huisha lenyewe. Jaribu tena baada ya muda; likiendelea kutokea, mjulishe SetiAstro kupitia www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>Hakuna nafasi ya kutosha iliyo wazi kwa faili hii kwenye folda ya maktaba ({0}). Achilia nafasi kiasi, au tumia "Badilisha Mahali…" kuhamisha maktaba hadi diski yenye nafasi zaidi, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro haiwezi kuandika kwenye folda ya maktaba ({0}). Hakikisha kwamba diski imeunganishwa, au tumia "Badilisha Mahali…" kuchagua folda unayoweza kuandika ndani yake, kisha bofya "Jaribu Tena".</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Hitilafu:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Kivinjari chako kinapakua {0}. Kikimaliza, bofya "Tumia Faili Ulizonazo…" na uchague faili: SASpro huikagua na kuinakili kwenye maktaba.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro haikuweza kufungua kivinjari cha wavuti, kwa hivyo kiungo kimenakiliwa badala yake. Kibandike kwenye kivinjari ili kupakua {0}, kisha bofya "Tumia Faili Ulizonazo…" na uchague faili.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Blind Solve Index yako (idadi ya tabaka: {0}) ilijengwa kutoka Gaia {1}. Ijenge upya kutoka katalogi ya Gaia {2} iliyosakinishwa sasa?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Jenga Index Upya</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Hufungua kichupo cha "Blind Solve Index" na hujenga upya tabaka hizo kutoka data ya Gaia iliyo kwenye kompyuta hii. Hakuna kinachopakuliwa.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>Faili Hii Haiwezi Kutumika</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Proxy:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Kundi hili linahitaji faili {0} zaidi. "Jaribu Tena" huzipakua, au pata kila moja kwa njia ileile: "Onyesha maelezo" huorodhesha viungo.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} si mojawapo ya faili ambazo {1} inahitaji. Faili zinazohitajika:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Hufungua {0} kwenye kivinjari chako cha wavuti. Upakuaji ukikamilika, ichague kwa kitufe cha Tumia Faili Ulizonazo…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} ni ya Gaia {1}, lakini {2} sasa inahitaji Gaia {3}. Pakua faili mpya badala yake.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} haikupakuliwa.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro hupitisha upakuaji kupitia proxy ({0}), iliyowekwa na kigezo cha mazingira HTTPS_PROXY au mipangilio ya proxy ya mfumo. Ikiwa proxy hiyo haifanyi kazi, kila upakuaji hushindwa kwa njia hii: ondoa mpangilio huo au washa proxy, kisha anzisha SASpro upya.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>Faili zilizokamilika kabla ya hii kushindwa: {0} kati ya {1}; "Jaribu Tena" huziruka.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} haiwezi kutumika: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -55626,6 +56734,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Gaia Local Library</source>
       <translation>Maktaba ya Ndani ya Gaia</translation>
     </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Kulinganisha Picha</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -56038,6 +57150,10 @@ Kidokezo: vuta uteuzi wa nyingi moja kwa moja hadi kwenye picha ili kuendesha ma
     <message>
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Ng'arisha onyesho la picha zote mbili. Ni kwa kuonyesha tu; hakuna pixel zinazobadilika.</translation>
+    </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: toleo hili la historia. Kulia: picha ya sasa.  •  Bofya-kushoto + vuta: sogeza mstari  •  Bofya-katikati + vuta, au shikilia Space + bofya-kushoto + vuta: sogeza picha  •  Gurudumu la kipanya: kuza</translation>
     </message>
   </context>
   <context>
@@ -57412,6 +58528,142 @@ Mionekano yao ya chanzo hubaki wazi.</translation>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Ongeza tabaka kwanza (Ongeza Tabaka, au vuta kichupo cha ⧉ cha picha hadi kwenye orodha), kisha Shift+vuta kichupo cha ⧉ cha picha ya maski hadi kwenye tabaka hilo.</translation>
     </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>Tabaka hufunika kilicho chini. Uangavu na maski huamua kiasi chake kinachoonekana.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Hutia giza. Nyeupe katika tabaka haibadilishi chochote; nyeusi hutoa nyeusi. Kwa tabaka za juu zinazotia giza na kwa kutumia maski ya nyota.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Huhifadhi thamani yenye giza zaidi kati ya hizo mbili, chaneli kwa chaneli.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mdogo zaidi, hivyo rangi hazichanganywi kamwe.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Hutia giza na kuongeza utofautishaji: kadiri tabaka linavyokuwa na giza zaidi, ndivyo linavyoichoma zaidi picha iliyo chini. Huongeza kina cha vivuli; hukatwa kuwa nyeusi haraka.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Hung'arisha. Nyeusi katika tabaka haibadilishi chochote; nyeupe hutoa nyeupe. Matokeo hayakatwi kamwe. Njia ya kawaida ya kurudisha tabaka la nyota pekee juu ya picha isiyo na nyota.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Huhifadhi thamani angavu zaidi kati ya hizo mbili, chaneli kwa chaneli.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Huhifadhi pikseli nzima (chaneli zote tatu) yenye mwangaza mkubwa zaidi, hivyo rangi hazichanganywi kamwe.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Hung'arisha kwa nguvu: kadiri tabaka linavyokuwa angavu zaidi, ndivyo linavyoiinua zaidi picha iliyo chini. Hukatwa kuwa nyeupe haraka; kwa kuimarisha sehemu angavu.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Hujumlisha hizo mbili. Chochote zaidi ya 1 hukatwa kuwa nyeupe; Relativistic Addition huepuka hilo.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Hujumlisha hizo mbili bila kukata: jumla hukaribia 1 lakini haipiti kamwe. Kwa kuongeza Hα au ishara nyingine juu bila kufanya viini viwe vyeupe kabisa.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Huongeza utofautishaji, ikiongozwa na picha iliyo chini: nusu yake yenye giza huchanganywa kwa Multiply na nusu yake angavu kwa Screen. Tabaka la kijivu cha kati halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Toleo laini zaidi la Overlay: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Kwa tabaka za umbile na utofautishaji.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Kama Overlay, lakini huongozwa na tabaka badala yake: nusu yake yenye giza hutumia Multiply, nusu yake angavu hutumia Screen. Tabaka la kijivu cha kati halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Sehemu zenye giza za tabaka huchukua nafasi ya pikseli angavu zaidi zilizo chini, sehemu angavu huchukua nafasi ya zenye giza zaidi, na kijivu cha kati hakibadilishi chochote. Kwa kubadilisha vivuli au sehemu angavu kwa kuchagua.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Jinsi hizo mbili zinavyotofautiana; pale zinapolingana, huwa nyeusi. Kwa kukagua upangiliaji na kufichua gradient.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Kama Difference, lakini tofauti ndogo huzama kuelekea nyeusi na kubwa hujitokeza wazi.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Toleo laini zaidi la Difference lenye utofautishaji mdogo. Tabaka jeusi halibadilishi chochote; tabaka jeupe hugeuza kinyume picha iliyo chini yake.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Nyeupe pale jumla ya hizo mbili ni 1, na giza zaidi kadiri jumla hiyo inavyokuwa mbali na 1. Tabaka jeusi halibadilishi chochote.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Hutoa tabaka kutoka kwa kilicho chini; chochote chini ya 0 hukatwa kuwa nyeusi. Kwa kuondoa gradient au pedestal iliyoongezwa.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Hugawanya kwa tabaka; chochote zaidi ya 1 hukatwa kuwa nyeupe. Kwa flat-fielding na kurekebisha mwangaza usio sawa.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>Tofauti, yenye kitovu kwenye kijivu cha kati: huonyesha kile ambacho tabaka huondoa. Kwa kutoa gradient kama ramani ya kukagua.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Hujumlisha tabaka kuzunguka kijivu cha kati, jambo ambalo hutendua Grain Extract. Kwa kurudisha tabaka lililotolewa.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>Wastani wa hizo mbili. Kwenye uangavu wa 100 % ni sawa na Normal kwenye 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>Kipeuo cha pili cha zao lao: kati ya Multiply na Average, na nyeusi popote ambapo mojawapo ni nyeusi.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Huhifadhi rangi iliyo chini na huchukua mwangaza wa tabaka hili: kila chaneli ya a, ikiinuliwa kwa p, huzidishwa kwa kizidisho kilekile, hivyo mwangaza wa pikseli huwa ule wa tabaka. Kwa LRGB: weka L kali zaidi juu ya picha ya rangi.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Huhifadhi mwangaza ulio chini na huchukua rangi ya tabaka hili: tabaka hurekebishwa kulingana na mwangaza wa picha iliyo chini. Kwa kutia rangi picha ya mono.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Huchanganya kulingana na mwangaza ulio chini: sehemu zenye giza huhifadhi picha iliyo chini, sehemu angavu huchukua tabaka, kwa mpito laini wenye umbo la S kwenye Katikati (c); Nguvu (k) huamua jinsi mpito huo ulivyo wa ghafla. Kwa kuweka viini vya nyota vya mfiduo mfupi juu ya vilivyovimba.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = picha iliyo chini ya tabaka hili, s = tabaka hili, kila chaneli kutoka 0 hadi 1. Y = mwangaza, ε = 0.000001, clip huweka matokeo kati ya 0 na 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Fungua ukurasa wa msaada kwenye hali hii ya mchanganyiko: mlinganyo wake na kile inachofanya. Wakati ukurasa huo uko wazi, hufuata hali unayochagua.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Weka kielekezi juu ya hali katika orodha iliyofunguliwa ili kuona mlinganyo wake; ƒx hufungua hali iliyochaguliwa kwenye ukurasa wa msaada.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Hutia giza zaidi kuliko Multiply: hujumlisha hizo mbili na kutoa 1. Nyeupe katika tabaka haibadilishi chochote; chochote chini ya 0 hukatwa kuwa nyeusi.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn kwa nusu yenye giza ya tabaka, Color Dodge kwa nusu yake angavu: huongeza utofautishaji kwa nguvu. Tabaka la kijivu cha kati halibadilishi chochote; hukatwa haraka pande zote mbili.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Huongeza mara mbili ya umbali wa tabaka kutoka kijivu cha kati: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Ina nguvu; hukatwa pande zote mbili.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -57542,6 +58794,10 @@ Muhtasari pekee; tabaka hubaki na hali yake ya mchanganyiko.</translation>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Urefu wa tabaka kama asilimia ya ukubwa wake asili (100% = bila kubadilika).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Shikilia Space kwenye muhtasari kuona picha ya msingi.</translation>
     </message>
   </context>
   <context>
@@ -62395,6 +63651,68 @@ Acha tupu ili kusiwe na kichujio.</translation>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>Mosaic {0} ziko tayari, moja kwa kila kichujio ({1}) — {2}×{3}, zote kwenye turubai moja</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Tazama ikijengwa</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Huonyesha kila paneli ikiingia kwenye mosaic, kwenye ramani ya kulia, inapowekwa
+na kuchanganywa, ili uone mosaic ikikamilika hatua kwa hatua.
+Huongeza takriban nusu sekunde kwa kila paneli. Imezimwa: ramani huonyesha mosaic
+ikishakamilika.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Inajenga: paneli {0} kati ya {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Inajenga…&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Simamisha</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>Suluhisho la plate limeharibika: {0}. Wakati wa kujenga utapewa chaguo la kulifanyia solve upya.</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ Imeharibika</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>vigezo vyake vya upotoshaji husogeza pikseli hadi {0:.0f} px ({1:.0f}′ angani), zaidi sana kuliko lenzi yoyote inavyopinda fremu</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>vigezo vyake vya upotoshaji hukunja fremu: pointi {0} kati ya {1} zilizo ndani yake haziwezi kurudishwa kwenye pikseli</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>Paneli hizi zina suluhisho la plate lililoharibika. Wala uwekaji wa Halisi wala wa Haraka hauwezi kuziweka mahali sahihi:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>Suluhisho la Plate Lililoharibika</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>Tatua Upya na Ujenge</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>Hufanya plate solve ya paneli hizo tena kutoka kwa nyota zao zenyewe, kisha hujenga.</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>Haijajengwa: suluhisho la plate la paneli moja limeharibika.</translation>
     </message>
   </context>
   <context>
@@ -69222,6 +70540,10 @@ zinafunika (kazi ya diski nzima hutumia seti ya 35 MB pekee).</translation>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Endesha utoaji kwa resolution kamili kwa kila kichujio, kila kimoja na Q yake, na ufungue matokeo kama picha mpya.</translation>
     </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Gurudumu la kipanya: kuza. Vuta: sogeza.</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69846,6 +71168,54 @@ Masters na fremu zinazodondoshwa kwenye dirisha hili, au kuongezwa pamoja na lig
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Kila kikundi kinahitaji angalau fremu mbili zinazolingana (kichujio, muda wa mfiduo na ukubwa sawa). Bofya Ongeza Faili… au Ongeza Folda…, au dondosha fremu zaidi kwenye dirisha hili.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Fremu hupangwa kwa kichujio, muda wa mfiduo, ukubwa na binning; kila kikundi huwa picha moja. Chini ya kila kikundi, weka alama kwenye Dark na Flat kitakachotumia. Ctrl+bofya au Shift+bofya ili kuchagua safu kadhaa. Bofya kulia uteuzi ili kuweka kichujio au mfiduo wake kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>Fremu zenye kichujio au mfiduo uliowekwa kwa mkono: {0}. Faili hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>Imewekwa kwa mkono; faili inasema {0}.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>Imewekwa kwa mkono; faili haitaji mfiduo.</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Weka Kichujio</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>Nyingine…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>Weka Mfiduo</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>Tumia Kichujio na Mfiduo wa Faili</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>Kichujio cha fremu zilizochaguliwa:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>Mfiduo wa fremu zilizochaguliwa, kwa sekunde:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Tayari. Bofya kulia fremu ili kuweka kichujio au mfiduo kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Bofya kulia fremu ili kuweka kichujio au mfiduo kwa mkono.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -69940,6 +71310,12 @@ Dokezo: ikiwa ni tatizo la leseni, fungua kichupo cha Leseni / Uwezeshaji katika
     <message>
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Programu ya rc-astro haijawekwa. Fungua Zana Mahiri &gt; Zana za RC-Astro, bofya Vinjari… na uchague rc-astro (rc-astro.exe kwenye Windows).</translation>
+    </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Imeshindwa kutumia maski inayotumika:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70885,6 +72261,18 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
       <source>Select rc-astro Executable</source>
       <translation>Chagua Faili Inayotekelezeka ya rc-astro</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Chagua zana:
+• SyQon Starless inahitaji modeli ya SyQon au programu ya kujitegemea ya SyQon (zote huwekwa kutoka kwenye dirisha lake).
+• StarNet inahitaji programu tofauti ya StarNet.
+• CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.
+• StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -71154,6 +72542,14 @@ Endesha zana shirikishi ya SyQon mara moja ili kuisakinisha.</translation>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>Upana wa mpaka ulioakisiwa unaoongezwa kila upande, kwa pixel. Kubwa zaidi ni polepole zaidi.</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Tumia modeli za Cosmic Clarity 5 (AI5)</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Huendesha Dark Star kwa modeli za Cosmic Clarity 5. Inahitaji leseni na modeli za AI5 kwenye kompyuta hii. AI5 huweka ukubwa wake wa kigae, kwa hivyo Hatua (stride) haitumiki.</translation>
     </message>
   </context>
   <context>
@@ -76116,6 +77512,264 @@ SSSC ni sehemu ya SetiAstro Suite Pro &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>Huondoa kabisa kila suluhisho lililohifadhiwa kwa mchanganyiko huu wa kichujio na kamera.</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;SSSC ni nini?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) ni calibration ya rangi ya kizazi kijacho ya SetiAstro
+inayotegemea vipimo halisi, iliyotokana moja kwa moja na mfumo wa calibration ya photometric
+unaotumiwa ndani na misheni ya anga ya Gaia (Riello et al. 2021). Mfumo uleule wa kihisabati
+ambao Gaia hutumia kujicalibrate kwa nyota bilioni moja unatumika hapa kucalibrate
+picha yako &amp;mdash; ukitumia spectra za nyota za XP za Gaia yenyewe kama kiwango cha marejeo.
+&lt;/p&gt;
+&lt;p&gt;
+Zana za kawaida za calibration zinahitaji &lt;b&gt;curve ya QE ya sensa&lt;/b&gt; kama ingizo. Tatizo ni
+kwamba curves nyingi za QE zilizochapishwa ni nyenzo za matangazo &amp;mdash; zimepimwa kwenye joto la chumba
+kwenye die tupu, mara nyingi zikiwakilisha sampuli bora kabisa badala ya mwitikio uliothibitishwa kwa kujitegemea
+kwa kundi lako mahususi la sensa. Hazijui chochote kuhusu AR coating yako,
+optical train yako, angahewa lako, wala mnyororo wako wa kielektroniki. Curve unayotumia mara chache
+huwa ndiyo curve ambayo kamera yako inayo kwa vitendo.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC inaacha curve ya QE kabisa.&lt;/b&gt; Badala yake, inakokotoa throughput halisi inayofaa
+ya mfumo R(&amp;lambda;) moja kwa moja kutoka kwa data ya picha yako, ikitumia spectra za nyota za Gaia XP
+kama marejeo ya calibration. Hakuna dhana. Hakuna datasheets. Mfumo wako halisi tu,
+uliopimwa kwa majaribio kutoka kwa nyota zilizo kwenye uga wako.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Inafanyaje kazi?&lt;/h2&gt;
+&lt;p&gt;
+Kwa kila nyota ya calibration, Gaia imepima spectrum endelevu ya flux kutoka ~330&amp;ndash;1050&amp;nbsp;nm
+kwa resolution ya ~2.5&amp;nbsp;nm. SSSC huunganisha spectra hizo kupitia curves za upitishaji za vichujio vyako
+na kukokotoa R(&amp;lambda;) inayoeleza vyema tofauti kati ya kile Gaia
+inachotabiri na kile kamera yako ilichopima kwa kweli. Mlinganyo mkuu ni:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) hufyonza kila kitu ambacho datasheet haiwezi kukuambia: QE halisi ya sensa kwenye
+joto la uendeshaji, throughput ya kioo na lenzi, AR coating, field flattener,
+na extinction ya angahewa. Curves za upitishaji za vichujio hubaki kama maingizo &amp;mdash;
+watengenezaji huchapisha vipimo vya interferometric vinavyoaminika kwa hivi.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Hatua za Bootstrap&lt;/h2&gt;
+&lt;p&gt;
+Ubora wa suluhisho huboreka kiotomatiki kadiri nyota zaidi za calibration zinavyopatikana.
+SSSC huchagua hatua ya juu kabisa ambayo uga wako unaiwezesha:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 1 (nyota &amp;lt;50):&lt;/span&gt;
+      Gains za scalar kwa kila chaneli k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Hii ni sawa na SPCC ya kawaida ya scalar &amp;mdash; usahihishaji mmoja wa usawa mweupe
+      kwa kila chaneli. Huendeshwa kila mara kama msingi.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 2 (nyota 50&amp;ndash;200):&lt;/span&gt;
+      Gain inayotegemea rangi ndani ya kila bendi, inayolinganishwa kama mteremko, affine, au quadratic
+      kulingana na ipi inayoeleza data yako vyema. Hunasa utegemezi mkuu wa urefu wa wimbi
+      ndani ya kila passband ya kichujio. Inalinganishwa na fit ya polynomial ya SPCC ya SASpro,
+      ambayo tayari inazidi ubora wa SPCC ya kawaida ya scalar kwenye uga mwingi wa kawaida
+      wa nyota &amp;mdash; na SSSC inafanikisha hili bila dhana yoyote ya curve ya QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 3 (nyota 200+, upana wa B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Umbo kamili la R(&amp;lambda;) hukokotolewa kwa kila chaneli kwenye pointi za udhibiti za piecewise-linear kwa fit kamili ya least-squares. Nyota za bluu zenye joto hudhibiti ukingo wa bluu wa kila kichujio; nyota nyekundu baridi hudhibiti ukingo wa nyekundu. Suluhisho la kila uendeshaji huhifadhiwa kwenye historia ya kipindi, ambayo Hatua ya 4 ya usiku mingi itaiunganisha.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Hatua ya 4 (baadaye &amp;mdash; usiku mingi):&lt;/span&gt;
+      Kutenganisha angahewa/vifaa. Kwa kupiga picha katika usiku mingi kwenye
+      airmasses tofauti, R(&amp;lambda;) hujitenga kuwa sehemu thabiti ya vifaa na sehemu inayobadilika
+      ya angahewa. Ikishatulia, curve yako ya QE iliyopimwa kwa majaribio hufungwa
+      kwa kudumu &amp;mdash; calibration hurudi kwenye kasi ya Hatua ya 2 kwa usahihi wa Hatua ya 3+,
+      ukitumia curve yako halisi badala ya makisio ya mtengenezaji.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;SSSC inaweza kufanya nini leo na spectra za Gaia XP?&lt;/h2&gt;
+&lt;p&gt;
+Maktaba ya spectral ya Gaia DR4 ya SASpro ina spectra za XP zilizofanyiwa calibration ya flux kwa takriban
+nyota milioni 155 kutoka G&amp;nbsp;4 hadi G&amp;nbsp;17. Maktaba iliyosakinishwa awali kutoka DR3
+ina takriban nyota milioni 34, hadi G&amp;nbsp;15; kwenye picha ya kawaida ya uga mpana
+(0.5&amp;ndash;2&amp;deg; FOV) hiyo tayari hutoa nyota 200&amp;ndash;600 za calibration,
+kwa urahisi katika eneo la Hatua ya 3 kwa uga mwingi.
+&lt;/p&gt;
+&lt;p&gt;
+Katika majaribio kwenye data halisi, rangi za nyota za SSSC zinalingana na kiwango kamili cha spectrophotometric ndani ya 1&amp;ndash;2&amp;nbsp;% bila curve yoyote ya QE. RMS ya mabaki ya kila hatua iliyoendeshwa inaonyeshwa kwenye paneli ya waterfall ya Ubora wa Calibration kila unapoendesha.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Kidokezo: endesha SSSC kwenye picha za kifaa kilekile kwa usiku kadhaa. R(&amp;lambda;) ya kila uendeshaji huhifadhiwa kwenye historia ya kipindi, tayari kwa Hatua ya 4 ya usiku mingi. Sehemu ya lebo ya Kamera&amp;nbsp;/&amp;nbsp;Kifaa hutenganisha historia kwa kila sensa ili suluhisho zisichanganyike kati ya imaging trains tofauti.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Gaia DR4 inabadilisha nini?&lt;/h2&gt;
+&lt;p&gt;
+Maktaba ya DR4 hufika magnitudo mbili ndani zaidi kuliko DR3, ikiwa na takriban
+&lt;b&gt;mara 4.5 ya idadi ya spectra&lt;/b&gt;. Kwenye uga mwingi hii inamaanisha:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Uga ambao ulifikia Hatua ya 2 pekee kwa DR3 unapaswa kufikia Hatua ya 3&lt;/li&gt;
+  &lt;li&gt;Hatua ya 3 yenye pointi 16+ za udhibiti inadhibitiwa vyema zaidi&lt;/li&gt;
+  &lt;li&gt;Utenganishaji wa angahewa wa Hatua ya 4 (bado unakuja) unapata nyota za kutosha kwa kila
+      kipindi kutatua sehemu ya R(&amp;lambda;) inayotegemea airmass&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+Lengo la mwisho la Hatua ya 4: mara R(&amp;lambda;) ya vifaa vyako inapotulia kutoka kwa data ya usiku mingi,
+huhifadhiwa kwa kudumu kwenye cache ya vipindi vyako. Kila uendeshaji wa calibration unaofuata
+hupakia curve hiyo kama ingizo linalojulikana &amp;mdash; hakuna solver inayohitajika, kasi ya Hatua ya 2,
+usahihi uliothibitishwa kwa majaribio. Curve pia hujitunza yenyewe: oksidi kwenye kioo,
+kuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katika R(&amp;lambda;) na kuanzisha sasisho.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Marejeo&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; mfumo wa calibration ambao SSSC inaunakili&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC ni sehemu ya SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -76383,6 +78037,10 @@ Chroma (Lab): hurekebisha nguvu ya rangi inayoonekana — mabadiliko madogo ya h
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Buruta mstari wa njano kwenye onyesho la awali ili kulinganisha kabla na baada. Gurudumu hukuza, kuburuta husogeza picha, kubofya mara mbili hutoshea.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Picha hii ni mono, kwa hivyo haina rangi ya kurekebisha. SatChroma hufanya kazi kwenye picha za rangi (RGB).</translation>
     </message>
   </context>
   <context>
@@ -76971,6 +78629,10 @@ Zilikuwepo tayari:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>Ziko kwenye menyu ya Hati, chini ya Samples.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -78164,6 +79826,14 @@ Asante kwa kuwa sehemu ya safari hii. Anga safi.</translation>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Simamisha kikumbusho hiki kabisa. Msaada &gt; Karibu na Usanidi bado ina kila hatua.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Iko tayari kuhamia kadi yako ya michoro</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Anzisha upya SASpro. Toleo la CPU la PyTorch linaondolewa SASpro inapoanza, kisha toleo la GPU (takriban GB 2.5) linasakinishwa chinichini.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -78254,6 +79924,10 @@ Asante kwa kuwa sehemu ya safari hii. Anga safi.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Dokezo: buruta kitufe cha upau wa zana au kishikio cha dirisha la zana hapa ili kuunda njia ya mkato ya eneo-kazi</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Bandika kutoka Ubao wa Kunakili</translation>
     </message>
   </context>
   <context>
@@ -85005,6 +86679,54 @@ Faili asili za light zinafutwa, pamoja na nakala zilizosawazishwa za SASpro. Hai
       <source>These files could not be read:</source>
       <translation>Faili hizi hazikuweza kusomwa:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Inapakia ramani za marejeleo za Mwezi</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Inapakua ramani za marejeleo za Mwezi</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>Ramani za marejeleo za Mwezi hazikuweza kupakiwa ({0}), kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>kwa kipimo cha nanga kingekuwa kikubwa mno, au hakionyeshi chochote</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Inapima mishono</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Inaprojekti upya vigae</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Inatatua vigae kwa Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Inatatua vigae kwa Lunar Solver (jaribio la pili)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver haikuweza kutatua kigae chochote, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Inapachika vigae visivyotatuliwa kwa mwingiliano wao</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Vigae chini ya viwili viliweza kutatuliwa kwa utatuzi wa Mwezi na kupachikwa, kwa hiyo vigae vililinganishwa kwa mwingiliano wao pekee.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>hakuna mwingiliano unaoaminika na kigae kilichopachikwa</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -85459,6 +87181,78 @@ Hii kwa kawaida inamaanisha kuingiliana kidogo mno au muundo mdogo mno (seeing m
     <message>
       <source>Keep This Mosaic</source>
       <translation>Baki na Mosaic Hii</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Imejengwa kutokana na mwingiliano</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Baadhi ya vigae vimezungushwa</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Vigae chini ya viwili viliweza kuwekwa pamoja, kwa hiyo hakuna mosaic iliyotengenezwa.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Vigae hivi vimezungushwa ukilinganisha na nanga (kigae cha kwanza kilichowekwa alama). “Tatua mzunguko” ikiwa imezimwa, vingeweza tu kubandikwa bila kuzungushwa, jambo ambalo lingekuwa kosa, kwa hiyo viliachwa nje:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena katika mwonekano mpya.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Huwasha “Tatua mzunguko”, ambayo huweka vigae vilivyozungushwa, kisha hujenga mosaic tena.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Washa Tatua Mzunguko na Ujenge Upya</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Tazama ikijengwa</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Huonyesha kila kigae kikiingia kwenye mosaic katika paneli ya Mpangilio wa vigae kinapochanganywa, ili uone mosaic ikikamilika hatua kwa hatua. Huongeza takriban nusu sekunde kwa kila kigae. Imezimwa: paneli huonyesha mpangilio wa vigae mosaic ikishakamilika.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Utatuzi wa Mwezi na kupachika (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Kwa Mwezi pekee. Hufanya kazi kama plate solving katika Mosaic Master: Lunar Solver hutatua kila kigae kwa kulinganisha na uso wenyewe wa Mwezi, vigae hupachikwa pamoja kutokana na suluhisho zao, kisha mwingiliano hurekebisha mishono kwa usahihi. Vigae vilivyozungushwa, vilivyogeuzwa kama kioo, vya kipimo kingine, vya usiku mwingine, au visivyoingiliana na kigae kingine chochote bado hupachikwa mahali sahihi. Kigae ambacho Lunar Solver haiwezi kukitatua hupachikwa kwenye kigae kilichotatuliwa kupitia mwingiliano wake. Kutatua huchukua takriban sekunde 15 kwa kila kigae faili lisipokuwa na muda wa kunasa; likiwa nao, mahali pa uchunguzi pa Lunar Solver hutumika pia. Suluhisho la Mwezi lililokwisha hifadhiwa pamoja na picha hutumika tena.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaic imefunguliwa. Vilivyotatuliwa kwa utatuzi wa Mwezi: {0}; vilivyopachikwa kwa mwingiliano: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaic imefunguliwa: vigae vyote {0} vimetatuliwa kwa utatuzi wa Mwezi na kupachikwa.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Baadhi ya vigae havikuweza kupachikwa</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Vigae hivi havikuweza kupachikwa kwa utatuzi wa Mwezi, na hakuna mwingiliano uliovifunga na kigae kilichopachikwa, kwa hiyo viliachwa nje ya mosaic:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“Utatuzi wa Mwezi na kupachika” huzimwa: haikuweza kupachika vigae hivi.</translation>
     </message>
   </context>
   <context>
@@ -87494,6 +89288,14 @@ Haipatikani kwa AxiomV3 (modeli hiyo husawazisha kila tile yenyewe).</translatio
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Zana inapoendeshwa, onyesha koni ndogo chini kulia mwa dirisha yenye kile inachofanya na thamani ilizokokotoa, na uifiche zana inapomaliza. Paneli hii ikiwa wazi, mistari huonekana hapa badala yake. Baada ya hitilafu koni hubaki wazi hadi uifunge.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Matokeo ya programu</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Kila kitu ambacho SASpro huchapisha inapofanya kazi: maendeleo, thamani ilizopima, maonyo. Ondoa tiki ili kuona tu jumbe ambazo zana hutuma zinapoendeshwa, kama paneli ya Console / Status ilivyozionyesha.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -87727,6 +89529,10 @@ Hakuna kinachokatwa; nyeupe inabaki nyeupe.</translation>
       <source>Fit the whole image in the preview</source>
       <translation>Weka picha nzima ienee kwenye onyesho la awali</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha. Tumia gurudumu la kipanya kukuza.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -87899,6 +89705,10 @@ Hakuna kinachokatwa; nyeupe inabaki nyeupe.</translation>
     <message>
       <source>tile {0}</source>
       <translation>kigae {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Inajenga — kigae {0} kati ya {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -89322,6 +91132,10 @@ Juu -&gt; kina zaidi na polepole zaidi; juu ya 5 mara chache husaidia. Chaguo-ms
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Endesha WaveScale Dark Enhancer kwenye picha nzima kwa nyuma na uonyeshe matokeo hapo juu. Tumia kwa Hati hupatikana mara onyesho la awali linapokuwepo.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -89508,6 +91322,10 @@ Juu -&gt; muundo wa scale kubwa zaidi huboreshwa. Chaguo-msingi: 5.</translation
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Andika onyesho la awali, kwa Kiasi cha sasa, kwenye picha kama hatua moja inayoweza kutenduliwa na ufunge. Bofya Onyesho la awali kwanza.</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Buruta ili kusogeza picha; gurudumu la kipanya ili kukuza.</translation>
     </message>
   </context>
   <context>
@@ -92378,6 +94196,90 @@ V1: Original correction model.</source>
       <translation>V2: Weights zilizosasishwa, ubora bora wa marekebisho (inapendekezwa).
 V1: Modeli asili ya marekebisho.</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modeli ya AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Acha ncha hafifu za mbali za diffraction spikes kama zilivyo</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Chaguo la Denoise:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Mpaka wa Ndogo / Kubwa (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Pia fungua ramani ya vumbi kama picha mpya</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), au dust (Kiondoa Vumbi na Donati, Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 ni Cosmic Clarity ya bure. AI5 ni Cosmic Clarity 5; inahitaji leseni yake na modeli zake kwenye kompyuta ambayo njia ya mkato inaendeshwa.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: pale diffraction spike ilipo hafifu mno kunolewa, hubaki na upana iliokuwa nao, ili spikes ndefu zibaki zimenyooka hadi kwenye ncha zake.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: kelele ya kawaida. banding: banding pekee kando ya mistari mizima au safu wima. freq: kelele ndogo na kubwa kwa viwango tofauti. walking: walking noise, pamoja na kelele ya kawaida. Chaguo moja huendeshwa kwa wakati mmoja.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>Luminance ya Chembe Ndogo (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>Luminance ya Chembe Kubwa (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>Rangi ya Chembe Ndogo (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>Rangi ya Chembe Kubwa (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>Kelele Kubwa Pekee Chini ya SNR (0 = kila mahali):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>Nguvu ya Vumbi (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>Kiasi cha vumbi lililopatikana kinachorekebishwa: 1 = lote.</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>Marekebisho ya Vumbi:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: picha hugawanywa kwa flat ya vumbi iliyotengenezwa kutoka kwa kilichopatikana, kama flat halisi inavyofanya. subtract: mwanga unaokosekana huongezwa tena kama kiasi laini.</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>Chembe za Super-Res (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>Chembe mpya ndogo kwa picha iliyokuzwa, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Huongezwa, hazirejeshwi.</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -92763,6 +94665,20 @@ Kipengee cha kwanza kilichowekwa alama kinakuwa Primary HDU.</translation>
     <message>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Fremu {1}/{2}</translation>
+    </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Inaandika kwa {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Haikuweza kufungua faili ya video kwa kuandika:
+{0}
+
+Kidokezo: sakinisha FFmpeg au endesha `pip install imageio[ffmpeg]`.</translation>
     </message>
   </context>
   <context>
@@ -93325,6 +95241,14 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Jinsi tabaka hili linavyochanganyika na tabaka zilizo chini yake. Screen inafaa nyota; Overlay au Soft Light zinafaa tabaka la kati. Opacity iliyo hapa chini hufifisha matokeo kurudi kuelekea tabaka zilizo chini.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Imarisha viini vya nyota (punguza kumetameta)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Hulainisha kidogo viini vya nyota, huzichora kwa 2× kisha hupunguza kwa wastani wa eneo. Hupunguza kumetameta kwa fremu hadi fremu kunakotokana na sampuli upya ya bilinear ya nyota ndogo kuliko pikseli. Nyota laini kidogo; ondoa alama kwa nyota kali zaidi zinazometameta zaidi.</translation>
     </message>
   </context>
   <context>
@@ -94574,6 +96498,14 @@ RC-Astro hukubali seti moja au nyingine, si zote mbili.</translation>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Futa faili ya tabaka hili ili kuachilia nafasi ya diski. Unaweza kulijenga upya wakati wowote.</translation>
     </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Imejengwa upya, lakini faili ya zamani ya tabaka bado inatumika, kwa hivyo blind solves huendelea kuitumia kwa sasa. Funga dirisha lingine lolote la SASpro, au anzisha SASpro upya, ili kuhamia faili mpya.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Imejengwa kutoka Gaia {0}; katalogi iliyosakinishwa sasa ni Gaia {1}. Jenga upya tabaka hili ili kuitumia.</translation>
+    </message>
   </context>
   <context>
     <name>_RGBAlignPresetDialog</name>
@@ -94965,6 +96897,10 @@ lakini huongeza muda wa uchakataji.</translation>
     <message>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Kiasi ambacho tiles jirani huingiliana, kama sehemu ya tile (0.20 = 20%). Juu = mishono michache, polepole zaidi. Chaguo-msingi 0.20.</translation>
+    </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Maski inayotumika ya picha hulinda pikseli katika matokeo yasiyo na nyota na pia katika picha ya hiari ya nyota pekee. Thamani za ingizo nje ya [0, 1] hukatwa kabla ya kuchakatwa.</translation>
     </message>
   </context>
   <context>
@@ -96613,6 +98549,10 @@ Ighairi na ufunge? (Inaweza kuchukua muda kidogo kumaliza kigae cha sasa.)</tran
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Hughairi uendeshaji (inaweza kuchukua muda mfupi kumaliza tile ya sasa) na hufunga. Matokeo ya uendeshaji huu hupotea.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Imekamilika. Maski inayotumika haikutumiwa: SyQon Studio ilirudisha picha yenye ukubwa tofauti.</translation>
     </message>
   </context>
   <context>
@@ -103790,6 +105730,1241 @@ Hubana scaling yenye mwangaza kupita kiasi kulinda maeneo angavu.</translation>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya Unganisha Tena Luminance yenye mipangilio hii hasa, pamoja na chanzo cha luminance.
 Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Muhtasari wa moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Onyesha marekebisho kwenye muhtasari.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Ficha duaradufu</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Ficha duaradufu na vishikio vyake ili kuona matokeo bila kizuizi.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Futa alama</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Ondoa duaradufu ili halo mpya iweze kuwekewa alama.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Halo</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Pembe:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Mzunguko wa duaradufu, kwa digrii, kwa mwelekeo wa saa kwenye skrini.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Duara</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Weka alama katika umbo la duara.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Toshea kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Pima halo iliyo chini ya alama ya takriban na uweke vingine vyote: duaradufu, nafasi na ukubwa wa nyota, feather, nguvu na toni za kati. Nyota za karibu na nebula hukataliwa badala ya kutosheshwa. Chochote kisichoweza kupimwa kwa uhakika huachwa kama kilivyo na kuelezwa kwenye Ujumbe.</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Wasifu wa radial</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Wekea halo alama kwenye muhtasari ili kuipima.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Pima hadi (× duaradufu):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Umbali ambao halo hupimwa kuelekea nje, kwa mara za ukubwa wa duaradufu – na umbali ambao marekebisho yanaweza kufikia. Mandharinyuma huchukuliwa kutoka kwenye ukanda wa nje, kwa hivyo uiongeze wakati halo iliyorekebishwa inabaki na pete hafifu ya nje: pete hiyo ni mkia wa halo unaohesabiwa kama mandharinyuma.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Toshea modeli</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Toshea mkunjo laini kwenye kipimo badala ya kukiondoa pointi kwa pointi. Mkunjo hauwezi kuacha ukingo, hurekebisha halo iliyowekewa alama finyu mno kwa mkia wake yenyewe, na hupita chini ya spike ya nyota badala ya kuifuata.
+
+Kwenye grafu, nyeupe ni kilichopimwa na kijani ni kitakachoondolewa.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Ukingo mkali</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Ruhusu mkunjo uliotoshezwa ufuate ukingo mgumu wa nje badala ya kuulainisha. Iwashe wakati halo iliyorekebishwa inabaki na pete nyembamba nyeusi kwenye mpaka wake yenyewe, pamoja na ukingo hafifu angavu ndani yake kidogo – jozi ambayo hakuna mpangilio wa Nguvu unaoiondoa.
+
+Ukingo lazima uwe mkali zaidi kwa kipimo kuliko mkunjo unavyoweza kuchora tayari, la sivyo hili halibadilishi chochote kabisa. Maelezo chini ya grafu yanaonyesha ni lipi.
+
+Inahitaji Toshea modeli.</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Fuata ukingo (azimuthal)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Ruhusu marekebisho yabadilike kuzunguka halo pamoja na kuelekea nje. Itumie wakati pete iliyorekebishwa inatoka bila usawa – matao angavu zaidi upande mmoja, au umbo la pembe nyingi kutoka kwa optiki. Kwenye halo iliyo sawa huongeza kelele tu, ndiyo sababu imezimwa kwa chaguo-msingi.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Maski</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Feather (sigma):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Jinsi ukingo wa maski unavyofifia kwa ulaini, kwa pixel. Halo haina ukingo mkali, kwa hivyo maski nayo haipaswi kuwa nao – asilimia chache ya radius ya halo kwa kawaida hupotea ndani ya mandharinyuma.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Onyesha maski</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Funika picha mahali maski ilipo kamili na uirudishe kwa kufifia kupitia ukingo laini, ili ufifiaji uweze kulinganishwa na halo iliyo chini yake.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Maski ya wasifu</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Unda umbo la maski kutoka kwa wasifu uliopimwa badala ya duaradufu, ili halo yenye umbo la pete au ya mawimbi ichanganywe jinsi inavyofifia kwa kweli.
+
+Uwiano wa toni za kati basi huweka nafasi ya ziada badala ya nguvu: uongeze hadi mkunjo wa kijani usiwe bapa tena kwenye sehemu ya juu ya grafu.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Ulinzi wa nyota</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Unda modeli ya nyota</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Toshea nyota kwenye kiashiria na uiondoe kwenye kipimo.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Linda nyota</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Acha tundu la duara kwenye kiashiria cha nyota, ili nyota isitiwe giza pamoja na halo yake.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Radius:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Kiasi cha nyota cha kuhifadhi, kwa pixel – duara la kaharabu. Ikiwa Unda modeli ya nyota imewashwa, mng'ao wa nyota yenyewe kwa kiasi kikubwa huhifadhiwa ndani ya duara na kwa kiasi kikubwa huondolewa nje yake, ukififia polepole ili nyota ibaki na umbo lake – radius ndogo huacha nyota ndogo. Pia ni ufikiaji mdogo kabisa wa modeli ya nyota iliyotoshezwa. Ikiwa Linda nyota imewashwa, hakuna kinachoondolewa ndani ya duara hata kidogo.
+
+Toshea kiotomatiki huiweka kutoka kwa eneo ambalo nyota inachukua.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Feather:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Jinsi duara linalolindwa linavyofifia kuingia kwa ulaini, kwa pixel. 0 hutoa duara lenye ukingo mkali.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Weka katikati</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Rudisha nyota katikati ya duaradufu.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Marekebisho</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Ondoa modeli</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Ondoa mwangaza wa halo yenyewe badala ya kutia giza kupitia maski. Nebula iliyo ndani hubaki na mwangaza wake, nyota hubaki na flux yake, na anga zaidi ya modeli haiguswi, kwa hivyo haiwezi kusababisha pete.
+
+Ikiwa imezimwa, mchanganyiko wa toni za kati hutumika.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Nguvu:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Sehemu ya halo iliyopimwa ya kuondoa; 1.0 huiondoa yote. Ikiwa 1.0 inaonekana si sahihi, kipimo si sahihi, na grafu itaonyesha hivyo. Ipunguze kwa modeli inayojiamini kupita kiasi; isukume kidogo zaidi ya 1 wakati pete hafifu ya nje inabaki.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Mkia:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Kiasi cha mkia hafifu wa nje wa halo cha kuondoa. 1 huondoa modeli yote iliyopimwa; thamani za chini huacha mng'ao laini ambamo halo imekaa – nje ya duaradufu na, kwa kiwango kilekile, chini yake – huku mwili wa halo bado ukiondolewa.
+
+Ipunguze wakati marekebisho yanatia giza duara pana kuzunguka halo, au yanaacha ukanda mweusi nje yake kidogo.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Punguza umbile</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Baada ya modeli kuondolewa, lainisha muundo wa madoadoa uliobaki ndani ya halo – ukingo na madoa ya ghost yenyewe, ambayo modeli laini haiwezi kuondoa – hadi kufikia umbile la pete ya mandharinyuma.
+
+Miundo ya pixel 4 hadi 32 hupunguzwa; chembechembe za kelele za kiwango cha pixel na kila nyota huachwa kama zilivyo. Nebula halisi ya ukubwa huo ndani ya halo hupunguzwa pamoja nayo, kwa hivyo acha hii imezimwa mahali halo ilipo juu ya muundo unaotaka kuhifadhi.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Umbile:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Kiasi cha kusogeza umbile la halo kuelekea lile la pete ya mandharinyuma. 1 hulilinganisha; 0 huacha umbile kama utoaji ulivyoliacha. Hatua hii haishuki chini ya umbile la pete yenyewe.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Toni za kati:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Jinsi halo inavyotiwa giza kwa nguvu kupitia maski. 0.5 haibadilishi chochote, juu zaidi hutia giza zaidi.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Lipua Halo</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Ondoa halo iliyowekewa alama kutoka kwenye picha ya kazi kama hatua moja (Tendua huirudisha), kisha futa alama kwa ajili ya halo inayofuata; mipangilio huhifadhiwa. Tumia kwa Hati huandika mabadiliko yote kurudi kwenye hati.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Ujumbe</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Kushoto:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Ukingo wa kushoto wa kisanduku kinachozunguka halo, kwa pixel za picha. Unaweza kuwa nje ya picha: halo iliyo kwenye ukingo wa fremu hukatwa, haibanwi.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Kulia:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Ukingo wa kulia wa kisanduku kinachozunguka halo, kwa pixel za picha.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Juu:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Ukingo wa juu wa kisanduku kinachozunguka halo, kwa pixel za picha, ukipimwa kuelekea chini kutoka juu ya picha.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Chini:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Ukingo wa chini wa kisanduku kinachozunguka halo, kwa pixel za picha, ukipimwa kuelekea chini kutoka juu ya picha.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Nafasi ya nyota kando ya mhimili wa x wa duaradufu, kama sehemu ya nusu-mhimili: 0 ni katikati, 1 ni ukingo. Huzunguka pamoja na duaradufu.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Nafasi ya nyota kando ya mhimili wa y wa duaradufu, kama sehemu ya nusu-mhimili: 0 ni katikati, 1 ni ukingo. Huzunguka pamoja na duaradufu.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Nyota X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Nyota Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: kitakachoondolewa</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Hakuna halo iliyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Kuondoa modeli kunahitaji halo iliyopimwa.
+
+Wekea halo alama na uache wasifu wa radial utulie – modeli ni kipimo hicho.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Maski ya wasifu inahitaji wasifu uliopimwa na uwiano wa toni za kati usio 0.5.
+
+Wekea halo alama, acha wasifu wa radial utulie, na usogeze kitelezi cha toni za kati.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: maski ya wasifu</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>nyeupe: ziada iliyopimwa · kijani: maski ya duaradufu yenye feather</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>inakokotoa…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>haijapunguzwa</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Imeshindwa kulipua halo:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>kutoka mara {0:.1f} ya mandharinyuma</translation>
+    </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>Hakuna halo iliyowekewa alama.</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>Haikuweza kupima wasifu wa radial: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>Maski ya wasifu inahitaji wasifu uliopimwa na uwiano wa toni za kati usio 0.5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Kulinganisha Picha</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Ctrl+gurudumu: kuza</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Badilisha A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Badilisha nafasi za picha za kushoto na kulia.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Onyesha upya</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Pakia upya data ya pikseli kutoka kwa mionekano iliyochaguliwa (baada ya kuhariri kwenye dirisha kuu).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Fungua picha mbili, kisha chagua Picha A na Picha B hapo juu (au buruta kichupo cha ⧉ cha mwonekano kwenye orodha kunjuzi yoyote kati ya hizo mbili).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Washa/Zima AutoStretch</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Ongeza mwangaza wa onyesho la picha zote mbili. Onyesho tu; hakuna pikseli inayobadilika.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Picha inayoonyeshwa kushoto mwa kigawanyaji. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Picha inayoonyeshwa kulia mwa kigawanyaji. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Picha A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Picha B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Chagua picha mbili zilizofunguliwa ili kulinganisha.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Picha A na Picha B ni mwonekano uleule — chagua picha mbili tofauti.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Picha moja ni mono na nyingine ni ya rangi — zote mbili zinaonyeshwa kama RGB kwa ajili ya kulinganisha.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A ni {0}×{1} na B ni {2}×{3} — zimewekwa na kingo nyeusi kwenye turubai moja kwa ajili ya onyesho tu.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Inalinganisha {0} (kushoto) na {1} (kulia).</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>Kushoto mwa mstari mwekundu: Picha A. Kulia: Picha B.  •  Buruta kwa kitufe cha kushoto: sogeza mstari  •  Buruta kwa kitufe cha kati au Space + kitufe cha kushoto: sogeza mwonekano  •  Gurudumu la kipanya: kuza</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Kadi yako ya NVIDIA ({0}) imepatikana, lakini kiendeshi chake hakifanyi kazi, kwa hiyo SASpro haiwezi kusanidi toleo la GPU la PyTorch. Hakuna kilichobadilishwa.
+
+nvidia-smi inasema: {1}
+
+Sakinisha au rekebisha kiendeshi cha NVIDIA (kwenye Ubuntu: sudo ubuntu-drivers install), anzisha upya kompyuta, na uhakikishe kwamba nvidia-smi kwenye terminal inaonyesha kadi yako. Kisha endesha Sakinisha/Rekebisha tena.
+
+Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo chini ya Uharakishaji kuwa CPU pekee, kisha endesha Sakinisha/Rekebisha.</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro tayari imebadilisha mara moja toleo lake la CPU la PyTorch ili kutumia kadi yako ya michoro, lakini toleo la {0} halikuweza kusakinishwa kwa kiendeshi hiki cha michoro, kwa hiyo toleo la CPU bado lipo. Sasisha kiendeshi cha michoro, kisha endesha Sakinisha/Rekebisha tena.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (hakuna jina la lengo)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (fremu 1)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (fremu {1})</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Hali ya Star-Trail: fremu {0} zinaunda picha moja ya star-trail</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Uendeshaji huu unaunda master light 1</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Uendeshaji huu unaunda master lights {0}</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>Orodha hii inaunda master 1</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>Orodha hii inaunda master {0}</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> katika seti {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Chagua seti ambazo ni lengo moja, na uzipe jina. Fremu zao zinaingia kwenye seti moja na kufanyiwa stack kama master moja kwa kila kichujio. Acha paneli za mosaic na malengo mengine kando.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Kila seti hufanyiwa stack peke yake.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Seti zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, na jina hilo linatofautiana kati ya fremu zako.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>Kichujio {0} kiko katika seti {1}, kwa hiyo kinaunda master {1} za {0}.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Fremu zako ziko katika seti {0}: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Staki Seti Hizi Pamoja…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Kila seti inapangiliwa kwenye picha yake ya marejeo na kufanyiwa stack peke yake, kwa hiyo kila seti inaunda master zake.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Seti hizi zinapewa majina kutoka jina la lengo (OBJECT) kwenye header za FITS, ambalo si lilelile kwenye fremu zako zote.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Baadhi ya majina haya yanaonekana kuwa lengo moja lililoandikwa kwa njia tofauti.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Ikiwa zote ni lengo moja, zistaki pamoja. Ziache kando ikiwa ni paneli za mosaic au malengo tofauti.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Fremu zako ziko katika seti {0}</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → master {3}</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Fremu za kichujio kimoja ambazo mifiduo yake inatofautiana kwa zaidi ya Exposure Tolerance ({0} s) hufanyiwa stack kama master tofauti.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Mifiduo hufanyiwa stack kando</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Staki Mifiduo Pamoja</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Inaweka Exposure Tolerance kuwa {0} s, ili fremu za kila kichujio zifanyiwe stack kama master moja bila kujali mfiduo wake.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Ukubwa tofauti wa fremu</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Fremu za ukubwa tofauti (binning au kamera) hazifanyiwi stack kamwe kuwa master moja.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>Mgawanyo wa bendi mbili umewashwa</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Kila seti inaunda master moja kwa kila mstari wa emission: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Zima mgawanyo</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Inaondoa tiki kwenye mgawanyo wa bendi mbili: kila kichujio kinaunda master moja.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>Mgawanyo hauundi master kutoka baadhi ya fremu</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: zimeachwa nje wakati mgawanyo wa bendi mbili umewashwa.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>Fremu 1 kutoka uendeshaji wa awali inafanyiwa stack pia</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Iko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Iache Nje</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Inaiondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili linabaki kwenye diski.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>Fremu {0} kutoka uendeshaji wa awali zinafanyiwa stack pia</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Ziko kwenye folda ya Calibrated lakini si miongoni mwa lights zilizopakiwa sasa.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Ziache Nje</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Inaziondoa kwenye orodha ya Image Integration hadi utakapofunga Stacking Suite. Faili zinabaki kwenye diski.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>Hali ya Star-Trail imewashwa</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Fremu zote {0} zinaunda picha moja ya star-trail; hakuna master inayofanyiwa stack.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Zima Star-Trail</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Inaondoa tiki kwenye Hali ya Star-Trail: fremu zinapangiliwa na kufanyiwa stack kuwa master.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>Master moja kwa kila kichujio: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  fremu 1</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  fremu {0}</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Staki Seti Pamoja</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Fremu za seti zilizowekwa tiki zinaingia kwenye seti moja: zinapangiliwa kwenye picha moja ya marejeo na kufanyiwa stack kama master moja kwa kila kichujio. Acha seti bila tiki ili kuiweka kando (paneli ya mosaic au lengo jingine).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  fremu 1  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  fremu {1}  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Jina la seti iliyounganishwa:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Andika jina jipya au chagua moja. Master za seti iliyounganishwa zitakuwa na jina hilo kwenye majina ya faili zao.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Staki Pamoja</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Endesha Pipeline Kamili</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Master</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Seti</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Mfiduo</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Fremu</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Muda wa jumla</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Session</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Onyesha muhtasari huu kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Ondoa tiki ili kuanza “Endesha Pipeline Kamili” bila dirisha hili. Kichupo cha Image Integration bado kinaonyesha idadi ya master ambazo orodha yake inaunda.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} zaidi</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Kwa nini master moja:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Kwa nini master nyingi hivi:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>Maeneo ya kutengwa ya ADBE: {0} ({1} kati ya {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>Buruta kwa kitufe cha kushoto kuzunguka galaksi au nebula ili ADBE isichukue sampuli hapo. Bofya kulia eneo ili kuliondoa. Sogeza gurudumu kukuza; buruta kwa kitufe cha kati au Ctrl+buruta kusogeza.</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Autostretch</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>Kwa kuonyesha tu; ADBE inaendeshwa kwenye picha kama ilivyo.</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>Tendua Eneo la Mwisho</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>Futa Maeneo</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Tosheleza</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Simamisha</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>Inasimamisha uendeshaji hapa. Picha zilizokwisha kufanywa zinabaki na ADBE yao; zilizobaki hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>Ruka Picha Hii</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>Inaacha picha hii bila kubadilishwa na kwenda kwenye inayofuata.</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>Endesha Zote Zilizobaki</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>Inaendesha picha hii na kila picha iliyobaki ya ukubwa uleule kwa maeneo haya, bila kusimama tena.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Endesha</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>Inaendesha ADBE kwenye picha hii kwa maeneo haya. Bila maeneo inachukua sampuli kwenye fremu nzima.</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>Maeneo {0} kutoka picha iliyotangulia yamechorwa hapa. Yabadilishe, au bonyeza Endesha.</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>Maeneo {0}</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>Kifurushi cha Vitendakazi, hatua {0} kati ya {1}. Hatua zilizotangulia tayari zimeendeshwa kwenye picha hii.</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>Kifurushi cha Vitendakazi, hatua {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>Haiendeshi hatua zaidi kwenye picha hii na inaenda kwenye inayofuata. Faili haibadilishwi; picha iliyofunguliwa inabaki na hatua zilizokwisha kuendeshwa.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>Modeli za AI5 hazikuweza kupakuliwa.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>Bandika ufunguo wako wa leseni hapa. Unaanza na SASPRO-AI5</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>Bandika</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>Bandika ufunguo ulionakili kwenye ukurasa wa wanachama.</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>Fungua Faili ya Ufunguo…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>Tumia faili ya ufunguo iliyohifadhiwa kutoka kwenye ukurasa wa wanachama.</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>Fungua AI5</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>Ufunguo hukaguliwa kwenye kompyuta hii. Hakuna chochote kukuhusu wewe, ufunguo wako au picha zako kinachotumwa popote.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 inatumika chini ya &lt;a href="{url}"&gt;masharti yake ya leseni&lt;/a&gt;: ufunguo ni wako peke yako, na modeli haziruhusiwi kunakiliwa, kushirikiwa, au kutumiwa kufunza modeli nyingine za AI.</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>Pata Leseni…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>Hufungua ukurasa wa Cosmic Clarity AI5 kwenye kivinjari chako.</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>Ondoa Leseni…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>Sahau ufunguo wa leseni kwenye kompyuta hii. Modeli zilizopakuliwa hubaki.</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>Pakua Modeli za AI5</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>Angalia Modeli Mpya</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>Hutafuta toleo jipya zaidi la modeli za AI5 na hupakua kilichobadilika.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Simamisha</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>Leseni imetolewa kwa {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>Inapakua modeli za AI5. Ukisimamisha au ukifunga dirisha hili, kilichokwisha fika huhifadhiwa na upakuaji unaofuata huendelea kutoka hapo.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 imefunguliwa na iko tayari kutumika.</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>Ufunguo wako ni sahihi. Modeli za AI5 bado zinahitaji kupakuliwa.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 imefungwa</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>Nakili ufunguo wako wa leseni kwenye ukurasa wa wanachama wa AI5 katika setiastro.com, kisha uubandike hapa chini.</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>Ubao wa kunakili ni tupu. Bonyeza "Copy key" kwenye ukurasa wa wanachama kwanza.</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>Faili ya Ufunguo wa Leseni</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>Faili za maandishi (*.txt *.key);;Faili zote (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>Faili hiyo haikuweza kusomwa: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>Ondoa Leseni</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>Ungependa kuondoa ufunguo wa leseni ya AI5 kwenye kompyuta hii? Cosmic Clarity AI5 itafungwa hapa hadi utakapoingiza ufunguo tena. Unaweza kupata ufunguo uleule tena kwenye ukurasa wa wanachama wakati wowote.</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>Modeli za AI5 zilizopakuliwa hubaki kwenye kompyuta hii.</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>Inakagua modeli za AI5…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: MB {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>Modeli za AI5 zimepakuliwa (MB {0}).</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>Una modeli mpya zaidi za AI5.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>Upakuaji umesimamishwa. Kilichofika hadi sasa kimehifadhiwa; upakuaji unaofuata huendelea kutoka hapo.</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>Upakuaji wa AI5 Umeshindwa</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Jaribu Tena</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>Huendelea kutoka kwa kile kilichokwisha fika.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: modeli za bure za Cosmic Clarity. AI5: Cosmic Clarity 5, kizazi kijacho, inayofunguliwa kwa ufunguo wa leseni kutoka setiastro.com. Zote mbili hubaki zimesakinishwa; chagua kwa kila uendeshaji.</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>Weka ufunguo wa leseni…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>Cosmic Clarity 5 imefungwa kwenye kompyuta hii. Bandika ufunguo wa leseni kutoka kwenye ukurasa wako wa wanachama katika setiastro.com ili kuifungua.</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>Pakua modeli za AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>Leseni imetolewa kwa {0}. Modeli za AI5 bado zinahitaji kupakuliwa.</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>Leseni ya AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>Leseni imetolewa kwa {0}. Hufungua dirisha la leseni, ambapo unaweza pia kuangalia modeli mpya za AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Shikilia Space kulinganisha.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Ukubwa Halisi</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Toshea kwenye Muhtasari</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Muhtasari uliopunguzwa</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Modeli mpya ya Cosmic Clarity, bado haijasakinishwa.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Modeli ya Marekebisho ya Aberration V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Modeli ya Marekebisho ya Aberration</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Mizunguko ya asteroidi na kometi, ili kuziwekea alama kwenye picha zako.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Bofya Sasisha ili kupakua faili za {0} za kundi hili.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Modeli za Cosmic Clarity AI4</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Modeli za Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Haikuweza kuangalia: {0}. Angalia muunganisho wako wa intaneti kisha ujaribu tena.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Pakua…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Astrometry ya Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Maktaba ya Spectrum ya Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Makundi ambayo bado yako kwenye {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Katalogi ya miili midogo</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Zinazokosekana:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Masasisho ya Modeli na Data</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Folda ya modeli: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Bado hazijapakuliwa. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Haijasakinishwa. Takriban 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Fungua Maktaba ya Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Inafungua Maktaba ya Ndani ya Gaia kwenye kundi la kwanza linalohitaji kusasishwa. Kila kundi husasishwa kwa kitufe chake cha Sasisha.</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>Toleo {0} limetoka (una {1}). {2} za kupakua.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Faili za {0} ni takriban {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Modeli hizi za AI na maktaba za data zina kitu kipya cha kupakua:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Sasisha…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>Toleo {0} limetoka (una {1}). Takriban 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Modeli zako za AI na maktaba za data pia ziko kisasa.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>Faili {0} zinakosekana au hazijakamilika. {1} za kupakua.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Faili {0} kati ya {1} zinakosekana.</translation>
     </message>
   </context>
 </TS>

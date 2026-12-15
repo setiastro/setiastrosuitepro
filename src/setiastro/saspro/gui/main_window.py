@@ -181,7 +181,7 @@ from setiastro.saspro.resources import (
     jwstpupil_path, signature_icon_path, livestacking_path, quickstack_path, hrdiagram_path,
     convoicon_path, spcc_icon_path, sasp_data_path, exoicon_path, peeker_icon,rotatearbitrary_path,
     dse_icon_path, astrobin_filters_csv_path, isophote_path, statstretch_path,
-    starstretch_path, curves_path, disk_path, uhs_path, blink_path, ppp_path,gaia_path, unwarp_path,
+    starstretch_path, curves_path, disk_path, uhs_path, blink_path, imagecompare_path, ppp_path,gaia_path, unwarp_path,
     nbtorgb_path, freqsep_path, contsub_path, halo_path, cosmic_path,dithericon_path,flythrough_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wrench_path, eye_icon_path,multiscale_decomp_path, nbi_path,surfacemosaic_path,
     lunarsolver_path,
@@ -677,6 +677,17 @@ class AstroSuiteProMainWindow(
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Switch back to the previously active view"), context="Global")
         add_shortcut(self, "Ctrl+PgUp", self._toggle_last_active_view,
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Switch back to the previously active view"), context="Global")
+        # Tab / Shift+Tab step through the open views. They are live only while
+        # keyboard focus is on a view or the empty workspace, so Tab still
+        # moves between fields in the docks (_update_view_cycle_keys).
+        self._sc_next_view = add_shortcut(
+            self, "Tab", lambda: self._cycle_views(+1),
+            label=QT_TRANSLATE_NOOP("CheatSheet", "Next open view (not minimized)"), context="Global")
+        self._sc_prev_view = add_shortcut(
+            self, "Shift+Tab", lambda: self._cycle_views(-1),
+            label=QT_TRANSLATE_NOOP("CheatSheet", "Previous open view (not minimized)"), context="Global")
+        QApplication.instance().focusChanged.connect(self._update_view_cycle_keys)
+        self._update_view_cycle_keys(None, QApplication.focusWidget())
         self.setCentralWidget(self.mdi)
 
         # Pannable workspace. The chip overlay does not exist yet (the
@@ -2176,52 +2187,6 @@ class AstroSuiteProMainWindow(
             except Exception as e:
                 import logging
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
-
-    def changeEvent(self, ev):
-        super().changeEvent(ev)
-        if ev.type() == QEvent.Type.ActivationChange:
-            if platform.system() == "Darwin" and self.isActiveWindow():
-                app = QApplication.instance()
-                if app:
-                    for window in app.topLevelWidgets():
-                        if (
-                            window is not self
-                            and window.__class__.__name__ not in ('_EarlySplash',)
-                            and window.isVisible()
-                            and not window.isMinimized()
-                        ):
-                            window.raise_()
-        if ev.type() == QEvent.Type.WindowStateChange:
-            if self.windowState() & Qt.WindowState.WindowMinimized:
-                # entering minimized -- just guard; do not snapshot false vis
-                self._suspend_dock_sync = True
-                return
-            # leaving minimized / other state change
-            if self._suspend_dock_sync:
-                try:
-                    # Restore the last good layout if we have it
-                    if self._last_good_state:
-                        self.restoreState(self._last_good_state)
-                except Exception:
-                    pass
-                # Enforce intended vis for each known dock (in case restoreState wasn't enough)
-                for name, want in dict(self._dock_vis_intended).items():
-                    d = self.findChild(QDockWidget, name)
-                    if d:
-                        if want: d.show()
-                        else:    d.hide()
-                # Re-sync menu checks
-                for name, act in getattr(self, "_view_panels_actions", {}).items():
-                    dock = self.findChild(QDockWidget, name)
-                    if dock:
-                        act.setChecked(dock.isVisible())
-                # Resume normal syncing
-                self._suspend_dock_sync = False
-                # Capture a fresh last-good layout now that we're back
-                try:
-                    self._last_good_state = self.saveState()
-                except Exception:
-                    pass
 
     def _remove_dock_from_view_menu(self, name: str):
         if getattr(self, "_shutting_down", False):
@@ -4074,6 +4039,24 @@ class AstroSuiteProMainWindow(
             except Exception:
                 vw = None
 
+        self._copy_view_to_clipboard(vw)
+
+    def _copy_view_to_clipboard(self, vw):
+        """Copy one view: Ctrl+C on the active view, and Copy Image on a
+        view's right-click menu. An image view copies what is on screen; a
+        table view copies its rows as tab-separated text, which a spreadsheet
+        or Ctrl+V here reads back as cells."""
+        _tbl = getattr(vw, "clipboard_text", None)
+        if callable(_tbl):
+            try:
+                txt = _tbl()
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Copy"), self.tr("Failed to copy the table:\n\n{0}").format(e))
+                return
+            if txt:
+                QApplication.clipboard().setText(txt)
+            return
+
         # Preferred: copy what the user is actually seeing (viewport crop)
         if vw is not None and hasattr(vw, "copy_viewport_to_clipboard_image"):
             try:
@@ -4086,7 +4069,7 @@ class AstroSuiteProMainWindow(
                 return
 
         # Fallback: old behavior (raw doc -> full image)
-        doc = self.docman.get_active_document()
+        doc = getattr(vw, "document", None) if vw is not None else self.docman.get_active_document()
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.information(self, self.tr("Copy"), self.tr("No active image to copy."))
             return
@@ -4114,13 +4097,52 @@ class AstroSuiteProMainWindow(
             except Exception:
                 pass
 
+        self._paste_clipboard_to_workspace()
+
+    @staticmethod
+    def _clipboard_is_spreadsheet_cells(md, text: str) -> bool:
+        """Cells copied in Excel or LibreOffice come with a PICTURE of the
+        cells as well as their text. The text is what was meant, so it wins
+        over the picture. Tabs mark several cells; the spreadsheet's own
+        formats mark a single one."""
+        if text and "\t" in text:
+            return True
+        try:
+            fmts = [str(f).lower() for f in md.formats()]
+        except Exception:
+            return False
+        keys = ("csv", "biff", "spreadsheet", "tab-separated")
+        return bool(text) and any(k in f for f in fmts for k in keys)
+
+    def _clipboard_can_paste(self) -> bool:
+        """True when Paste would open something: an image, a file or text."""
+        try:
+            md = QApplication.clipboard().mimeData()
+        except Exception:
+            return False
+        if md is None:
+            return False
+        if md.hasImage():
+            return True
+        if md.hasUrls() and any(u.isLocalFile() for u in md.urls()):
+            return True
+        return md.hasText() and bool(md.text().strip())
+
+    def _paste_clipboard_to_workspace(self):
+        """Open what is on the clipboard as a new document: an image, the
+        files copied in Explorer / Finder, or text as a table. Ctrl+V lands
+        here when no text box takes the paste; Paste from Clipboard on the
+        canvas comes straight here."""
         cb = QApplication.clipboard()
         md = cb.mimeData()
         if md is None:          # an empty clipboard can come back as None
             return
 
+        text = md.text() if md.hasText() else ""
+        cells = self._clipboard_is_spreadsheet_cells(md, text)
+
         # 1) If clipboard contains an image, paste as new document
-        if md.hasImage():
+        if md.hasImage() and not cells:
             try:
                 qimg = cb.image()
                 arr = qimage_to_float01_rgb(qimg)
@@ -4160,7 +4182,40 @@ class AstroSuiteProMainWindow(
                 if opened:
                     return
 
-        QMessageBox.information(self, self.tr("Paste"), self.tr("Clipboard does not contain an image (or valid file paths)."))
+        # 3) Text: a table document (spreadsheet cells, CSV, or one line per row)
+        if text.strip() and self._paste_text_as_table(text):
+            return
+
+        QMessageBox.information(self, self.tr("Paste"), self.tr(
+            "The clipboard holds no image, text or file to paste."))
+
+    def _paste_text_as_table(self, text: str) -> bool:
+        """Open clipboard text as an editable table document. False when the
+        text holds no cells."""
+        from setiastro.saspro.clipboard_table import parse_table_text
+        parsed = parse_table_text(text, column_name=self.tr("Column {0}"))
+        if not parsed:
+            return False
+        headers, rows, kinds = parsed
+        name = f"Pasted {time.strftime('%H-%M-%S')}"
+        meta = {
+            "doc_type": "table",
+            "editable": True,
+            "column_kinds": kinds,
+            "display_name": name,
+            "original_format": "clipboard",
+        }
+        try:
+            self.docman.create_table_document(headers=headers, rows=rows, metadata=meta, title=name)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Paste"), self.tr(
+                "Failed to paste the text as a table:\n\n{0}").format(e))
+            return True
+        try:
+            self._log(f"Pasted a table from the clipboard: {len(rows)} rows, {len(headers)} columns.")
+        except Exception:
+            pass
+        return True
 
 
 
@@ -4582,11 +4637,12 @@ class AstroSuiteProMainWindow(
     def _apply_clahe_preset_to_doc(self, doc, preset: dict | None):
         """
         Headless CLAHE apply on a document using a preset dict.
-        Expected keys: clip_limit (float, e.g. 2.0), tile (int, e.g. 8)
+        Expected keys: clip_limit (float, e.g. 2.0), tile_px (int, e.g. 128);
+        older presets carry tile (tiles across, e.g. 8)
         """
         try:
             from setiastro.saspro.clahe import apply_clahe_to_doc
-            p = dict(preset or {"clip_limit": 2.0, "tile": 8})
+            p = dict(preset or {"clip_limit": 2.0, "tile_px": 128})
             apply_clahe_to_doc(doc, p)
 
             # -- also register as last_headless_command for replay ------
@@ -5090,6 +5146,29 @@ class AstroSuiteProMainWindow(
         dlg.show()
         return dlg   # the Stacking Suite's Check Subs in Blink loads its lights into it
 
+    def _open_image_compare(self):
+        win = getattr(self, "_image_compare_win", None)
+        if win is not None:
+            try:
+                if win.isVisible():
+                    win.raise_()
+                    win.activateWindow()
+                    return
+            except RuntimeError:
+                self._image_compare_win = None
+        from setiastro.saspro.image_compare import ImageCompareWindow
+        self._image_compare_win = ImageCompareWindow(self, parent=self)
+        self._image_compare_win.setWindowFlag(Qt.WindowType.Window, True)
+        self._image_compare_win.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self._image_compare_win.destroyed.connect(
+            lambda: setattr(self, "_image_compare_win", None)
+        )
+        try:
+            self._image_compare_win.setWindowIcon(QIcon(imagecompare_path))
+        except Exception:
+            pass
+        self._image_compare_win.show()
+
     def _open_narrowband_normalization_tool(self):
         # Correct module import
         from setiastro.saspro.narrowband_normalization import NarrowbandNormalization
@@ -5103,6 +5182,25 @@ class AstroSuiteProMainWindow(
             pass
         w.show()
 
+    def _keep_tool_window(self, w):
+        """Hold a parentless tool window until Qt deletes it.
+
+        A parentless window kept only in a local variable lives on the
+        reference cycles of its own signal lambdas, so the next full garbage
+        collection tears it down while it is still on screen. Its Python
+        attributes go first, and an event arriving before the widget is
+        deleted raised "'builtin_function_or_method' object has no attribute
+        'viewport'" in Perfect Palette Picker's eventFilter (2.1.2 report).
+        Several copies may be open at once, so they are kept by id.
+        """
+        refs = getattr(self, "_tool_window_refs", None)
+        if refs is None:
+            refs = self._tool_window_refs = {}
+        key = id(w)
+        refs[key] = w
+        w.destroyed.connect(lambda *_a, _k=key: refs.pop(_k, None))
+        return w
+
     def _open_ppp_tool(self):
         from setiastro.saspro.perfect_palette_picker import PerfectPalettePicker
         w = PerfectPalettePicker(doc_manager=self.docman)  # parent gives access to _spawn_subwindow_for
@@ -5111,8 +5209,9 @@ class AstroSuiteProMainWindow(
         try:
             w.setWindowIcon(QIcon(ppp_path))
         except Exception:
-            pass        
-        w.show()   
+            pass
+        self._keep_tool_window(w)
+        w.show()
 
     def _open_nbtorgb_tool(self):
         from setiastro.saspro.nbtorgb_stars import NBtoRGBStars
@@ -5123,6 +5222,7 @@ class AstroSuiteProMainWindow(
             w.setWindowIcon(QIcon(nbtorgb_path))
         except Exception:
             pass
+        self._keep_tool_window(w)
         w.show()
 
     def _open_selective_color_tool(self):
@@ -6804,7 +6904,7 @@ class AstroSuiteProMainWindow(
                 apply_levels_via_preset(self, base_doc, preset_dict)
 
                 try:
-                    ch = str(preset_dict.get("channel", "L"))
+                    ch = str(preset_dict.get("channel", "K"))
                     b = float(preset_dict.get("black", 0.0))
                     m = float(preset_dict.get("mid", 0.5))
                     w = float(preset_dict.get("white", 1.0))
@@ -7390,12 +7490,13 @@ class AstroSuiteProMainWindow(
                 # optional logging
                 try:
                     clip = p.get("clip_limit", 2.0)
-                    tile = p.get("tile", 8)
+                    tile = (f"tile={p['tile']}" if "tile" in p and "tile_px" not in p
+                            else f"tile_px={p.get('tile_px', 128)}")
                     if hasattr(self, "_log"):
                         self._log(
                             f"[Replay] CLAHE applied to base of "
                             f"'{target_sw.windowTitle()}' "
-                            f"(clip_limit={clip}, tile={tile})"
+                            f"(clip_limit={clip}, {tile})"
                         )
                 except Exception:
                     pass
@@ -8303,7 +8404,9 @@ class AstroSuiteProMainWindow(
             try:
                 from setiastro.saspro.abe_preset import apply_abe_via_preset
                 apply_abe_via_preset(self, doc, preset or {})
-                self._log(f"Applied ABE preset to '{target_sw.windowTitle()}' (no exclusions)")
+                _n_ex = len((preset or {}).get("exclusion_polygons") or [])
+                self._log(f"Applied ABE preset to '{target_sw.windowTitle()}' "
+                          + (f"({_n_ex} exclusion area(s))" if _n_ex else "(no exclusions)"))
             except Exception as e:
                 QMessageBox.warning(self, "ABE", self.tr("Apply failed:\n{0}").format(e))
             return
@@ -8441,7 +8544,9 @@ class AstroSuiteProMainWindow(
 
         if cid == "aberrationai":
             from setiastro.saspro.aberration_ai_preset import run_aberration_ai_via_preset
-            run_aberration_ai_via_preset(self, preset or {})
+            # The dropped-on image, not the active one: a View Bundle's file
+            # runs here on a document that has no window.
+            run_aberration_ai_via_preset(self, preset or {}, doc=doc)
             # safe, simple log
             pp = preset or {}
             auto = bool(pp.get("auto_gpu", True))
@@ -8492,7 +8597,14 @@ class AstroSuiteProMainWindow(
             return
         if cid == "linear_fit":
             try:
-                doc = self.doc_manager.get_active_document()
+                # The dropped-on image, not the active one: a View Bundle's
+                # file runs here on a document that has no window. A view's
+                # _DocProxy resolves to its current document (mono Linear
+                # Fit leaves that one out of its reference list by identity).
+                if type(doc).__name__ == "_DocProxy":
+                    doc = doc._target()
+                if doc is None:
+                    doc = self.doc_manager.get_active_document()
                 from setiastro.saspro.linear_fit import apply_linear_fit_via_preset
                 apply_linear_fit_via_preset(self, self.doc_manager, doc, preset or {})
                 self._log("Applied Linear Fit")
@@ -10152,6 +10264,53 @@ class AstroSuiteProMainWindow(
             return  # nothing to bounce to
         self.mdi.setActiveSubWindow(last)
 
+    def _cycle_views(self, step: int):
+        """Tab / Shift+Tab: activate the next / previous open view, in the
+        order the views were opened, wrapping around. Minimized views sit on
+        the shelf hidden, and are skipped."""
+        mdi = getattr(self, "mdi", None)
+        if mdi is None:
+            return
+        subs = [sw for sw in mdi.subWindowList(QMdiArea.WindowOrder.CreationOrder)
+                if sw.isVisible() and not (sw.windowState() & Qt.WindowState.WindowMinimized)]
+        if not subs:
+            return
+        cur = mdi.activeSubWindow()
+        if cur in subs:
+            nxt = subs[(subs.index(cur) + step) % len(subs)]
+        else:
+            nxt = subs[0] if step > 0 else subs[-1]
+        if nxt is cur:
+            return
+        mdi.setActiveSubWindow(nxt)
+        nxt.raise_()
+        # Keep keyboard focus on the views, so the next Tab steps on again.
+        w = nxt.widget()
+        if w is not None:
+            w.setFocus(Qt.FocusReason.TabFocusReason)
+
+    def _update_view_cycle_keys(self, _old=None, new=None):
+        """Tab / Shift+Tab cycle views only while focus is on a view, the
+        workspace or nothing in particular. Anywhere else (a dock, a text box,
+        a spin box) Tab keeps its usual job of moving between fields."""
+        mdi = getattr(self, "mdi", None)
+        on = False
+        try:
+            from PyQt6.QtWidgets import QAbstractSpinBox, QComboBox, QPlainTextEdit, QTextEdit
+            if new is None or new is self:
+                on = True
+            elif isinstance(new, (QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit)):
+                on = False
+            elif isinstance(new, QComboBox) and new.isEditable():
+                on = False
+            elif mdi is not None and (new is mdi or mdi.isAncestorOf(new)):
+                on = True
+        except RuntimeError:        # a widget deleted while focus moved off it
+            on = False
+        for sc in (getattr(self, "_sc_next_view", None), getattr(self, "_sc_prev_view", None)):
+            if sc is not None and sc.isEnabled() != on:
+                sc.setEnabled(on)
+
     # In AstroSuiteProMainWindow
     def _on_image_region_updated_global(self, doc, roi_tuple_or_none):
         def _roi_intersects(a, b):
@@ -11350,7 +11509,25 @@ class AstroSuiteProMainWindow(
         super().moveEvent(event)
 
     def changeEvent(self, event):
+        # The only changeEvent on this class. A second definition used to sit
+        # above this one and was silently overridden; its macOS raise is here now.
         super().changeEvent(event)
+        if (
+            platform.system() == "Darwin"
+            and event.type() == QEvent.Type.ActivationChange
+            and self.isActiveWindow()
+        ):
+            # Bring SASpro's other visible windows forward with the main window.
+            app = QApplication.instance()
+            if app:
+                for window in app.topLevelWidgets():
+                    if (
+                        window is not self
+                        and window.__class__.__name__ not in ('_EarlySplash',)
+                        and window.isVisible()
+                        and not window.isMinimized()
+                    ):
+                        window.raise_()
         if (
             getattr(self, "_native_menus", False)
             and event.type() == QEvent.Type.ActivationChange
@@ -11510,8 +11687,8 @@ class AstroSuiteProMainWindow(
         # where the user last left it.
         try:
             if getattr(self, "_icon_table", None) is not None:
-                # Use runtime isVisible(); if the widget's been closed the
-                # value is already False.
+                # Saves whether the user has it open, not isVisible(): a quit
+                # may already have hidden it (see save_window_state).
                 self._icon_table.save_window_state()
         except Exception:
             pass

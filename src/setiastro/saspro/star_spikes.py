@@ -1,5 +1,6 @@
 #saspro/tools/star_spikes.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
 import threading
@@ -9,7 +10,8 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushBut
                              QMessageBox, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem)
 
 from PyQt6.QtGui import QPixmap, QImage, QPainter
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
+from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
@@ -318,15 +320,7 @@ class StarSpikesDialogPro(QDialog):
 
         # zoom toolbar
         zrow = QHBoxLayout()
-        self.btn_zoom_in = QPushButton(self.tr("Zoom In"))
-        self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zoom_in.clicked.connect(self._zoom_in)
-        self.btn_zoom_out.clicked.connect(self._zoom_out)
-        self.btn_fit.clicked.connect(self._fit_to_preview)
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         right_v.addLayout(zrow)
 
@@ -337,10 +331,14 @@ class StarSpikesDialogPro(QDialog):
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.view.setMinimumSize(600, 450)
-        self.view.setToolTip(self.tr(
-            "Result of Generate Spikes. Drag to pan; zoom with the buttons above."))
+        self.view.setToolTip(compare_hint(self.tr(
+            "Result of Generate Spikes. Drag to pan; zoom with the buttons above.")))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
+        self._comparison = CachedComparison(
+            self, self.view, lambda: float_to_qimage_rgb8(self._img_src), item=self.pix,
+            source_key=lambda: (self._img_src,),
+            can_compare=lambda: self._img_src is not None)
         right_v.addWidget(self.view, 1)
 
         splitter.addWidget(right)
@@ -360,6 +358,22 @@ class StarSpikesDialogPro(QDialog):
         # zoom state
         self._zoom = 1.0
         self._fit_mode = True  # start fitted
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=lambda: (
+                setattr(self, '_fit_mode', False),
+                setattr(self, '_zoom', 1.0),
+                self._apply_zoom(),
+            ),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit_to_preview,
+            scale=lambda: abs(self.view.transform().m11()),
+            wheel_buttons=True,
+        )
 
     def _toggle_pupil(self, jwst: bool):
         self.pupil_jwst.setText("JWST" if jwst else self.tr("Circular"))
@@ -531,6 +545,7 @@ class StarSpikesDialogPro(QDialog):
             mx = float(arr.max()) if arr.size else 1.0
             if mx > 1.0:
                 arr = arr / (65535.0 if mx > 5.0 else mx)
+        self._comparison.invalidate()
         self._img_src = np.clip(arr, 0.0, 1.0)
         self._img_src_doc = self.doc
         self.status.setText(self.tr("Ready — {0}").format(self._doc_label(self.doc)))
@@ -1006,7 +1021,7 @@ class StarSpikesDialogPro(QDialog):
         else:
             h, w, _ = arr8.shape
             qimg = QImage(arr8.data, w, h, 3*w, QImage.Format.Format_RGB888)
-        self.pix.setPixmap(QPixmap.fromImage(qimg))
+        self._comparison.show(QPixmap.fromImage(qimg))
         self.scene.setSceneRect(self.pix.boundingRect())
         # keep current zoom mode
         self._apply_zoom()
@@ -1245,8 +1260,8 @@ class StarSpikesDialogPro(QDialog):
             return
         if self._fit_mode:
             self._fit_mode = False
-            self._zoom = 1.0
-        self._zoom = min(self._zoom * 1.25, 20.0)
+            self._zoom = abs(self.view.transform().m11())
+        self._zoom = zoom_step(self._zoom, 1.25, 0.05, 20.0)
         self._apply_zoom()
 
     def _zoom_out(self):
@@ -1254,8 +1269,8 @@ class StarSpikesDialogPro(QDialog):
             return
         if self._fit_mode:
             self._fit_mode = False
-            self._zoom = 1.0
-        self._zoom = max(self._zoom / 1.25, 0.05)
+            self._zoom = abs(self.view.transform().m11())
+        self._zoom = zoom_step(self._zoom, 1 / 1.25, 0.05, 20.0)
         self._apply_zoom()
 
     def _fit_to_preview(self):

@@ -1,6 +1,7 @@
 # saspro/convo.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import math
 import numpy as np
@@ -29,7 +30,7 @@ from PyQt6.QtGui import QDoubleValidator, QImage, QPainter, QPen, QColor, QIcon,
 from PyQt6.QtWidgets import (
     QApplication, QMessageBox,
     QDialog, QHBoxLayout, QVBoxLayout, QFrame, QLabel, QSlider, QLineEdit,
-    QFormLayout, QTabWidget, QComboBox, QCheckBox, QPushButton, QToolButton,
+    QFormLayout, QTabWidget, QComboBox, QCheckBox, QPushButton,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QFileDialog, QWidget,
     QSpinBox, QDoubleSpinBox
 )
@@ -40,7 +41,6 @@ from astropy.io import fits
 
 # Import centralized widgets
 from setiastro.saspro.widgets.spinboxes import CustomSpinBox
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.before_after import (
     BeforeAfterCompare, display_stretch_params, apply_display_stretch,
 )
@@ -48,6 +48,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.psf_utils import detect_stars_waterfall, median_star_stamp
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import compare_hint
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
@@ -516,16 +517,13 @@ class ConvoDeconvoDialog(QDialog):
 
         # Zoom & Preview
         zrow = QHBoxLayout(); zrow.addStretch()
-        self.zoom_in_btn = QToolButton();  self.zoom_in_btn.setIcon(QIcon.fromTheme("zoom-in"));     self.zoom_in_btn.setToolTip(self.tr("Zoom In"))
-        self.zoom_out_btn= QToolButton();  self.zoom_out_btn.setIcon(QIcon.fromTheme("zoom-out"));    self.zoom_out_btn.setToolTip(self.tr("Zoom Out"))
-        self.fit_btn     = QToolButton();  self.fit_btn.setIcon(QIcon.fromTheme("zoom-fit-best"));    self.fit_btn.setToolTip(self.tr("Fit to Preview"))
-        zrow.addWidget(self.zoom_in_btn); zrow.addWidget(self.zoom_out_btn); zrow.addWidget(self.fit_btn)
+        zoom_position = zrow, zrow.count()
         preview_layout.addLayout(zrow)
 
         self.scene = QGraphicsScene()
         self.view = InteractiveGraphicsView(self.scene)
-        self.view.setToolTip(self.tr("Wheel to zoom (hold Ctrl for faster), drag to pan. For Larson-Sekanina, "
-                                     "hold Shift and click the comet nucleus to set the center."))
+        self.view.setToolTip(compare_hint(self.tr("Wheel to zoom (hold Ctrl for faster), drag to pan. For Larson-Sekanina, "
+                                     "hold Shift and click the comet nucleus to set the center.")))
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.pixmap_item = QGraphicsPixmapItem(); self.scene.addItem(self.pixmap_item)
@@ -549,9 +547,6 @@ class ConvoDeconvoDialog(QDialog):
         # Esc / reject() closes without a closeEvent (Qt >= 6.3); both paths emit finished.
         self.finished.connect(self._teardown_jobs)
 
-        self.zoom_in_btn.clicked.connect(self.zoom_in)
-        self.zoom_out_btn.clicked.connect(self.zoom_out)
-        self.fit_btn.clicked.connect(self._on_fit_clicked)
 
         self.tabs.currentChanged.connect(self._update_psf_preview)
         self.deconv_algo_combo.currentTextChanged.connect(self._update_psf_preview)
@@ -567,6 +562,17 @@ class ConvoDeconvoDialog(QDialog):
 
         self._snapshot_reset_defaults()
         self._update_psf_preview()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=self.view.resetTransform,
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self._on_fit_clicked,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _active_doc(self):
         # 1) If we were given a specific doc (ROI or full), always use that.

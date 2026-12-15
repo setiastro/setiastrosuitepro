@@ -1,3 +1,4 @@
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import sys
 import urllib
 # Standard library imports
@@ -76,7 +77,6 @@ from astropy.utils.data import conf
 import numpy.ma as ma
 from matplotlib.patches import Circle
 from setiastro.saspro.plate_solver import plate_solve_doc_inplace, _active_doc_from_parent, _get_seed_mode, _set_seed_mode, _as_header
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -4286,22 +4286,6 @@ class WIMIDialog(QDialog):
         # Right Column Layout
         right_panel = QVBoxLayout()
 
-        # Zoom buttons above the main preview
-        zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_button  = themed_toolbtn("zoom-in",       self.tr("Zoom In (or roll the mouse wheel forward over the image)"))
-        self.zoom_out_button = themed_toolbtn("zoom-out",      self.tr("Zoom Out (or roll the mouse wheel back over the image)"))
-        self.zoom_100_button = themed_toolbtn("zoom-original", self.tr("1:1 (one image pixel per screen pixel)"))
-        self.zoom_100_button.clicked.connect(self.zoom_100)        
-        self.fit_preview_button = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the view"))
-        self.zoom_in_button.clicked.connect(self.zoom_in)
-        self.zoom_out_button.clicked.connect(self.zoom_out)
-        self.fit_preview_button.clicked.connect(self.fit_to_preview)
-        zoom_controls_layout.addWidget(self.zoom_in_button)
-        zoom_controls_layout.addWidget(self.zoom_out_button)
-        zoom_controls_layout.addWidget(self.zoom_100_button)
-        zoom_controls_layout.addWidget(self.fit_preview_button)
-        zoom_controls_layout.addStretch(1)
-
         # Crosshair toggle button
         self.crosshair_button = QPushButton(self.tr("⊕ Crosshair"))
         self.crosshair_button.setCheckable(True)
@@ -4309,9 +4293,6 @@ class WIMIDialog(QDialog):
             "Crosshair at the center of the view: off. Click to show it; each click steps to the "
             "next style."))
         self.crosshair_button.clicked.connect(self._cycle_crosshair)
-        zoom_controls_layout.addWidget(self.crosshair_button)
-        zoom_controls_layout.addStretch(1)
-        right_panel.addLayout(zoom_controls_layout)
 
         # Crosshair state: 0=off, 1=thin, 2=gap + dot, 3=rings + lines
         self._crosshair_mode = 0
@@ -4982,6 +4963,8 @@ class WIMIDialog(QDialog):
         #self._legend_dock = QDockWidget("Object Type Legend", self)
         legend = LegendDialog(self)
         legend.setModal(False)
+
+
     
     # ─────────────────────────────────────────────────────────────────────
     # Workbench layout: toolbar on top; search sidebar, catalog list, image
@@ -5030,9 +5013,17 @@ class WIMIDialog(QDialog):
         for w in (self.load_button, self.load_from_view_btn, self.auto_stretch_button):
             put(bar, w)
         bar.addSpacing(12)
-        for w in (self.zoom_in_button, self.zoom_out_button, self.zoom_100_button,
-                  self.fit_preview_button, self.crosshair_button):
-            put(bar, w)
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.main_preview.viewport(),
+            position=(bar, bar.count()),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            actual=self.zoom_100,
+            fit=self.fit_to_preview,
+            scale=lambda: abs(self.main_preview.transform().m11()),
+        )
+        put(bar, self.crosshair_button)
         bar.addSpacing(12)
         self.overlay_btn = QToolButton()
         self.overlay_btn.setText(self.tr("Sky Chart"))
@@ -5644,13 +5635,7 @@ class WIMIDialog(QDialog):
                 p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
                 origin = view.mapFromScene(QPointF(0.0, 0.0))
                 p.translate(float(origin.x()), float(origin.y()))
-                dso_mag = float(cfg.get("dso_mag", 0.0))
-                sce.paint_wcs_overlay(
-                    p, wcs, int(self.main_image.width()), int(self.main_image.height()),
-                    float(view.transform().m11()), sce.get_data(log=lambda _m: None),
-                    layers=cfg["layers"], dso_mag=(dso_mag if dso_mag > 0 else None),
-                    text_scale=float(cfg.get("text_scale", 1.6)),
-                    graphics_scale=float(cfg.get("graphics_scale", 1.3)), log=lambda _m: None)
+                self._paint_chart_layers(p, wcs, float(view.transform().m11()), cfg)
             finally:
                 p.end()
             self._chart_pm = pm
@@ -5658,6 +5643,45 @@ class WIMIDialog(QDialog):
             vp.update()
         except Exception as e:
             print(f"[WIMI] sky chart not drawn: {type(e).__name__}: {e}")
+
+    def _paint_chart_layers(self, p, wcs, zoom, cfg):
+        """The sky chart engine's layers, image pixel x at x * zoom. The one call
+        the view and the exports share, so a saved chart is the one on screen."""
+        from setiastro.saspro import skychart_engine as sce
+        dso_mag = float(cfg.get("dso_mag", 0.0))
+        sce.paint_wcs_overlay(
+            p, wcs, int(self.main_image.width()), int(self.main_image.height()),
+            float(zoom), sce.get_data(log=lambda _m: None),
+            layers=cfg["layers"], dso_mag=(dso_mag if dso_mag > 0 else None),
+            text_scale=float(cfg.get("text_scale", 1.6)),
+            graphics_scale=float(cfg.get("graphics_scale", 1.3)), log=lambda _m: None)
+
+    def _paint_chart_for_export(self, painter, src_rect):
+        """Save Annotated Image / Push Annotated to View. The sky chart is painted
+        over the view, not into the scene, so scene.render() leaves it out. It is
+        drawn here at the view's zoom: the same labels at the same size relative
+        to the image as on screen, at the export's resolution (one scene pixel
+        per output pixel, src_rect's top-left at the output's origin)."""
+        if not getattr(self, "_chart_on", False) or getattr(self, "wcs", None) is None \
+                or self.main_image is None:
+            return
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            cfg = sce.wcs_overlay_config(QSettings())
+            if not any(cfg["layers"].values()):
+                return
+            wcs = self.wcs.celestial if hasattr(self.wcs, "celestial") else self.wcs
+            zoom = abs(float(self.main_preview.transform().m11())) or 1.0
+            painter.save()
+            try:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                painter.translate(-float(src_rect.left()), -float(src_rect.top()))
+                painter.scale(1.0 / zoom, 1.0 / zoom)
+                self._paint_chart_layers(painter, wcs, zoom, cfg)
+            finally:
+                painter.restore()
+        except Exception as e:
+            print(f"[WIMI] sky chart not saved: {type(e).__name__}: {e}")
 
     ATLAS_CATALOG_URL = "https://f005.backblazeb2.com/file/setiastro-atlas/catalog.json"
 
@@ -6728,10 +6752,12 @@ class WIMIDialog(QDialog):
         self.main_preview.circle_radius = 0
         self.main_preview.draw_query_results()
 
+        src_rect = QRectF(self.main_image.rect())   # the image 1:1; the scene can be larger
         pixmap = QPixmap(self.main_image.size())
         pixmap.fill(Qt.GlobalColor.transparent)
         painter = QPainter(pixmap)
-        self.main_scene.render(painter)
+        self.main_scene.render(painter, QRectF(pixmap.rect()), src_rect)
+        self._paint_chart_for_export(painter, src_rect)
         painter.end()
 
         self.main_preview.circle_center = original_circle_center
@@ -6814,10 +6840,11 @@ class WIMIDialog(QDialog):
         # Create a QPixmap to render the annotations
         if save_full_image:
             # Save the entire main image with annotations
+            scene_rect = QRectF(self.main_image.rect())  # the image 1:1; the scene can be larger
             pixmap = QPixmap(self.main_image.size())
             pixmap.fill(Qt.GlobalColor.transparent)
             painter = QPainter(pixmap)
-            self.main_scene.render(painter)  # Render the entire scene without the search circle
+            self.main_scene.render(painter, QRectF(pixmap.rect()), scene_rect)  # without the search circle
         else:
             # Save only the currently visible area (cropped view)
             rect = self.main_preview.viewport().rect()
@@ -6827,6 +6854,7 @@ class WIMIDialog(QDialog):
             painter = QPainter(pixmap)
             self.main_scene.render(painter, QRectF(0, 0, pixmap.width(), pixmap.height()), scene_rect)
 
+        self._paint_chart_for_export(painter, scene_rect)   # the Sky Chart is not in the scene
         painter.end()  # End QPainter to finalize drawing
 
         # Restore the search circle in the custom graphics view

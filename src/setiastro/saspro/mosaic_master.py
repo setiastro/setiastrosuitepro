@@ -14,6 +14,7 @@ backward-compat __getattr__ shim in that module.
 """
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import sys
 import math
@@ -609,23 +610,9 @@ class MosaicPreviewWindow(QDialog):
         # 4) Button row (Zoom, Fit, etc.)
         button_layout = QHBoxLayout()
 
-        self.zoom_in_button = QPushButton(self.tr("Zoom In"))
-        self.zoom_in_button.setToolTip(self.tr(
-            "Enlarge the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
-            "drag with the left mouse button to pan."))
-        self.zoom_in_button.clicked.connect(self.zoom_in)
-        button_layout.addWidget(self.zoom_in_button)
+        zoom_position = button_layout, button_layout.count()
 
-        self.zoom_out_button = QPushButton(self.tr("Zoom Out"))
-        self.zoom_out_button.setToolTip(self.tr(
-            "Shrink the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
-            "drag with the left mouse button to pan."))
-        self.zoom_out_button.clicked.connect(self.zoom_out)
-        button_layout.addWidget(self.zoom_out_button)
 
-        self.fit_button = QPushButton(self.tr("Fit to Preview"))
-        self.fit_button.clicked.connect(self.fit_to_preview)
-        button_layout.addWidget(self.fit_button)
 
         self.autostretch_button = QPushButton(self.tr("Reapply Stretch"))
         self.autostretch_button.setToolTip(self.tr(
@@ -652,6 +639,20 @@ class MosaicPreviewWindow(QDialog):
         self.setLayout(layout)
         # Finally, display the initial image
         self.display_image(self.image_array)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            actual=lambda: (
+                setattr(self, 'zoom_factor', 1.0),
+                self.display_image(self.image_array),
+            ),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
+            scale=lambda: self.zoom_factor,
+        )
 
     def display_image(self, arr):
         """
@@ -2367,6 +2368,18 @@ class MosaicMasterDialog(QDialog):
         self.seestarRejectCheck.toggled.connect(
             lambda on: self._persist("mosaic/seestar_reject", bool(on)))
         og.addWidget(self.seestarRejectCheck, 2, 0, 1, 4)
+        # Panels mode only, in the cell the Robotic-only check uses: one of
+        # the two is ever shown (_on_source_changed).
+        self.watchBuildCheck = QCheckBox(self.tr("Watch it build"))
+        self.watchBuildCheck.setToolTip(self.tr(
+            "Shows each panel going into the mosaic on the map at the right as it\n"
+            "is placed and blended, so you can watch the mosaic come together.\n"
+            "Adds about half a second per panel. Off: the map shows the mosaic\n"
+            "when it is finished."))
+        self.watchBuildCheck.setChecked(qs_bool(s, "mosaic/watch_build", False))
+        self.watchBuildCheck.toggled.connect(
+            lambda on: self._persist("mosaic/watch_build", bool(on)))
+        og.addWidget(self.watchBuildCheck, 2, 0, 1, 4)
         og.setColumnStretch(1, 1)
         og.setColumnStretch(3, 1)
         lv.addLayout(og)
@@ -2688,6 +2701,7 @@ class MosaicMasterDialog(QDialog):
         self._starrefine_user_touched = False     # SIP panels default it to Off again
         self.blendSharpSlider.setValue(20)
         self.seestarRejectCheck.setChecked(True)
+        self.watchBuildCheck.setChecked(False)
         self.cropEachCheckBox.setChecked(False)
         for sp in (self.cropLeftSpin, self.cropRightSpin, self.cropTopSpin, self.cropBottomSpin):
             sp.setValue(0)
@@ -2717,6 +2731,9 @@ class MosaicMasterDialog(QDialog):
             w.setEnabled(not seestar)
         if getattr(self, "seestarRejectCheck", None) is not None:
             self.seestarRejectCheck.setVisible(seestar)
+        if getattr(self, "watchBuildCheck", None) is not None:
+            # hundreds of frames, averaged: nothing to watch panel by panel
+            self.watchBuildCheck.setVisible(not seestar)
         if getattr(self, "_starGroup", None) is not None:
             self._starGroup.setEnabled(not seestar)
         self.reprojectModeCombo.setToolTip(tip if seestar else self.reprojectModeLabel.toolTip())
@@ -2780,7 +2797,7 @@ class MosaicMasterDialog(QDialog):
                   self.panelsModeBtn, self.roboticModeBtn,
                   self.brightnessCombo, self.reprojectModeCombo,
                   self.starRefineCombo, self.blendSharpSlider, self._prepGroup,
-                  self.addFolderBtn, self.seestarRejectCheck,
+                  self.addFolderBtn, self.seestarRejectCheck, self.watchBuildCheck,
                   self._starGroup, self._outGroup, self.fullPreviewBtn,
                   self.mapToggleBtn, self.resultFilterCombo):
             w.setEnabled(not on)
@@ -2817,6 +2834,8 @@ class MosaicMasterDialog(QDialog):
             QMessageBox.critical(self, self.tr("Mosaic Master"), self.tr("The build failed:\n{0}").format(e))
         finally:
             self._building = False
+            # a watched build that stopped short puts the map back as it was
+            self._end_live_view()
             self._set_building(False)
             self._refresh_panels()
 
@@ -3960,6 +3979,115 @@ class MosaicMasterDialog(QDialog):
                 self.spinnerMovie.stop()
             self.spinnerLabel.hide()
             QApplication.processEvents()
+
+    # ── "Watch it build" (Panels mode) ────────────────────────────────────
+    _LIVE_SIDE = 1600       # long side of the live picture, as the result thumbnail
+    _LIVE_FADE_S = 0.5      # each panel fades in over this long
+
+    def _watch_build_on(self) -> bool:
+        chk = getattr(self, "watchBuildCheck", None)
+        return bool(chk is not None and chk.isChecked() and not self._opt_seestar())
+
+    def _move_off_map(self, dlg):
+        """Put a progress dialog over the panel list, so it does not hide the
+        map the mosaic is being drawn on."""
+        try:
+            dlg.adjustSize()
+            c = self.panel_table.mapToGlobal(self.panel_table.rect().center())
+            dlg.move(c.x() - dlg.width() // 2, c.y() - dlg.height() // 2)
+        except Exception:
+            pass
+
+    def _live_start(self, H, W):
+        """One filter's watched build. The picture is kept as block sums of
+        the canvas at a whole-number reduction f, so when a panel goes in
+        only the blocks under it are recomputed: nothing else changed."""
+        f = max(1, int(math.ceil(max(H, W) / float(self._LIVE_SIDE))))
+        return {"f": f, "H": int(H), "W": int(W), "num": None,
+                "den": np.zeros((-(-int(H) // f), -(-int(W) // f)), np.float32),
+                "stretch": None, "off": False}
+
+    def _live_step(self, live, coverage, report, idx, n_panels, name, progress):
+        """Show the mosaic as it stands now that panel idx is in. Display
+        only: the mosaic is never touched, and a failure here only ends the
+        show."""
+        if live.get("off"):
+            return
+        import time as _time
+        from setiastro.saspro.imageops.stretch import (
+            _compute_blackpoint_sigma, numba_color_linked_from_img)
+        try:
+            f, H, W = live["f"], live["H"], live["W"]
+            rows = np.flatnonzero(coverage.any(axis=1))
+            cols = np.flatnonzero(coverage.any(axis=0))
+            y0 = (int(rows[0]) // f) * f
+            y1 = min(H, (int(rows[-1]) // f + 1) * f)
+            x0 = (int(cols[0]) // f) * f
+            x1 = min(W, (int(cols[-1]) // f + 1) * f)
+            num = np.asarray(self.final_mosaic[y0:y1, x0:x1], np.float32)
+            den = np.asarray(self.weight_mosaic[y0:y1, x0:x1], np.float32)
+            sh, sw = -(-(y1 - y0) // f), -(-(x1 - x0) // f)
+            if f > 1:
+                ph, pw = sh * f - (y1 - y0), sw * f - (x1 - x0)
+                if ph or pw:            # the canvas's last, partial block
+                    num = np.pad(num, ((0, ph), (0, pw)) + ((0, 0),) * (num.ndim - 2))
+                    den = np.pad(den, ((0, ph), (0, pw)))
+                # whole-number INTER_AREA = exact block means
+                num = cv2.resize(num, (sw, sh), interpolation=cv2.INTER_AREA)
+                den = cv2.resize(den, (sw, sh), interpolation=cv2.INTER_AREA)
+            if num.ndim == 2:
+                num = num[..., None]
+            if live["num"] is None:
+                live["num"] = np.zeros(live["den"].shape + (num.shape[2],), np.float32)
+            sy, sx = y0 // f, x0 // f
+            live["num"][sy:sy + sh, sx:sx + sw] = num
+            live["den"][sy:sy + sh, sx:sx + sw] = den
+
+            ok = live["den"] > 0
+            val = live["num"] / np.maximum(live["den"], 1e-12)[..., None]
+            if val.shape[2] == 1:
+                val = np.repeat(val, 3, axis=2)
+            val = np.nan_to_num(val, nan=0.0, posinf=0.0, neginf=0.0)
+            val[~ok] = 0.0
+            if live["stretch"] is None:
+                # Measured once, on the reference panel, so the picture does
+                # not brighten and darken as panels arrive. The finished
+                # mosaic gets its own stretch (_show_result).
+                bp, med = _compute_blackpoint_sigma(val[ok], 5.0)
+                denom = max(1.0 - bp, 1e-12)
+                live["stretch"] = (bp, denom, float(np.clip((med - bp) / denom, 1e-6, 0.999)))
+            bp, denom, med_r = live["stretch"]
+            disp = np.asarray(numba_color_linked_from_img(
+                np.ascontiguousarray(val, np.float32), bp, denom, med_r, 0.25))
+            disp[~ok] = 0.0
+            u8 = np.ascontiguousarray((np.clip(disp, 0, 1) * 255).astype(np.uint8))
+            qimg = QImage(u8.data, u8.shape[1], u8.shape[0], 3 * u8.shape[1],
+                          QImage.Format.Format_RGB888).copy()
+
+            self.map.set_live(qimg, (W, H), report["panels"], report["seams"], report.get("sigma"),
+                              note=self.tr("Building: panel {0} of {1} — {2}").format(
+                                  idx + 1, n_panels, name),
+                              newest=len(report["panels"]) - 1)
+            self.mapTitle.setText(self.tr("<b>Building…</b>"))
+            t0 = _time.perf_counter()
+            while True:
+                t = (_time.perf_counter() - t0) / self._LIVE_FADE_S
+                self.map.set_live_fade(t)
+                self.map.repaint()
+                QApplication.processEvents()
+                if t >= 1.0 or progress.wasCanceled():
+                    break
+                _time.sleep(0.015)
+        except Exception as e:
+            live["off"] = True
+            print(f"[Mosaic] watch-it-build view stopped: {e}")
+
+    def _end_live_view(self):
+        """After a build: if it was watched and stopped short, put the map
+        and its title back as they were."""
+        if self.map.end_live():
+            self.mapTitle.setText(self.tr("<b>Result</b>") if self.map.mode() == "result"
+                                  else self.tr("<b>Sky map</b>"))
 
     # ── result ────────────────────────────────────────────────────────────
     def _show_result(self, display_image, title="Mosaic"):
@@ -5964,6 +6092,8 @@ class MosaicMasterDialog(QDialog):
         progress.setMinimumDuration(0)
         progress.setValue(0)
         progress.show()
+        if self._watch_build_on():
+            self._move_off_map(progress)
         QApplication.processEvents()
 
         def _tick(value=None, text=None):
@@ -6360,6 +6490,8 @@ class MosaicMasterDialog(QDialog):
         SUBSTEPS = 4              # reproject, align, match, accumulate
         progress.setRange(0, n_panels * SUBSTEPS + 1)
         progress.setValue(0)
+        live = (self._live_start(mosaic_height, mosaic_width)
+                if self._watch_build_on() else None)
 
         for idx, itm in enumerate(wcs_items):
             arr = itm["image"]
@@ -6686,6 +6818,9 @@ class MosaicMasterDialog(QDialog):
             # overlap-refinement block below and print a misleading
             # "overlap 0 px" against an all-zero weight map.
             first_image = False
+
+            if live is not None:
+                self._live_step(live, coverage, report, idx, n_panels, _name, progress)
 
             _tick(_base + SUBSTEPS, self.tr("Panel {0}/{1} done — {2}").format(idx + 1, n_panels, _name))
 

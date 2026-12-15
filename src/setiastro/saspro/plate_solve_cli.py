@@ -47,12 +47,9 @@ QT_ORG = "SetiAstro"
 QT_DOMAIN = "setiastrosuite.pro"
 QT_APP = "Seti Astro Suite Pro"
 
-SOLVER_PREF = {
-    "all": "both",
-    "gaia": "gaia_only",
-    "astap": "astap_only",
-    "astrometry": "astrometry_only",
-}
+# The options, their defaults and the settings they map to are described once,
+# in tool_specs/solve.py; the parser and the settings below are derived from it.
+from setiastro.saspro.tool_specs.solve import SOLVE, SOLVER_PREF   # noqa: E402,F401
 
 
 # ── Qt bootstrap ────────────────────────────────────────────────────────────
@@ -126,50 +123,8 @@ def _cli_settings(args):
         except Exception:
             pass
 
-    s.setValue("plate_solver/preference", SOLVER_PREF[args.solver])
-    s.setValue("plate_solver/blind_quads", bool(args.blind))
-    s.setValue("plate_solver/force_blind", bool(args.force_blind))
-    s.setValue("plate_solver/pointing_only", bool(getattr(args, "pointing", False)))
-
-    manual = (args.ra is not None and args.dec is not None)
-    s.setValue("astap/seed_mode", "manual" if manual else "auto")
-    if manual:
-        # --ra is DEGREES. The setting it lands in is read back by
-        # _parse_ra_input_to_deg, which exists for a GUI text box and has to
-        # guess whether what a human typed is hours or degrees:
-        #
-        #     x = float(s); return x if x > 24.0 else x * 15.0
-        #
-        # That guess is right for the dialog -- RA is conventionally written in
-        # hours -- and wrong for a value this CLI already knows is in degrees.
-        # Every target with RA below 24 degrees was being multiplied by 15:
-        #
-        #     M31  at  10.685 deg  ->  160.3 deg   (150 deg off)
-        #     M33  at  23.462 deg  ->  351.9 deg   (328 deg off)
-        #     NGC 253 at 11.888 deg -> 178.3 deg
-        #
-        # The first 1h36m of RA, which is where a good part of the autumn
-        # sky sits. A seed that wrong is worse than none: the spiral search
-        # quarters a patch of sky the field is not in, fails slowly, and only
-        # then falls through to the blind path -- which is exactly the "much
-        # slower than a normal solve" the N.I.N.A. reports describe, appearing
-        # and disappearing with the target.
-        #
-        # Writing hours instead of degrees puts the value in the branch the
-        # parser handles correctly, and is unambiguous by construction: RA in
-        # hours is always <= 24, so there is no guess left to get wrong.
-        # Declination needs no such care -- its parser reads a lone number as
-        # degrees, which it is.
-        s.setValue("astap/manual_ra", str(float(args.ra) / 15.0))
-        s.setValue("astap/manual_dec", str(args.dec))
-    if args.scale is not None:
-        s.setValue("astap/manual_scale_arcsec", float(args.scale))
-
-    s.setValue("astap/seed_radius_mode",
-               "value" if args.radius is not None else "auto")
-    if args.radius is not None:
-        s.setValue("astap/seed_radius_value", float(args.radius))
-    s.setValue("astap/seed_fov_mode", "compute")
+    from setiastro.saspro.ops.tool_cli import apply_settings
+    apply_settings(SOLVE, args, s)
     s.sync()
     return s
 
@@ -465,7 +420,10 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
     if img_w and img_h:
         lines.append(f"IMAGEW={int(img_w)}")
         lines.append(f"IMAGEH={int(img_h)}")
-    for key, name in (("CROTA2", "rotation_deg"),
+    # CROTA2 here is the header card's convention, not the readable
+    # rotation_deg: this file mimics ASTAP's, and nothing should change for
+    # a reader that takes the card at face value.
+    for key, name in (("CROTA2", "crota2_deg"),
                       ("SCALE", "scale_arcsec_px"),
                       ("SOLVRMS", "rms_arcsec"),
                       ("SOLVP95", "p95_arcsec")):
@@ -476,7 +434,7 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
         lines.append(f"SOLVNSTR={int(s['n_stars'])}")
     if s.get("distortion"):
         lines.append(f"DISTORT={s['distortion']}")
-    lines.append(f"PARITY={s.get('parity', 'flipped' if det > 0 else 'normal')}")
+    lines.append(f"PARITY={s.get('parity', _parity_word(det))}")
     # Stated as its own key rather than left to be inferred from the WARNING
     # text: a consumer deciding whether to accept a coarse solution should be
     # matching on a field, not on the wording of a human-readable sentence.
@@ -498,9 +456,22 @@ def _write_astap_ini(path: Path, hdr=None, img_w: int = 0, img_h: int = 0,
 
 # ── reporting ───────────────────────────────────────────────────────────────
 
+def _parity_word(det: float) -> str:
+    """Return "normal" for an unmirrored image, "flipped" for a mirror image.
+
+    The CD matrix is in SASpro's top-down pixel frame, where an unmirrored
+    sky has det > 0. That is the sense astrometry.net (parity 1) and
+    N.I.N.A. (Flipped = false) give the same frame. It used to be the other
+    way round. The N.I.N.A. bridge never read this key; it works from the
+    CD terms.
+    """
+    return "normal" if det > 0 else "flipped"
+
+
 def _summarize(hdr, w_px: int, h_px: int) -> dict:
     """Pull the human-facing numbers out of a solved header."""
-    from setiastro.saspro.plate_solver import _wcs_from_header_2d
+    from setiastro.saspro.plate_solver import (
+        _wcs_from_header_2d, _crota2_from_cd, _up_position_angle)
 
     out: dict = {}
     try:
@@ -517,12 +488,16 @@ def _summarize(hdr, w_px: int, h_px: int) -> dict:
         out["scale_arcsec_px"] = round(scale, 4)
         out["fov_w_deg"] = round(w_px * scale / 3600.0, 5)
         out["fov_h_deg"] = round(h_px * scale / 3600.0, 5)
-        out["parity"] = "flipped" if det > 0 else "normal"
+        out["parity"] = _parity_word(det)
 
-        xn, yn = w.world_to_pixel_values(out["ra_deg"],
-                                         out["dec_deg"] + 10.0 / 3600.0)
-        rot = math.degrees(math.atan2(float(xn) - cx, float(yn) - cy)) % 360.0
-        out["rotation_deg"] = round(rot, 3)
+        # rotation_deg is for people: position angle of image-up, north
+        # through east (north up = 0), the number N.I.N.A. shows. It used to
+        # be the CROTA2 convention, which reads 180 for north up on a
+        # top-down image; that one is kept as crota2_deg for the .ini.
+        out["rotation_deg"] = round(_up_position_angle(w, cx, cy), 3) % 360.0
+        out["crota2_deg"] = round(_crota2_from_cd(
+            float(cd[0, 0]), float(cd[0, 1]),
+            float(cd[1, 0]), float(cd[1, 1])), 3) % 360.0
     except Exception:
         pass
 
@@ -585,7 +560,12 @@ def _solve_one(path: Path, out_path: "Path | None", wcs_path: "Path | None",
     from half a dozen places, and a caller driving SASpro as an ASTAP stand-in
     needs the reason on disk rather than an absent file.
     """
-    rec = _solve_one_impl(path, out_path, wcs_path, settings, args, ini_path)
+    # Under --json stdout carries only the JSON document (printed by main()):
+    # the loader/saver progress lines and the [solve] notes go to stderr.
+    with (contextlib.redirect_stdout(sys.stderr) if args.json
+          else contextlib.nullcontext()):
+        rec = _solve_one_impl(path, out_path, wcs_path, settings, args,
+                              ini_path)
     if ini_path is not None and not rec.get("ini"):
         try:
             rec["ini"] = _write_astap_ini(
@@ -709,106 +689,8 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
 # ── parser ──────────────────────────────────────────────────────────────────
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
-        prog="setiastrosuitepro solve",
-        description="Plate-solve images headlessly (in-house Gaia blind/seeded, "
-                    "ASTAP, Astrometry.net).",
-        epilog="Exit codes: 0 all solved, 1 one or more failed, 2 usage/IO "
-               "error.",
-    )
-    ap.add_argument("-i", "--input",
-                    help="Input image, or input directory with --batch.")
-    ap.add_argument("-o", "--output",
-                    help="Output FITS path, or output directory with --batch. "
-                         "Omit with --in-place.")
-    ap.add_argument("--batch", action="store_true",
-                    help="Treat --input as a directory and solve every image "
-                         "in it.")
-    ap.add_argument("--in-place", action="store_true",
-                    help="Write the solved header back over the input file "
-                         "instead of to a new one.")
-
-    g = ap.add_argument_group("solver")
-    g.add_argument("--solver", choices=sorted(SOLVER_PREF), default="all",
-                   help="Which backends to try (default: all, in the usual "
-                        "fallback order).")
-    g.add_argument("--blind", action=argparse.BooleanOptionalAction,
-                   default=True,
-                   help="Use the local quad index when the header carries no "
-                        "RA/Dec (default: on).")
-    g.add_argument("--force-blind", action="store_true",
-                   help="Ignore any RA/Dec in the header and locate the field "
-                        "from the star pattern. Use when the coordinates are "
-                        "wrong rather than missing.")
-    g.add_argument("--stretch-backend", choices=("auto", "numpy", "numba"),
-                   default="auto",
-                   help="Which kernels the internal stretch uses. 'auto' "
-                        "(default) picks numpy for a single image and "
-                        "numba for --batch: the solver performs exactly "
-                        "one stretch per frame, and numba costs ~700ms to "
-                        "import plus JIT compilation to save ~100ms of "
-                        "arithmetic, so it only pays off amortised over "
-                        "many frames. 'numba' forces the JIT kernels, "
-                        "'numpy' forces the plain ones. The solution is "
-                        "identical either way.")
-    g.add_argument("--pointing", action="store_true",
-                   help="Pointing only: solve for centre, scale and rotation "
-                        "and stop there. Skips the SIP distortion fit and "
-                        "detects a few hundred stars instead of over a "
-                        "thousand, which is all a mount needs to centre and "
-                        "a rotator needs to turn. For N.I.N.A., SGP and "
-                        "anything else solving to point a telescope rather "
-                        "than to measure a frame. The CD matrix is identical "
-                        "either way; what is dropped is the polynomial on top "
-                        "of it.")
-
-    g = ap.add_argument_group("manual seed")
-    g.add_argument("--ra", type=float,
-                   help="Seed RA in degrees (requires --dec).")
-    g.add_argument("--dec", type=float,
-                   help="Seed Dec in degrees (requires --ra).")
-    g.add_argument("--scale", type=float,
-                   help="Pixel scale in arcsec/px.")
-    g.add_argument("--radius", type=float,
-                   help="ASTAP cone search radius in degrees (default: auto).")
-
-    g = ap.add_argument_group("sidecar")
-    g.add_argument("--wcs", action="store_true",
-                   help="Also write a .wcs sidecar (header-only FITS) beside "
-                        "the output, the way ASTAP and Astrometry.net do. May "
-                        "be used on its own to solve WITHOUT rewriting the "
-                        "image.")
-    g.add_argument("--wcs-only", action="store_true",
-                   help="Solve and write ONLY the sidecar, leaving the image "
-                        "untouched. Same effect as --wcs with no output, said "
-                        "out loud so a script declares its intent and a "
-                        "contradictory -o is caught rather than obeyed.")
-    g.add_argument("--wcs-path",
-                   help="Explicit path for the sidecar. Single-image mode "
-                        "only; implies --wcs.")
-    g.add_argument("--ini", action="store_true",
-                   help="Also write an ASTAP-style .ini result file (plain "
-                        "KEY=VALUE: PLTSOLVD, CRVAL/CRPIX, the CD matrix). "
-                        "This is what N.I.N.A. and other ASTAP-driven "
-                        "software read back, and it needs no FITS parser. "
-                        "A failed solve still writes PLTSOLVD=F with the "
-                        "reason. May be used on its own.")
-    g.add_argument("--ini-only", action="store_true",
-                   help="Solve and write ONLY the .ini, leaving the image "
-                        "untouched.")
-    g.add_argument("--ini-path",
-                   help="Explicit path for the .ini. Single-image mode only; "
-                        "implies --ini.")
-
-    g = ap.add_argument_group("output")
-    g.add_argument("--json", action="store_true",
-                   help="Emit the result as JSON on stdout. Implies --quiet.")
-    g.add_argument("--quiet", action="store_true",
-                   help="Suppress solver progress; show it only on failure.")
-    g.add_argument("--index-status", action="store_true",
-                   help="Report which blind-solve quad index layers are built, "
-                        "then exit.")
-    return ap
+    from setiastro.saspro.ops.tool_cli import build_parser as _build
+    return _build(SOLVE)
 
 
 def _print_index_status() -> int:

@@ -51,8 +51,9 @@ p { margin: 6px 0; }
 <ul>
 <li><b>Latitude</b> — decimal degrees. Accepts suffix N/S (<code>30N</code>, <code>45.5S</code>) or signed values.</li>
 <li><b>Longitude</b> — decimal degrees, <b>East positive, West negative</b>. Accepts suffix E/W (<code>87W</code>, <code>45E</code>) or signed values.</li>
-<li><b>Date</b> — YYYY-MM-DD. Defaults to today.</li>
-<li><b>Time</b> — HH:MM local time (observing time, not now).</li>
+<li><b>Date</b> — YYYY-MM-DD. Opens on today's date at your site every time.</li>
+<li><b>Time</b> — HH:MM local time (observing time, not now). Opens on the time you last calculated with.</li>
+<li><b>Now</b> fills in the current date and time at your site, in the selected time zone. <b>+7 days</b> and <b>+30 days</b> set the date a week or a month from today and leave the time as it is.</li>
 <li><b>Time Zone</b> — all IANA timezones (<code>America/Chicago</code>, <code>Europe/Berlin</code>, <code>Australia/Sydney</code>, etc.).</li>
 <li><b>Min Altitude</b> — floor cut in degrees; objects below this are dropped from the list. 20° is a reasonable default for imaging, 30° for serious work. Overridden per-azimuth by the custom horizon if one is defined (whichever is higher wins).</li>
 </ul>

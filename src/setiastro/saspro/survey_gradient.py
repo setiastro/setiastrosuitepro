@@ -60,6 +60,8 @@
 # fetch fast and keeps the fit well conditioned.
 # -----------------------------------------------------------------------------
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_gestures import pan_touchpad, view_native_gesture
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import functools
 import inspect
@@ -4294,7 +4296,7 @@ class _PreviewPane(QScrollArea):
             vp = self.viewport().size()
             sx = vp.width() / max(1, self._pm.width())
             sy = vp.height() / max(1, self._pm.height())
-            self.scale = max(0.02, min(sx, sy))
+            self.scale = max(1e-6, min(sx, sy))
         w = max(1, int(self._pm.width() * self.scale))
         h = max(1, int(self._pm.height() * self.scale))
         self.label.setPixmap(self._pm.scaled(
@@ -4305,13 +4307,15 @@ class _PreviewPane(QScrollArea):
         self.label.update()
 
     def zoom_in(self):
-        self.fit_mode = False
-        self.scale = min(8.0, self.scale * 1.25)
-        self._apply_scale()
+        self.zoom_by(1.25)
 
     def zoom_out(self):
+        self.zoom_by(1 / 1.25)
+
+    def zoom_by(self, factor):
         self.fit_mode = False
-        self.scale = max(0.02, self.scale / 1.25)
+        ratio = self._render_to_image()
+        self.scale = zoom_step(self.scale, factor, 0.02 * ratio, 8.0 * ratio)
         self._apply_scale()
 
     def zoom_fit(self):
@@ -4321,7 +4325,7 @@ class _PreviewPane(QScrollArea):
     def zoom_1_1(self):
         """1:1 against the ORIGINAL image, not the reduced render."""
         self.fit_mode = False
-        self.scale = min(8.0, max(0.02, self._render_to_image()))
+        self.scale = self._render_to_image()
         self._apply_scale()
 
     # A QScrollArea reports its child widget's sizeHint as its own, and a
@@ -4394,14 +4398,17 @@ class _PreviewPane(QScrollArea):
         if getattr(self, "label", None) is None:
             return False
         et = ev.type()
-        if et == ev.Type.Wheel:
-            # Plain wheel zooms, as in ADBE -- the preview is the thing you
-            # want to scale, not scroll.
-            if self._pm is not None:
-                (self.zoom_in if ev.angleDelta().y() > 0 else self.zoom_out)()
-                ev.accept()
+        if self._pm is not None:
+            if et == ev.Type.Wheel:
+                if pan_touchpad(self, ev):
+                    return True
+                delta = ev.angleDelta().y()
+                if delta:
+                    (self.zoom_in if delta > 0 else self.zoom_out)()
+                    ev.accept()
+                    return True
+            elif view_native_gesture(ev, self.zoom_by):
                 return True
-            return False
 
         if obj is self.label and self._pm is not None:
             if et == ev.Type.MouseButtonPress:
@@ -4422,7 +4429,7 @@ class _PreviewPane(QScrollArea):
                     self.label.setFocus()
                     return True
                 self._panning = True
-                self._pan_from = ev.position()
+                self._pan_from = ev.globalPosition().toPoint()
                 self.setCursor(Qt.CursorShape.ClosedHandCursor)
                 return True
 
@@ -4433,12 +4440,13 @@ class _PreviewPane(QScrollArea):
                     self.label.update()
                     return True
                 if self._panning and self._pan_from is not None:
-                    d = ev.position() - self._pan_from
-                    self._pan_from = ev.position()
+                    pos = ev.globalPosition().toPoint()
+                    d = pos - self._pan_from
+                    self._pan_from = pos
                     hb = self.horizontalScrollBar()
                     vb = self.verticalScrollBar()
-                    hb.setValue(hb.value() - int(d.x()))
-                    vb.setValue(vb.value() - int(d.y()))
+                    hb.setValue(hb.value() - d.x())
+                    vb.setValue(vb.value() - d.y())
                     return True
 
             if et == ev.Type.MouseButtonRelease:
@@ -5046,12 +5054,21 @@ class SurveyGradientDialog(QDialog):
 
         _bar = QHBoxLayout()
         _bar.setContentsMargins(2, 2, 2, 2)
-        _bar.addWidget(_tb("\u2212", self.tr("Zoom out"), self.pane_target.zoom_out))
-        _bar.addWidget(_tb("+", self.tr("Zoom in"), self.pane_target.zoom_in))
-        _bar.addWidget(_tb("1:1", self.tr("Zoom to the original image scale"),
-                           self.pane_target.zoom_1_1))
-        _bar.addWidget(_tb(self.tr("Fit"), self.tr("Fit the whole frame"),
-                           self.pane_target.zoom_fit))
+        self.zoom_bar = PreviewZoomBar(
+            self,
+            self.pane_target.viewport(),
+            zoom_in=self.pane_target.zoom_in,
+            zoom_out=self.pane_target.zoom_out,
+            actual=self.pane_target.zoom_1_1,
+            fit=self.pane_target.zoom_fit,
+            scale=lambda: (
+                self.pane_target.scale / self.pane_target._render_to_image()
+            ),
+            reduced=lambda: self.pane_target._render_to_image() > 1.001,
+            pinch_zoom=self.pane_target.zoom_by,
+            native_middle=True,
+        )
+        _bar.addWidget(self.zoom_bar)
         _bar.addSpacing(12)
         _bar.addWidget(self.cmb_stretch)
         _bar.addSpacing(12)

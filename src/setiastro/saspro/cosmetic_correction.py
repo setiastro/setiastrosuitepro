@@ -647,6 +647,8 @@ class _PreviewPane(QGraphicsView):
     """
     def __init__(self, parent=None):
         super().__init__(parent)
+        from setiastro.saspro.widgets.preview_gestures import MiddleButtonPan
+        self._middle_pan = MiddleButtonPan(self.viewport())
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setRenderHints(self.renderHints())
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -798,15 +800,31 @@ class _PreviewPane(QGraphicsView):
     # Wheel zoom — mirror to peer
     # ------------------------------------------------------------------
     def wheelEvent(self, ev):
+        from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+        if pan_touchpad(self, ev):
+            return
         if self._item is None:
             return
         delta = ev.angleDelta().y()
+        if delta == 0:
+            return super().wheelEvent(ev)
         factor = 1.15 if delta > 0 else (1.0 / 1.15)
+        self.zoom_by(factor)
+
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, self.zoom_by):
+            return True
+        return super().event(event)
+
+    def zoom_by(self, factor):
         new_zoom = self._zoom * factor
         if 0.05 <= new_zoom <= 40.0:
             self._zoom = new_zoom
             self.scale(factor, factor)
             self._apply_zoom_to_peer(factor)
+
+
 
 
 # =====================================================================

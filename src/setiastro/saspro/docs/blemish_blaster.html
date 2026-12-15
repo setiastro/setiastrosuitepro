@@ -39,7 +39,7 @@
 <body>
 
 <h1>Blemish Blaster</h1>
-<p class="sub">Three healing tools and an eraser in one interactive dialog. The
+<p class="sub">Three healing tools, a halo remover and an eraser in one interactive dialog. The
 <b>Blemish Blaster</b> rebuilds anything you can circle (dust motes, bad
 pixels, satellite flashes, residual stars after StarNet, reflections,
 smudges) with a one-click heal from the image around it. <b>Linear Blaster</b> paints out straight or
@@ -47,16 +47,19 @@ bent line defects (satellite trails, cosmic rays, airplane trails)
 with a draggable path. <b>Banding Blaster</b> suppresses horizontal
 or vertical row/column banding across the entire frame.
 <b>Eraser</b> paints black, the image median or a chosen color with the
-brush.</p>
+brush. <b>Halo Blaster</b> measures a star halo or reflection ghost inside
+an ellipse you mark and subtracts a fitted model of it.</p>
 
 <h2>1. Mode selector</h2>
-<p>Four radio buttons in the controls panel choose the
+<p>Five radio buttons in the controls panel choose the
 active mode. Switching modes resets any in-progress linear path and
 hides the controls that don't apply, so the panel stays uncluttered.
 The preview on the right responds differently in each mode &mdash;
 hover-and-click in Blemish, click-and-drag path building in Linear,
 pan-only in Banding (because banding operates on the whole frame at
-once), press-and-drag painting in Eraser.</p>
+once), press-and-drag painting in Eraser, drawing and shaping an ellipse
+in Halo. Switching tools never closes the dialog: the working image, the
+zoom and the undo ring are shared by every mode.</p>
 
 <h2>2. Shared controls</h2>
 
@@ -71,7 +74,8 @@ zoom and pan state is preserved across mode switches.</p>
 
 <h3>Radius / Feather / Opacity</h3>
 <p>Radius, Feather and Opacity are shared by Blemish, Linear and Eraser
-modes (Banding uses its own set and hides them). Each has a live numeric
+modes (Banding uses its own set and hides them). Halo mode hides all
+three: it has its own controls. Each has a live numeric
 spinbox alongside the slider that stays in sync.</p>
 <ul>
   <li><b>Radius</b> &mdash; 1&ndash;900&nbsp;px. In Blemish and Eraser
@@ -109,7 +113,8 @@ on linear data where a dust mote would otherwise be invisible.</p>
 <h3>Undo / Redo / Apply</h3>
 <p>The in-dialog undo/redo ring holds the last 20 operations. Each
 blemish heal snapshots only its affected patch, and each eraser stroke
-the 64&times;64 tiles it touched (one stroke, one entry); linear and banding
+the 64&times;64 tiles it touched (one stroke, one entry), and each halo
+blast the rectangle its model reaches; linear and banding
 operations snapshot the whole image (since a line can span the frame
 and banding touches every pixel). <kbd>Ctrl</kbd>+<kbd>Z</kbd> and
 <kbd>Ctrl</kbd>+<kbd>Y</kbd> are intercepted inside the dialog so
@@ -153,7 +158,7 @@ healed inside stays flat, and the eye sees that bend as a faint disc.
 Feather (default 50&nbsp;%) fades the heal out across a band beyond
 the circle, which hides it. Click once; if a disc still shows, undo
 and click again with more Feather or a larger circle. The algorithm
-is described in &sect;&nbsp;7.1.</p>
+is described in &sect;&nbsp;8.1.</p>
 
 <div class="tip"><b>Tip:</b> in busy nebulosity, keep Feather low
 and the circle tight: the feather band is partly rebuilt too, so a
@@ -212,7 +217,7 @@ and can optionally extend all the way to the image borders.</p>
 <h3>Blast Line button</h3>
 <p>The <b>&#9889; Blast Line</b> button is enabled once both endpoints
 are placed. Pressing it dispatches the linear worker (algorithm in
-&sect;&nbsp;7.2) and clears the path once the heal completes. The
+&sect;&nbsp;8.2) and clears the path once the heal completes. The
 undo ring records the entire pre-blast image so a full undo always
 works.</p>
 
@@ -257,7 +262,7 @@ this tool works at all on a Milky Way frame or a nebula field.
 When off, the sigma control is disabled.</p>
 <p><b>Sigma</b> (0.01&ndash;5.00, default 1.00) is the rejection
 threshold above the global median, in robust-sigma units
-(&sect;&nbsp;7.3). Lower is more aggressive. 1.0 keeps roughly 80%
+(&sect;&nbsp;8.3). Lower is more aggressive. 1.0 keeps roughly 80%
 of a smooth background in the row-median estimate; drop to 0.3&ndash;0.5
 on very star-dense fields.</p>
 
@@ -307,13 +312,146 @@ Clone Stamp's Eraser.</p>
 noise. On a noisy background an erased patch reads as smooth; where the
 texture has to continue, heal or clone instead.</div>
 
-<h2>7. Technical details</h2>
+<h2>7. Halo Blaster mode</h2>
+<p>Measured removal of star halos and reflection ghosts. Mark an ellipse
+around a halo: the halo is <b>measured</b> in rings around that marking, a
+smooth model is fitted to the measurement, and that model is subtracted
+from the image, with a live preview before anything is changed. The star
+keeps its flux, nebulosity inside the halo keeps its brightness, and the
+sky beyond the model is not touched.</p>
+
+<div class="hero"><b>In short:</b> drag a rough ellipse over the halo
+&rarr; <b>Auto fit</b> &rarr; tick <b>Live preview</b> &rarr; adjust
+<b>Strength</b> / <b>Tail</b> if needed &rarr; <b>&#9889; Blast Halo</b>.
+The marking is cleared for the next halo and the settings are kept. When
+you are done, <b>Apply to Document</b> writes every change back.</div>
+
+<div class="tip">Works best on <b>linear</b> (unstretched) images, where a
+halo is simply light added on top of the sky. Stretched images work too, but
+the stretch bends the halo's profile, so the subtraction is less exact. The
+live preview is stretched with exactly the same parameters as the rest of
+the preview (the <b>Auto-stretch preview</b> settings), so the corrected
+patch and the image around it compare directly.</div>
+
+<p>Halo mode shows its own panel below the shared controls. The panel is
+tall, so the settings column scrolls when the window is short; Undo, Redo
+and Apply to Document stay below it.</p>
+
+<h3>Marking a halo</h3>
+<table>
+<tr><th>Action</th><th>Effect</th></tr>
+<tr><td>Drag on the preview (no halo marked)</td><td>Draws a new ellipse from the corner you started at. With <b>Circle</b> ticked (the default) it is a circle; untick it for an elongated halo.</td></tr>
+<tr><td>Drag a green square handle</td><td>Moves that end of the axis; the opposite end stays put and the ellipse <b>rotates</b> to follow the pointer. Hold <kbd>Shift</kbd> to change the length only and keep the angle.</td></tr>
+<tr><td>Drag inside the ellipse</td><td>Moves the whole ellipse.</td></tr>
+<tr><td>Drag the amber marker</td><td>Moves the <b>star marker</b>. Halos from reflections are usually <i>not</i> centred on their star; the marker says where the star is.</td></tr>
+<tr><td>Wheel</td><td>Zoom around the pointer.</td></tr>
+<tr><td><kbd>Space</kbd> + drag</td><td>Pan.</td></tr>
+<tr><td><b>Clear marking</b></td><td>Removes the ellipse so a new one can be drawn.</td></tr>
+</table>
+<p>The <b>Left / Right / Top / Bottom</b> fields are the ellipse's bounding
+box in image pixels (they may extend outside the frame: a halo cut by the
+edge is clipped, not squashed), <b>Angle</b> its rotation in degrees,
+clockwise on screen.</p>
+<p>The marking stays while you work in the other modes (it is hidden
+there). Whatever they change under it &mdash; a heal, a line, a banding
+pass, an eraser stroke, an Undo &mdash; is measured again when you come
+back to Halo mode.</p>
+
+<h4>Auto fit</h4>
+<p>Measures the halo under a rough marking and sets everything else: the
+ellipse (centre, axes and angle, from where the halo's rim is found in 16
+directions), the star position and radius, the feathering, the strength and
+the midtones balance. Nearby stars and nebulosity are rejected rather than
+fitted. Off the optical axis the star is chosen where a reflection's geometry
+puts it, not only by brightness. When the fitted halo turns out to be centred
+on its star and has no real edge, Auto fit checks whether that light is in
+fact the star's own glow: the glow is measured in rings about the star and
+taken out, and the halo is looked for again, off the star's centre &mdash; it
+is kept only if that picture explains the light better. If the marking is
+smaller than the halo the search region is widened automatically. Anything
+that cannot be measured confidently is left alone, and each decision is
+explained in the <b>Messages</b> panel.</p>
+
+<h3>Radial profile</h3>
+<p>The plot shows the halo's measured excess over the background, ring by
+ring, from the centre (left) out to the measured reach (right). The light
+vertical line is the ellipse's rim (&rho; = 1), the others mark every half
+ellipse.</p>
+<ul>
+<li><b>White</b> &mdash; what was measured (normalised to its peak).</li>
+<li><b>Green</b> &mdash; what will be subtracted (Subtract model), or the mask (midtones). Dim green curves are the per-direction curves when <b>Follow rim</b> is on.</li>
+</ul>
+<p>The caption under the plot reports the halo's peak in noise units, what
+happened to the star, how the fit went, and gives a <b>Warning / Fix</b> pair
+whenever the measurement looks suspicious (the star's wings being measured as
+halo, a halo tail still above the noise at the reach, a rim too sharp for the
+model&hellip;). Read it: it usually says exactly which control to move.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>Measure to (&times; ellipse)</b> <code>1.5 &ndash; 4</code>, default 2</td><td>How far out the halo is measured &mdash; and how far the correction can reach. The background is taken from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</td></tr>
+<tr><td><b>Fit model</b> (on)</td><td>Fits a smooth, non-negative curve to the rings instead of subtracting them point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.</td></tr>
+<tr><td><b>Sharp rim</b> (off)</td><td>Lets the fitted curve follow a hard outer edge. Tick it when a corrected halo keeps a thin <i>dark</i> ring at its boundary with a faint <i>bright</i> rim just inside &mdash; the pair no Strength setting removes. It only acts when the edge is measurably sharper than the curve can already draw (about an eighth of the marked radius); the caption says whether it did anything. Needs Fit model.</td></tr>
+<tr><td><b>Follow rim (azimuthal)</b> (off)</td><td>Lets the correction vary around the halo as well as outward (32 directions, each with its own amplitude and radial scale). Use it when a corrected ring comes out uneven &mdash; brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise.</td></tr>
+</table>
+
+<h3>Mask</h3>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>Feathering (sigma)</b> <code>0 &ndash; 250 px</code>, default 8</td><td>Midtones mode only: how softly the ellipse mask fades, in pixels. A halo has no hard edge, so neither should the mask &mdash; a few percent of the halo radius usually disappears into the background.</td></tr>
+<tr><td><b>Show mask</b></td><td>Blocks the preview where the mask (or the model) is solid and fades it back in through its edge, so the falloff can be judged against the halo underneath.</td></tr>
+<tr><td><b>Profile mask</b></td><td>Midtones mode only: shapes the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off. The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</td></tr>
+</table>
+
+<h3>Star protection</h3>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>Model the star</b> (on)</td><td>Fits a Moffat profile (elliptical off-axis, with an aureole when there is one) to the star at the marker and takes it out of the measurement, so the star's own light is not mistaken for halo. Its brightest core is not measured at all. When the star sits off the halo's centre, the star's extended glow is also measured in rings around the star; outside the star <b>Radius</b> that glow is removed together with the halo, rolled off smoothly so the star keeps its shape.</td></tr>
+<tr><td><b>Protect the star</b> (off)</td><td>Leaves a hole in the correction at the star marker: nothing is subtracted (or darkened) inside it. If the star can be neither modelled nor excluded, this hole is opened automatically.</td></tr>
+<tr><td><b>Radius</b> <code>0 &ndash; 2000 px</code>, default 16</td><td>How much of the star to keep &mdash; the amber circle. It is also the smallest radius the fitted star model reaches. Auto fit sets it from the star's footprint.</td></tr>
+<tr><td><b>Feathering</b> <code>0 &ndash; 100 px</code>, default 2</td><td>How softly the protected circle fades in. 0 gives a hard circle. The hole is grown by 2.5 &sigma; so the feathering does not eat into the star.</td></tr>
+<tr><td><b>Star X / Star Y</b>, <b>Center</b></td><td>Star position along the ellipse's own axes, as a fraction of the semi-axis (0 = centre, 1 = rim); it rotates with the ellipse. <b>Center</b> puts the star back at the centre.</td></tr>
+</table>
+
+<h3>Correction</h3>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>Subtract model</b> (on)</td><td>Takes the halo's own brightness away instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, the sky beyond the model is untouched, so it cannot leave a ring. Unticked, the midtones blend is used.</td></tr>
+<tr><td><b>Strength</b> <code>0 &ndash; 1.2</code>, default 0.8</td><td>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left. Auto fit lowers it below 1 when one side of the halo is thinner than the median model.</td></tr>
+<tr><td><b>Tail</b> <code>0 &ndash; 1</code>, default 1</td><td>How much of the halo's faint outer tail to remove. Lower values leave the soft glow the halo sits in &mdash; outside the ellipse and, at the same level, under it &mdash; while the halo's body still comes off. Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it (0 to 0.3 is usual).</td></tr>
+<tr><td><b>Reduce texture</b> (off), <b>Texture</b> <code>0 &ndash; 1</code></td><td>After the subtraction, smooths the mottled structure left inside the halo (the ghost's own rim and blotches, which a smooth model cannot remove) down to the texture of the background annulus. Details of 4 to 32 px are reduced; the pixel-scale noise and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it &mdash; leave it off where the halo sits on structure you want to keep. 1 matches the annulus's texture; it never goes below it.</td></tr>
+<tr><td><b>Midtones</b> <code>0 &ndash; 1</code>, default 0.5</td><td>Midtones mode only: how hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</td></tr>
+</table>
+
+<h3>Buttons and settings</h3>
+<ul>
+<li><b>Live preview</b> &mdash; shows the correction on the preview (only the halo's neighbourhood is recomputed). <b>Hide ellipse</b> hides the marking to see the result unobstructed.</li>
+<li><b>&#9889; Blast Halo</b> &mdash; subtracts the halo from the working image as one step, then clears the marking for the next halo; the settings are kept. It runs in the background and the dialog waits until it is done.</li>
+<li><b>Undo / Redo</b> &mdash; the dialog's shared ring: a blast is taken back like a heal or a line.</li>
+<li><b>Reset</b> &mdash; every mode's settings back to their factory values, the halo's included (Subtract model, Strength 0.8, Tail 1, Fit model and Model the star on, Measure to 2&hellip;). The marking stays.</li>
+<li><b>Remembered settings</b> &mdash; the halo settings (not the marking) are kept between sessions.</li>
+<li><b>Messages</b> &mdash; Auto fit decisions, warnings before a blast (e.g. the model's core is the star itself, or pixels clamped at zero) and what each blast did.</li>
+</ul>
+
+<h3>Tips</h3>
+<ul>
+<li><b>Halos are rarely centred on their star.</b> Mark the halo, not the star, then drag the amber marker onto the star (or let Auto fit do both).</li>
+<li><b>Several passes.</b> A stubborn rim left by the first pass can be removed by a second, tighter marking on the result. Increase the star feathering on later passes for smoother transitions, and enlarge the star radius to protect what is already done.</li>
+<li><b>Thin dark ring + faint bright rim at the edge</b> &rarr; tick <b>Sharp rim</b>.</li>
+<li><b>Faint outer ring left</b> &rarr; raise <b>Measure to</b>, or Strength slightly above 1.</li>
+<li><b>Dark band around the halo</b> &rarr; lower <b>Tail</b>.</li>
+<li><b>Uneven, polygonal or one-sided halo</b> &rarr; <b>Follow rim</b>.</li>
+<li><b>Micro-lens reflections and other shapes</b> the radial model cannot describe: use the midtones mode with <b>Profile mask</b>, or combine with <b>Protect the star</b>.</li>
+<li><b>Small leftovers</b> after a blast (a star spike crossing the rim, a blotch): switch to <b>Blemish Blaster</b> and heal them in the same session.</li>
+<li>The main window's mask, if any, is not used: the halo model is its own mask.</li>
+</ul>
+
+<h2>8. Technical details</h2>
 <p class="tech-lead">All processing on float32 [0, 1]. The dialog
 displays a 3-channel copy of the working image regardless of source
 depth; on Apply, mono originals are collapsed back to a single
 plane.</p>
 
-<h3>7.1 Blemish healing algorithm</h3>
+<h3>8.1 Blemish healing algorithm</h3>
 <p>Every pixel inside the circle is rewritten, and none of them is
 ever read: whatever is in there (a star, a streak, a smudge, a
 reflection, a gradient line) is treated as bad. Let
@@ -396,7 +534,7 @@ Fill) was tested on real data and lost. Noise dominates its patch
 distances, so it prefers the quietest, darkest patches and fills with
 flat discs.</p>
 
-<h3>7.2 Linear healing algorithm</h3>
+<h3>8.2 Linear healing algorithm</h3>
 <p>The user's path (two endpoints and an optional bend handle) is
 converted into a sequence of straight sub-segments. When bent, the
 path is a quadratic B&eacute;zier through endpoints
@@ -441,7 +579,7 @@ the current sub-segment's &alpha; exceeds whatever a previous
 sub-segment already wrote &mdash; so the heal doesn't double-blend
 along the join line.</p>
 
-<h3>7.3 Banding reduction algorithm</h3>
+<h3>8.3 Banding reduction algorithm</h3>
 <p>Vertical banding is handled by transposing the array, running the
 horizontal algorithm, then transposing back. The horizontal algorithm
 operates per channel and per row.</p>
@@ -476,15 +614,18 @@ sort every row ascending (so survivors occupy positions
 <code>[0,&nbsp;n<sub>r</sub>)</code>), and index out the median
 positionally with an odd/even case split.</p>
 
-<h3>7.4 Auto-stretch preview</h3>
+<h3>8.4 Auto-stretch preview</h3>
 <p>Purely display-side. On every image refresh, if the checkbox is on,
-the working image is passed through
-<code>stretch_mono_image</code> (for original mono source) or
-<code>stretch_color_image</code> (for RGB) with the Target Median and
-Linked settings. The result goes into a separate display buffer; the
-working image used by the healers is never touched.</p>
+the stretch parameters are measured on the working image
+(<code>display_stretch_params</code>, with the Target Median and Linked
+settings) and applied (<code>apply_display_stretch</code>) &mdash; the same
+statistical stretch as <code>stretch_mono_image</code> /
+<code>stretch_color_image</code>, bit for bit. The result goes into a
+separate display buffer; the working image used by the healers is never
+touched. Halo mode's live preview patch is stretched with the same
+measured parameters, so it matches the pixels around it.</p>
 
-<h3>7.5 Undo/redo patch system</h3>
+<h3>8.5 Undo/redo patch system</h3>
 <p>Each operation records a tuple
 <code>(y<sub>0</sub>, x<sub>0</sub>, prev)</code> where
 <code>prev</code> is a copy of the pre-op image bytes in the affected
@@ -497,6 +638,51 @@ to cap peak memory.</p>
 <p>An eraser stroke records a list of such patches instead: one per
 64&times;64 tile the stroke touched, copied before its first dab
 there (the tiles never overlap). Undo and redo walk the list.</p>
+
+<h3>8.6 Halo model</h3>
+<h4>Measurement</h4>
+<p>Pixels around the ellipse are mapped to the ellipse's normalised radius
+&rho; (1 on the marking) and direction &theta;. A tilted plane is fitted
+robustly (2.5 &sigma; clipping) to the outer band
+<code>1.45/2 &middot; reach &le; &rho; &le; reach</code>; its MAD gives the
+noise. The excess over that plane is binned into 72 rings (scaled with the
+reach) and 32 directions, with a median per cell. On a mono image the
+measurement and the correction run on one plane, which fills all three
+display channels.</p>
+<h4>Star model</h4>
+<p>The star at the marker is re-centred (centroid, then the centroid of its
+half-maximum contour) and fitted with a Moffat core
+<code>A (1 + r&sup2;/&alpha;&sup2;)<sup>&minus;&beta;</sup></code> plus a
+pedestal on its own median profile, its saturated (flat-topped) core left
+out. The fit region grows until it covers twice the star's visible span.</p>
+<ul>
+<li><b>Elongated stars.</b> Off the optical axis the star may be stretched by the optics: its axis ratio is searched from 0.35 to 1 along the direction from the frame centre, each candidate scored on the residuals in ring &times; sector cells.</li>
+<li><b>Joint core + aureole.</b> When the plain core fit runs into the edge of its &alpha;/&beta; range, core, aureole and pedestal are fitted together.</li>
+<li><b>Aureole.</b> Once the halo has been measured, the star is fitted again on what is left after taking the background plane <i>and</i> the measured halo away; a second, wider Moffat component (the aureole) is kept when it lowers the residual by at least 25 % and stays physically plausible. The halo is then measured again with it.</li>
+<li><b>Acceptance.</b> A fit is declined (and the caption says why) when the star is at the frame edge, will not settle on one position, is too faint, its width hits the search range, its profile is shallower than a star can be, it tries to claim the halo's own core, or it does not match the light.</li>
+<li>The fitted star is subtracted from the samples, and the region where it is brighter than 30 &sigma; (or saturated) is not measured at all. If the star cannot be fitted but is clearly there, its samples are simply dropped within a safe radius instead.</li>
+<li><b>Recentred frame.</b> When the star sits just off the ellipse's centre (less than two rings), the inner rings are re-centred on the star and blend back to the ellipse's centre further out, both for the measurement and for the subtracted model.</li>
+<li><b>Star glow.</b> When the star sits well off the halo's centre, its remaining glow is measured in rings around the star (dimmest direction) and, outside the star Radius, removed together with the halo.</li>
+</ul>
+<h4>Fitted model</h4>
+<p>The ring medians are fitted with a sum of Gaussian bumps spaced 0.05 in
+&rho; plus two broad tail bumps and a free background offset (which recovers
+the halo light the background annulus contained). The solve is
+non-negative (active set), regularised for smoothness and for a clean fall
+to zero past the rim, and robust (six Tukey-biweight passes, so a spike or a
+nearby star does not pull the curve). <b>Sharp rim</b> adds narrower bumps
+across a detected edge only. Per-channel amplitudes are fitted on colour
+images, so a coloured halo comes off with its own colour.</p>
+<h4>Correction</h4>
+<div class="eq">subtract:  out = max(0, x &minus; strength &middot; gain_c &middot; model(&rho;, &theta;) &minus; texture)
+midtones:  out = x + (mtf(x, m) &minus; x) &middot; mask
+           mtf(x, m) = (m &minus; 1) x / ((2m &minus; 1) x &minus; m)</div>
+<p>The <b>Tail</b> control replaces the model beyond its knee by a level held
+at the knee value, and removes only <code>tail &times;</code> that level.
+<b>Reduce texture</b> works on the 4&ndash;32 px &agrave; trous wavelet layers of
+the subtracted result, with stars masked and filled, attenuating each layer
+where its local RMS exceeds the background annulus's. A blast writes only the
+rectangle the model reaches, and that rectangle is what Undo keeps.</p>
 
 <div class="credit">
 <b>Credits.</b> The <b>Banding Blaster</b> algorithm is a port of
@@ -513,6 +699,12 @@ Suite v2 and extended for SASpro. The <b>Blemish Blaster</b> heal is
 SASpro's own implementation of gradient-domain cloning (P&eacute;rez,
 Gangnet &amp; Blake 2003), with its own source scoring and multigrid
 solver. It replaced the SetiAstro Suite v2 hex-neighbour median heal.
+The <b>Halo Blaster</b> was contributed by <b>J&eacute;r&eacute;mie Klein</b>
+(grm, GitHub pull request #155) as a stand-alone tool and folded into this
+dialog as a mode. It is SASpro's own Python implementation; its behaviour
+and controls follow the approach of the <i>HaloHalo</i> script for
+PixInsight by apeia.eu: an elliptical marking, a halo measured in rings and
+a fitted radial model subtracted with a live preview.
 </div>
 
 </body>

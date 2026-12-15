@@ -8,7 +8,7 @@ visibility management, and registration in menus.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, QSettings
 from PyQt6.QtWidgets import (
     QDockWidget, QPlainTextEdit, QTreeWidget, QTreeWidgetItem,
     QVBoxLayout, QWidget, QTextEdit, QListWidget, QListWidgetItem,
@@ -53,6 +53,28 @@ class ActiveDocDelegate(QStyledItemDelegate):
 
 GLYPHS = "■●◆▲▪▫•◼◻◾◽🔗"
 
+
+def _dock_open_in_state(state, name: str):
+    """Whether a QMainWindow.saveState() blob has dock ``name`` open.
+
+    Qt writes each dock as its objectName (QDataStream QString: big-endian
+    byte length, then UTF-16BE) followed by a flags byte whose bit 0 is
+    "visible", for docked, tabbed and floating docks alike. Returns None
+    when the name isn't in the blob.
+    """
+    try:
+        raw = bytes(state.data()) if hasattr(state, "data") else bytes(state)
+    except Exception:
+        return None
+    enc = name.encode("utf-16-be")
+    i = raw.find(len(enc).to_bytes(4, "big") + enc)
+    if i < 0:
+        return None
+    j = i + 4 + len(enc)
+    if j >= len(raw):
+        return None
+    return bool(raw[j] & 0x01)
+
 def _strip_ui_decorations(text: str) -> str:
     """
     Strip UI-only decorations from titles:
@@ -90,12 +112,79 @@ class DockMixin:
     """
     
     def _init_log_dock(self):
-        from setiastro.saspro.system_log_dock import SystemLogDock
+        """The one log panel. Called by _init_console_dock too (the Console /
+        Status panel is merged into it), so the second call is a no-op."""
+        if isinstance(getattr(self, "system_log_dock", None), QDockWidget):
+            return
+        from setiastro.saspro.system_log_dock import SystemLogDock, ConsoleCompat
         self.system_log_dock = SystemLogDock(self)
         self.log_text = self.system_log_dock.log_text  # keeps _append_log_text compat
+        # The hook: everything that wrote to the Console / Status panel
+        # (main_window._log -> self.console.addItem) now posts here.
+        self.console = ConsoleCompat(self.system_log_dock)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.system_log_dock)
         self.act_toggle_log = self.system_log_dock.toggleViewAction()
         self.act_toggle_log.setText(self.tr("Show System Log Panel"))
+
+    @property
+    def console_dock(self):
+        """The Console / Status panel is merged into the System Log: anything
+        that still asks for it gets the System Log."""
+        return getattr(self, "system_log_dock", None)
+
+    # A saved layout from before the merge still names ConsoleDock (Qt keeps
+    # a placeholder for it in every later save too, so this runs once).
+    _CONSOLE_MERGED_KEY = "ui/console_merged_into_system_log"
+
+    def restoreState(self, state, version=0):
+        # a floating panel restored at its saved size keeps that size
+        # (DockFloatSizer leaves restores alone)
+        self._restoring_layout = True
+        try:
+            ok = super().restoreState(state, version)
+        finally:
+            self._restoring_layout = False
+        try:
+            self._carry_console_panel_over(state)
+        except Exception:
+            pass
+        return ok
+
+    def addDockWidget(self, *args):
+        """Every panel the main window adds is watched by DockFloatSizer:
+        pulled off a dock edge, it floats at a sensible size instead of the
+        whole width or height it had docked."""
+        super().addDockWidget(*args)
+        try:
+            dock = args[1] if len(args) > 1 else None
+            if isinstance(dock, QDockWidget):
+                sizer = getattr(self, "_dock_float_sizer", None)
+                if sizer is None:
+                    from setiastro.saspro.gui.dock_float_sizer import DockFloatSizer
+                    sizer = self._dock_float_sizer = DockFloatSizer(self)
+                sizer.watch(dock)
+        except Exception:
+            pass
+
+    def _carry_console_panel_over(self, state):
+        """Whoever kept the Console / Status panel open finds the System Log
+        open in its place. Decided once per install, then applied to every
+        restore in that session (startup restores the layout twice)."""
+        active = getattr(self, "_console_carry_active", None)
+        if active is None:
+            s = getattr(self, "settings", None) or QSettings()
+            active = not s.value(self._CONSOLE_MERGED_KEY, False, type=bool)
+            self._console_carry_active = active
+            if active:
+                s.setValue(self._CONSOLE_MERGED_KEY, True)
+        if not active:
+            return
+        dock = getattr(self, "system_log_dock", None)
+        if not isinstance(dock, QDockWidget) or dock.isVisibleTo(self):
+            return
+        if _dock_open_in_state(state, "ConsoleDock"):
+            dock.show()
+            dock.raise_()
     
     def _ensure_dock_host(self):
         if getattr(self, "dock_host", None) is None:
@@ -110,12 +199,11 @@ class DockMixin:
         docks = []
         for name in (
             "explorer_dock",
-            "console_dock",
+            "system_log_dock",   # also stands in for the merged console_dock
             "status_log_dock",
             "layers_dock",
             "header_dock",
             "log_dock",
-            "system_log_dock",   # ← add this
             "window_shelf",
             "resource_monitor_dock",
         ):
@@ -235,19 +323,11 @@ class DockMixin:
         self.explorer.setItemDelegate(self._active_doc_delegate)
 
     def _init_console_dock(self):
-        self.console = QListWidget()
-
-        # Allow multi-row selection so Select All actually highlights everything
-        self.console.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-
-        # Right-click context menu
-        self.console.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.console.customContextMenuRequested.connect(self._on_console_context_menu)
-
-        self.console_dock = QDockWidget(self.tr("Console / Status"), self)
-        self.console_dock.setWidget(self.console)
-        self.console_dock.setObjectName("ConsoleDock")
-        self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.console_dock)
+        """The Console / Status panel is merged into the System Log: one
+        panel with both what tools post and what the program prints. This
+        builds the System Log in the Console's place (first on the bottom
+        edge); ``self.console`` and ``console_dock`` stay as hooks into it."""
+        self._init_log_dock()
 
     def _init_status_log_dock(self):
         from setiastro.saspro.status_log_dock import StatusLogDock
@@ -417,12 +497,11 @@ class DockMixin:
         docks = []
         for name in (
             "explorer_dock",
-            "console_dock",
+            "system_log_dock",   # also stands in for the merged console_dock
             "status_log_dock",
             "layers_dock",
             "header_dock",
             "log_dock",
-            "system_log_dock",   # ← add this
             "window_shelf",
             "resource_monitor_dock",
         ):
@@ -450,14 +529,13 @@ class DockMixin:
         # Friendly ordering for common ones; others follow alphabetically.
         order_hint = {
             self.tr("Explorer"): 10,
-            self.tr("Console / Status"): 20,
+            self.tr("System Log"): 20,     # in the merged Console / Status panel's place
             self.tr("Header Viewer"): 30,
             self.tr("Layers"): 40,
             self.tr("Window Shelf"): 50,
             self.tr("System Monitor"): 55,
             self.tr("Command Search"): 60,
-            self.tr("System Log"): 70,     # ← add this
-            self.tr("Stacking Log"): 80,   # ← and this for status_log_dock
+            self.tr("Stacking Log"): 80,   # status_log_dock
         }
         
         # The resource monitor is a normal utility dock now, so it is registered
@@ -746,7 +824,7 @@ class DockMixin:
             (getattr(self, "explorer_dock", None), Qt.DockWidgetArea.LeftDockWidgetArea),
             (getattr(self, "layers_dock", None), Qt.DockWidgetArea.RightDockWidgetArea),
             (getattr(self, "header_dock", None), Qt.DockWidgetArea.RightDockWidgetArea),
-            (getattr(self, "console_dock", None), Qt.DockWidgetArea.BottomDockWidgetArea),
+            (getattr(self, "system_log_dock", None), Qt.DockWidgetArea.BottomDockWidgetArea),
             (getattr(self, "status_log_dock", None), Qt.DockWidgetArea.BottomDockWidgetArea),
             (getattr(self, "log_dock", None), Qt.DockWidgetArea.BottomDockWidgetArea),
             (getattr(self, "resource_monitor_dock", None), Qt.DockWidgetArea.RightDockWidgetArea),
@@ -816,6 +894,12 @@ class DockMixin:
             return
 
         name_map = {d.objectName(): d for d in self._all_known_docks()}
+        # a Console / Status panel kept in the second window: the System Log
+        # (it was merged in) goes there instead
+        if "ConsoleDock" in in_host and "SystemLogDock" not in in_host:
+            sld = getattr(self, "system_log_dock", None)
+            if isinstance(sld, QDockWidget):
+                name_map["ConsoleDock"] = sld
         host = self._ensure_dock_host()
         host.hide()
 
@@ -836,15 +920,18 @@ class DockMixin:
 
         state = s.value(f"{k}/dock_host/state", None)
         if state is not None and len(state) > 0:
+            self._restoring_layout = True    # see restoreState
             try:
                 host.restoreState(state)
             except Exception:
                 pass
+            finally:
+                self._restoring_layout = False
 
     def _return_all_host_docks_to_main(self):
         default_areas = {
             "ExplorerDock": Qt.DockWidgetArea.LeftDockWidgetArea,
-            "ConsoleDock": Qt.DockWidgetArea.BottomDockWidgetArea,
+            "SystemLogDock": Qt.DockWidgetArea.BottomDockWidgetArea,
             "StatusLogDock": Qt.DockWidgetArea.RightDockWidgetArea,
             "LayersDock": Qt.DockWidgetArea.RightDockWidgetArea,
             "HeaderViewerDock": Qt.DockWidgetArea.RightDockWidgetArea,

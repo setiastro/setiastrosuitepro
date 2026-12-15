@@ -133,10 +133,13 @@ def classify_filter_name(name) -> str:
                 or re.match(r"si(?![a-z])", k)):   # leading "si" then digit/end
             comps.add("sii")
 
-    if any(alias in kv for alias in _VENDOR_ALIASES):
-        comps.update({"ha", "oiii"})
-    if any(m in kv for m in _DUAL_MARKERS):
-        comps.update({"ha", "oiii"})
+    # A vendor or "dual" word means Ha/OIII only when the name does not
+    # already name SII or Hb ("SII/OIII Dual Band" is SII/OIII).
+    if not comps & {"sii", "hb"}:
+        if any(alias in kv for alias in _VENDOR_ALIASES):
+            comps.update({"ha", "oiii"})
+        if any(m in kv for m in _DUAL_MARKERS):
+            comps.update({"ha", "oiii"})
 
     if {"ha", "oiii"}.issubset(comps):  return "DUAL_HA_OIII"
     if {"sii", "oiii"}.issubset(comps): return "DUAL_SII_OIII"

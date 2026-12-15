@@ -865,8 +865,20 @@ class SetupCenter(QDialog):
                 "It can look stalled while the packages download and unpack; that is normal. "
                 "Leave SASpro open until it finishes. You can carry on with the next step meanwhile."))
         elif mgr.restart_needed:
-            self._accel.show_item(type(item)("ok", _t("Installed"),
-                                             _t("Restart SASpro to start using it.")))
+            try:
+                from setiastro.saspro.runtime_torch import torch_swap_pending
+                swap = torch_swap_pending()
+            except Exception:
+                swap = False
+            if swap:                             # a CPU build waits to be replaced
+                self._accel.show_item(type(item)(
+                    "ok", _t("Ready to switch to your graphics card"),
+                    _t("Restart SASpro. The CPU version of PyTorch is removed as SASpro "
+                       "starts, then the GPU version (about 2.5 GB) installs in the "
+                       "background.")))
+            else:
+                self._accel.show_item(type(item)("ok", _t("Installed"),
+                                                 _t("Restart SASpro to start using it.")))
             self._accel_note.setText("")
         else:
             self._accel.show_item(item)

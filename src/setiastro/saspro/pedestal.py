@@ -1,5 +1,6 @@
 # saspro/pedestal.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import os
 import numpy as np
 
@@ -12,6 +13,7 @@ from PyQt6.QtGui import QPixmap, QImage, QIcon
 
 # Shared utilities (same helpers Star Stretch relies on)
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -53,109 +55,10 @@ _MODE_ORDER = ["min", "percentile", "first_nonzero"]
 # ─────────────────────────────────────────────────────────────────────────
 # Pure math (importable / testable, no Qt)
 # ─────────────────────────────────────────────────────────────────────────
-def _prep_float01(img: np.ndarray) -> np.ndarray:
-    """float32 image; gently compress absurd (>1) ranges so 'min-subtract'
-    behaves. No-op for already-normalized data."""
-    a = np.asarray(img)
-    if a.dtype != np.float32:
-        a = a.astype(np.float32, copy=False)
-    if a.size:
-        mx = float(a.max())
-        if mx > 5.0:
-            a = a / mx
-    return a
-
-
-def _pedestal_scalar(ch: np.ndarray, mode: str, pct: float) -> float:
-    """The value to subtract for a single channel (or the whole array in
-    global mode)."""
-    if ch.size == 0:
-        return 0.0
-    if mode == "percentile":
-        return float(np.percentile(ch, float(pct)))
-    if mode == "first_nonzero":
-        pos = ch[ch > 0.0]
-        return float(pos.min()) if pos.size else 0.0
-    # "min" (default / fallback)
-    return float(ch.min())
-
-
-def compute_pedestal(a: np.ndarray, mode: str = "min", pct: float = 0.1,
-                     per_channel: bool = True) -> list[float]:
-    """Return the per-channel (or single global) values that WOULD be
-    subtracted — used for the readout without mutating the image."""
-    a = _prep_float01(a)
-    if a.ndim == 2 or not per_channel:
-        return [_pedestal_scalar(a, mode, pct)]
-    return [_pedestal_scalar(a[..., c], mode, pct) for c in range(a.shape[2])]
-
-
-def remove_pedestal_array(a: np.ndarray, mode: str = "min", pct: float = 0.1,
-                          per_channel: bool = True):
-    """
-    Subtract the chosen pedestal. Preserves shape (2D or 3D), clips to [0,1].
-    Returns (out_float32, subtracted_values, clipped_counts) where
-    clipped_counts[c] is the number of pixels in channel c driven below zero
-    (i.e. clamped to black) by the subtraction.
-    """
-    a = _prep_float01(a)
-
-    if a.ndim == 2:
-        v = _pedestal_scalar(a, mode, pct)
-        out = a - v
-        vals = [v]
-        clipped = [int(np.count_nonzero(a < v))]
-    elif per_channel:
-        out = np.empty_like(a, dtype=np.float32)
-        vals: list[float] = []
-        clipped: list[int] = []
-        for c in range(a.shape[2]):
-            ch = a[..., c]
-            v = _pedestal_scalar(ch, mode, pct)
-            out[..., c] = ch - v
-            vals.append(v)
-            clipped.append(int(np.count_nonzero(ch < v)))
-    else:
-        v = _pedestal_scalar(a, mode, pct)   # one value across all channels
-        out = a - v
-        vals = [v] * a.shape[2]
-        clipped = [int(np.count_nonzero(a[..., c] < v)) for c in range(a.shape[2])]
-
-    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False), vals, clipped
-
-
-def _describe_pedestal(mode: str, pct: float, per_channel: bool, vals, clipped,
-                       total: int, mask_name: str | None = None) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        what = {"percentile": f"P{float(pct):g}",
-                "first_nonzero": "smallest value > 0"}.get(mode, "minimum")
-        if len(vals) <= 1:
-            what += " of the image"
-        elif per_channel:
-            what += " of each channel"
-        else:
-            what += " of the whole image (one p for every channel)"
-        lines = [f"x' = clamp(x − p, 0, 1),   p = {what}"]
-        names = ["R", "G", "B", "A"] if len(vals) > 1 else ["L"]
-        for i, v in enumerate(vals[:len(names)]):
-            s = f"{names[i]}: p = {float(v):.5f}"
-            if clipped is not None and i < len(clipped) and total:
-                n = int(clipped[i])
-                s += f"   {n:,} px below p → 0 ({100.0 * n / total:.3f} %)"
-            lines.append(s)
-        if mask_name:
-            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
-
-
-# Back-compat alias for anything importing the old private name.
-def _remove_pedestal_array(a: np.ndarray) -> np.ndarray:
-    out, _vals, _clip = remove_pedestal_array(a, mode="min", per_channel=True)
-    return out
+from setiastro.saspro.pedestal_math import (  # noqa: F401  (Qt-free math, kept importable from here)
+    _prep_float01, _pedestal_scalar, compute_pedestal, remove_pedestal_array,
+    _describe_pedestal, _remove_pedestal_array,
+)
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -265,7 +168,7 @@ class _PedestalPreviewWorker(QThread):
             if self.mask is not None:
                 out = _blend_mask(out, src, self.mask)
             disp = _display_stretch(out) if self.autostretch else out
-            res.update(out=out, vals=vals, clipped=clipped,
+            res.update(src=src, out=out, vals=vals, clipped=clipped,
                        total=(int(src.shape[0] * src.shape[1]) if src.ndim >= 2 else int(src.size)),
                        qimg=_as_qimage_rgb8(_to_float01(disp)))
         except Exception as e:
@@ -324,6 +227,7 @@ class RemovePedestalDialog(QDialog):
                 self._connected_current_doc_changed = False
 
         self._pix: QPixmap | None = None
+        self._preview_src = None      # source array of the shown result
         self._zoom = 0.25
         self._panning = False
         self._pan_start = QPointF()
@@ -449,13 +353,7 @@ class RemovePedestalDialog(QDialog):
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
         zoombar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out"))
-        b_in = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit to Preview"))
-        b_out.clicked.connect(self._zoom_out)
-        b_in.clicked.connect(self._zoom_in)
-        b_fit.clicked.connect(self._fit)
-        zoombar.addWidget(b_out); zoombar.addWidget(b_in); zoombar.addWidget(b_fit)
+        zoom_position = zoombar, zoombar.count()
         right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
@@ -464,8 +362,12 @@ class RemovePedestalDialog(QDialog):
         self.scroll.viewport().installEventFilter(self)
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.label.setToolTip(self.tr("Preview of the result. Mouse wheel zooms, drag pans."))
+        self.label.setToolTip(compare_hint(self.tr("Preview of the result. Mouse wheel zooms, drag pans.")))
         self.scroll.setWidget(self.label)
+        self._comparison = CachedComparison(
+            self, self.scroll, self._comparison_before_image, self._apply_zoom,
+            source_key=lambda: (self._preview_src, self.chk_autostretch.isChecked()),
+            can_compare=lambda: self._preview_src is not None, surfaces=(self.label,))
 
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
@@ -482,6 +384,24 @@ class RemovePedestalDialog(QDialog):
         self._sync_pct_enabled()
         self.label.setText(self.tr("Computing preview…"))
         self._schedule_preview()
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_pix', None),
+                getattr(self.doc, 'image', None),
+            )
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_zoom(1.0 / ratio()),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # --- mode label helper -------------------------------------------------
     def _mode_label(self, mode: str) -> str:
@@ -511,6 +431,8 @@ class RemovePedestalDialog(QDialog):
             return
         self.doc = doc
         self._preview = None
+        self._preview_src = None
+        self._comparison.invalidate()
         self._schedule_preview()
 
     # --- UI change handlers ------------------------------------------------
@@ -557,6 +479,7 @@ class RemovePedestalDialog(QDialog):
             self.lbl_vals.setText(self.tr("Subtracting: (error: {0})").format(res['error']))
             return
         self._preview = res["out"]
+        self._preview_src = res["src"]
         self._preview_params = res["params"]
         self._preview_doc = res["doc"]
         self._preview_vals = list(res["vals"])
@@ -693,33 +616,22 @@ class RemovePedestalDialog(QDialog):
                     pct=float(self.spin_pct.value()),
                     per_channel=self.chk_per_channel.isChecked(),
                 )
-            meta = {
-                "step_name": "Pedestal Removal",
-                "command_id": "pedestal",
-                "preset": self._pedestal_params(),
-                "bit_depth": "32-bit floating point",
-                "is_mono": (self._preview.ndim == 2),
-                "pedestal": {
-                    "mode": self._current_mode(),
-                    "percentile": float(self.spin_pct.value()),
-                    "per_channel": bool(self.chk_per_channel.isChecked()),
-                    "subtracted": [float(v) for v in vals],
-                },
-                # mask bookkeeping (matches Star Stretch)
-                "masked": bool(mid),
-                "mask_id": mid,
-                "mask_name": mname,
-                "mask_blend": "m*out + (1-m)*src",
-            }
-            self.doc.apply_edit(self._preview.copy(), metadata=meta, step_name="Pedestal Removal")
-            try:
-                if self._preview_vals is not None:
-                    _clip, _tot = getattr(self, "_preview_clipped", None) or (None, 0)
-                    _describe_pedestal(self._current_mode(), float(self.spin_pct.value()),
-                                       self.chk_per_channel.isChecked(), list(self._preview_vals),
-                                       _clip, _tot, mname if mid else None)
-            except Exception:
-                pass
+            from setiastro.saspro.ops.apply_result import apply_result
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            from setiastro.saspro.tool_cores.pedestal import SPEC, metadata_for, resolve_params
+            _params = self._pedestal_params()
+            extra = metadata_for(resolve_params(_params), vals, self._preview.ndim == 2)
+            extra["pedestal"]["percentile"] = float(self.spin_pct.value())
+            extra.update({"masked": bool(mid), "mask_id": mid, "mask_name": mname,
+                          "mask_blend": "m*out + (1-m)*src"})   # mask bookkeeping (matches Star Stretch)
+            info = {"edit_metadata": extra, "mask_name": mname}
+            if self._preview_vals is not None:
+                _clip, _tot = getattr(self, "_preview_clipped", None) or (None, 0)
+                info.update(vals=list(self._preview_vals), clipped=_clip, total=_tot)
+            # The preview already has the mask blended in; main=None: this dialog does its
+            # own log / replay bookkeeping below.
+            apply_result(self.doc, self._preview.copy(), spec=SPEC, params=_params,
+                         tc=ToolContext(info=info), masked=bool(mid))
 
             mw = self._find_main_window()
             if mw and hasattr(mw, "_log"):
@@ -764,10 +676,18 @@ class RemovePedestalDialog(QDialog):
         self._pix = QPixmap.fromImage(qimg)
         self._apply_zoom()
 
+    def _comparison_before_image(self):
+        image = self._preview_src
+        if image is None:
+            return None
+        if self.chk_autostretch.isChecked():
+            image = self._autostretch_for_display(image)
+        return _as_qimage_rgb8(_to_float01(image))
+
     def _apply_zoom(self):
         if self._pix is None:
             return
-        scaled = self._pix.scaled(self._pix.size() * self._zoom,
+        scaled = self._comparison.image(self._pix).scaled(self._pix.size() * self._zoom,
                                   Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)
         self.label.setPixmap(scaled)
@@ -780,7 +700,8 @@ class RemovePedestalDialog(QDialog):
         if self._pix is None:
             return
         old = self._zoom
-        new = float(max(0.05, min(old * factor, 8.0)))
+        ratio = preview_ratio(self._pix, self.doc.image)
+        new = zoom_step(old, factor, 0.05 / ratio, 8.0 / ratio)
         if abs(new - old) < 1e-9:
             return
 
@@ -821,10 +742,14 @@ class RemovePedestalDialog(QDialog):
         vp = self.scroll.viewport().size()
         if self._pix.width() == 0 or self._pix.height() == 0: return
         s = min(vp.width() / self._pix.width(), vp.height() / self._pix.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(max(1e-6, s))
 
     def _set_zoom(self, z: float):
-        self._zoom = float(max(0.05, min(z, 8.0)))
+        ratio = preview_ratio(
+            getattr(self, '_pix', None),
+            getattr(self.doc, 'image', None),
+        )
+        self._zoom = float(max(1e-6, min(z, 8.0 / ratio)))
         self._apply_zoom()
 
     # --- event filter (wheel zoom + panning) ------------------------------
@@ -1058,32 +983,12 @@ def remove_pedestal(main, target_doc=None, preset: dict | None = None):
     if doc is None or getattr(doc, "image", None) is None:
         return
 
-    p = dict(preset or {})
-    mode = str(p.get("mode", "min")).lower()
-    pct = float(p.get("percentile", p.get("pct", 0.1)))
-    per_channel = bool(p.get("per_channel", True))
-
     try:
-        src = np.asarray(doc.image)
-        out, vals, _clip = remove_pedestal_array(src, mode=mode, pct=pct, per_channel=per_channel)
-        _total = int(src.shape[0] * src.shape[1]) if src.ndim >= 2 else int(src.size)
-        meta = {
-            "step_name": "Pedestal Removal",
-            "command_id": "pedestal",
-            "preset": {"mode": mode, "percentile": pct, "per_channel": per_channel},
-            "bit_depth": "32-bit floating point",
-            "is_mono": (out.ndim == 2),
-            "pedestal": {
-                "mode": mode,
-                "percentile": pct,
-                "per_channel": per_channel,
-                "subtracted": [float(v) for v in vals],
-            },
-        }
-        doc.apply_edit(out, metadata=meta, step_name="Pedestal Removal")
-        _describe_pedestal(mode, pct, per_channel, vals, _clip, _total)
-        if hasattr(main, "_log"):
-            main._log(f"Pedestal Removal ({mode})")
+        from setiastro.saspro.ops.apply_result import run_core_on_document
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        from setiastro.saspro.tool_cores.pedestal import SPEC
+        run_core_on_document(SPEC, doc, dict(preset or {}),
+                             ToolContext(log=getattr(main, "_log", None) or (lambda m: None)))
     except Exception as e:
         try:
             from PyQt6.QtWidgets import QMessageBox

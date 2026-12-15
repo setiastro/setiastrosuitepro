@@ -90,8 +90,9 @@ from setiastro.saspro.legacy.image_manager import save_image, load_image
 # Shared helpers from the hub. syqon_tools imports THIS module lazily, so this
 # top-level import does not create a cycle.
 from setiastro.saspro.syqon_tools import (
-    _WorkerCloseGuardMixin, _blend_result_with_mask, _start_syqon_thread,
+    _WorkerCloseGuardMixin, _start_syqon_thread,
 )
+from setiastro.saspro.widgets.image_utils import extract_mask_resized, nearest_resize_2d
 
 # Stars-only / gradient side-products are pushed into a new view.
 from setiastro.saspro.remove_stars import _push_as_new_doc, _extract_stars_only
@@ -594,6 +595,57 @@ def _unscreen_star_layer(original: np.ndarray, starless: np.ndarray) -> np.ndarr
     if peak > 1.0:
         stars = stars * peak
     return np.ascontiguousarray(stars, dtype=np.float32)
+
+
+# Everything SyQon Studio returns goes back through the active mask, whatever
+# the model family and whatever was done in the editor: white takes Studio's
+# result, black keeps the image as it was, gray blends. The mask is captured
+# when the run starts, together with the image Studio is given, so changing
+# masks while Studio works (an editor session can last minutes) changes nothing.
+def studio_mask_snapshot(doc, src: np.ndarray):
+    """(mask, mask_id) for a run starting now: the active mask sized to src,
+    or (None, None) when there is none."""
+    try:
+        m = extract_mask_resized(doc, int(src.shape[0]), int(src.shape[1]))
+    except Exception:
+        m = None
+    if m is None:
+        return None, None
+    return m, (getattr(doc, "active_mask_id", None) or None)
+
+
+def studio_apply_mask(primary_rgb, orig_rgb, mask, secondary=None, *, stars_layer=False):
+    """
+    Blend Studio's result through the mask captured at the start of the run:
+    out = m*result + (1-m)*image sent.
+
+    primary_rgb / orig_rgb are HxWx3 float32: Studio's result and the image it
+    was given. Returns (primary_rgb, secondary, applied). No clip here: the
+    caller keeps the document's range as before.
+
+    A stars-only layer is multiplied by the mask, so protected areas give no
+    stars (as Remove Stars does). A Deep Gradient background model is left
+    whole, as ABE leaves its background model.
+
+    A result whose size differs from the image sent cannot be lined up with the
+    mask: it comes back as Studio returned it, with applied=False.
+    """
+    if mask is None:
+        return primary_rgb, secondary, False
+    p = np.asarray(primary_rgb, dtype=np.float32)
+    o = np.asarray(orig_rgb, dtype=np.float32)
+    if p.shape != o.shape:
+        return primary_rgb, secondary, False
+    m = np.asarray(mask, dtype=np.float32)
+    if m.shape != p.shape[:2]:
+        m = nearest_resize_2d(m, p.shape[0], p.shape[1])
+    m3 = m[..., None]
+    out = (p * m3 + o * (1.0 - m3)).astype(np.float32, copy=False)
+    if stars_layer and secondary is not None:
+        s = np.asarray(secondary, dtype=np.float32)
+        ms = m if s.shape[:2] == m.shape else nearest_resize_2d(m, s.shape[0], s.shape[1])
+        secondary = (s * (ms[..., None] if s.ndim == 3 else ms)).astype(np.float32, copy=False)
+    return out, secondary, True
 
 
 def studio_input_headers(doc):
@@ -1832,6 +1884,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             self._doc_in_unit_range = bool(np.nanmin(src) >= 0.0 and np.nanmax(src) <= 1.0)
         except Exception:
             self._doc_in_unit_range = True
+        # The image Studio is given and the mask as it is now: the result goes
+        # back through them (studio_apply_mask).
+        self._run_src = src
+        self._run_mask, self._run_mask_id = studio_mask_snapshot(doc, src)
 
         # Secondary output selection. The editor takes no --stars-output, so
         # for it the worker finds the stars layer itself (no flag).
@@ -1938,11 +1994,13 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             self._set_busy(False)
             self.lbl_status.setText(self.tr("Cancelled."))
             self.proc_thr = None
+            self._run_src = self._run_mask = None
             return
 
         if err:
             self._set_busy(False)
             self.proc_thr = None
+            self._run_src = self._run_mask = None
             QMessageBox.critical(self, "SyQon Studio", err)
             self.lbl_status.setText(self.tr("Failed."))
             return
@@ -1955,7 +2013,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         if primary.ndim == 2:
             primary = np.stack([primary] * 3, axis=-1)
 
-        orig = np.asarray(self.doc.image).astype(np.float32, copy=False)
+        orig = getattr(self, "_run_src", None)
+        if orig is None:
+            orig = self.doc.image
+        orig = np.asarray(orig).astype(np.float32, copy=False)
         orig = np.nan_to_num(orig, nan=0.0, posinf=0.0, neginf=0.0)
         if orig.ndim == 2:
             orig_rgb = np.stack([orig] * 3, axis=-1)
@@ -1964,22 +2025,14 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         else:
             orig_rgb = orig[..., :3]
 
-        # Deep Gradient / Axiom / GUI paths: skip the mask blend — the CLI's
-        # primary IS the final image. For Deep Gradient and Axiom the output
-        # is a derived image where blending back against the original just
-        # re-contaminates it. For the GUI editor, the user has already shaped
-        # the result interactively (ROI, intensity, autostretch), so the CLI
-        # output is authoritative — SASpro should not second-guess it with a
-        # mask blend. Other families still go through the mask blend (Prism
-        # denoise / Parallax sharpen do benefit from local blends).
-        if fam in ("deep-gradient", "axiom", "gui"):
-            pri = np.asarray(primary, dtype=np.float32)
-            if pri.ndim == 2:
-                pri = np.stack([pri] * 3, axis=-1)
-            final_to_apply = pri.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else pri
-        else:
-            final_rgb = _blend_result_with_mask(primary, orig_rgb, self.doc)
-            final_to_apply = final_rgb.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_rgb
+        # Every family, the editor included, goes back through the mask
+        # captured when the run started (studio_apply_mask).
+        run_mask = getattr(self, "_run_mask", None)
+        final_rgb, secondary, mask_used = studio_apply_mask(
+            primary, orig_rgb, run_mask, secondary,
+            stars_layer=bool(info.get("star_removal")))
+        mask_skipped = run_mask is not None and not mask_used
+        final_to_apply = final_rgb.mean(axis=2).astype(np.float32, copy=False) if orig_was_mono else final_rgb
         final_to_apply = np.asarray(final_to_apply, dtype=np.float32)
         # Clip only a document that was in [0, 1] to begin with; one that held
         # values beyond it gets SyQon's result as returned.
@@ -2000,8 +2053,8 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             "preset": self.get_preset(),
             "bit_depth": "32-bit floating point",
             "is_mono": bool(orig_was_mono),
-            "masked": bool(getattr(self.doc, "active_mask_id", None)),
-            "mask_id": getattr(self.doc, "active_mask_id", None) or None,
+            "masked": bool(mask_used),
+            "mask_id": getattr(self, "_run_mask_id", None) if mask_used else None,
             "mask_blend": "m*out+(1-m)*src",
             "replay_last": {
                 "op": "syqon_studio",
@@ -2056,8 +2109,20 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             pass
 
         self.proc_thr = None
+        self._run_src = self._run_mask = None
         self._set_busy(False)
-        self.lbl_status.setText(self.tr("Complete!"))
+        if mask_skipped:
+            try:
+                if hasattr(self.main, "_log"):
+                    self.main._log("SyQon Studio: the result is a different size from the image "
+                                   "sent, so the active mask was not applied.")
+            except Exception:
+                pass
+            self.lbl_status.setText(self.tr(
+                "Complete. The active mask was not applied: SyQon Studio returned a "
+                "different image size."))
+        else:
+            self.lbl_status.setText(self.tr("Complete!"))
 
     def closeEvent(self, ev):
         if not self._safe_to_close():

@@ -11,6 +11,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
 from PyQt6.QtWidgets import QProgressDialog, QApplication
 from .doc_manager import ImageDocument
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
     stretch_mono_image,
@@ -21,7 +22,7 @@ from setiastro.saspro.imageops.stretch import (
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.luminancerecombine import LUMA_PROFILES
 from setiastro.saspro.shortcuts import PresetDragHandle, _pack_cmd_payload
 from setiastro.saspro.resources import statstretch_path
@@ -51,18 +52,11 @@ class _StretchWorker(QObject):
 
 
 def _source_float(src) -> np.ndarray | None:
-    """float32 [0,1]-ish copy of a document image (the dialog's source)."""
-    src = np.asarray(src)
-    if src is None or src.size == 0:
-        return None
-    if np.issubdtype(src.dtype, np.integer):
-        scale = 65535.0 if src.dtype.itemsize >= 2 else 255.0
-        return (src.astype(np.float32) / scale).clip(0, 1)
-    f = src.astype(np.float32)
-    mx = float(f.max()) if f.size else 1.0
-    if mx > 5.0:
-        f = f / mx
-    return f
+    """The dialog's source: the same read as every headless Statistical Stretch
+    (ops.apply_result.source_float), so the two cannot drift. Read-only: no copy
+    is made of a float32 image already in range."""
+    from setiastro.saspro.ops.apply_result import source_float
+    return source_float(src)
 
 
 # ── Process console ──────────────────────────────────────────────────────────
@@ -72,65 +66,7 @@ def _source_float(src) -> np.ndarray | None:
 # rescaled median) per call. No recomputation, nothing patched.
 
 
-def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool) -> None:
-    """Process-console lines for one Apply (never called from a preview)."""
-    try:
-        from setiastro.saspro.process_console import detail
-        T = float(p["target_median"])
-        sig = float(p["blackpoint_sigma"])
-        luma = (not is_mono) and bool(p["luma_only"])
-        lines = ["x' = MTF(m, max((x − bp)/(1 − bp), 0)),  m puts the median on T: MTF(m, M) = T,"
-                 "  M = (med − bp)/(1 − bp)"]
-        if p["no_black_clip"]:
-            bp_rule = "bp = min(x)  (black clipping off)"
-        else:
-            bp_rule = (f"bp = max(min(x), med − {sig:.2f}·σ),  σ = 1.4826·MAD of the lower half"
-                       " (≤ 400k-px sample)")
-        mode = ("mono" if is_mono else
-                f"luminance only ({p['luma_mode']}), blend {float(p['luma_blend']):.2f}" if luma else
-                "linked" if p["linked"] else "unlinked")
-        lines.append(f"T = {T:.5f} · {mode} · {bp_rule}")
-
-        def _m(M):
-            den = M * (2.0 * T - 1.0) - T
-            return M * (T - 1.0) / den if (0.0 < M < 1.0 and abs(den) > 1e-12) else float("nan")
-
-        def _fmt(lbl, bp, den, M):
-            med = M * den + bp
-            return f"{lbl}bp = {bp:.5f}   med = {med:.5f}   M = {M:.5f}   m = {_m(M):.6f}"
-
-        for name, bp, den, M in calls:
-            if name == "numba_color_unlinked_from_img" and bp.size >= 3:
-                for c, lbl in enumerate("RGB"):
-                    lines.append(_fmt(f"{lbl}: ", float(bp[c]), float(den[c]), float(M[c])))
-            elif name == "numba_color_linked_from_img":
-                lbl = "linked RGB part (× 1 − blend): " if luma else "RGB: "
-                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
-            else:
-                lbl = "luminance part (× blend), on L: " if luma else "L: "
-                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
-        if luma and float(p["luma_blend"]) > 0.0:
-            lines.append("luminance part to colour: RGB' = RGB × L'/L, scaled down where a channel > 1;"
-                         "  out = (1 − blend)·linked + blend·luminance")
-        if p["apply_curves"] and float(p["curves_boost"]) > 0.0:
-            from setiastro.saspro.imageops.stretch import _calculate_curve_points
-            xs, ys = _calculate_curve_points(T, float(p["curves_boost"]))
-            pts = "  ".join(f"({float(x):.4f}, {float(y):.4f})" for x, y in zip(xs, ys))
-            lines.append(f"curves, boost {float(p['curves_boost']):.2f}: piecewise linear through {pts}"
-                         + ("   (on L and again on RGB)" if luma else ""))
-        if p["hdr_compress"] and float(p["hdr_amount"]) > 0.0:
-            a = min(max(float(p["hdr_amount"]), 0.0), 1.0)
-            k = min(max(float(p["hdr_knee"]), 0.0), 0.99)
-            lines.append(f"HDR above knee {k:.2f}: y' = {k:.2f} + {1.0 - k:.2f}·H((y − {k:.2f})/{1.0 - k:.2f}),"
-                         f"  H = cubic Hermite, end slopes 1 and {1.0 + 4.0 * a:.2f}"
-                         + ("" if is_mono else ";  on Rec.709 luminance, RGB rescaled to it"))
-        if p["normalize"]:
-            lines.append("normalize: x' ÷ max(x')")
-        if masked:
-            lines.append("mask: out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
+from setiastro.saspro.console_lines import _describe_stat_stretch   # noqa: F401  (Qt-free, shared with the tool core)
 
 
 def _clip_stats_numbers(imgf, sig, no_black_clip, luma_only, linked, mask):
@@ -235,6 +171,8 @@ class StatisticalStretchDialog(QDialog):
 
         self._last_preview = None
         self._preview_qimg = None
+        self._before_preview = None
+        self._preview_source = None
         self._preview_scale = 1.0
         self._fit_mode = True
 
@@ -510,21 +448,13 @@ class StatisticalStretchDialog(QDialog):
         self.preview_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.viewport().installEventFilter(self)
-        self.preview_scroll.viewport().setToolTip(self.tr(
+        self._comparison = HoldPreview(
+            self, self.preview_scroll, self._show_before, self._can_compare
+        )
+        self.preview_scroll.viewport().setToolTip(compare_hint(self.tr(
             "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
             "drag with the left or middle button to pan."
-        ))
-
-        # Zoom buttons
-        zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        zoom_row.addStretch(1)
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_100, self.btn_zoom_fit):
-            zoom_row.addWidget(b)
-        zoom_row.addStretch(1)
+        )))
 
         # ── Buttons ───────────────────────────────────────────────────────
         self.btn_preview = QPushButton(self.tr("Preview"))
@@ -664,8 +594,16 @@ class StatisticalStretchDialog(QDialog):
         left.addLayout(drag_row)
 
         right = QVBoxLayout()
-        right.addLayout(zoom_row)
         right.addWidget(self.preview_scroll, 1)
+        self.zoom_bar = PreviewZoomBar(
+            self, self.preview_scroll.viewport(),
+            zoom_in=lambda: self._zoom_by(1.25),
+            zoom_out=lambda: self._zoom_by(0.8),
+            actual=self._zoom_reset_100, fit=self._fit_preview,
+            scale=self._source_zoom, reduced=self._reduced_preview,
+            native_middle=True,
+        )
+        right.addWidget(self.zoom_bar)
 
         main_lay = QHBoxLayout(self)
         main_lay.addLayout(left, 0)
@@ -743,11 +681,7 @@ class StatisticalStretchDialog(QDialog):
         self.chk_normalize.toggled.connect(lambda _: self._on_any_control_changed())
         self.cmb_luma.currentTextChanged.connect(lambda _: self._on_any_control_changed())
 
-        # Zoom buttons
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_100.clicked.connect(self._zoom_reset_100)
-        self.btn_zoom_fit.clicked.connect(self._fit_preview)
+
 
         # Main buttons
         self.btn_preview.clicked.connect(self._do_preview)
@@ -932,7 +866,13 @@ class StatisticalStretchDialog(QDialog):
             hdr_amt = float(p.get("hdr_amount", 0.15))
             self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
             self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            hdr_knee = float(p.get("hdr_knee", 0.75))
+            # no knee in the preset: the dialog's own default, target + 0.10, which
+            # then follows the target as in a freshly opened dialog
+            if "hdr_knee" in p:
+                hdr_knee = float(p["hdr_knee"])
+            else:
+                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
+                self._hdr_knee_user_locked = False
             self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
             self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
 
@@ -1017,7 +957,13 @@ class StatisticalStretchDialog(QDialog):
             hdr_amt = float(p.get("hdr_amount", 0.15))
             self.sld_hdr_amt.setValue(int(round(hdr_amt * 100)))
             self.lbl_hdr_amt.setText(f"{hdr_amt:.2f}")
-            hdr_knee = float(p.get("hdr_knee", 0.75))
+            # no knee in the preset: the dialog's own default, target + 0.10, which
+            # then follows the target as in a freshly opened dialog
+            if "hdr_knee" in p:
+                hdr_knee = float(p["hdr_knee"])
+            else:
+                hdr_knee = float(np.clip(target + 0.10, 0.10, 0.95))
+                self._hdr_knee_user_locked = False
             self.sld_hdr_knee.setValue(int(round(hdr_knee * 100)))
             self.lbl_hdr_knee.setText(f"{hdr_knee:.2f}")
 
@@ -1349,43 +1295,11 @@ class StatisticalStretchDialog(QDialog):
         )
 
     def _apply_stretch_to_array(self, imgf: np.ndarray, p: dict, info: dict | None = None) -> np.ndarray | None:
-        """Run the stretch functions on imgf with params dict p."""
+        """Run the stretch on imgf with params dict p (the shared core)."""
         if imgf is None:
             return None
-        is_mono = (imgf.ndim == 2 or (imgf.ndim == 3 and imgf.shape[2] == 1))
-        if is_mono:
-            out = stretch_mono_image(
-                imgf.squeeze(),
-                target_median    = p["target_median"],
-                normalize        = p["normalize"],
-                apply_curves     = p["apply_curves"],
-                curves_boost     = p["curves_boost"],
-                blackpoint_sigma = p["blackpoint_sigma"],
-                no_black_clip    = p["no_black_clip"],
-                hdr_compress     = p["hdr_compress"],
-                hdr_amount       = p["hdr_amount"],
-                hdr_knee         = p["hdr_knee"],
-                info             = info,
-            )
-        else:
-            out = stretch_color_image(
-                imgf,
-                target_median    = p["target_median"],
-                linked           = p["linked"],
-                normalize        = p["normalize"],
-                apply_curves     = p["apply_curves"],
-                curves_boost     = p["curves_boost"],
-                blackpoint_sigma = p["blackpoint_sigma"],
-                no_black_clip    = p["no_black_clip"],
-                hdr_compress     = p["hdr_compress"],
-                hdr_amount       = p["hdr_amount"],
-                hdr_knee         = p["hdr_knee"],
-                luma_only        = p["luma_only"],
-                luma_mode        = p["luma_mode"],
-                luma_blend       = p["luma_blend"],
-                info             = info,
-            )
-        return out
+        from setiastro.saspro.tool_cores.stat_stretch import stat_stretch_array
+        return stat_stretch_array(imgf, p, info=info)
 
     def _run_stretch(self) -> np.ndarray | None:
         imgf = self._get_source_float()
@@ -1529,6 +1443,10 @@ class StatisticalStretchDialog(QDialog):
         # bundle sweep after this point can't retarget the read below or the
         # write in _apply_out_to_doc — both go through _target_doc()/_job_doc.
         self._job_doc = self.doc
+        if mode == "preview":
+            self._job_image = self.doc.image
+            if self._job_image is not self._preview_source:
+                self._populate_initial_preview()
 
         self._set_controls_enabled(False)
         self._show_busy(
@@ -1569,14 +1487,27 @@ class StatisticalStretchDialog(QDialog):
             return
         sx = vp.width()  / iw
         sy = vp.height() / ih
-        self._preview_scale = max(0.05, min(sx, sy))
+        self._preview_scale = max(1e-6, min(sx, sy))
         self._fit_mode = True
         self._update_preview_scaled()
 
+    def _preview_ratio(self):
+        if self._preview_qimg is None:
+            return 1.0
+        return self._preview_qimg.width() / self._target_doc().image.shape[1]
+
+    def _source_zoom(self):
+        return self._preview_scale * self._preview_ratio()
+
+    def _reduced_preview(self):
+        return self._preview_ratio() < 0.999
+
     def _zoom_reset_100(self):
-        self._fit_mode = False
-        self._preview_scale = 1.0
-        self._update_preview_scaled()
+        if self._preview_qimg is None:
+            return
+        target = 1.0 / self._preview_ratio()
+        self._zoom_at(target / self._preview_scale,
+                      self.preview_scroll.viewport().rect().center())
 
     def _zoom_by(self, factor: float):
         vp = self.preview_scroll.viewport()
@@ -1594,7 +1525,8 @@ class StatisticalStretchDialog(QDialog):
         ix = cx / old_scale
         iy = cy / old_scale
         self._fit_mode = False
-        new_scale = max(0.05, min(old_scale * float(factor), 8.0))
+        ceiling = max(old_scale, 8.0 / self._preview_ratio())
+        new_scale = max(1e-6, min(old_scale * float(factor), ceiling))
         self._preview_scale = new_scale
         self._update_preview_scaled()
         ncx = int(ix * new_scale)
@@ -1649,9 +1581,19 @@ class StatisticalStretchDialog(QDialog):
     # ── Slots ─────────────────────────────────────────────────────────────────
 
     def _populate_initial_preview(self):
-        src = self._get_source_float()
-        if src is not None:
-            self._set_preview_pixmap(np.clip(src, 0, 1))
+        self._comparison.release()
+        self._preview_source = self.doc.image
+        src = _source_float(self._preview_source)
+        self._before_preview = self._render_preview_image(src)
+        if self._before_preview is not None:
+            self._keep_zoom_for(self._before_preview[1])
+            self._last_preview, self._preview_qimg = self._before_preview
+        else:
+            self._last_preview = self._preview_qimg = None
+        if self._preview_qimg is None:
+            self.preview_label.clear()
+        else:
+            self._apply_current_zoom()
         try:
             self.lbl_clipstats.setText(self.tr("Calculating clip stats…"))
         except Exception:
@@ -1677,6 +1619,8 @@ class StatisticalStretchDialog(QDialog):
             return
         if doc is None or getattr(doc, "image", None) is None:
             return
+        if doc is self.doc and doc.image is self._preview_source:
+            return
         self.doc = doc
         self._populate_initial_preview()
         try:
@@ -1685,10 +1629,19 @@ class StatisticalStretchDialog(QDialog):
             pass
 
     def _set_preview_pixmap(self, arr: np.ndarray):
-        vis = arr
-        if vis is None or vis.size == 0:
+        rendered = self._render_preview_image(arr)
+        if rendered is None:
+            self._last_preview = self._preview_qimg = None
             self.preview_label.clear()
             return
+        self._keep_zoom_for(rendered[1])
+        self._last_preview, self._preview_qimg = rendered
+        self._apply_current_zoom()
+
+    @staticmethod
+    def _render_preview_image(vis):
+        if vis is None or vis.size == 0:
+            return None
 
         # Mono is converted to 8-bit first and its bytes replicated to RGB:
         # same bytes as stacking the floats, without a 3x float copy of the
@@ -1712,98 +1665,28 @@ class StatisticalStretchDialog(QDialog):
         h, w, _ = buf8.shape
         bytes_per_line = buf8.strides[0]
 
-        self._last_preview = buf8
-        ptr = sip.voidptr(self._last_preview.ctypes.data)
+        ptr = sip.voidptr(buf8.ctypes.data)
         qimg = QImage(ptr, w, h, bytes_per_line, QImage.Format.Format_RGB888)
+        return buf8, qimg
 
-        self._preview_qimg = qimg
-        self._apply_current_zoom()
+    def _keep_zoom_for(self, qimg):
+        """A preview of another resolution keeps the same on-screen zoom."""
+        if self._preview_qimg is not None and not self._fit_mode and qimg.width() > 0:
+            self._preview_scale *= self._preview_qimg.width() / qimg.width()
 
     def _apply_out_to_doc(self, out: np.ndarray):
+        """Commit an already-masked result through the shared apply step."""
+        from setiastro.saspro.ops.apply_result import apply_result
+        from setiastro.saspro.tool_cores.stat_stretch import SPEC
         doc = self._target_doc()
-        if out.ndim == 3 and out.shape[2] == 3 and (doc.image.ndim == 2 or doc.image.shape[-1] == 1):
-            out = out[..., 0]
-
         p = self._stretch_params()
-        target       = p["target_median"]
-        linked       = p["linked"]
-        normalize    = p["normalize"]
-        apply_curves = p["apply_curves"]
-        curves_boost = p["curves_boost"]
-        blackpoint_sigma = p["blackpoint_sigma"]
-        hdr_on       = p["hdr_compress"]
-        hdr_amount   = p["hdr_amount"]
-        hdr_knee     = p["hdr_knee"]
-        luma_only    = p["luma_only"]
-        luma_mode    = p["luma_mode"]
-        no_black_clip= p["no_black_clip"]
-        luma_blend   = p["luma_blend"]
-
-        parts = [f"target={target:.2f}", "linked" if linked else "unlinked"]
-        if normalize:
-            parts.append("norm")
-        if apply_curves:
-            parts.append(f"curves={curves_boost:.2f}")
-        if self._active_mask_array() is not None:
-            parts.append("masked")
-        parts.append(f"bpσ={blackpoint_sigma:.2f}")
-        if hdr_on and hdr_amount > 0:
-            parts.append(f"hdr={hdr_amount:.2f}@{hdr_knee:.2f}")
-        if luma_only:
-            parts.append(f"luma={luma_mode}")
-            parts.append(f"blend={luma_blend:.2f}")
-        if no_black_clip:
-            parts.append("no_black_clip")
-
-        step_name = f"Statistical Stretch ({', '.join(parts)})"
-        doc.apply_edit(
-            out.astype(np.float32, copy=False),
-            metadata={"step_name": step_name,
-                      "command_id": "stat_stretch",
-                      "preset": dict(p)},
-            step_name=step_name,
-        )
-        try:
-            _calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
-            _describe_stat_stretch(p, _calls, out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1),
-                                   "masked" in parts)
-        except Exception:
-            pass
-
-        mw = self.parent()
-        if hasattr(mw, "mdi") and mw.mdi.activeSubWindow():
-            view = mw.mdi.activeSubWindow().widget()
-            if getattr(view, "autostretch_enabled", False):
-                view.set_autostretch(False)
-
-            if hasattr(mw, "_log"):
-                mw._log(
-                    "Applied Statistical Stretch "
-                    f"(target={target:.3f}, linked={linked}, normalize={normalize}, "
-                    f"bp_sigma={blackpoint_sigma:.2f}, "
-                    f"hdr={'ON' if hdr_on else 'OFF'}"
-                    f"{', amt='+str(round(hdr_amount,2))+' knee='+str(round(hdr_knee,2)) if hdr_on else ''}, "
-                    f"luma={'ON' if luma_only else 'OFF'}{', mode='+luma_mode if luma_only else ''}, "
-                    f"curves={'ON' if apply_curves else 'OFF'}"
-                    f"{', boost='+str(round(curves_boost,2)) if apply_curves else ''}, "
-                    f"mask={'ON' if self._active_mask_array() is not None else 'OFF'})"
-                )
-
-            suppress = bool(getattr(self, "_suppress_replay_record", False))
-            if not suppress:
-                from PyQt6.QtWidgets import QMainWindow
-                try:
-                    mw2 = self.parent()
-                    while mw2 is not None and not isinstance(mw2, QMainWindow):
-                        mw2 = mw2.parent()
-                    if mw2 is not None and hasattr(mw2, "remember_last_headless_command"):
-                        mw2.remember_last_headless_command(
-                            command_id="stat_stretch",
-                            preset=p,
-                            description="Statistical Stretch",
-                        )
-                except Exception as e:
-                    print(f"Failed to remember Statistical Stretch last headless command: {e}")
+        masked = self._active_mask_array() is not None
+        calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        tc = ToolContext(info={"calls": calls},
+                         is_mono=out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1))
+        apply_result(doc, out, spec=SPEC, params=p, tc=tc, main=self.parent(), masked=masked,
+                     record_replay=not bool(getattr(self, "_suppress_replay_record", False)))
 
         if not self._headless and self.isVisible():
             self._save_window_geometry()
@@ -1824,6 +1707,13 @@ class StatisticalStretchDialog(QDialog):
         self._clip_pending = False
 
         try:
+            if self._job_mode == "preview":
+                if self._job_doc is not self.doc:
+                    return
+                if self._job_image is not self.doc.image:
+                    if self._preview_source is not self.doc.image:
+                        self._populate_initial_preview()
+                    return
             if err:
                 QMessageBox.warning(self, self.tr("Stretch failed"), err)
                 return
@@ -1844,7 +1734,7 @@ class StatisticalStretchDialog(QDialog):
                 self.close()
         finally:
             # Release the pin so later interactive edits use the live document.
-            self._job_doc = None
+            self._job_doc = self._job_image = None
             # Changes made while the job ran (queued above, never dropped).
             if (not sip.isdeleted(self) and self.isVisible()
                     and not getattr(self, "_pending_close", False)):
@@ -1885,13 +1775,23 @@ class StatisticalStretchDialog(QDialog):
             self._save_window_geometry()
         super().closeEvent(ev)
 
+    def _can_compare(self):
+        return (self._before_preview is not None and self._preview_qimg is not None
+                and self._preview_qimg is not self._before_preview[1]
+                and self._preview_qimg.size() == self._before_preview[1].size())
+
+    def _show_before(self, _before):
+        self._update_preview_scaled()
+
     def _update_preview_scaled(self):
         if self._preview_qimg is None:
             self.preview_label.clear()
             return
         sw = max(1, int(self._preview_qimg.width()  * self._preview_scale))
         sh = max(1, int(self._preview_qimg.height() * self._preview_scale))
-        scaled = self._preview_qimg.scaled(
+        qimg = (self._before_preview[1]
+                if self._comparison.held and self._can_compare() else self._preview_qimg)
+        scaled = qimg.scaled(
             sw, sh,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation
@@ -2007,19 +1907,7 @@ def apply_stat_stretch_preset_to_doc(parent, doc, preset: dict | None = None):
     seed_from_preset blocks signals, so the user's saved dialog settings are
     untouched. Needs a QApplication; `parent` may be any QWidget or None.
     """
-    dlg = None
-    try:
-        dlg = StatisticalStretchDialog(parent, doc)
-        dlg._headless = True   # don't follow active doc, don't save geometry
-        dlg.seed_from_preset(dict(preset or {}) or {"target_median": 0.25})
-        # Compute + commit synchronously, bound to `doc`.
-        out = dlg._run_stretch()
-        if out is not None:
-            dlg._apply_out_to_doc(out)
-    finally:
-        try:
-            if dlg is not None:
-                dlg.close()
-                dlg.deleteLater()
-        except Exception:
-            pass
+    from setiastro.saspro.ops.apply_result import run_core_on_document
+    from setiastro.saspro.ops.tool_registry import ToolContext
+    from setiastro.saspro.tool_cores.stat_stretch import SPEC
+    run_core_on_document(SPEC, doc, dict(preset or {}) or {"target_median": 0.25}, ToolContext(), main=parent)

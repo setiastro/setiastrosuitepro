@@ -1,5 +1,6 @@
 #saspro/perfect_palette_picker.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import re
 import sys
@@ -22,7 +23,7 @@ from setiastro.saspro.legacy.image_manager import load_image as legacy_load_imag
 # your statistical stretch (mono + color) like SASv2
 # (same signatures you use elsewhere)
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
@@ -719,18 +720,10 @@ class PaletteAdjustDialog(QDialog):
         # Zoom controls
         zoom_layout = QHBoxLayout()
 
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._change_zoom(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._change_zoom(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         zoom_layout.addStretch(1)
-        zoom_layout.addWidget(self.btn_zoom_out)
-        zoom_layout.addWidget(self.btn_zoom_in)
-        zoom_layout.addWidget(self.btn_fit)
+        zoom_position = zoom_layout, zoom_layout.count()
         zoom_layout.addStretch(1)
 
         vlayout.addLayout(zoom_layout)
@@ -742,7 +735,12 @@ class PaletteAdjustDialog(QDialog):
         self.preview_label.setMouseTracking(True)
         self.preview_area.setWidget(self.preview_label)
         self.preview_label.installEventFilter(self)
-        self.preview_area.setToolTip(self.tr("Mouse wheel zooms; left-drag pans."))
+        self._comparison = CachedComparison(
+            self, self.preview_area, lambda: self._orig_pixmap, self._rescale_pixmap,
+            source_key=lambda: (self._orig_pixmap,),
+            can_compare=lambda: self._adj_pixmap is not None and self.chk_show_adj.isChecked(),
+            surfaces=(self.preview_label,))
+        self.preview_area.setToolTip(compare_hint(self.tr("Mouse wheel zooms; left-drag pans.")))
         vlayout.addWidget(self.preview_area, stretch=1)
 
         # Show adjusted vs original palette
@@ -788,6 +786,19 @@ class PaletteAdjustDialog(QDialog):
             self._rescale_pixmap()
         else:
             self._update_preview()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.preview_area.viewport(),
+            position=zoom_position,
+            actual=lambda: self._change_zoom(
+                1.0 / max(self.zoom_factor, 1e-09),
+            ),
+            zoom_out=lambda: self._change_zoom(0.8),
+            zoom_in=lambda: self._change_zoom(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self.zoom_factor,
+        )
 
     def _on_slider_change(self, _):
         self.ha_factor   = self._ha_slider.value()/100.0
@@ -874,6 +885,7 @@ class PaletteAdjustDialog(QDialog):
         pm = self._active_pixmap()
         if pm is None:
             return
+        pm = self._comparison.image(pm)
         w = int(pm.width()  * self.zoom_factor)
         h = int(pm.height() * self.zoom_factor)
         scaled = pm.scaled(w, h, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
@@ -882,7 +894,7 @@ class PaletteAdjustDialog(QDialog):
         self.preview_label.resize(scaled.size())
 
     def _change_zoom(self, factor: float):
-        self.zoom_factor = max(0.1, min(10.0, self.zoom_factor * factor))
+        self.zoom_factor = zoom_step(self.zoom_factor, factor, 0.1, 10.0)
         self._rescale_pixmap()
 
     def _fit_to_preview(self):
@@ -893,7 +905,7 @@ class PaletteAdjustDialog(QDialog):
         if pm.width() <= 0 or pm.height() <= 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self.zoom_factor = max(0.1, min(10.0, k))
+        self.zoom_factor = max(1e-6, k)
         self._rescale_pixmap()
 
 
@@ -1274,18 +1286,10 @@ class PerfectPalettePicker(QWidget):
         # zoom toolbar
         # zoom toolbar (themed)
         tools = QHBoxLayout()
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         tools.addStretch(1)
-        tools.addWidget(self.btn_zoom_out)
-        tools.addWidget(self.btn_zoom_in)
-        tools.addWidget(self.btn_fit)
+        zoom_position = tools, tools.count()
         tools.addStretch(1)
         right.addLayout(tools)
 
@@ -1346,6 +1350,17 @@ class PerfectPalettePicker(QWidget):
         self.chk_linear.stateChanged.connect(lambda *_: self._save_ui_state())
         self.setLayout(root)
         self.setMinimumSize(left_host.width() + 480, 560)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom,
+        )
 
     def _resize_to(self, arr: np.ndarray | None, size: tuple[int, int]) -> np.ndarray | None:
         """Resize np array to (w,h). Keeps dtype/scale. Uses INTER_AREA for downsizing."""
@@ -2110,8 +2125,9 @@ class PerfectPalettePicker(QWidget):
         self.preview.setPixmap(scaled)
         self.preview.resize(scaled.size())
 
-    def _set_zoom(self, new_zoom: float):
-        self._zoom = max(self._min_zoom, min(self._max_zoom, new_zoom))
+    def _set_zoom(self, new_zoom: float, *, fitting=False):
+        self._zoom = max(1e-6, float(new_zoom)) if fitting else zoom_step(
+            self._zoom, new_zoom / self._zoom, self._min_zoom, self._max_zoom)
         self._update_preview_pixmap()
 
     def _zoom_at(self, factor: float = 1.25, anchor_vp: QPoint | None = None):
@@ -2126,7 +2142,7 @@ class PerfectPalettePicker(QWidget):
         lbl_before = self.preview.mapFrom(vp, anchor_vp)
 
         old_zoom = self._zoom
-        new_zoom = max(self._min_zoom, min(self._max_zoom, old_zoom * factor))
+        new_zoom = zoom_step(old_zoom, factor, self._min_zoom, self._max_zoom)
         ratio = new_zoom / max(old_zoom, 1e-6)
         if abs(ratio - 1.0) < 1e-6:
             return
@@ -2154,7 +2170,7 @@ class PerfectPalettePicker(QWidget):
         if pm.width() == 0 or pm.height() == 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._set_zoom(max(self._min_zoom, min(self._max_zoom, k)))
+        self._set_zoom(k, fitting=True)
         self._center_scrollbars()
 
     def _center_scrollbars(self):
@@ -2713,6 +2729,10 @@ class PerfectPalettePicker(QWidget):
 
     
     def eventFilter(self, obj, ev):
+        # A window whose Python side is being torn down can still get events,
+        # and self.scroll would then resolve to QWidget.scroll().
+        if "scroll" not in self.__dict__:
+            return False
         # Ctrl+wheel = zoom at mouse (no scrolling). Wheel without Ctrl = eaten.
         # Wheel = zoom at mouse (plain wheel + Ctrl+wheel). No scrolling.
         if ev.type() == QEvent.Type.Wheel and (

@@ -1,3 +1,4 @@
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 import math
 from dataclasses import dataclass, field
@@ -17,7 +18,7 @@ from PyQt6.QtGui import (QImage, QPixmap, QPainter, QColor, QPalette, QLinearGra
 # =============================================================================
 # DATA TYPES
 # =============================================================================
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 @dataclass
 class Color:
@@ -1136,6 +1137,10 @@ class AstroSpikeWindow(QDialog):
         # Auto-detect stars on open
         QTimer.singleShot(100, self.detect_stars)
         
+    def _show_before(self, before):
+        self.canvas.hold_before = bool(before)
+        self.canvas.update()
+
     def _apply_dark_theme(self):
         """Apply dark theme to window."""
         dark_palette = QPalette()
@@ -1283,13 +1288,8 @@ class AstroSpikeWindow(QDialog):
         top_layout.addWidget(line3)
         
         # Zoom Controls (standardized)
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
 
-        top_layout.addWidget(self.btn_zoom_in)
-        top_layout.addWidget(self.btn_zoom_out)
-        top_layout.addWidget(self.btn_fit)
+        zoom_position = top_layout, top_layout.count()
         
         top_layout.addStretch()
         
@@ -1317,18 +1317,18 @@ class AstroSpikeWindow(QDialog):
         # Canvas
         self.canvas = CanvasPreview()
         self.canvas.stars_updated.connect(self.on_stars_updated)
+        self._comparison = HoldPreview(
+            self, self.canvas, self._show_before,
+            lambda: self.canvas.image is not None and bool(self.canvas.stars))
         self.canvas.set_image(self.qimage)
         self.canvas.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.canvas.setMinimumSize(100, 100) 
-        self.canvas.setToolTip(self.tr(
+        self.canvas.setToolTip(compare_hint(self.tr(
             "Mouse wheel: zoom at the cursor. Left button: pan, add a star or erase, depending "
-            "on the tool picked above."))
+            "on the tool picked above.")))
         content_layout.addWidget(self.canvas, stretch=1)
         
         # Connect Zoom
-        self.btn_zoom_in.clicked.connect(self.canvas.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.canvas.zoom_out)
-        self.btn_fit.clicked.connect(self.canvas.fit_to_view)
         
         # Controls Panel
         self.controls = ControlPanel(self.config)
@@ -1375,6 +1375,20 @@ class AstroSpikeWindow(QDialog):
             QScrollBar::handle:vertical { background: #424242; min-height: 20px; border-radius: 5px; }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
         """)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.canvas,
+            position=zoom_position,
+            actual=lambda: (
+                setattr(self.canvas, 'scale', 1.0),
+                self.canvas.center_image(),
+            ),
+            zoom_out=self.canvas.zoom_out,
+            zoom_in=self.canvas.zoom_in,
+            fit=self.canvas.fit_to_view,
+            scale=lambda: self.canvas.scale,
+        )
         
     def detect_stars(self):
         if self.image_data is None:
@@ -1783,6 +1797,7 @@ class CanvasPreview(QWidget):
         self.setMouseTracking(True)
         self.image: Optional[QImage] = None
         self.stars: List[Star] = []
+        self.hold_before = False   # Space held: draw the image without spikes
         self.config: Optional[SpikeConfig] = None
         self.renderer = Renderer()
         
@@ -1878,7 +1893,7 @@ class CanvasPreview(QWidget):
         target_rect = QRectF(0, 0, self.image.width(), self.image.height())
         painter.drawImage(target_rect, self.image)
         
-        if self.config:
+        if self.config and not self.hold_before:
             self.renderer.render(painter, self.image.width(), self.image.height(), self.stars, self.config)
             
         painter.restore()
@@ -1951,7 +1966,7 @@ class CanvasPreview(QWidget):
         delta = event.angleDelta().y() * zoom_sensitivity
         
         old_scale = self.scale
-        new_scale = max(0.05, min(20.0, self.scale * (1 + delta)))
+        new_scale = zoom_step(self.scale, 1 + delta, 0.05, 20.0)
         
         mouse_pos = event.position()
         rel_x = (mouse_pos.x() - self.offset_x) / old_scale
@@ -2006,6 +2021,21 @@ class CanvasPreview(QWidget):
             self.stars = filtered_stars
             self.stars_updated.emit(filtered_stars, push_history)
             self.update()
+
+    def pan_by(self, delta):
+        self.offset_x += delta.x()
+        self.offset_y += delta.y()
+        self.update()
+
+
+    def zoom_by(self, factor):
+        old_scale = self.scale
+        self.scale = zoom_step(old_scale, factor, 0.05, 20.0)
+        pos = self.rect().center()
+        self.offset_x = pos.x() - (pos.x() - self.offset_x) * self.scale / old_scale
+        self.offset_y = pos.y() - (pos.y() - self.offset_y) * self.scale / old_scale
+        self.update()
+
 
 
 if __name__ == "__main__":

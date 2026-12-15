@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License along with
 # this program. If not, see <https://www.gnu.org/licenses/>.
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 from PyQt6.QtCore import (Qt, QEvent, QPointF, QTimer, QSettings, QByteArray,
                           QSize, pyqtSignal)
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -33,7 +34,7 @@ from .curve_editor_pro import (
     _float_to_qimage_rgb8, _downsample_for_preview, ImageLabel,
     StretchCurveView,
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -845,13 +846,8 @@ class GhsDialogPro(QDialog):
         zoombar = QHBoxLayout()
         zoombar.addStretch(1)
 
-        b_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        b_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        b_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        zoombar.addWidget(b_out)
-        zoombar.addWidget(b_in)
-        zoombar.addWidget(b_fit)
+        zoom_position = zoombar, zoombar.count()
         right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
@@ -862,14 +858,22 @@ class GhsDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Double-click or Ctrl+click a pixel to set the pivot (SP) to its brightness. "
-            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram."))
+            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram.")))
         self.editor.canvas.setToolTip(self.tr(
             "Histogram before (faint) and after (bright) the stretch, with the curve drawn over it. "
             "Double-click or Ctrl+click to set the pivot (SP) there; scroll to zoom the horizontal axis."))
 
         self.scroll.setWidget(self.label)
+        self._comparison = CachedComparison(
+            self, self.scroll,
+            lambda: _float_to_qimage_rgb8(self._display_stretch_for_view(self._preview_img)),
+            self._apply_zoom,
+            source_key=lambda: (self._preview_img, self._display_autostretch),
+            can_compare=lambda: (self._preview_img is not None
+                                 and self.btn_toggle_preview.isChecked()),
+            surfaces=(self.label,))
         self.scroll.viewport().installEventFilter(self)
 
         right.addWidget(self.scroll, 1)
@@ -916,9 +920,6 @@ class GhsDialogPro(QDialog):
         self._hist_dlg = None
         self.btn_hist.clicked.connect(self._open_histogram)
 
-        b_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        b_in .clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        b_fit.clicked.connect(self._fit)
 
         # debounce timer
         self._rebuild_debounce = QTimer(self)
@@ -946,6 +947,24 @@ class GhsDialogPro(QDialog):
         self.btn_toggle_preview.toggled.connect(self._on_toggle_preview)
 
         QTimer.singleShot(0, self._fit)
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_pix', None),
+                getattr(self.doc, 'image', None),
+            )
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            fit=self._fit,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # -----------------------------------------------------------------------
     # Function-mode helpers
@@ -1572,6 +1591,7 @@ class GhsDialogPro(QDialog):
         arr = np.asarray(img).astype(np.float32)
         if arr.dtype.kind in "ui":
             arr = arr / np.iinfo(img.dtype).max
+        self._comparison.invalidate()
         self._full_img    = arr
         self._preview_img = _downsample_for_preview(arr, 1200)
         self.editor.set_reference_image(self._preview_img)
@@ -1579,7 +1599,7 @@ class GhsDialogPro(QDialog):
 
     def _apply_zoom(self):
         if self._pix is None: return
-        scaled = self._pix.scaled(
+        scaled = self._comparison.image(self._pix).scaled(
             self._pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation)
@@ -1587,7 +1607,11 @@ class GhsDialogPro(QDialog):
         self.label.resize(scaled.size())
 
     def _set_zoom(self, z):
-        self._zoom = float(max(0.05, min(z, 8.0)))
+        ratio = preview_ratio(
+            getattr(self, '_pix', None),
+            getattr(self.doc, 'image', None),
+        )
+        self._zoom = float(max(1e-6, min(z, 8.0 / ratio)))
         self._apply_zoom()
 
     def _fit(self):
@@ -1595,7 +1619,7 @@ class GhsDialogPro(QDialog):
         vp = self.scroll.viewport().size()
         if self._pix.width() == 0 or self._pix.height() == 0: return
         s = min(vp.width() / self._pix.width(), vp.height() / self._pix.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(max(1e-6, s))
 
     def _k_from_label_point(self, lbl_pt):
         if self._preview_img is None or self.label.pixmap() is None:

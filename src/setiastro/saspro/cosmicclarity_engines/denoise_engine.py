@@ -16,7 +16,7 @@ from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _chec
 from setiastro.saspro.cosmicclarity_engines._fastops import (
     channel_medians, pad_constant, fill_batch, seam_safe_overlap,
 )
-from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, keeps_nodata
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 
@@ -1315,6 +1315,7 @@ def warm_up(image_hw, *, use_gpu: bool = True, denoise_mode: str = "luminance",
 
 
 @gpu_thread_entry        # one thread for all runs: its compiled fp16 kernels persist (_gpu_thread)
+@keeps_nodata      # 0.0 = no-data stays out of the stretch (_stretch_guard)
 def denoise_rgb01(
     img_rgb01: np.ndarray,
     *,

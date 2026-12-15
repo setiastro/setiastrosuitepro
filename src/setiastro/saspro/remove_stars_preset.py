@@ -23,7 +23,7 @@ from .remove_stars import (
     _mtf_params_unlinked, _apply_mtf_unlinked_rgb, _invert_mtf_unlinked_rgb,
     _active_mask3_from_doc, _mask_blend_with_doc_mask, _push_as_new_doc,
     _ensure_exec_bit, _pad_reflect, _crop_unpad, _extract_stars_only,
-    _detect_starnet_version, _safe_rmdir,
+    _detect_starnet_version, _safe_rmdir, _DarkStarAI5Thread,
 )
 from setiastro.saspro.starless_engines.syqon_nafnet_engine import nafnet_starless_rgb01
 # Worker QThreads have no Qt parent (CLAUDE.md); this holds them until they finish.
@@ -281,6 +281,16 @@ def _run_darkstar_headless(main, doc, p):
     mode        = str(p.get("mode", "unscreen"))
     show        = bool(p.get("show_extracted_stars", True))
     stride      = int(p.get("stride", 512))
+    # "ai5": True = Cosmic Clarity 5's Dark Star models. A shortcut or Replay never opens
+    # the licence window: without the licence or the models it says what is missing and stops.
+    ai5         = bool(p.get("ai5", False))
+    proc_path   = str(p.get("processing_path", "hybrid_luma_color"))
+    if ai5:
+        from setiastro.saspro.cosmicclarity_engines import ai5_engine
+        ok5, why5 = ai5_engine.ready(ai5_engine.needs("darkstar"))
+        if not ok5:
+            QMessageBox.warning(main, "CosmicClarity DarkStar", why5)
+            return
 
     params = DarkStarParams(
         use_gpu=(not disable_gpu),
@@ -291,15 +301,22 @@ def _run_darkstar_headless(main, doc, p):
     )
 
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
-    dlg.append_text("Starting Dark Star (integrated engine)…\n")
     # No Qt parent (CLAUDE.md); start_owned_thread holds it until it finishes.
-    thr = _DarkStarEngineThread(x, params, parent=None)
+    if ai5:
+        dlg.append_text("Starting Dark Star (Cosmic Clarity 5 models)…\n")
+        thr = _DarkStarAI5Thread(x, proc_path, mode, (not disable_gpu), show, parent=None)
+        thr.note_signal.connect(lambda s: dlg.append_text(str(s) + "\n"))
+    else:
+        dlg.append_text("Starting Dark Star (integrated engine)…\n")
+        thr = _DarkStarEngineThread(x, params, parent=None)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
 
     def _on_done(starless, stars_only, was_mono, err):
         if err:
+            if getattr(thr, "was_cancelled", False):
+                dlg.close(); return
             QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("DarkStar failed:\n{0}").format(err))
             dlg.close(); return
 
@@ -343,9 +360,13 @@ def _run_darkstar_headless(main, doc, p):
                     "command_id": "remove_stars",
                     "preset": {"tool": "darkstar", "mode": mode, "stride": stride,
                                "disable_gpu": disable_gpu, "show_extracted_stars": show}}
+            if ai5:
+                meta["preset"]["ai5"] = True
+                meta["preset"]["processing_path"] = proc_path
             doc.apply_edit(final_to_apply, metadata=meta, step_name="Stars Removed")
             if hasattr(main, "_log"):
-                main._log("Stars Removed (DarkStar, headless/integrated)")
+                main._log("Stars Removed (DarkStar, Cosmic Clarity 5, headless)" if ai5
+                          else "Stars Removed (DarkStar, headless/integrated)")
         except Exception as e:
             QMessageBox.critical(main, "CosmicClarity DarkStar", _tr("Failed to apply starless result:\n{0}").format(e))
 
@@ -353,7 +374,13 @@ def _run_darkstar_headless(main, doc, p):
 
     thr.progress_signal.connect(_on_prog)
     thr.finished_signal.connect(_on_done)
-    dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
+    if ai5:
+        def _cancel():
+            thr.requestInterruption()           # the engine checks between tiles
+            dlg.append_text("Cancelling…\n")
+        dlg.cancel_button.clicked.connect(_cancel)
+    else:
+        dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
     dlg.show(); start_owned_thread(thr); dlg.exec()
 
 
@@ -445,6 +472,12 @@ class RemoveStarsPresetDialog(QDialog):
         self.cmb_stride = QComboBox()
         for v in (64, 128, 256, 512, 1024): self.cmb_stride.addItem(str(v), v)
         self.cmb_stride.setCurrentText(str(int(p.get("stride", 512))))
+        self.chk_ai5 = QCheckBox(self.tr("Use the Cosmic Clarity 5 (AI5) models"))
+        self.chk_ai5.setChecked(bool(p.get("ai5", False)))
+        self.chk_ai5.setToolTip(self.tr(
+            "Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models "
+            "on this computer. AI5 sets its own tile size, so Stride is not used."))
+        self._processing_path = p.get("processing_path")    # kept as it came (no control here)
 
         # SyQon options
         self.syq_engine = QComboBox()
@@ -580,6 +613,7 @@ class RemoveStarsPresetDialog(QDialog):
         form.addRow(QLabel("— StarNet —"))
         form.addRow("", self.chk_linear)
         form.addRow(QLabel("— DarkStar —"))
+        form.addRow("", self.chk_ai5)
         form.addRow(self.tr("Mode:"), self.cmb_mode)
         form.addRow(self.tr("Stride:"), self.cmb_stride)
         form.addRow("", self.chk_disable_gpu)
@@ -612,8 +646,9 @@ class RemoveStarsPresetDialog(QDialog):
             is_darkstar = (idx == 1)
             is_syqon    = (idx == 2)
             self.chk_linear.setEnabled(is_starnet)
-            for w in (self.cmb_mode, self.cmb_stride, self.chk_disable_gpu, self.chk_show):
+            for w in (self.cmb_mode, self.cmb_stride, self.chk_disable_gpu, self.chk_show, self.chk_ai5):
                 w.setEnabled(is_darkstar)
+            self.cmb_stride.setEnabled(is_darkstar and not self.chk_ai5.isChecked())
             for w in (self.syq_engine, self.syq_model, self.syq_tile, self.syq_overlap,
                       self.syq_use_mtf, self.syq_mtf_median, self.lbl_mtf_median,
                       self.syq_make_stars, self.syq_pad, self.syq_pad_px, self.syq_extract,
@@ -637,6 +672,7 @@ class RemoveStarsPresetDialog(QDialog):
 
         self.cmb_tool.currentIndexChanged.connect(lambda _: _toggle())
         self.syq_engine.currentIndexChanged.connect(lambda _: _toggle())
+        self.chk_ai5.toggled.connect(lambda _: _toggle())
         _toggle()
 
     def _browse_syqon_cli(self):
@@ -662,13 +698,17 @@ class RemoveStarsPresetDialog(QDialog):
         if idx == 0:
             return {"tool": "starnet", "linear": bool(self.chk_linear.isChecked())}
         if idx == 1:
-            return {
+            out = {
                 "tool":                  "darkstar",
                 "disable_gpu":           bool(self.chk_disable_gpu.isChecked()),
                 "mode":                  self.cmb_mode.currentText(),
                 "show_extracted_stars":  bool(self.chk_show.isChecked()),
                 "stride":                int(self.cmb_stride.currentData()),
+                "ai5":                   bool(self.chk_ai5.isChecked()),
             }
+            if self._processing_path:
+                out["processing_path"] = str(self._processing_path)
+            return out
         # SyQon
         return {
             "tool":               "syqon",

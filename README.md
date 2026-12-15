@@ -64,7 +64,7 @@ SASpro works in 32-bit floating point from start to finish, and opens FITS, XISF
 | **Narrowband** | Narrowband Channel Extractor, Narrowband Normalization, Perfect Palette Picker, NB→RGB Stars, Continuum Subtraction and Narrowband Integration. |
 | **Stars** | Remove Stars, Add Stars, Halo-B-Gon, Diffraction Spikes and AstroSpike. |
 | **Astrometry** | Plate Solver (with a local Gaia library, including blind solving), Lunar Solver and Unwarp. |
-| **Analysis** | Blink Comparator, PSF Viewer, Image Peeker, Dither Analysis, Magnitude / Surface Brightness, Object SNR, GLIMR isophote modelling, Variable Stars & Exoplanets, and Supernova / Asteroid Hunter. |
+| **Analysis** | Blink Comparator, Image Compare, PSF Viewer, Image Peeker, Dither Analysis, Magnitude / Surface Brightness, Object SNR, GLIMR isophote modelling, Variable Stars & Exoplanets, and Supernova / Asteroid Hunter. |
 | **Sky and visualization** | What's In My Sky, What's In My Image, Finder Chart and Sky Chart, Seti Astro Atlas, 3D Projection (including the Moon on its real terrain) and Nebula Flythrough. |
 | **Workspace** | Masks, layers, Pixel Math, View Bundles, Function Bundles, the Workflow Assistant, projects, undo history, checkpoints, command search and desktop shortcuts. |
 
@@ -151,7 +151,7 @@ Thank you to everyone who has contributed code, translations, installers and fix
 | [Brian E. Granger](https://github.com/ellisonbg) | Improved image zooming |
 | [Krzysztof Jończyk](https://github.com/zelazowy) | Ranked command search and the native macOS Help search |
 | [killerkalamari](https://github.com/killerkalamari) | README fixes |
-| [Jérémie Klein](https://github.com/grm) | Lower memory use in project saving, image display, stacking and tool windows; Stacking Execution Monitor progress; mosaic sets in the Stacking Suite; workflow choice groups; Export FITS and Export Image steps; plate solving of View Bundles; Blink quality-flag fixes |
+| [Jérémie Klein](https://github.com/grm) | Lower memory use in project saving, image display, stacking and tool windows; Stacking Execution Monitor progress; mosaic sets in the Stacking Suite; workflow choice groups; Export FITS and Export Image steps; plate solving of View Bundles; Blink quality-flag fixes; Halo Blaster, measured star-halo and reflection-ghost removal (a mode of Blemish Blaster); Image Compare; steadier stars in Nebula Flythrough |
 | [Mike Monson](https://github.com/NickNak86) | Fix for "Access denied" errors in the Windows updater |
 | [Paul Picazo](https://github.com/ppicazo) | Star alignment fix for meridian-flipped frames |
 | [Joaquin Rodriguez](https://github.com/jrhuerta) | The installable Python package and its Poetry setup; the Diagnostics Report; SiO3 dual-band filter detection; XISF master flats; macOS image codec support |

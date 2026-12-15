@@ -53,8 +53,8 @@ def _cc_subcommands() -> list[str]:
                 return sorted(a.choices)
     except Exception:
         pass
-    return ["both", "correct", "darkstar", "denoise", "satellite",
-            "sharpen", "superres"]
+    return ["both", "correct", "darkstar", "denoise", "dust", "licence", "license",
+            "satellite", "sharpen", "superres"]
 
 
 def _process_tools() -> list[str]:
@@ -119,6 +119,9 @@ COMMANDS
   cc           Cosmic Clarity image processing, in-process.
                {cc}
                These may be run directly, with or without the leading "cc".
+               --ai-version AI5 runs Cosmic Clarity 5 (sharpen, correct,
+               denoise, both, superres, darkstar); "cc licence" unlocks it
+               on this computer with the key from your member page.
                Aliases: cosmicclarity
 
   process      Run SASpro's own processing tools on image files, with the
@@ -165,6 +168,10 @@ EXAMPLES
   Denoise an image on the GPU:
     setiastrosuitepro cc denoise -i in.tif -o out.tif --denoise-luma 0.6
 
+  Unlock Cosmic Clarity 5 on this computer, then sharpen with it:
+    setiastrosuitepro cc licence --key-file ai5_licence.txt
+    setiastrosuitepro cc sharpen -i in.fit -o out.fit --ai-version AI5
+
   Stretch an image:
     setiastrosuitepro process stat_stretch -i stack.fits -o stretched.fits --target-median 0.2
 
@@ -198,80 +205,6 @@ def _print_top_level_help(stream=None) -> int:
 # ───────────────────────────────────────────────────────────────
 # Existing CC CLI
 # ───────────────────────────────────────────────────────────────
-def _add_common_io(p: argparse.ArgumentParser):
-    p.add_argument("-i", "--input", required=True, help="Input image path")
-    p.add_argument("-o", "--output", required=True, help="Output image path")
-    p.add_argument("--gpu", action=argparse.BooleanOptionalAction, default=True, help="Enable GPU if available")
-
-
-def _add_chunking_opts(p: argparse.ArgumentParser):
-    """
-    Chunking controls for tiled inference.
-    Defaults match current engines.
-    """
-    p.add_argument(
-        "--chunk-size",
-        type=int,
-        default=256,
-        help="Tile size for processing (e.g. 256, 384, 512). Larger = faster but more VRAM/RAM."
-    )
-    p.add_argument(
-        "--overlap",
-        type=int,
-        default=64,
-        help="Tile overlap in pixels to reduce seams (typically chunk_size/4)."
-    )
-
-
-def _add_temp_stretch_opts(p: argparse.ArgumentParser):
-    p.add_argument(
-        "--temp-stretch",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Temporarily stretch linear data before AI processing, then unstretch after."
-    )
-    p.add_argument(
-        "--target-median",
-        type=float,
-        default=0.25,
-        help="Target median used for temporary stretch (default: 0.25)."
-    )
-
-def _add_darkstar_opts(p: argparse.ArgumentParser):
-    p.add_argument(
-        "--star-removal-mode",
-        dest="darkstar_mode",
-        default="unscreen",
-        choices=["unscreen", "additive"],
-        help="DarkStar extraction mode."
-    )
-    p.add_argument(
-        "--processing-path",
-        dest="darkstar_processing_path",
-        default="hybrid_luma_color",
-        choices=["mono_per_channel", "hybrid_luma_color", "color_only"],
-        help="DarkStar processing path."
-    )
-    p.add_argument(
-        "--show-extracted-stars",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Also produce/preserve the extracted-stars result when supported."
-    )
-    p.add_argument(
-        "--edge-padding",
-        type=int,
-        default=64,
-        help="Reflect-padding applied before DarkStar to reduce edge artifacts."
-    )
-    p.add_argument(
-        "--compatibility-mode",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Enable DarkStar GPU compatibility mode."
-    )
-
-
 def _progress_print(done: int, total: int) -> bool:
     pct = int(0 if total <= 0 else (100 * done / total))
     print(f"PROGRESS: {pct}%", flush=True)
@@ -279,135 +212,141 @@ def _progress_print(done: int, total: int) -> bool:
 
 
 def build_cc_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
-        prog="setiastrosuitepro cc",
-        description="SetiAstro Cosmic Clarity (in-process) CLI",
-    )
-    sub = ap.add_subparsers(dest="cmd", required=True)
-
-    p = sub.add_parser("sharpen", help="Sharpen only")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
-                   help="What to sharpen: the stars, everything but the stars, or both.")
-    p.add_argument("--stellar-amount", type=float, default=0.5,
-                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
-    p.add_argument("--nonstellar-amount", type=float, default=0.5,
-                   help="Non-stellar sharpening strength, 0 to 1.")
-    p.add_argument("--nonstellar-psf", type=float, default=3.0,
-                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
-                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
-                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
-    p.add_argument(
-        "--stellar-correct-mode",
-        default="sharpen_only",
-        choices=["sharpen_only", "correct_only", "correct_sharpen"],
-        help="Stellar correction mode: sharpen_only (default), correct_only (aberration correction, no sharpen), "
-             "or correct_sharpen (aberration correction then sharpen)."
-    )
-
-    p = sub.add_parser("correct", help="Aberration correction only (no sharpening)")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-
-    p = sub.add_parser("denoise", help="Denoise only")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--denoise-luma", type=float, default=0.5,
-                   help="Luminance denoise strength, 0 to 1.")
-    p.add_argument("--denoise-color", type=float, default=0.5,
-                   help="Colour denoise strength, 0 to 1.")
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
-                   help="full denoises luminance and colour together; luminance denoises only the "
-                        "luminance and recombines.")
-    p.add_argument("--separate-channels", action="store_true", default=False,
-                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
-                        "--denoise-mode then do nothing.")
-    p.add_argument("--denoise-walking", action="store_true", default=False,
-                   help="Use Walking Noise specialist model instead of standard.")
-    p.add_argument("--denoise-lite", action="store_true", default=False,
-                   help="Use Lite (smaller/faster) denoise model.")
-    
-    p = sub.add_parser("both", help="Sharpen then denoise")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
-                   help="What to sharpen: the stars, everything but the stars, or both.")
-    p.add_argument("--stellar-amount", type=float, default=0.5,
-                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
-    p.add_argument("--nonstellar-amount", type=float, default=0.5,
-                   help="Non-stellar sharpening strength, 0 to 1.")
-    p.add_argument("--nonstellar-psf", type=float, default=3.0,
-                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
-                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
-                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
-    p.add_argument(
-        "--stellar-correct-mode",
-        default="sharpen_only",
-        choices=["sharpen_only", "correct_only", "correct_sharpen"],
-        help="Stellar correction mode for the sharpen pass."
-    )
-    p.add_argument("--denoise-luma", type=float, default=0.5,
-                   help="Luminance denoise strength, 0 to 1.")
-    p.add_argument("--denoise-color", type=float, default=0.5,
-                   help="Colour denoise strength, 0 to 1.")
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
-                   help="full denoises luminance and colour together; luminance denoises only the "
-                        "luminance and recombines.")
-    p.add_argument("--separate-channels", action="store_true", default=False,
-                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
-                        "--denoise-mode then do nothing.")
-    p.add_argument("--denoise-walking", action="store_true", default=False,
-                   help="Use Walking Noise specialist model instead of standard.")
-    p.add_argument("--denoise-lite", action="store_true", default=False,
-                   help="Use Lite (smaller/faster) denoise model.")
-    
-    p = sub.add_parser("superres", help="Super resolution")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    p.add_argument("--scale", type=int, default=2, choices=[2, 3, 4],
-                   help="Upscale factor.")
-
-    p = sub.add_parser("satellite", help="Satellite trail removal")
-    _add_common_io(p)
-    _add_chunking_opts(p)
-    p.add_argument("--mode", dest="sat_mode", default="full", choices=["full", "luminance"],
-                   help="full finds trails in all three channels; luminance works on the luminance "
-                        "only, about 3x faster.")
-    p.add_argument("--clip-trail", action=argparse.BooleanOptionalAction, default=True,
-                   help="Set trail pixels to 0, which the stacker's rejection treats as no data. "
-                        "--no-clip-trail fills them in with the AI instead.")
-    p.add_argument("--sensitivity", type=float, default=0.10,
-                   help="Detection threshold, 0.01 to 0.50. Lower catches dimmer trails but may "
-                        "also take bright star edges.")
-    p.add_argument("--skip-save", action="store_true", default=False,
-                   help="Skip saving output if no satellite trail is detected.")
-
-    p = sub.add_parser("darkstar", help="DarkStar star removal")
-    _add_common_io(p)
-    p.add_argument(
-        "--chunk-size",
-        type=int,
-        default=512,
-        help="DarkStar chunk size."
-    )
-    p.add_argument(
-        "--overlap-frac",
-        type=float,
-        default=0.125,
-        help="DarkStar chunk overlap fraction."
-    )
-    _add_darkstar_opts(p)
-
+    # Derived from the specs in tool_specs/cc.py: options, defaults and choices live there.
+    from setiastro.saspro.ops.tool_cli import build_command_parser
+    from setiastro.saspro.tool_specs.cc import CC_COMMANDS
+    ap = build_command_parser(
+        "setiastrosuitepro cc", "SetiAstro Cosmic Clarity (in-process) CLI", CC_COMMANDS)
+    _add_cc_licence_parser(ap)
     return ap
+
+
+# `cc licence` is not an image command (no input or output file), so it is not a ToolSpec.
+_LICENCE_CMDS = ("licence", "license")
+
+
+def _add_cc_licence_parser(ap: argparse.ArgumentParser) -> None:
+    sub = next(a for a in ap._actions if isinstance(a, argparse._SubParsersAction))
+    p = sub.add_parser(
+        "licence", aliases=["license"],
+        help="Cosmic Clarity 5 (AI5): enter or remove the licence key, download the models, show the status",
+        description=(
+            "Cosmic Clarity 5 (AI5) on this computer. With no option it shows whether AI5 is licensed and "
+            "whether its models are downloaded. The key is checked on this computer; entering it sends "
+            "nothing anywhere. Only the model download uses the network."),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "examples:\n"
+            "  setiastrosuitepro cc licence                         status\n"
+            "  setiastrosuitepro cc licence --key-file key.txt      save the key, download the models\n"
+            "  setiastrosuitepro cc licence --download              get new or missing AI5 models\n"
+            "  setiastrosuitepro cc licence --remove                forget the key on this computer\n"
+            "\n"
+            "then:  setiastrosuitepro cc sharpen -i in.fit -o out.fit --ai-version AI5\n"
+            "\n"
+            "exit codes: 0 = done (status alone: licensed and the models are here), 1 = not licensed, models\n"
+            "missing, or the key or download failed, 2 = usage or file error.\n"
+            "\n"
+            "licence terms: https://www.setiastro.com/cosmic-clarity-ai5-terms"))
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--key", metavar="KEY",
+                   help="The licence key from your member page (it starts with SASPRO-AI5). "
+                        "Use - to read it from standard input.")
+    g.add_argument("--key-file", metavar="FILE",
+                   help="A text file that holds the key (the member page's Save as a file). "
+                        "Keeps the key out of the shell history.")
+    g.add_argument("--remove", action="store_true",
+                   help="Forget the licence on this computer. The downloaded models stay; they cannot "
+                        "be used without a key.")
+    p.add_argument("--download", action="store_true",
+                   help="Download the AI5 models, or bring them up to the current release. "
+                        "Runs by itself after --key / --key-file.")
+    p.add_argument("--no-download", action="store_true",
+                   help="With --key / --key-file: save the key only.")
+    p.add_argument("--json", action="store_true", help="Print the status as JSON.")
+
+
+def _run_cc_licence(args) -> int:
+    from setiastro.saspro import ai5_license as lic
+
+    def _status() -> dict:
+        st = lic.status()
+        return {"licensed": bool(st.get("licensed")), "licensed_to": st.get("name"),
+                "models_ready": bool(st.get("models_ready")), "release": st.get("release"),
+                "models": list(st.get("models") or []), "folder": st.get("folder")}
+
+    def _show(st: dict) -> None:
+        if args.json:
+            import json
+            print(json.dumps(st, indent=2), flush=True)
+            return
+        print("Cosmic Clarity 5 (AI5)")
+        print("  Licence: " + (f"licensed to {st['licensed_to']}" if st["licensed"]
+                               else "not licensed on this computer"))
+        if st["models_ready"]:
+            print(f"  Models:  release {st['release']}, {len(st['models'])} models, in {st['folder']}")
+        else:
+            print(f"  Models:  not downloaded (folder: {st['folder']})")
+        if not st["licensed"]:
+            print("  Enter the key from your member page:  setiastrosuitepro cc licence --key-file FILE")
+        elif not st["models_ready"]:
+            print("  Download the models:  setiastrosuitepro cc licence --download")
+        else:
+            print("  Use it with --ai-version AI5 (sharpen, correct, denoise, both, superres, darkstar) "
+                  "or the dust command.")
+        sys.stdout.flush()
+
+    acted = False
+    try:
+        if args.remove:
+            lic.clear_licence()
+            acted = True
+            if not args.json:
+                print("The AI5 licence was removed from this computer.")
+        text = None
+        if args.key_file:
+            try:
+                text = Path(args.key_file).read_text(encoding="utf-8", errors="ignore")
+            except OSError as e:
+                print(f"ERROR: could not read {args.key_file}: {e}", file=sys.stderr, flush=True)
+                return 2
+        elif args.key:
+            text = sys.stdin.read() if args.key == "-" else args.key
+        if text is not None:
+            info = lic.save_licence(text)
+            acted = True
+            if not args.json:
+                print(f"Licence saved. Licensed to {info['name']}.", flush=True)
+        if args.download or (text is not None and not args.no_download):
+            last = {"pct": -1, "text": ""}
+
+            def _prog(done, total, line):
+                if line and line != last["text"]:
+                    last["text"] = line
+                    print(line, flush=True)
+                if total:
+                    pct = int(100 * done / total)
+                    if pct != last["pct"]:
+                        last["pct"] = pct
+                        print(f"PROGRESS: {pct}%", flush=True)
+
+            out = lic.sync_models(progress=None if args.json else _prog)
+            acted = True
+            if not args.json:
+                print(f"AI5 models: release {out['release']}, {out['downloaded']} file(s) downloaded.",
+                      flush=True)
+    except KeyboardInterrupt:
+        print("Stopped. What arrived is kept: run the command again to carry on.", file=sys.stderr, flush=True)
+        return 1
+    except lic.Ai5Error as e:
+        print(f"ERROR: {e}", file=sys.stderr, flush=True)
+        if getattr(e, "detail", ""):
+            print(f"  details: {e.detail}", file=sys.stderr, flush=True)
+        return 1
+
+    st = _status()
+    _show(st)
+    return 0 if (acted or (st["licensed"] and st["models_ready"])) else 1
 
 
 def _run_cc(argv: list[str]) -> int:
@@ -416,105 +355,36 @@ def _run_cc(argv: list[str]) -> int:
     # loading torch, and made it fail outright on an install where the engine
     # is missing -- printing help is exactly when you can least afford that.
     args = build_cc_parser().parse_args(argv)
+    if args.cmd in _LICENCE_CMDS:
+        return _run_cc_licence(args)
 
-    from setiastro.saspro.cosmicclarity_headless import run_cosmicclarity_on_file
+    from setiastro.saspro.ops.tool_cli import preset_from_args
+    from setiastro.saspro.tool_specs.cc import CC_BY_COMMAND
+
+    spec = CC_BY_COMMAND.get(args.cmd)
+    if spec is None:
+        raise RuntimeError(f"Unknown cmd: {args.cmd}")
 
     inp = str(Path(args.input))
     out = str(Path(args.output))
-
-    preset = {
-        "gpu": bool(args.gpu),
-        "chunk_size": int(getattr(args, "chunk_size", 256)),
-        "overlap": int(getattr(args, "overlap", 64)),
-        "temp_stretch": bool(getattr(args, "temp_stretch", False)),
-        "target_median": float(getattr(args, "target_median", 0.25)),
-    }
-
-    if args.cmd == "sharpen":
-        preset.update({
-            "mode": "sharpen",
-            "sharpening_mode": args.sharpening_mode,
-            "stellar_amount": args.stellar_amount,
-            "nonstellar_amount": args.nonstellar_amount,
-            "nonstellar_psf": args.nonstellar_psf,
-            "auto_psf": bool(args.auto_psf),
-            "sharpen_channels_separately": bool(args.sharpen_channels_separately),
-            "stellar_correct_mode": str(args.stellar_correct_mode),
-        })
-    elif args.cmd == "correct":
-        preset.update({
-            "mode": "sharpen",
-            "stellar_correct_mode": "correct_only",
-            "sharpening_mode": "Both",
-            "stellar_amount": 0.5,
-            "nonstellar_amount": 0.5,
-            "nonstellar_psf": 3.0,
-            "auto_psf": True,
-            "sharpen_channels_separately": False,
-        })
-    elif args.cmd == "denoise":
-        preset.update({
-            "mode": "denoise",
-            "denoise_luma": args.denoise_luma,
-            "denoise_color": args.denoise_color,
-            "denoise_mode": args.denoise_mode,
-            "separate_channels": bool(args.separate_channels),
-            "denoise_walking": bool(args.denoise_walking),
-            "denoise_lite":    bool(args.denoise_lite),
-        })
-
-    elif args.cmd == "both":
-        preset.update({
-            "mode": "both",
-            "sharpening_mode": args.sharpening_mode,
-            "stellar_amount": args.stellar_amount,
-            "nonstellar_amount": args.nonstellar_amount,
-            "nonstellar_psf": args.nonstellar_psf,
-            "auto_psf": bool(args.auto_psf),
-            "sharpen_channels_separately": bool(args.sharpen_channels_separately),
-            "stellar_correct_mode": str(args.stellar_correct_mode),
-            "denoise_luma": args.denoise_luma,
-            "denoise_color": args.denoise_color,
-            "denoise_mode": args.denoise_mode,
-            "separate_channels": bool(args.separate_channels),
-            "denoise_walking": bool(args.denoise_walking),
-            "denoise_lite":    bool(args.denoise_lite),
-        })
-
-    elif args.cmd == "superres":
-        preset.update({
-            "mode": "superres",
-            "scale": int(args.scale),
-        })
-    elif args.cmd == "satellite":
-        preset.update({
-            "mode": "satellite",
-            "sat_mode": args.sat_mode,
-            "sat_clip_trail": bool(args.clip_trail),
-            "sat_sensitivity": float(args.sensitivity),
-            "sat_skip_save": bool(args.skip_save),
-        })
-    elif args.cmd == "darkstar":
-        preset.update({
-            "mode": "darkstar",
-            "darkstar_mode": str(args.darkstar_mode),
-            "processing_path": str(args.darkstar_processing_path),
-            "show_extracted_stars": bool(args.show_extracted_stars),
-            "chunk_size": int(args.chunk_size),
-            "stride": int(args.chunk_size),  # legacy compatibility with replay/UI
-            "overlap_frac": float(args.overlap_frac),
-            "edge_padding": int(args.edge_padding),
-            "compatibility_mode": bool(args.compatibility_mode),
-        })
-    else:
-        raise RuntimeError(f"Unknown cmd: {args.cmd}")
+    preset = preset_from_args(spec, args)
 
     try:
-        run_cosmicclarity_on_file(inp, out, preset, progress_cb=_progress_print)
+        spec.cli.engine(inp, out, preset, progress_cb=_progress_print)
         return 0
     except RuntimeError as e:
         msg = str(e)
         print(f"ERROR: {msg}", file=sys.stderr, flush=True)
+        if type(e).__name__ == "AI5NotReady":       # its message names the app's window; here it is:
+            print('       From the command line: "setiastrosuitepro cc licence" shows what is missing, '
+                  'and --key-file / --download fix it.', file=sys.stderr, flush=True)
+        return 2
+    except Exception as e:
+        # A Cosmic Clarity 5 licence or model problem: its message is already plain words.
+        from setiastro.saspro.ai5_license import Ai5Error
+        if not isinstance(e, Ai5Error):
+            raise
+        print(f"ERROR: {e}", file=sys.stderr, flush=True)
         return 2
 
 
@@ -653,6 +523,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if argv and argv[0].lower() == "process":
         return _run_process(argv[1:])
+
+    # "benchmark" is reserved in __main__.CLI_SUBCOMMANDS but has no headless
+    # implementation (the benchmark runs from the GUI's Benchmark dialog).
+    # Say so and exit instead of falling through to launching the GUI.
+    if head == "benchmark":
+        print("setiastrosuitepro: 'benchmark' is not available from the command line "
+              "(use the Benchmark dialog in the GUI).", file=sys.stderr)
+        return 2
 
     if _looks_like_path_token(argv[0]):
         paths = [str(Path(a)) for a in argv if _looks_like_path_token(a)]

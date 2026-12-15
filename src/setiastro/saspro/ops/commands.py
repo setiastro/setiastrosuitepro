@@ -221,7 +221,14 @@ def normalize_cid(cid: str | None) -> str:
 
 
 def get_spec(cid: str | None) -> CommandSpec | None:
-    return COMMAND_REGISTRY.get(normalize_cid(cid))
+    spec = COMMAND_REGISTRY.get(normalize_cid(cid))
+    if spec is None and cid:
+        # The aliases each CommandSpec lists (and help shows), e.g. "statstretch".
+        c = cid.strip().lower()
+        for s in COMMAND_REGISTRY.values():
+            if any(c == a.strip().lower() for a in s.aliases):
+                return s
+    return spec
 
 
 def list_commands() -> Dict[str, str]:
@@ -416,19 +423,19 @@ register(CommandSpec(
             key="target_median",
             type="float",
             default=0.25,
-            min=0.0, max=1.0,
+            min=0.001, max=0.99,
             help="Target median after stretch. Typical values 0.20–0.30."
         ),
         PresetSpec(
             key="linked",
             type="bool",
-            default=True,
+            default=False,
             help="If True, stretch RGB channels together (linked). If False, unlinked."
         ),
         PresetSpec(
             key="normalize",
             type="bool",
-            default=True,
+            default=False,
             help="If True, normalize channels/whitepoint after stretch."
         ),
         PresetSpec(
@@ -440,7 +447,7 @@ register(CommandSpec(
         PresetSpec(
             key="curves_boost",
             type="float",
-            default=0.0,
+            default=0.2,
             min=0.0, max=1.0,
             help="Curves boost strength in [0,1]. Only used if apply_curves=True."
         ),
@@ -697,12 +704,12 @@ register(CommandSpec(
         PresetSpec(
             key="amount",
             type="float",
-            default=0.5,
+            default=1.0,
             min=0.0,
             max=1.0,
             help=(
-                "Intensity for built-in shapes (0..1). "
-                "Ignored when shape='custom'."
+                "Intensity for built-in shapes (0..1); 1.0 is the strength the Curves "
+                "dialog's Built-ins menu uses. Ignored when shape='custom'."
             ),
         ),
         PresetSpec(
@@ -773,7 +780,7 @@ register(CommandSpec(
         PresetSpec(
             key="downsample",
             type="int",
-            default=6,
+            default=4,
             min=1, max=64,
             help="Downsample factor for analysis grid (higher = faster, coarser).",
         ),
@@ -1898,8 +1905,12 @@ register(CommandSpec(
     callable_name="run_cosmicclarity_via_preset",
     presets=[
         PresetSpec("mode", "enum", default="sharpen",
-                   enum=["sharpen", "denoise", "both", "superres"],
-                   desc="Which CC pipeline to run."),
+                   enum=["sharpen", "denoise", "both", "superres", "dust"],
+                   desc="Which CC pipeline to run. dust is the Dust and Donut Remover "
+                        "(Cosmic Clarity 5 only)."),
+        PresetSpec("ai_version", "enum", default="AI4", enum=["AI4", "AI5"],
+                   desc="Cosmic Clarity generation for sharpen / denoise / both / superres: AI4, or AI5 "
+                        "(Cosmic Clarity 5; needs its licence and models on this computer)."),
 
         PresetSpec("gpu", "bool", default=True,
                    desc="Use GPU acceleration when available."),
@@ -1936,6 +1947,35 @@ register(CommandSpec(
         # --- SuperRes presets ---
         PresetSpec("scale", "int", default=2, min=2, max=4,
                    desc="Super-resolution scale factor."),
+
+        # --- Cosmic Clarity 5 (AI5) presets; the defaults are the dialog's ---
+        PresetSpec("ai5_spike_rule", "bool", default=True,
+                   desc="AI5 sharpen: keep the faint far ends of diffraction spikes as they are."),
+        PresetSpec("ai5_denoise_mode", "enum", default="normal",
+                   enum=["normal", "banding", "freq", "walking"],
+                   desc="AI5 denoise option: normal noise, whole-row / whole-column banding, "
+                        "fine / coarse by separate amounts, or walking noise."),
+        PresetSpec("ai5_dn_fine_luma", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of fine luminance noise removed."),
+        PresetSpec("ai5_dn_coarse_luma", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of coarse luminance noise removed."),
+        PresetSpec("ai5_dn_fine_color", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of fine color noise removed."),
+        PresetSpec("ai5_dn_coarse_color", "float", default=1.0, min=0.0, max=1.0,
+                   desc="AI5 denoise, freq option: share of coarse color noise removed."),
+        PresetSpec("ai5_dn_scale", "float", default=6.0, min=1.5, max=32.0,
+                   desc="AI5 denoise, freq option: detail size (px) where fine ends and coarse begins."),
+        PresetSpec("ai5_dn_snr", "float", default=3.0, min=0.0, max=50.0,
+                   desc="AI5 denoise, freq option: coarse noise is removed only below this SNR (0 = everywhere)."),
+        PresetSpec("dust_strength", "float", default=1.0, min=0.0, max=2.0,
+                   desc="Dust and Donut Remover: how much of the dust found is corrected."),
+        PresetSpec("dust_correction", "enum", default="divide", enum=["divide", "subtract"],
+                   desc="Dust and Donut Remover: divide by a dust flat, or add the missing light back."),
+        PresetSpec("dust_map", "bool", default=True,
+                   desc="Dust and Donut Remover: also open the dust map as a new image."),
+        PresetSpec("ai5_sr_grain", "float", default=0.0, min=0.0, max=1.0,
+                   desc="AI5 super resolution: new fine grain added to the enlarged image "
+                        "(0 = none, 1 = as much as an image taken at this scale would have)."),
     ],
     supports_mono=True,
     supports_rgb=True,
@@ -2043,6 +2083,9 @@ register(CommandSpec(
                    desc="Chunk/stride size for DarkStar."),
         PresetSpec("darkstar_exe", "path", default="",
                    desc="Optional DarkStar exe override; else uses CosmicClarity root."),
+        PresetSpec("ai5", "bool", default=False,
+                   desc="DarkStar with the Cosmic Clarity 5 models (needs the AI5 licence and "
+                        "models on this computer). Stride is then not used."),
     ],
     supports_mono=True,
     supports_rgb=True,

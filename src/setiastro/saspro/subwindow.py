@@ -826,8 +826,6 @@ class ImageSubWindow(QWidget):
         self._space_down = False
         self._readout_dragging = False
         self._loupe: _LoupeWindow | None = None
-        # Pinch gesture state (macOS trackpad)
-        self._gesture_zoom_start = None
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Title (doc/view) sync
@@ -3085,6 +3083,13 @@ class ImageSubWindow(QWidget):
 
     def _show_ctx_menu(self, pos):
         menu = QMenu(self)
+        # Same as Ctrl+C: what this view shows, as a picture other programs
+        # (and Ctrl+V here) can paste. Text after the tab is the key, shown
+        # the platform's way (Ctrl+C, or Cmd+C on a Mac).
+        a_copy = menu.addAction(
+            self.tr("Copy Image") + "\t"
+            + QKeySequence(QKeySequence.StandardKey.Copy).toString(QKeySequence.SequenceFormat.NativeText))
+        menu.addSeparator()
         a_doc  = menu.addAction(self.tr("Rename Document…  (F2)"))
         menu.addSeparator()
         a_min  = menu.addAction(self.tr("Send to Shelf"))
@@ -3124,7 +3129,14 @@ class ImageSubWindow(QWidget):
 
         act = menu.exec(self.mapToGlobal(pos))
 
-        if act == a_doc:
+        if act == a_copy:
+            if mw is not None and hasattr(mw, "_copy_view_to_clipboard"):
+                mw._copy_view_to_clipboard(self)
+            else:
+                qimg = self.copy_viewport_to_clipboard_image()
+                if qimg is not None and not qimg.isNull():
+                    QGuiApplication.clipboard().setImage(qimg)
+        elif act == a_doc:
             self._rename_document()
         elif act == a_min:
             self._send_to_shelf()
@@ -5378,40 +5390,11 @@ class ImageSubWindow(QWidget):
             p = p.parent()
         return p
 
-    def event(self, e):
-        """Override event() to handle native macOS gestures (pinch zoom)."""
-        # Handle native gestures (macOS trackpad pinch zoom)
-        if e.type() == QEvent.Type.NativeGesture:
-            gesture_type = e.gestureType()
-
-            if gesture_type == Qt.NativeGestureType.BeginNativeGesture:
-                # Start of pinch gesture - store initial scale
-                self._gesture_zoom_start = self.scale
-                e.accept()
-                return True
-
-            elif gesture_type == Qt.NativeGestureType.ZoomNativeGesture:
-                # Ongoing pinch zoom - value() is cumulative scale factor
-                # Typical values: -0.5 to +0.5 for moderate pinches
-                zoom_delta = e.value()
-
-                # Convert delta to zoom factor
-                # Use smaller multiplier for smoother feel (0.5x damping)
-                factor = 1.0 + (zoom_delta * 0.5)
-
-                # Apply incremental zoom
-                self._zoom_at_anchor(factor)
-                e.accept()
-                return True
-
-            elif gesture_type == Qt.NativeGestureType.EndNativeGesture:
-                # End of pinch gesture - cleanup
-                self._gesture_zoom_start = None
-                e.accept()
-                return True
-
-        # Let parent handle all other events
-        return super().event(e)
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, self._zoom_at_anchor, sensitivity=0.5):
+            return True
+        return super().event(event)
 
 
 
@@ -5443,16 +5426,13 @@ class ImageSubWindow(QWidget):
                 ev.accept(); return True
             # don’t swallow unrelated events
 
-        # 1) Ctrl + wheel → zoom
-        # 1) Mouse wheel → zoom
-        #    Keep Ctrl+wheel working, but also allow plain wheel zoom.
         if ev.type() == QEvent.Type.Wheel:
-            # Try pixelDelta first (macOS trackpad gives smooth values)
+            from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+            if pan_touchpad(self.scroll.viewport(), ev):
+                return True
             dy = ev.pixelDelta().y()
 
             if dy != 0:
-                # Smooth trackpad scrolling: use smaller base factor
-                # Scale proportionally to delta magnitude for natural feel
                 abs_dy = abs(dy)
 
                 # Keep Ctrl as a slightly stronger zoom gesture if user uses it,
@@ -8663,6 +8643,31 @@ class TableSubWindow(QWidget):
         txt = "\n".join(out_lines)
         QGuiApplication.clipboard().setText(txt)
         QMessageBox.information(self, self.tr("Copy"), self.tr("Copied {0} rows to clipboard as CSV.").format(len(proxy_rows)))
+
+    def clipboard_text(self) -> str:
+        """Ctrl+C on this view: the selected rows, or every row shown when
+        none is selected, with the column names on top, tab-separated, the
+        way a spreadsheet copies cells. Ctrl+V in SASpro reads it back."""
+        cols = self._src_model.columnCount()
+        if cols <= 0:
+            return ""
+        sel = self.table.selectionModel()
+        proxy_rows = sorted({r.row() for r in sel.selectedRows()}) if sel is not None else []
+        if not proxy_rows:
+            proxy_rows = list(range(self._proxy.rowCount()))
+
+        def cell(v) -> str:
+            # A tab or line break inside a cell would split it.
+            return re.sub(r"[\t\r\n]+", " ", _safe_str(v))
+
+        lines = ["\t".join(cell(self._src_model.headerData(c, Qt.Orientation.Horizontal))
+                           for c in range(cols))]
+        for pr in proxy_rows:
+            sr = self._proxy.mapToSource(self._proxy.index(pr, 0)).row()
+            if sr < 0:
+                continue
+            lines.append("\t".join(cell(self._src_model.raw_value(sr, c)) for c in range(cols)))
+        return "\n".join(lines) + "\n"
 
     def _persist_editable_table_back_to_document(self):
         if not self._editable:

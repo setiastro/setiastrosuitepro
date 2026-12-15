@@ -322,8 +322,8 @@ def _init_splash():
     # Keep these exactly (QSettings/defaults depend on org/app names)
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
     # macOS: Qt's native file dialog drops files from large selections, so on a
-    # Mac every dialog is Qt's own (widgets/file_dialogs.py). Windows and Linux
-    # keep their native dialogs.
+    # Mac with Qt 6.10+ every dialog is Qt's own (widgets/file_dialogs.py; older
+    # Qt keeps the native panel). Windows and Linux keep their native dialogs.
     try:
         from setiastro.saspro.widgets.file_dialogs import use_qt_file_dialogs_on_macos
         use_qt_file_dialogs_on_macos()
@@ -1024,8 +1024,16 @@ def _bootstrap_imports():
         add_runtime_to_sys_path,
         _ban_shadow_torch_paths,
         _purge_bad_torch_from_sysmodules,
+        apply_pending_torch_swap,
     )
- 
+
+    # Install/Repair asked for the CPU build to be replaced: set it aside now,
+    # before anything loads it (the setup manager installs the new one).
+    try:
+        apply_pending_torch_swap(status_cb=print)
+    except Exception as _e:
+        print(f"[SASpro] PyTorch swap skipped: {_e}")
+
     # Inject runtime site-packages IMMEDIATELY so bare `import torch` calls
     # in any subsequently-imported module can resolve against the wheel.
 
@@ -1773,6 +1781,11 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
         try:
             from setiastro.saspro.widgets import dialog_wrap as _dw
             _dw.install()    # long input-dialog prompts wrap too
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import window_buttons as _wb
+            _wb.install()    # tool dialogs get minimize / maximize
         except Exception:
             pass
     except Exception as e:

@@ -31,7 +31,7 @@ p { margin: 6px 0; }
 <h1>Layers Dock</h1>
 
 <div class="hero">
-<b>Non-destructive layer compositing over any open view.</b> Stack other views on top of your base image as layers, each with its own blend mode (30 to pick from), opacity, mask, transform, and per-layer levels — the base view is never touched until you explicitly merge. A floating preview window with a draggable before/after split shows the composite in real time, rendered in two tiers: an instant downsampled fast preview on the GUI thread, then a full-resolution render on a background worker. Add an open view as a layer from the Add Layer menu, or drag its tab onto the list. Shift+drag a view onto a layer to use it as that layer's mask. When you're happy, merge the stack back to the view, into a new document, or just the selected layers into one baked raster.
+<b>Non-destructive layer compositing over any open view.</b> Stack other views on top of your base image as layers, each with its own blend mode (31 to pick from), opacity, mask, transform, and per-layer levels — the base view is never touched until you explicitly merge. A floating preview window with a draggable before/after split shows the composite in real time, rendered in two tiers: an instant downsampled fast preview on the GUI thread, then a full-resolution render on a background worker. Add an open view as a layer from the Add Layer menu, or drag its tab onto the list. Shift+drag a view onto a layer to use it as that layer's mask. When you're happy, merge the stack back to the view, into a new document, or just the selected layers into one baked raster.
 </div>
 
 <h2>1. The non-destructive promise</h2>
@@ -99,52 +99,65 @@ p { margin: 6px 0; }
 </div>
 
 <h2>6. Blend modes</h2>
-<p>30 modes in six categories. All operate in float32 [0,1] space with 3-channel inputs; monochrome layers are promoted to RGB first.</p>
+<p>31 modes: Normal, then six families. Hover a mode in the <b>Blend</b> list for its equation, or click <b>ƒx</b> beside the list to open this page at the mode that is selected.</p>
+
+<p>In every equation, <b>a</b> is the image below this layer (the base with every visible layer under this one already applied) and <b>s</b> is this layer, after its levels and transform. Both are taken per channel, in float32 from 0 to 1; a mono layer is copied into R, G and B first. <i>Y</i> is Rec. 709 luminance (§13.3), so <i>Y</i><sub>a</sub> and <i>Y</i><sub>s</sub> are the luminances of a and s, ε = 10<sup>−6</sup>, and clip clamps to [0, 1]. The equation gives the blended pixel <i>B</i>(a, s); opacity and the mask then mix it with a:</p>
+<div class="matheq-hero">\mathrm{out} = (1-\alpha)\,a + \alpha\,B(a,\ s),\quad \alpha = \mathrm{opacity}\cdot M</div>
+<p>where M is the mask (1 where there is none; 1 − M when <b>Invert</b> is on). §13.4 lists which modes clip and why the others never leave [0, 1].</p>
+
+<h3>Normal</h3>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-normal"></a>Normal</td><td>\(s\)</td><td>The layer covers what is below. Opacity and the mask set how much of it shows.</td></tr>
+</table>
 
 <h3>Darken family</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Formula (base <code>a</code>, source <code>s</code>)</th><th>Use for</th></tr>
-<tr><td>Multiply</td><td><code>a·s</code></td><td>Darkening overlays, star-mask integration</td></tr>
-<tr><td>Darken</td><td><code>min(a, s)</code></td><td>Per-channel darker of the two</td></tr>
-<tr><td>Darker Color</td><td><code>s if Y_s ≤ Y_a else a</code></td><td>Pick the darker whole pixel by luminance</td></tr>
-<tr><td>Color Burn</td><td><code>1 - (1-a)/s</code></td><td>Deepen dark areas, enhance shadow contrast</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-multiply"></a>Multiply</td><td>\(a\,s\)</td><td>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</td></tr>
+<tr><td><a name="blend-darken"></a>Darken</td><td>\(\min(a,\ s)\)</td><td>Keeps the darker of the two, channel by channel.</td></tr>
+<tr><td><a name="blend-darker-color"></a>Darker Color</td><td>\(s\) where \(Y_s \leq Y_a\), otherwise \(a\)</td><td>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</td></tr>
+<tr><td><a name="blend-color-burn"></a>Color Burn</td><td>\(\mathrm{clip}\left(1 - \dfrac{1-a}{\max(s,\ \varepsilon)}\right)\)</td><td>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</td></tr>
+<tr><td><a name="blend-linear-burn"></a>Linear Burn</td><td>\(\mathrm{clip}(a + s - 1)\)</td><td>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</td></tr>
 </table>
 
 <h3>Lighten family</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Formula</th><th>Use for</th></tr>
-<tr><td>Screen</td><td><code>1 - (1-a)(1-s)</code></td><td>Classic stacking of light layers, nebula overlays</td></tr>
-<tr><td>Lighten</td><td><code>max(a, s)</code></td><td>Per-channel brighter of the two</td></tr>
-<tr><td>Lighter Color</td><td><code>s if Y_s ≥ Y_a else a</code></td><td>Pick the brighter whole pixel by luminance</td></tr>
-<tr><td>Color Dodge</td><td><code>a/(1-s)</code></td><td>Boost highlights, HDR-ish bloom</td></tr>
-<tr><td>Add</td><td><code>clip(a + s)</code></td><td>Linear stacking (handle with care; clips)</td></tr>
-<tr><td>Relativistic Addition</td><td><code>(a+s)/(1+a·s)</code></td><td>Non-clipping addition — bounded in [0,1] by construction</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-screen"></a>Screen</td><td>\(1 - (1-a)(1-s)\)</td><td>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</td></tr>
+<tr><td><a name="blend-lighten"></a>Lighten</td><td>\(\max(a,\ s)\)</td><td>Keeps the brighter of the two, channel by channel.</td></tr>
+<tr><td><a name="blend-lighter-color"></a>Lighter Color</td><td>\(s\) where \(Y_s \geq Y_a\), otherwise \(a\)</td><td>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</td></tr>
+<tr><td><a name="blend-color-dodge"></a>Color Dodge</td><td>\(\mathrm{clip}\left(\dfrac{a}{\max(1-s,\ \varepsilon)}\right)\)</td><td>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</td></tr>
+<tr><td><a name="blend-add"></a>Add</td><td>\(\mathrm{clip}(a + s)\)</td><td>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</td></tr>
+<tr><td><a name="blend-relativistic-addition"></a>Relativistic Addition</td><td>\(\dfrac{a+s}{1+a\,s}\)</td><td>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</td></tr>
 </table>
 
 <div class="tip">
-<b>Relativistic Addition</b> is Frank's workhorse non-clipping alternative to Add. It's the same formula as the velocity addition rule in special relativity: two speeds under <i>c</i> compose to another speed under <i>c</i>. Here, two intensities under 1 compose to another intensity under 1. You can stack a dozen Add-mode layers at full opacity and the brightest regions still don't blow out — they asymptotically approach 1 instead of clipping to it. Perfect for integrating HII fluorescence into an SHO stack without posterizing the brightest cores.
+<b>Relativistic Addition</b> is the non-clipping alternative to Add. It is the velocity-addition rule of special relativity: two speeds under <i>c</i> compose to another speed under <i>c</i>, and here two intensities under 1 compose to another intensity under 1. Where either input is small it behaves like Add (a + s); as both grow the denominator holds the sum back, so you can stack several Relativistic Addition layers at full opacity and the brightest regions approach 1 instead of clipping to it. Good for working Hα into an SHO image without posterizing the brightest cores.
 </div>
 
 <h3>Contrast family</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Formula</th><th>Use for</th></tr>
-<tr><td>Overlay</td><td>Multiply where <code>a ≤ 0.5</code>, Screen above</td><td>Classic contrast boost based on base luminance</td></tr>
-<tr><td>Soft Light</td><td><code>(1-2s)·a² + 2sa</code> (W3C)</td><td>Gentler contrast; good for texture layers</td></tr>
-<tr><td>Hard Light</td><td>Multiply/Screen conditional on <code>s</code></td><td>Overlay's cousin, conditioned on source instead</td></tr>
-<tr><td>Pin Light</td><td><code>max(a, 2s-1)</code> if <code>s&gt;0.5</code>, else <code>min(a, 2s)</code></td><td>Selective shadow/highlight replacement</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-overlay"></a>Overlay</td><td>\(2as\) where \(a \leq 0.5\), otherwise \(1 - 2(1-a)(1-s)\)</td><td>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</td></tr>
+<tr><td><a name="blend-soft-light"></a>Soft Light</td><td>\((1-2s)\,a^2 + 2s\,a\)</td><td>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</td></tr>
+<tr><td><a name="blend-hard-light"></a>Hard Light</td><td>\(2as\) where \(s \leq 0.5\), otherwise \(1 - 2(1-a)(1-s)\)</td><td>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</td></tr>
+<tr><td><a name="blend-vivid-light"></a>Vivid Light</td><td>\(\mathrm{clip}\left(1 - \dfrac{1-a}{\max(2s,\ \varepsilon)}\right)\) where \(s \leq 0.5\), otherwise \(\mathrm{clip}\left(\dfrac{a}{\max(2(1-s),\ \varepsilon)}\right)\)</td><td>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</td></tr>
+<tr><td><a name="blend-linear-light"></a>Linear Light</td><td>\(\mathrm{clip}(a + 2s - 1)\)</td><td>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</td></tr>
+<tr><td><a name="blend-pin-light"></a>Pin Light</td><td>\(\min(a,\ 2s)\) where \(s \leq 0.5\), otherwise \(\max(a,\ 2s-1)\)</td><td>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</td></tr>
 </table>
 
 <h3>Difference family (ideal for gradient modeling)</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Formula</th><th>Use for</th></tr>
-<tr><td>Difference</td><td><code>|a - s|</code></td><td>Alignment check, gradient reveal</td></tr>
-<tr><td>Difference (Squared)</td><td><code>(a - s)²</code></td><td>Weighted difference emphasizing larger offsets</td></tr>
-<tr><td>Exclusion</td><td><code>a + s - 2as</code></td><td>Softer Difference, less contrasty midtones</td></tr>
-<tr><td>Negation</td><td><code>1 - |1 - a - s|</code></td><td>"Bright difference" — equal pixels go white</td></tr>
-<tr><td>Subtract</td><td><code>clip(a - s)</code></td><td>Gradient / pedestal / synthetic-flat removal</td></tr>
-<tr><td>Divide</td><td><code>a/s</code></td><td>Flat-fielding, illumination correction</td></tr>
-<tr><td>Grain Extract</td><td><code>a - s + 0.5</code></td><td>Pull a gradient out as a mid-gray map for inspection</td></tr>
-<tr><td>Grain Merge</td><td><code>a + s - 0.5</code></td><td>Re-add an extracted gradient layer</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-difference"></a>Difference</td><td>\(\vert a - s \vert\)</td><td>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</td></tr>
+<tr><td><a name="blend-difference-squared"></a>Difference (Squared)</td><td>\((a - s)^2\)</td><td>Like Difference, but small differences sink toward black and large ones stand out.</td></tr>
+<tr><td><a name="blend-exclusion"></a>Exclusion</td><td>\(a + s - 2as\)</td><td>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</td></tr>
+<tr><td><a name="blend-negation"></a>Negation</td><td>\(1 - \vert 1 - a - s \vert\)</td><td>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</td></tr>
+<tr><td><a name="blend-subtract"></a>Subtract</td><td>\(\mathrm{clip}(a - s)\)</td><td>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</td></tr>
+<tr><td><a name="blend-divide"></a>Divide</td><td>\(\mathrm{clip}\left(\dfrac{a}{\max(s,\ \varepsilon)}\right)\)</td><td>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</td></tr>
+<tr><td><a name="blend-grain-extract"></a>Grain Extract</td><td>\(\mathrm{clip}(a - s + 0.5)\)</td><td>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</td></tr>
+<tr><td><a name="blend-grain-merge"></a>Grain Merge</td><td>\(\mathrm{clip}(a + s - 0.5)\)</td><td>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</td></tr>
 </table>
 
 <div class="science">
@@ -152,23 +165,23 @@ p { margin: 6px 0; }
 </div>
 
 <h3>Average family</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Formula</th><th>Use for</th></tr>
-<tr><td>Average</td><td><code>(a + s)/2</code></td><td>Simple 2-image mean (fixed opacity)</td></tr>
-<tr><td>Geometric Mean</td><td><code>√(a·s)</code></td><td>Sits between Multiply and Average; preserves zeros</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-average"></a>Average</td><td>\(\dfrac{a+s}{2}\)</td><td>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</td></tr>
+<tr><td><a name="blend-geometric-mean"></a>Geometric Mean</td><td>\(\sqrt{a\,s}\)</td><td>The square root of the product: between Multiply and Average, and black wherever either is black.</td></tr>
 </table>
 
 <h3>Luminance-aware modes</h3>
-<table class="mode-table">
-<tr><th>Mode</th><th>Behavior</th><th>Use for</th></tr>
-<tr><td>Luminosity</td><td>Keep base's color, use source's luminance</td><td>LRGB combination: swap in a sharper L</td></tr>
-<tr><td>Color</td><td>Keep base's luminance, use source's color</td><td>Chromatic overlays: paint color onto a mono master</td></tr>
-<tr><td>Sigmoid</td><td>Luma-weighted blend; <code>w = 1/(1+exp(-k(Y-c)))</code></td><td>Blend only where base is bright (bright-area overlays)</td></tr>
+<table class="mode-table" width="100%">
+<tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
+<tr><td><a name="blend-luminosity"></a>Luminosity</td><td>\(\mathrm{clip}\left(\dfrac{(a+p)(Y_s+p)}{Y_a+p} - p\right),\ \ p = 0.05\)</td><td>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</td></tr>
+<tr><td><a name="blend-color"></a>Color</td><td>\(\mathrm{clip}\left(s\,\dfrac{Y_a}{\max(Y_s,\ \varepsilon)}\right)\)</td><td>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</td></tr>
+<tr><td><a name="blend-sigmoid"></a>Sigmoid</td><td>\((1-w)\,a + w\,s,\ \ w = \dfrac{1}{1+e^{-k\,(Y_a-c)}}\)</td><td>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</td></tr>
 </table>
 
-<p>The <b>Luminosity</b> mode uses the full <code>luminancerecombine</code> pipeline (same as SASpro's Luminance Recombine tool) so highlight soft-knee and other refinements are available. The <b>Color</b> mode is its inverse: it rescales the source channels by the ratio of base luma to source luma, preserving the base's brightness distribution while replacing its hue and saturation.</p>
+<p><b>Luminosity</b> is SASpro's Luminance Recombine (the same code as the Luminance Recombine tool, Rec. 709 weights): both images are lifted by a 5 % pedestal before the ratio is taken and the lift is removed after, which keeps the hue of near-black pixels from swinging (§13.6). <b>Color</b> is its mirror: it scales the layer's channels by the ratio of the luminance below to the layer's own, so the brightness below stays and its hue and saturation are replaced.</p>
 
-<p><b>Sigmoid</b> is unique: the blend weight is a logistic function of the <i>base's</i> luminance, with user-controlled center and strength. At center = 0.5, strength = 10 (defaults), dark base pixels keep mostly the base, bright base pixels transition smoothly to the source. Great for pasting bright stars from a short-exposure frame onto a long-exposure stack — the sharp stars replace the bloated ones only where the base is bright.</p>
+<p><b>Sigmoid</b> is the only mode whose weight comes from the image below rather than from the layer. At the defaults (Center 0.5, Strength 10) the layer's share is 5 % where the image below has luminance 0.2, 50 % at 0.5 and 95 % at 0.8 (§13.5). Great for pasting bright stars from a short-exposure frame onto a long-exposure stack: the sharp stars replace the bloated ones only where the image below is bright.</p>
 
 <h2>7. Transforms</h2>
 <p>Select a layer and click <b>Transform…</b> in the layer card (or right-click the row → Transform…). The preview window opens with a box around the layer, handles on its corners and edges, and a round handle above its top edge. The composite updates as you drag.</p>
@@ -186,7 +199,7 @@ p { margin: 6px 0; }
 <p>The transform applies to both the layer pixels <i>and</i> the layer's mask (if any), so a rotated galaxy stays masked correctly. The identity transform (no translation, no rotation, scale = 1,1) is detected automatically and skipped entirely — no warp pass runs when the transform is a no-op, which is the common case for most layers and keeps composites fast.</p>
 
 <h2>8. Fast preview vs full-resolution composite</h2>
-<p>WIMI composites run in two tiers (both debounced to coalesce rapid changes):</p>
+<p>Layer composites run in two tiers (both debounced to coalesce rapid changes):</p>
 <ul>
 <li><b>Fast preview</b> — 80 ms after your last change, SASpro runs a <i>downsampled</i> composite on the GUI thread at the current preview-window pixel size (plus some padding, minimum 512 px on the longest side). This appears almost instantly even for 64-megapixel inputs. The preview label shows "Fast composite ready — rendering full resolution…".</li>
 <li><b>Full-resolution composite</b> — 350 ms after your last change, SASpro kicks off the same composite at native resolution on a background worker thread. When it finishes, the full-res result replaces the fast preview seamlessly. The label shows "Composite ready — N px".</li>
@@ -217,7 +230,7 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Starless + star layer compositing.</b> Load a starless version and the original. Drag starless onto the original as a layer. Set mode to <b>Screen</b> at 100% to re-add stars from the original (or <b>Pin Light</b> for selective replacement). Push to View.
+<b>Starless + star layer compositing.</b> Load the starless image and the stars-only image from star removal. Select the starless view and drag the stars-only view in as a layer. Set its mode to <b>Screen</b> at 100% to put the stars back (<b>Add</b> if they were extracted in additive mode), and lower the opacity to tone them down. Push to View.
 </div>
 
 <div class="workflow">
@@ -248,7 +261,7 @@ p { margin: 6px 0; }
 <div class="credit">
 Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite</a>.<br><br>
 
-<b>Blend modes.</b> Standard formulas follow the W3C Compositing &amp; Blending Level 1 specification and the PhotoShop blend-mode conventions as documented across the color-math literature. The Soft Light formula uses the W3C simple form. Relativistic Addition is adapted from the velocity-composition rule in special relativity. Luminosity mode delegates to the SASpro Luminance Recombine pipeline (Rec. 709 luma with highlight soft-knee support).<br><br>
+<b>Blend modes.</b> Standard formulas follow the W3C Compositing &amp; Blending Level 1 specification and the Photoshop blend-mode conventions as documented across the color-math literature. Soft Light uses Pegtop's formula, which equals the W3C and Photoshop Soft Light for s &le; 0.5 and stays smooth above it without their square root. Relativistic Addition is adapted from the velocity-composition rule in special relativity. Luminosity delegates to SASpro's Luminance Recombine (Rec. 709 luminance with a 5 % pedestal).<br><br>
 
 <b>Midtones transfer function.</b> PixInsight-equivalent MTF: <code>M(x; m) = ((m-1)x) / ((2m-1)x - m)</code> with the boundary cases <code>M(0) = 0</code>, <code>M(m) = 0.5</code>, <code>M(1) = 1</code>.<br><br>
 
@@ -277,45 +290,35 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <div class="matheq-hero">Y = 0.2126\,R + 0.7152\,G + 0.0722\,B</div>
 <p>Clamped to [0, 1] after weighting. Chosen because it matches the sRGB gamut primaries most users' calibrated monitors are displaying, so the perceived luma matches what you see on screen.</p>
 
-<h3>13.4. The 30 blend-mode formulas</h3>
-<p>Each mode operates per-channel on base <code>a</code> and source <code>s</code>, both in [0, 1]. The exact implementations:</p>
-
-<div class="matheq">\mathrm{Multiply}: a \cdot s</div>
-<div class="matheq">\mathrm{Screen}: 1 - (1 - a)(1 - s)</div>
-<div class="matheq">\mathrm{Overlay}: a \leq 0.5 \Rightarrow 2as,\quad a > 0.5 \Rightarrow 1 - 2(1-a)(1-s)</div>
-<div class="matheq">\mathrm{Soft\ Light}: (1 - 2s) \cdot a^2 + 2 \cdot s \cdot a</div>
-<div class="matheq">\mathrm{Hard\ Light}: s \leq 0.5 \Rightarrow 2as,\quad s > 0.5 \Rightarrow 1 - 2(1-a)(1-s)</div>
-<div class="matheq">\mathrm{Color\ Dodge}: \mathrm{clip}(a / (1 - s),\; 0,\; 1)</div>
-<div class="matheq">\mathrm{Color\ Burn}: 1 - (1 - a) / s</div>
-<div class="matheq">\mathrm{Pin\ Light}: s > 0.5 \Rightarrow \max(a,\, 2s - 1),\quad s \leq 0.5 \Rightarrow \min(a,\, 2s)</div>
-<div class="matheq">\mathrm{Relativistic}: (a + s) / (1 + a \cdot s)</div>
-<div class="matheq">\mathrm{Grain\ Extract}: a - s + 0.5</div>
-<div class="matheq">\mathrm{Grain\ Merge}: a + s - 0.5</div>
-<div class="matheq">\mathrm{Negation}: 1 - |1 - a - s|</div>
-<div class="matheq">\mathrm{Difference}: |a - s|</div>
-<div class="matheq">\mathrm{Exclusion}: a + s - 2as</div>
-<div class="matheq">\mathrm{Geometric\ Mean}: \sqrt{a \cdot s}</div>
-<div class="matheq">\mathrm{Divide}: a / \max(s,\, \varepsilon)</div>
-<div class="matheq">\mathrm{Subtract}: \mathrm{clip}(a - s,\; 0,\; 1)</div>
-<div class="matheq">\mathrm{Lighter\ Color}: Y_s \geq Y_a \Rightarrow s,\; \mathrm{else}\; a</div>
-
-<p>All division operations use <code>ε = 1e-6</code> in the denominator to guard against division by zero. All results are clipped to [0, 1] where the formula could otherwise overshoot (Color Dodge/Burn, Add, Linear Burn, Linear Light, Vivid Light, Divide). Difference and Subtract naturally stay in range; Multiply, Screen, Soft Light, and Relativistic Addition are provably bounded in [0, 1] for inputs in [0, 1] and don't need explicit clipping.</p>
+<h3>13.4. Range, clipping and division guards</h3>
+<p>§6 gives the equation of every mode exactly as the code computes it. Every input is clamped to [0, 1] on the way in (integer images are divided by their maximum), so a and s are always in [0, 1], and these notes follow from that:</p>
+<ul>
+<li><b>Clipped</b> — Color Burn, Linear Burn, Color Dodge, Add, Vivid Light, Linear Light, Subtract, Divide, Grain Extract, Grain Merge, Luminosity and Color can leave [0, 1], so their result is clamped.</li>
+<li><b>In range by construction</b> — Normal, Multiply, Screen, Overlay, Hard Light, Pin Light, Lighten, Darken, Lighter Color, Darker Color, Difference, Difference (Squared), Exclusion, Negation, Average, Geometric Mean, Relativistic Addition and Sigmoid (a weighted mean of a and s) cannot leave [0, 1]. Soft Light can't either:</li>
+</ul>
+<div class="matheq">(1-2s)\,a^2 + 2s\,a = a^2 + 2s\,(a - a^2) \in [\,a^2,\ 2a - a^2\,] \subseteq [0,\ 1]</div>
+<ul>
+<li><b>Division guards</b> — Color Dodge, Color Burn, Vivid Light, Divide and Color put ε = 10<sup>−6</sup> under their divisions, as written in §6. A white layer pixel in Color Dodge or Vivid Light, or a black one in Color Burn, Vivid Light or Divide, therefore drives the result to the clip instead of to infinity: white for Dodge, Divide and Vivid Light's bright end, black for Burn and Vivid Light's dark end. The exception is where a is already at the other end (0 for white results, 1 for black ones), which stays put. Relativistic Addition's denominator is never below 1, so it needs no guard.</li>
+<li><b>Precision</b> — the whole composite is computed in float32.</li>
+</ul>
 
 <h3>13.5. Sigmoid blend</h3>
-<p>Unique among the modes because the blend weight depends on the <i>base's</i> luminance:</p>
-<div class="matheq-hero">w(Y) = 1 / (1 + \exp(-k \cdot (Y - c)))</div>
-<div class="matheq-hero">\mathrm{Sigmoid}: (1 - w) \cdot a + w \cdot s</div>
-<p>Y is the Rec. 709 luminance of the base, c is the center (default 0.5), k is the strength (default 10). At the default, dark base pixels (Y &lt; 0.3) stay essentially 100% base; bright base pixels (Y &gt; 0.7) transition to essentially 100% source. The strength parameter controls how sharp the transition band is — small k gives a wide ramp, large k gives a nearly-binary mask.</p>
+<p>The blend weight depends on the luminance of the image <i>below</i>, not on the layer:</p>
+<div class="matheq-hero">w = \dfrac{1}{1 + e^{-k\,(Y_a - c)}}</div>
+<div class="matheq-hero">B(a,\ s) = (1 - w)\,a + w\,s</div>
+<p><i>Y</i><sub>a</sub> is the Rec. 709 luminance of the image below, c is <b>Center</b> (default 0.5) and k is <b>Strength</b> (default 10). The same w applies to all three channels. At the defaults w is 0.05 at <i>Y</i><sub>a</sub> = 0.2, 0.5 at <i>Y</i><sub>a</sub> = 0.5 and 0.95 at <i>Y</i><sub>a</sub> = 0.8. Strength sets the width of the switch: w goes from 0.12 to 0.88 over a luminance span of 4/k, so k = 2 gives a gentle ramp across the whole range and k = 50 a near-binary switch at c.</p>
 
 <h3>13.6. Luminosity and Color (chrominance swap)</h3>
-<p>Luminosity delegates to the full SASpro <code>luminancerecombine</code> pipeline (compute Y_src with Rec. 709, then <code>recombine_luminance_linear_scale</code> keeps the base's chrominance). Color is the mirror operation implemented inline:</p>
-<div class="matheq-hero">\mathrm{Color}: s \cdot (Y_a / Y_s)</div>
-<p>This rescales every source channel by the ratio of base luma to source luma, which preserves the base's brightness distribution while replacing its hue and saturation with the source's.</p>
+<p>Luminosity is Luminance Recombine (<code>recombine_luminance_linear_scale</code>, Rec. 709 weights, highlight soft-knee off). Both images are lifted by a pedestal p = 0.05 and rescaled, x → (x + p)/(1 + p), the lifted image below is scaled per pixel by the ratio of the lifted luminances, and the lift is removed. Written out, with the guard in the denominator:</p>
+<div class="matheq-hero">B_c = \mathrm{clip}\left(\dfrac{(a_c + p)(Y_s + p)}{Y_a + p + (1 + p)\,\varepsilon} - p\right),\quad c \in \{R, G, B\}</div>
+<p>Apart from ε, the luminance of the result before the clip is exactly <i>Y</i><sub>s</sub> (the Rec. 709 weights sum to 1). Without the pedestal a nearly black pixel would be scaled by a huge ratio, and its noise (whichever channel happens to be a little higher) would become a strongly saturated color; with it, the ratio is taken against at least p, so near-black pixels stay close to neutral. Color is the mirror operation, without a pedestal:</p>
+<div class="matheq-hero">B = \mathrm{clip}\left(s\,\dfrac{Y_a}{\max(Y_s,\ \varepsilon)}\right)</div>
+<p>This scales every channel of the layer by the ratio of the luminance below to its own, which keeps the brightness of the image below and replaces its hue and saturation with the layer's.</p>
 
 <h3>13.7. Alpha composition with mask</h3>
-<p>After the blend mode produces a candidate pixel, SASpro combines it with the base using layer opacity (and mask if present):</p>
+<p>Layers are applied from the bottom of the list up, so for each layer a is the result of everything under it. After the blend mode produces its pixel B(a, s), SASpro mixes it with a using the layer's opacity (and mask if present):</p>
 <div class="matheq-hero">\alpha_{\mathrm{map}} = \mathrm{clip}(\mathrm{opacity} \cdot M,\; 0,\; 1)</div>
-<div class="matheq-hero">\mathrm{out} = (1 - \alpha_{\mathrm{map}}) \cdot \mathrm{base} + \alpha_{\mathrm{map}} \cdot \mathrm{blended}</div>
+<div class="matheq-hero">\mathrm{out} = (1 - \alpha_{\mathrm{map}}) \cdot a + \alpha_{\mathrm{map}} \cdot B(a,\ s)</div>
 <p>With no mask, M = 1 everywhere and alpha_map degenerates to the scalar opacity. When Invert is on, M becomes 1 − M before the opacity multiplication.</p>
 
 <h3>13.8. Affine transform math</h3>

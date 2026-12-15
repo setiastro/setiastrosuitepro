@@ -24,6 +24,8 @@ from typing import Optional
 
 import numpy as np
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from PyQt6.QtCore import Qt, QThread, QTimer, QSettings, pyqtSignal, QCoreApplication
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (

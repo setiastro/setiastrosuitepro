@@ -1,5 +1,7 @@
 #saspro/fx_module.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import colorsys
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
@@ -18,6 +20,7 @@ try:
 except Exception:
     cv2 = None
 
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
@@ -833,30 +836,44 @@ class FXDialog(QDialog):
         # ── right: preview ────────────────────────────────────────────────────
         right = QVBoxLayout()
 
-        zoom_row = QHBoxLayout()
-        for label, slot, tip in (("–", self._zoom_out, self.tr("Zoom out (Ctrl+mouse wheel also zooms).")),
-                                 ("+", self._zoom_in, self.tr("Zoom in (Ctrl+mouse wheel also zooms).")),
-                                 ("Fit", self._fit, self.tr("Fit the whole preview in the window."))):
-            b = QPushButton(label)
-            b.setFixedWidth(44)
-            b.setToolTip(tip)
-            b.clicked.connect(slot)
-            zoom_row.addWidget(b)
-        zoom_row.addStretch(1)
-        right.addLayout(zoom_row)
-
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        self.scroll.setToolTip(self.tr(
-            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor."))
+        self.scroll.setToolTip(compare_hint(self.tr(
+            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor.")))
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.preview_lbl)
+        self._comparison = CachedComparison(
+            self, self.scroll, lambda: self._pix_original,
+            lambda: self._show_pixmap(self._comparison.result),
+            source_key=lambda: (self._pix_original,),
+            can_compare=lambda: (self._pix_processed is not None
+                                 and self._pix_original is not None
+                                 and not self._showing_original),
+            surfaces=(self.preview_lbl,))
         right.addWidget(self.scroll, 1)
 
         root.addLayout(right, 1)
         self.resize(1050, 620)
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_pix_original', None),
+                getattr(self.doc, 'image', None),
+            )
+
+        self.zoom_bar = PreviewZoomBar(
+            self,
+            self.scroll.viewport(),
+            zoom_in=self._zoom_in,
+            zoom_out=self._zoom_out,
+            actual=lambda: self._set_zoom(1.0 / ratio()),
+            fit=self._fit,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
+        right.insertWidget(1, self.zoom_bar)
 
     # ── effect selection / dynamic controls ───────────────────────────────────
 
@@ -1051,6 +1068,7 @@ class FXDialog(QDialog):
             QTimer.singleShot(0, self._fit)
 
     def _show_pixmap(self, pix: QPixmap):
+        pix = self._comparison.image(pix)
         scaled = pix.scaled(
             pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
@@ -1169,6 +1187,7 @@ class FXDialog(QDialog):
             return
         if doc is self.doc:
             return
+        self._comparison.invalidate()
         self.doc = doc
         title = doc.display_name() if hasattr(doc, "display_name") else self.tr("Image")
         self.setWindowTitle(self.tr("FX — {0}").format(title))
@@ -1194,7 +1213,11 @@ class FXDialog(QDialog):
 
     def _set_zoom(self, z: float, anchor: QPointF | None = None):
         old_zoom = self._zoom
-        self._zoom = max(0.05, min(z, 5.0))
+        ratio = preview_ratio(
+            self._pix_original,
+            getattr(self.doc, 'image', None),
+        )
+        self._zoom = max(1e-6, min(z, 8.0 / ratio))
 
         pix = (self._pix_original if self._showing_original
                else self._pix_processed)
@@ -1231,13 +1254,12 @@ class FXDialog(QDialog):
             return
         vp = self.scroll.viewport().size()
         s  = min(vp.width() / pix.width(), vp.height() / pix.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(max(1e-6, s))
 
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
             t = ev.type()
-            if (t == QEvent.Type.Wheel
-                    and ev.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            if t == QEvent.Type.Wheel and is_image_zoom_wheel(ev):
                 factor = 1.25 if ev.angleDelta().y() > 0 else 0.8
                 self._set_zoom(self._zoom * factor,
                                anchor=ev.position())

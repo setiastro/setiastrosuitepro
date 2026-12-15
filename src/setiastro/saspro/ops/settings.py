@@ -149,27 +149,40 @@ class MinorBodyUpdateCheckWorker(QThread):
 
     def run(self):
         try:
-            from setiastro.saspro import minorbodycatalog as mbc
-            local_ver = ""
-            try:
-                lm = mbc.load_local_manifest(
-                    self.data_dir / mbc.DEFAULT_MANIFEST_BASENAME)
-                if lm is not None:
-                    local_ver = str(lm.version)
-            except Exception:
-                local_ver = ""
-
-            remote_ver = ""
-            try:
-                rm = mbc.fetch_remote_manifest(mbc.MANIFEST_URL)
-                remote_ver = str(rm.version)
-            except Exception:
-                remote_ver = ""
-
+            local_ver, remote_ver = minorbody_versions(self.data_dir)
             avail = bool(local_ver) and bool(remote_ver) and (remote_ver != local_ver)
             self.result.emit(avail, remote_ver, local_ver)
         except Exception:
             self.result.emit(False, "", "")
+
+
+def minorbody_versions(data_dir: Path) -> tuple[str, str]:
+    """
+    (installed version, published version) of the minor-body catalog in
+    data_dir, "" for one that can't be read. The published one is fetched
+    (the small manifest only) just when a catalog is installed: there is
+    nothing to compare otherwise. Never raises. Used by the Preferences badge
+    above and Help > Check for Updates (gui/data_updates.py).
+    """
+    try:
+        from setiastro.saspro import minorbodycatalog as mbc
+    except Exception:
+        return "", ""
+    local_ver = ""
+    try:
+        lm = mbc.load_local_manifest(Path(data_dir) / mbc.DEFAULT_MANIFEST_BASENAME)
+        if lm is not None:
+            local_ver = str(lm.version)
+    except Exception:
+        local_ver = ""
+    if not local_ver:
+        return "", ""
+    remote_ver = ""
+    try:
+        remote_ver = str(mbc.fetch_remote_manifest(mbc.MANIFEST_URL).version)
+    except Exception:
+        remote_ver = ""
+    return local_ver, remote_ver
 
 
 class SettingsDialog(QDialog):
@@ -2666,9 +2679,23 @@ class SettingsDialog(QDialog):
             except Exception:
                 pass
 
+            # A CPU build that has to become a GPU build is swapped as SASpro
+            # restarts (runtime_torch.request_torch_swap).
+            swap = False
             if ok:
+                try:
+                    from setiastro.saspro.runtime_torch import torch_swap_pending
+                    swap = torch_swap_pending()
+                except Exception:
+                    swap = False
+            swap_text = self.tr(
+                "SASpro has the CPU version of PyTorch, which can't use your graphics card. "
+                "It is replaced when SASpro restarts: the CPU version is removed as SASpro "
+                "starts, then the GPU version (about 2.5 GB) installs in the background. "
+                "Restart SASpro once more when that finishes.")
+            if ok and not swap:
                 QMessageBox.information(self, self.tr("Acceleration"), self.tr("✅ {0}").format(msg))
-            elif "Hardware Acceleration installed successfully" in msg:
+            elif swap or "Hardware Acceleration installed successfully" in msg:
                 # Fresh install succeeded but in-process import was skipped —
                 # this is expected on some Python 3.14 builds. Show as success.
                 main = self.parent()
@@ -2676,12 +2703,14 @@ class SettingsDialog(QDialog):
                     QMessageBox.information(
                         self,
                         self.tr("Acceleration"),
+                        swap_text if swap else
                         self.tr("✅ Hardware Acceleration installed successfully.\n\n"
                                 "Please restart SASpro to activate GPU acceleration.")
                     )
                     return
                 if ask_action(
                         self, self.tr("Acceleration"),
+                        swap_text if swap else
                         self.tr("✅ Hardware Acceleration installed successfully. It is "
                                 "used once SASpro restarts."), [
                             Action("restart", self.tr("Restart Now"), "recommended",

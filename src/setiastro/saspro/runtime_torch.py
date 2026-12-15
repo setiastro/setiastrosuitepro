@@ -2169,6 +2169,174 @@ def _fcache_clear(rt: Path) -> None:
         pass
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Swapping a CPU build for a GPU one
+# ──────────────────────────────────────────────────────────────────────────────
+# import_torch only installs when torch is missing, so a CPU build put in while
+# the graphics driver was down stayed after the driver was fixed. The running
+# SASpro has that build loaded (and Windows locks its DLLs), so it is never
+# replaced in place: Install/Repair asks for the swap (request_torch_swap), the
+# next start sets the old venv aside before anything loads it
+# (apply_pending_torch_swap), and the setup manager then installs the right
+# build in the background (take_swap_install). The models folder sits beside
+# the venv by default and is left alone.
+
+_SWAP_FILE = "replace_torch.json"
+
+
+def torch_build(torch) -> str:
+    """What a loaded torch was built for: cuda, rocm, xpu or cpu ('' for the
+    stub injected when torch is missing)."""
+    if str(getattr(torch, "__version__", "")) == "0.0.0+unavailable":
+        return ""
+    ver = getattr(torch, "version", None)
+    if getattr(ver, "hip", None):
+        return "rocm"
+    if getattr(ver, "cuda", None):
+        return "cuda"
+    if "+xpu" in str(getattr(torch, "__version__", "")):
+        return "xpu"
+    try:
+        if torch.xpu._is_compiled():
+            return "xpu"
+    except Exception:
+        pass
+    return "cpu"
+
+
+def torch_is_from_runtime(torch) -> bool:
+    """True when the loaded torch lives in SASpro's runtime, not in the Python
+    SASpro itself runs on (a source checkout with its own torch)."""
+    try:
+        here = Path(torch.__file__).resolve()
+        rt = _user_runtime_dir(status_cb=lambda *_: None).resolve()
+        return rt in here.parents
+    except Exception:
+        return False
+
+
+def _swap_path(rt: Path) -> Path:
+    return rt / _SWAP_FILE
+
+
+def _read_swap(rt: Path) -> dict | None:
+    try:
+        data = json.loads(_swap_path(rt).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _write_swap(rt: Path, data: dict) -> None:
+    p = _swap_path(rt)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+def request_torch_swap(backend: str, preferred: str, found: str, hw: str = "") -> None:
+    """Replace the runtime's PyTorch (`found`, a CPU build) with a `backend`
+    build, starting at the next start. `hw` is what the driver offered then
+    ("CUDA 12.8"); see swap_note."""
+    rt = _user_runtime_dir(status_cb=lambda *_: None)
+    _write_swap(rt, {"stage": "restart", "backend": backend,
+                     "preferred": preferred or "auto", "found": found, "hw": hw,
+                     "asked": time.strftime("%Y-%m-%d %H:%M:%S")})
+
+
+def swap_note() -> dict | None:
+    """The swap note: stage "restart" (asked for), "install" (old build set
+    aside at this start), "installed" (the new build was installed; kept so a
+    swap that ended on the CPU build again isn't repeated with the same
+    driver)."""
+    try:
+        return _read_swap(_user_runtime_dir(status_cb=lambda *_: None))
+    except Exception:
+        return None
+
+
+def clear_torch_swap() -> None:
+    """Forget a swap: nothing to replace (the build is right, or the user
+    chose CPU). A note at stage "install" belongs to this start's install and
+    stays."""
+    try:
+        rt = _user_runtime_dir(status_cb=lambda *_: None)
+        req = _read_swap(rt)
+        if req is not None and req.get("stage") != "install":
+            _swap_path(rt).unlink()
+    except Exception:
+        pass
+
+
+def torch_swap_pending() -> bool:
+    """A swap was asked for and waits for SASpro to restart."""
+    req = swap_note()
+    return bool(req) and req.get("stage") == "restart"
+
+
+def apply_pending_torch_swap(status_cb=print) -> None:
+    """At start, before anything imports torch: if a swap was asked for, move
+    the runtime venv aside (nothing has it loaded yet), so this start finds no
+    PyTorch, and leave the note for take_swap_install. Venvs set aside before
+    are deleted in the background. A venv that can't be moved yet (another
+    SASpro still running from it) is tried again on the next start."""
+    try:
+        rt = _user_runtime_dir(status_cb=lambda *_: None)
+    except Exception:
+        return
+    req = _read_swap(rt)
+    if req and req.get("stage") == "restart":
+        venv = rt / "venv"
+        if venv.exists():
+            aside = rt / f"venv.replaced-{time.strftime('%Y%m%d-%H%M%S')}"
+            try:
+                venv.rename(aside)
+            except OSError as e:
+                status_cb(f"[RT] PyTorch swap waits: could not set {venv} aside ({e}); "
+                          "trying again on the next start")
+                return
+        for p in (rt / "torch_installed.json", _cache_file(rt)):
+            try:
+                p.unlink()
+            except OSError:
+                pass
+        req["stage"] = "install"
+        try:
+            _write_swap(rt, req)
+        except OSError:
+            pass
+        status_cb(f"[RT] PyTorch swap: set the {req.get('found')} build aside; "
+                  f"the {req.get('backend')} build installs once SASpro is up")
+    try:
+        old = sorted(p for p in rt.glob("venv.replaced-*") if p.is_dir())
+    except OSError:
+        old = []
+    if old:
+        import threading
+
+        def _delete():
+            for d in old:
+                shutil.rmtree(d, ignore_errors=True)
+
+        threading.Thread(target=_delete, name="saspro-old-torch-cleanup", daemon=True).start()
+
+
+def take_swap_install() -> str | None:
+    """After a start that set the old build aside: the Preferences backend to
+    install with, once (the note moves on to "installed"). None if there is
+    nothing to do."""
+    try:
+        rt = _user_runtime_dir(status_cb=lambda *_: None)
+        req = _read_swap(rt)
+        if not req or req.get("stage") != "install":
+            return None
+        req["stage"] = "installed"
+        _write_swap(rt, req)
+    except Exception:
+        return None
+    return str(req.get("preferred") or "auto")
+
+
 def import_torch(
     prefer_cuda: bool = True,
     prefer_xpu: bool = False,

@@ -26415,3 +26415,1086 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': 'يحمي القناع النشط للصورة البكسلات في كلٍّ من النتيجة بدون نجوم وصورة النجوم فقط الاختيارية. تُقص قيم الإدخال خارج [0, 1] قبل المعالجة.',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'فشل تطبيق القناع النشط:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': 'اكتمل. لم يُطبَّق القناع النشط: أعاد SyQon Studio صورة بحجم مختلف.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': 'الآن',
+        '+7 days': 'بعد 7 أيام',
+        '+30 days': 'بعد 30 يومًا',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': 'يضبط التاريخ والوقت على اللحظة الحالية في موقعك، وفق المنطقة الزمنية المحددة.',
+        'Set Date to 7 days from today. Time stays as it is.': 'يضبط التاريخ على 7 أيام من اليوم. يبقى الوقت كما هو.',
+        'Set Date to 30 days from today. Time stays as it is.': 'يضبط التاريخ على 30 يومًا من اليوم. يبقى الوقت كما هو.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Halo Blaster mode in Blemish Blaster (grm's PR #155 folded in as a mode): the HaloBlasterMode panel + 4 BlemishBlasterDialogPro strings.
+_ADDITIONS_2026_12_11_HALO_BLASTER = {
+    'HaloBlasterMode': {
+        'Live preview': 'معاينة حية',
+        'Show the correction in the preview.': 'إظهار التصحيح في المعاينة.',
+        'Hide ellipse': 'إخفاء القطع الناقص',
+        'Hide the ellipse and its handles to see the result unobstructed.': 'إخفاء القطع الناقص ومقابضه لرؤية النتيجة دون عوائق.',
+        'Clear marking': 'مسح التحديد',
+        'Remove the ellipse so a new halo can be marked.': 'إزالة القطع الناقص لتتمكن من تحديد هالة جديدة.',
+        'Halo': 'الهالة',
+        'Angle:': 'الزاوية:',
+        'Rotation of the ellipse, in degrees, clockwise on screen.': 'دوران القطع الناقص بالدرجات، في اتجاه عقارب الساعة على الشاشة.',
+        'Circle': 'دائرة',
+        'Keep the marking circular.': 'إبقاء التحديد دائريًا.',
+        'Auto fit': 'ملاءمة تلقائية',
+        'Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.': 'قياس الهالة تحت تحديد تقريبي وضبط الباقي: القطع الناقص، وموضع النجم وحجمه، والريش، والقوة، والدرجات المتوسطة. تُرفض النجوم القريبة والسدم بدلًا من ملاءمتها. وما لا يمكن قياسه بثقة يُترك كما هو ويُشرح سببه في لوحة «الرسائل».',
+        'Radial profile': 'المقطع الشعاعي',
+        'Mark a halo on the preview to measure it.': 'حدّد هالة على المعاينة لقياسها.',
+        'Measure to (x ellipse):': 'القياس حتى (× القطع الناقص):',
+        'How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.': 'المسافة التي تُقاس إليها الهالة، كمضاعف للقطع الناقص - وأقصى ما يمكن أن يصل إليه التصحيح. تؤخذ الخلفية من الشريط الخارجي، لذا ارفع القيمة عندما تُبقي الهالة المصححة حلقة خارجية خافتة: تلك الحلقة هي ذيل الهالة محسوبًا كخلفية.',
+        'Fit model': 'ملاءمة نموذج',
+        'Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.\n\nOn the plot, white is measured and green is what will be subtracted.': 'ملاءمة منحنى ناعم للقياس بدلًا من طرحه نقطةً بنقطة. لا يمكنه أن يترك حافة، ويصلح هالة حُدّدت بإحكام أضيق من أن يتسع لذيلها، ويمر تحت شعاع حيود النجم بدلًا من تتبعه.\n\nعلى الرسم البياني، الأبيض هو المقاس والأخضر هو ما سيُطرح.',
+        'Sharp rim': 'حافة حادة',
+        'Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.\n\nThe edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.\n\nNeeds Fit model.': 'السماح للمنحنى المُلاءَم بتتبع حافة خارجية حادة بدلًا من تدويرها. حدده عندما تُبقي الهالة المصححة حلقة داكنة رفيعة عند حدودها، مع حافة ساطعة خافتة داخلها مباشرة - وهو الزوج الذي لا يزيله أي إعداد لـ «القوة».\n\nيجب أن تكون الحافة أحدّ بشكل قابل للقياس مما يستطيع المنحنى رسمه أصلًا، وإلا فلن يغيّر هذا شيئًا على الإطلاق. التعليق أسفل الرسم البياني يوضح أيّ الحالتين.\n\nيتطلب تفعيل «ملاءمة نموذج».',
+        'Follow rim (azimuthal)': 'تتبّع الحافة (سمتي)',
+        'Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.': 'السماح للتصحيح بالتغير حول الهالة وكذلك نحو الخارج. استخدمه عندما تخرج الحلقة المصححة غير متساوية - أقواس أسطع في جانب واحد، أو محيط مضلّع ناتج عن البصريات. على هالة متجانسة لا يضيف إلا الضوضاء، ولهذا هو معطّل افتراضيًا.',
+        'Mask': 'القناع',
+        'Feathering (sigma):': 'الريش (سيجما):',
+        'How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.': 'مدى نعومة تلاشي حافة القناع، بالبكسل. ليس للهالة حافة حادة، فلا ينبغي أن تكون للقناع حافة حادة أيضًا - بضعة بالمئة من نصف قطر الهالة عادةً ما تذوب في الخلفية.',
+        'Show mask': 'إظهار القناع',
+        'Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.': 'حجب الصورة حيث يكون القناع صلبًا وإعادة إظهارها تدريجيًا عبر الحافة المتلاشية، ليمكن الحكم على التلاشي مقارنةً بالهالة الموجودة تحتها.',
+        'Profile mask': 'قناع المقطع',
+        'Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.\n\nThe midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.': 'تشكيل القناع من المقطع المقاس بدلًا من القطع الناقص، حتى تُمزج الهالة الحلقية أو المتموجة بالطريقة التي تتلاشى بها فعلًا.\n\nعندها يحدد توازن الدرجات المتوسطة الهامش بدلًا من القوة: ارفعه حتى يتوقف المنحنى الأخضر عن التسطح عند أعلى الرسم البياني.',
+        'Star protection': 'حماية النجوم',
+        'Model the star': 'نمذجة النجم',
+        'Fit the star at the marker and take it out of the measurement.': 'ملاءمة النجم عند العلامة وإخراجه من القياس.',
+        'Protect the star': 'حماية النجم',
+        'Leave a circular hole at the star marker, so the star is not darkened along with its halo.': 'ترك ثقب دائري عند علامة النجم، حتى لا يُعتَّم النجم مع هالته.',
+        'Radius:': 'نصف القطر:',
+        "How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.\n\nAuto fit sets it from the star's footprint.": 'مقدار ما يُحتفظ به من النجم، بالبكسل - الدائرة الكهرمانية. عند تفعيل «نمذجة النجم»، يُحتفظ بمعظم توهج النجم نفسه داخلها ويُزال معظمه خارجها، مع تلاشٍ سلس ليحافظ النجم على شكله - نصف قطر أصغر يترك نجمًا أصغر. وهو أيضًا أصغر مدى لنموذج النجم المُلاءَم. عند تفعيل «حماية النجم»، لا يُطرح أي شيء داخلها على الإطلاق.\n\n«ملاءمة تلقائية» تضبطه من بصمة النجم.',
+        'Feathering:': 'الريش:',
+        'How softly the protected circle fades in, in pixels. 0 gives a hard circle.': 'مدى نعومة تلاشي الدائرة المحمية، بالبكسل. 0 يعطي دائرة حادة.',
+        'Center': 'توسيط',
+        'Put the star back at the center of the ellipse.': 'إعادة النجم إلى مركز القطع الناقص.',
+        'Correction': 'التصحيح',
+        'Subtract model': 'طرح النموذج',
+        "Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.\n\nUnticked, the midtones blend is used.": 'إزالة سطوع الهالة نفسها بدلًا من التعتيم عبر قناع. يحتفظ السديم الموجود داخلها بسطوعه، ويحتفظ النجم بتدفقه، وتبقى السماء خارج النموذج دون مساس، لذا لا يمكن أن تظهر حلقات.\n\nعند إلغاء التحديد، يُستخدم مزج الدرجات المتوسطة.',
+        'Strength:': 'القوة:',
+        'Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.': 'نسبة الهالة المقاسة التي تُطرح؛ 1.0 تزيلها كلها. إذا بدت 1.0 خاطئة فالقياس خاطئ، وسيُظهر الرسم البياني ذلك. خفّضها مع نموذج مفرط الثقة؛ وارفعها قليلًا فوق 1 عندما تبقى حلقة خارجية خافتة.',
+        'Tail:': 'الذيل:',
+        "How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.\n\nLower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.": 'مقدار ما يُزال من ذيل الهالة الخارجي الخافت. 1 تزيل النموذج المقاس كله؛ والقيم الأقل تترك التوهج الناعم الذي تقع فيه الهالة - خارج القطع الناقص، وبالمستوى نفسه تحته - بينما يُزال جسم الهالة مع ذلك.\n\nخفّضها عندما يُعتم التصحيح دائرة واسعة حول الهالة، أو يترك شريطًا داكنًا خارجها مباشرة.',
+        'Reduce texture': 'تقليل الملمس',
+        "After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.\n\nDetails of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.": 'بعد طرح النموذج، تنعيم البنية المرقطة المتبقية داخل الهالة - حافة الشبح نفسه وبقعه، التي لا يستطيع نموذج ناعم إزالتها - حتى ملمس حلقة الخلفية.\n\nتُقلَّل التفاصيل من 4 إلى 32 بكسل؛ وتُترك حبيبات الضوضاء على مستوى البكسل وكل النجوم كما هي. ويُقلَّل معها السديم الحقيقي بهذا الحجم داخل الهالة، لذا اترك هذا الخيار معطّلًا حيث تقع الهالة على بنية تريد الاحتفاظ بها.',
+        'Texture:': 'الملمس:',
+        "How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.": 'مدى تقريب ملمس الهالة من ملمس حلقة الخلفية. 1 تطابقه؛ و0 تترك الملمس كما تركه الطرح. لا تنزل الخطوة أبدًا تحت ملمس الحلقة نفسها.',
+        'Midtones:': 'الدرجات المتوسطة:',
+        'How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.': 'مدى قوة تعتيم الهالة عبر القناع. 0.5 لا تغيّر شيئًا، والأعلى يُعتم.',
+        '⚡ Blast Halo': '⚡ إزالة الهالة',
+        'Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.': 'إزالة الهالة المحددة من الصورة العاملة كخطوة واحدة (يستعيدها «تراجع»)، ثم مسح التحديد للهالة التالية؛ وتُحفظ الإعدادات. «تطبيق على المستند» يكتب كل التغييرات إلى المستند.',
+        'Messages': 'الرسائل',
+        'Left:': 'اليسار:',
+        'Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.': 'الحافة اليسرى لمربع إحاطة الهالة، ببكسلات الصورة. قد تقع خارج الصورة: الهالة عند حافة الإطار تُقص ولا تُضغط.',
+        'Right:': 'اليمين:',
+        'Right edge of the halo bounding box, in image pixels.': 'الحافة اليمنى لمربع إحاطة الهالة، ببكسلات الصورة.',
+        'Top:': 'الأعلى:',
+        'Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.': 'الحافة العليا لمربع إحاطة الهالة، ببكسلات الصورة، مقيسة نزولًا من أعلى الصورة.',
+        'Bottom:': 'الأسفل:',
+        'Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.': 'الحافة السفلى لمربع إحاطة الهالة، ببكسلات الصورة، مقيسة نزولًا من أعلى الصورة.',
+        "Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": 'موضع النجم على المحور x للقطع الناقص، كنسبة من نصف المحور: 0 هو المركز، و1 الحافة. يدور مع القطع الناقص.',
+        "Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": 'موضع النجم على المحور y للقطع الناقص، كنسبة من نصف المحور: 0 هو المركز، و1 الحافة. يدور مع القطع الناقص.',
+        'Star X:': 'النجم X:',
+        'Star Y:': 'النجم Y:',
+        'white: measured excess · green: what will be subtracted': 'الأبيض: الفائض المقاس · الأخضر: ما سيُطرح',
+        'No halo marked.': 'لم تُحدَّد أي هالة.',
+        'Halo Blaster': 'Halo Blaster',
+        'Subtracting the model needs a measured halo.\n\nMark a halo and let the radial profile settle - the model is that measurement.': 'يتطلب طرح النموذج هالة مقاسة.\n\nحدّد هالة واترك المقطع الشعاعي يستقر - النموذج هو ذلك القياس.',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.\n\nMark a halo, let the radial profile settle, and move the midtones slider.': 'يتطلب قناع المقطع مقطعًا مقاسًا وتوازن درجات متوسطة غير 0.5.\n\nحدّد هالة، واترك المقطع الشعاعي يستقر، وحرّك منزلق الدرجات المتوسطة.',
+        'white: measured excess · green: profile mask': 'الأبيض: الفائض المقاس · الأخضر: قناع المقطع',
+        'white: measured excess · green: feathered ellipse mask': 'الأبيض: الفائض المقاس · الأخضر: قناع القطع الناقص مع الريش',
+        'computing…': 'جارٍ الحساب…',
+        'not reduced': 'لم يُقلَّل',
+        'Failed to blast the halo:\n{0}': 'فشلت إزالة الهالة:\n{0}',
+        'from {0:.1f}x the background': 'من {0:.1f}× مستوى الخلفية',
+    },
+    'BlemishBlasterDialogPro': {
+        'Halo Blaster': 'Halo Blaster',
+        'Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.': 'إزالة هالة نجم أو شبح انعكاس: اسحب قطعًا ناقصًا حولها على المعاينة. تُقاس الهالة في حلقات ويُطرح نموذج لها: تحقق منه بـ «معاينة حية»، ثم انقر «إزالة الهالة».',
+        'Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.': 'التراجع عن آخر معالجة أو خط أو تمريرة أشرطة أو هالة أو ضربة ممحاة في هذه النافذة (Ctrl+Z). حتى 20 خطوة.',
+        'On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.': 'على المعاينة: اسحب قطعًا ناقصًا حول هالة. اسحب المقابض المربعة لتغيير حجمه وتدويره (Shift يحافظ على الزاوية)، والعلامة الكهرمانية لتحريك النجم، وداخل القطع الناقص لتحريكه. العجلة للتكبير؛ اضغط مع الاستمرار على Space واسحب للتحريك.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (إزالة النجوم)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': 'توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها). تُعرض إعدادات الوضع المختار فقط.',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': 'التوضيح وإزالة الضوضاء والدقة الفائقة وإزالة النجوم للصورة النشطة.',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': 'إزالة النجوم من الصورة النشطة باستخدام Dark Star (تتبع هذه النافذة نافذة الصورة التي تنقرها). تستبدل النتيجة الصورة (يعيدها «تراجع»)، ويقصر القناع النشط التغيير على مناطقه البيضاء. لا يمكن إلغاء تشغيل Dark Star بعد بدئه.',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': 'طريقة حساب صورة النجوم فقط؛ والنتيجة الخالية من النجوم هي نفسها في الحالتين. unscreen: لإعادة النجوم بدمج Screen. additive: الأصلية ناقص الخالية من النجوم، لإعادتها بدمج Add.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'ذكاء اصطناعي أحادي لكل قناة: النموذج الأحادي على R وG وB (ثلاث تمريرات، الأبطأ). هجين: سطوع النموذج الأحادي مع لون النموذج اللوني (تمريرتان). ذكاء اصطناعي للون فقط: النموذج اللوني مرة واحدة (الأسرع).',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'حجم البلاطات بالبكسل التي يعالجها النموذج في كل مرة. أكبر = حدود فاصلة أقل. الافتراضي 1024 (512 مع DirectML، الذي يستخدم 256 كحد أقصى أيًا كانت القيمة المضبوطة).',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': 'مقدار تداخل البلاطات المتجاورة، كنسبة مئوية من «حجم القطعة». الأعلى يخفي الدرزات أفضل لكنه أبطأ. الافتراضي 12.5%.',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': 'حد معكوس بالبكسل يُضاف حول الصورة قبل المعالجة ويُقص بعدها، فتُزال النجوم عند الحواف بشكل نظيف. الافتراضي 64.',
+        'Star Removal Mode:': 'وضع إزالة النجوم:',
+        'Processing Path:': 'مسار المعالجة:',
+        'Mono AI per channel': 'ذكاء اصطناعي أحادي لكل قناة',
+        'Hybrid Luma + Color (best balance)': 'النصوع الهجين + اللون (أفضل توازن)',
+        'Color AI only': 'ذكاء اصطناعي للون فقط',
+        'Show Extracted Stars': 'إظهار النجوم المستخرجة',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': 'يفتح أيضاً النجوم المُزالة كصورة جديدة (ينتهي اسمها بـ _stars)، لإعادتها لاحقاً عبر «إضافة نجوم».',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': 'يعالج بلاطات أقل في كل مرة. أبطأ، لكنه يستخدم ذاكرة GPU أقل؛ فعّله إذا فشل التشغيل بخطأ GPU أو نفاد الذاكرة.',
+        'Chunk Size (power of two):': 'حجم الكتلة (قوة للعدد اثنين):',
+        'Overlap (%):': 'التداخل (%):',
+        'Edge Padding:': 'حشوة الحواف:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': 'اسحب إلى مساحة العمل لإنشاء اختصار لإزالة النجوم (DarkStar) بهذه الإعدادات بالضبط.\nأفلت مباشرة على صورة لتطبيقها دون واجهة.',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'اختر أداة:\n• يحتاج SyQon Starless إلى نموذج SyQon أو برنامج SyQon المستقل (يُعدّ كلاهما من نافذته).\n• يحتاج StarNet إلى برنامج StarNet المنفصل.\n• يستخدم CosmicClarity Dark Star نماذج الذكاء الاصطناعي الخاصة بـ SASpro، وهو أيضًا وضع من أوضاع Cosmic Clarity.\n• يحتاج StarXTerminator إلى برنامج rc-astro من RC-Astro، ويفتح أدوات RC-Astro على تبويب StarXTerminator.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 هل تريد معرفة اختصارات لوحة المفاتيح؟ توجد ورقة مرجعية كاملة ضمن قائمة المساعدة.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 تعرض الورقة المرجعية للأيقونات ضمن قائمة المساعدة كل أيقونة في شريط الأدوات مع وظيفتها بلمحة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': 'تغطي الطبقة ما تحتها. تحدد العتامة والقناع مقدار ما يظهر منها.',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': 'يُغمق. الأبيض في الطبقة لا يغيّر شيئًا؛ والأسود يجعل النتيجة سوداء. للطبقات المُغمِّقة ولتطبيق قناع النجوم.',
+        'Keeps the darker of the two, channel by channel.': 'يحتفظ بالأغمق بين الاثنين، لكل قناة على حدة.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'يحتفظ بالبكسل الكامل (القنوات الثلاث جميعها) ذي النصوع الأدنى، لذا لا تُخلط الألوان أبدًا.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': 'يُغمق ويزيد التباين: كلما كانت الطبقة أغمق، اشتد حرقها للصورة التي تحتها. يعمّق الظلال؛ وسرعان ما يُقص إلى الأسود.',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': 'يفتّح. الأسود في الطبقة لا يغيّر شيئًا؛ والأبيض يجعل النتيجة بيضاء. لا يسبب قصًا أبدًا. الطريقة المعتادة لإعادة طبقة النجوم فقط إلى صورة بدون نجوم.',
+        'Keeps the brighter of the two, channel by channel.': 'يحتفظ بالأسطع بين الاثنين، لكل قناة على حدة.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'يحتفظ بالبكسل الكامل (القنوات الثلاث جميعها) ذي النصوع الأعلى، لذا لا تُخلط الألوان أبدًا.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': 'يفتّح بقوة: كلما كانت الطبقة أسطع، ازداد رفعها للصورة التي تحتها. وسرعان ما يُقص إلى الأبيض؛ لتعزيز الإضاءات العالية.',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': 'يجمع الاثنين. أي قيمة فوق 1 تُقص إلى الأبيض؛ وRelativistic Addition يتجنب ذلك.',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'يجمع الاثنين دون قص: يقترب المجموع من 1 لكنه لا يتجاوزه أبدًا. لإضافة Hα أو إشارة أخرى فوق الصورة دون احتراق النوى.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': 'يزيد التباين بتوجيه من الصورة التي تحتها: يُطبَّق Multiply على نصفها الداكن وScreen على نصفها الساطع. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا.',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': 'نسخة ألطف من Overlay: قيم الطبقة فوق 0.5 تفتّح، وتحت 0.5 تُغمق، و0.5 لا تغيّر شيئًا. لطبقات الملمس والتباين.',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Overlay بتوجيه من الطبقة بدلًا من الصورة التي تحتها: نصفها الداكن يعمل بـ Multiply، ونصفها الساطع بـ Screen. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'الأجزاء الداكنة من الطبقة تحل محل البكسلات الأسطع تحتها، والأجزاء الساطعة تحل محل الأغمق، والرمادي المتوسط لا يغيّر شيئًا. للاستبدال الانتقائي للظلال أو الإضاءات العالية.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': 'مقدار الفرق بين الاثنين؛ وحيث يتطابقان تكون النتيجة سوداء. للتحقق من المحاذاة وكشف التدرجات.',
+        'Like Difference, but small differences sink toward black and large ones stand out.': 'مثل Difference، لكن الفروق الصغيرة تهبط نحو الأسود والكبيرة تبرز.',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': 'نسخة ألطف وأقل تباينًا من Difference. الطبقة السوداء لا تغيّر شيئًا؛ والطبقة البيضاء تعكس ما تحتها.',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': 'أبيض حيث يبلغ مجموع الاثنين 1، ويزداد قتامة كلما ابتعد مجموعهما عن 1. الطبقة السوداء لا تغيّر شيئًا.',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'يطرح الطبقة؛ أي قيمة تحت 0 تُقص إلى الأسود. لإزالة تدرج جمعي أو مستوى قاعدي (pedestal).',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': 'يقسم على الطبقة؛ أي قيمة فوق 1 تُقص إلى الأبيض. لتسطيح المجال (flat-fielding) وتصحيح الإضاءة غير المتجانسة.',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'الفرق، متمركزًا حول الرمادي المتوسط: يُظهر ما تطرحه الطبقة. لاستخراج تدرج كخريطة لفحصها.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'يضيف الطبقة حول الرمادي المتوسط، مما يُلغي أثر Grain Extract. لإعادة طبقة مستخرَجة.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': 'متوسط الاثنين. عند عتامة 100 % يكون مطابقًا لـ Normal عند 50 %.',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': 'الجذر التربيعي لحاصل ضربهما: بين Multiply وAverage، وأسود حيثما كان أيٌّ منهما أسود.',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'يحتفظ باللون الذي تحتها ويأخذ نصوع هذه الطبقة: كل قناة من a، بعد رفعها بمقدار p، تُحجَّم بالمعامل نفسه، فيصبح نصوع البكسل هو نصوع الطبقة. لـ LRGB: ضع L أكثر حدة على صورة ملونة.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": 'يحتفظ بالنصوع الذي تحتها ويأخذ لون هذه الطبقة: تُحجَّم الطبقة إلى نصوع الصورة التي تحتها. لتلوين صورة أحادية.',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': 'يمزج حسب السطوع الذي تحتها: الأجزاء الداكنة تحتفظ بالصورة التي تحتها، والأجزاء الساطعة تأخذ الطبقة، مع انتقال سلس على شكل S عند المركز (c)؛ وتحدد القوة (k) مدى حدته. لوضع نوى نجوم التعريض القصير فوق النوى المتضخمة.',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = الصورة التي تحت هذه الطبقة، s = هذه الطبقة، وكل قناة من 0 إلى 1. Y = النصوع، ε = 0.000001، وclip يُبقي النتيجة بين 0 و1.',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': 'فتح صفحة المساعدة على وضع المزج هذا: معادلته وما يفعله. وما دامت تلك الصفحة مفتوحة فإنها تتبع الوضع الذي تختاره.',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': 'مرّر المؤشر فوق وضع في القائمة المفتوحة لرؤية معادلته؛ ويفتح ƒx الوضع المحدد في صفحة المساعدة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': 'هذه الصورة أحادية اللون، لذا ليس فيها لون لضبطه. يعمل SatChroma على الصور الملونة (RGB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'يُغمق أكثر من Multiply: يجمع الاثنين ويطرح 1. الأبيض في الطبقة لا يغيّر شيئًا؛ وأي قيمة تحت 0 تُقص إلى الأسود.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": 'Color Burn للنصف الداكن من الطبقة وColor Dodge لنصفها الساطع: رفع قوي للتباين. الطبقة ذات الرمادي المتوسط لا تغيّر شيئًا؛ وسرعان ما يُقص الطرفان.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": 'يضيف ضعف بُعد الطبقة عن الرمادي المتوسط: قيم الطبقة فوق 0.5 تفتّح، وتحت 0.5 تُغمق، و0.5 لا تغيّر شيئًا. تأثير قوي؛ يُقص عند الطرفين.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'غير محاذى: لم تجد «محاذاة النجوم» نجومًا مطابقة للإطار المرجعي، لذا يُعرض هذا الإطار كما التُقط.',
+        'Align Stars': 'محاذاة النجوم',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'يحاذي كل إطار مع الإطار المعروض على الشاشة، لكي يبقى العرض المكبّر على النجوم نفسها أثناء الوميض. انقر أولًا الإطار المراد المحاذاة إليه. لتغييره، أوقف هذا الخيار، وانقر إطارًا آخر، ثم شغّله مجددًا.\n\nيستخدم مواقع النجوم التي تقيسها مقاييس الإطارات، ويقيسها أولًا إن لم يكن ذلك قد تم. الإطار الذي لا تتطابق نجومه يُعرض كما التُقط ويُدرج بخط مائل.\n\nيغيّر ما تراه فقط (بما في ذلك تصدير الفيديو): المقاييس والعلامات والنقل والإرسال إلى التكديس كلها تستخدم الإطارات كما التُقطت.',
+        'Matching stars…': 'جارٍ مطابقة النجوم…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'انقر أولًا الإطار المراد المحاذاة إليه: «محاذاة النجوم» تحاذي كل الإطارات الأخرى معه.',
+        'Align Stars cancelled.': 'أُلغيت «محاذاة النجوم».',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '«محاذاة النجوم» متوقفة: حُمّلت مجموعة جديدة من الإطارات. انقر الإطار المراد المحاذاة إليه ثم شغّلها مجددًا.',
+        '{0} is the frame the others are aligned to.': '{0} هو الإطار الذي حوذيت إليه الإطارات الأخرى.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'عُثر على نجوم قليلة جدًا في {0} للمحاذاة إليه. انقر إطارًا فيه نجوم أكثر، ثم «محاذاة النجوم» مجددًا.',
+        'Aligned all {0} frames to {1}.': 'حوذيت كل الإطارات الـ {0} إلى {1}.',
+        'Aligned to {0}.': 'محاذى إلى {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'غير محاذى: نجومه لا تطابق نجوم {0}. يُعرض كما التُقط.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطار الآخر لا توجد له نجوم مطابقة: يُعرض كما التُقط ويُدرج بخط مائل.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطارات الأخرى ({3}) لا توجد لها نجوم مطابقة: تُعرض كما التُقطت وتُدرج بخط مائل.',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'غير محاذى: لم تجد «محاذاة النجوم» نجومًا مطابقة للإطار المرجعي، لذا يُعرض هذا الإطار كما التُقط.',
+        'Align Stars': 'محاذاة النجوم',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'يحاذي كل إطار مع الإطار المعروض على الشاشة، لكي يبقى العرض المكبّر على النجوم نفسها أثناء الوميض. انقر أولًا الإطار المراد المحاذاة إليه. لتغييره، أوقف هذا الخيار، وانقر إطارًا آخر، ثم شغّله مجددًا.\n\nيستخدم مواقع النجوم التي تقيسها مقاييس الإطارات، ويقيسها أولًا إن لم يكن ذلك قد تم. الإطار الذي لا تتطابق نجومه يُعرض كما التُقط ويُدرج بخط مائل.\n\nيغيّر ما تراه فقط (بما في ذلك تصدير الفيديو): المقاييس والعلامات والنقل والإرسال إلى التكديس كلها تستخدم الإطارات كما التُقطت.',
+        'Matching stars…': 'جارٍ مطابقة النجوم…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'انقر أولًا الإطار المراد المحاذاة إليه: «محاذاة النجوم» تحاذي كل الإطارات الأخرى معه.',
+        'Align Stars cancelled.': 'أُلغيت «محاذاة النجوم».',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '«محاذاة النجوم» متوقفة: حُمّلت مجموعة جديدة من الإطارات. انقر الإطار المراد المحاذاة إليه ثم شغّلها مجددًا.',
+        '{0} is the frame the others are aligned to.': '{0} هو الإطار الذي حوذيت إليه الإطارات الأخرى.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'عُثر على نجوم قليلة جدًا في {0} للمحاذاة إليه. انقر إطارًا فيه نجوم أكثر، ثم «محاذاة النجوم» مجددًا.',
+        'Aligned all {0} frames to {1}.': 'حوذيت كل الإطارات الـ {0} إلى {1}.',
+        'Aligned to {0}.': 'محاذى إلى {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'غير محاذى: نجومه لا تطابق نجوم {0}. يُعرض كما التُقط.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطار الآخر لا توجد له نجوم مطابقة: يُعرض كما التُقط ويُدرج بخط مائل.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': 'حوذي {0} من {1} إطارات إلى {2}. الإطارات الأخرى ({3}) لا توجد لها نجوم مطابقة: تُعرض كما التُقطت وتُدرج بخط مائل.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'مقارنة الصور',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  Ctrl+عجلة الفأرة: تكبير/تصغير',
+        'Swap A ↔ B': 'تبديل A ↔ B',
+        'Exchange left and right images.': 'تبديل الصورتين اليسرى واليمنى.',
+        'Refresh': 'تحديث',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'إعادة تحميل بيانات البكسلات من العروض المحددة (بعد تعديل في النافذة الرئيسية).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'افتح صورتين، ثم اختر الصورة A والصورة B في الأعلى (أو اسحب علامة التبويب ⧉ لعرضٍ إلى أي من القائمتين المنسدلتين).',
+        'Zoom Out': 'تصغير',
+        'Zoom In': 'تكبير',
+        'Fit': 'ملائمة',
+        'Toggle AutoStretch': 'تبديل التمدد التلقائي',
+        'Brighten the display of both images. Display only; no pixels change.': 'زيادة سطوع عرض الصورتين. للعرض فقط؛ لا يتغير أي بكسل.',
+        'Image shown to the left of the divider. {0}': 'الصورة المعروضة على يسار الفاصل. {0}',
+        'Image shown to the right of the divider. {0}': 'الصورة المعروضة على يمين الفاصل. {0}',
+        'Image A:': 'الصورة A:',
+        'Image B:': 'الصورة B:',
+        'Pick two open images to compare.': 'اختر صورتين مفتوحتين للمقارنة.',
+        'Image A and Image B are the same view — pick two different images.': 'الصورة A والصورة B هما العرض نفسه — اختر صورتين مختلفتين.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'إحدى الصورتين أحادية اللون والأخرى ملونة — تُعرض كلتاهما بصيغة RGB للمقارنة.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'أبعاد A هي {0}×{1} وأبعاد B هي {2}×{3} — وُضعتا بحواف سوداء على لوحة مشتركة للعرض فقط.',
+        'Comparing {0} (left) with {1} (right).': 'مقارنة {0} (يسارًا) مع {1} (يمينًا).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'مقارنة الصور...',
+        'Wipe between two open images with a draggable before/after divider': 'المقارنة بين صورتين مفتوحتين بفاصل قبل/بعد يمكن سحبه',
+    },
+    'HelpSupport': {
+        'Image Compare': 'مقارنة الصور',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 تعرض لك مقارنة الصور أي صورتين مفتوحتين على جانبي فاصل يمكنك سحبه — رائعة للحكم على تغييرات المعالجة.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'تثبيت أنوية النجوم (تقليل الوميض)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'ينعّم أنوية النجوم قليلًا، ويعرضها بدقة 2× ثم يصغّرها بمتوسط المساحة. يقلل الوميض من إطار إلى آخر الناتج عن إعادة أخذ العينات ثنائية الخطية للنجوم الأصغر من بكسل. النجوم أنعم قليلًا؛ ألغِ التحديد للحصول على نجوم أحدّ يزداد وميضها.',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'الكتابة باستخدام {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'تعذر فتح ملف الفيديو للكتابة:\n{0}\n\nتلميح: ثبّت FFmpeg أو نفّذ `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'التنزيل في المتصفح',
+        'Links to the files still needed:': 'روابط الملفات التي لا تزال مطلوبة:',
+        'Try Again': 'إعادة المحاولة',
+        'Later': 'لاحقًا',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'بعض الطبقات مبنية من إصدار Gaia أقدم من الكتالوج المثبت الآن. افتح هذا التبويب لإعادة بنائها.',
+        'Not a File for This Group': 'ليس ملفًا لهذه المجموعة',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'تعذّر على SASpro العثور على عنوان خادم التنزيل ({0}). قد يكون اتصالك بالإنترنت سليمًا: شيء ما على هذا الحاسوب أو الشبكة يحجب البحث عن هذا العنوان وحده أو يُفشله.\n\nأمور يمكن تجربتها:\n•  زر «التنزيل في المتصفح» أدناه. كثيرًا ما تبحث المتصفحات عن العناوين بطريقتها الخاصة، لذا قد تنجح حين يتعذّر ذلك على SASpro.\n•  أوقف VPN أو Pi-hole أو مرشّح الراوتر، أو ميزة «حماية الويب» في برنامج مكافحة الفيروسات، ثم انقر «إعادة المحاولة».\n•  اضبط خادم DNS لهذا الحاسوب على 1.1.1.1 أو 8.8.8.8.',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'رُفض الاتصال بخادم التنزيل ({0}) قبل أن يصل إليه. الخادم نفسه يعمل: شيء ما على هذا الحاسوب أو الشبكة ردّ الاتصال.\n\nأمور يمكن تجربتها:\n•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فالحجب يقع على SASpro وحده: اسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.\n•  أوقف VPN أو الوكيل (البروكسي)، ثم انقر «إعادة المحاولة».',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'توقف خادم التنزيل ({0}) عن الرد. إما أن اتصال الإنترنت انقطع، أو أن شيئًا ما بين هذا الحاسوب والخادم يحجبه بصمت.\n\nأمور يمكن تجربتها:\n•  تحقق من اتصال الإنترنت، ثم انقر «إعادة المحاولة». يُستأنف الملف المنزَّل جزئيًا من حيث توقف.\n•  زر «التنزيل في المتصفح» أدناه. إذا استطاع متصفحك تنزيل الملف، فاسمح لـ SASpro بالمرور عبر جدار الحماية أو برنامج مكافحة الفيروسات.\n•  أوقف VPN، أو جرّب شبكة أخرى، مثل نقطة اتصال الهاتف.',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'لا يستطيع هذا الحاسوب الوصول إلى الإنترنت الآن (لا يمكن الوصول إلى {0}). تحقق من اتصال الشبكة، ثم انقر «إعادة المحاولة».',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'ردّ خادم التنزيل بخطأ (HTTP {0}). المشكلة من جهة الخادم لا من جهتك، وعادةً ما تزول. حاول مرة أخرى بعد قليل؛ وإذا تكرر ذلك، فأبلغ SetiAstro عبر www.setiastro.com.',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'لا توجد مساحة حرة كافية لهذا الملف في مجلد المكتبة ({0}). حرّر بعض المساحة، أو استخدم «تغيير الموقع» لنقل المكتبة إلى قرص به مساحة أكبر، ثم انقر «إعادة المحاولة».',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'لا يستطيع SASpro الكتابة في مجلد المكتبة ({0}). تحقق من أن القرص متصل، أو استخدم «تغيير الموقع» لاختيار مجلد يمكنك الكتابة فيه، ثم انقر «إعادة المحاولة».',
+        'Error:': 'خطأ:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'يقوم متصفحك بتنزيل {0}. عند انتهائه، انقر «استخدام ملفات لديك…» واختر الملف: سيتحقق منه SASpro وينسخه إلى المكتبة.',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'تعذّر على SASpro فتح متصفح ويب، لذا نُسخ الرابط بدلًا من ذلك. الصقه في متصفح لتنزيل {0}، ثم انقر «استخدام ملفات لديك…» واختر الملف.',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'فهرس الحل الأعمى لديك (عدد الطبقات: {0}) مبني من Gaia {1}. هل تريد إعادة بنائه من كتالوج Gaia {2} المثبت الآن؟',
+        'Rebuild Index': 'إعادة بناء الفهرس',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': 'يفتح تبويب «فهرس الحل الأعمى» ويعيد بناء تلك الطبقات من بيانات Gaia الموجودة على هذا الحاسوب. لا يُنزَّل شيء.',
+        "Can't Use This File": 'لا يمكن استخدام هذا الملف',
+        'Proxy:': 'الوكيل:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'تحتاج هذه المجموعة إلى ملفات أخرى (العدد: {0}). يُنزّلها زر «إعادة المحاولة»، أو احصل على كل منها بالطريقة نفسها: يعرض «إظهار التفاصيل» الروابط.',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} ليس من الملفات التي تحتاج إليها المجموعة «{1}». الملفات المطلوبة:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'يفتح {0} في متصفح الويب. عند انتهاء التنزيل، اختره عبر «استخدام ملفات لديك»…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': 'الملف {0} من Gaia {1}، لكن المجموعة «{2}» تحتاج الآن إلى Gaia {3}. نزّل الملف الجديد بدلًا منه.',
+        "{0} didn't download.": 'تعذّر تنزيل {0}.',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'يُجري SASpro التنزيلات عبر وكيل ({0})، مضبوط بمتغير HTTPS_PROXY أو بإعدادات الوكيل في النظام. إذا لم يكن هذا الوكيل يعمل، فسيفشل كل تنزيل بهذه الطريقة: أزل هذا الإعداد أو شغّل الوكيل، ثم أعد تشغيل SASpro.',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'اكتمل {0} من أصل {1} من الملفات قبل فشل هذا الملف؛ وزر «إعادة المحاولة» يتخطاها.',
+        "{0} can't be used: {1}": 'لا يمكن استخدام {0}: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  أُعيد البناء، لكن ملف الطبقة القديم لا يزال قيد الاستخدام، لذا يستمر الحل الأعمى في استخدامه حاليًا. أغلق أي نافذة SASpro أخرى، أو أعد تشغيل SASpro، للانتقال إلى الملف الجديد.',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  مبنية من Gaia {0}؛ والكتالوج المثبت الآن هو Gaia {1}. أعد بناء هذه الطبقة لتستخدم الكتالوج الجديد.',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'إعادة بناء هذه',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': 'يعيد بناء الطبقات المعلَّمة بـ ⚠ من كتالوج Gaia الموجود بالفعل على هذا الحاسوب. لا يُنزَّل شيء.',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  عدد الطبقات المبنية من Gaia {1}: {0}، لكن الكتالوج المثبت الآن هو Gaia {2}. أعد بناءها ليستخدمه الحل الأعمى.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'جارٍ قراءة خرائط القمر المرجعية',
+        'Downloading the Moon reference maps': 'جارٍ تنزيل خرائط القمر المرجعية',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'تعذر الحصول على خرائط القمر المرجعية ({0})، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'تعذر على Lunar Solver حل أي بلاطة، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        "at the anchor's scale it would be too large, or it shows nothing": 'ستكون كبيرة جدًا بمقياس المرساة، أو لا تُظهر شيئًا',
+        'Fitting unsolved tiles by their overlap': 'جارٍ مواءمة البلاطات غير المحلولة حسب تداخلها',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'أمكن حل ومواءمة أقل من بلاطتين بالحل القمري، لذا طوبقت البلاطات من تداخلاتها وحدها.',
+        'Measuring seams': 'جارٍ قياس الدروز',
+        'Reprojecting tiles': 'جارٍ إعادة إسقاط البلاطات',
+        'no reliable overlap with a fitted tile': 'لا يوجد تداخل موثوق مع بلاطة مُواءَمة',
+        'Solving tiles with the Lunar Solver': 'جارٍ حلّ البلاطات بـ Lunar Solver',
+        'Solving tiles with the Lunar Solver (second try)': 'جارٍ حلّ البلاطات بـ Lunar Solver (المحاولة الثانية)',
+    },
+    'SurfaceMosaicDialog': {
+        'Lunar solve and fit (Lunar Solver)': 'الحل القمري والمواءمة (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'للقمر فقط. يعمل مثل حل اللوحات في Mosaic Master: يحل Lunar Solver كل بلاطة بالاستناد إلى سطح القمر نفسه، وتُواءَم البلاطات معًا من حلولها، ثم تضبط التداخلات الدروز بدقة. البلاطات المدوّرة أو المعكوسة أو ذات المقياس المختلف أو الملتقطة في ليلة أخرى أو التي لا تتداخل مع أي بلاطة أخرى تُواءَم مع ذلك في مكانها الصحيح. البلاطة التي يتعذر على Lunar Solver حلها تُواءَم مع بلاطة محلولة عبر تداخلها. يستغرق الحل نحو 15 ثانية لكل بلاطة عندما لا يحتوي الملف على وقت الالتقاط؛ وعند وجوده يُستخدم أيضًا موقع الرصد من Lunar Solver. يُعاد استخدام أي حل قمري سبق حفظه مع الصورة.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'فُتحت الفسيفساء. حُلّت بالحل القمري: {0}؛ وُوئمت حسب تداخلها: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'فُتحت الفسيفساء: حُلّت كل البلاطات ({0}) ووُوئمت بالحل القمري.',
+        'Some tiles could not be fitted': 'تعذرت مواءمة بعض البلاطات',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'تعذرت مواءمة هذه البلاطات بالحل القمري، ولم يربطها أي تداخل ببلاطة مُواءَمة، لذا استُبعدت من الفسيفساء:\n\n{0}',
+        'Built from the overlaps': 'بُنيت من التداخلات',
+        'Some tiles are turned': 'بعض البلاطات مُدوَّرة',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'أمكن وضع أقل من بلاطتين معًا، لذا لم تُنتج فسيفساء.',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'هذه البلاطات مُدوَّرة بالنسبة إلى المرساة (أول بلاطة محددة). عندما يكون «حل الدوران» متوقفًا لا يمكن لصقها إلا دون تدوير، وهذا سيكون خطأ، لذا استُبعدت:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا في عرض جديد.',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'يفعّل «حل الدوران» الذي يضع البلاطات المُدوَّرة، ثم يبني الفسيفساء مجددًا.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'يُوقَف «الحل القمري والمواءمة»: لم يتمكن من مواءمة هذه البلاطات.',
+        'Turn On Solve Rotation and Rebuild': 'تفعيل حل الدوران وإعادة البناء',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'مشاهدة البناء',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'يعرض على الخريطة في اليمين دخول كل لوح إلى الفسيفساء أثناء\nوضعه ومزجه، لتشاهد الفسيفساء وهي تتشكّل.\nيضيف نحو نصف ثانية لكل لوح. عند الإيقاف: تعرض الخريطة الفسيفساء\nعندما تكتمل.',
+        'Building: panel {0} of {1} — {2}': 'جارِ البناء: اللوح {0} من {1} — {2}',
+        '<b>Building…</b>': '<b>جارِ البناء…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'مشاهدة البناء',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'يعرض في لوحة «تخطيط البلاطات» دخول كل بلاطة إلى الفسيفساء أثناء مزجها، لتشاهد الفسيفساء وهي تتشكّل. يضيف نحو نصف ثانية لكل بلاطة. عند الإيقاف: تعرض اللوحة تخطيط البلاطات عندما تكتمل الفسيفساء.',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'جارِ البناء — البلاطة {0} من {1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'تم العثور على بطاقة NVIDIA ({0})، لكن برنامج تشغيلها لا يعمل، لذا لا يستطيع SASpro إعداد إصدار GPU من PyTorch. لم يتم تغيير أي شيء.\n\nيقول nvidia-smi: {1}\n\nثبّت برنامج تشغيل NVIDIA أو أصلحه (على Ubuntu: sudo ubuntu-drivers install)، وأعد تشغيل الحاسوب، وتأكد من أن nvidia-smi في الطرفية يعرض بطاقتك. ثم شغّل تثبيت/إصلاح مرة أخرى.\n\nللعمل على CPU بدلاً من ذلك، افتح إعدادات > تفضيلات، واضبط التفضيل ضمن التسريع على CPU فقط، ثم شغّل تثبيت/إصلاح.',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'استبدل SASpro بالفعل مرة واحدة إصدار CPU من PyTorch لاستخدام بطاقة الرسومات، لكن تعذّر تثبيت إصدار {0} مع برنامج تشغيل الرسومات هذا، لذا لا يزال إصدار CPU مثبتًا. حدّث برنامج تشغيل الرسومات، ثم شغّل تثبيت/إصلاح مرة أخرى.',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'لدى SASpro إصدار CPU من PyTorch، وهو لا يستطيع استخدام بطاقة الرسومات. سيُستبدل عند إعادة تشغيل SASpro: يُزال إصدار CPU عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية. أعد تشغيل SASpro مرة أخرى عند انتهاء ذلك.',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'جاهز للانتقال إلى بطاقة الرسومات',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'أعد تشغيل SASpro. يُزال إصدار CPU من PyTorch عند بدء SASpro، ثم يُثبَّت إصدار GPU (نحو 2.5 GB) في الخلفية.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'يُظهر صفا Dark وFlat لكل مجموعة في تبويب Lights السبب (الحجم، أو المرشح لإطارات Flat)، ويمكن منهما إعطاء مجموعة ملف Master يدويًا. اختر «لا شيء» هناك لمعايرة مجموعة دون Master دون أن تُسأل مجددًا.',
+        'Continue Without Them': 'المتابعة من دونها',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'تُعاير هذه المجموعات دون ملف Master المفقود؛ ويستمر التصحيح التجميلي والخطوات الأخرى مع ذلك. ويسرد السجل ملفات Master لكل إطار.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} مجموعة Light ليس لها Master مطابق: ملفات Master محمّلة، لكن لا يناسبها أي منها. ستُعاير دون Master.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (بلا اسم هدف)',
+        '{0} (1 frame)': '{0} (إطار واحد)',
+        '{0} ({1} frames)': '{0} (عدد الإطارات: {1})',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'وضع مسارات النجوم: عدد الإطارات {0}، وتُدمج كلها في صورة واحدة لمسارات النجوم',
+        'This run makes 1 master light': 'ينتج هذا التشغيل ملف Master Light واحدًا',
+        'This run makes {0} master lights': 'ينتج هذا التشغيل {0} من ملفات Master Light',
+        'This list makes 1 master': 'تنتج هذه القائمة ملف Master واحدًا',
+        'This list makes {0} masters': 'تنتج هذه القائمة {0} من ملفات Master',
+        ' in Set {0}': ' في المجموعة {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'اختر المجموعات التي تمثل هدفًا واحدًا واختر لها اسمًا. تنتقل إطاراتها إلى مجموعة واحدة وتُكدَّس كملف Master واحد لكل مرشح. أبقِ لوحات الفسيفساء والأهداف الأخرى منفصلة.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'تُكدَّس كل مجموعة على حدة.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'تُسمّى المجموعات من اسم الهدف (OBJECT) في ترويسات FITS لديك، وهو يختلف بين إطاراتك.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': 'يوجد {0} في {1} من المجموعات، لذا ينتج {1} من ملفات Master لـ {0}.',
+        'Your frames are in {0} Sets: {1}': 'إطاراتك موزعة على {0} من المجموعات: {1}',
+        'Stack These Sets Together…': 'تكديس هذه المجموعات معًا…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'تُحاذى كل مجموعة إلى إطارها المرجعي الخاص وتُكدَّس على حدة، لذا تنتج كل مجموعة ملفات Master الخاصة بها.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'سُمّيت هذه المجموعات من اسم الهدف (OBJECT) في ترويسات FITS لديك، وهو ليس نفسه في جميع إطاراتك.',
+        'Some of these names look like one target written differently.': 'يبدو أن بعض هذه الأسماء لهدف واحد كُتب بطرق مختلفة.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'إذا كانت كلها هدفًا واحدًا، فكدّسها معًا. أبقها منفصلة إذا كانت لوحات فسيفساء أو أهدافًا مختلفة.',
+        'Your frames are in {0} Sets': 'إطاراتك موزعة على {0} من المجموعات',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → {3} من ملفات Master',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'إطارات المرشح الواحد التي تختلف تعرضاتها بأكثر من تسامح التعرض ({0} s) تُكدَّس كملفات Master منفصلة.',
+        'Exposures stacked apart': 'تُكدَّس التعرضات بشكل منفصل',
+        'Stack Exposures Together': 'تكديس التعرضات معًا',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'يضبط تسامح التعرض على {0} s، لتُكدَّس إطارات كل مرشح كملف Master واحد أيًّا كان تعرضها.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'أحجام إطارات مختلفة',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'لا تُكدَّس الإطارات ذات الأحجام المختلفة (binning أو كاميرا مختلفة) أبدًا في ملف Master واحد.',
+        'Dual-band split is on': 'الفصل ثنائي النطاق مُفعَّل',
+        'Each Set makes one master per emission line: {0}.': 'تنتج كل مجموعة ملف Master واحدًا لكل خط انبعاث: {0}.',
+        'Turn the Split Off': 'إيقاف الفصل',
+        'Unticks the dual-band split: each filter makes one master.': 'يلغي تحديد الفصل ثنائي النطاق: ينتج كل مرشح ملف Master واحدًا.',
+        'The split makes no master from some frames': 'لا ينتج الفصل أي ملف Master من بعض الإطارات',
+        '{0}: left out while the dual-band split is on.': '{0}: مستبعدة ما دام الفصل ثنائي النطاق مُفعَّلًا.',
+        '1 frame from an earlier run is stacked too': 'يُكدَّس أيضًا إطار واحد من تشغيل سابق',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'إنه موجود في مجلد Calibrated لكنه ليس ضمن إطارات Light المحمّلة الآن.',
+        'Leave It Out': 'استبعاده',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'يزيله من قائمة تكامل الصور حتى تُغلق Stacking Suite. يبقى الملف على القرص.',
+        '{0} frames from an earlier run are stacked too': 'تُكدَّس أيضًا إطارات من تشغيل سابق عددها {0}',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'إنها موجودة في مجلد Calibrated لكنها ليست ضمن إطارات Light المحمّلة الآن.',
+        'Leave Them Out': 'استبعادها',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'يزيلها من قائمة تكامل الصور حتى تُغلق Stacking Suite. تبقى الملفات على القرص.',
+        'Star-Trail Mode is on': 'وضع مسارات النجوم مُفعَّل',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'تُكوِّن جميع الإطارات ({0}) صورة واحدة لمسارات النجوم؛ ولا يُكدَّس أي ملف Master.',
+        'Turn Star-Trail Off': 'إيقاف مسارات النجوم',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'يلغي تحديد وضع مسارات النجوم: تُحاذى الإطارات وتُكدَّس في ملفات Master.',
+        'One master per filter: {0}': 'ملف Master واحد لكل مرشح: {0}',
+        '  ·  1 frame': '  ·  إطار واحد',
+        '  ·  {0} frames': '  ·  عدد الإطارات: {0}',
+        'Stack Sets Together': 'تكديس المجموعات معًا',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'تنتقل إطارات المجموعات المحددة إلى مجموعة واحدة: تُحاذى إلى إطار مرجعي واحد وتُكدَّس كملف Master واحد لكل مرشح. اترك المجموعة دون تحديد لإبقائها منفصلة (لوحة فسيفساء أو هدف آخر).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  إطار واحد  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  عدد الإطارات: {1}  ·  {2}',
+        'Name of the combined Set:': 'اسم المجموعة المدمجة:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'اكتب اسمًا جديدًا أو اختر اسمًا موجودًا. تحمل ملفات Master للمجموعة المدمجة هذا الاسم في أسماء ملفاتها.',
+        'Cancel': 'إلغاء',
+        'Stack Together': 'تكديس معًا',
+        'Run Full Pipeline': 'تشغيل خط المعالجة الكامل',
+        'Master': 'Master',
+        'Set': 'المجموعة',
+        'Filter': 'المرشح',
+        'Exposure': 'التعرض',
+        'Frames': 'الإطارات',
+        'Integration': 'إجمالي التعرض',
+        'Sessions': 'الجلسات',
+        'Show this summary before each run': 'عرض هذا الملخص قبل كل تشغيل',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'ألغِ التحديد لبدء «تشغيل خط المعالجة الكامل» دون هذه النافذة. يظل تبويب تكامل الصور يعرض عدد ملفات Master التي تنتجها قائمته.',
+        ' +{0} more': ' +{0} أخرى',
+        'Why one master:': 'لماذا ملف Master واحد:',
+        'Why this many masters:': 'لماذا هذا العدد من ملفات Master:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '؛ ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'عرض ما سينتجه «تشغيل خط المعالجة الكامل» قبل بدئه',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'قبل بدء «تشغيل خط المعالجة الكامل»، يعرض SASpro خطواته، وكل ملف Master سيُكدِّسه\nمع الإطارات الداخلة فيه، وسبب هذا العدد (ملف لكل\nمجموعة أو مرشح أو تعرض...)، مع أزرار لتكديس المجموعات معًا.\n\nعند الإيقاف: يبدأ التشغيل فورًا. يظل تبويب تكامل الصور يعرض\nعدد ملفات Master التي تنتجها قائمته.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'عند تمكين Drizzle، يُحفظ كل ملف Master أيضًا بنسخة Drizzle بمقياس {0}.',
+        'Each master also gets an auto-cropped copy.': 'يحصل كل ملف Master أيضًا على نسخة مقصوصة تلقائيًا.',
+        'MFDeconv adds a deconvolved version of each master.': 'يضيف MFDeconv نسخة من كل ملف Master بعد فك التداخل.',
+        'Comet mode also makes a comet-aligned stack.': 'ينتج وضع المذنب أيضًا تكديسًا بمحاذاة المذنب.',
+        'Star trail': 'مسارات النجوم',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'وضع مسارات النجوم: يدخل كل إطار في صورة واحدة لمسارات النجوم.',
+        'No master': 'بلا Master',
+        'The dual-band split makes no master from these frames.': 'لا ينتج الفصل ثنائي النطاق أي ملف Master من هذه الإطارات.',
+        'Master {0}': 'Master {0}',
+        'These frames are stacked as master {0} of {1}.': 'تُكدَّس هذه الإطارات كملف Master رقم {0} من {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'تُكدَّس هذه الإطارات كملف Master رقم {0} من {1}، في المجموعة {2}.',
+        'Masters {0}': 'ملفات Master {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'يُكدِّس الفصل ثنائي النطاق هذه الإطارات في ملف Master واحد لكل خط انبعاث.',
+        'Build a master dark from 1 dark frame.': 'بناء Master Dark من إطار Dark واحد.',
+        'Build master darks from {0} dark frames.': 'بناء ملفات Master Dark من {0} من إطارات Dark.',
+        'Use the master dark on the Darks tab.': 'استخدام Master Dark الموجود في تبويب Darks.',
+        'Use the {0} master darks on the Darks tab.': 'استخدام {0} من ملفات Master Dark الموجودة في تبويب Darks.',
+        'No darks are loaded: the lights are not dark-subtracted.': 'لا توجد ملفات Dark محمّلة: لن يُطرح Dark من إطارات Light.',
+        'Build a master flat from 1 flat frame.': 'بناء Master Flat من إطار Flat واحد.',
+        'Build master flats from {0} flat frames.': 'بناء ملفات Master Flat من {0} من إطارات Flat.',
+        'Use the master flat on the Flats tab.': 'استخدام Master Flat الموجود في تبويب Flats.',
+        'Use the {0} master flats on the Flats tab.': 'استخدام {0} من ملفات Master Flat الموجودة في تبويب Flats.',
+        'No flats are loaded: the lights are not flat-fielded.': 'لا توجد ملفات Flat محمّلة: لن يُطبَّق Flat على إطارات Light.',
+        'Calibrate the light again (Force clean slate is on).': 'إعادة معايرة إطار Light (خيار «فرض بداية نظيفة» مُفعَّل).',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'إعادة معايرة جميع إطارات Light وعددها {0} (خيار «فرض بداية نظيفة» مُفعَّل).',
+        'Calibrate 1 light.': 'معايرة إطار Light واحد.',
+        'Calibrate {0} lights.': 'معايرة {0} من إطارات Light.',
+        'Reuse the light an earlier run calibrated.': 'إعادة استخدام إطار Light الذي عايره تشغيل سابق.',
+        'Reuse the {0} lights an earlier run calibrated.': 'إعادة استخدام {0} من إطارات Light التي عايرها تشغيل سابق.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'معايرة إطارات Light الجديدة ({0}) وإعادة استخدام التي عايرها تشغيل سابق ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'تكديس كل الإطارات في صورة واحدة لمسارات النجوم (بلا محاذاة).',
+        'Align each of the {0} Sets to its own reference frame.': 'محاذاة كل مجموعة (من أصل {0}) إلى إطارها المرجعي الخاص.',
+        'Align every frame to one reference frame.': 'محاذاة كل الإطارات إلى إطار مرجعي واحد.',
+        'Stack the frames into the masters listed below.': 'تكديس الإطارات في ملفات Master المدرجة أدناه.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'العرض المفتوح التالي (غير المصغَّر)',
+        'Previous open view (not minimized)': 'العرض المفتوح السابق (غير المصغَّر)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'مخرجات البرنامج',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'كل ما يطبعه SASpro أثناء عمله: التقدم، والقيم التي قاسها، والتحذيرات. ألغِ تحديده لترى فقط الرسائل التي تعرضها الأدوات عند تشغيلها، كما كانت تعرضها لوحة Console / Status.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Copy Image on a view's menu, Paste from Clipboard on the canvas, clipboard text as a table.
+_ADDITIONS_2026_12_14_CLIPBOARD = {
+    'ImageSubWindow': {
+        'Copy Image': 'نسخ الصورة',
+    },
+    'ShortcutCanvas': {
+        'Paste from Clipboard': 'لصق من الحافظة',
+    },
+    'AstroSuiteProMainWindow': {
+        'Failed to copy the table:\n\n{0}': 'فشل نسخ الجدول:\n\n{0}',
+        'The clipboard holds no image, text or file to paste.': 'لا تحتوي الحافظة على صورة أو نص أو ملف للصق.',
+        'Column {0}': 'العمود {0}',
+        'Failed to paste the text as a table:\n\n{0}': 'فشل لصق النص كجدول:\n\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'مناطق استبعاد ADBE: {0} ({1} من {2})',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": 'اسحب بالزر الأيسر حول مجرة أو سديم كي لا يأخذ ADBE عينات من هناك. انقر بالزر الأيمن على منطقة لإزالتها. استخدم العجلة للتكبير، والسحب بالزر الأوسط أو Ctrl+السحب للتحريك.',
+        'Autostretch': 'تمدد تلقائي',
+        'Display only; ADBE runs on the image as it is.': 'للعرض فقط؛ يعمل ADBE على الصورة كما هي.',
+        'Undo Last Area': 'تراجع عن آخر منطقة',
+        'Clear Areas': 'مسح المناطق',
+        'Fit': 'ملاءمة',
+        'Stop': 'إيقاف',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': 'يوقف التشغيل هنا. تحتفظ الصور التي انتهت بنتيجة ADBE؛ ويبقى الباقي دون تغيير.',
+        'Skip This Image': 'تخطي هذه الصورة',
+        'Leaves this image unchanged and goes to the next one.': 'يترك هذه الصورة دون تغيير وينتقل إلى التالية.',
+        'Run All Remaining': 'تشغيل كل المتبقي',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': 'يعالج هذه الصورة وكل الصور المتبقية بالحجم نفسه بهذه المناطق، دون التوقف مرة أخرى.',
+        'Run': 'تشغيل',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': 'يشغّل ADBE على هذه الصورة بهذه المناطق. من دون مناطق يأخذ العينات من الإطار كله.',
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': 'المناطق ({0}) من الصورة السابقة مرسومة هنا. غيّرها أو اضغط تشغيل.',
+        '{0} area(s)': 'المناطق: {0}',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': 'ADBE على حزمة',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": 'يمكن أن يتوقف ADBE قبل كل صورة لترسم مناطق استبعاد حول مجرة أو سديم، فلا يأخذ منها عينات. تُعرض المناطق المرسومة على صورة مرة أخرى على الصورة التالية ذات الحجم نفسه.',
+        'Draw Areas on Each Image': 'رسم مناطق على كل صورة',
+        'Shows each image before ADBE runs on it.': 'يعرض كل صورة قبل أن يعمل ADBE عليها.',
+        'Run Without Stopping': 'تشغيل دون توقف',
+        'Runs on every image with no exclusion areas.': 'يعمل على كل الصور دون مناطق استبعاد.',
+        'waiting for exclusion areas…': 'بانتظار مناطق الاستبعاد…',
+        'Skipped {0} image(s); they were left unchanged.': 'تم تخطي {0} صورة؛ بقيت دون تغيير.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': 'تُجمَّع الإطارات حسب المرشح والتعرض والحجم والتجميع؛ وتصبح كل مجموعة صورة واحدة. تحت كل مجموعة، حدد Dark وFlat اللذين ستستخدمهما. استخدم Ctrl+نقر أو Shift+نقر لتحديد عدة صفوف. انقر بزر الماوس الأيمن على التحديد لتعيين مرشحه أو تعرضه يدويًا.',
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': 'إطارات عُيِّن مرشحها أو تعرضها يدويًا: {0}. لا تُعدَّل الملفات.',
+        'Set by hand; the file says {0}.': 'عُيِّن يدويًا؛ يذكر الملف {0}.',
+        'Set by hand; the file gives no exposure.': 'عُيِّن يدويًا؛ لا يذكر الملف أي تعرض.',
+        'Set Filter': 'تعيين المرشح',
+        'Other…': 'أخرى…',
+        'Set Exposure': 'تعيين التعرض',
+        "Use the File's Filter and Exposure": 'استخدام مرشح الملف وتعرضه',
+        'Filter for the selected frames:': 'المرشح للإطارات المحددة:',
+        'Exposure for the selected frames, in seconds:': 'التعرض للإطارات المحددة، بالثواني:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': 'جاهز. انقر بزر الماوس الأيمن على الإطارات لتعيين مرشحها أو تعرضها يدويًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': 'انقر بزر الماوس الأيمن على الإطارات لتعيين مرشحها أو تعرضها يدويًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': 'حزمة وظائف، الخطوة {0} من {1}. الخطوات التي قبلها نُفذت بالفعل على هذه الصورة.',
+        'Function Bundle step {0} of {1}.': 'حزمة وظائف، الخطوة {0} من {1}.',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': 'لا ينفذ خطوات أخرى على هذه الصورة وينتقل إلى التالية. يبقى الملف دون تغيير؛ وتحتفظ الصورة المفتوحة بالخطوات التي نُفذت.',
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': 'تحتوي حزمة الوظائف هذه على خطوة ADBE.',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': 'تحتفظ الصور المفتوحة ({0}) بخطوات حزمة الوظائف التي نُفذت قبل توقف ADBE؛ يتراجع عنها تحرير > تراجع.',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': 'تم التطبيق على {0} عرض مفتوح.',
+        'Stopped at the ADBE step; the remaining images were left untouched.': 'توقف عند خطوة ADBE؛ بقيت الصور المتبقية دون تغيير.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': 'الهوامش',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': 'يعرض حجم كل هامش على الصورة أثناء رسم مربع القص أو سحبه. اللون الكهرماني يعني أن زاوية مربع مُدار تقع خارج الصورة بهذا المقدار؛ ويظهر ذلك الجزء من القص أسود.',
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': 'البكسلات المراد قصها من هذه الحافة للصورة. تتبع الحقول مربع القص أثناء رسمه أو سحبه (للمربع المُدار: المستطيل المحيط به دون دوران). كتابة هامش تعيد رسم مربع القص موازيًا للصورة (دون دوران).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': 'تعذّر تنزيل نماذج AI5.',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': 'الصق مفتاح الترخيص هنا. يبدأ بـ SASPRO-AI5',
+        'Paste': 'لصق',
+        'Paste the key you copied on the member page.': 'الصق المفتاح الذي نسخته من صفحة الأعضاء.',
+        'Open Key File…': 'فتح ملف المفتاح…',
+        'Use the key file saved from the member page.': 'استخدام ملف المفتاح المحفوظ من صفحة الأعضاء.',
+        'Unlock AI5': 'إلغاء قفل AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': 'يُتحقق من المفتاح على هذا الحاسوب. لا يُرسَل أي شيء عنك أو عن مفتاحك أو عن صورك إلى أي مكان.',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'يُستخدم Cosmic Clarity 5 وفق <a href="{url}">شروط ترخيصه</a>: المفتاح لك وحدك، ولا يجوز نسخ النماذج أو مشاركتها أو استخدامها لتدريب نماذج ذكاء اصطناعي أخرى.',
+        'Get a Licence…': 'الحصول على ترخيص…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': 'يفتح صفحة Cosmic Clarity AI5 في متصفحك.',
+        'Remove Licence…': 'إزالة الترخيص…',
+        'Forget the licence key on this computer. The downloaded models stay.': 'نسيان مفتاح الترخيص على هذا الحاسوب. تبقى النماذج المنزّلة.',
+        'Download the AI5 Models': 'تنزيل نماذج AI5',
+        'Check for New Models': 'التحقق من وجود نماذج جديدة',
+        'Looks for a newer release of the AI5 models and downloads what changed.': 'يبحث عن إصدار أحدث من نماذج AI5 ويُنزّل ما تغيّر.',
+        'Stop': 'إيقاف',
+        'Close': 'إغلاق',
+        'Licensed to {0}': 'صاحب الترخيص: {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': 'جارٍ تنزيل نماذج AI5. إذا أوقفت التنزيل أو أغلقت هذه النافذة، يُحتفظ بما وصل، ويُكمل التنزيل التالي من حيث توقف.',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': 'تم إلغاء قفل Cosmic Clarity AI5 وهو جاهز للاستخدام.',
+        'Your key is good. The AI5 models still need to be downloaded.': 'مفتاحك صالح. لا تزال نماذج AI5 بحاجة إلى التنزيل.',
+        'Cosmic Clarity AI5 is locked': 'Cosmic Clarity AI5 مقفل',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': 'انسخ مفتاح الترخيص من صفحة أعضاء AI5 على setiastro.com، ثم الصقه أدناه.',
+        'The clipboard is empty. Press Copy key on the member page first.': 'الحافظة فارغة. اضغط «Copy key» في صفحة الأعضاء أولًا.',
+        'Licence Key File': 'ملف مفتاح الترخيص',
+        'Text files (*.txt *.key);;All files (*)': 'ملفات نصية (*.txt *.key);;كل الملفات (*)',
+        'That file could not be read: {0}': 'تعذّرت قراءة ذلك الملف: {0}',
+        'Remove Licence': 'إزالة الترخيص',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': 'هل تريد إزالة مفتاح ترخيص AI5 من هذا الحاسوب؟ سيبقى Cosmic Clarity AI5 مقفلًا هنا حتى تُدخل المفتاح مرة أخرى. يمكنك الحصول على المفتاح نفسه مجددًا من صفحة الأعضاء في أي وقت.',
+        'The downloaded AI5 models stay on this computer.': 'تبقى نماذج AI5 المنزّلة على هذا الحاسوب.',
+        'Checking for the AI5 models…': 'جارٍ التحقق من نماذج AI5…',
+        '{0}: {1} of {2} MB': '{0}: {1} من {2} MB',
+        'The AI5 models are downloaded ({0} MB).': 'تم تنزيل نماذج AI5 ({0} MB).',
+        'You have the newest AI5 models.': 'لديك أحدث نماذج AI5.',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': 'توقف التنزيل. يُحتفظ بما وصل حتى الآن؛ ويُكمل التنزيل التالي من حيث توقف.',
+        'AI5 Download Failed': 'فشل تنزيل AI5',
+        'Try Again': 'إعادة المحاولة',
+        'Carries on from what has already arrived.': 'يُكمل مما وصل بالفعل.',
+    },
+    'MosaicMasterDialog': {
+        'Stop': 'إيقاف',
+        'Broken plate solution: {0}. Building offers to re-solve it.': 'حل لوحة معطوب: {0}. سيُعرض عليك إعادة حله عند البناء.',
+        '⚠ Broken': '⚠ معطوب',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': 'حدود التشوه فيه تُزيح البكسلات حتى {0:.0f} px ({1:.0f}′ على السماء)، وهذا أكثر بكثير من أي انحناء تُحدثه عدسة في الإطار',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": 'حدود التشوه فيه تطوي الإطار: لا يمكن إرجاع {0} من أصل {1} من النقاط داخله',
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': 'تحمل هذه الألواح حل لوحة معطوبًا. لا يستطيع وضع «دقيق» ولا «سريع» وضعها في المكان الصحيح:',
+        'Broken Plate Solution': 'حل لوحة معطوب',
+        'Re-solve and Build': 'إعادة الحل والبناء',
+        'Plate-solves those panels again from their own stars, then builds.': 'يعيد حل لوحة تلك الألواح من نجومها الخاصة، ثم يبني.',
+        "Not built: a panel's plate solution is broken.": 'لم يتم البناء: حل لوحة أحد الألواح معطوب.',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4: نماذج Cosmic Clarity المجانية. AI5: Cosmic Clarity 5، الجيل التالي، يُفتح قفله بمفتاح ترخيص من setiastro.com. يبقى كلاهما مثبتًا؛ اختر في كل تشغيل.',
+        'Enter licence key…': 'إدخال مفتاح الترخيص…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'Cosmic Clarity 5 مقفل على هذا الحاسوب. الصق مفتاح الترخيص من صفحة الأعضاء الخاصة بك على setiastro.com لإلغاء قفله.',
+        'Download AI5 models…': 'تنزيل نماذج AI5…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': 'صاحب الترخيص: {0}. لا تزال نماذج AI5 بحاجة إلى التنزيل.',
+        'AI5 licence…': 'ترخيص AI5…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': 'صاحب الترخيص: {0}. يفتح نافذة الترخيص، حيث يمكنك أيضًا التحقق من وجود نماذج AI5 جديدة.',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+        'Keep the faint far ends of diffraction spikes as they are': 'إبقاء الأطراف البعيدة الخافتة لأشعة الحيود كما هي',
+        'Denoise Option:': 'خيار إزالة الضوضاء:',
+        'Fine / Coarse Split (px):': 'الحد بين الدقيق والخشن (px):',
+        'Also open the dust map as a new image': 'فتح خريطة الغبار أيضًا كصورة جديدة',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen (توضيح)، أو denoise (إزالة الضوضاء)، أو both (توضيح ثم إزالة الضوضاء)، أو superres (دقة فائقة: تكبير من 2x إلى 4x)، أو dust (مزيل الغبار والحلقات، Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 هو Cosmic Clarity المجاني. AI5 هو Cosmic Clarity 5؛ ويحتاج إلى ترخيصه ونماذجه على الحاسوب الذي يعمل عليه الاختصار.',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5: حيث يكون شعاع الحيود أخفت من أن يُوضَّح، يحتفظ بعرضه الأصلي، فتبقى الأشعة الطويلة مستقيمة حتى أطرافها.',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: الضوضاء العادية. banding: الأشرطة الممتدة على صفوف أو أعمدة كاملة فقط. freq: الضوضاء الدقيقة والخشنة بمقادير منفصلة. walking: Walking Noise، والضوضاء العادية أيضًا. يعمل خيار واحد في كل مرة.',
+        'Fine Luminance (0-1):': 'النصوع الدقيق (0-1):',
+        'Coarse Luminance (0-1):': 'النصوع الخشن (0-1):',
+        'Fine Color (0-1):': 'اللون الدقيق (0-1):',
+        'Coarse Color (0-1):': 'اللون الخشن (0-1):',
+        'Coarse Only Below SNR (0 = everywhere):': 'الضوضاء الخشنة فقط تحت SNR (0 = في كل مكان):',
+        'Dust Strength (0-2):': 'قوة إزالة الغبار (0-2):',
+        'How much of the dust that was found is corrected: 1 = all of it.': 'مقدار ما يُصحَّح من الغبار المكتشف: 1 = كله.',
+        'Dust Correction:': 'تصحيح الغبار:',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': 'divide: تُقسم الصورة على Flat للغبار مصنوع مما اكتُشف، كما يفعل Flat حقيقي. subtract: يُعاد الضوء المفقود كمقدار ناعم.',
+        'Super-Res Grain (0-1):': 'حبيبات الدقة الفائقة (0-1):',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": 'حبيبات دقيقة جديدة للصورة المكبّرة، مطابقة لضوضاء الصورة نفسها: 0 = لا شيء، 1 = بقدر ما تحتويه صورة مُلتقطة بهذا المقياس. وهي مضافة، وليست مستعادة.',
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': 'كتابة الصورة المعدّلة إلى نافذة صورتها كخطوة واحدة قابلة للتراجع، ثم الإغلاق. الإغلاق دون تطبيق يتجاهل التعديلات.\n\nHalo Blaster: «معاينة حية» تعرض التصحيح فوق الصورة فقط — استخدم «⚡ إزالة الهالة» أولًا (أو اختر «إزالة وتطبيق» عند السؤال).',
+        'A halo blast is still running. Wait for it to finish, then Apply.': 'لا تزال إزالة الهالة قيد التشغيل. انتظر حتى تنتهي، ثم طبّق.',
+        'Halo not blasted': 'لم تتم إزالة الهالة',
+        'A halo is marked but has not been blasted into the working image.': 'هناك هالة محددة لكن لم تتم إزالتها من صورة العمل.',
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': '«معاينة حية» تعرض التصحيح فوق الصورة فقط. «⚡ إزالة الهالة» تكتبه في الصورة؛ ثم يحفظ «تطبيق على المستند» تلك الصورة في نافذتها.\n\n«إزالة وتطبيق» يقوم بالأمرين. «تطبيق دون إزالة الهالة» يُبقي صورة العمل كما هي (تبقى الهالة).',
+        'Blast && Apply': 'إزالة وتطبيق',
+        'Apply without blasting': 'تطبيق دون إزالة الهالة',
+        'Failed to blast the halo:\n{0}': 'فشلت إزالة الهالة:\n{0}',
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'صورة NB',
+        'Continuum image': 'صورة الاستمرارية',
+        'blue Continuum image': 'صورة الاستمرارية الزرقاء',
+        'it looks stretched': 'تبدو ممددة',
+        'the starry image looks stretched': 'الصورة ذات النجوم تبدو ممددة',
+        '{0:.1f}× brighter': 'أسطع بمقدار {0:.1f}×',
+        '{0:.1f}× fainter': 'أخفت بمقدار {0:.1f}×',
+        'not on the same scale': 'ليست على المقياس نفسه',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}، {1} بدون نجوم: الخلفية {2:.4g}، ذات النجوم {3:.4g} ({4})',
+        "Starless Images Don't Match": 'الصور بدون نجوم لا تطابق صورها ذات النجوم',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": 'تُطرح كل صورة بدون نجوم بمعايرة صورتها ذات النجوم، لذا يجب أن تكون هي الصورة ذات النجوم نفسها بعد إزالة النجوم منها، وعلى المقياس نفسه. وهذه ليست كذلك:',
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': 'على حالها هذه، ستخرج تلك النتائج بدون نجوم سوداء أو خاطئة. أزل النجوم من الصورة الخطية بأداة تُبقيها خطية، ثم حمّلها مرة أخرى.',
+        'Run Without the Starless Images': 'التشغيل مع استبعاد الصور بدون نجوم',
+        'Makes the starry results as usual and skips the starless ones.': 'يُنتج النتائج ذات النجوم كالمعتاد ويتخطى النتائج بدون نجوم.',
+        'Run Anyway': 'التشغيل على أي حال',
+        'Uses the starless images as they are; their results will not be right.': 'يستخدم الصور بدون نجوم كما هي؛ ولن تكون نتائجها صحيحة.',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': 'إزالة الغبار والحلقات',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': 'مزيل الغبار والحلقات (AI5، تجريبي)',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها)، أو مزيل الغبار والحلقات (Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+        'Keep the faint far ends of diffraction spikes as they are': 'إبقاء الأطراف البعيدة الخافتة لأشعة الحيود كما هي',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': 'حيث يكون شعاع الحيود أخفت من أن يُوضَّح، يحتفظ بعرضه الأصلي، فتبقى الأشعة الطويلة مستقيمة حتى أطرافها. يُوضَّح الجزء الساطع من الشعاع كالمعتاد. للصور الخطية؛ وعندما لا يُعثر على أشعة، لا يتغير شيء.',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': 'مقدار توضيح النجوم: 0 = لا توضيح إطلاقًا، 1 = توضيح كامل. يُمرَّر المقدار إلى الشبكة نفسها، لذا تعطي 0.5 نجمًا موضَّحًا بالنصف فعلًا، لا مزيجًا من صورتين.',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': 'مقدار توضيح تفاصيل السدم والمجرات: 0 = لا توضيح إطلاقًا، 1 = توضيح كامل. يُمرَّر المقدار إلى الشبكة نفسها.',
+        'Denoise Option:': 'خيار إزالة الضوضاء:',
+        'Normal': 'عادي',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': 'يزيل الضوضاء العادية. يبقى السطوع على النطاق الواسع كما هو تمامًا.',
+        'Banding': 'الأشرطة',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': 'يزيل فقط الأشرطة الممتدة على صفوف كاملة أو أعمدة كاملة من الصورة. تبقى الضوضاء نفسها؛ شغّل «عادي» لإزالتها.',
+        'Frequency (fine / coarse)': 'التردد (دقيق / خشن)',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': 'تُزال الحبيبات الدقيقة والضوضاء الخشنة المبقّعة بمقادير منفصلة. لا تُزال الضوضاء الخشنة إلا حيث تكون الإشارة ضعيفة.',
+        'Walking Noise': 'Walking Noise',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': 'للخطوط التي يتركها الانجراف بين الإطارات (Walking Noise). ويزيل الضوضاء العادية أيضًا.',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': 'ما تزيله «إزالة الضوضاء» في Cosmic Clarity 5. يعمل خيار واحد في كل مرة؛ للجمع بين خيارين، شغّلها مرة أخرى بالخيار الآخر.',
+        'Fine Luminance (0–1): {0:.2f}': 'النصوع الدقيق (0–1): {0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': 'الحصة المُزالة من ضوضاء السطوع الدقيقة (الحبيبات): 1 = كلها.',
+        'Coarse Luminance (0–1): {0:.2f}': 'النصوع الخشن (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': 'الحصة المُزالة من ضوضاء السطوع الخشنة المبقّعة: 1 = كلها.',
+        'Fine Color (0–1): {0:.2f}': 'اللون الدقيق (0–1): {0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': 'الحصة المُزالة من ضوضاء اللون الدقيقة: 1 = كلها. لا يُستخدم على صورة أحادية اللون.',
+        'Coarse Color (0–1): {0:.2f}': 'اللون الخشن (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': 'الحصة المُزالة من ضوضاء اللون الخشنة المبقّعة: 1 = كلها. لا يُستخدم على صورة أحادية اللون.',
+        'Fine / Coarse Split (px):': 'الحد بين الدقيق والخشن (px):',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': 'حجم التفاصيل بالبكسل حيث تنتهي الضوضاء الدقيقة وتبدأ الخشنة. القيمة الافتراضية 6.',
+        'Coarse Only Below SNR:': 'الضوضاء الخشنة فقط تحت SNR:',
+        'Off (everywhere)': 'إيقاف (في كل مكان)',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": 'لا تُزال الضوضاء الخشنة إلا حيث تكون الإشارة ضعيفة: حيث ترتفع الصورة المنعّمة فوق السماء بأقل من هذا العدد من أضعاف تبقّع السماء نفسها. تُترك السدم والمجرات ومحيط النجوم الساطعة دون مساس. أعلى = جزء أكبر من الصورة. 0 = في كل مكان. القيمة الافتراضية 3.',
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': 'مقدار ما يُزال من ضوضاء السطوع المكتشفة: 1 = كلها، 0 = لا شيء.',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': 'مقدار ما يُزال من ضوضاء اللون المكتشفة: 1 = كلها، 0 = لا شيء. لا يُستخدم على صورة أحادية اللون.',
+        'Dust and Donut Remover': 'مزيل الغبار والحلقات',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': 'تجريبي. يعثر على الظلال التي يتركها الغبار عندما لا تزيلها إطارات Flat بالكامل (بقع داكنة وحلقات) ويزيلها. شغّله على صورة خطية معايَرة، قبل أي تمديد. وهو ليس مخصصًا للإطارات الخام غير المعايَرة.',
+        'Strength (0–2): {0:.2f}': 'القوة (0–2): {0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': 'مقدار ما يُصحَّح من الغبار المكتشف: 1 = كله. ارفعه إذا بقيت حلقة خافتة، واخفضه إذا خرجت بقعة أسطع من اللازم.',
+        'Correction:': 'التصحيح:',
+        'Divide (as a flat would)': 'القسمة (كما يفعل Flat)',
+        'Subtract (add the missing light back)': 'الطرح (إعادة الضوء المفقود)',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': 'القسمة: تُقسم الصورة على Flat للغبار مصنوع مما اكتُشف، فترتفع النجوم والسدم تحت بقعة الغبار بالنسبة نفسها التي ترتفع بها السماء، كما يفعل Flat حقيقي. الطرح: يُعاد الضوء المفقود كمقدار ناعم.',
+        'Also open the dust map as a new image': 'فتح خريطة الغبار أيضًا كصورة جديدة',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': 'يعرض ما اكتُشف كصورة جديدة ينتهي اسمها بـ _dustmap: الرمادي المتوسط = لا شيء، الداكن = ظل غبار، الساطع = ضوء أضافه الغبار.',
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': 'يكبّر Cosmic Clarity 5 الصورة ويعيد الحدة التي يفقدها التكبير. ولا يختلق تفاصيل. وأكبر فائدة له في الصور ناقصة الاعتيان (undersampled)، حيث لا يتجاوز عرض النجوم بكسلًا أو اثنين.',
+        'Grain (0–1): {0:.2f}': 'الحبيبات (0–1): {0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": 'لا تحتوي الصورة المكبّرة على حبيبات أدق من بكسلات الأصل، لذا قد تبدو ناعمة بجوار صورة مُلتقطة بهذا المقياس. يضيف هذا حبيبات دقيقة جديدة مطابقة لضوضاء الصورة نفسها: 0 = لا شيء، 1 = بقدر ما تحتويه صورة مُلتقطة بهذا المقياس. الحبيبات مضافة، وليست مستعادة.',
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – مزيل الغبار والحلقات',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': 'لا توجد هالة محددة.',
+        'Could not measure the radial profile: {0}': 'تعذّر قياس المقطع الشعاعي: {0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': 'يتطلب قناع المقطع مقطعًا مقاسًا وتوازن درجات متوسطة غير 0.5.',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}: {1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': 'استخدام نماذج Cosmic Clarity 5 (AI5)',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': 'يشغّل Dark Star بنماذج Cosmic Clarity 5. يتطلب ترخيص AI5 ونماذجه على هذا الحاسوب. يحدد AI5 حجم البلاطة بنفسه، لذا لا تُستخدم «الخطوة».',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>ما هي SSSC؟</h2>\n<p>\nSSSC (معايرة النجوم القياسية الطيفية الضوئية) هي معايرة الألوان التجريبية من الجيل التالي\nمن SetiAstro، مشتقة مباشرة من خط معالجة المعايرة الضوئية\nالمستخدم داخليًا في مهمة Gaia الفضائية (Riello et al. 2021). يُطبَّق هنا نفس الإطار\nالرياضي الذي تستخدمه Gaia للمعايرة الذاتية لمليار نجم لمعايرة\nصورتك &mdash; باستخدام أطياف XP النجمية الخاصة بـ Gaia كمعيار مرجعي.\n</p>\n<p>\nتتطلب أدوات المعايرة التقليدية <b>منحنى QE للمستشعر</b> كمدخل. المشكلة هي\nأن معظم منحنيات QE المنشورة مواد ترويجية &mdash; مقاسة في درجة حرارة الغرفة\nعلى شريحة مكشوفة، وغالبًا ما تمثل عينة في أفضل الأحوال بدلًا من استجابة متحقق منها بشكل مستقل\nلدفعة المستشعر الخاصة بك. ولا تعرف شيئًا عن طلاء AR لديك، أو\nقطارك البصري، أو غلافك الجوي، أو سلسلتك الإلكترونية. نادرًا ما يكون المنحنى الذي تطبقه\nهو المنحنى الذي تملكه كاميرتك فعليًا في الممارسة.\n</p>\n<p>\n<b>تتخلى SSSC عن منحنى QE كليًا.</b> بدلًا من ذلك، تحل الإنتاجية الفعالة الحقيقية\nللنظام R(&lambda;) مباشرة من بيانات صورتك، باستخدام أطياف Gaia XP النجمية\nكمراجع للمعايرة. بلا افتراضات. بلا أوراق بيانات. فقط نظامك الفعلي،\nمقاسًا تجريبيًا من النجوم في مجالك.\n</p>\n \n<hr>\n \n<h2>كيف تعمل؟</h2>\n<p>\nلكل نجم معايرة، قاست Gaia طيف تدفق مستمرًا من ~330&ndash;1050&nbsp;nm\nبدقة ~2.5&nbsp;nm. تكامل SSSC تلك الأطياف عبر منحنيات نفاذية مرشحاتك\nوتحل قيمة R(&lambda;) التي تفسر على أفضل وجه الفرق بين ما تتنبأ به Gaia\nوما قاسته كاميرتك فعليًا. المعادلة الأساسية هي:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nتمتص R(&lambda;) كل ما لا تستطيع ورقة البيانات إخبارك به: QE الحقيقية للمستشعر عند\nدرجة حرارة التشغيل، وإنتاجية المرايا والعدسات، وطلاء AR، ومسطّح المجال،\nوالخمود الجوي. تبقى منحنيات نفاذية المرشحات كمدخلات &mdash;\nإذ ينشر المصنعون قياسات تداخلية موثوقة لها.\n</p>\n \n<hr>\n \n<h2>مراحل الإقلاع</h2>\n<p>\nتتحسن جودة الحل تلقائيًا كلما توفر المزيد من نجوم المعايرة.\nتختار SSSC أعلى مرحلة يدعمها مجالك:\n</p>\n<ul>\n  <li><span class="stage">المرحلة 1 (&lt;50 نجمًا):</span>\n      كسب عددي لكل قناة k<sub>R</sub>، k<sub>G</sub>، k<sub>B</sub>.\n      وهذا يعادل SPCC العددي التقليدي &mdash; تصحيح واحد لتوازن الأبيض\n      لكل قناة. يعمل دائمًا كخط أساس.</li>\n  <li><span class="stage">المرحلة 2 (50&ndash;200 نجم):</span>\n      كسب معتمد على اللون داخل كل نطاق، يُلاءم كميل أو تآلفي أو تربيعي\n      حسب ما يصف بياناتك بشكل أفضل. يلتقط الاعتماد السائد على الطول الموجي\n      داخل نطاق تمرير كل مرشح. يضاهي ملاءمة SPCC متعددة الحدود في SASpro،\n      التي تتجاوز بالفعل جودة SPCC العددي التقليدي في معظم الحقول النجمية\n      العادية &mdash; وتحقق SSSC ذلك دون أي افتراض لمنحنى QE على الإطلاق.</li>\n  <li><span class="stage">المرحلة 3 (200+ نجم، مدى B&minus;V &ge; 1.5):</span>\n      شكل R(&lambda;) الكامل محلول لكل قناة على نقاط تحكم خطية متقطعة بملاءمة دقيقة بطريقة المربعات الصغرى. النجوم الزرقاء الحارة تقيّد الحافة الزرقاء لكل مرشح؛ والنجوم الحمراء الباردة تقيّد الحافة الحمراء. يُحفظ حل كل تشغيل في سجل الجلسة، الذي ستجمعه المرحلة 4 متعددة الليالي.</li>\n  <li><span class="stage future">المرحلة 4 (مستقبلًا &mdash; ليالٍ متعددة):</span>\n      فصل الارتباط بين الغلاف الجوي والعتاد. بالتصوير عبر ليالٍ متعددة عند كتل هوائية\n      مختلفة، تنفصل R(&lambda;) إلى مكوّن عتادي ثابت ومكوّن جوي\n      متغير. بمجرد التقارب، يُثبَّت منحنى QE المقاس تجريبيًا لديك\n      بشكل دائم &mdash; فتعود المعايرة إلى سرعة المرحلة 2 بدقة المرحلة 3+\n      باستخدام منحناك الفعلي بدلًا من تخمين الشركة المصنعة.</li>\n</ul>\n \n<hr>\n \n<h2>ماذا يمكن لـ SSSC أن تفعل اليوم مع أطياف Gaia XP؟</h2>\n<p>\nتضم مكتبة Gaia DR4 الطيفية في SASpro أطياف XP معايَرة التدفق لنحو\n155 مليون نجم من G&nbsp;4 إلى G&nbsp;17. أما المكتبة المثبتة سابقًا من DR3\nفتضم نحو 34 مليون نجم حتى G&nbsp;15؛ وفي صورة نموذجية واسعة المجال\n(0.5&ndash;2&deg; FOV) ينتج ذلك وحده 200&ndash;600 نجم معايرة،\nضمن نطاق المرحلة 3 بارتياح لمعظم الحقول.\n</p>\n<p>\nفي الاختبارات على بيانات حقيقية، تطابق ألوان النجوم في SSSC معيارًا طيفيًا ضوئيًا كاملًا ضمن 1&ndash;2&nbsp;% دون أي منحنى QE. يظهر RMS المتبقي لكل مرحلة جرى تشغيلها في لوحة شلال جودة المعايرة في كل تشغيل.\n</p>\n<p class="note">\nنصيحة: شغّل SSSC على صور من نفس المعدات عبر عدة ليالٍ. يُحفظ R(&lambda;) لكل تشغيل في سجل الجلسة، جاهزًا للمرحلة 4 متعددة الليالي. يفصل حقل تسمية الكاميرا&nbsp;/&nbsp;المعدات السجل لكل مستشعر حتى لا تختلط الحلول بين قطارات تصوير مختلفة.\n</p>\n \n<hr>\n \n<h2>ما الذي يغيّره Gaia DR4؟</h2>\n<p>\nتصل مكتبة DR4 إلى عمق يزيد بقدرين على DR3، مع نحو\n<b>4.5 أضعاف عدد الأطياف</b>. وهذا يعني في معظم الحقول:\n</p>\n<ul>\n  <li>الحقول التي لم تصل إلا إلى المرحلة 2 مع DR3 يُتوقع أن تصل إلى المرحلة 3</li>\n  <li>تصبح المرحلة 3 مع 16+ نقطة تحكم مقيّدة بشكل أفضل</li>\n  <li>يحصل فصل ارتباط الغلاف الجوي في المرحلة 4 (الذي لم يأتِ بعد) على نجوم كافية في كل\n      جلسة لتحليل المكوّن المعتمد على الكتلة الهوائية في R(&lambda;)</li>\n</ul>\n<p>\nالهدف النهائي للمرحلة 4: بمجرد تقارب R(&lambda;) لعتادك من بيانات ليالٍ\nمتعددة، تُحفظ بشكل دائم في ذاكرة الجلسة المؤقتة. كل تشغيل معايرة\nلاحق يحمّل ذلك المنحنى كمدخل معروف &mdash; بلا حاجة لحلّال، بسرعة المرحلة 2،\nودقة صحيحة تجريبيًا. كما يحافظ المنحنى على نفسه ذاتيًا: أكسدة المرايا،\nوتقادم المستشعر، وتغييرات المرشحات تظهر كلها كانجراف في R(&lambda;) وتستدعي تحديثًا.\n</p>\n \n<hr>\n \n<h2>المراجع</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>،\n      A&amp;A 649, A3 &mdash; خط معالجة المعايرة الذي تحاكيه SSSC</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC جزء من SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': 'التجميع حسب المرشح فقط',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.',
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': 'التجميع حسب المرشح فقط',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'انقر بالزر الأيسر واسحب على المعاينة أدناه لرسم مربع فوق سماء فارغة (بلا نجوم أو سدم)، أو انقر «البحث عن الخلفية» لاختيار واحد تلقائيًا. للتحريك، اسحب بالزر الأوسط أو اضغط مع الاستمرار على %1 أثناء السحب. استخدم عجلة الفأرة للتكبير. ثم انقر «تطبيق التحييد».',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'اسحب للتحريك. استخدم عجلة الفأرة للتكبير. في وضع «تقسيم»، اسحب المقبض الدائري للفاصل لتحريكه. اضغط مع الاستمرار على Space لرؤية الأصل.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'اضغط مع الاستمرار (أو اضغط Space مع الاستمرار في المعاينة) لإلقاء نظرة على الأصل',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'انقر بالزر الأيسر على نواة المذنب في الصورة لتعليمها (دائرة خضراء)؛ ثم تحرّكها مفاتيح الأسهم بمقدار نصف بكسل. افحص الإطارات الأخرى في القائمة. استخدم عجلة الفأرة للتكبير.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'انقر بالزر الأيسر على نواة المذنب لتعليمها في هذا الإطار؛ وتحرّك مفاتيح الأسهم العلامة بمقدار نصف بكسل. استخدم عجلة الفأرة للتكبير.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'عجلة الفأرة: تكبير. السحب: تحريك.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'يسار الخط الأحمر: إصدار السجل هذا. اليمين: الصورة الحالية.  •  نقر أيسر + سحب: تحريك الخط  •  نقر أوسط + سحب، أو الضغط مع الاستمرار على Space + نقر أيسر + سحب: تحريك الصورة  •  عجلة الفأرة: تكبير',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'اضغط مع الاستمرار على Space للمقارنة.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'يسار الخط الأحمر: الصورة A. يمينه: الصورة B.  •  السحب بالزر الأيسر: تحريك الخط  •  السحب بالزر الأوسط أو Space + السحب بالزر الأيسر: تحريك العرض  •  عجلة الفأرة: تكبير/تصغير',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'اضغط مع الاستمرار على Space في المعاينة لرؤية الصورة الأساسية.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'معاينة حية. اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'الحجم الفعلي',
+        'Fit': 'ملاءمة',
+        'Fit to Preview': 'ملاءمة للمعاينة',
+        'Reduced preview': 'معاينة منخفضة الدقة',
+        'Zoom In': 'تكبير',
+        'Zoom Out': 'تصغير',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'عجلة الفأرة: تكبير. السحب: تحريك.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'اسحب تراكباً لتحريكه، أو مساحة فارغة للتحريك. النقطة الزرقاء: تغيير الحجم والتدوير. نقر أيمن على تراكب: إلصاقه بموضع. عجلة الفأرة: تكبير.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'على الصورة: اسحب تراكباً لتحريكه (النص: اسحب حافته؛ وانقر بداخله للكتابة). اسحب النقطة الزرقاء لتغيير الحجم والتدوير. انقر بزر الماوس الأيمن على تراكب لإلصاقه بزاوية أو حافة أو بالمركز. اسحب مساحة فارغة للتحريك؛ واستخدم عجلة الفأرة للتكبير.',
+        'Zoom (Mouse Wheel):': 'التكبير (عجلة الفأرة):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'اسحب للتحريك. استخدم عجلة الفأرة للتكبير.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'اسحب للتحريك؛ وعجلة الفأرة للتكبير.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'انقر بالزر الأيسر على مركز نواة المذنب في الصورة؛ تحدد دائرة خضراء الموضع (انقر مجدداً لنقلها)، ثم انقر «موافق». استخدم عجلة الفأرة للتكبير عند المؤشر.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'جارٍ التحقق من نماذج الذكاء الاصطناعي ومكتبات البيانات...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'نموذج Cosmic Clarity جديد، لم يُثبَّت بعد.',
+        'Aberration Correction V2 model': 'نموذج تصحيح الزيغ V2',
+        'Aberration Correction model': 'نموذج تصحيح الزيغ',
+        'Asteroid and comet orbits, for marking them on your images.': 'مدارات الكويكبات والمذنبات، لتمييزها على صورك.',
+        'Click Update to download the {0} files for this group.': 'انقر تحديث لتنزيل ملفات {0} لهذه المجموعة.',
+        'Cosmic Clarity AI4 models': 'نماذج Cosmic Clarity AI4',
+        'Cosmic Clarity AI5 models': 'نماذج Cosmic Clarity AI5',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'تعذر التحقق: {0}. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+        'Download…': 'تنزيل…',
+        'Gaia Astrometry': 'القياس الفلكي من Gaia',
+        'Gaia Spectrum Library': 'المكتبة الطيفية من Gaia',
+        'Groups still on {0}: {1}.': 'مجموعات ما زالت على {0}: {1}.',
+        'Minor-body catalog': 'كتالوج الأجرام الصغيرة',
+        'Missing:': 'المفقودة:',
+        'Models and Data Updates': 'تحديثات النماذج والبيانات',
+        'Models folder: {0}': 'مجلد النماذج: {0}',
+        'Not downloaded yet. {0}.': 'لم يُنزَّل بعد. {0}.',
+        'Not installed. About 2.8 GB.': 'غير مثبت. نحو 2.8 GB.',
+        'Open Gaia Library…': 'فتح مكتبة Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'يفتح مكتبة Gaia المحلية عند أول مجموعة تحتاج إلى تحديث. تُحدَّث كل مجموعة بزر تحديث الخاص بها.',
+        'Release {0} is out (you have {1}). {2} to download.': 'صدر الإصدار {0} (لديك {1}). {2} للتنزيل.',
+        'The {0} files are about {1}.': 'ملفات {0} حجمها نحو {1}.',
+        'These AI models and data libraries have something new to download:': 'لنماذج الذكاء الاصطناعي ومكتبات البيانات هذه شيء جديد للتنزيل:',
+        'Update…': 'تحديث…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'صدر الإصدار {0} (لديك {1}). نحو 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'نماذج الذكاء الاصطناعي ومكتبات البيانات لديك محدّثة أيضًا.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} ملفات مفقودة أو غير مكتملة. {1} للتنزيل.',
+        '{0} of {1} files are missing.': '{0} من {1} ملفات مفقودة.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'بعد حلٍّ ناجح، يفتح عرضًا جديدًا للصورة تُحاط فيه نجوم الكتالوج\nبدوائر حيث يضعها الحل:\n  أخضر — نجم ضمن 3 px\n  كهرماني — نجم ضمن 8 px: الحل منحرف هناك\n  أحمر — لم يُعثر على نجم\n\nالحل الجيد أخضر من الحافة إلى الحافة. الكهرماني المتجمع في الزوايا\nتشوّه لم يتبعه التوفيق، وبقعة حمراء وسط الأخضر شيء أمام السماء،\nوالأحمر في كل مكان يعني حلًا خاطئًا.\n\nوضعا العرض النشط والملف.',
+        'Show a match map after solving': 'إظهار خريطة التطابق بعد الحل',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

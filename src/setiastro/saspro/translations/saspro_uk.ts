@@ -5598,6 +5598,42 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Скрипти Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Порівняння зображень...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Порівняння двох відкритих зображень із перетягуваним роздільником «до/після»</translation>
+    </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Не вдалося скопіювати таблицю:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>У буфері обміну немає зображення, тексту чи файлу для вставлення.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Стовпець {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Не вдалося вставити текст як таблицю:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Перевірка моделей ШІ та бібліотек даних...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -6436,6 +6472,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Прямокутника вибірки ще немає. Намалюйте лівою кнопкою прямокутник на порожньому небі в цьому перегляді або натисніть «Знайти фон». Потім знову натисніть «Застосувати нейтралізацію».</translation>
+    </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Затисніть ліву кнопку й перетягніть у перегляді нижче, щоб намалювати прямокутник на порожньому небі (без зірок і туманностей), або натисніть «Знайти фон», щоб вибрати його автоматично. Щоб панорамувати, перетягуйте середньою кнопкою або утримуйте %1 під час перетягування. Коліщатко миші змінює масштаб. Потім натисніть «Застосувати нейтралізацію».</translation>
     </message>
   </context>
   <context>
@@ -7775,6 +7819,64 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
     <message>
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Виправляти все, що можна обвести колом (пилинку, залишок зірки, відблиск, мазок чи короткий слід): клацніть по ньому в перегляді. Усе всередині кола відновлюється з навколишнього зображення з узгодженням краю, текстури й зерна.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Прибрати ореол зірки або паразитний відблиск: у перегляді обведіть його еліпсом, перетягуючи мишею. Ореол вимірюється по кільцях, і його модель віднімається: перевірте результат, увімкнувши «Перегляд наживо», потім натисніть «Прибрати ореол».</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Скасувати останнє виправлення, лінію, прохід зі смугами, ореол або штрих гумки в цьому вікні (Ctrl+Z). До 20 кроків.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>У перегляді: обведіть ореол еліпсом, перетягуючи мишею. Перетягуйте квадратні маркери, щоб змінити розмір і повернути еліпс (Shift зберігає кут), бурштинову позначку — щоб перемістити зірку, а всередині еліпса — щоб перемістити його. Коліщатко змінює масштаб; утримуйте Пробіл і перетягуйте для панорамування.</translation>
+    </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>Записати відредаговане зображення назад у його вікно одним кроком, який можна скасувати, потім закрити. Закриття без застосування відкидає зміни.
+
+Halo Blaster: «Перегляд наживо» лише накладає корекцію — спершу натисніть «⚡ Прибрати ореол» (або виберіть «Прибрати й застосувати», коли з'явиться запит).</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>Прибирання ореолу ще триває. Дочекайтеся його завершення, потім застосуйте.</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>Ореол не прибрано</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>Ореол позначено, але ще не прибрано з робочого зображення.</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>«Перегляд наживо» лише накладає корекцію. «⚡ Прибрати ореол» записує її в зображення; потім «Застосувати до документа» зберігає це зображення назад.
+
+«Прибрати й застосувати» робить і те, і те. «Застосувати без прибирання» залишає робоче зображення як є (ореол лишається).</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Прибрати й застосувати</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Застосувати без прибирання</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Не вдалося прибрати ореол:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -9245,6 +9347,78 @@ Right-click a frame in the list for rename, move, delete and more.</source>
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Клацніть кадр у списку, щоб переглянути його. Натисніть F, щоб позначити його або зняти позначку; Пробіл запускає й призупиняє відтворення.
 Правий клік на кадрі — перейменування, переміщення, видалення та інше; на заголовку — те саме для всіх його кадрів.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Не вирівняно: «Вирівняти зорі» не знайшло збігів зірок з опорним кадром, тому цей кадр показано таким, яким його знято.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Вирівняти зорі</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Вирівнює кожен кадр за тим, що на екрані, щоб збільшений вигляд під час блінку лишався на тих самих зорях. Спершу клацніть кадр, за яким вирівнювати. Щоб змінити його, вимкніть це, клацніть інший кадр і ввімкніть знову.
+
+Використовує положення зірок, які вимірюють метрики кадрів, і спершу вимірює їх, якщо цього ще не зроблено. Кадр, зорі якого не збігаються, показується таким, яким його знято, і позначається курсивом у списку.
+
+Змінює лише те, що ви бачите (разом з експортом відео): метрики, позначки, переміщення та надсилання на складання використовують кадри такими, якими їх знято.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Зіставлення зірок…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Спершу клацніть кадр, за яким вирівнювати: «Вирівняти зорі» вирівнює за ним усі інші кадри.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Вирівняти зорі» скасовано.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Вирівняти зорі» вимкнено: завантажено новий набір кадрів. Клацніть кадр, за яким вирівнювати, і ввімкніть знову.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} — кадр, за яким вирівняно інші.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>На {0} знайдено замало зірок, щоб вирівнювати за ним. Клацніть кадр з більшою кількістю зірок, а потім знову «Вирівняти зорі».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Усі {0} кадрів вирівняно за {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Вирівняно за {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Не вирівняно: його зорі не збігаються із зорями {0}. Показано таким, яким його знято.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Вирівняно {0} з {1} кадрів за {2}. Інший кадр не має збігів зірок: його показано таким, яким його знято, і позначено курсивом у списку.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Вирівняно {0} з {1} кадрів за {2}. Інші {3} не мають збігів зірок: їх показано такими, якими їх знято, і позначено курсивом у списку.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Групувати лише за фільтром</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показує кадри кожного фільтра під одним заголовком замість окремого заголовка для кожної тривалості експозиції, тож сортування за стовпцем ранжує їх усі разом. «Попередньо позначити за якістю» і стовпець «Оцінка» й надалі порівнюють кожну тривалість експозиції окремо.</translation>
     </message>
   </context>
   <context>
@@ -11199,6 +11373,78 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Клацніть кадр у списку, щоб переглянути його. Натисніть F, щоб позначити його або зняти позначку; Пробіл запускає й призупиняє відтворення.
 Правий клік на кадрі — перейменування, переміщення, видалення та інше; на заголовку — те саме для всіх його кадрів.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Не вирівняно: «Вирівняти зорі» не знайшло збігів зірок з опорним кадром, тому цей кадр показано таким, яким його знято.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Вирівняти зорі</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Вирівнює кожен кадр за тим, що на екрані, щоб збільшений вигляд під час блінку лишався на тих самих зорях. Спершу клацніть кадр, за яким вирівнювати. Щоб змінити його, вимкніть це, клацніть інший кадр і ввімкніть знову.
+
+Використовує положення зірок, які вимірюють метрики кадрів, і спершу вимірює їх, якщо цього ще не зроблено. Кадр, зорі якого не збігаються, показується таким, яким його знято, і позначається курсивом у списку.
+
+Змінює лише те, що ви бачите (разом з експортом відео): метрики, позначки, переміщення та надсилання на складання використовують кадри такими, якими їх знято.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Зіставлення зірок…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Спершу клацніть кадр, за яким вирівнювати: «Вирівняти зорі» вирівнює за ним усі інші кадри.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>«Вирівняти зорі» скасовано.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>«Вирівняти зорі» вимкнено: завантажено новий набір кадрів. Клацніть кадр, за яким вирівнювати, і ввімкніть знову.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} — кадр, за яким вирівняно інші.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>На {0} знайдено замало зірок, щоб вирівнювати за ним. Клацніть кадр з більшою кількістю зірок, а потім знову «Вирівняти зорі».</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Усі {0} кадрів вирівняно за {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Вирівняно за {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Не вирівняно: його зорі не збігаються із зорями {0}. Показано таким, яким його знято.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>Вирівняно {0} з {1} кадрів за {2}. Інший кадр не має збігів зірок: його показано таким, яким його знято, і позначено курсивом у списку.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>Вирівняно {0} з {1} кадрів за {2}. Інші {3} не мають збігів зірок: їх показано такими, якими їх знято, і позначено курсивом у списку.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Групувати лише за фільтром</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показує кадри кожного фільтра під одним заголовком замість окремого заголовка для кожної тривалості експозиції, тож сортування за стовпцем ранжує їх усі разом. «Попередньо позначити за якістю» і стовпець «Оцінка» й надалі порівнюють кожну тривалість експозиції окремо.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialog</name>
@@ -11470,6 +11716,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Перетягування — панорамування; Ctrl+прокрутка — масштаб. У режимі «Розділення» перетягуйте круглий маркер роздільника, щоб пересунути його. Утримуйте Пробіл, щоб побачити оригінал.</translation>
+    </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Перетягування — панорамування. Коліщатко миші — масштаб. У режимі «Розділення» перетягуйте круглий маркер роздільника, щоб пересунути його. Утримуйте Пробіл, щоб побачити оригінал.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал</translation>
     </message>
   </context>
   <context>
@@ -11753,6 +12007,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Використати це зображення там (канал, слот, опорне зображення або список панелей)</translation>
+    </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Наступний відкритий вид (не згорнутий)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Попередній відкритий вид (не згорнутий)</translation>
     </message>
   </context>
   <context>
@@ -12984,6 +13246,74 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>No S2O3 (starless)</source>
       <translation>Немає S2O3 (без зірок)</translation>
+    </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB-зображення</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>зображення континууму</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>синє зображення континууму</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>воно виглядає розтягнутим</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>зображення із зірками виглядає розтягнутим</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× яскравіше</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× тьмяніше</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>не в тому самому масштабі</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}, беззоряне {1}: фон {2:.4g}, із зірками {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>Беззоряні зображення не відповідають</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>Кожне беззоряне зображення віднімається з калібруванням свого зображення із зірками, тож воно має бути тим самим зображенням, лише з видаленими зірками, у тому самому масштабі. Ці — ні:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>У такому вигляді ці беззоряні результати вийдуть чорними або хибними. Видаліть зірки з лінійного зображення інструментом, який зберігає його лінійним, потім завантажте його знову.</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>Запустити без беззоряних зображень</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>Створює результати із зірками як завжди й пропускає беззоряні.</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Усе одно запустити</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>Використовує беззоряні зображення як є; їхні результати будуть хибними.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Коліщатко миші: масштаб. Перетягування: панорамування.</translation>
     </message>
   </context>
   <context>
@@ -14441,6 +14771,280 @@ Lite: менша й швидша, трохи менше деталей.</transla
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Розмір у пікселях плиток, які AI обробляє за раз. Більше = менше швів; на GPU з 4 ГБ спробуйте 128 або 192. За замовчуванням 512 (256 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (видалення зірок)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x) або «Dark Star» (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>Різкість, шумозаглушення, суперроздільність і видалення зірок для активного зображення.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Видалити зірки з активного зображення за допомогою Dark Star (це вікно стежить за вікном зображення, яке ви клацаєте). Результат замінює зображення (скасування повертає його), а активна маска обмежує зміни своїми білими областями. Запущену обробку Dark Star не можна скасувати.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>Як обчислюється зображення лише зірок; беззоряний результат однаковий в обох випадках. unscreen: для повернення зірок змішуванням Screen. additive: оригінал мінус беззоряне, для повернення змішуванням Add.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>«Моно AI для кожного каналу»: моно-модель на R, G і B (три проходи, найповільніше). «Гібрид»: яскравість від моно-моделі з кольором від кольорової моделі (два проходи). «Лише кольоровий AI»: кольорова модель один раз (найшвидше).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Розмір у пікселях плиток, які модель обробляє за раз. Більше = менше швів. За замовчуванням 1024 (512 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>Наскільки перекриваються сусідні плитки, у відсотках від «Розміру фрагмента». Більше краще приховує шви, але повільніше. За замовчуванням 12.5%.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>Віддзеркалена рамка в пікселях, що додається навколо зображення перед обробкою та обрізається після, щоб зірки біля країв видалялися чисто. За замовчуванням 64.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>Режим видалення зірок:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>Шлях обробки:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>Моно AI для кожного каналу</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>Гібрид яскравість + колір (найкращий баланс)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>Лише кольоровий AI</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>Показати вилучені зірки</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>Також відкриває видалені зірки як нове зображення (назва закінчується на _stars), щоб пізніше повернути їх через «Додати зірки».</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>Обробляє менше плиток за раз. Повільніше, але використовує менше пам'яті GPU; увімкніть, якщо запуск завершується помилкою GPU або нестачі пам'яті.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>Розмір фрагмента (степінь двійки):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>Перекриття (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>Відступ від країв:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Перетягніть на робочий стіл, щоб створити ярлик видалення зірок (DarkStar) з саме цими налаштуваннями.
+Перетягніть прямо на зображення, щоб застосувати їх без інтерфейсу.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>Видалення пилу та бубликів (AI5, бета)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x), Dark Star (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями) або «Видалення пилу та бубликів» (лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Зберігати слабкі дальні кінці дифракційних променів як є</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>Там, де дифракційний промінь надто слабкий для підвищення різкості, він зберігає попередню ширину, тож довгі промені лишаються прямими до самих кінчиків. Різкість яскравої частини променя підвищується як зазвичай. Для лінійних зображень; якщо промені не знайдено, нічого не змінюється.</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>Наскільки підвищується різкість зірок: 0 = зовсім ні, 1 = повністю. Значення передається самій нейромережі, тож 0.5 дає зірку, різкість якої справді підвищено наполовину, а не суміш двох зображень.</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>Наскільки підвищується різкість деталей туманностей і галактик: 0 = зовсім ні, 1 = повністю. Значення передається самій нейромережі.</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Варіант шумозаглушення:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Звичайний</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>Прибирає звичайний шум. Великомасштабна яскравість лишається точно такою, як була.</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>Смуги</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>Прибирає лише смуги, що тягнуться вздовж цілих рядків або цілих стовпців зображення. Сам шум лишається; для нього запустіть «Звичайний».</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>Частотний (дрібний / крупний)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>Дрібне зерно й крупний плямистий шум прибираються з окремою силою. Крупний шум прибирається лише там, де сигнал слабкий.</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>Для смуг, залишених дрейфом між кадрами (walking noise). Також прибирає звичайний шум.</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Що прибирає шумозаглушення Cosmic Clarity 5. За раз працює один варіант; щоб поєднати два, запустіть ще раз з іншим варіантом.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>Яскравість, дрібний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>Частка дрібного шуму яскравості (зерна), що прибирається: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>Яскравість, крупний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>Частка крупного плямистого шуму яскравості, що прибирається: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>Колір, дрібний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Частка дрібного колірного шуму, що прибирається: 1 = весь. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>Колір, крупний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Частка крупного плямистого колірного шуму, що прибирається: 1 = весь. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Межа дрібний / крупний (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>Розмір деталей у пікселях, де закінчується дрібний шум і починається крупний. За замовчуванням 6.</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>Крупний шум лише при SNR нижче:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>Вимк. (всюди)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>Крупний шум прибирається лише там, де сигнал слабкий: де згладжене зображення піднімається над небом менше, ніж на вказану кількість значень власної плямистості неба. Туманності, галактики й околиці яскравих зірок не зачіпаються. Більше = більша частина зображення. 0 = всюди. За замовчуванням 3.</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>Яка частка знайденого шуму яскравості прибирається: 1 = весь, 0 = жодного.</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>Яка частка знайденого колірного шуму прибирається: 1 = весь, 0 = жодного. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>Видалення пилу та бубликів</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>Бета. Знаходить тіні від пилу, які флети прибрали не повністю (темні плями й бублики), і прибирає їх. Запускайте на лінійному каліброваному зображенні, до будь-якого стретчу. Не призначено для сирих, некаліброваних кадрів.</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>Сила (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>Яка частка знайденого пилу виправляється: 1 = весь. Збільште, якщо лишається слабке кільце; зменште, якщо пляма виходить надто світлою.</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>Корекція:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>Ділення (як флет)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>Віднімання (повернути відсутнє світло)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>Ділення: зображення ділиться на пиловий флет, побудований зі знайденого, тож зірки й туманність під пилинкою піднімаються в тій самій частці, що й небо, — як це робить справжній флет. Віднімання: відсутнє світло додається назад плавною величиною.</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Також відкрити карту пилу як нове зображення</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>Показує знайдене як нове зображення з назвою, що закінчується на _dustmap: середньо-сірий = нічого, темне = тінь від пилу, світле = світло, яке додав пил.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 збільшує зображення й повертає різкість, яку забирає збільшення. Деталі не вигадуються. Найбільше користі для недодискретизованих зображень, де зірки завширшки лише один-два пікселі.</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>Зерно (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>Збільшене зображення не має зерна, дрібнішого за пікселі оригіналу, тож поруч із зображенням, знятим у такому масштабі, воно може виглядати гладким. Цей параметр додає нове дрібне зерно, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – видалення пилу та бубликів</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -14982,6 +15586,18 @@ O перемикає напрямні, Shift+O — їхню орієнтацію
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>Обрізає кожне зображення за цією рамкою. Скасування на зображенні відновлює його.</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>Поля</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>Показує розмір кожного поля на зображенні, поки ви малюєте або перетягуєте рамку обрізки. Бурштиновий колір означає, що кут повернутої рамки виходить за зображення на цю величину; ця частина обрізки буде чорною.</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>Скільки пікселів обрізати з цього краю зображення. Значення стежать за рамкою обрізки, поки ви її малюєте або перетягуєте (для повернутої рамки — описаний навколо неї прямокутник без повороту). Введення поля перемальовує рамку обрізки паралельно краям зображення (без повороту).</translation>
     </message>
   </context>
   <context>
@@ -20295,6 +20911,14 @@ Only affects the HF component</source>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  (видів: {1}, файлів: {2})</translation>
     </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>Застосовано до відкритих видів: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>Зупинено на кроці ADBE; решта зображень лишилася без змін.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -21990,6 +22614,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Натисніть, щоб відкрити NBExtract: він розділяє кольорове зображення, як це, на окреме зображення для кожної лінії.</translation>
     </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Копіювати зображення</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -23676,6 +24304,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Застосувати до зображення одним кроком, який можна скасувати. Діалог залишається відкритим і далі стежить за активним зображенням, тож ті самі налаштування можна застосувати до іншого.</translation>
     </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Живий перегляд. Перетягування — панорамування; коліщатко миші — масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>PixelMathDialog</name>
@@ -25180,6 +25812,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Вибрано «Лише вбудований Gaia», але каталог Gaia не встановлено.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Після успішного вирішення відкриває новий вигляд зображення, де зорі
+каталогу обведено там, куди їх ставить розв'язок:
+  зелений — зоря в межах 3 px
+  бурштиновий — зоря в межах 8 px: розв'язок там зміщений
+  червоний — зорю не знайдено
+
+Добре вирішення зелене від краю до краю. Бурштинове, що збирається в кутах, —
+це дисторсія, якої підгонка не врахувала; червона пляма всередині зеленого —
+щось перед небом; червоне всюди — хибний розв'язок.
+
+Режими «Активне вікно» і «Файл».</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Показати карту збігів після вирішення</translation>
     </message>
   </context>
   <context>
@@ -28809,6 +29470,10 @@ separator between them.</source>
 кадри у стеку, дата, камера, ...), у якому порядку, і
 роздільник між ними.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>У SASpro встановлено CPU-версію PyTorch, яка не може використовувати вашу відеокарту. Її буде замінено під час перезапуску SASpro: CPU-версія видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі. Коли встановлення завершиться, перезапустіть SASpro ще раз.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -29850,6 +30515,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Поки нічого закріплювати. Спершу додайте накладний елемент: завантажте тут зображення, додайте текст (розділ «Текст») або увімкніть «Технічну картку».</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Перетягніть накладний елемент, щоб перемістити його, або порожнє місце, щоб панорамувати. Синя точка: розмір і поворот. Правий клік по накладному елементу: прив'язати до положення. Коліщатко миші: масштаб.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>На зображенні: перетягніть накладний елемент, щоб перемістити його (текст: тягніть за край; клацніть усередині, щоб друкувати). Тягніть синю точку, щоб змінити розмір і повернути. Правий клік по накладному елементу прив'язує його до кута, краю чи центру. Перетягування порожнього місця панорамує; коліщатко миші змінює масштаб.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Масштаб (коліщатко миші):</translation>
     </message>
   </context>
   <context>
@@ -37794,6 +38471,176 @@ Off: runs start straight away. The Pipeline page still lists them.</source>
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Червоні кадри позначені. Позначте (F) або приберіть непотрібні кадри, потім натисніть тут: без виділення повертаються всі непозначені кадри, або виберіть ті, які треба надіслати. Для кожного надісланого фільтра складаються надіслані кадри, а решта зникає зі списків Stacking Suite (файли не змінюються). Якщо надіслати лише червоні кадри, вони просто додадуться. Потім запустіть складання знову.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>Рядки Dark і Flat кожної групи на вкладці «Лайти» показують причину (розмір або, для флетів, фільтр) і дають змогу призначити групі майстер вручну. Виберіть там «Немає», щоб калібрувати групу без майстра й більше не отримувати цього запитання.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Продовжити без них</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Ці групи калібруються без відсутнього майстра; косметична корекція та інші кроки все одно виконуються. Лог перелічує майстер-кадри кожного кадру.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>Груп лайтів без відповідного майстра: {0}. Майстер-кадри завантажено, але жоден їм не підходить. Їх буде калібровано без нього.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Показувати перед стартом, що створить «Запустити повний конвеєр»</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Перед стартом «Запустити повний конвеєр» SASpro покаже його кроки,
+кожен майстер із кадрами, що до нього входять, і чому майстрів стільки
+(по одному на набір, фільтр, витримку...), з кнопками об'єднання наборів.
+
+Вимк.: запуск починається одразу. Вкладка «Інтеграція зображень»
+і далі показує, скільки майстрів дасть її список.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>З увімкненим drizzle кожен майстер також зберігається в drizzle-версії з масштабом {0}.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Для кожного майстра також зберігається копія з автообрізкою.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv додає версію кожного майстра після деконволюції.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>Режим комети також створює стек, вирівняний по кометі.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Зоряні треки</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Режим зоряних треків: усі кадри йдуть в одне зображення зоряних треків.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Без майстра</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>Розділення dual-band не дає майстра з цих кадрів.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Майстер {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Ці кадри складаються в майстер {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Ці кадри складаються в майстер {0} з {1}, у наборі {2}.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Майстри {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>Розділення dual-band складає ці кадри в один майстер на кожну емісійну лінію.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Створити майстер-дарк з 1 дарк-кадру.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Створити майстер-дарки з дарк-кадрів ({0}).</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Використати майстер-дарк із вкладки «Дарки».</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Використати майстер-дарки ({0}) із вкладки «Дарки».</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Дарки не завантажено: дарк від лайтів не віднімається.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Створити майстер-флет з 1 флет-кадру.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Створити майстер-флети з флет-кадрів ({0}).</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Використати майстер-флет із вкладки «Флети».</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Використати майстер-флети ({0}) із вкладки «Флети».</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Флети не завантажено: лайти не коригуються флетом.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Заново відкалібрувати лайт: увімкнено «Почати з чистого аркуша».</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Заново відкалібрувати всі лайти ({0}): увімкнено «Почати з чистого аркуша».</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>Відкалібрувати 1 лайт.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>Відкалібрувати лайти ({0}).</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Повторно використати лайт, відкалібрований попереднім запуском.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Повторно використати лайти ({0}), відкалібровані попереднім запуском.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Відкалібрувати нові лайти ({0}) і повторно використати відкалібровані попереднім запуском ({1}).</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Скласти всі кадри в одне зображення зоряних треків (без вирівнювання).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Вирівняти кожен із наборів ({0}) за власним еталонним кадром.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Вирівняти всі кадри за одним еталонним кадром.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Скласти кадри в майстри, перелічені нижче.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -41887,6 +42734,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>Виберіть відкриті зображення для додавання до цього набору, потім на них виконується «{0}».</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>ADBE для пакета</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE може зупинятися перед кожним зображенням, щоб ви обвели області виключення навколо галактики чи туманності, де він потім не братиме зразків. Області, намальовані на одному зображенні, пропонуються знову на наступному зображенні того самого розміру.</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>Малювати області на кожному зображенні</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>Показує кожне зображення перед запуском ADBE.</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>Виконати без зупинок</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>Обробляє всі зображення без областей виключення.</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>очікування областей виключення…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>Пропущено зображень: {0}; вони лишилися без змін.</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>У цьому наборі функцій є крок ADBE.</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>Відкриті зображення ({0}) зберігають кроки набору функцій, виконані до зупинки ADBE; «Правка &gt; Скасувати» скасовує їх.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -42186,6 +43073,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
     <message>
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Спершу клацніть ядро комети на зображенні; зелене коло позначить місце.</translation>
+    </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Клацніть лівою кнопкою центр ядра комети на зображенні; зелене коло позначить місце (клацніть ще раз, щоб перемістити його), потім натисніть «OK». Коліщатко миші змінює масштаб навколо курсора.</translation>
     </message>
   </context>
   <context>
@@ -44916,6 +45807,30 @@ CDS (Страсбург) має заплановані та позапланов
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Введіть тут найменшу висоту для списку в градусах (20), потім знову натисніть «Розрахувати».</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Зараз</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 днів</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 днів</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Встановлює дату й час на поточний момент у вашому місці, у вибраному часовому поясі.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Встановлює дату через 7 днів від сьогодні. Час не змінюється.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Встановлює дату через 30 днів від сьогодні. Час не змінюється.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -46326,6 +47241,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>Вертикально</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Натисніть і утримуйте (або утримуйте Пробіл у перегляді), щоб побачити оригінал</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -46715,6 +47634,18 @@ Continue?</source>
     <message>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Перенаправляє SASpro на нову папку й залишає файли в старій невикористаними. Для сліпого вирішення потрібні шари, побудовані в новій папці.</translation>
+    </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Перебудувати ці</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Перебудовує шари, позначені ⚠, з каталогу Gaia, що вже є на цьому комп'ютері. Нічого не завантажується.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Шарів, побудованих з Gaia {1}: {0}. Встановлений каталог тепер Gaia {2}; перебудуйте їх, щоб сліпе вирішення використовувало новий каталог.</translation>
     </message>
   </context>
   <context>
@@ -47187,6 +48118,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Масштаб 100% (один піксель екрана на піксель зображення)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Клацніть лівою кнопкою ядро комети на зображенні, щоб позначити його (зелене коло); потім клавіші зі стрілками зсувають позначку на пів пікселя. Перевірте інші кадри в списку. Коліщатко миші змінює масштаб.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Клацніть лівою кнопкою ядро комети, щоб позначити його в цьому кадрі; клавіші зі стрілками зсувають позначку на пів пікселя. Коліщатко миші змінює масштаб.</translation>
     </message>
   </context>
   <context>
@@ -49176,6 +50115,10 @@ RGGB / BGGR / GRBG / GBRG: примусово цей шаблон, щоб кож
       <source>Super resolution</source>
       <translation>Суперроздільність</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>Видалення пилу та бубликів</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -50123,6 +51066,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Розмір у пікселях плиток, які модель обробляє за раз. Більше = менше швів. За замовчуванням 1024 (512 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
     </message>
   </context>
   <context>
@@ -53474,6 +54421,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Сховати цю пораду. Наступна з'явиться під час наступного запуску SASpro.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Цікавлять гарячі клавіші? У меню «Довідка» є повна шпаргалка.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 Шпаргалка іконок у меню «Довідка» показує кожну іконку панелі інструментів з її функцією.</translation>
+    </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Порівняння зображень показує будь-які два відкриті зображення з перетягуваним роздільником між ними — зручно, щоб оцінити зміни після обробки.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -55170,6 +56129,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>У межах {0:.0f}" від {1} спектр не знайдено. Спробуйте режим RA/Dec або безпосередньо source_id. Примітка: зірок, яскравіших за G 4, немає в бібліотеці Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Завантажити в браузері</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Посилання на файли, яких ще бракує:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Спробувати знову</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Пізніше</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Деякі шари побудовано зі старішого випуску Gaia, ніж каталог, встановлений зараз. Відкрийте цю вкладку, щоб перебудувати їх.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>Це не файл цієї групи</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro не вдалося знайти адресу сервера завантаження ({0}). Ваше інтернет-з'єднання, можливо, працює нормально: щось на цьому комп'ютері чи в мережі блокує або зриває саме цей пошук адреси.
+
+Що можна спробувати:
+•  Кнопка «Завантажити в браузері» нижче. Браузери часто шукають адреси по-своєму, тож можуть спрацювати там, де SASpro не може.
+•  Вимкніть VPN, Pi-hole чи фільтр на роутері або функцію «вебзахист» в антивірусі, потім натисніть «Спробувати знову».
+•  Укажіть для цього комп'ютера DNS-сервер 1.1.1.1 або 8.8.8.8.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>З'єднання з сервером завантаження ({0}) було відхилено ще до того, як воно до нього дійшло. Сам сервер працює: щось на цьому комп'ютері чи в мережі не пропустило з'єднання.
+
+Що можна спробувати:
+•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, блокується лише SASpro: дозвольте SASpro доступ у брандмауері або антивірусі.
+•  Вимкніть VPN або проксі, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>Сервер завантаження ({0}) перестав відповідати. Або обірвалося інтернет-з'єднання, або щось між цим комп'ютером і сервером непомітно його блокує.
+
+Що можна спробувати:
+•  Перевірте інтернет-з'єднання, потім натисніть «Спробувати знову». Частково завантажений файл продовжить завантажуватися з місця зупинки.
+•  Кнопка «Завантажити в браузері» нижче. Якщо браузер може завантажити файл, дозвольте SASpro доступ у брандмауері або антивірусі.
+•  Вимкніть VPN або спробуйте іншу мережу, наприклад точку доступу на телефоні.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Цей комп'ютер зараз не має доступу до інтернету ({0} недоступний). Перевірте мережеве з'єднання, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>Сервер завантаження відповів помилкою (HTTP {0}). Проблема на боці сервера, а не у вас, і зазвичай минає. Спробуйте ще раз трохи згодом; якщо це повторюватиметься, повідомте SetiAstro на www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>У папці бібліотеки ({0}) недостатньо вільного місця для цього файлу. Звільніть місце або за допомогою «Змінити розташування» перемістіть бібліотеку на диск, де більше місця, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro не може записувати в папку бібліотеки ({0}). Перевірте, чи підключено диск, або за допомогою «Змінити розташування» виберіть папку, у яку можна записувати, потім натисніть «Спробувати знову».</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Помилка:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Браузер завантажує {0}. Коли завантаження завершиться, натисніть «Наявні файли…» і виберіть файл: SASpro перевірить його й скопіює в бібліотеку.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro не вдалося відкрити браузер, тому посилання скопійовано. Вставте його в браузер, щоб завантажити {0}, потім натисніть «Наявні файли…» і виберіть файл.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Ваш індекс сліпого вирішення (шарів: {0}) побудовано з Gaia {1}. Перебудувати його з каталогу Gaia {2}, який тепер встановлено?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Перебудувати індекс</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Відкриває вкладку «Індекс сліпого вирішення» й перебудовує ці шари з даних Gaia на цьому комп'ютері. Нічого не завантажується.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>Неможливо використати цей файл</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Проксі:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Цій групі потрібні ще файли ({0}). «Спробувати знову» завантажить їх, або отримайте кожен так само: «Показати подробиці» покаже посилання.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} не входить до файлів, потрібних групі «{1}». Потрібні:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Відкриває {0} у браузері. Коли завантаження завершиться, виберіть файл через «Наявні файли»…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} походить із Gaia {1}, але для «{2}» тепер потрібні дані Gaia {3}. Натомість завантажте новий файл.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>Не вдалося завантажити {0}.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro завантажує файли через проксі ({0}), заданий змінною HTTPS_PROXY або системними налаштуваннями проксі. Якщо цей проксі не працює, кожне завантаження завершуватиметься такою самою помилкою: видаліть цей параметр або запустіть проксі, потім перезапустіть SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>До збою цього файлу завершено файлів: {0} з {1}; «Спробувати знову» їх пропустить.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} не можна використати: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -56359,6 +57466,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Gaia Local Library</source>
       <translation>Локальна бібліотека Gaia</translation>
     </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Порівняння зображень</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -56771,6 +57882,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
     <message>
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Освітлити відображення обох зображень. Лише відображення; пікселі не змінюються.</translation>
+    </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: ця версія з історії. Праворуч: поточне зображення.  •  Лівий клік + перетягування: рухати лінію  •  Середній клік + перетягування або Пробіл + лівий клік + перетягування: панорамування зображення  •  Коліщатко миші: масштаб</translation>
     </message>
   </context>
   <context>
@@ -58145,6 +59260,142 @@ Their source views stay open.</source>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Спершу додайте шар («Додати шар» або перетягніть вкладку ⧉ зображення на список), потім Shift+перетягніть вкладку ⧉ зображення маски на цей шар.</translation>
     </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>Шар перекриває те, що під ним. Непрозорість і маска визначають, наскільки він проявляється.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Затемнює. Біле в шарі нічого не змінює; чорне дає чорне. Для затемнювальних накладок і застосування зіркової маски.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Залишає темніше з двох значень, окремо для кожного каналу.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Залишає цілий піксель (усі три канали) з меншою яскравістю, тому кольори ніколи не змішуються.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Затемнює й додає контраст: що темніший шар, то сильніше він випалює зображення під ним. Поглиблює тіні; швидко обрізається до чорного.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Освітлює. Чорне в шарі нічого не змінює; біле дає біле. Ніколи не обрізається. Звичайний спосіб повернути шар лише із зірками на беззіркове зображення.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Залишає світліше з двох значень, окремо для кожного каналу.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Залишає цілий піксель (усі три канали) з більшою яскравістю, тому кольори ніколи не змішуються.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Сильно освітлює: що світліший шар, то більше він піднімає зображення під ним. Швидко обрізається до білого; для підсилення світлих ділянок.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Додає обидва значення. Усе, що понад 1, обрізається до білого; Relativistic Addition цього уникає.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Додає обидва значення без обрізання: сума наближається до 1, але ніколи її не перевищує. Для додавання Hα чи іншого сигналу зверху без пересвічування ядер.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Додає контраст, керований зображенням під шаром: його темна половина обробляється як Multiply, а світла — як Screen. Середньо-сірий шар нічого не змінює.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>М'якший Overlay: значення шару вище 0.5 освітлюють, нижче 0.5 затемнюють, а 0.5 нічого не змінює. Для шарів текстури й контрасту.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, але керований шаром: його темна половина діє як Multiply, а світла — як Screen. Середньо-сірий шар нічого не змінює.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>Темні частини шару замінюють світліші пікселі під ним, світлі — темніші, а середньо-сірий нічого не змінює. Для вибіркової заміни тіней або світлих ділянок.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Наскільки два значення відрізняються; там, де вони збігаються, — чорне. Для перевірки вирівнювання й виявлення градієнтів.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Як Difference, але малі відмінності тяжіють до чорного, а великі виділяються.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>М'якший, менш контрастний Difference. Чорний шар нічого не змінює; білий шар інвертує зображення під ним.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Біле там, де сума двох значень дорівнює 1; що далі сума від 1, то темніше. Чорний шар нічого не змінює.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Віднімає шар; усе, що нижче 0, обрізається до чорного. Для видалення адитивного градієнта або п'єдесталу.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Ділить на шар; усе, що понад 1, обрізається до білого. Для калібрування флетами й виправлення нерівномірного освітлення.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>Різниця, центрована на середньо-сірому: показує, що шар віднімає. Щоб витягти градієнт у вигляді карти й роздивитися його.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Додає шар відносно середньо-сірого, що скасовує Grain Extract. Для повернення витягнутого шару на місце.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>Середнє двох значень. При непрозорості 100 % це те саме, що Normal при 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>Квадратний корінь із добутку: між Multiply та Average, і чорне всюди, де хоча б одне з них чорне.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Зберігає колір нижче й бере яскравість цього шару: кожен канал a, піднятий на p, множиться на той самий коефіцієнт, тож яскравість пікселя стає такою, як у шару. Для LRGB: накласти різкіший L на кольорове зображення.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Зберігає яскравість нижче й бере колір цього шару: шар масштабується до яскравості зображення під ним. Для розфарбування монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Змішує за яскравістю нижче: темні частини зберігають зображення під шаром, світлі беруть шар, із плавним S-подібним перемиканням у точці Центр (c); Сила (k) задає його різкість. Для накладання ядер зірок із коротких експозицій поверх роздутих.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = зображення під цим шаром, s = цей шар, кожен канал від 0 до 1. Y = яскравість, ε = 0.000001, clip утримує результат у межах від 0 до 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Відкрити сторінку довідки на цьому режимі накладання: його формула та дія. Поки ця сторінка відкрита, вона переходить до режиму, який ви вибираєте.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Наведіть курсор на режим у відкритому списку, щоб побачити його формулу; ƒx відкриває вибраний режим на сторінці довідки.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Затемнює сильніше, ніж Multiply: додає обидва значення й віднімає 1. Біле в шарі нічого не змінює; усе, що нижче 0, обрізається до чорного.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn для темної половини шару, Color Dodge для світлої: сильне підсилення контрасту. Середньо-сірий шар нічого не змінює; швидко обрізається з обох кінців.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Додає подвоєну відстань шару від середньо-сірого: значення шару вище 0.5 освітлюють, нижче 0.5 затемнюють, а 0.5 нічого не змінює. Сильний ефект; обрізається з обох кінців.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -58275,6 +59526,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Висота шару у відсотках від початкового розміру (100% = без змін).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Утримуйте Пробіл у перегляді, щоб побачити базове зображення.</translation>
     </message>
   </context>
   <context>
@@ -63128,6 +64383,68 @@ Leave it empty for no filter.</source>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>Мозаїки готові ({0}), по одній на фільтр ({1}) — {2}×{3}, усі на одному полотні</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Дивитися побудову</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Показує на карті праворуч, як кожна панель входить у мозаїку, коли її
+розміщують і змішують, тож можна дивитися, як мозаїка складається.
+Додає близько пів секунди на панель. Вимкнено: карта показує мозаїку,
+коли вона готова.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Побудова: панель {0} з {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Побудова…&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Зупинити</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>Пошкоджене рішення координат: {0}. Під час побудови буде запропоновано вирішити його заново.</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ Пошкоджено</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>члени дисторсії зсувають пікселі на величину до {0:.0f} px ({1:.0f}′ на небі) — значно більше, ніж будь-який об'єктив викривлює кадр</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>члени дисторсії перегинають кадр: усередині нього не вдається відобразити назад точки ({0} з {1})</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>Ці панелі мають пошкоджене рішення координат. Ні розміщення «Точно», ні «Швидко» не може поставити їх на правильне місце:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>Пошкоджене рішення координат</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>Перевирішити й побудувати</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>Повторно вирішує координати цих панелей за їхніми власними зірками, потім будує.</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>Не побудовано: рішення координат однієї з панелей пошкоджене.</translation>
     </message>
   </context>
   <context>
@@ -69955,6 +71272,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Виконати віднімання в повній роздільності для кожного фільтра, кожен із власним Q, і відкрити результати як нові зображення.</translation>
     </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Коліщатко миші: масштаб. Перетягування: панорамування.</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -70579,6 +71900,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Кожній групі потрібно щонайменше два відповідні кадри (той самий фільтр, експозиція і розмір). Натисніть «Додати файли…» чи «Додати папку…» або перетягніть більше кадрів у це вікно.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Кадри групуються за фільтром, експозицією, розміром і бінінгом; кожна група стає одним зображенням. Під кожною групою позначте Dark і Flat, які вона використовуватиме. Ctrl+клік або Shift+клік вибирає кілька рядків. Клацніть правою кнопкою на виділенні, щоб задати його фільтр або експозицію вручну.</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>Кадрів із фільтром або експозицією, заданими вручну: {0}. Файли не змінюються.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>Задано вручну; у файлі: {0}.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>Задано вручну; у файлі немає експозиції.</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Задати фільтр</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>Інше…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>Задати експозицію</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>Використати фільтр і експозицію з файлу</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>Фільтр для вибраних кадрів:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>Експозиція для вибраних кадрів, у секундах:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Готово. Клацніть правою кнопкою на кадрах, щоб задати їхній фільтр або експозицію вручну.</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Клацніть правою кнопкою на кадрах, щоб задати їхній фільтр або експозицію вручну.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -70673,6 +72042,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
     <message>
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>Програму rc-astro не вказано. Відкрийте Розумні інструменти &gt; Інструменти RC-Astro, натисніть «Огляд…» і виберіть rc-astro (rc-astro.exe у Windows).</translation>
+    </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Не вдалося застосувати активну маску:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -71618,6 +72993,18 @@ No: the image goes to StarNet as it is.</source>
       <source>Select rc-astro Executable</source>
       <translation>Вибрати виконуваний файл rc-astro</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Виберіть інструмент:
+• SyQon Starless потребує моделі SyQon або окремої програми SyQon (обидва налаштовуються в його вікні).
+• StarNet потребує окремої програми StarNet.
+• CosmicClarity Dark Star використовує власні AI-моделі SASpro. Це також режим Cosmic Clarity.
+• StarXTerminator потребує програми rc-astro від RC-Astro і відкриває «Інструменти RC-Astro» на вкладці StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -71887,6 +73274,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>Ширина віддзеркаленої рамки з кожного боку, у пікселях. Більше — повільніше.</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Використовувати моделі Cosmic Clarity 5 (AI5)</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Запускає Dark Star з моделями Cosmic Clarity 5. Потрібні ліцензія AI5 і моделі на цьому комп'ютері. AI5 сам задає розмір плитки, тож «Крок» не використовується.</translation>
     </message>
   </context>
   <context>
@@ -76849,6 +78244,264 @@ SSSC є частиною SetiAstro Suite Pro &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>Назавжди видаляє всі збережені розв'язки для цієї комбінації фільтрів і камери.</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;Що таке SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) &amp;mdash; це емпіричне калібрування кольору
+нового покоління від SetiAstro, отримане безпосередньо з конвеєра фотометричного калібрування,
+який використовується всередині космічної місії Gaia (Riello et al. 2021). Та сама математична
+основа, за допомогою якої Gaia самокалібрує мільярд зірок, застосовується тут для калібрування
+вашого зображення &amp;mdash; з використанням власних зоряних спектрів XP Gaia як еталонного стандарту.
+&lt;/p&gt;
+&lt;p&gt;
+Традиційні інструменти калібрування потребують на вході &lt;b&gt;криву QE сенсора&lt;/b&gt;. Проблема в тому,
+що більшість опублікованих кривих QE &amp;mdash; це рекламні матеріали, виміряні за кімнатної температури
+на голому кристалі, часто для найкращого зразка, а не незалежно перевірений
+відгук для вашої конкретної партії сенсорів. Вони нічого не знають про ваше просвітлююче покриття, вашу
+оптичну систему, вашу атмосферу чи ваш електронний тракт. Крива, яку ви застосовуєте, рідко збігається
+з кривою, яку ваша камера має насправді.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC повністю відмовляється від кривої QE.&lt;/b&gt; Натомість вона знаходить справжню ефективну
+пропускну здатність системи R(&amp;lambda;) безпосередньо з даних вашого зображення, використовуючи зоряні
+спектри Gaia XP як калібрувальні еталони. Жодних припущень. Жодних даташитів. Лише ваша реальна система,
+виміряна емпірично за зірками у вашому полі.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Як це працює?&lt;/h2&gt;
+&lt;p&gt;
+Для кожної калібрувальної зірки Gaia виміряла неперервний спектр потоку в діапазоні ~330&amp;ndash;1050&amp;nbsp;нм
+з роздільністю ~2.5&amp;nbsp;нм. SSSC інтегрує ці спектри через криві пропускання ваших фільтрів
+і знаходить R(&amp;lambda;), що найкраще пояснює різницю між тим, що передбачає Gaia,
+і тим, що насправді виміряла ваша камера. Основне рівняння:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) поглинає все, чого не може сказати даташит: справжню QE сенсора за
+робочої температури, пропускання дзеркал і лінз, просвітлююче покриття, польовий вирівнювач
+та атмосферну екстинкцію. Криві пропускання фільтрів залишаються вхідними даними &amp;mdash;
+виробники публікують для них надійні інтерферометричні вимірювання.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Етапи бутстрепу&lt;/h2&gt;
+&lt;p&gt;
+Якість розв&amp;rsquo;язку автоматично покращується зі збільшенням кількості доступних калібрувальних зірок.
+SSSC вибирає найвищий етап, який підтримує ваше поле:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 1 (&amp;lt;50 зірок):&lt;/span&gt;
+      Скалярні посилення для кожного каналу k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Це еквівалентно традиційному скалярному SPCC &amp;mdash; одна корекція балансу білого
+      на канал. Завжди виконується як базовий рівень.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 2 (50&amp;ndash;200 зірок):&lt;/span&gt;
+      Залежне від кольору посилення в межах кожної смуги, апроксимоване нахилом, афінною або квадратичною
+      функцією залежно від того, що найкраще описує ваші дані. Охоплює домінантну залежність
+      від довжини хвилі в межах смуги пропускання кожного фільтра. Порівнянне з поліноміальною
+      апроксимацією SPCC у SASpro, яка вже перевершує якість традиційного скалярного SPCC на більшості звичайних
+      зоряних полів &amp;mdash; а SSSC досягає цього взагалі без жодних припущень щодо кривої QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 3 (200+ зірок, діапазон B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Повна форма R(&amp;lambda;) розв&amp;rsquo;язується для кожного каналу на кусково-лінійних контрольних точках точною підгонкою методом найменших квадратів. Гарячі блакитні зірки обмежують синій край кожного фільтра; холодні червоні зірки обмежують червоний край. Розв&amp;rsquo;язок кожного запуску зберігається в історії сесії, яку об&amp;rsquo;єднає багатонічний етап 4.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Етап 4 (у майбутньому &amp;mdash; кілька ночей):&lt;/span&gt;
+      Декореляція атмосфери та обладнання. Під час зйомки протягом кількох ночей за різних
+      повітряних мас R(&amp;lambda;) розділяється на стабільну апаратну складову і змінну
+      атмосферну складову. Після збіжності ваша емпірично виміряна крива QE фіксується
+      назавжди &amp;mdash; калібрування повертається до швидкості етапу 2 з точністю етапу 3+,
+      використовуючи вашу реальну криву замість припущення виробника.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Що SSSC може сьогодні зі спектрами Gaia XP?&lt;/h2&gt;
+&lt;p&gt;
+Спектральна бібліотека Gaia DR4 у SASpro містить відкалібровані за потоком спектри XP приблизно
+для 155 мільйонів зірок від G&amp;nbsp;4 до G&amp;nbsp;17. Бібліотека, встановлена раніше з DR3,
+містить близько 34 мільйонів, до G&amp;nbsp;15; на типовому ширококутному зображенні
+(поле зору 0.5&amp;ndash;2&amp;deg;) це вже дає 200&amp;ndash;600 калібрувальних зірок,
+що для більшості полів впевнено відповідає етапу 3.
+&lt;/p&gt;
+&lt;p&gt;
+Під час тестування на реальних даних кольори зірок SSSC збігаються з повним спектрофотометричним стандартом у межах 1&amp;ndash;2&amp;nbsp;% без жодної кривої QE. Залишковий RMS кожного виконаного етапу показується на каскадній панелі «Якість калібрування» після кожного запуску.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Порада: запускайте SSSC на зображеннях з того самого обладнання протягом кількох ночей. R(&amp;lambda;) кожного запуску зберігається в історії сесії, готова для багатонічного етапу 4. Поле мітки «Камера&amp;nbsp;/&amp;nbsp;Обладнання» розділяє історію за сенсорами, щоб розв&amp;rsquo;язки не змішувалися між різними оптичними трактами.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Що змінює Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Бібліотека DR4 сягає на дві зоряні величини глибше, ніж DR3, і містить приблизно
+&lt;b&gt;у 4.5 раза більше спектрів&lt;/b&gt;. У більшості полів це означає:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Поля, які з DR3 досягали лише етапу 2, мають досягати етапу 3&lt;/li&gt;
+  &lt;li&gt;Етап 3 з 16+ контрольними точками краще обмежений&lt;/li&gt;
+  &lt;li&gt;Декореляція атмосфери етапу 4 (ще в розробці) отримує достатньо зірок за
+      сесію, щоб виділити залежну від повітряної маси складову R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+Кінцева мета етапу 4: щойно ваша апаратна R(&amp;lambda;) зійдеться за даними кількох
+ночей, вона назавжди зберігається у кеші сесій. Кожен наступний запуск калібрування
+завантажує цю криву як відому вхідну величину &amp;mdash; без розв&amp;rsquo;язувача, зі швидкістю етапу 2
+та емпірично правильною точністю. Крива також самопідтримується: окиснення дзеркала,
+старіння сенсора, зміна фільтрів &amp;mdash; усе це проявляється як дрейф R(&amp;lambda;) і запускає оновлення.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Джерела&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; конвеєр калібрування, який відтворює SSSC&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC є частиною SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -77116,6 +78769,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Перетягуйте жовту лінію на перегляді, щоб порівняти до і після. Коліщатко змінює масштаб, перетягування панорамує, подвійний клік вписує.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Це зображення монохромне, тож у ньому немає кольору для коригування. SatChroma працює з кольоровими (RGB) зображеннями.</translation>
     </message>
   </context>
   <context>
@@ -77704,6 +79361,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>Вони в меню «Скрипти», у розділі Samples.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -78897,6 +80558,14 @@ Thank you for being part of this journey. Clear skies.</source>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Вимкнути це нагадування назавжди. «Довідка &gt; Вітання та налаштування» і далі містить усі кроки.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Готово до переходу на відеокарту</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Перезапустіть SASpro. CPU-версія PyTorch видаляється під час запуску SASpro, потім GPU-версія (близько 2.5 GB) встановлюється у фоновому режимі.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -78987,6 +80656,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Порада: перетягніть сюди кнопку панелі інструментів або ручку вікна інструмента, щоб створити ярлик на робочому столі</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Вставити з буфера обміну</translation>
     </message>
   </context>
   <context>
@@ -85773,6 +87446,54 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <source>These files could not be read:</source>
       <translation>Ці файли не вдалося прочитати:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Читання опорних карт Місяця</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Завантаження опорних карт Місяця</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>у масштабі якоря він був би завеликим або нічого не показує</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Вимірювання швів</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Перепроєктування тайлів</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>Не вдалося отримати опорні карти Місяця ({0}), тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Вирішення тайлів у Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Вирішення тайлів у Lunar Solver (друга спроба)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver не зміг розв'язати жоден тайл, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Припасування нерозв'язаних тайлів за їхнім перекриттям</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Менше двох тайлів вдалося розв'язати й припасувати місячним розв'язанням, тому тайли зіставлено лише за їхніми перекриттями.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>немає надійного перекриття з припасованим тайлом</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -86227,6 +87948,78 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Keep This Mosaic</source>
       <translation>Залишити цю мозаїку</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Побудовано з перекриттів</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Деякі тайли повернуті</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Разом вдалося розмістити менше двох тайлів, тож мозаїку не створено.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Ці тайли повернуті відносно якоря (першого позначеного тайла). Коли «Розв'язувати обертання» вимкнено, їх можна було б вставити лише без повороту, а це було б неправильно, тому їх виключено:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку в новому виді.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Вмикає «Розв'язувати обертання», що розміщує повернуті тайли, потім знову будує мозаїку.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Увімкнути розв'язування обертання й перебудувати</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Дивитися побудову</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Показує на панелі «Розміщення тайлів», як кожен тайл входить у мозаїку під час змішування, тож можна дивитися, як мозаїка складається. Додає близько пів секунди на тайл. Вимкнено: панель показує розміщення тайлів, коли мозаїка готова.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Місячне розв'язання та припасування (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Лише для Місяця. Працює як розв'язання координат (plate solving) у Mosaic Master: Lunar Solver розв'язує кожен тайл за самою поверхнею Місяця, тайли припасовуються один до одного за їхніми розв'язками, а потім перекриття уточнюють шви. Повернуті й дзеркальні тайли, тайли в іншому масштабі, з іншої ночі або такі, що не перекриваються з жодним іншим, усе одно припасовуються на правильне місце. Тайл, який Lunar Solver не може розв'язати, припасовується до розв'язаного через своє перекриття. Розв'язання триває близько 15 секунд на тайл, якщо у файлі немає часу зйомки; якщо він є, використовується також місце спостереження з Lunar Solver. Місячний розв'язок, уже збережений разом із зображенням, використовується повторно.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Мозаїку відкрито. Розв'язано місячним розв'язанням: {0}; припасовано за перекриттям: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Мозаїку відкрито: усі тайли ({0}) розв'язано й припасовано місячним розв'язанням.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Деякі тайли не вдалося припасувати</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Ці тайли не вдалося припасувати місячним розв'язанням, і жодне перекриття не пов'язувало їх із припасованим тайлом, тому їх виключено з мозаїки:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>«Місячне розв'язання та припасування» вимикається: ця опція не змогла припасувати ці тайли.</translation>
     </message>
   </context>
   <context>
@@ -88262,6 +90055,14 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Під час роботи інструмента показувати невелику консоль у нижньому правому куті вікна з тим, що він робить, і обчисленими значеннями, та ховати її після завершення. Поки ця панель відкрита, рядки з'являються тут. Після помилки консоль лишається відкритою, доки ви її не закриєте.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Вивід програми</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Усе, що SASpro виводить під час роботи: поступ, виміряні значення, попередження. Зніміть позначку, щоб бачити лише повідомлення, які інструменти показують під час роботи, як їх показувала панель Console / Status.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -88495,6 +90296,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>Вписати все зображення в попередній перегляд</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати. Коліщатко миші змінює масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -88667,6 +90472,10 @@ Nothing is clipped; white stays white.</source>
     <message>
       <source>tile {0}</source>
       <translation>тайл {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Побудова — тайл {0} з {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -90090,6 +91899,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Запустити WaveScale Dark Enhancer на всьому зображенні у фоновому режимі й показати результат вище. «Застосувати до документа» стає доступним, щойно з'явиться перегляд.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -90276,6 +92089,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Записати перегляд із поточною «Сила» в зображення одним кроком, який можна скасувати, і закрити. Спершу натисніть «Попередній перегляд».</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Тягніть, щоб панорамувати; коліщатко миші змінює масштаб.</translation>
     </message>
   </context>
   <context>
@@ -93146,6 +94963,90 @@ V1: Original correction model.</source>
       <translation>V2: оновлені ваги, краща якість корекції (рекомендовано).
 V1: оригінальна модель корекції.</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Зберігати слабкі дальні кінці дифракційних променів як є</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Варіант шумозаглушення:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Межа дрібний / крупний (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Також відкрити карту пилу як нове зображення</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (різкість), denoise (шумозаглушення), both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x) або dust (видалення пилу та бубликів, лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 — безкоштовний Cosmic Clarity. AI5 — це Cosmic Clarity 5; йому потрібні ліцензія й моделі на комп'ютері, де запускається ярлик.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: там, де дифракційний промінь надто слабкий для підвищення різкості, він зберігає попередню ширину, тож довгі промені лишаються прямими до самих кінчиків.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: звичайний шум. banding: лише смуги вздовж цілих рядків або стовпців. freq: дрібний і крупний шум з окремою силою. walking: дрейфовий шум (walking noise), а також звичайний шум. За раз працює один варіант.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>Яскравість, дрібний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>Яскравість, крупний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>Колір, дрібний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>Колір, крупний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>Крупний шум лише при SNR нижче (0 = всюди):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>Сила видалення пилу (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>Яка частка знайденого пилу виправляється: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>Корекція пилу:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: зображення ділиться на пиловий флет, побудований зі знайденого, як це робить справжній флет. subtract: відсутнє світло додається назад плавною величиною.</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>Зерно суперроздільності (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>Нове дрібне зерно для збільшеного зображення, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -93531,6 +95432,20 @@ The first checked item becomes the Primary HDU.</source>
     <message>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Кадр {1}/{2}</translation>
+    </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Запис через {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Не вдалося відкрити відеофайл для запису:
+{0}
+
+Порада: встановіть FFmpeg або виконайте `pip install imageio[ffmpeg]`.</translation>
     </message>
   </context>
   <context>
@@ -94093,6 +96008,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Як цей шар поєднується з шарами під ним. Screen підходить для зірок; Overlay або Soft Light — для середнього шару. «Непрозорість» нижче послаблює результат у бік шарів під ним.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Стабілізувати ядра зірок (менше мерехтіння)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Злегка пом'якшує ядра зірок, рендерить їх у 2× і потім зменшує усередненням за площею. Зменшує мерехтіння від кадру до кадру, спричинене білінійною передискретизацією зірок, менших за піксель. Зірки трохи м'якші; зніміть позначку, щоб зірки були різкішими, але мерехтіли сильніше.</translation>
     </message>
   </context>
   <context>
@@ -95342,6 +97265,14 @@ RC-Astro приймає лише один із цих наборів, а не о
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Видалити файл цього шару, щоб звільнити місце на диску. Його можна будь-коли перебудувати.</translation>
     </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Перебудовано, але старий файл шару ще використовується, тож сліпе вирішення поки що працює з ним. Закрийте інші вікна SASpro або перезапустіть SASpro, щоб перейти на новий.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Побудовано з Gaia {0}; встановлений каталог тепер Gaia {1}. Перебудуйте цей шар, щоб він використовував новий каталог.</translation>
+    </message>
   </context>
   <context>
     <name>_RGBAlignPresetDialog</name>
@@ -95733,6 +97664,10 @@ but increase processing time.</source>
     <message>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Наскільки перекриваються сусідні плитки, як частка плитки (0.20 = 20%). Більше = менше швів, повільніше. За замовчуванням 0.20.</translation>
+    </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>Активна маска зображення захищає пікселі як у беззоряному результаті, так і в необов'язковому зображенні лише зірок. Вхідні значення поза [0, 1] обрізаються перед обробкою.</translation>
     </message>
   </context>
   <context>
@@ -97381,6 +99316,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Скасовує запуск (завершення поточного тайла може зайняти мить) і закриває. Результат цього запуску буде втрачено.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Готово. Активну маску не застосовано: SyQon Studio повернув зображення іншого розміру.</translation>
     </message>
   </context>
   <context>
@@ -104558,6 +106497,1241 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Перетягніть на робочий стіл, щоб створити ярлик «Рекомбінувати яскравість» з саме цими налаштуваннями, разом із джерелом яскравості.
 Перетягніть прямо на зображення, щоб застосувати їх без інтерфейсу.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Перегляд наживо</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Показувати корекцію в перегляді.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Приховати еліпс</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Приховати еліпс і його маркери, щоб бачити результат без перешкод.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Очистити розмітку</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Прибрати еліпс, щоб можна було позначити новий ореол.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Ореол</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Кут:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Поворот еліпса, у градусах, за годинниковою стрілкою на екрані.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Коло</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Зберігати розмітку круглою.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Автопідгонка</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Виміряти ореол під приблизною розміткою й налаштувати решту: еліпс, положення та розмір зірки, розмиття країв, силу й півтони. Сусідні зірки й туманності відкидаються, а не підганяються. Усе, що не вдається впевнено виміряти, залишається без змін і пояснюється на панелі «Повідомлення».</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Радіальний профіль</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Позначте ореол у перегляді, щоб виміряти його.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Вимірювати до (× еліпса):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Наскільки далеко назовні вимірюється ореол, як множник розміру еліпса, — і наскільки далеко може сягати корекція. Фон береться із зовнішньої смуги, тож збільште значення, якщо після корекції навколо ореолу лишається слабке зовнішнє кільце: це кільце — хвіст ореолу, врахований як фон.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Підігнати модель</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Підігнати гладку криву до вимірювання замість віднімання його по точках. Вона не може залишити різкої межі, виправляє ореол, розмічений надто тісно для власного хвоста, і проходить під дифракційним променем зірки, а не повторює його.
+
+На графіку біле — виміряне, а зелене — те, що буде віднято.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Різкий край</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Дозволити підігнаній кривій повторювати різкий зовнішній край замість того, щоб згладжувати його. Позначте, якщо після корекції на межі ореолу лишається тонке темне кільце, а одразу всередині — слабкий світлий обідок: цю пару не прибирає жодне значення «Сила».
+
+Край має бути помітно різкішим за те, що крива вже здатна намалювати, інакше це взагалі нічого не змінює. Підпис під графіком повідомляє, чи це так.
+
+Працює лише з «Підігнати модель».</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Вздовж краю (азимутально)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Дозволити корекції змінюватися не лише назовні, а й по колу ореолу. Використовуйте, коли скориговане кільце виходить нерівним — яскравіші дуги з одного боку або багатокутний контур від оптики. На рівномірному ореолі це лише додає шуму, тому за замовчуванням вимкнено.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Маска</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Розмиття країв (сигма):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Наскільки м'яко згасає край маски, у пікселях. Ореол не має різкого краю, тож і маска не повинна його мати — кілька відсотків радіуса ореолу зазвичай непомітно зливаються з фоном.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Показати маску</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Закрити зображення там, де маска суцільна, і плавно проявляти його через розмитий край, щоб можна було оцінити спад відносно ореолу під ним.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Маска за профілем</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Формувати маску з виміряного профілю замість еліпса, щоб кільцеподібний або хвилястий ореол змішувався так, як він насправді спадає.
+
+Баланс півтонів тоді задає запас, а не силу: збільшуйте його, доки зелена крива не перестане впиратися у верх графіка.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Захист зірки</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Моделювати зірку</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Підігнати модель зірки біля позначки й вилучити її з вимірювання.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Захищати зірку</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Залишити круглий отвір на позначці зірки, щоб зірка не затемнювалася разом зі своїм ореолом.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Радіус:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Яку частину зірки зберегти, у пікселях, — бурштинове коло. Коли «Моделювати зірку» увімкнено, власне світіння зірки здебільшого зберігається всередині кола й здебільшого прибирається поза ним, з плавним переходом, щоб зірка зберегла форму, — менший радіус залишає меншу зірку. Це також мінімальний радіус дії підігнаної моделі зірки. Коли «Захищати зірку» увімкнено, всередині кола взагалі нічого не віднімається.
+
+«Автопідгонка» встановлює його за розміром зірки на зображенні.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Розмиття країв:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Наскільки м'яко проявляється захищене коло, у пікселях. 0 дає коло з різким краєм.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Центрувати</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Повернути зірку в центр еліпса.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Корекція</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Відняти модель</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Віднімати власну яскравість ореолу замість затемнення через маску. Туманність усередині зберігає яскравість, зірка — свій потік, а небо за межами моделі не зачіпається, тож кільцевих артефактів не буде.
+
+Якщо не позначено, використовується змішування через півтони.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Сила:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Частка виміряного ореолу, що віднімається; 1.0 прибирає його повністю. Якщо при 1.0 результат виглядає неправильно, значить, помилкове вимірювання, і графік це покаже. Зменште значення, якщо модель переоцінює ореол; трохи перевищте 1, якщо лишається слабке зовнішнє кільце.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Хвіст:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Яку частину слабкого зовнішнього хвоста ореолу прибрати. 1 прибирає всю виміряну модель; менші значення залишають м'яке світіння, у якому лежить ореол, — поза еліпсом і, на тому самому рівні, під ним, — тоді як тіло ореолу все одно прибирається.
+
+Зменште значення, якщо корекція затемнює широке коло навколо ореолу або залишає темну смугу одразу за ним.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Згладити текстуру</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Після віднімання моделі згладити плямисту структуру, що лишилася всередині ореолу, — власний край і плями відблиску, яких гладка модель не може прибрати, — до текстури кільця фону.
+
+Пригнічуються деталі розміром від 4 до 32 пікселів; шумове зерно масштабу пікселя й усі зірки залишаються як є. Справжня туманність такого розміру всередині ореолу пригнічується разом з ними, тож не вмикайте це там, де ореол лежить на структурі, яку ви хочете зберегти.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Текстура:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Наскільки наблизити текстуру ореолу до текстури кільця фону. 1 вирівнює їх; 0 залишає текстуру такою, якою її залишило віднімання. Цей крок ніколи не опускається нижче власної текстури кільця.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Півтони:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Наскільки сильно ореол затемнюється через маску. 0.5 нічого не змінює, більші значення затемнюють.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Прибрати ореол</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Прибрати позначений ореол з робочого зображення одним кроком («Скасувати» повертає його), потім очистити розмітку для наступного ореолу; налаштування зберігаються. «Застосувати до документа» записує всі зміни назад.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Повідомлення</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Зліва:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Лівий край обмежувальної рамки ореолу, у пікселях зображення. Він може бути за межами зображення: ореол біля краю кадру обрізається, а не стискається.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Справа:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Правий край обмежувальної рамки ореолу, у пікселях зображення.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Зверху:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Верхній край обмежувальної рамки ореолу, у пікселях зображення, з відліком донизу від верху зображення.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Знизу:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Нижній край обмежувальної рамки ореолу, у пікселях зображення, з відліком донизу від верху зображення.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положення зірки вздовж осі x еліпса, як частка півосі: 0 — центр, 1 — край. Обертається разом з еліпсом.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Положення зірки вздовж осі y еліпса, як частка півосі: 0 — центр, 1 — край. Обертається разом з еліпсом.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Зірка X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Зірка Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>біла: виміряний надлишок · зелена: те, що буде віднято</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Ореол не позначено.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Для віднімання моделі потрібен виміряний ореол.
+
+Позначте ореол і дочекайтеся, поки радіальний профіль встановиться, — модель і є цим вимірюванням.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>Для маски за профілем потрібні виміряний профіль і баланс півтонів, відмінний від 0.5.
+
+Позначте ореол, дочекайтеся, поки радіальний профіль встановиться, і пересуньте повзунок «Півтони».</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>біла: виміряний надлишок · зелена: маска за профілем</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>біла: виміряний надлишок · зелена: маска еліпса з розмитим краєм</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>обчислення…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>не згладжено</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Не вдалося прибрати ореол:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>з {0:.1f}× від фону</translation>
+    </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>Ореол не позначено.</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>Не вдалося виміряти радіальний профіль: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>Для маски за профілем потрібні виміряний профіль і баланс півтонів, відмінний від 0.5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Порівняння зображень</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Ctrl+коліщатко: масштаб</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Поміняти A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Поміняти місцями ліве та праве зображення.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Оновити</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Повторно завантажити пікселі з вибраних видів (після редагування в головному вікні).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Відкрийте два зображення, потім виберіть вище зображення A та зображення B (або перетягніть вкладку ⧉ виду на будь-який із випадних списків).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Перемкнути авто-стретч</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Робить відображення обох зображень яскравішим. Лише відображення; пікселі не змінюються.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Зображення ліворуч від роздільника. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Зображення праворуч від роздільника. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Зображення A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Зображення B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Виберіть два відкриті зображення для порівняння.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>Зображення A та зображення B — той самий вид; виберіть два різні зображення.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Одне зображення монохромне, а інше кольорове — обидва показано як RGB для порівняння.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>Розмір A: {0}×{1}, розмір B: {2}×{3} — для відображення їх розміщено з чорними полями на спільному полотні.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Порівняння {0} (ліворуч) з {1} (праворуч).</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>Ліворуч від червоної лінії: зображення A. Праворуч: зображення B.  •  Перетягування лівою кнопкою: зсунути лінію  •  Перетягування середньою кнопкою або Пробіл + ліва кнопка: панорамування  •  Коліщатко миші: масштаб</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Вашу відеокарту NVIDIA ({0}) знайдено, але її драйвер не працює, тому SASpro не може встановити GPU-версію PyTorch. Нічого не змінено.
+
+nvidia-smi повідомляє: {1}
+
+Встановіть або перевстановіть драйвер NVIDIA (в Ubuntu: sudo ubuntu-drivers install), перезавантажте комп'ютер і переконайтеся, що nvidia-smi у терміналі показує вашу відеокарту. Потім знову запустіть «Встановити/відновити».
+
+Щоб натомість працювати на CPU, відкрийте Налаштування &gt; Налаштування, у розділі «Прискорення» виберіть для параметра «Пріоритет» значення «Тільки CPU» і запустіть «Встановити/відновити».</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro вже один раз замінював CPU-версію PyTorch, щоб використовувати вашу відеокарту, але версію {0} не вдалося встановити з цим драйвером відеокарти, тому досі встановлено CPU-версію. Оновіть драйвер відеокарти, потім знову запустіть «Встановити/відновити».</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (без назви об'єкта)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 кадр)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} (кадрів: {1})</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Режим зоряних треків: кадри ({0}) складаються в одне зображення треків</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Цей запуск створить 1 майстер-лайт</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Цей запуск створить майстер-лайтів: {0}</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>З цього списку вийде 1 майстер</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>З цього списку вийде майстрів: {0}</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> у наборі {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Виберіть набори, що належать до одного об'єкта, і задайте для них назву. Їхні кадри потраплять в один набір і складуться в один майстер на кожен фільтр. Панелі мозаїки та інші об'єкти залиште окремо.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Кожен набір складається окремо.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Набори названо за об'єктом (OBJECT) у заголовках FITS, а у ваших кадрах він різний.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>Фільтр {0} є в кількох наборах ({1}), тому майстрів {0} теж {1}.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Ваші кадри розподілено за наборами ({0}): {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Скласти ці набори разом…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Кожен набір вирівнюється за власним еталонним кадром і складається окремо, тому кожен набір дає власні майстри.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Ці набори названо за об'єктом (OBJECT) у заголовках FITS, а він не однаковий в усіх ваших кадрах.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Деякі з цих назв схожі на один об'єкт, записаний по-різному.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Якщо це один об'єкт, складіть їх разом. Для панелей мозаїки або різних об'єктів залиште їх окремо.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Ваші кадри розподілено за наборами ({0})</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → майстрів: {3}</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Кадри одного фільтра, витримки яких відрізняються більше, ніж на «Допуск витримки» ({0} s), складаються в окремі майстри.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Витримки складаються окремо</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Скласти витримки разом</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Встановлює «Допуск витримки» {0} s, щоб кадри кожного фільтра складалися в один майстер за будь-якої витримки.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Різні розміри кадрів</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Кадри різного розміру (бінінг або камера) ніколи не складаються в один майстер.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>Розділення dual-band увімкнено</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Кожен набір дає по одному майстру на кожну емісійну лінію: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Вимкнути розділення</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Знімає позначку розділення dual-band: кожен фільтр дає один майстер.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>Розділення не дає майстра з частини кадрів</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: не використовуються, поки увімкнено розділення dual-band.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>Також складається 1 кадр із попереднього запуску</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Він лежить у папці «Calibrated», але його немає серед завантажених зараз лайтів.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Виключити його</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Прибирає його зі списку «Інтеграція зображень», доки ви не закриєте Stacking Suite. Файл залишається на диску.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>Також складаються кадри з попереднього запуску: {0}</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Вони лежать у папці «Calibrated», але їх немає серед завантажених зараз лайтів.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Виключити їх</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Прибирає їх зі списку «Інтеграція зображень», доки ви не закриєте Stacking Suite. Файли залишаються на диску.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>Режим зоряних треків увімкнено</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Усі кадри ({0}) дають одне зображення зоряних треків; майстри не складаються.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Вимкнути зоряні треки</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Знімає позначку «Режим зоряних треків»: кадри вирівнюються та складаються в майстри.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>По одному майстру на фільтр: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 кадр</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  кадрів: {0}</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Скласти набори разом</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Кадри позначених наборів потраплять в один набір: вони вирівнюються за одним еталонним кадром і складаються в один майстер на кожен фільтр. Не позначайте набір, щоб залишити його окремо (панель мозаїки або інший об'єкт).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 кадр  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  кадрів: {1}  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Назва об'єднаного набору:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Введіть нову назву або виберіть зі списку. Майстри об'єднаного набору отримають її в назвах файлів.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Скласти разом</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Запустити повний конвеєр</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Майстер</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Набір</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фільтр</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Витримка</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Кадри</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Загальна витримка</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Сесії</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Показувати цей підсумок перед кожним запуском</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Зніміть позначку, щоб кнопка «Запустити повний конвеєр» запускала обробку без цього вікна. Вкладка «Інтеграція зображень» і далі показує, скільки майстрів дасть її список.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> і ще {0}</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Чому один майстер:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Чому стільки майстрів:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>Області виключення ADBE: {0} ({1} з {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>Обведіть лівою кнопкою миші галактику чи туманність, щоб ADBE не брав там зразки. Клацання правою кнопкою на області видаляє її. Коліщатко — масштаб; середня кнопка або Ctrl+перетягування — прокручування.</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Авто-стретч</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>Лише для показу; ADBE працює із зображенням як є.</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>Скасувати останню область</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>Очистити області</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Стоп</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>Зупиняє обробку тут. Уже оброблені зображення зберігають ADBE; решта лишається без змін.</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>Пропустити це зображення</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>Лишає це зображення без змін і переходить до наступного.</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>Виконати всі решту</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>Обробляє це та всі решту зображень того самого розміру з цими областями, більше не зупиняючись.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Виконати</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>Запускає ADBE на цьому зображенні з цими областями. Без областей зразки беруться з усього кадру.</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>Тут намальовано області з попереднього зображення ({0}). Змініть їх або натисніть «Виконати».</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>Областей: {0}</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>Набір функцій, крок {0} з {1}. Попередні кроки вже виконано на цьому зображенні.</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>Набір функцій, крок {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>Більше не виконує кроків на цьому зображенні й переходить до наступного. Файл лишається без змін; відкрите зображення зберігає вже виконані кроки.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>Не вдалося завантажити моделі AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>Вставте сюди ліцензійний ключ. Він починається з SASPRO-AI5</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>Вставити</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>Вставляє ключ, скопійований на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>Відкрити файл ключа…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>Використати файл ключа, збережений зі сторінки учасника.</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>Розблокувати AI5</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>Ключ перевіряється на цьому комп'ютері. Жодні відомості про вас, ваш ключ чи ваші зображення нікуди не надсилаються.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 використовується на &lt;a href="{url}"&gt;умовах ліцензії&lt;/a&gt;: ключ належить лише вам, а моделі не можна копіювати, передавати іншим чи використовувати для навчання інших моделей AI.</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>Отримати ліцензію…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>Відкриває сторінку Cosmic Clarity AI5 у браузері.</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>Видалити ліцензію…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>Забути ліцензійний ключ на цьому комп'ютері. Завантажені моделі залишаються.</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>Завантажити моделі AI5</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>Перевірити нові моделі</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>Шукає новіший випуск моделей AI5 і завантажує те, що змінилося.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Зупинити</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>Ліцензію видано: {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>Завантаження моделей AI5. Якщо зупинити його або закрити це вікно, вже отримане збережеться, і наступне завантаження продовжиться з того самого місця.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 розблоковано й готово до роботи.</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>Ваш ключ дійсний. Моделі AI5 ще треба завантажити.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 заблоковано</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>Скопіюйте ліцензійний ключ на сторінці учасника AI5 на setiastro.com, потім вставте його нижче.</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>Буфер обміну порожній. Спершу натисніть «Copy key» на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>Файл ліцензійного ключа</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>Текстові файли (*.txt *.key);;Усі файли (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>Не вдалося прочитати цей файл: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>Видалити ліцензію</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>Видалити ліцензійний ключ AI5 з цього комп'ютера? Cosmic Clarity AI5 буде заблоковано тут, доки ви знову не введете ключ. Той самий ключ можна будь-коли знову отримати на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>Завантажені моделі AI5 залишаються на цьому комп'ютері.</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>Перевірка моделей AI5…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} з {2} МБ</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>Моделі AI5 завантажено ({0} МБ).</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>У вас найновіші моделі AI5.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>Завантаження зупинено. Вже отримане збережено; наступне завантаження продовжиться з цього місця.</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>Помилка завантаження AI5</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Повторити</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>Продовжує з того, що вже отримано.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: безкоштовні моделі Cosmic Clarity. AI5: Cosmic Clarity 5, наступне покоління, розблоковується ліцензійним ключем із setiastro.com. Обидві залишаються встановленими; вибирайте для кожного запуску.</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>Ввести ліцензійний ключ…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>Cosmic Clarity 5 заблоковано на цьому комп'ютері. Вставте ліцензійний ключ зі своєї сторінки учасника на setiastro.com, щоб розблокувати його.</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>Завантажити моделі AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>Ліцензію видано: {0}. Моделі AI5 ще треба завантажити.</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>Ліцензія AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>Ліцензію видано: {0}. Відкриває вікно ліцензії, де також можна перевірити наявність нових моделей AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Утримуйте Пробіл, щоб порівняти.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Фактичний розмір</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Вписати в перегляд</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Зменшений перегляд</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Нова модель Cosmic Clarity, ще не встановлена.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Модель корекції аберацій V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Модель корекції аберацій</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Орбіти астероїдів і комет, щоб позначати їх на ваших знімках.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Натисніть «Оновити», щоб завантажити файли {0} для цієї групи.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Моделі Cosmic Clarity AI4</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Моделі Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Не вдалося перевірити: {0}. Перевірте підключення до інтернету й спробуйте ще раз.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Завантажити…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Астрометрія Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Спектральна бібліотека Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Групи досі на {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Каталог малих тіл</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Відсутні:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Оновлення моделей і даних</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Папка моделей: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Ще не завантажено. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Не встановлено. Близько 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Відкрити бібліотеку Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Відкриває «Локальну бібліотеку Gaia» на першій групі, яку треба оновити. Кожна група оновлюється власною кнопкою «Оновити».</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>Вийшов випуск {0} (у вас {1}). Завантажити потрібно {2}.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Файли {0} займають близько {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Для цих моделей ШІ та бібліотек даних є що завантажити:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Оновити…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>Вийшла версія {0} (у вас {1}). Близько 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Ваші моделі ШІ та бібліотеки даних теж актуальні.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>Відсутніх або незавершених файлів: {0}. Завантажити потрібно {1}.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Відсутні файли: {0} з {1}.</translation>
     </message>
   </context>
 </TS>

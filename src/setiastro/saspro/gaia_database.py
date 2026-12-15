@@ -2956,6 +2956,36 @@ def _release_older(rel: Optional[str], than: Optional[str]) -> bool:
     return bool(a and b) and int(a[2:]) < int(b[2:])
 
 
+def outdated_groups() -> List[Tuple[str, "GroupDef", int, List[str]]]:
+    """(kind, group, outdated file count, their releases) for each installed
+    group holding files from an older Gaia release than SASpro offers: the
+    rows that show Update. kind is "spectral" or "astro". Reads each file's
+    own metadata and opens no library, so it can run on a worker thread
+    (Help > Check for Updates, gui/data_updates.py). Same rule as
+    GaiaDatabaseDialog._outdated_files."""
+    out = []
+    for kind, defs, get_dir in (("spectral", GROUP_DEFS, get_library_dir),
+                                ("astro", ASTRO_GROUP_DEFS, get_astro_library_dir)):
+        try:
+            lib_dir = get_dir()
+        except Exception:
+            continue
+        for g in defs:
+            if g.legacy:
+                continue
+            old = []
+            for f in g.filenames:
+                p = lib_dir / f
+                if not p.exists() or _update_path(p).exists():
+                    continue
+                rel = _file_release(p)
+                if _release_older(rel, g.release):
+                    old.append(rel)
+            if old:
+                out.append((kind, g, len(old), sorted(set(old))))
+    return out
+
+
 def _server_file_identity(headers) -> str:
     for k in ("x-bz-file-id", "ETag", "Last-Modified"):
         v = headers.get(k)
@@ -2993,6 +3023,75 @@ class _RetryDownload(Exception):
 
 class _DownloadCancelled(Exception):
     pass
+
+
+def _download_failure_kind(exc) -> Tuple[str, Optional[int]]:
+    """
+    What ended a library download, so the dialog can say it in plain words
+    and suggest fixes. Returns (kind, http_code):
+
+        dns        the server's name did not resolve (WinError 11001)
+        refused    something turned the connection away (WinError 10061)
+        timeout    no answer, or the line went quiet (WinError 10060)
+        offline    no route to the internet at all
+        http       the server answered with an error status (http_code)
+        disk_full  no room left in the library folder
+        no_write   the library folder cannot be written to
+        ""         anything else: the raw error is shown as it was
+
+    Three user reports in one week (Dec 2026) were the first three, each
+    shown as a raw urlopen error. Reads the whole chain: the final IOError
+    (from), the attempt's _RetryDownload (args[0]) and a URLError's reason.
+    """
+    import errno
+    import re
+    import socket
+
+    chain, seen, e = [], set(), exc
+    while isinstance(e, BaseException) and id(e) not in seen:
+        seen.add(id(e))
+        chain.append(e)
+        nxt = e.__cause__ or e.__context__
+        if nxt is None and isinstance(e, _RetryDownload) and e.args:
+            nxt = e.args[0]
+        if nxt is None and isinstance(e, URLError):
+            nxt = getattr(e, "reason", None)
+        e = nxt
+
+    for x in chain:
+        if isinstance(x, HTTPError):
+            return "http", int(x.code)
+    text = " | ".join(str(x) for x in chain).lower()
+    codes = {int(c) for c in re.findall(r"(?:errno|winerror)\s+(-?\d+)", text)}
+    codes |= {int(w) for x in chain for w in (getattr(x, "winerror", None),) if w}
+
+    def has(*types):
+        return any(isinstance(x, types) for x in chain)
+
+    if (has(socket.gaierror) or codes & {11001, 11002, 11003, 11004}
+            or any(s in text for s in ("getaddrinfo", "name or service not known",
+                                       "nodename nor servname",
+                                       "temporary failure in name resolution",
+                                       "no address associated"))):
+        return "dns", None
+    if (has(ConnectionRefusedError) or codes & {10061}
+            or "connection refused" in text or "actively refused" in text):
+        return "refused", None
+    if (codes & {10051, 10065} or "network is unreachable" in text
+            or "no route to host" in text):
+        return "offline", None
+    if (any(getattr(x, "errno", None) == errno.ENOSPC for x in chain)
+            or codes & {112, 39} or "no space left" in text
+            or "not enough space on the disk" in text):
+        return "disk_full", None
+    if (codes & {5} and has(PermissionError)) or (
+            has(PermissionError) and not any(getattr(x, "winerror", None) for x in chain)):
+        return "no_write", None
+    if (has(TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError)
+            or codes & {10060, 10054, 10053} or "timed out" in text
+            or "connection dropped" in text):
+        return "timeout", None
+    return "", None
 
 
 def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> bool:
@@ -3154,7 +3253,8 @@ def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> b
     raise IOError(
         f"{last_err} (gave up after {_RESUME_ATTEMPTS} attempts). "
         + ("Retry -- the download resumes where it stopped."
-           if _saved() is not None else "Retry -- completed files are skipped."))
+           if _saved() is not None else "Retry -- completed files are skipped.")
+    ) from last_err                     # _download_failure_kind reads the chain
 
 
 class _FileDownloadWorker(QThread):
@@ -3225,6 +3325,9 @@ class _GroupDownloadWorker(QThread):
         self._dir           = dest_dir
         self._download_base = download_base
         self._cancel        = False
+        # Set when a file fails: what the dialog needs to explain it and to
+        # offer the file's link (file, url, error, done, total).
+        self.failure: Optional[dict] = None
 
     def cancel(self):
         self._cancel = True
@@ -3269,6 +3372,8 @@ class _GroupDownloadWorker(QThread):
                 self.group_progress.emit(done_files, total_files)
 
             except Exception as e:
+                self.failure = {"file": fname, "url": url, "error": e,
+                                "done": done_files, "total": total_files}
                 self.file_done.emit(fname, False)
                 self.group_finished.emit(
                     False,
@@ -7367,6 +7472,7 @@ class GaiaDatabaseDialog(QDialog):
         return alive
 
     def _on_group_finished(self, key: str, ok: bool, msg: str, kind: str = "spectral"):
+        failure = getattr(self._workers_dict(kind).get(key), "failure", None)
         if not self._end_download(key, kind):
             return
 
@@ -7388,20 +7494,180 @@ class GaiaDatabaseDialog(QDialog):
             if not self._offer_quad_rebuild(msg):
                 QMessageBox.information(self, self.tr("Install Complete"), msg)
             return
+        self._show_download_failure(key, kind, msg, failure)
+
+    # ── Download failures: plain words, things to try, the file's link ────
+
+    def _download_failure_text(self, kind_: str, code: Optional[int], host: str,
+                               lib_dir: Path) -> str:
+        """What happened and what to try, for _download_failure_kind's kinds;
+        "" for anything else (the raw message is shown then)."""
+        if kind_ == "dns":
+            return self.tr(
+                "SASpro couldn't look up the address of the download server ({0}). "
+                "Your internet connection may be fine: something on this computer or "
+                "network is blocking or failing that one lookup.\n"
+                "\n"
+                "Things to try:\n"
+                "•  Download in Browser, below. Browsers often look addresses up their "
+                "own way, so they can work when SASpro can't.\n"
+                "•  Turn off a VPN, a Pi-hole or router filter, or an antivirus \"web "
+                "protection\" feature, then click Try Again.\n"
+                "•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.").format(host)
+        if kind_ == "refused":
+            return self.tr(
+                "The connection to the download server ({0}) was refused before it got "
+                "there. The server itself is up: something on this computer or network "
+                "turned the connection away.\n"
+                "\n"
+                "Things to try:\n"
+                "•  Download in Browser, below. If your browser can download the file, "
+                "the block is on SASpro only: allow SASpro through your firewall or "
+                "antivirus.\n"
+                "•  Turn off a VPN or proxy, then click Try Again.").format(host)
+        if kind_ == "timeout":
+            return self.tr(
+                "The download server ({0}) stopped answering. Either the internet "
+                "connection dropped, or something between this computer and the server "
+                "is quietly blocking it.\n"
+                "\n"
+                "Things to try:\n"
+                "•  Check the internet connection, then click Try Again. A part-downloaded "
+                "file carries on where it stopped.\n"
+                "•  Download in Browser, below. If your browser can download the file, "
+                "allow SASpro through your firewall or antivirus.\n"
+                "•  Turn off a VPN, or try another network, such as a phone "
+                "hotspot.").format(host)
+        if kind_ == "offline":
+            return self.tr(
+                "This computer can't reach the internet right now ({0} is out of reach). "
+                "Check the network connection, then click Try Again.").format(host)
+        if kind_ == "http":
+            return self.tr(
+                "The download server answered with an error (HTTP {0}). That is on the "
+                "server's side, not yours, and usually passes. Try again in a while; if "
+                "it keeps happening, let SetiAstro know at www.setiastro.com.").format(code)
+        if kind_ == "disk_full":
+            return self.tr(
+                "There isn't enough free space for this file in the library folder "
+                "({0}). Free some space, or use Change Location to move the library to "
+                "a drive with more room, then click Try Again.").format(lib_dir)
+        if kind_ == "no_write":
+            return self.tr(
+                "SASpro can't write to the library folder ({0}). Check that the drive is "
+                "connected, or use Change Location to pick a folder you can write to, "
+                "then click Try Again.").format(lib_dir)
+        return ""
+
+    def _show_download_failure(self, key: str, kind: str, msg: str,
+                               failure: Optional[dict]):
+        """The Download Failed prompt: what went wrong in plain words with
+        things to try (raw error under Show details), Try Again, the failed
+        file's link in the browser, and Use Files You Have…"""
+        from urllib.parse import urlparse
+        from urllib.request import getproxies
         from setiastro.saspro.widgets.action_prompt import Action, ask_action
-        choice = ask_action(
-            self, self.tr("Download Failed"), msg,
-            [Action("resume", self.tr("Resume Download"), "recommended",
-                    self.tr("Downloads the files still missing; files that finished are "
-                            "skipped.")),
-             Action("browse", self.tr("Use Files You Have…"), "advanced",
-                    self.tr("Picks tier files you already downloaded and copies them into the "
-                            "library folder."))],
-            icon="error")
+
+        group_def = self._find_group(kind, key)
+        lib_dir = self._lib_dir(kind)
+        failure = failure or {}
+        fname, url = failure.get("file", ""), failure.get("url", "")
+        text, details = msg, ""
+        if fname and url:
+            host = urlparse(url).hostname or url
+            kind_, code = _download_failure_kind(failure.get("error"))
+            explain = self._download_failure_text(kind_, code, host, lib_dir)
+            try:
+                proxies = getproxies()
+            except Exception:
+                proxies = {}
+            proxy = proxies.get("https") or proxies.get("http") or proxies.get("all") or ""
+            if explain:
+                text = self.tr("{0} didn't download.").format(fname) + "\n\n" + explain
+                if proxy and kind_ in ("dns", "refused", "timeout"):
+                    text += "\n\n" + self.tr(
+                        "SASpro sends downloads through a proxy ({0}), set by an "
+                        "HTTPS_PROXY variable or the system's proxy settings. If that "
+                        "proxy isn't running, every download fails this way: remove the "
+                        "setting or start the proxy, then restart SASpro.").format(proxy)
+                done, total = failure.get("done", 0), failure.get("total", 0)
+                if done:
+                    text += "\n\n" + self.tr(
+                        "{0} of {1} files finished before this one failed; Try Again "
+                        "skips them.").format(done, total)
+            outdated = self._outdated_names(kind, group_def)
+            needed = [f for f in group_def.filenames
+                      if not (lib_dir / f).exists() or f in outdated or f == fname]
+            lines = [self.tr("Error:") + f" {failure.get('error')}"]
+            if proxy:
+                lines.append(self.tr("Proxy:") + f" {proxy}")
+            lines += ["", self.tr("Links to the files still needed:")]
+            lines += [self._download_base(kind) + f for f in needed]
+            details = "\n".join(lines)
+
+        actions = [Action("resume", self.tr("Try Again"), "recommended",
+                          self.tr("Downloads the files still missing; files that finished "
+                                  "are skipped."))]
+        if url:
+            actions.append(Action(
+                "browser", self.tr("Download in Browser"), "advanced",
+                self.tr("Opens {0} in your web browser. When it has finished, pick it "
+                        "with Use Files You Have…").format(fname)))
+        actions.append(Action(
+            "browse", self.tr("Use Files You Have…"), "advanced",
+            self.tr("Picks tier files you already downloaded and copies them into the "
+                    "library folder.")))
+        choice = ask_action(self, self.tr("Download Failed"), text, actions,
+                            details=details, icon="error")
         if choice == "resume":
             self._on_install(key, kind)
         elif choice == "browse":
             self._on_browse(key, kind)
+        elif choice == "browser":
+            self._download_in_browser(key, kind, fname, url, details)
+
+    def _download_in_browser(self, key: str, kind: str, fname: str, url: str,
+                             details: str):
+        """Open the failed file's link in the default browser (or copy it when
+        no browser opens), then offer Use Files You Have… for the result."""
+        from PyQt6.QtCore import QUrl
+        from PyQt6.QtGui import QDesktopServices
+        from PyQt6.QtWidgets import QApplication
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+
+        if QDesktopServices.openUrl(QUrl(url)):
+            text = self.tr(
+                "Your browser is downloading {0}. When it has finished, click Use Files "
+                "You Have… and pick the file: SASpro checks it and copies it into the "
+                "library.").format(fname)
+        else:
+            QApplication.clipboard().setText(url)
+            text = self.tr(
+                "SASpro couldn't open a web browser, so the link is copied instead. "
+                "Paste it into a browser to download {0}, then click Use Files You "
+                "Have… and pick the file.").format(fname)
+        group_def = self._find_group(kind, key)
+        lib_dir = self._lib_dir(kind)
+        outdated = self._outdated_names(kind, group_def)
+        more = [f for f in group_def.filenames
+                if f != fname and (not (lib_dir / f).exists() or f in outdated)]
+        if more:
+            text += "\n\n" + self.tr(
+                "This group needs {0} more file(s). Try Again downloads them, or get "
+                "each one the same way: Show details lists the links.").format(len(more))
+        choice = ask_action(
+            self, self.tr("Download in Browser"), text,
+            [Action("browse", self.tr("Use Files You Have…"), "recommended",
+                    self.tr("Picks tier files you already downloaded and copies them into "
+                            "the library folder."))],
+            details=details, icon="info", cancel_label=self.tr("Later"))
+        if choice == "browse":
+            self._on_browse(key, kind)
+
+    def _outdated_names(self, kind: str, group_def) -> List[str]:
+        lib_dir = self._lib_dir(kind)
+        return [f for f, _ in self._outdated_files(
+            kind, group_def, [f for f in group_def.filenames if (lib_dir / f).exists()])]
 
     def _mark_quad_tab(self, n_stale: int):
         i = getattr(self, "_quad_tab_index", -1)
@@ -7520,14 +7786,18 @@ class GaiaDatabaseDialog(QDialog):
     def _on_browse(self, key: str, kind: str = "spectral"):
         group_def = self._find_group(kind, key)
         lib_dir   = self._lib_dir(kind)
+        # Files from an older release count too: an Update row takes its new
+        # files this way (they go in beside the old ones and swap in).
         missing   = [f for f in group_def.filenames if not (lib_dir / f).exists()]
+        missing  += [f for f in self._outdated_names(kind, group_def) if f not in missing]
 
         if not missing:
             QMessageBox.information(self, self.tr("Already Installed"),
                                     self.tr("{0} is already fully installed.").format(_tr(group_def.label)))
             return
 
-        start_dir = getattr(self, "_last_browse_dir", str(lib_dir))
+        start_dir = getattr(self, "_last_browse_dir", "") or str(
+            Path.home() / "Downloads" if (Path.home() / "Downloads").is_dir() else lib_dir)
         path, _ = QFileDialog.getOpenFileName(
             self, self.tr("Locate a file for '{0}'").format(_tr(group_def.label)), start_dir,
             "SQLite files (*.sqlite);;All files (*)")
@@ -7537,13 +7807,24 @@ class GaiaDatabaseDialog(QDialog):
         selected_path = Path(path)
         self._last_browse_dir = str(selected_path.parent)
 
+        # A browser saves a second copy as "name (1).sqlite"
+        import re
+        picked = re.sub(r"\s*\(\d+\)(?=\.[^.]+$)", "", selected_path.name)
+        if picked not in missing:
+            QMessageBox.warning(
+                self, self.tr("Not a File for This Group"),
+                self.tr("{0} isn't one of the files {1} needs. It needs:\n\n{2}").format(
+                    selected_path.name, _tr(group_def.label),
+                    "\n".join(f"  {f}" for f in missing)))
+            return
+
         found_others = []
         for fname in missing:
             candidate = selected_path.parent / fname
-            if candidate.exists() and candidate != selected_path:
+            if fname != picked and candidate.exists() and candidate != selected_path:
                 found_others.append((fname, candidate))
 
-        to_install = [(selected_path.name, selected_path)]
+        to_install = [(picked, selected_path)]
         if found_others:
             from setiastro.saspro.widgets.action_prompt import Action, ask_action
             names_list = "\n".join(f"  {f}" for f, _ in found_others)
@@ -7565,13 +7846,33 @@ class GaiaDatabaseDialog(QDialog):
             if reply == "all":
                 to_install.extend(found_others)
 
-        copied = 0
+        copied, waiting = 0, 0
         for fname, src in to_install:
             dest = lib_dir / fname
-            if dest.exists():
+            # The same checks a download gets: a real database, and not the
+            # older release this group is replacing.
+            try:
+                _verify_sqlite_download(src, 0, 0)
+            except IOError as e:
+                QMessageBox.warning(self, self.tr("Can't Use This File"),
+                                    self.tr("{0} can't be used: {1}").format(src.name, e))
+                continue
+            rel = _file_release(src)
+            if _release_older(rel, group_def.release):
+                QMessageBox.warning(
+                    self, self.tr("Can't Use This File"),
+                    self.tr("{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download "
+                            "the new file instead.").format(
+                        src.name, rel, _tr(group_def.label), group_def.release))
                 continue
             try:
-                shutil.copy2(src, dest)
+                if dest.exists():
+                    # An Update: in beside the installed file, then swapped in
+                    shutil.copy2(src, _update_path(dest))
+                    if not self._swap_in_update(fname, kind):
+                        waiting += 1
+                else:
+                    shutil.copy2(src, dest)
                 copied += 1
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Could not copy {0}:\n{1}").format(fname, e))
@@ -7580,6 +7881,14 @@ class GaiaDatabaseDialog(QDialog):
             self._refresh_library_obj(kind)
             self._refresh_groups(kind)
             self.library_changed.emit()
+        if waiting:
+            getattr(self, "_pending_updates", {}).pop(kind, None)
+            QMessageBox.information(
+                self, self.tr("Install Complete"),
+                self.tr("One updated file is still in use; it replaces the old one the "
+                        "next time SASpro starts.") if waiting == 1 else
+                self.tr("{0} updated files are still in use; they replace the old ones the "
+                        "next time SASpro starts.").format(waiting))
 
     def _open_library_dir(self, kind: str = "spectral"):
         import subprocess, sys

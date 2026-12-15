@@ -75,6 +75,7 @@ _DOC_TITLES: dict[str, str] = {
     "signature_insert": QT_TRANSLATE_NOOP("HelpSupport", "Signature / Insert"),
     "halo_b_gon": "Halo-B-Gon",
     "blink": QT_TRANSLATE_NOOP("HelpSupport", "Blink Comparator"),
+    "image_compare": QT_TRANSLATE_NOOP("HelpSupport", "Image Compare"),
     "perfect_palette_picker": QT_TRANSLATE_NOOP("HelpSupport", "Perfect Palette Picker"),
     "nb_rgb_stars": QT_TRANSLATE_NOOP("HelpSupport", "NB→RGB Stars"),
     "nb_normalization": QT_TRANSLATE_NOOP("HelpSupport", "Narrowband Normalization"),

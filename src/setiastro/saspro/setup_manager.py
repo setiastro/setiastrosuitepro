@@ -401,11 +401,12 @@ class SetupManager(QObject):
     def is_running(self, name: str) -> bool:
         return name in self.jobs
 
-    def install_accel(self) -> None:
+    def install_accel(self, preferred: str | None = None) -> None:
+        """Install or repair, for `preferred` (default: the Preferences choice)."""
         if self.is_running("accel"):
             return
         from setiastro.saspro.accel_workers import AccelInstallWorker
-        pref = (self._mw.settings.value("accel/preferred_backend", "auto", type=str)
+        pref = (preferred or self._mw.settings.value("accel/preferred_backend", "auto", type=str)
                 or "auto").lower()
         self._start("accel", AccelInstallWorker(prefer_gpu=True, preferred_backend=pref),
                     self._on_accel_progress, self._on_accel_finished,
@@ -517,3 +518,18 @@ def setup_manager(main_window) -> SetupManager:
     if mgr is None:
         mgr = main_window._setup_manager = SetupManager(main_window)
     return mgr
+
+
+def continue_torch_swap(main_window) -> None:
+    """Second half of replacing a CPU PyTorch with a GPU one: this start set
+    the old build aside before loading it (runtime_torch.apply_pending_torch_swap),
+    so install the new one now, in the background, with the preference the
+    user ran Install/Repair with."""
+    from setiastro.saspro.runtime_torch import take_swap_install
+    pref = take_swap_install()
+    if pref is None:
+        return
+    import logging
+    logging.getLogger("saspro.accel").info(
+        "PyTorch swap: the CPU build was set aside at start; installing for '%s'.", pref)
+    setup_manager(main_window).install_accel(pref)

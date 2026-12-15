@@ -103,6 +103,7 @@
 
 <h2>Groups</h2>
 <p>Frames are stacked together only when their filter, exposure, size, binning and Bayer pattern match. The list shows the groups; each one becomes one image. Select rows and press <b>Remove Selected</b> to leave frames out.</p>
+<p>If a header is wrong, for example the filter wheel was left on <i>Empty</i> while the filter was in place, select those frames (or their group&rsquo;s row), right-click, and choose <b>Set Filter</b> or <b>Set Exposure</b>: the menu lists the filters and exposures already in the list and among the masters, or <b>Other&hellip;</b> to type one. The frames move to the group that matches and pick their dark and flat by the new value. Values set by hand show a &#9998; and, on hover, what the file says; <b>Use the File&rsquo;s Filter and Exposure</b> puts them back. Your files are not changed. The stack&rsquo;s FILTER and EXPTIME cards say what you set, with a HISTORY line noting it.</p>
 
 <h2>Reference</h2>
 <p>If you do not choose one, the first frame of each group that has enough stars is used. A reference you choose is stacked only with the group it belongs to; any other group is aligned to it and nothing more, which is how to line up an LRGB or narrowband set on one frame. If its size does not match a group, that group falls back to its own first frame.</p>

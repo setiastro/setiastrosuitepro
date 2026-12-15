@@ -7,6 +7,8 @@ import math
 import os
 import sys
 import threading
+# moved to abe_engine (Qt-free there; this package's __init__ pulls in Qt); re-exported for old callers
+from setiastro.saspro.abe_engine import build_poly_terms, evaluate_polynomial  # noqa: F401
 
 # ONE process-wide lock guarding EVERY entry into a numba parallel=True region.
 # numba's threading layers (the workqueue layer in particular) are NOT safe to
@@ -4268,14 +4270,6 @@ def bulk_cosmetic_correction_bayer(image,
         star_ratio=star_ratio,
     )
 
-def evaluate_polynomial(H: int, W: int, coeffs: np.ndarray, degree: int) -> np.ndarray:
-    """
-    Evaluates the polynomial function over the entire image domain.
-    """
-    xx, yy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32), indexing="xy")
-    A_full = build_poly_terms(xx.ravel(), yy.ravel(), degree)
-    return (A_full @ coeffs).reshape(H, W)
-
 
 @njit(parallel=True, fastmath=True, cache=True)
 def numba_mono_final_formula(rescaled, median_rescaled, target_median):
@@ -4440,48 +4434,6 @@ def numba_color_final_formula_unlinked(rescaled, medians_rescaled, target_median
 
     return out
 
-
-def build_poly_terms(x_array: np.ndarray, y_array: np.ndarray, degree: int) -> np.ndarray:
-    """
-    Precomputes polynomial basis terms efficiently using NumPy, supporting up to degree 6.
-    """
-    ones = np.ones_like(x_array, dtype=np.float32)
-
-    if degree == 1:
-        return np.column_stack((ones, x_array, y_array))
-
-    elif degree == 2:
-        return np.column_stack((ones, x_array, y_array, 
-                                x_array**2, x_array * y_array, y_array**2))
-
-    elif degree == 3:
-        return np.column_stack((ones, x_array, y_array, 
-                                x_array**2, x_array * y_array, y_array**2, 
-                                x_array**3, x_array**2 * y_array, x_array * y_array**2, y_array**3))
-
-    elif degree == 4:
-        return np.column_stack((ones, x_array, y_array, 
-                                x_array**2, x_array * y_array, y_array**2, 
-                                x_array**3, x_array**2 * y_array, x_array * y_array**2, y_array**3,
-                                x_array**4, x_array**3 * y_array, x_array**2 * y_array**2, x_array * y_array**3, y_array**4))
-
-    elif degree == 5:
-        return np.column_stack((ones, x_array, y_array, 
-                                x_array**2, x_array * y_array, y_array**2, 
-                                x_array**3, x_array**2 * y_array, x_array * y_array**2, y_array**3,
-                                x_array**4, x_array**3 * y_array, x_array**2 * y_array**2, x_array * y_array**3, y_array**4,
-                                x_array**5, x_array**4 * y_array, x_array**3 * y_array**2, x_array**2 * y_array**3, x_array * y_array**4, y_array**5))
-
-    elif degree == 6:
-        return np.column_stack((ones, x_array, y_array, 
-                                x_array**2, x_array * y_array, y_array**2, 
-                                x_array**3, x_array**2 * y_array, x_array * y_array**2, y_array**3,
-                                x_array**4, x_array**3 * y_array, x_array**2 * y_array**2, x_array * y_array**3, y_array**4,
-                                x_array**5, x_array**4 * y_array, x_array**3 * y_array**2, x_array**2 * y_array**3, x_array * y_array**4, y_array**5,
-                                x_array**6, x_array**5 * y_array, x_array**4 * y_array**2, x_array**3 * y_array**3, x_array**2 * y_array**4, x_array * y_array**5, y_array**6))
-
-    else:
-        raise ValueError(f"Unsupported polynomial degree={degree}. Max supported is 6.")
 
 
 

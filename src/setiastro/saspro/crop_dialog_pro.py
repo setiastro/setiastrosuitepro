@@ -1,6 +1,7 @@
 #saspro/crop_dialog_pro.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import math
 import os
 import sys
@@ -13,16 +14,16 @@ from typing import Optional
 import platform
 from PyQt6.QtCore import Qt, QEvent, QPointF, QRectF, pyqtSignal, QPoint, QTimer, QSettings, QByteArray, QSignalBlocker, QThread
 from PyQt6.QtGui import (QPixmap, QImage, QPen, QBrush, QColor, QPainterPath, QPainter, QCursor, QIcon,
-                         QKeySequence, QShortcut, QPalette)
+                         QKeySequence, QShortcut, QPalette, QFont, QFontMetricsF)
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QToolButton,
     QMessageBox, QGraphicsScene, QGraphicsView, QGraphicsRectItem, QGraphicsEllipseItem,
     QGraphicsItem, QGraphicsPixmapItem, QSpinBox, QDoubleSpinBox, QGraphicsPathItem,
+    QGraphicsLineItem,
     QGroupBox, QCheckBox, QScrollArea, QWidget, QSizePolicy, QFrame,
 )
 
 from setiastro.saspro.wcs_update import update_wcs_after_crop
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import get_icon_path
@@ -793,6 +794,9 @@ def _guide_path(kind: str, r: QRectF, orient: int = 0) -> QPainterPath:
 class ResizableRotatableRectItem(QGraphicsRectItem):
     def __init__(self, rect: QRectF, parent=None):
         super().__init__(rect, parent)
+        # called after every move, resize or turn of the box (the dialog's
+        # size and margin readouts); before the flags so it exists for them
+        self._geometry_cb = None
         pen = QPen(Qt.GlobalColor.green, 2); pen.setCosmetic(True)
         self.setPen(pen)
         self.setBrush(QBrush(Qt.BrushStyle.NoBrush))
@@ -840,6 +844,15 @@ class ResizableRotatableRectItem(QGraphicsRectItem):
         super().setRect(*args)
         if getattr(self, "_handles", None):
             self._sync_handles()
+        self._notify_geometry()
+
+    def _notify_geometry(self):
+        cb = getattr(self, "_geometry_cb", None)
+        if callable(cb):
+            try:
+                cb()
+            except Exception:
+                pass
 
     def set_guides(self, kind: str, orient: int = 0):
         self._guide_kind = str(kind or "none")
@@ -1019,6 +1032,13 @@ class ResizableRotatableRectItem(QGraphicsRectItem):
             QGraphicsItem.GraphicsItemChange.ItemTransformHasChanged,
         ):
             self._sync_handles()
+        if change in (
+            QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged,
+            QGraphicsItem.GraphicsItemChange.ItemRotationHasChanged,
+            QGraphicsItem.GraphicsItemChange.ItemTransformHasChanged,
+            QGraphicsItem.GraphicsItemChange.ItemTransformOriginPointHasChanged,
+        ):
+            self._notify_geometry()
         if (change == QGraphicsItem.GraphicsItemChange.ItemRotationHasChanged
                 and callable(getattr(self, "_rotation_cb", None))):
             try:
@@ -1525,6 +1545,122 @@ class OverlapPanel(QWidget):
 # Canvas with pixel rulers
 # =============================================================================
 
+def _margin_text(px: int) -> str:
+    px = int(px)
+    return ("−%d px" % -px) if px < 0 else ("%d px" % px)
+
+
+class _MarginTag(QGraphicsItem):
+    """A margin's size on the crop canvas, drawn at screen size and centred
+    on its position. Clicks and hovers go through to the box and image."""
+
+    PAD_X, PAD_Y = 5.0, 1.5
+
+    def __init__(self):
+        super().__init__()
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.setZValue(300)
+        self._font = QFont()
+        self._text = ""
+        self._warn = False
+        self._br = QRectF()
+
+    def set_text(self, text: str, warn: bool = False):
+        if text == self._text and bool(warn) == self._warn:
+            return
+        self.prepareGeometryChange()
+        self._text, self._warn = str(text), bool(warn)
+        fm = QFontMetricsF(self._font)
+        w = fm.horizontalAdvance(self._text) + 2.0 * self.PAD_X
+        h = fm.height() + 2.0 * self.PAD_Y
+        self._br = QRectF(-w / 2.0, -h / 2.0, w, h)
+        self.update()
+
+    def half_size(self) -> tuple[float, float]:
+        return self._br.width() / 2.0, self._br.height() / 2.0
+
+    def boundingRect(self) -> QRectF:
+        return self._br
+
+    def paint(self, painter, option, widget=None):
+        if not self._text:
+            return
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 175))
+        painter.drawRoundedRect(self._br, 3.0, 3.0)
+        painter.setFont(self._font)
+        # amber: a corner of a rotated box is off the image by this much
+        painter.setPen(QColor(255, 178, 64) if self._warn else QColor(236, 236, 236))
+        painter.drawText(self._br, Qt.AlignmentFlag.AlignCenter, self._text)
+
+
+class _MarginMarks:
+    """The crop box's four margins on the canvas: a dotted line from each
+    image edge to the box, with the gap's size in pixels. The scene owns the
+    items; after scene.clear() make a new one."""
+
+    def __init__(self, scene: QGraphicsScene):
+        pen = QPen(QColor(255, 255, 255, 190), 1, Qt.PenStyle.DotLine)
+        pen.setCosmetic(True)
+        self._lines: list[QGraphicsLineItem] = []
+        self._tags: list[_MarginTag] = []
+        for _ in range(4):
+            ln = QGraphicsLineItem()
+            ln.setPen(pen)
+            ln.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+            ln.setZValue(250)
+            ln.setVisible(False)
+            scene.addItem(ln)
+            tag = _MarginTag()
+            tag.setVisible(False)
+            scene.addItem(tag)
+            self._lines.append(ln)
+            self._tags.append(tag)
+
+    def hide(self):
+        for it in (*self._lines, *self._tags):
+            it.setVisible(False)
+
+    def show_for(self, quad, margins, W: int, H: int, scale: float):
+        """quad: the box's corners in image pixels (TL, TR, BR, BL);
+        margins: (top, right, bottom, left) in whole pixels; scale: screen
+        pixels per image pixel, to keep each number on the image."""
+        xs = [float(p[0]) for p in quad]
+        ys = [float(p[1]) for p in quad]
+
+        def anchor(vals, ext):
+            # the box's point nearest that image edge: the middle of an
+            # upright box's side, or a rotated box's outermost corner
+            idx = [i for i, v in enumerate(vals) if abs(v - ext) <= 0.5]
+            return (sum(xs[i] for i in idx) / len(idx),
+                    sum(ys[i] for i in idx) / len(idx))
+
+        top, right = anchor(ys, min(ys)), anchor(xs, max(xs))
+        bottom, left = anchor(ys, max(ys)), anchor(xs, min(xs))
+        ends = (((top[0], 0.0), top),
+                ((float(W), right[1]), right),
+                ((bottom[0], float(H)), bottom),
+                ((0.0, left[1]), left))
+        k = 1.0 / max(float(scale), 1e-9)
+        for ln, tag, ((ex, ey), (ax, ay)), m in zip(self._lines, self._tags, ends, margins):
+            m = int(m)
+            if m == 0:
+                ln.setVisible(False)
+                tag.setVisible(False)
+                continue
+            ln.setLine(ex, ey, ax, ay)
+            tag.set_text(_margin_text(m), warn=m < 0)
+            hw, hh = tag.half_size()
+            hw, hh = hw * k, hh * k        # in image pixels at this zoom
+            tx = min(max((ex + ax) / 2.0, hw), max(hw, W - hw))
+            ty = min(max((ey + ay) / 2.0, hh), max(hh, H - hh))
+            tag.setPos(tx, ty)
+            ln.setVisible(True)
+            tag.setVisible(True)
+
+
 class _CropRuler(QWidget):
     """A pixel ruler along the top or left of the crop canvas. Scene units
     are the image's pixels, so the ticks read image pixels at any zoom."""
@@ -1800,6 +1936,13 @@ class CropDialogPro(QDialog):
         self.chk_rulers = QCheckBox(self.tr("Rulers"))
         self.chk_rulers.setToolTip(self.tr("Pixel rulers along the top and left of the image"))
         row.addWidget(self.chk_rulers)
+        self.chk_margin_marks = QCheckBox(self.tr("Margins"))
+        self.chk_margin_marks.setChecked(True)
+        self.chk_margin_marks.setToolTip(self.tr(
+            "Show the size of each margin on the image while you draw or drag the "
+            "crop box. Amber means a corner of a rotated box is off the image by "
+            "that much; that part of the crop comes out black."))
+        row.addWidget(self.chk_margin_marks)
         row.addStretch(1)
         main.addLayout(row)
 
@@ -1807,8 +1950,9 @@ class CropDialogPro(QDialog):
         margins_row = QHBoxLayout()
         margins_row.addStretch(1)
         _tip_margin = self.tr(
-            "Pixels to trim from this edge of the image. Typing a margin redraws the "
-            "crop box square to the image (no rotation).")
+            "Pixels to trim from this edge of the image. The fields follow the crop "
+            "box as you draw or drag it (a rotated box shows its upright outline). "
+            "Typing a margin redraws the crop box square to the image (no rotation).")
         _lbls_margin = [QLabel(self.tr("Margins (px):"))]
         margins_row.addWidget(_lbls_margin[0])
         self.sb_top    = QSpinBox(); self.sb_top.setSuffix(" px")
@@ -1848,7 +1992,12 @@ class CropDialogPro(QDialog):
         margins_row.addStretch(1)
         main.addLayout(margins_row)
 
+        # _suppress_margin_sync: the box is filling in the fields, so they do
+        # not redraw it; _margins_driving: typed fields are redrawing the box,
+        # so it does not write back into them mid-typing
         self._suppress_margin_sync = False
+        self._margins_driving = False
+        self._margin_marks: Optional[_MarginMarks] = None
         def _on_margin_changed(_):
             if self._suppress_margin_sync:
                 return
@@ -1874,12 +2023,7 @@ class CropDialogPro(QDialog):
 
         zoom_row = QHBoxLayout()
         zoom_row.addStretch(1)
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom 100%"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_100, self.btn_zoom_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         main.addLayout(zoom_row)
 
@@ -1898,10 +2042,6 @@ class CropDialogPro(QDialog):
         dim_row.addStretch(1)
         main.addLayout(dim_row)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_100.clicked.connect(self._zoom_reset_100)
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         # buttons row
         btn_row = QHBoxLayout()
@@ -1984,6 +2124,7 @@ class CropDialogPro(QDialog):
         self.cmb_guides.currentIndexChanged.connect(self._on_guides_changed)
         self.btn_guide_flip.clicked.connect(self._cycle_guide_orient)
         self.chk_rulers.toggled.connect(self._on_rulers_toggled)
+        self.chk_margin_marks.toggled.connect(self._on_margin_marks_toggled)
         self._sc_guides = QShortcut(QKeySequence("O"), self)
         self._sc_guides.activated.connect(self._cycle_guides)
         self._sc_guide_orient = QShortcut(QKeySequence("Shift+O"), self)
@@ -2002,6 +2143,17 @@ class CropDialogPro(QDialog):
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
         self._load_guide_settings()                 # after the snapshot
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self._zoom_by(1 / 1.25),
+            zoom_in=lambda: self._zoom_by(1.25),
+            actual=self._zoom_reset_100,
+            fit=self._fit_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
+
     def _reset_to_factory(self):
         restore_controls(self._factory)
         if self._guide_orient:
@@ -2019,12 +2171,14 @@ class CropDialogPro(QDialog):
             key = str(s.value("crop/guides", "none") or "none")
             self._guide_orient = int(s.value("crop/guide_orient", 0) or 0) % 4
             rulers = bool(s.value("crop/rulers", False, type=bool))
+            marks = bool(s.value("crop/margin_marks", True, type=bool))
         except Exception:
             return
         j = self.cmb_guides.findData(key)
         if j > 0:
             self.cmb_guides.setCurrentIndex(j)
         self.chk_rulers.setChecked(rulers)
+        self.chk_margin_marks.setChecked(marks)
 
     def _save_guide_settings(self):
         try:
@@ -2032,6 +2186,7 @@ class CropDialogPro(QDialog):
             s.setValue("crop/guides", self._guide_kind)
             s.setValue("crop/guide_orient", int(self._guide_orient))
             s.setValue("crop/rulers", bool(self.chk_rulers.isChecked()))
+            s.setValue("crop/margin_marks", bool(self.chk_margin_marks.isChecked()))
         except Exception:
             pass
 
@@ -2063,6 +2218,13 @@ class CropDialogPro(QDialog):
         self._deferred_fit()
         self._save_guide_settings()
 
+    def _on_margin_marks_toggled(self, _on: bool):
+        if self._rect_item is not None:
+            self._refresh_box_readouts(sync_fields=False)
+        elif self._margin_marks is not None:
+            self._margin_marks.hide()
+        self._save_guide_settings()
+
     def _show_cursor_pos(self, scene_pt: QPointF | None):
         """The image pixel under the cursor, and its mark on the rulers."""
         txt = ""
@@ -2072,6 +2234,7 @@ class CropDialogPro(QDialog):
                 txt = self.tr("x {0}  y {1}").format(int(x), int(y))
         self.lbl_cursor.setText(txt)
         self.view.set_ruler_mark(scene_pt)
+
 
     # =========================================================================
     # Overlap panel integration
@@ -2383,9 +2546,11 @@ class CropDialogPro(QDialog):
         self.scene.clear()
         self._pix_item = None
         self._rect_item = None
+        self._margin_marks = None          # its items went with the scene
         self._set_scene_pixmap(self._single_pixmap())
         self._deferred_fit()
-        self._set_dim_label_none()
+        self._refresh_box_readouts()       # no box: fields to 0 first, so
+        self._update_margin_spin_ranges()  # this image's size clamps nothing
 
         # if composite was active, rebuild it against the new primary image size
         if self._overlap_panel.is_composite_active():
@@ -2400,31 +2565,79 @@ class CropDialogPro(QDialog):
     # Selection dims label
     # =========================================================================
 
-    def _set_dim_label_none(self):
+    def _box_metrics(self, corners_scene) -> dict | None:
+        """The crop box in image pixels, as Apply will crop it.
+
+        An upright box is cropped to whole pixels, rounded outward
+        (_int_bounds_from_quad), so its size and margins here are exactly
+        what Apply keeps and trims, and they add up to the image size. A
+        rotated box has no edge-to-edge margins: it gets those of its upright
+        outline, negative where a corner is off the image."""
+        if not corners_scene or self._pix_item is None:
+            return None
+        W, H = int(self._orig_w), int(self._orig_h)
+        src = np.array([self._scene_to_img_pixels(p, W, H) for p in corners_scene],
+                       dtype=np.float32)
+        if self._quad_is_axis_aligned(src):
+            b = self._int_bounds_from_quad(src, W, H)
+            if b is None:
+                return None
+            x0, x1, y0, y1 = b
+            size = (x1 - x0, y1 - y0)
+        else:
+            size = (int(round(float(np.linalg.norm(src[1] - src[0])))),
+                    int(round(float(np.linalg.norm(src[3] - src[0])))))
+            xs = src[:, 0]; ys = src[:, 1]
+            x0 = int(np.floor(xs.min() + 1e-6)); x1 = int(np.ceil(xs.max() - 1e-6))
+            y0 = int(np.floor(ys.min() + 1e-6)); y1 = int(np.ceil(ys.max() - 1e-6))
+        return {"size": size,                                # (width, height)
+                "margins": (y0, W - x1, H - y1, x0),         # top, right, bottom, left
+                "quad": src}
+
+    def _refresh_box_readouts(self, corners_scene=None, *, sync_fields: bool = True):
+        """Selection size, the margins on the canvas and the Margins fields,
+        for the crop box, or for the box being drawn given its corners."""
+        if corners_scene is None and self._rect_item is not None:
+            corners_scene = self._corners_scene()
+        m = self._box_metrics(corners_scene)
         if hasattr(self, "lbl_dims"):
-            self.lbl_dims.setText(self.tr("Selection: —"))
+            if m is None:
+                self.lbl_dims.setText(self.tr("Selection: —"))
+            else:
+                self.lbl_dims.setText(
+                    self.tr("Selection: {0}×{1} px").format(*m["size"]))
+        self._show_margin_marks(m)
+        if sync_fields:
+            self._sync_margin_fields(m)
 
-    def _update_dim_label_from_corners(self, corners_scene):
-        if not hasattr(self, "lbl_dims") or not corners_scene or not self._pix_item:
-            self._set_dim_label_none()
-            return
-        w_img, h_img = self._orig_w, self._orig_h
-        src = np.array(
-            [self._scene_to_img_pixels(p, w_img, h_img) for p in corners_scene],
-            dtype=np.float32,
-        )
-        width  = float(np.linalg.norm(src[1] - src[0]))
-        height = float(np.linalg.norm(src[3] - src[0]))
-        self.lbl_dims.setText(
-            self.tr("Selection: {0}×{1} px").format(int(round(height)), int(round(width)))
-        )
+    def _on_box_geometry_changed(self):
+        if self._rect_item is not None:
+            self._refresh_box_readouts()
 
-    def _update_dim_label_from_rect_item(self):
-        if not self._rect_item:
-            self._set_dim_label_none()
+    def _show_margin_marks(self, m):
+        chk = getattr(self, "chk_margin_marks", None)
+        if m is None or chk is None or not chk.isChecked():
+            if self._margin_marks is not None:
+                self._margin_marks.hide()
             return
-        corners = self._corners_scene()
-        self._update_dim_label_from_corners(corners)
+        if self._margin_marks is None:
+            self._margin_marks = _MarginMarks(self.scene)
+        scale = abs(float(self.view.transform().m11())) or 1.0
+        self._margin_marks.show_for(m["quad"], m["margins"],
+                                    self._orig_w, self._orig_h, scale)
+
+    def _sync_margin_fields(self, m):
+        """Fill the Margins fields from the box (0 with no box). Not while
+        typed fields are redrawing the box; and the fields do not redraw it."""
+        if self._margins_driving or not hasattr(self, "sb_top"):
+            return
+        vals = m["margins"] if m is not None else (0, 0, 0, 0)
+        self._suppress_margin_sync = True
+        try:
+            for sb, v in zip((self.sb_top, self.sb_right, self.sb_bottom, self.sb_left), vals):
+                sb.setValue(max(0, int(v)))
+        finally:
+            self._suppress_margin_sync = False
 
     @staticmethod
     def _to_qimage(img01: np.ndarray) -> QImage:
@@ -2489,8 +2702,8 @@ class CropDialogPro(QDialog):
             elif e.type() == QEvent.Type.Leave:
                 self._show_cursor_pos(None)
 
-            if e.type() == QEvent.Type.MouseMove and self._rect_item is not None:
-                self._update_dim_label_from_rect_item()
+            # an existing box refreshes its readouts itself on every change
+            # (_on_box_geometry_changed), after it has moved
 
             if self._rect_item is None:
                 if e.type() == QEvent.Type.MouseButtonPress and e.button() == Qt.MouseButton.LeftButton:
@@ -2502,7 +2715,7 @@ class CropDialogPro(QDialog):
                     r = self._clamp_rect_to_pixmap(r)
                     self._draw_live_rect(r)
                     corners = [r.topLeft(), r.topRight(), r.bottomRight(), r.bottomLeft()]
-                    self._update_dim_label_from_corners(corners)
+                    self._refresh_box_readouts(corners)
                     return True
 
                 if e.type() == QEvent.Type.MouseButtonRelease and e.button() == Qt.MouseButton.LeftButton and self._drawing:
@@ -2520,8 +2733,8 @@ class CropDialogPro(QDialog):
                     CropDialogPro._prev_rect  = QRectF(r)
                     CropDialogPro._prev_angle = self._rect_item.rotation()
                     CropDialogPro._prev_pos   = self._rect_item.pos()
-                    self._update_dim_label_from_rect_item()
-                    self._attach_rect(self._rect_item)  
+                    self._refresh_box_readouts()
+                    self._attach_rect(self._rect_item)
                     return True
 
             return False
@@ -2538,6 +2751,10 @@ class CropDialogPro(QDialog):
         else:
             self.view.resetTransform()
             self.view.scale(self._zoom, self._zoom)
+        if self._rect_item is not None:
+            # the margin numbers keep their screen size: re-place them so
+            # they stay on the image at the new zoom
+            self._refresh_box_readouts(sync_fields=False)
 
     def _fit_view(self):
         self._fit_mode = True
@@ -2549,8 +2766,9 @@ class CropDialogPro(QDialog):
         self._apply_zoom_transform()
 
     def _zoom_by(self, factor: float):
+        self._zoom = abs(self.view.transform().m11())
         self._fit_mode = False
-        newz = min(16.0, max(0.05, self._zoom * float(factor)))
+        newz = zoom_step(self._zoom, float(factor), 0.05, 16.0)
         if abs(newz - self._zoom) < 1e-4: return
         self._zoom = newz
         self._apply_zoom_transform()
@@ -2561,15 +2779,24 @@ class CropDialogPro(QDialog):
 
     def _update_margin_spin_ranges(self):
         h, w = int(self._orig_h), int(self._orig_w)
-        self.sb_top.setRange(0, max(0, h))
-        self.sb_bottom.setRange(0, max(0, h))
-        self.sb_left.setRange(0, max(0, w))
-        self.sb_right.setRange(0, max(0, w))
+        # a value clamped by the new range must not draw a box
+        self._suppress_margin_sync = True
+        try:
+            self.sb_top.setRange(0, max(0, h))
+            self.sb_bottom.setRange(0, max(0, h))
+            self.sb_left.setRange(0, max(0, w))
+            self.sb_right.setRange(0, max(0, w))
+        finally:
+            self._suppress_margin_sync = False
 
     def _apply_margin_inputs(self):
         t = int(self.sb_top.value());    r = int(self.sb_right.value())
         b = int(self.sb_bottom.value()); l = int(self.sb_left.value())
-        self._set_rect_from_margins(t, r, b, l)
+        self._margins_driving = True       # the box must not rewrite the fields
+        try:
+            self._set_rect_from_margins(t, r, b, l)
+        finally:
+            self._margins_driving = False
 
     def _set_rect_from_margins(self, top: int, right: int, bottom: int, left: int):
         w_img, h_img = float(self._orig_w), float(self._orig_h)
@@ -2592,13 +2819,14 @@ class CropDialogPro(QDialog):
             self._rect_item.setPos(QPointF(0, 0))
             self._rect_item.setRect(r)
         self._rect_item.setTransformOriginPoint(r.center())
-        self._update_dim_label_from_rect_item()
+        self._refresh_box_readouts(sync_fields=False)
 
     def _attach_rect(self, item):
-        """Wire live rotation feedback, sync the Angle spin to this rect and
-        draw the chosen composition guide in it."""
+        """Wire live rotation and geometry feedback, sync the Angle spin and
+        the readouts to this rect and draw the chosen composition guide in it."""
         try:
             item._rotation_cb = self._sync_angle_spin_from_item
+            item._geometry_cb = self._on_box_geometry_changed
         except Exception:
             pass
         try:
@@ -2606,6 +2834,7 @@ class CropDialogPro(QDialog):
         except Exception:
             pass
         self._sync_angle_spin_from_item()
+        self._refresh_box_readouts()
 
     def _sync_angle_spin_from_item(self, angle=None):
         """Reflect the crop box's current rotation in the Angle spin box."""
@@ -2624,7 +2853,7 @@ class CropDialogPro(QDialog):
         r = self._rect_item.rect()
         self._rect_item.setTransformOriginPoint(r.center())
         self._rect_item.setRotation(float(value))
-        self._update_dim_label_from_rect_item()
+        self._refresh_box_readouts()
 
     def _current_ar_value(self) -> Optional[float]:
         key = str(self.cmb_ar.currentData() or "free")
@@ -2734,7 +2963,7 @@ class CropDialogPro(QDialog):
         self._rect_item.setTransformOriginPoint(r.center())
         self.scene.addItem(self._rect_item)
         self._attach_rect(self._rect_item)  
-        self._update_dim_label_from_rect_item()
+        self._refresh_box_readouts()
 
     def _load_previous(self):
         if CropDialogPro._prev_rect is None:
@@ -2754,7 +2983,7 @@ class CropDialogPro(QDialog):
         self._rect_item.setTransformOriginPoint(r.center())
         self.scene.addItem(self._rect_item)
         self._attach_rect(self._rect_item)
-        self._update_dim_label_from_rect_item()
+        self._refresh_box_readouts()
 
     def _clear_crop_box(self):
         """Remove the crop box; the next drag on the image draws a new one."""
@@ -2766,7 +2995,7 @@ class CropDialogPro(QDialog):
             except Exception:
                 pass
             self._rect_item = None
-        self._set_dim_label_none()
+        self._refresh_box_readouts()       # no box: label, marks and fields reset
 
     # =========================================================================
     # Apply
@@ -3189,6 +3418,8 @@ class CropDialogPro(QDialog):
         except Exception:
             pass
         self._pix_item = None
+        self._rect_item = None
+        self._margin_marks = None
 
         try:
             from setiastro.saspro.free_torch_memory import trim_process_memory

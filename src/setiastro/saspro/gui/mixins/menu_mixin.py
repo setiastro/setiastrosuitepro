@@ -273,12 +273,6 @@ class MenuMixin:
                                self._restore_old_layout_clicked)
 
         m_short = m_view.addMenu(self.tr("&Shortcuts"))
-        act_cheats = QAction(self.tr("Keyboard Shortcut Cheat Sheet..."), self)
-        act_cheats.triggered.connect(self._show_cheat_sheet)
-        m_short.addAction(act_cheats)
-        act_icon_sheet = QAction(self.tr("Icon Cheat Sheet..."), self)
-        act_icon_sheet.triggered.connect(self._show_icon_cheat_sheet)
-        m_short.addAction(act_icon_sheet)
         act_export_sc = QAction(self.tr("Export Shortcuts..."), self, triggered=self._export_shortcuts_dialog)
         act_import_sc = QAction(self.tr("Import Shortcuts..."), self, triggered=self._import_shortcuts_dialog)
         act_clear_sc  = QAction(self.tr("Clear All Shortcuts"), self, triggered=self.shortcuts.clear)
@@ -401,6 +395,14 @@ class MenuMixin:
         m_about.addAction(palette_action(self, self._show_command_palette))
         m_about.addSeparator()
         m_about.addAction(self.act_docs)
+        # The two cheat sheets are reference pages, so they sit with the docs
+        # (they were under View > Shortcuts until 2026-12-11).
+        act_cheats = QAction(self.tr("Keyboard Shortcut Cheat Sheet..."), self)
+        act_cheats.triggered.connect(self._show_cheat_sheet)
+        m_about.addAction(act_cheats)
+        act_icon_sheet = QAction(self.tr("Icon Cheat Sheet..."), self)
+        act_icon_sheet.triggered.connect(self._show_icon_cheat_sheet)
+        m_about.addAction(act_icon_sheet)
         m_about.addSeparator()
         about = m_about.addAction(self.tr("About..."), self._about)
         about.setMenuRole(QAction.MenuRole.AboutRole)

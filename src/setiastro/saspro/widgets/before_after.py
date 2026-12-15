@@ -12,7 +12,7 @@ replacing it:
   * a clip rect the after items are reparented into, for the split wipe,
   * a divider you can drag in the preview, and
   * a toolbar: After / Before / Split / Side by side, Hold to compare (or hold
-    Space), divider position and axis.
+    Space while the preview has focus), divider position and axis.
 
 Mode, divider position and axis persist under the host's settings key.
 CLAHE (clahe.py) predates this module and keeps its own built-in copy.
@@ -31,6 +31,8 @@ from PyQt6.QtWidgets import (
     QGraphicsPathItem, QGraphicsPixmapItem, QGraphicsRectItem, QHBoxLayout,
     QLabel, QSlider, QToolButton, QWidget,
 )
+
+from .hold_preview import HoldPreview
 
 
 # ---------------------------------------------------------------------------
@@ -174,7 +176,6 @@ class BeforeAfterCompare(QObject):
         self._view = view
         self._viewport = view.viewport()
         self._scene = scene
-        self._host = host
         self._skey = str(settings_key)
         self._w = 0
         self._h = 0
@@ -234,7 +235,9 @@ class BeforeAfterCompare(QObject):
         self.toolbar = self._build_toolbar()
         self._restore()
         self._viewport.installEventFilter(self)
-        host.installEventFilter(self)
+        self._keyboard_hold = HoldPreview(
+            host, view, self.set_hold, lambda: not self._detached and self.has_before
+        )
         self._apply()
 
     # ---------------- toolbar ----------------
@@ -263,7 +266,7 @@ class BeforeAfterCompare(QObject):
 
         self._btn_hold = QToolButton(bar)
         self._btn_hold.setText(_tr("Hold to compare"))
-        self._btn_hold.setToolTip(_tr("Press and hold (or hold Space) to peek at the original"))
+        self._btn_hold.setToolTip(_tr("Press and hold (or hold Space in the preview) to peek at the original"))
         self._btn_hold.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._btn_hold.pressed.connect(lambda: self.set_hold(True))
         self._btn_hold.released.connect(lambda: self.set_hold(False))
@@ -346,6 +349,7 @@ class BeforeAfterCompare(QObject):
         self._before_sbs.setPixmap(pm)     # QPixmap is implicitly shared: no copy
         self._has_before = not pm.isNull()
         if not self._has_before:
+            self._keyboard_hold.release()
             self._hold = False
         self._apply()
         if had != self._has_before and self._mode == MODE_SBS:
@@ -365,11 +369,9 @@ class BeforeAfterCompare(QObject):
             return
         self._save()
         self._drag = False
-        for obj in (self._viewport, self._host):
-            try:
-                obj.removeEventFilter(self)
-            except Exception:
-                pass
+        self._keyboard_hold.release()
+        self._keyboard_hold.deleteLater()
+        self._viewport.removeEventFilter(self)
         try:
             self._restore_cursor()
             self._before.setPixmap(QPixmap())
@@ -469,15 +471,6 @@ class BeforeAfterCompare(QObject):
     def eventFilter(self, obj, ev):
         try:
             et = ev.type()
-            if obj is self._host:
-                if et in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) \
-                        and ev.key() == Qt.Key.Key_Space and not ev.isAutoRepeat() \
-                        and self._has_before:
-                    self.set_hold(et == QEvent.Type.KeyPress)
-                    return True
-                if et == QEvent.Type.WindowDeactivate:
-                    self.set_hold(False)      # a release we never see must not stick
-                return False
             if obj is self._viewport and et in (QEvent.Type.MouseButtonPress,
                                                 QEvent.Type.MouseMove,
                                                 QEvent.Type.MouseButtonRelease):

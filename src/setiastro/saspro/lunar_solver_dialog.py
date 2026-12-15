@@ -449,7 +449,8 @@ class _OverlayView(QWidget):
                 self._ruler_drag = ("new", ev.position(), self._image_point_clamped(ev.position()))
                 ev.accept()
                 return
-        if ev.button() == Qt.MouseButton.LeftButton and self._zoom > 1.0:
+        if (ev.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton)
+                and self._zoom > 1.0):
             self._drag = (ev.position(), self._cx, self._cy)
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
         super().mousePressEvent(ev)
@@ -460,7 +461,8 @@ class _OverlayView(QWidget):
             self._idle_cursor(ev.position())
             ev.accept()
             return
-        if ev.button() == Qt.MouseButton.LeftButton and self._drag is not None:
+        if (ev.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton)
+                and self._drag is not None):
             self._drag = None
             self._idle_cursor(ev.position())
         super().mouseReleaseEvent(ev)

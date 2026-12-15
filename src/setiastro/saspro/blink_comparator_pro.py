@@ -2,6 +2,7 @@
 # thread safe version
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 from setiastro.saspro.main_helpers import non_blocking_sleep
 
 # ⬇️ keep your existing imports used by the code you pasted
@@ -14,7 +15,6 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from typing import Optional, List
-from collections import defaultdict
 # Qt
 from PyQt6.QtCore import Qt, QTimer, QEvent, QPointF, QRectF, pyqtSignal, QSettings, QPoint, QCoreApplication, QByteArray
 from PyQt6.QtGui import (QAction, QIcon, QImage, QPixmap, QBrush, QColor, QPalette,
@@ -39,6 +39,8 @@ except Exception:
     psutil = None
 sep.set_extract_pixstack(20000000)
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from collections import OrderedDict
 from setiastro.saspro.legacy.image_manager import load_image
 
@@ -55,7 +57,6 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
     ArtifactMapBuilder,
 )
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.help_support import make_help_button
@@ -529,6 +530,20 @@ def _blink_exposure_label(hdr):
     return f"{f:.3f}".rstrip("0").rstrip(".") + "s"
 
 
+def _blink_hdr_text(hdr, key):
+    """OBJECT or FILTER as text, 'Unknown' if absent. Some capture programs
+    write them as numbers (OBJECT = 42, FILTER = 3 for a wheel slot), which
+    crashed the tree sort (.lower()) and the metrics filter combo (addItem
+    needs a str). Every OBJECT/FILTER read in this module goes through here,
+    so the equality checks between them still match."""
+    v = (hdr or {}).get(key, "Unknown")
+    if isinstance(v, str):
+        return v
+    if v is None or type(v).__name__ == "Undefined":   # astropy blank card
+        return "Unknown"
+    return str(v)
+
+
 def _blink_sexagesimal_deg(val, *, hours=False):
     """Decimal degrees from a float or a sexagesimal string. Hours scale by 15."""
     if val is None or isinstance(val, bool):
@@ -631,6 +646,161 @@ def _blink_bin_and_size(hdr):
     h = _blink_key_float(hdr, "NAXIS2")
     size = (int(w), int(h)) if w and h and w > 0 and h > 0 else None
     return bin_v, size
+
+
+# ----------------------------------------------------------------------
+# Align Stars: matching two frames' star lists
+# ----------------------------------------------------------------------
+# The positions come from the metrics pass (MetricsPanel._compute_one), in
+# native pixels, brightest first, so matching never touches pixels. Most
+# blink sets are dithered subs from one night, which differ by a shift and a
+# hair of rotation: a vote over pairwise offsets, then a refit, finds that in
+# 2-6 ms (measured on real Dwarf mini and 120ST subs). Anything else -- a meridian flip, field rotation, another
+# binning -- goes to the astroalign triangle matcher Star Alignment uses
+# (measured 50-250 ms a frame on 100-star lists). A frame neither accepts is
+# left unaligned: shown as captured, never placed by a guess.
+# 6 is astroalign's own floor. Chance pairings within 3 px are ~0.1 a frame
+# even for 100 stars on a 1920x1080 sensor, so 6 cannot happen by accident.
+# Radii are in native px for stars measured at 1:2, the metrics' scale;
+# _blink_match_stars rescales lists measured coarser (PreLoad at 1:4, 1:8).
+_ALIGN_MIN_PAIRS = 6        # matched stars needed to accept a fit
+_ALIGN_FINAL_TOL = 3.0      # the last re-match radius
+
+
+def _blink_similarity_fit(src, dst):
+    """Least-squares rotation + uniform scale + shift taking src onto dst,
+    as a 3x3 matrix. Written as one complex gain: q = a * p."""
+    ms, md = src.mean(axis=0), dst.mean(axis=0)
+    p = (src[:, 0] - ms[0]) + 1j * (src[:, 1] - ms[1])
+    q = (dst[:, 0] - md[0]) + 1j * (dst[:, 1] - md[1])
+    den = float(np.sum(np.abs(p) ** 2))
+    a = complex(np.sum(np.conj(p) * q) / den) if den > 0 else 1.0 + 0j
+    M = np.eye(3, dtype=np.float64)
+    M[:2, :2] = ((a.real, -a.imag), (a.imag, a.real))
+    M[:2, 2] = md - M[:2, :2] @ ms
+    return M
+
+
+def _blink_star_pairs(pred, ref, radius):
+    """Mutual nearest neighbours closer than radius, as (i_src, j_ref)."""
+    d2 = ((pred[:, None, :] - ref[None, :, :]) ** 2).sum(axis=2)
+    j = d2.argmin(axis=1)
+    back = d2.argmin(axis=0)
+    i = np.arange(len(pred))
+    ok = (back[j] == i) & (d2[i, j] <= radius * radius)
+    return i[ok], j[ok]
+
+
+def _blink_apply(M, pts):
+    return pts @ M[:2, :2].T + M[:2, 2]
+
+
+def _blink_scale_ok(M):
+    s = float(np.sqrt(abs(np.linalg.det(M[:2, :2]))))
+    return np.isfinite(s) and 0.2 < s < 5.0
+
+
+def _blink_shift_guess(src, ref, n=50, cell=8.0):
+    """The offset most star pairs agree on, or None. Votes every pairing of
+    the brightest n on each side into cell-sized bins."""
+    d = (ref[None, :n, :] - src[:n, None, :]).reshape(-1, 2)
+    k = np.floor(d / cell).astype(np.int64)
+    k -= k.min(axis=0)
+    key = k[:, 0] * (int(k[:, 1].max()) + 1) + k[:, 1]
+    _vals, inv, counts = np.unique(key, return_inverse=True, return_counts=True)
+    best = int(np.argmax(counts))
+    if counts[best] < 4:
+        return None
+    return np.median(d[inv.reshape(-1) == best], axis=0)
+
+
+def _blink_match_stars(src, ref, unit=None):
+    """3x3 matrix taking a frame's native pixels to the reference frame's,
+    or None when the two star lists do not match.
+
+    ``unit`` is the native pixels per measured pixel of the coarser list.
+    The radii here (and astroalign's own 2 px) are for the metrics' usual
+    1:2 measurement. A frame loaded at 1:8 and measured as held puts its
+    stars four times less precisely in native pixels, so the lists are
+    matched in 1:2-equivalent units: the same radii in measured pixels, and
+    the same odds of a chance pairing, at every load scale.
+    """
+    src = np.asarray(src, dtype=np.float64).reshape(-1, 2)
+    ref = np.asarray(ref, dtype=np.float64).reshape(-1, 2)
+    try:
+        f = float(unit) / _METRICS_STEP
+    except (TypeError, ValueError):
+        f = 1.0
+    if not (np.isfinite(f) and f > 1.0):
+        return _blink_match_core(src, ref)
+    M = _blink_match_core(src / f, ref / f)
+    if M is None:
+        return None
+    S = np.diag((f, f, 1.0))
+    return S @ M @ np.diag((1.0 / f, 1.0 / f, 1.0))
+
+
+def _blink_match_core(src, ref):
+    """_blink_match_stars on float64 (N, 2) lists in 1:2-equivalent units."""
+    if len(src) < _ALIGN_MIN_PAIRS or len(ref) < _ALIGN_MIN_PAIRS:
+        return None
+
+    def _verified(M, need):
+        if M is None or M.shape != (3, 3) or not np.isfinite(M).all():
+            return None
+        if not _blink_scale_ok(M):
+            return None
+        i, _j = _blink_star_pairs(_blink_apply(M, src), ref, _ALIGN_FINAL_TOL)
+        return M if len(i) >= need else None
+
+    # 1) Shift first, then refine to a similarity with shrinking radii.
+    shift = _blink_shift_guess(src, ref)
+    if shift is not None:
+        M = np.eye(3, dtype=np.float64)
+        M[:2, 2] = shift
+        for radius in (24.0, 8.0, _ALIGN_FINAL_TOL):
+            i, j = _blink_star_pairs(_blink_apply(M, src), ref, radius)
+            if len(i) < _ALIGN_MIN_PAIRS:
+                M = None
+                break
+            M = _blink_similarity_fit(src[i], ref[j])
+        # A quarter of the shorter list, so a shift that a few stars agree
+        # on by chance cannot pass for a frame that is really rotated.
+        out = _verified(M, max(_ALIGN_MIN_PAIRS, min(len(src), len(ref)) // 4))
+        if out is not None:
+            return out
+
+    # 2) Rotation, flips, scale: triangle matching on the point lists.
+    try:
+        from setiastro.saspro import astroalign
+        T, _pts = astroalign.find_transform(
+            src.astype(np.float32), ref.astype(np.float32), max_control_points=50)
+        M = np.asarray(T.params, dtype=np.float64)
+    except Exception:
+        return None
+    M = _verified(M, _ALIGN_MIN_PAIRS)
+    if M is None:
+        return None
+    # Refit on every star that now pairs up, not just the 50 it matched.
+    i, j = _blink_star_pairs(_blink_apply(M, src), ref, _ALIGN_FINAL_TOL)
+    if np.linalg.det(M[:2, :2]) < 0:            # mirrored: fit with y flipped
+        F = np.diag((1.0, -1.0, 1.0))
+        refit = _blink_similarity_fit(src[i] * (1.0, -1.0), ref[j]) @ F
+    else:
+        refit = _blink_similarity_fit(src[i], ref[j])
+    refit = _verified(refit, _ALIGN_MIN_PAIRS)
+    return refit if refit is not None else M
+
+
+def _blink_display_matrix(T, frame_ls, ref_ls):
+    """T (native frame px -> native reference px) for the displayed frames.
+    A frame shows at 1:load_scale, and display pixel d is centred on native
+    (d + 0.5) * ls - 0.5."""
+    def _to_native(ls):
+        ls = float(max(1, int(ls or 1)))
+        c = 0.5 * ls - 0.5
+        return np.array(((ls, 0.0, c), (0.0, ls, c), (0.0, 0.0, 1.0)))
+    return np.linalg.inv(_to_native(ref_ls)) @ np.asarray(T, dtype=np.float64) @ _to_native(frame_ls)
 
 
 # ⬇️ your SASv2 classes — paste them unchanged (Qt6 compatible already)
@@ -861,11 +1031,12 @@ class MetricsPanel(QWidget):
 
 
     @staticmethod
-    def _compute_one(i_entry, measure=None):
+    def _compute_one(i_entry, measure=None, reread=True):
         """One frame's metrics. ``measure`` runs the SEP core on the frame at
         1:_METRICS_STEP of native resolution -- in a worker process when
         compute_all_metrics has a pool, else blink_measure_worker.measure_ds
-        in this thread."""
+        in this thread. ``reread=False`` measures a coarser load as it is
+        instead of reading the file again at 1:_METRICS_STEP."""
         import cv2
         import numpy as np
         from setiastro.saspro.blink_measure_worker import measure_ds as _measure_ds
@@ -968,11 +1139,15 @@ class MetricsPanel(QWidget):
         except Exception:
             _bg_rate = float("nan")
 
+        # The 11th field of every return is the frame's brightest star
+        # positions in NATIVE pixels (None when there are none), for Align
+        # Stars; the 12th is the native pixels per pixel they were measured
+        # on, which sets how far apart a match may be. See _blink_match_stars.
         try:
             if img is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
             # Stars are measured at 1:_METRICS_STEP of native resolution
             # whatever scale the frames were loaded at for display. Halving
@@ -982,9 +1157,11 @@ class MetricsPanel(QWidget):
             # found 106, and graded the whole set 0 as "no stars in this
             # set". FWHM just tracked the pixel (3.2 px at 1:1, 11.9 at 1:4).
             # So a 1:2 load is measured as it is, and a coarser one is read
-            # again at 1:2 for the measurement only.
+            # again at 1:2 for the measurement only. Not for Align Stars'
+            # star positions (reread=False): lining frames up needs only the
+            # frame as loaded, and a PreLoad frame is already in RAM.
             meas_scale = load_scale
-            if load_scale > _METRICS_STEP:
+            if reread and load_scale > _METRICS_STEP:
                 _path = entry.get("file_path")
                 if _path:
                     try:
@@ -1018,8 +1195,11 @@ class MetricsPanel(QWidget):
                 new_h = max(16, int(h0 // _METRICS_STEP))
                 ds = cv2.resize(data, (new_w, new_h), interpolation=cv2.INTER_AREA).astype(np.float32, copy=False)
                 meas_scale = _METRICS_STEP
+                # Native pixels per measured pixel, per axis (odd sizes).
+                px_scale = (w0 / float(new_w), h0 / float(new_h))
             else:
                 ds = np.ascontiguousarray(data, dtype=np.float32)
+                px_scale = (float(meas_scale), float(meas_scale))
             # Only the quarter-size frame goes on from here. Drop the full-res
             # references first: in Stream mode this thread may now wait on a
             # worker process, and should not hold a decoded frame while it does.
@@ -1030,7 +1210,7 @@ class MetricsPanel(QWidget):
             if res is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
             # Compat: older 3/4-tuples → pad noise/patch/trail.
             vals = list(res) + [float("nan")] * 6
@@ -1038,22 +1218,36 @@ class MetricsPanel(QWidget):
             if not np.isfinite(fwhm_ds):
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, int(star_cnt or 0),
-                        float(noise), float(patch), float(trail), _temp_c, _bg_rate)
+                        float(noise), float(patch), float(trail), _temp_c, _bg_rate,
+                        None, None)
+
+            # Measured pixel centres to native ones: SEP puts the first
+            # pixel's centre at 0, and a measured pixel covers px_scale native
+            # pixels, so x_native = (x + 0.5) * scale - 0.5.
+            stars = res[6] if len(res) > 6 else None
+            star_unit = None
+            if stars is not None:
+                stars = np.asarray(stars, dtype=np.float32).reshape(-1, 2)
+                stars = ((stars + 0.5) * np.asarray(px_scale, dtype=np.float32)
+                         - 0.5).astype(np.float32)
+                star_unit = float(max(px_scale))
 
             fwhm = float(fwhm_ds) * float(meas_scale)
             orig_back = entry.get("orig_background", np.nan)
             return (idx, fwhm, float(ecc), orig_back, int(star_cnt),
-                    float(noise), float(patch), float(trail), _temp_c, _bg_rate)
+                    float(noise), float(patch), float(trail), _temp_c, _bg_rate,
+                    stars, star_unit)
 
         except Exception:
             orig_back = entry.get("orig_background", np.nan)
             return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                    np.nan, np.nan, np.nan, _temp_c, _bg_rate)
+                    np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
 
 
 
     def compute_all_metrics(self, loaded_images, loader=None,
-                            shape_hint=None) -> bool:
+                            shape_hint=None, *, stash=True,
+                            reread=True) -> bool:
         """
         Run SEP over the full list in parallel using threads and cache results.
         Uses *downsampled* SEP for speed + lower RAM.
@@ -1065,6 +1259,14 @@ class MetricsPanel(QWidget):
         are what persist. ``shape_hint`` is a callable idx -> (h, w) used for
         the worker-count heuristic, since in Stream mode there is no frame to
         measure before the run starts.
+
+        Every measured entry gets its star positions as ``blink_stars``.
+        ``stash=False`` stops there: no grades and no cached metric arrays,
+        for measuring part of the list without replacing the whole list's
+        cache. ``loader`` and ``shape_hint`` index ``loaded_images`` as passed.
+        ``reread=False`` measures frames loaded coarser than 1:2 as they are,
+        without reading their files again (see _compute_one); only for
+        stash=False, as the metrics need the 1:2 measurement.
         """
         from concurrent.futures import ThreadPoolExecutor, as_completed
         import os
@@ -1078,6 +1280,8 @@ class MetricsPanel(QWidget):
             shape_hint = self.shape_hint
 
         n = len(loaded_images)
+        if n == 0 and not stash:
+            return True
         if n == 0:
             self._orig_images = []
             self.metrics_data = [np.array([])] * 10
@@ -1134,6 +1338,8 @@ class MetricsPanel(QWidget):
             h0, w0 = 2048, 2048
         ds_pixels = (h0 // 2) * (w0 // 2)
         _ls = max(1, int(loaded_images[0].get("load_scale", 1) or 1))
+        if not reread:
+            _ls = 1             # no fresh 1:2 read: size by the frames as held
         if _ls > _METRICS_STEP:
             # Coarse loads are measured from a fresh 1:2 read (_compute_one).
             ds_pixels = (h0 * _ls // _METRICS_STEP) * (w0 * _ls // _METRICS_STEP)
@@ -1240,7 +1446,8 @@ class MetricsPanel(QWidget):
 
         try:
             with ThreadPoolExecutor(max_workers=workers) as exe:
-                futures = {exe.submit(self._compute_one, t, _measure): t[0] for t in tasks}
+                futures = {exe.submit(self._compute_one, t, _measure, reread): t[0]
+                           for t in tasks}
                 for fut in as_completed(futures):
                     if prog.wasCanceled():
                         canceled = True
@@ -1256,14 +1463,21 @@ class MetricsPanel(QWidget):
 
                     try:
                         (idx, fwhm, ecc, orig_back, star_cnt,
-                         noise, patch, trail, temp_c, bg_rate) = fut.result()
+                         noise, patch, trail, temp_c, bg_rate,
+                         stars, star_unit) = fut.result()
                     except Exception:
                         idx = futures.get(fut, 0)
                         fwhm, ecc, orig_back, star_cnt = np.nan, np.nan, np.nan, 0
                         noise, patch, trail = np.nan, np.nan, np.nan
                         temp_c, bg_rate = np.nan, np.nan
+                        stars, star_unit = None, None
 
                     if 0 <= idx < n:
+                        # On the entry, not in metrics_data: Align Stars
+                        # reads it, and it has to follow the frame through
+                        # sorts, removals and appends.
+                        loaded_images[idx]["blink_stars"] = stars
+                        loaded_images[idx]["blink_stars_unit"] = star_unit
                         m0[idx] = fwhm
                         m1[idx] = ecc
                         m2[idx] = orig_back
@@ -1293,6 +1507,12 @@ class MetricsPanel(QWidget):
         if canceled:
             # IMPORTANT: leave caches alone; caller handles clear/return
             return False
+
+        if not stash:
+            # A partial list (Align Stars measuring frames appended since the
+            # last pass): its star positions are on the entries now. Grades
+            # are relative to the whole set and this is not the whole set.
+            return True
 
         # ----------------------------
         # 4) Relative grade from the just-measured set
@@ -1636,7 +1856,7 @@ class MetricsWindow(QWidget):
             filt = gid
             self._current_indices = [
                 i for i in self._order_all
-                if (self._all_images[i].get('header', {}) or {}).get('FILTER', 'Unknown') == filt
+                if _blink_hdr_text(self._all_images[i].get('header'), 'FILTER') == filt
             ]
 
         # Reset so plot() will auto-init lines for this group's data range
@@ -1683,7 +1903,7 @@ class MetricsWindow(QWidget):
 
         seen = set()
         for entry in loaded_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             if filt not in seen:
                 seen.add(filt)
                 self.group_combo.addItem(filt, filt)  # display=filt, id=filt (stable)
@@ -1693,7 +1913,7 @@ class MetricsWindow(QWidget):
         self._thresholds_per_group.clear()
         self._thresholds_per_group["__ALL__"] = [None]*7
         for entry in loaded_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             self._thresholds_per_group.setdefault(filt, [None]*7)
 
 
@@ -1732,7 +1952,7 @@ class MetricsWindow(QWidget):
         self.group_combo.addItem(self.tr("All"), "__ALL__")
         seen = set()
         for entry in self._all_images:
-            filt = (entry.get('header', {}) or {}).get('FILTER', 'Unknown')
+            filt = _blink_hdr_text(entry.get('header'), 'FILTER')
             if filt not in seen:
                 self.group_combo.addItem(filt, filt)  # display=filt, id=filt
                 seen.add(filt)
@@ -1866,7 +2086,7 @@ class MetricsWindow(QWidget):
         else:
             self._current_indices = [
                 i for i in self._order_all
-                if (self._all_images[i].get('header', {}) or {}).get('FILTER', 'Unknown') == gid
+                if _blink_hdr_text(self._all_images[i].get('header'), 'FILTER') == gid
             ]
 
         self._apply_thresholds(gid)
@@ -2205,14 +2425,35 @@ class BlinkTab(QWidget):
         self._stream_dir = 1            # +1 forward, -1 back; drives prefetch
         self._stream_mode = False       # factory; saved choice in _load_saved_options
 
+        # --- Align Stars state (display only) -------------------------------
+        # Each entry carries "blink_align" (3x3, native frame px -> native
+        # reference px, or None for no match) and "blink_align_gen", the solve
+        # it belongs to; a solve whose gen is not the current one is ignored.
+        # The reference entry is marked "blink_align_ref_gen" instead of held
+        # here, so closing Blink can still free its pixels.
+        self._align_gen = 0
+        self._align_ref_stars = None    # set while Align Stars is on
+        self._align_ref_unit = None     # native px per measured px of those
+        self._align_ref_name = ""
+        self._align_ref_hw = None       # reference's displayed (h, w)
+        self._align_ref_ls = 1          # reference's load scale
+
         self.initUI()
         self.init_shortcuts()
-        # Factory = as built. The preview stretch, zoom panel, zoom-panel
-        # controls and the Show filter are view state.
+        # Factory = as built. The preview stretch, Align Stars, zoom panel,
+        # zoom-panel controls, the Show filter and the grouping are view state.
         self._factory = snapshot_controls(self, exclude=(
-            self.aggressive_button, self.zoom_panel_btn, self._zoom_panel,
-            self.tree_filter_combo))
+            self.aggressive_button, self.align_button, self.zoom_panel_btn,
+            self._zoom_panel, self.tree_filter_combo, self.group_filter_only_check))
         self._load_saved_options(_s)
+
+        # Frames added, removed or replaced while Align Stars is on. Deferred
+        # so the list, the tree and the metrics have all settled first.
+        self._align_list_timer = QTimer(self)
+        self._align_list_timer.setSingleShot(True)
+        self._align_list_timer.setInterval(0)
+        self._align_list_timer.timeout.connect(self._align_after_list_change)
+        self.imagesChanged.connect(lambda _n: self._align_list_timer.start())
 
         # Sync the aggressive-stretch button to the restored flag so the
         # UI matches what we'll actually render.
@@ -2766,7 +3007,7 @@ class BlinkTab(QWidget):
         self._shutdown_stream_cache()
         # These would index the released loaded_images if they fired before
         # the window is deleted (it can outlive the close by a modal loop).
-        for _t in ("playback_timer", "_pending_preview_timer"):
+        for _t in ("playback_timer", "_pending_preview_timer", "_align_list_timer"):
             try:
                 getattr(self, _t).stop()
             except Exception:
@@ -3165,6 +3406,23 @@ class BlinkTab(QWidget):
             pass
         self.tree_filter_combo.currentIndexChanged.connect(self._apply_tree_filter)
         filter_row.addWidget(self.tree_filter_combo)
+        # One heading per filter instead of one per filter and exposure, so a
+        # column sort ranks all of a filter's frames together (subs of 180 s
+        # and 200 s in one FWHM order). View state, like the Show filter.
+        try:
+            self._group_by_filter_only = bool(
+                QSettings().value("blink/group_by_filter_only", False, type=bool))
+        except Exception:
+            self._group_by_filter_only = False
+        self.group_filter_only_check = QCheckBox(self.tr("Group by filter only"), self)
+        self.group_filter_only_check.setStyleSheet("font-size: 11px;")
+        self.group_filter_only_check.setToolTip(self.tr(
+            "Lists each filter's frames under one heading instead of one heading per exposure "
+            "length, so sorting by a column ranks them all together. Pre-flag quality and the "
+            "Grade column still compare each exposure length on its own."))
+        self.group_filter_only_check.setChecked(self._group_by_filter_only)
+        self.group_filter_only_check.toggled.connect(self._set_group_by_filter_only)
+        filter_row.addWidget(self.group_filter_only_check)
         filter_row.addStretch(1)
         left_layout.addLayout(filter_row)
         # Tree view for file names
@@ -3316,15 +3574,7 @@ class BlinkTab(QWidget):
         right_layout.setContentsMargins(0, 0, 0, 0)
 
         zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_btn = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.fit_btn      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        self.zoom_in_btn.clicked.connect(self.zoom_in)
-        self.zoom_out_btn.clicked.connect(self.zoom_out)
-        self.fit_btn.clicked.connect(self.fit_to_preview)
-        zoom_controls_layout.addWidget(self.zoom_in_btn)
-        zoom_controls_layout.addWidget(self.zoom_out_btn)
-        zoom_controls_layout.addWidget(self.fit_btn)
+        zoom_position = zoom_controls_layout, zoom_controls_layout.count()
         zoom_controls_layout.addStretch(1)
 
         zoom_hint = QLabel(self.tr(
@@ -3334,6 +3584,21 @@ class BlinkTab(QWidget):
 
         right_layout.addLayout(zoom_controls_layout)
         zoom_controls_layout.addStretch(1)
+
+        self.align_button = QPushButton(self.tr("Align Stars"), self)
+        self.align_button.setToolTip(self.tr(
+            "Lines every frame up with the one on screen, so a zoomed-in view "
+            "stays on the same stars while you blink. Click the frame to align "
+            "to first. To change it, turn this off, click another frame and "
+            "turn it on again.\n\n"
+            "Uses the star positions the frame metrics measure, and measures "
+            "them first if that has not been done. A frame whose stars do not "
+            "match is shown as captured and listed in italics.\n\n"
+            "Changes only what you see (Export Video included): metrics, "
+            "flags, moves and Send to Stacking all use the frames as captured."))
+        self.align_button.setCheckable(True)
+        self.align_button.clicked.connect(self._toggle_align)
+        zoom_controls_layout.addWidget(self.align_button)
 
         self.aggressive_button = QPushButton(self.tr("Aggressive Stretch"), self)
         self.aggressive_button.setToolTip(self.tr(
@@ -3419,6 +3684,21 @@ class BlinkTab(QWidget):
         )
         self.imagesChanged.connect(self._update_loaded_count_label)
         self._apply_button_palette()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            actual=lambda: (
+                self._set_auto_fit(False),
+                setattr(self, 'zoom_level', 1.0),
+                self.apply_zoom(),
+            ),
+            zoom_out=self.zoom_out,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
+            scale=lambda: self.zoom_level,
+        )
 
     def _apply_button_palette(self):
         """
@@ -3538,8 +3818,8 @@ class BlinkTab(QWidget):
         """
         self.export_button.setStyleSheet(_purple)
 
-        # ── Aggressive stretch toggle — amber when checked ───────────
-        self.aggressive_button.setStyleSheet("""
+        # ── Aggressive stretch and Align Stars toggles — amber when checked
+        _amber = """
             QPushButton {
                 background-color: rgba(180, 120, 0, 0.18);
                 border: 1px solid rgba(180, 120, 0, 0.38);
@@ -3558,7 +3838,9 @@ class BlinkTab(QWidget):
             QPushButton:checked:hover {
                 background-color: rgba(218, 165, 0, 0.65);
             }
-        """)
+        """
+        self.aggressive_button.setStyleSheet(_amber)
+        self.align_button.setStyleSheet(_amber)
 
     def _apply_tree_filter(self):
         """Show/hide leaf items based on the filter combo without touching list order."""
@@ -3620,18 +3902,16 @@ class BlinkTab(QWidget):
                         return True
             return False
 
-        root = self.fileTree.invisibleRootItem()
-        for i in range(root.childCount()):
-            obj_item = root.child(i)
-            obj_visible = _any_visible(obj_item)
-            obj_item.setHidden(not obj_visible)
-            for j in range(obj_item.childCount()):
-                filt_item = obj_item.child(j)
-                filt_visible = _any_visible(filt_item)
-                filt_item.setHidden(not filt_visible)
-                for k in range(filt_item.childCount()):
-                    exp_item = filt_item.child(k)
-                    exp_item.setHidden(not _any_visible(exp_item))
+        # Headings at any depth: the list has an Exposure level only when it
+        # is not grouped by filter only. Frame rows are left as they are.
+        def _sync(parent):
+            for i in range(parent.childCount()):
+                child = parent.child(i)
+                if child.childCount():
+                    _sync(child)
+                    child.setHidden(not _any_visible(child))
+
+        _sync(self.fileTree.invisibleRootItem())
 
     def _open_stacking_settings_from_blink(self):
         """
@@ -4128,7 +4408,7 @@ class BlinkTab(QWidget):
                 # ✅ display-only normalization for float / weird ranges
                 f01 = self._ensure_float01(stored)
                 frame = (f01 * 255.0).astype(np.uint8)
-            return self._paint_sat_overlay(frame, entry)
+            return self._align_display(self._paint_sat_overlay(frame, entry), entry)
 
         base01 = self._as_float01(stored)
 
@@ -4141,7 +4421,9 @@ class BlinkTab(QWidget):
             disp01 = np.clip(base01 * gain[..., None], 0.0, 1.0)
 
         frame = (disp01 * 255.0).astype(np.uint8)
-        return self._paint_sat_overlay(frame, entry)
+        # Warped last: the stretch sees the frame's own pixels, not the black
+        # border the warp adds, and the trail overlay moves with its frame.
+        return self._align_display(self._paint_sat_overlay(frame, entry), entry)
 
     def _paint_sat_overlay(self, frame_u8: np.ndarray, entry: dict) -> np.ndarray:
         """
@@ -5515,6 +5797,23 @@ class BlinkTab(QWidget):
         if not self.loaded_images:
             self._point_at_load_buttons()
             return
+        self._ensure_metrics_window()
+
+        order = self._tree_order_indices()
+        self.metrics_window.set_images(self.loaded_images, order=order)
+
+        panel = self.metrics_window.metrics_panel
+
+        # --- restore thresholds into the UI instead of overwriting saved state ---
+
+        self.metrics_window.show()
+        self.metrics_window.raise_()
+        self._update_tree_metrics_columns()
+
+    def _ensure_metrics_window(self):
+        """The metrics window's panel, set up for the current Frames mode.
+        Creates the window, hidden, on first use: Align Stars measures through
+        it without showing it."""
         if self.metrics_window is None:
             # Parent to BlinkTab so this stays in the same window hierarchy
             # as Blink — closes/hides along with Blink instead of becoming
@@ -5534,17 +5833,7 @@ class BlinkTab(QWidget):
         mp = self.metrics_window.metrics_panel
         mp.pixel_loader = self._metrics_pixels if self._stream_mode else None
         mp.shape_hint = self._frame_shape_hint if self._stream_mode else None
-
-        order = self._tree_order_indices()
-        self.metrics_window.set_images(self.loaded_images, order=order)
-
-        panel = self.metrics_window.metrics_panel
-
-        # --- restore thresholds into the UI instead of overwriting saved state ---
-
-        self.metrics_window.show()
-        self.metrics_window.raise_()
-        self._update_tree_metrics_columns()
+        return mp
 
 
     def on_metrics_point(self, metric_idx, frame_idx):
@@ -5607,7 +5896,7 @@ class BlinkTab(QWidget):
             else:
                 indices = [
                     i for i, e in enumerate(self.loaded_images)
-                    if (e.get('header', {}) or {}).get('FILTER', 'Unknown') == gid
+                    if _blink_hdr_text(e.get('header'), 'FILTER') == gid
                 ]
 
             for i in indices:
@@ -5648,58 +5937,107 @@ class BlinkTab(QWidget):
         panel._refresh_scatter_colors()
         self.metrics_window._update_status()
 
+    def _tree_heading_texts(self, hdr) -> list:
+        """The headings a frame's row sits under: Object, Filter and, unless
+        the list is grouped by filter only, Exposure."""
+        hdr = hdr or {}
+        texts = [self.tr("Object: {0}").format(_blink_hdr_text(hdr, 'OBJECT')),
+                 self.tr("Filter: {0}").format(_blink_hdr_text(hdr, 'FILTER'))]
+        if not getattr(self, "_group_by_filter_only", False):
+            texts.append(self.tr("Exposure: {0}").format(_blink_exposure_label(hdr)))
+        return texts
+
+    def _add_tree_rows(self, entries):
+        """Add a row for each (path, header), in filename order, under its
+        headings; headings are found by text or created expanded. The one
+        place the list's grouping is decided. Call inside _tree_bulk_update."""
+        root = self.fileTree.invisibleRootItem()
+        made = {}
+        for path, hdr in sorted(entries, key=lambda e: self._natural_key(e[0])):
+            parent, key = root, ()
+            for text in self._tree_heading_texts(hdr):
+                key += (text,)
+                item = made.get(key)
+                if item is None:
+                    item = next((parent.child(i) for i in range(parent.childCount())
+                                 if parent.child(i).text(0) == text
+                                 and not parent.child(i).data(0, Qt.ItemDataRole.UserRole)),
+                                None)
+                    if item is None:
+                        item = _BlinkSortItem([text])
+                        parent.addChild(item)
+                        item.setExpanded(True)
+                    made[key] = item
+                parent = item
+            leaf = _BlinkSortItem([os.path.basename(path), "", "", "", "", ""])
+            leaf.setData(0, Qt.ItemDataRole.UserRole, path)
+            parent.addChild(leaf)
+
+    def _set_group_by_filter_only(self, on):
+        """Regroup the list. The Show filter, the sort, the metric columns and
+        the selected frames stay; headings come back expanded."""
+        on = bool(on)
+        try:
+            QSettings().setValue("blink/group_by_filter_only", on)
+        except Exception:
+            pass
+        if on == self._group_by_filter_only:
+            return
+        self._group_by_filter_only = on
+        if not self.loaded_images:
+            return
+        tree = self.fileTree
+        cur = tree.currentItem()
+        cur_path = self._leaf_path(cur) if self._is_leaf(cur) else None
+        selected = {self._leaf_path(it) for it in tree.selectedItems() if self._is_leaf(it)}
+        show = self.tree_filter_combo.currentIndex()
+
+        self._rebuild_tree_from_loaded()        # puts Show back to All
+        self._update_tree_metrics_columns()     # rebuilt rows start blank; re-sorts
+        self.tree_filter_combo.blockSignals(True)
+        self.tree_filter_combo.setCurrentIndex(show)
+        self.tree_filter_combo.blockSignals(False)
+        # The Sat column (metrics may not have run), then the Show filter,
+        # which also hands the new order to the Metrics window.
+        self._update_tree_sat_column()
+
+        # The preview keeps its frame: the selection handler skips a row whose
+        # name is already on screen.
+        focus = None
+        leaves = self.get_all_leaf_items()
+        for leaf in leaves:
+            if self._leaf_path(leaf) == cur_path:
+                focus = leaf
+                break
+        if focus is not None:
+            tree.setCurrentItem(focus)
+        for leaf in leaves:
+            if leaf is not focus and self._leaf_path(leaf) in selected:
+                leaf.setSelected(True)
+        if focus is not None:
+            tree.scrollToItem(focus, QAbstractItemView.ScrollHint.PositionAtCenter)
+
     def _rebuild_tree_from_loaded(self):
         # Reset filter to All on rebuild so nothing gets stranded hidden
         if hasattr(self, "tree_filter_combo"):
             self.tree_filter_combo.blockSignals(True)
             self.tree_filter_combo.setCurrentIndex(0)
             self.tree_filter_combo.blockSignals(False)
-        from collections import defaultdict
 
         with self._tree_bulk_update():
             self.fileTree.clear()
-
-            grouped = defaultdict(list)
-            for entry in self.loaded_images:
-                hdr = entry.get('header', {}) or {}
-                obj = hdr.get('OBJECT', 'Unknown')
-                fil = hdr.get('FILTER', 'Unknown')
-                exp = _blink_exposure_label(hdr)
-                grouped[(obj, fil, exp)].append(entry['file_path'])
-
-            for key, paths in grouped.items():
-                paths.sort(key=lambda p: self._natural_key(os.path.basename(p)))
-
-            by_object = defaultdict(lambda: defaultdict(dict))
-            for (obj, fil, exp), paths in grouped.items():
-                by_object[obj][fil][exp] = paths
-
-            for obj in sorted(by_object, key=lambda o: o.lower()):
-                obj_item = _BlinkSortItem([self.tr("Object: {0}").format(obj)])
-                self.fileTree.addTopLevelItem(obj_item)
-                obj_item.setExpanded(True)
-
-                for fil in sorted(by_object[obj], key=lambda f: f.lower()):
-                    filt_item = _BlinkSortItem([self.tr("Filter: {0}").format(fil)])
-                    obj_item.addChild(filt_item)
-                    filt_item.setExpanded(True)
-
-                    for exp in sorted(by_object[obj][fil], key=lambda e: str(e).lower()):
-                        exp_item = _BlinkSortItem([self.tr("Exposure: {0}").format(exp)])
-                        filt_item.addChild(exp_item)
-                        exp_item.setExpanded(True)
-
-                        for p in by_object[obj][fil][exp]:
-                            leaf = _BlinkSortItem([os.path.basename(p), "", "", "", "", ""])
-                            leaf.setData(0, Qt.ItemDataRole.UserRole, p)
-                            exp_item.addChild(leaf)
+            self._add_tree_rows(
+                (entry['file_path'], entry.get('header')) for entry in self.loaded_images)
 
             # Re-apply flagged styling
             RED = Qt.GlobalColor.red
             normal = self.fileTree.palette().color(QPalette.ColorRole.WindowText)
+            rows = {}
+            for leaf in self.get_all_leaf_items():
+                rows.setdefault(leaf.data(0, Qt.ItemDataRole.UserRole), leaf)
 
             for idx, entry in enumerate(self.loaded_images):
-                item = self.get_tree_item_for_index(idx)
+                item = rows.get(self.image_paths[idx])
                 if not item:
                     continue
                 base = os.path.basename(self.image_paths[idx])
@@ -5710,6 +6048,7 @@ class BlinkTab(QWidget):
                     item.setText(0, base)
                     item.setForeground(0, QBrush(normal))
             self._paint_quality_column()
+        self._paint_align_marks()
 
         # After re-enabling sort, metric columns may need the current
         # sort indicator applied against freshly-rebuilt rows.
@@ -6451,41 +6790,10 @@ class BlinkTab(QWidget):
                 'load_scale':      self._load_scale,
             })
 
-        # 3) rebuild object/filter/exposure tree
-        grouped = defaultdict(list)
-        for entry in self.loaded_images:
-            hdr = entry['header']
-            obj = hdr.get('OBJECT', 'Unknown')
-            filt = hdr.get('FILTER', 'Unknown')
-            exp = _blink_exposure_label(hdr)
-            grouped[(obj, filt, exp)].append(entry['file_path'])
-
-        for key, paths in grouped.items():
-            paths.sort(key=lambda p: self._natural_key(os.path.basename(p)))
-        by_object = defaultdict(lambda: defaultdict(dict))
-        for (obj, filt, exp), paths in grouped.items():
-            by_object[obj][filt][exp] = paths
-
+        # 3) rebuild the object / filter (/ exposure) tree
         with self._tree_bulk_update():
-            for obj in sorted(by_object, key=lambda o: o.lower()):
-                obj_item = _BlinkSortItem([f"Object: {obj}"])
-                self.fileTree.addTopLevelItem(obj_item)
-                obj_item.setExpanded(True)
-
-                for filt in sorted(by_object[obj], key=lambda f: f.lower()):
-                    filt_item = _BlinkSortItem([f"Filter: {filt}"])
-                    obj_item.addChild(filt_item)
-                    filt_item.setExpanded(True)
-
-                    for exp in sorted(by_object[obj][filt], key=lambda e: str(e).lower()):
-                        exp_item = _BlinkSortItem([f"Exposure: {exp}"])
-                        filt_item.addChild(exp_item)
-                        exp_item.setExpanded(True)
-
-                        for p in by_object[obj][filt][exp]:
-                            leaf = _BlinkSortItem([os.path.basename(p), "", "", "", "", ""])
-                            leaf.setData(0, Qt.ItemDataRole.UserRole, p)
-                            exp_item.addChild(leaf)
+            self._add_tree_rows(
+                (entry['file_path'], entry['header']) for entry in self.loaded_images)
 
         try:
             hdr = self.fileTree.header()
@@ -6816,41 +7124,8 @@ class BlinkTab(QWidget):
         if not image_entry:
             return
 
-        header = image_entry['header']
-        object_name = header.get('OBJECT', 'Unknown') if header else 'Unknown'
-        filter_name = header.get('FILTER', 'Unknown') if header else 'Unknown'
-        exposure_time = _blink_exposure_label(header) if header else 'Unknown'
-
-        # Group images by filter and exposure time
-        group_key = (object_name, filter_name, exposure_time)
-
         with self._tree_bulk_update():
-            # Find or create the object item
-            object_item = self.findTopLevelItemByName(f"Object: {object_name}")
-            if not object_item:
-                object_item = _BlinkSortItem([f"Object: {object_name}"])
-                self.fileTree.addTopLevelItem(object_item)
-                object_item.setExpanded(True)
-
-            # Find or create the filter item
-            filter_item = self.findChildItemByName(object_item, f"Filter: {filter_name}")
-            if not filter_item:
-                filter_item = _BlinkSortItem([f"Filter: {filter_name}"])
-                object_item.addChild(filter_item)
-                filter_item.setExpanded(True)
-
-            # Find or create the exposure item
-            exposure_item = self.findChildItemByName(filter_item, f"Exposure: {exposure_time}")
-            if not exposure_item:
-                exposure_item = _BlinkSortItem([f"Exposure: {exposure_time}"])
-                filter_item.addChild(exposure_item)
-                exposure_item.setExpanded(True)
-
-            # Add the file item
-            file_name = os.path.basename(file_path)
-            item = _BlinkSortItem([file_name, "", "", "", "", ""])
-            item.setData(0, Qt.ItemDataRole.UserRole, file_path)
-            exposure_item.addChild(item)
+            self._add_tree_rows([(file_path, image_entry['header'])])
 
     def _tree_order_indices(self) -> list[int]:
         """Return the indices of loaded_images in the exact order the Tree shows."""
@@ -6946,6 +7221,9 @@ class BlinkTab(QWidget):
             self.preview_label.setText(self.tr("Could not load this frame."))
             self.current_pixmap = None
             return
+
+        if self._align_active():
+            self._align_status(entry)
 
         qimage = self.convert_to_qimage(disp8)
         self.current_pixmap = QPixmap.fromImage(qimage)
@@ -7090,7 +7368,7 @@ class BlinkTab(QWidget):
 
     def zoom_in(self):
         """Increase the zoom level and refresh the image."""
-        self.zoom_level = min(self.zoom_level * 1.2, 3.0)  # Cap at 3x
+        self.zoom_level = zoom_step(self.zoom_level, 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -7098,7 +7376,7 @@ class BlinkTab(QWidget):
 
     def zoom_out(self):
         """Decrease the zoom level and refresh the image."""
-        self.zoom_level = max(self.zoom_level / 1.2, 0.05)  # Cap at 0.2x
+        self.zoom_level = zoom_step(self.zoom_level, 1 / 1.2, 0.05, 3.0)
         # User took manual control — stop auto-fitting on image switch.
         self._set_auto_fit(False)
         self.apply_zoom()
@@ -8032,7 +8310,7 @@ class BlinkTab(QWidget):
             factor = step if dy > 0 else 1.0 / step
 
         old_zoom = float(self.zoom_level)
-        new_zoom = max(0.05, min(old_zoom * factor, 3.0))
+        new_zoom = zoom_step(old_zoom, factor, 0.05, 3.0)
 
         if abs(new_zoom - old_zoom) < 1e-6:
             event.accept()
@@ -8256,6 +8534,250 @@ class BlinkTab(QWidget):
             self.on_item_clicked(cur, 0)
             if self.aggressive_stretch_enabled:
                 self._update_loaded_count_label(len(self.loaded_images))
+
+    # ------------------------------------------------------------------
+    # Align Stars: every frame shown lined up with a reference frame
+    # ------------------------------------------------------------------
+    def _align_active(self) -> bool:
+        return self._align_ref_stars is not None and self.align_button.isChecked()
+
+    def _toggle_align(self):
+        if self.align_button.isChecked():
+            if not self._align_start():
+                self.align_button.setChecked(False)
+        else:
+            self._align_stop()
+
+    def _align_start(self) -> bool:
+        """Align every frame to the one on screen. False if it cannot."""
+        if not self.loaded_images:
+            self._point_at_load_buttons()
+            return False
+        item = self.fileTree.currentItem()
+        ref_idx = self._leaf_index(item) if self._is_leaf(item) else None
+        if ref_idx is None:
+            point_at(self.fileTree, self.tr(
+                "Click the frame to align to first: Align Stars lines every "
+                "other frame up with it."))
+            return False
+
+        self.stop_playback()
+        if not self._align_measure_missing():
+            self.loading_label.setText(self.tr("Align Stars cancelled."))
+            return False
+
+        ref = self.loaded_images[ref_idx]
+        stars = ref.get("blink_stars")
+        name = os.path.basename(ref.get("file_path") or "")
+        if stars is None or len(stars) < _ALIGN_MIN_PAIRS:
+            point_at(self.fileTree, self.tr(
+                "Too few stars found on {0} to align to. Click a frame with "
+                "more stars, then Align Stars again.").format(name))
+            return False
+
+        self._align_gen += 1
+        gen = self._align_gen
+        ref["blink_align_ref_gen"] = gen
+        self._align_ref_stars = np.array(stars, dtype=np.float32)
+        self._align_ref_unit = ref.get("blink_stars_unit")
+        self._align_ref_name = name
+        stored = self._pixels_for(ref_idx, prefetch=False)
+        self._align_ref_hw = (tuple(int(v) for v in stored.shape[:2])
+                              if stored is not None else self._frame_shape_hint(ref_idx))
+        self._align_ref_ls = max(1, int(ref.get("load_scale", 1) or 1))
+
+        self._align_solve_stale()
+        self._paint_align_marks()
+        self._redisplay_current()
+
+        n = len(self.loaded_images)
+        n_ok = sum(1 for e in self.loaded_images
+                   if e.get("blink_align_gen") == gen and e.get("blink_align") is not None)
+        if n_ok == n:
+            self.loading_label.setText(self.tr(
+                "Aligned all {0} frames to {1}.").format(n, name))
+        elif n - n_ok == 1:
+            self.loading_label.setText(self.tr(
+                "Aligned {0} of {1} frames to {2}. The other frame has no star "
+                "match: it is shown as captured and listed in italics."
+            ).format(n_ok, n, name))
+        else:
+            self.loading_label.setText(self.tr(
+                "Aligned {0} of {1} frames to {2}. The other {3} have no star "
+                "match: they are shown as captured and listed in italics."
+            ).format(n_ok, n, name, n - n_ok))
+        return True
+
+    def _align_stop(self, message=None):
+        """Back to the frames as captured."""
+        self._align_ref_stars = None
+        self._align_ref_hw = None
+        if self.align_button.isChecked():
+            self.align_button.setChecked(False)
+        self._paint_align_marks()
+        self._redisplay_current()
+        if message:
+            self.loading_label.setText(message)
+        elif self.loaded_images:
+            self._update_loaded_count_label(len(self.loaded_images))
+
+    def _redisplay_current(self):
+        cur = self.fileTree.currentItem()
+        if cur is not None and self._is_leaf(cur):
+            self._last_preview_name = None
+            self.on_item_clicked(cur, 0)
+
+    def _align_measure_missing(self) -> bool:
+        """Star positions for every frame without them. False if cancelled.
+
+        They come from the metrics pass. With nothing measured yet that is one
+        full pass, which also fills the metric columns and the cache Pre-flag
+        reads; frames added since are measured on their own.
+
+        Except PreLoad coarser than 1:2: the metrics read every file again at
+        1:2 for that (_compute_one), and the frames are already in RAM. So
+        there the stars are found on the frames as held, nothing is read from
+        disk, and the metrics wait for the Metrics button.
+        """
+        missing = [i for i, e in enumerate(self.loaded_images)
+                   if "blink_stars" not in e]
+        if not missing:
+            return True
+        mp = self._ensure_metrics_window()
+        coarse = any(max(1, int(e.get("load_scale", 1) or 1)) > _METRICS_STEP
+                     for e in self.loaded_images)
+        if (len(missing) == len(self.loaded_images)
+                and (self._stream_mode or not coarse)):
+            ok = mp.compute_all_metrics(self.loaded_images)
+            if ok:
+                self._update_tree_metrics_columns()
+            return ok
+        loader, hint = mp.pixel_loader, mp.shape_hint
+        return mp.compute_all_metrics(
+            [self.loaded_images[i] for i in missing],
+            loader=(lambda j: loader(missing[j])) if loader is not None else None,
+            shape_hint=(lambda j: hint(missing[j])) if hint is not None else None,
+            stash=False, reread=False)
+
+    def _align_solve_stale(self):
+        """Match every frame not yet solved against the current reference."""
+        gen = self._align_gen
+        todo = [e for e in self.loaded_images if e.get("blink_align_gen") != gen]
+        if not todo:
+            return
+        prog = QProgressDialog(self.tr("Matching stars…"), self.tr("Cancel"),
+                               0, len(todo), self)
+        prog.setWindowTitle(self.tr("Align Stars"))
+        prog.setWindowModality(Qt.WindowModality.WindowModal)
+        prog.setMinimumDuration(400)
+        canceled = False
+        last = time.monotonic()
+        try:
+            for k, e in enumerate(todo):
+                if not canceled and prog.wasCanceled():
+                    canceled = True
+                if canceled:
+                    e["blink_align"] = None         # shown as captured
+                elif e.get("blink_align_ref_gen") == gen:
+                    e["blink_align"] = np.eye(3)
+                else:
+                    stars = e.get("blink_stars")
+                    units = [u for u in (e.get("blink_stars_unit"),
+                                         self._align_ref_unit) if u]
+                    e["blink_align"] = (None if stars is None else
+                                        _blink_match_stars(stars, self._align_ref_stars,
+                                                           max(units) if units else None))
+                e["blink_align_gen"] = gen
+                now = time.monotonic()
+                if now - last >= 0.1:
+                    last = now
+                    prog.setValue(k + 1)
+                    QApplication.processEvents()
+        finally:
+            prog.close()
+
+    def _align_display(self, frame, entry):
+        """The display frame warped onto the reference frame's pixels."""
+        if frame is None or not self._align_active():
+            return frame
+        if entry.get("blink_align_gen") != self._align_gen:
+            return frame
+        T = entry.get("blink_align")
+        if T is None or self._align_ref_hw is None:
+            return frame
+        D = _blink_display_matrix(T, entry.get("load_scale", 1), self._align_ref_ls)
+        h, w = self._align_ref_hw
+        if frame.shape[:2] == (h, w) and np.allclose(D, np.eye(3), atol=1e-9):
+            return frame
+        try:
+            return cv2.warpAffine(frame, D[:2], (int(w), int(h)),
+                                  flags=cv2.INTER_LINEAR,
+                                  borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        except Exception as e:
+            print(f"[Blink] Align Stars warp failed: {e}")
+            return frame
+
+    def _align_status(self, entry):
+        """Say what Align Stars did with the frame on screen."""
+        gen = self._align_gen
+        if entry.get("blink_align_gen") != gen:
+            return                      # just added: _align_after_list_change
+        name = self._align_ref_name
+        if entry.get("blink_align_ref_gen") == gen:
+            text = self.tr("{0} is the frame the others are aligned to.").format(name)
+        elif entry.get("blink_align") is not None:
+            text = self.tr("Aligned to {0}.").format(name)
+        else:
+            text = self.tr("Not aligned: its stars do not match {0}. "
+                           "Shown as captured.").format(name)
+        self.loading_label.setText(text)
+
+    def _paint_align_marks(self):
+        """Italic names, with a tooltip saying why, for frames Align Stars
+        could not match."""
+        if self._align_gen == 0:
+            return                      # never used: nothing to paint or clear
+        on = self._align_active()
+        gen = self._align_gen
+        tip = self.tr("Not aligned: Align Stars found no star match with the "
+                      "reference frame, so this frame is shown as captured.")
+        index = {p: i for i, p in enumerate(self.image_paths)}
+        with self._tree_bulk_update():
+            for item in self.get_all_leaf_items():
+                idx = index.get(self._leaf_path(item))
+                miss = False
+                if on and idx is not None and idx < len(self.loaded_images):
+                    e = self.loaded_images[idx]
+                    miss = (e.get("blink_align_gen") == gen
+                            and e.get("blink_align") is None)
+                font = item.font(0)
+                if font.italic() != miss:
+                    font.setItalic(miss)
+                    item.setFont(0, font)
+                    item.setToolTip(0, tip if miss else "")
+
+    def _align_after_list_change(self):
+        """Frames came or went while Align Stars is on."""
+        if not self._align_active():
+            return
+        if not self.loaded_images:
+            self._align_stop()
+            return
+        gen = self._align_gen
+        solved = [e.get("blink_align_gen") == gen for e in self.loaded_images]
+        if not any(solved):
+            self._align_stop(self.tr(
+                "Align Stars is off: a new set of frames was loaded. Click the "
+                "frame to align to and turn it on again."))
+            return
+        if not all(solved):
+            # Added frames: measure and match just those. Cancelling the
+            # measurement leaves them unmatched, shown as captured.
+            self.stop_playback()
+            self._align_measure_missing()
+            self._align_solve_stale()
+            self._redisplay_current()
+        self._paint_align_marks()
 
     def convert_to_qimage(self, img_array):
         if img_array.dtype == np.uint8:

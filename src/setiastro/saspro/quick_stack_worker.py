@@ -2498,3 +2498,22 @@ def result_header(ref_header, used: int, channels: int, masters=None, like: str 
     text = "Quick Stack calibration: " + (", ".join(cal) or "none")
     h["HISTORY"] = text.encode("ascii", "replace").decode("ascii")       # FITS cards are ASCII
     return h
+
+
+def hand_set_cards(h, filter_name: str, exposure: float, used: int, n_hand: int):
+    """A stack with frames whose filter or exposure was set by hand in the
+    window (a filter wheel left on "Empty" at the telescope): its header says
+    what was set, not what the reference's own cards said. The files are not
+    changed."""
+    if h is None:
+        return h
+    name = str(filter_name or "").encode("ascii", "replace").decode("ascii").strip()
+    if name and name != "Unknown":
+        h["FILTER"] = name
+    if exposure and exposure > 0:
+        h["EXPTIME"] = float(exposure)
+        if "EXPOSURE" in h:
+            h["EXPOSURE"] = float(exposure)
+        h["TOTALEXP"] = (float(exposure * used), "total integration (s), approximate")
+    h["HISTORY"] = f"Quick Stack: filter or exposure set by hand on {int(n_hand)} frame(s)"
+    return h

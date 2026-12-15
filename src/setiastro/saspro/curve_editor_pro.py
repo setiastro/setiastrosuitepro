@@ -19,10 +19,11 @@ from PyQt6.QtGui import (
     QPixmap, QImage, QWheelEvent, QPainter, QPainterPath, QPen, QColor, QBrush,
     QIcon, QKeyEvent, QCursor, QFont, QLinearGradient
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 
@@ -35,19 +36,46 @@ from scipy.interpolate import PchipInterpolator
 from setiastro.saspro.curves_preset import _sanitize_scene_points, _norm_mode
 from setiastro.saspro.histogram_transform_pro import HistogramWidget
 
-try:
-    from setiastro.saspro.legacy.numba_utils import (
-        apply_lut_gray          as _nb_apply_lut_gray,
-        apply_lut_color         as _nb_apply_lut_color,
-        apply_lut_mono_inplace  as _nb_apply_lut_mono_inplace,
-        apply_lut_color_inplace as _nb_apply_lut_color_inplace,
-        rgb_to_xyz_numba, xyz_to_rgb_numba,
-        xyz_to_lab_numba, lab_to_xyz_numba,
-        rgb_to_hsv_numba, hsv_to_rgb_numba,
-    )
-    _HAS_NUMBA = True
-except Exception:
-    _HAS_NUMBA = False
+from setiastro.saspro.curves_math import (  # noqa: F401  (Qt-free math, kept importable from here)
+    _nb_apply_lut_gray,
+    _nb_apply_lut_color,
+    _nb_apply_lut_mono_inplace,
+    _nb_apply_lut_color_inplace,
+    rgb_to_xyz_numba,
+    xyz_to_rgb_numba,
+    xyz_to_lab_numba,
+    lab_to_xyz_numba,
+    rgb_to_hsv_numba,
+    hsv_to_rgb_numba,
+    _HAS_NUMBA,
+    _apply_lut_float01_channel,
+    _apply_lut_rgb,
+    _np_apply_lut_channel,
+    _np_apply_lut_rgb,
+    _M_rgb2xyz,
+    _M_xyz2rgb,
+    _Xn,
+    _Yn,
+    _Zn,
+    _delta,
+    _delta3,
+    _kappa,
+    _eps,
+    _np_rgb_to_xyz,
+    _np_xyz_to_rgb,
+    _f_lab_np,
+    _f_lab_inv_np,
+    _np_xyz_to_lab,
+    _np_lab_to_xyz,
+    _np_rgb_to_hsv,
+    _np_hsv_to_rgb,
+    _CURVE_PLANES,
+    describe_curves,
+    _apply_mode_any,
+)
+from setiastro.saspro.curves_math import (   # the one Curves calculation
+    LUT_SIZE, apply_curves, curve_lut, curve_luts, curves_image01, is_identity_points,
+)
 
 
 def _compute_hist_rgb(img01: np.ndarray) -> dict:
@@ -1457,112 +1485,6 @@ def build_curve_lut(curve_func, size=65536):
     return (y / 360.0).clip(0.0, 1.0).astype(np.float32)
 
 
-def _apply_lut_float01_channel(ch, lut01):
-    idx = np.clip((ch * (len(lut01)-1)).astype(np.int32), 0, len(lut01)-1)
-    return lut01[idx]
-
-def _apply_lut_rgb(img01, lut01):
-    try:
-        return _nb_apply_lut_color(img01.astype(np.float32, copy=False), lut01.astype(np.float32, copy=False))
-    except Exception:
-        idx = np.clip((img01 * (len(lut01)-1)).astype(np.int32), 0, len(lut01)-1)
-        return lut01[idx]
-
-def _np_apply_lut_channel(ch, lut01):
-    idx = np.clip((ch * (len(lut01)-1)).astype(np.int32), 0, len(lut01)-1)
-    return lut01[idx]
-
-def _np_apply_lut_rgb(img01, lut01):
-    idx = np.clip((img01 * (len(lut01)-1)).astype(np.int32), 0, len(lut01)-1)
-    return lut01[idx]
-
-# color-space fallbacks (vectorized NumPy) — identical to original
-_M_rgb2xyz = np.array([[0.4124564, 0.3575761, 0.1804375],
-                       [0.2126729, 0.7151522, 0.0721750],
-                       [0.0193339, 0.1191920, 0.9503041]], dtype=np.float32)
-_M_xyz2rgb = np.array([[ 3.2404542,-1.5371385,-0.4985314],
-                       [-0.9692660, 1.8760108, 0.0415560],
-                       [ 0.0556434,-0.2040259, 1.0572252]], dtype=np.float32)
-_Xn, _Yn, _Zn = 0.95047, 1.00000, 1.08883
-_delta  = 6.0/29.0
-_delta3 = _delta**3
-_kappa  = 24389.0/27.0
-_eps    = 216.0/24389.0
-
-def _np_rgb_to_xyz(rgb01):
-    # Explicit element-wise formulation instead of `@` / BLAS matmul.
-    # BLAS matmul is NOT reliably thread-safe on Windows with the MKL
-    # backends numpy ships with — concurrent calls from the main thread
-    # (preview / histogram) and the background worker (full-res) can
-    # corrupt MKL's thread-local state and crash with an access violation.
-    # This form uses only element-wise ops which are safe under any
-    # BLAS backend and are essentially the same speed for a 3x3 matrix.
-    R = rgb01[..., 0]; G = rgb01[..., 1]; B = rgb01[..., 2]
-    M = _M_rgb2xyz
-    X = M[0,0]*R + M[0,1]*G + M[0,2]*B
-    Y = M[1,0]*R + M[1,1]*G + M[1,2]*B
-    Z = M[2,0]*R + M[2,1]*G + M[2,2]*B
-    return np.stack([X, Y, Z], axis=-1).astype(np.float32, copy=False)
-
-def _np_xyz_to_rgb(xyz):
-    # See _np_rgb_to_xyz for why this avoids `@` / BLAS matmul.
-    X = xyz[..., 0]; Y = xyz[..., 1]; Z = xyz[..., 2]
-    M = _M_xyz2rgb
-    R = M[0,0]*X + M[0,1]*Y + M[0,2]*Z
-    G = M[1,0]*X + M[1,1]*Y + M[1,2]*Z
-    B = M[2,0]*X + M[2,1]*Y + M[2,2]*Z
-    out = np.stack([R, G, B], axis=-1).astype(np.float32, copy=False)
-    return np.clip(out, 0.0, 1.0)
-
-def _f_lab_np(t):
-    return np.where(t > _delta3, np.cbrt(t), (t / (3*_delta*_delta)) + (4.0/29.0))
-
-def _f_lab_inv_np(ft):
-    return np.where(ft > _delta, ft**3, 3*_delta*_delta*(ft - 4.0/29.0))
-
-def _np_xyz_to_lab(xyz):
-    fx = _f_lab_np(xyz[...,0]/_Xn)
-    fy = _f_lab_np(xyz[...,1]/_Yn)
-    fz = _f_lab_np(xyz[...,2]/_Zn)
-    return np.stack([116*fy-16, 500*(fx-fy), 200*(fy-fz)], axis=-1).astype(np.float32)
-
-def _np_lab_to_xyz(lab):
-    L, a, b = lab[...,0], lab[...,1], lab[...,2]
-    fy = (L+16)/116.0
-    X = _Xn * _f_lab_inv_np(fy + a/500.0)
-    Y = _Yn * _f_lab_inv_np(fy)
-    Z = _Zn * _f_lab_inv_np(fy - b/200.0)
-    return np.stack([X,Y,Z], axis=-1).astype(np.float32)
-
-def _np_rgb_to_hsv(rgb01):
-    r,g,b = rgb01[...,0], rgb01[...,1], rgb01[...,2]
-    cmax = np.maximum.reduce([r,g,b])
-    cmin = np.minimum.reduce([r,g,b])
-    delta = cmax - cmin
-    H = np.zeros_like(cmax, dtype=np.float32)
-    mask = delta != 0
-    mr = mask & (cmax==r); mg = mask & (cmax==g); mb = mask & (cmax==b)
-    H[mr] = ((g[mr]-b[mr])/delta[mr]) % 6.0
-    H[mg] = (b[mg]-r[mg])/delta[mg] + 2.0
-    H[mb] = (r[mb]-g[mb])/delta[mb] + 4.0
-    H = (H * 60.0).astype(np.float32)
-    S = np.zeros_like(cmax, dtype=np.float32)
-    nz = cmax != 0
-    S[nz] = (delta[nz]/cmax[nz]).astype(np.float32)
-    return np.stack([H, S, cmax.astype(np.float32)], axis=-1)
-
-def _np_hsv_to_rgb(hsv):
-    H,S,V = hsv[...,0], hsv[...,1], hsv[...,2]
-    C = V*S; hh = (H/60.0) % 6.0; X = C*(1-np.abs(hh%2-1)); m = V-C
-    z = np.zeros_like(H, dtype=np.float32)
-    def _sel(a,b,c,d,e,f):
-        return np.where((0<=hh)&(hh<1),a,np.where((1<=hh)&(hh<2),b,
-               np.where((2<=hh)&(hh<3),c,np.where((3<=hh)&(hh<4),d,
-               np.where((4<=hh)&(hh<5),e,f)))))
-    r = _sel(C,X,z,z,X,C); g = _sel(X,C,C,X,z,z); b = _sel(z,z,X,C,C,X)
-    return np.clip(np.stack([r+m,g+m,b+m],axis=-1), 0,1).astype(np.float32)
-
-
 # ── Worker thread (unchanged) ─────────────────────────────────────────────────
 
 class _CurvesWorker(QThread):
@@ -1694,6 +1616,7 @@ class CurvesDialogPro(QDialog):
         self._full_img     = None
         self._pix          = None
         self._zoom         = 0.25
+        self._detail_preview = False
         self._panning      = False
         self._pan_start    = QPointF()
         self._did_initial_fit  = False
@@ -1976,16 +1899,6 @@ class CurvesDialogPro(QDialog):
         self._popout_placeholder.setVisible(False)
 
         right = QVBoxLayout()
-        zoombar = QHBoxLayout()
-        zoombar.addStretch(1)
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
-        zoombar.addWidget(self.btn_zoom_out)
-        zoombar.addWidget(self.btn_zoom_in)
-        zoombar.addWidget(self.btn_zoom_fit)
-        right.addLayout(zoombar)
-
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1994,12 +1907,26 @@ class CurvesDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Hover to see a pixel's values and where it sits on the curve. Double-click a pixel to add "
             "a curve point at its level. Drag to pan; scroll to zoom (hold Ctrl, Cmd on a Mac, for "
-            "bigger steps)."))
+            "bigger steps).")))
         self.scroll.setWidget(self.label)
+        self._before_pix = None
+        self._comparison = HoldPreview(
+            self, self.scroll, self._show_before,
+            lambda: self._show_proc and self._preview_proc is not None,
+            surfaces=(self.label,),
+        )
         right.addWidget(self.scroll, 1)
+        self.zoom_bar = PreviewZoomBar(
+            self, self.scroll.viewport(),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            actual=self._zoom_actual, fit=self._fit,
+            scale=self._source_zoom, reduced=self._reduced_preview,
+        )
+        right.addWidget(self.zoom_bar)
         top.addLayout(right, 1)
         main.addLayout(top, 1)
 
@@ -2026,9 +1953,6 @@ class CurvesDialogPro(QDialog):
         self.btn_apply.clicked.connect(self._apply)
         self.btn_undo.clicked.connect(self._undo_curves_apply)
         self.btn_reset.clicked.connect(self._reset_curve)
-        self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zoom_fit.clicked.connect(self._fit)
 
         self._bind_undo_document(self.doc)
         self.editor.setPreviewCallback(self._on_editor_curve_changed)
@@ -2121,8 +2045,8 @@ class CurvesDialogPro(QDialog):
     def _rebuild_preview_from_curve_debounced(self):
         if self._preview_orig is None and self._preview_img is None:
             return
-        # The full-resolution result is optional; keep preview inexpensive.
-        if self._full_bg_enabled:
+        # Full resolution is needed for detail view or explicit precomputation.
+        if self._full_bg_enabled or self._detail_preview:
             self._schedule_full_bg()
         if not getattr(self, "btn_preview", None) or not self.btn_preview.isChecked():
             return
@@ -2138,22 +2062,22 @@ class CurvesDialogPro(QDialog):
         return self._collect_points_norm_from_editor()
 
     def _editor_set_from_norm(self, ptsN):
-        pts_scene = _points_norm_to_scene(ptsN)
-        # separate endpoints from interior handles
-        eps_thresh = 1e-6
-        # the two scene endpoints should be closest to (0,360) and (360,0)
-        # Just pass interior handles to setControlHandles; endpoints are fixed
-        filt = [(x, y) for (x, y) in pts_scene if x > eps_thresh and x < 360 - eps_thresh]
-        # Also push endpoints if they've been moved (black/white clipping)
-        # Find the scene points nearest to x=0 and x=360
+        self._editor_set_from_scene(_points_norm_to_scene(ptsN))
+
+    def _editor_set_from_scene(self, pts_scene):
+        """Load a curve into the editor. The lowest and highest points are the black
+        and white endpoints (possibly slid along an edge); the rest are the handles.
+        Taking the handles by position, not by x != 0 / 360, keeps a slid black
+        point an endpoint instead of turning it into a handle next to a new (0,0)."""
         sorted_pts = sorted(pts_scene, key=lambda t: t[0])
-        if sorted_pts:
+        if len(sorted_pts) >= 2:
             bx, by = sorted_pts[0]
             wx, wy = sorted_pts[-1]
-            # Update editor endpoints
             self.editor._pts[0]  = [float(bx), float(by)]
             self.editor._pts[-1] = [float(wx), float(wy)]
-        self.editor.setControlHandles(filt)
+            self.editor.setControlHandles(sorted_pts[1:-1])
+        else:
+            self.editor.setControlHandles([])
         self.editor.updateCurve()
 
     def _on_mode_toggled(self, checked: bool):
@@ -2224,6 +2148,7 @@ class CurvesDialogPro(QDialog):
             return
 
         win = _DetachedCurvePanel(self.tr("Curves — Editor"), self)
+        self.zoom_bar.watch_controls(win)
         win.closed.connect(self._pop_in_panel)
 
         # Swap the panel out of the dialog; drop the placeholder into its slot.
@@ -2314,50 +2239,24 @@ class CurvesDialogPro(QDialog):
             pass
 
     def _lut01_from_points_norm(self, ptsN, size=65536):
-        pts_scene = _points_norm_to_scene(ptsN)
-        if len(pts_scene) < 2:
-            return np.linspace(0.0, 1.0, size, dtype=np.float32)
-        xs = np.array([p[0] for p in pts_scene], dtype=np.float64)
-        ys = np.array([p[1] for p in pts_scene], dtype=np.float64)
-        if np.any(np.diff(xs) <= 0):
-            xs += np.linspace(0, 1e-3, len(xs), dtype=np.float64)
-        ys = 360.0 - ys
-        inp = np.linspace(0.0, 360.0, size, dtype=np.float64)
-        try:
-            f   = PchipInterpolator(xs, ys, extrapolate=True)
-            out = f(inp)
-        except Exception:
-            out = np.interp(inp, xs, ys)
-        return np.clip(out / 360.0, 0.0, 1.0).astype(np.float32)
+        return curve_lut(ptsN, size)
 
     @staticmethod
     def _is_identity_pts(pts):
-        return (isinstance(pts, (list, tuple)) and len(pts) == 2
-                and tuple(pts[0]) == (0.0, 0.0) and tuple(pts[1]) == (1.0, 1.0))
+        return is_identity_points(pts)
 
     def _build_all_active_luts(self):
-        luts: dict[str, np.ndarray] = {}
-        active_key = self._current_mode_key
-        # An untouched (straight-line) curve is the identity, but a 65536-entry
-        # LUT is not: it floors every value onto a 16-bit grid (and L*/a*/b*
-        # identities add a Lab round trip). Skip identities so channels the
-        # user never curved keep full 32-bit float precision.
+        """LUTs for every curved channel, built from the same normalized points that
+        presets, shortcuts and Replay store (the active channel from the editor's
+        current points), with the shared builder: what the dialog applies is
+        exactly what any of those gives back. Straight lines are skipped so
+        channels the user never curved keep full 32-bit precision."""
+        modes = dict(self._curves_store)
         try:
-            active_identity = self._is_identity_pts(self._editor_points_norm())
+            modes[self._current_mode_key] = self._editor_points_norm()
         except Exception:
-            active_identity = False
-        fn = getattr(self.editor, "getCurveFunction", None)
-        if callable(fn) and not active_identity:
-            f = fn()
-            if f is not None:
-                luts[active_key] = build_curve_lut(f, size=65536)
-        for key, pts in self._curves_store.items():
-            if key == active_key:
-                continue
-            if self._is_identity_pts(pts):
-                continue
-            luts[key] = self._lut01_from_points_norm(pts, size=65536)
-        return luts
+            pass
+        return curve_luts(modes, LUT_SIZE)
 
     def _remember_as_last_action(self):
         mw = self._find_main_window()
@@ -2366,12 +2265,22 @@ class CurvesDialogPro(QDialog):
         btn = self.mode_group.checkedButton() if hasattr(self, "mode_group") else None
         mode_label = btn.text() if btn is not None else "K (Brightness)"
         mode_label = _norm_mode(mode_label)
-        handles = self.editor.getControlHandles()
-        pts_scene = [(float(x), float(y)) for x, y in handles]
-        if not pts_scene:
+        # Every point of the active curve, endpoints included (a slid black or white
+        # point is part of the curve), for anything that reads the single-curve keys.
+        try:
+            pts_scene = _points_norm_to_scene(self._editor_points_norm())
+        except Exception:
             pts_scene = [(0.0, 360.0), (360.0, 0.0)]
         pts_scene = _sanitize_scene_points(pts_scene)
         core_preset = {"mode": mode_label, "shape": "custom", "amount": 1.0, "points_scene": pts_scene}
+        # ...and the whole curve set: the shared Curves core runs a multi-curve preset,
+        # so a shortcut or drop made from this gives exactly what Apply gave.
+        try:
+            p = self._curves_params()
+            core_preset.update(kind=p["kind"], version=p["version"], active=p["active"],
+                               modes=p["modes"])
+        except Exception:
+            pass
         op = None
         try:
             op = self.export_preview_ops()
@@ -2388,82 +2297,9 @@ class CurvesDialogPro(QDialog):
             print("Curves: failed to remember last action:", e)
 
     def _apply_all_curves_once(self, img01, luts):
-        out = img01
-        if out.ndim == 2:
-            # Mono image: pixel value is intensity. K applies directly.
-            # L* is meaningful too — treat the mono value as Y and run it
-            # through the Lab lightness nonlinearity, curve, then invert.
-            # R/G/B/a*/b*/Chroma/Saturation don't apply to mono and are
-            # silently skipped.
-            lutK = luts.get("K")
-            if lutK is not None:
-                out = _np_apply_lut_channel(out, lutK)
-            lutL = luts.get("L*")
-            if lutL is not None:
-                # Y is the mono pixel value (already in [0,1]); Yn = 1 here,
-                # so Y/Yn == Y. Convert to L*, curve on L*/100, invert.
-                Y = np.clip(out.astype(np.float32, copy=False), 0.0, 1.0)
-                fy = _f_lab_np(Y / _Yn)
-                Ln = np.clip((116.0 * fy - 16.0) / 100.0, 0.0, 1.0)
-                Ln = _np_apply_lut_channel(Ln, lutL)
-                fy_new = ((Ln * 100.0) + 16.0) / 116.0
-                out = np.clip(_Yn * _f_lab_inv_np(fy_new), 0.0, 1.0)
-            return np.clip(out, 0.0, 1.0).astype(np.float32)
-
-        # Mono-as-3D: shape (H, W, 1) — treat as mono. Route through the 2D
-        # path (which now handles K and L*) and re-expand to (H, W, 1).
-        if out.ndim == 3 and out.shape[2] == 1:
-            mono_out = self._apply_all_curves_once(out[..., 0], luts)
-            return mono_out[..., None].astype(np.float32, copy=False)
-
-        def _compose(a, b):
-            if a is None: return b
-            if b is None: return a
-            N = len(a)
-            return b[np.clip((a*(N-1)).astype(np.int32), 0, N-1)]
-
-        lutK = luts.get("K")
-        lutR = _compose(lutK, luts.get("R"))
-        lutG = _compose(lutK, luts.get("G"))
-        lutB = _compose(lutK, luts.get("B"))
-
-        if lutR is None and lutG is None and lutB is None and lutK is not None:
-            out = _np_apply_lut_rgb(out, lutK)
-        else:
-            out = out.copy()
-            for ci, lut in ((0,lutR),(1,lutG),(2,lutB)):
-                if lut is not None:
-                    out[...,ci] = _np_apply_lut_channel(out[...,ci], lut)
-                elif lutK is not None:
-                    out[...,ci] = _np_apply_lut_channel(out[...,ci], lutK)
-
-        need_lab = any(k in luts for k in ("L*","a*","b*","Chroma"))
-        if need_lab:
-            xyz = _np_rgb_to_xyz(out); lab = _np_xyz_to_lab(xyz)
-            if "L*" in luts:
-                L = np.clip(lab[...,0]/100.0, 0.0, 1.0)
-                L = _np_apply_lut_channel(L, luts["L*"]); lab[...,0] = L*100.0
-            if "a*" in luts:
-                a = lab[...,1]; an = np.clip((a+128.0)/255.0, 0.0, 1.0)
-                an = _np_apply_lut_channel(an, luts["a*"]); lab[...,1] = an*255.0-128.0
-            if "b*" in luts:
-                b = lab[...,2]; bn = np.clip((b+128.0)/255.0, 0.0, 1.0)
-                bn = _np_apply_lut_channel(bn, luts["b*"]); lab[...,2] = bn*255.0-128.0
-            if "Chroma" in luts:
-                a = lab[...,1]; b = lab[...,2]
-                C = np.sqrt(a*a+b*b); Cn = np.clip(C/200.0, 0.0, 1.0)
-                Cn = _np_apply_lut_channel(Cn, luts["Chroma"]); Cnew = Cn*200.0
-                ratio = np.divide(Cnew, C, out=np.ones_like(Cnew), where=(C>0))
-                lab[...,1] = a*ratio; lab[...,2] = b*ratio
-            out = _np_xyz_to_rgb(_np_lab_to_xyz(lab))
-
-        if "Saturation" in luts:
-            hsv = _np_rgb_to_hsv(out)
-            S = np.clip(hsv[...,1], 0.0, 1.0)
-            hsv[...,1] = _np_apply_lut_channel(S, luts["Saturation"])
-            out = _np_hsv_to_rgb(hsv)
-
-        return np.clip(out, 0.0, 1.0).astype(np.float32)
+        # The shared one-pass Curves calculation (curves_math.apply_curves): Replay,
+        # presets, shortcuts and the command line run the same function.
+        return apply_curves(img01, luts)
 
     def _fit_after_load(self, tries=0):
         if self._did_initial_fit or getattr(self, "_memory_released", False):
@@ -2505,7 +2341,7 @@ class CurvesDialogPro(QDialog):
             return 0.5, 0.5, float(self._zoom)
 
     def _restore_view(self, fx, fy, zoom):
-        self._set_zoom(zoom)
+        self._set_zoom(zoom, keep_center=False)
         vp = self.scroll.viewport()
         h  = self.scroll.horizontalScrollBar()
         v  = self.scroll.verticalScrollBar()
@@ -2649,7 +2485,7 @@ class CurvesDialogPro(QDialog):
             self.hist.clearValueLines()
             self._set_status("")
             return
-        img = self._preview_img
+        img = self._cursor_image()
         H, W = img.shape[:2]
         try:
             ix, iy = mapped
@@ -2716,7 +2552,7 @@ class CurvesDialogPro(QDialog):
         py = float(y) - float(off_y)
         if px < 0 or py < 0 or px >= disp_w or py >= disp_h:
             return None
-        src_w = self._pix.width(); src_h = self._pix.height()
+        src_h, src_w = self._cursor_image().shape[:2]
         if src_w <= 0 or src_h <= 0:
             return None
         ix = int(px / (disp_w / float(src_w)))
@@ -2947,6 +2783,8 @@ class CurvesDialogPro(QDialog):
         QTimer.singleShot(0, self._fit_after_load)
 
     def _load_from_doc(self):
+        self._comparison.release()
+        self._before_pix = None
         self._invalidate_full_cache()
         img = self.doc.image
         if img is None:
@@ -2954,14 +2792,7 @@ class CurvesDialogPro(QDialog):
             offer_open_image(self, self.tr("No image"))
             return
         self._synced_src = img
-        arr = np.asarray(img)
-        if arr.dtype.kind in "ui":
-            arr = arr.astype(np.float32) / np.iinfo(arr.dtype).max
-        elif arr.dtype.kind == "f":
-            mx = float(arr.max()) if arr.size else 1.0
-            arr = (arr / mx).astype(np.float32) if mx > 1.0 else arr.astype(np.float32, copy=False)
-        else:
-            arr = arr.astype(np.float32, copy=False)
+        arr = curves_image01(img)        # how every Curves path reads an image
         self._full_img     = arr
         self._preview_img  = _downsample_for_preview(arr, 1200)
         self._preview_orig = self._preview_img.copy()
@@ -2988,6 +2819,8 @@ class CurvesDialogPro(QDialog):
         (new_full, float32 in 0..1) as the working image instead of re-reading
         it from the document and re-deriving everything. Skips the doc round-trip,
         the full-res normalize scan, and the full-res downsample."""
+        self._comparison.release()
+        self._before_pix = None
         self._full_img = new_full
         # The processed preview we were already showing is exactly the new image
         # previewed (identity curves after Apply), so reuse it and skip a fresh
@@ -3014,11 +2847,15 @@ class CurvesDialogPro(QDialog):
         self._build_preview_rgb_cdfs()
 
     def _build_lut01(self):
-        f = getattr(self.editor, "getCurveFunction", lambda: None)()
-        return build_curve_lut(f, size=65536) if f is not None else None
+        try:
+            return curve_lut(self._editor_points_norm(), LUT_SIZE)
+        except Exception:
+            return None
 
     def _toggle_preview(self, on):
         self._show_proc = bool(on)
+        if self._show_proc and self._detail_preview:
+            self._schedule_full_bg()
         if self._preview_proc is None:
             self._quick_preview()
         img = self._preview_proc if (self._show_proc and self._preview_proc is not None) else self._preview_orig
@@ -3043,8 +2880,8 @@ class CurvesDialogPro(QDialog):
         proc = self._apply_all_curves_once(self._preview_img, luts)
         proc = self._blend_with_mask(proc)
         self._preview_proc = proc
-        # Full-frame precomputation is opt-in, not part of the preview.
-        if self._full_bg_enabled:
+        # Keep fit previews cheap; detail view requests full resolution.
+        if self._full_bg_enabled or self._detail_preview:
             self._schedule_full_bg(luts)
         if self._show_proc:
             self._update_preview_pix(self._preview_proc)
@@ -3111,7 +2948,7 @@ class CurvesDialogPro(QDialog):
     def _toggle_full_background(self, enabled):
         self._full_bg_enabled = bool(enabled)
         QSettings().setValue('curves/full_resolution_background', self._full_bg_enabled)
-        if self._full_bg_enabled:
+        if self._full_bg_enabled or self._detail_preview:
             self._schedule_full_bg()
         else:
             # Ignore results from an in-flight worker, without destroying its QThread.
@@ -3122,7 +2959,8 @@ class CurvesDialogPro(QDialog):
         """Warm the full-res cache in the background for the current state.
         No-op if already cached/in-flight for this signature. Coalesces churn:
         only one worker runs at a time; the latest request wins."""
-        if (self._full_img is None or not self._full_bg_enabled
+        if (self._full_img is None
+                or not (self._full_bg_enabled or self._detail_preview)
                 or getattr(self, '_memory_released', False)):
             return
         self._flush_active_into_store()
@@ -3189,7 +3027,8 @@ class CurvesDialogPro(QDialog):
             current = self._full_result_signature()
         except Exception:
             current = None
-        if (not self._full_bg_enabled or getattr(self, '_memory_released', False)
+        if (not (self._full_bg_enabled or self._detail_preview)
+                or getattr(self, '_memory_released', False)
                 or current is None or sig != current):
             return
         try:
@@ -3198,13 +3037,15 @@ class CurvesDialogPro(QDialog):
             return
         self._full_cache = blended
         self._full_cache_sig = sig
+        if self._detail_preview:
+            self._update_preview_pix(blended)
 
     def _run_preview(self):
         # The manual Preview control now just warms the same background cache
         # through the safe (signature-checked) pipeline.
         if self._full_img is None:
             return
-        if self._full_bg_enabled:
+        if self._full_bg_enabled or self._detail_preview:
             self._schedule_full_bg()
 
     def _on_preview_ready(self, out01):
@@ -3350,9 +3191,16 @@ class CurvesDialogPro(QDialog):
                 _desc_modes = dict(self._curves_params().get("modes", {}))
             except Exception:
                 _desc_modes = None
+            from setiastro.saspro.ops.apply_result import apply_result
+            from setiastro.saspro.ops.tool_registry import ToolContext
+            from setiastro.saspro.tool_cores.curves import SPEC
+            _extra = {k: v for k, v in meta.items() if k not in ("step_name", "command_id", "preset")}
             self._own_doc_edit = True
             try:
-                self.doc.apply_edit(committed, metadata=meta, step_name='Curves')
+                # `committed` already has the mask blended in; the dialog does its own
+                # console description and replay bookkeeping.
+                apply_result(self.doc, committed, spec=SPEC, params=dict(meta.get("preset") or {}),
+                             tc=ToolContext(info={"edit_metadata": _extra}), masked=bool(mid))
             finally:
                 self._own_doc_edit = False
             if _desc_modes is not None:
@@ -3432,15 +3280,22 @@ class CurvesDialogPro(QDialog):
         self._set_bg_status(self.tr("Full resolution ready") if fresh else "")
 
     def _update_preview_pix(self, img01, preserve_view=True):
+        if self._detail_preview:
+            if not self._show_proc:
+                img01 = self._full_img
+            elif (self._full_cache is not None and self._full_cache_sig
+                  == self._full_result_signature()):
+                img01 = self._full_cache
         if img01 is None:
             self.label.clear(); self._pix = None; return
         state = self._capture_view() if preserve_view else None
         qimg  = _float_to_qimage_rgb8(img01)
         pm    = QPixmap.fromImage(qimg)
+        old_width = self._pix.width() if self._pix is not None else pm.width()
         self._pix = pm
         if preserve_view and state is not None:
             fx,fy,zoom = state
-            self._restore_view(fx,fy,zoom)
+            self._restore_view(fx, fy, zoom * old_width / pm.width())
         else:
             self._apply_zoom()
             if not self._did_initial_fit:
@@ -3530,6 +3385,8 @@ class CurvesDialogPro(QDialog):
         """Drop full/preview image buffers and pixmap so RAM can be reclaimed."""
         if getattr(self, "_memory_released", False):
             return
+        self._comparison.release()
+        self._before_pix = None
         self._memory_released = True
 
         self._invalidate_full_cache()
@@ -3594,24 +3451,86 @@ class CurvesDialogPro(QDialog):
         except Exception:
             pass
 
+    def _show_before(self, before):
+        if before and self._before_pix is None:
+            self._before_pix = QPixmap.fromImage(_float_to_qimage_rgb8(self._preview_orig))
+        self._apply_zoom()
+
     def _apply_zoom(self):
         if self._pix is None: return
-        scaled = self._pix.scaled(self._pix.size()*self._zoom,
+        pix = self._before_pix if self._comparison.held else self._pix
+        scaled = pix.scaled(self._pix.size()*self._zoom,
                                    Qt.AspectRatioMode.KeepAspectRatio,
                                    Qt.TransformationMode.SmoothTransformation)
         self.label.setPixmap(scaled)
         self.label.resize(scaled.size())
 
-    def _set_zoom(self, z):
-        self._zoom = float(max(0.05, min(z, 8.0)))
+    def _preview_ratio(self):
+        if self._pix is None or self._full_img is None:
+            return 1.0
+        return self._pix.width() / self._full_img.shape[1]
+
+    def _source_zoom(self):
+        return self._zoom * self._preview_ratio()
+
+    def _reduced_preview(self):
+        return self._preview_ratio() < 0.999
+
+    def _zoom_actual(self):
+        if self._full_img is None or self._pix is None:
+            return
+        if not self._detail_preview and not self._reduced_preview():
+            self._set_zoom(1.0)
+            return
+        self._detail_preview = True
+        if not self._show_proc:
+            self._update_preview_pix(self._full_img)
+        else:
+            self._schedule_full_bg()
+            self._update_preview_pix(self._preview_proc)
+        self._set_zoom(1.0 / self._preview_ratio())
+
+    def _set_zoom(self, z, keep_center=True):
+        state = self._capture_view() if keep_center else None
+        self._zoom = float(max(1e-6, min(z, 8.0 / self._preview_ratio())))
+        if (not self._detail_preview and self._source_zoom() >= 1.0
+                and self._reduced_preview()):
+            self._detail_preview = True
+            self._schedule_full_bg()
         self._apply_zoom()
+        if state is not None:
+            fx, fy, _ = state
+            vp = self.scroll.viewport()
+            self.scroll.horizontalScrollBar().setValue(
+                round(fx * self.label.width() - vp.width() / 2)
+            )
+            self.scroll.verticalScrollBar().setValue(
+                round(fy * self.label.height() - vp.height() / 2)
+            )
 
     def _fit(self):
-        if self._pix is None: return
+        if self._pix is None:
+            return
         vp = self.scroll.viewport().size()
-        if self._pix.width()==0 or self._pix.height()==0: return
-        s = min(vp.width()/self._pix.width(), vp.height()/self._pix.height())
-        self._set_zoom(max(0.05, s))
+        height, width = self._full_img.shape[:2]
+        source_fit = min(vp.width() / width, vp.height() / height)
+        if self._detail_preview and source_fit < 1.0:
+            self._detail_preview = False
+            if not self._full_bg_enabled:
+                self._invalidate_full_cache()
+            image = (self._preview_proc if self._show_proc
+                     else self._preview_orig)
+            # Fit replaces the view scale below. Restoring the old 100% view
+            # here would immediately request full-resolution detail again.
+            self._update_preview_pix(image, preserve_view=False)
+        if self._pix.width() == 0 or self._pix.height() == 0:
+            return
+        scale = min(vp.width() / self._pix.width(),
+                    vp.height() / self._pix.height())
+        self._set_zoom(scale)
+
+    def _cursor_image(self):
+        return self._full_img if self._detail_preview else self._preview_img
 
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
@@ -3660,11 +3579,11 @@ class CurvesDialogPro(QDialog):
                 if self._preview_img is None or self._pix is None:
                     return False
                 pos = self.label.mapFrom(self.scroll.viewport(), ev.pos())
-                ix  = int(pos.x() / max(self._zoom, 1e-6))
-                iy  = int(pos.y() / max(self._zoom, 1e-6))
-                ix  = max(0, min(self._pix.width()-1,  ix))
-                iy  = max(0, min(self._pix.height()-1, iy))
-                img = self._preview_img
+                mapped = self._map_label_xy_to_image_ij(pos.x(), pos.y())
+                if mapped is None:
+                    return True
+                ix, iy = mapped
+                img = self._cursor_image()
                 rgb = self._pixel_rgb(img, ix, iy)
                 if rgb is None:
                     return True
@@ -3686,7 +3605,7 @@ class CurvesDialogPro(QDialog):
             if not mapped or self._preview_img is None:
                 return False
             ix,iy  = mapped
-            img    = self._preview_img
+            img = self._cursor_image()
             rgb    = self._pixel_rgb(img, ix, iy)
             if rgb is None: return True
             # Place the point on the ACTIVE channel's axis. On a*/b*/Chroma/
@@ -3799,97 +3718,44 @@ class CurvesDialogPro(QDialog):
             preset.get("name",self.tr("(built-in)")), shape_tag))
 
 
-_CURVE_PLANES = {
-    "K": "K, same curve on R, G, B", "R": "R", "G": "G", "B": "B",
-    "L*": "L* (Lab), on L*/100", "a*": "a* (Lab), on (a* + 128)/255", "b*": "b* (Lab), on (b* + 128)/255",
-    "Chroma": "Chroma, on C/200 with C = √(a*² + b*²); a*, b* scaled by C'/C",
-    "Saturation": "Saturation (HSV S)",
-}
-
-
-def describe_curves(modes: dict, is_mono: bool, mask_name: str | None = None) -> None:
-    """Process-console lines for one Curves Apply (never called from a preview).
-    `modes` maps K/R/G/B/L*/a*/b*/Chroma/Saturation to normalized (x, y) points;
-    straight-line (identity) curves are skipped, as the apply skips them."""
-    try:
-        from setiastro.saspro.process_console import detail
-
-        def _ident(pts):
-            return (len(pts) == 2 and tuple(map(float, pts[0])) == (0.0, 0.0)
-                    and tuple(map(float, pts[1])) == (1.0, 1.0))
-
-        order = ("K", "R", "G", "B", "L*", "a*", "b*", "Chroma", "Saturation")
-        active = [(k, modes[k]) for k in order
-                  if k in modes and modes[k] and len(modes[k]) >= 2 and not _ident(modes[k])]
-        if is_mono:   # only K and L* apply to a mono image
-            active = [(k, p) for k, p in active if k in ("K", "L*")]
-        if not active:
-            detail("all curves are straight lines: nothing to apply")
-            return
-        lines = ["x' = LUT(x): monotone cubic (PCHIP) through the points, 65,536 entries, index ⌊x·65535⌋"]
-        if not is_mono and len(active) > 1:
-            lines.append("order: K, then R/G/B (composed with K), then L*/a*/b*/Chroma in Lab, then Saturation")
-        for k, pts in active:
-            plane = "K, mono plane" if (is_mono and k == "K") else _CURVE_PLANES.get(k, k)
-            pp = "  ".join(f"({float(x):.3f}, {float(y):.3f})" for x, y in pts)
-            lines.append(f"{plane}: {len(pts)} points  {pp}")
-        if mask_name:
-            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
-        detail(*lines)
-    except Exception:
-        pass
-
-
 # ── Headless apply (unchanged) ────────────────────────────────────────────────
 
 def apply_curves_ops(doc, op: dict):
     try:
         if op.get("tool") != "curves":
             return False
-        lut_size = int(op.get("lut_size", 65536))
+        lut_size = int(op.get("lut_size", LUT_SIZE))
         modes    = dict(op.get("modes", {}))
         if not modes:
             return True
 
-        def _lut01_from_ptsN(ptsN, size=65536):
-            pts_scene = _points_norm_to_scene(ptsN)
-            if len(pts_scene) < 2:
-                return np.linspace(0.0, 1.0, size, dtype=np.float32)
-            xs = np.array([p[0] for p in pts_scene], dtype=np.float64)
-            ys = np.array([p[1] for p in pts_scene], dtype=np.float64)
-            if np.any(np.diff(xs) <= 0):
-                xs += np.linspace(0, 1e-3, len(xs), dtype=np.float64)
-            ys = 360.0 - ys
-            inp = np.linspace(0.0, 360.0, size, dtype=np.float64)
-            try:
-                out = PchipInterpolator(xs, ys, extrapolate=True)(inp)
-            except Exception:
-                out = np.interp(inp, xs, ys)
-            return np.clip(out/360.0, 0.0, 1.0).astype(np.float32)
-
-        luts = {k: _lut01_from_ptsN(pts, lut_size) for k,pts in modes.items()}
-
-        img = np.asarray(doc.image)
-        if img.dtype.kind in "ui":
-            img01 = img.astype(np.float32) / np.iinfo(img.dtype).max
-        elif img.dtype.kind == "f":
-            mx = float(img.max()) if img.size else 1.0
-            img01 = (img / (mx if mx > 1.0 else 1.0)).astype(np.float32)
-        else:
-            img01 = img.astype(np.float32)
-
-        out01 = CurvesDialogPro._apply_all_curves_once(None, img01, luts)
+        img01 = curves_image01(doc.image)
+        # Replay gives exactly what the dialog's Apply gave: the same LUTs and the same
+        # one-pass calculation (curves_math), as every other Curves path.
+        from setiastro.saspro.ops.apply_result import apply_result
+        from setiastro.saspro.ops.tool_registry import ToolContext
+        from setiastro.saspro.tool_cores.curves import SPEC
+        preset = {"kind": "curves_multi", "version": 2, "modes": modes}
+        is_mono = img01.ndim == 2 or (img01.ndim == 3 and img01.shape[2] == 1)
+        tc = ToolContext(is_mono=is_mono)
+        luts = curve_luts(modes, lut_size)
+        # (H,W,1) works on the plane: _blend_with_mask expects 2-D for mono, and
+        # apply_result restores the document's (H,W,1) layout.
+        out01 = apply_curves(img01[..., 0] if (img01.ndim == 3 and img01.shape[2] == 1) else img01, luts)
 
         dlg_like = CurvesDialogPro.__new__(CurvesDialogPro)
         dlg_like.doc = doc
         dlg_like._full_img = img01
         out01 = CurvesDialogPro._blend_with_mask(dlg_like, out01)
 
-        meta = {"step_name":"Curves (Replay)",
-                "curves":{"modes":list(modes.keys()),"lut_size":lut_size},
-                "masked":bool(op.get("mask",{}).get("id")),
-                "mask_id":op.get("mask",{}).get("id")}
-        doc.apply_edit(out01.copy(), metadata=meta, step_name="Curves (Replay)")
+        _mid = op.get("mask", {}).get("id")
+        tc.info["edit_metadata"] = {"step_name": "Curves (Replay)",
+                                    "curves": {"modes": list(modes.keys()), "lut_size": lut_size},
+                                    "masked": bool(_mid), "mask_id": _mid}
+        tc.info["undo_name"] = "Curves (Replay)"
+        # `out01` already has the mask blended in; the replay does its own console line.
+        apply_result(doc, out01.copy(), spec=SPEC, params=preset, tc=tc,
+                     masked=bool(_mid), describe=False)
         mid = getattr(doc, "active_mask_id", None)        # the mask _blend_with_mask used
         layer = (getattr(doc, "masks", {}) or {}).get(mid) if mid else None
         describe_curves(modes, out01.ndim == 2 or (out01.ndim == 3 and out01.shape[2] == 1),
@@ -3898,70 +3764,3 @@ def apply_curves_ops(doc, op: dict):
     except Exception as e:
         print("apply_curves_ops failed:", e)
         return False
-
-
-def _apply_mode_any(img01: np.ndarray, mode: str, lut01: np.ndarray) -> np.ndarray:
-    if img01.ndim == 2 or (img01.ndim == 3 and img01.shape[2] == 1):
-        ch = img01 if img01.ndim == 2 else img01[...,0]
-        if _HAS_NUMBA:
-            out = ch.copy(); _nb_apply_lut_mono_inplace(out, lut01)
-        else:
-            out = _np_apply_lut_channel(ch, lut01)
-        return out
-
-    m = mode.lower()
-    if m == "k (brightness)":
-        if _HAS_NUMBA:
-            out = img01.copy(); _nb_apply_lut_color_inplace(out, lut01); return out
-        return _np_apply_lut_rgb(img01, lut01)
-
-    if m in ("r","g","b"):
-        out = img01.copy(); idx = {"r":0,"g":1,"b":2}[m]
-        if _HAS_NUMBA: _nb_apply_lut_mono_inplace(out[...,idx], lut01)
-        else: out[...,idx] = _np_apply_lut_channel(out[...,idx], lut01)
-        return out
-
-    if m in ("l*","a*","b*","chroma"):
-        if _HAS_NUMBA:
-            xyz = rgb_to_xyz_numba(img01); lab = xyz_to_lab_numba(xyz)
-        else:
-            xyz = _np_rgb_to_xyz(img01); lab = _np_xyz_to_lab(xyz)
-        if m == "l*":
-            L = np.clip(lab[...,0]/100.0, 0.0, 1.0)
-            if _HAS_NUMBA: _nb_apply_lut_mono_inplace(L, lut01)
-            else: L = _np_apply_lut_channel(L, lut01)
-            lab[...,0] = L*100.0
-        elif m == "a*":
-            a = lab[...,1]; an = np.clip((a+128.0)/255.0, 0.0, 1.0)
-            if _HAS_NUMBA: _nb_apply_lut_mono_inplace(an, lut01)
-            else: an = _np_apply_lut_channel(an, lut01)
-            lab[...,1] = an*255.0-128.0
-        elif m == "b*":
-            b = lab[...,2]; bn = np.clip((b+128.0)/255.0, 0.0, 1.0)
-            if _HAS_NUMBA: _nb_apply_lut_mono_inplace(bn, lut01)
-            else: bn = _np_apply_lut_channel(bn, lut01)
-            lab[...,2] = bn*255.0-128.0
-        else:
-            a = lab[...,1]; b = lab[...,2]; C = np.sqrt(a*a+b*b)
-            Cn = np.clip(C/200.0, 0.0, 1.0)
-            if _HAS_NUMBA: _nb_apply_lut_mono_inplace(Cn, lut01)
-            else: Cn = _np_apply_lut_channel(Cn, lut01)
-            ratio = np.divide(Cn*200.0, C, out=np.zeros_like(Cn), where=(C>0))
-            lab[...,1] = a*ratio; lab[...,2] = b*ratio
-        if _HAS_NUMBA:
-            return np.clip(xyz_to_rgb_numba(lab_to_xyz_numba(lab)), 0.0, 1.0).astype(np.float32)
-        return np.clip(_np_xyz_to_rgb(_np_lab_to_xyz(lab)), 0.0, 1.0).astype(np.float32)
-
-    if m == "saturation":
-        if _HAS_NUMBA: hsv = rgb_to_hsv_numba(img01)
-        else: hsv = _np_rgb_to_hsv(img01)
-        S = np.clip(hsv[...,1], 0.0, 1.0)
-        if _HAS_NUMBA: _nb_apply_lut_mono_inplace(S, lut01)
-        else: S = _np_apply_lut_channel(S, lut01)
-        hsv[...,1] = np.clip(S, 0.0, 1.0)
-        if _HAS_NUMBA: return np.clip(hsv_to_rgb_numba(hsv), 0.0, 1.0).astype(np.float32)
-        return np.clip(_np_hsv_to_rgb(hsv), 0.0, 1.0).astype(np.float32)
-
-    if _HAS_NUMBA:
-        out = img01.copy(); _nb_apply_lut_color_inplace(out, lut01); return out
-    return _np_apply_lut_rgb(img01, lut01)

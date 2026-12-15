@@ -259,11 +259,11 @@ class SwapManager:
         self._cache = OrderedDict()
         self._cache_bytes = int(cache_bytes)
         self._cache_used = 0
-        self._cache_lock = threading.Lock()
+        self._cache_lock = threading.RLock()
 
         # pin counts: swap_id -> int
         self._pins = {}
-        self._pins_lock = threading.Lock()
+        self._pins_lock = threading.RLock()
 
         # bookkeeping
         self._on_disk = set()         # swap_ids we believe have a file

@@ -5307,6 +5307,42 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Python स्क्रिप्ट (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>छवि तुलना...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>खिसकाए जा सकने वाले पहले/बाद विभाजक से दो खुली छवियों की तुलना करें</translation>
+    </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>तालिका कॉपी करने में विफल:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>क्लिपबोर्ड में पेस्ट करने के लिए कोई छवि, टेक्स्ट या फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>स्तंभ {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>टेक्स्ट को तालिका के रूप में पेस्ट करने में विफल:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>AI मॉडल और डेटा लाइब्रेरी जाँची जा रही हैं...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -6221,6 +6257,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>अभी कोई नमूना बॉक्स नहीं है। इस पूर्वावलोकन पर खाली आकाश के ऊपर बायाँ-क्लिक करके एक बॉक्स खींचें, या "पृष्ठभूमि खोजें" पर क्लिक करें। फिर "तटस्थीकरण लागू करें" पर दोबारा क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>खाली आकाश (बिना तारों या नीहारिका के) पर एक बॉक्स बनाने के लिए नीचे के पूर्वावलोकन पर बायाँ-क्लिक करके खींचें, या अपने आप चुनने के लिए "पृष्ठभूमि खोजें" पर क्लिक करें। पैन करने के लिए मध्य बटन से खींचें, या खींचते समय %1 दबाए रखें। ज़ूम करने के लिए माउस व्हील का उपयोग करें। फिर "तटस्थीकरण लागू करें" पर क्लिक करें।</translation>
     </message>
   </context>
   <context>
@@ -7402,6 +7446,64 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
     <message>
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>जो कुछ भी वृत्त में घेरा जा सके उसे ठीक करें (धूल का धब्बा, बचा हुआ तारा, परावर्तन, धब्बा या छोटी लकीर): पूर्वावलोकन पर उस पर क्लिक करें। वृत्त के अंदर सब कुछ आसपास की छवि से फिर से बनाया जाता है, किनारे, बनावट और दानेदारपन से मेल खाते हुए।</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>तारे का हेलो या परावर्तन घोस्ट हटाएँ: पूर्वावलोकन पर उसके चारों ओर एक दीर्घवृत्त खींचें। हेलो को वलयों में मापा जाता है और उसका एक मॉडल घटाया जाता है: "लाइव पूर्वावलोकन" से इसे जाँचें, फिर "हेलो ब्लास्ट करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>इस विंडो में पिछला उपचार, रेखा, बैंडिंग पास, हेलो या इरेज़र स्ट्रोक पूर्ववत करें (Ctrl+Z)। अधिकतम 20 चरण।</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>पूर्वावलोकन पर: हेलो के चारों ओर एक दीर्घवृत्त खींचें। आकार बदलने और घुमाने के लिए वर्गाकार हैंडल खींचें (Shift कोण बनाए रखता है), तारे को हिलाने के लिए एम्बर मार्कर, और दीर्घवृत्त को हिलाने के लिए उसके अंदर खींचें। व्हील ज़ूम करता है; पैन के लिए Space दबाए रखें और खींचें।</translation>
+    </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>संपादित छवि को उसकी छवि विंडो में पूर्ववत किए जा सकने वाले एक चरण के रूप में वापस लिखें, फिर बंद करें। लागू किए बिना बंद करने से संपादन छोड़ दिए जाते हैं।
+
+Halo Blaster: "लाइव पूर्वावलोकन" सुधार को केवल ओवरले के रूप में दिखाता है — पहले "⚡ हेलो ब्लास्ट करें" का उपयोग करें (या पूछे जाने पर "ब्लास्ट करें और लागू करें" चुनें)।</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>हेलो ब्लास्ट अभी चल रहा है। उसके पूरा होने की प्रतीक्षा करें, फिर लागू करें।</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>हेलो ब्लास्ट नहीं हुआ</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>एक हेलो चिह्नित है, लेकिन उसे कार्यशील छवि में ब्लास्ट नहीं किया गया है।</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>"लाइव पूर्वावलोकन" सुधार को केवल ओवरले के रूप में दिखाता है। "⚡ हेलो ब्लास्ट करें" उसे छवि में लिखता है; फिर "दस्तावेज़ पर लागू करें" उस छवि को वापस सहेजता है।
+
+"ब्लास्ट करें और लागू करें" दोनों करता है। "ब्लास्ट किए बिना लागू करें" कार्यशील छवि को जैसी है वैसी ही रखता है (हेलो बना रहता है)।</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>ब्लास्ट करें और लागू करें</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>ब्लास्ट किए बिना लागू करें</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>हेलो ब्लास्ट करने में विफल:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -8821,6 +8923,78 @@ Right-click a frame in the list for rename, move, delete and more.</source>
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
 नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>संरेखित नहीं: "तारे संरेखित करें" को संदर्भ फ़्रेम से मेल खाते तारे नहीं मिले, इसलिए यह फ़्रेम वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>तारे संरेखित करें</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>हर फ़्रेम को स्क्रीन पर दिख रहे फ़्रेम से संरेखित करता है, ताकि ब्लिंक करते समय ज़ूम किया हुआ दृश्य उन्हीं तारों पर बना रहे। पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है। इसे बदलने के लिए इसे बंद करें, किसी दूसरे फ़्रेम पर क्लिक करें और फिर से चालू करें।
+
+फ़्रेम मेट्रिक्स द्वारा मापी गई तारों की स्थितियों का उपयोग करता है, और अगर वे अभी तक नहीं मापी गई हैं तो पहले उन्हें मापता है। जिस फ़्रेम के तारे मेल नहीं खाते, वह वैसे ही दिखाया जाता है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में दिखता है।
+
+सिर्फ़ वही बदलता है जो आप देखते हैं (वीडियो निर्यात सहित): मेट्रिक्स, फ़्लैग, स्थानांतरण और स्टैकिंग में भेजना, सभी कैप्चर किए गए फ़्रेमों का ही उपयोग करते हैं।</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>तारों का मिलान हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है: "तारे संरेखित करें" बाकी सभी फ़्रेमों को उसी से संरेखित करता है।</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"तारे संरेखित करें" रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"तारे संरेखित करें" बंद है: फ़्रेमों का नया सेट लोड किया गया। जिस फ़्रेम से संरेखित करना है उस पर क्लिक करें और इसे फिर से चालू करें।</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} वह फ़्रेम है जिससे बाकी फ़्रेम संरेखित हैं।</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} पर संरेखण के लिए बहुत कम तारे मिले। अधिक तारों वाले फ़्रेम पर क्लिक करें, फिर दोबारा "तारे संरेखित करें" दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>सभी {0} फ़्रेम {1} से संरेखित किए गए।</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} से संरेखित।</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>संरेखित नहीं: इसके तारे {0} से मेल नहीं खाते। वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। दूसरे फ़्रेम के तारे मेल नहीं खाते: वह वैसे ही दिखाया गया है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में है।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। बाकी {3} फ़्रेमों के तारे मेल नहीं खाते: वे वैसे ही दिखाए गए हैं जैसे कैप्चर हुए थे और सूची में तिरछे अक्षरों में हैं।</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>केवल फ़िल्टर के अनुसार समूह बनाएँ</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। गुणवत्ता पूर्व-फ़्लैग करें और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
     </message>
   </context>
   <context>
@@ -10895,6 +11069,78 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>किसी फ़्रेम को देखने के लिए सूची में उस पर क्लिक करें। उसे फ़्लैग या अनफ़्लैग करने के लिए F दबाएँ; Space चलाता और रोकता है।
 नाम बदलने, स्थानांतरित करने, हटाने और अन्य विकल्पों के लिए किसी फ़्रेम पर दायाँ-क्लिक करें, या उसके सभी फ़्रेमों पर यही करने के लिए किसी शीर्षक पर।</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>संरेखित नहीं: "तारे संरेखित करें" को संदर्भ फ़्रेम से मेल खाते तारे नहीं मिले, इसलिए यह फ़्रेम वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>तारे संरेखित करें</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>हर फ़्रेम को स्क्रीन पर दिख रहे फ़्रेम से संरेखित करता है, ताकि ब्लिंक करते समय ज़ूम किया हुआ दृश्य उन्हीं तारों पर बना रहे। पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है। इसे बदलने के लिए इसे बंद करें, किसी दूसरे फ़्रेम पर क्लिक करें और फिर से चालू करें।
+
+फ़्रेम मेट्रिक्स द्वारा मापी गई तारों की स्थितियों का उपयोग करता है, और अगर वे अभी तक नहीं मापी गई हैं तो पहले उन्हें मापता है। जिस फ़्रेम के तारे मेल नहीं खाते, वह वैसे ही दिखाया जाता है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में दिखता है।
+
+सिर्फ़ वही बदलता है जो आप देखते हैं (वीडियो निर्यात सहित): मेट्रिक्स, फ़्लैग, स्थानांतरण और स्टैकिंग में भेजना, सभी कैप्चर किए गए फ़्रेमों का ही उपयोग करते हैं।</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>तारों का मिलान हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>पहले उस फ़्रेम पर क्लिक करें जिससे संरेखित करना है: "तारे संरेखित करें" बाकी सभी फ़्रेमों को उसी से संरेखित करता है।</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>"तारे संरेखित करें" रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>"तारे संरेखित करें" बंद है: फ़्रेमों का नया सेट लोड किया गया। जिस फ़्रेम से संरेखित करना है उस पर क्लिक करें और इसे फिर से चालू करें।</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} वह फ़्रेम है जिससे बाकी फ़्रेम संरेखित हैं।</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} पर संरेखण के लिए बहुत कम तारे मिले। अधिक तारों वाले फ़्रेम पर क्लिक करें, फिर दोबारा "तारे संरेखित करें" दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>सभी {0} फ़्रेम {1} से संरेखित किए गए।</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} से संरेखित।</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>संरेखित नहीं: इसके तारे {0} से मेल नहीं खाते। वैसे ही दिखाया गया है जैसा कैप्चर हुआ था।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। दूसरे फ़्रेम के तारे मेल नहीं खाते: वह वैसे ही दिखाया गया है जैसा कैप्चर हुआ था और सूची में तिरछे अक्षरों में है।</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} में से {0} फ़्रेम {2} से संरेखित किए गए। बाकी {3} फ़्रेमों के तारे मेल नहीं खाते: वे वैसे ही दिखाए गए हैं जैसे कैप्चर हुए थे और सूची में तिरछे अक्षरों में हैं।</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>केवल फ़िल्टर के अनुसार समूह बनाएँ</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>हर फ़िल्टर के फ़्रेमों को हर एक्सपोज़र अवधि के अलग शीर्षक के बजाय एक ही शीर्षक के नीचे दिखाता है, ताकि किसी कॉलम से क्रमबद्ध करने पर सभी एक साथ क्रम में आएँ। गुणवत्ता पूर्व-फ़्लैग करें और ग्रेड कॉलम अब भी हर एक्सपोज़र अवधि की तुलना अलग से करते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -11127,6 +11373,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>पैन के लिए खींचें; ज़ूम के लिए Ctrl+स्क्रॉल। विभाजित मोड में, विभाजक को हिलाने के लिए उसका गोल हैंडल खींचें। मूल देखने के लिए Space दबाए रखें।</translation>
+    </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>पैन के लिए खींचें। ज़ूम के लिए माउस व्हील का उपयोग करें। विभाजित मोड में, विभाजक को हिलाने के लिए उसका गोल हैंडल खींचें। मूल देखने के लिए Space दबाए रखें।</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)</translation>
     </message>
   </context>
   <context>
@@ -11410,6 +11664,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>इस छवि का वहाँ उपयोग करें (एक चैनल, एक स्लॉट, एक संदर्भ छवि या एक पैनल सूची)</translation>
+    </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>अगला खुला दृश्य (छोटा नहीं किया गया)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>पिछला खुला दृश्य (छोटा नहीं किया गया)</translation>
     </message>
   </context>
   <context>
@@ -12534,6 +12796,74 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>No S2O3 (starless)</source>
       <translation>कोई S2O3 नहीं (तारारहित)</translation>
+    </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB छवि</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>कॉन्टिनम छवि</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>नीली कॉन्टिनम छवि</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>यह स्ट्रेच की हुई लगती है</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>तारों वाली छवि स्ट्रेच की हुई लगती है</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× अधिक चमकीली</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× अधिक धुंधली</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>समान स्केल पर नहीं</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}, तारारहित {1}: पृष्ठभूमि {2:.4g}, तारों वाली {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>तारारहित छवियाँ मेल नहीं खातीं</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>हर तारारहित छवि को उसकी तारों वाली छवि के कैलिब्रेशन से घटाया जाता है, इसलिए वह वही तारों वाली छवि होनी चाहिए जिससे तारे हटाए गए हों, और उसी स्केल पर। ये ऐसी नहीं हैं:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>अपनी मौजूदा हालत में इनसे बने तारारहित परिणाम काले या गलत निकलेंगे। रैखिक छवि से तारे ऐसे टूल से हटाएँ जो उसे रैखिक बनाए रखे, फिर उसे दोबारा लोड करें।</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>तारारहित छवियों के बिना चलाएँ</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>तारों वाले परिणाम सामान्य रूप से बनाता है और तारारहित परिणाम छोड़ देता है।</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>फिर भी चलाएँ</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>तारारहित छवियों का जैसी हैं वैसी ही उपयोग करता है; उनके परिणाम सही नहीं होंगे।</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
     </message>
   </context>
   <context>
@@ -13841,6 +14171,280 @@ Lite: छोटा और तेज़, थोड़ा कम विवरण�
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>AI एक बार में जितनी टाइलें संसाधित करता है उनका आकार, पिक्सेल में। बड़ा = कम सीवन; 4 GB GPU पर 128 या 192 आज़माएँ। 512 डिफ़ॉल्ट है (DirectML के साथ 256, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (तारा हटाना)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), या Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>सक्रिय छवि के लिए शार्पन, डीनोइज़, सुपर-रिज़ॉल्यूशन और तारा हटाना।</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Dark Star से सक्रिय छवि के तारे हटाएँ (यह विंडो उस छवि विंडो का अनुसरण करती है जिस पर आप क्लिक करते हैं)। परिणाम छवि को बदल देता है (पूर्ववत करने से वापस आती है), और सक्रिय मास्क बदलाव को अपने सफ़ेद क्षेत्रों तक सीमित रखता है। Dark Star का रन शुरू होने के बाद रद्द नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>केवल-तारे छवि की गणना कैसे होती है; स्टारलेस परिणाम दोनों तरह से एक जैसा होता है। unscreen: स्क्रीन ब्लेंड से तारे वापस जोड़ने के लिए। additive: मूल माइनस स्टारलेस, ऐड ब्लेंड से वापस जोड़ने के लिए।</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>प्रति चैनल मोनो AI: R, G और B पर मोनो मॉडल (तीन पास, सबसे धीमा)। हाइब्रिड: मोनो-मॉडल की चमक के साथ कलर मॉडल का रंग (दो पास)। केवल कलर AI: कलर मॉडल एक बार (सबसे तेज़)।</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>उन टाइलों का पिक्सेल में आकार जिन्हें मॉडल एक बार में प्रोसेस करता है। बड़ा = कम सीवन। 1024 डिफ़ॉल्ट है (DirectML के साथ 512, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>पड़ोसी टाइलें कितना ओवरलैप करती हैं, चंक आकार के प्रतिशत के रूप में। अधिक सीम को बेहतर छिपाता है लेकिन धीमा है। 12.5% डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>प्रोसेसिंग से पहले छवि के चारों ओर जोड़ा गया और बाद में क्रॉप किया गया मिरर बॉर्डर, पिक्सेल में, ताकि किनारों के तारे साफ़ हटें। 64 डिफ़ॉल्ट है।</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>तारा हटाने का मोड:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>प्रोसेसिंग पथ:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>प्रति चैनल मोनो AI</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>हाइब्रिड ल्यूमा + कलर (सर्वश्रेष्ठ संतुलन)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>केवल कलर AI</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>निकाले गए तारे दिखाएं</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>हटाए गए तारों को भी एक नई छवि (नाम _stars पर समाप्त) के रूप में खोलता है, ताकि बाद में तारे जोड़ें से वापस जोड़ा जा सके।</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>एक बार में कम टाइलें संसाधित करता है। धीमा, पर कम GPU मेमोरी उपयोग करता है; यदि कोई रन GPU या मेमोरी-समाप्ति त्रुटि से विफल हो तो इसे चालू करें।</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>चंक आकार (दो की घात):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>ओवरलैप (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>किनारा पैडिंग:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>इन्हीं सटीक सेटिंग्स के साथ तारे हटाएं (DarkStar) शॉर्टकट बनाने के लिए कैनवास पर खींचें।
+इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>धूल और डोनट रिमूवर (AI5, बीटा)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध), या धूल और डोनट रिमूवर (केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>विवर्तन स्पाइक्स के धुंधले दूर के सिरों को जैसा है वैसा रखें</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>जहाँ विवर्तन स्पाइक शार्पन करने के लिए बहुत धुंधला है, वहाँ उसकी चौड़ाई पहले जैसी रहती है, ताकि लंबे स्पाइक अपने सिरों तक सीधे रहें। स्पाइक का चमकीला भाग सामान्य रूप से शार्पन होता है। रैखिक छवियों के लिए; जब कोई स्पाइक नहीं मिलता, तो कुछ नहीं बदलता।</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>तारे कितने शार्पन होते हैं: 0 = बिल्कुल नहीं, 1 = पूरी तरह। यह मात्रा सीधे नेटवर्क को दी जाती है, इसलिए 0.5 से ऐसा तारा मिलता है जो सचमुच आधा शार्पन हुआ है, दो छवियों का मिश्रण नहीं।</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>नीहारिका और आकाशगंगा का विवरण कितना शार्पन होता है: 0 = बिल्कुल नहीं, 1 = पूरी तरह। यह मात्रा सीधे नेटवर्क को दी जाती है।</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>डीनोइज़ विकल्प:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>सामान्य</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>सामान्य शोर हटाता है। बड़े पैमाने की चमक बिल्कुल वैसी ही रहती है।</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>बैंडिंग</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>केवल वह बैंडिंग हटाता है जो छवि की पूरी पंक्तियों या पूरे स्तंभों में चलती है। शोर स्वयं बना रहता है; उसके लिए "सामान्य" चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>आवृत्ति (सूक्ष्म / स्थूल)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>सूक्ष्म दाने और स्थूल, धब्बेदार शोर अलग-अलग मात्रा में हटाए जाते हैं। स्थूल शोर केवल वहीं हटाया जाता है जहाँ सिग्नल कमज़ोर है।</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>फ़्रेमों के बीच ड्रिफ़्ट से बनी लकीरों (Walking Noise) के लिए। यह सामान्य शोर भी हटाता है।</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Cosmic Clarity 5 डीनोइज़ क्या हटाता है। एक समय में एक ही विकल्प चलता है; दो को मिलाने के लिए, दूसरे विकल्प के साथ इसे फिर से चलाएँ।</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>सूक्ष्म ल्यूमिनेंस (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>सूक्ष्म चमक शोर (दाने) का हटाया जाने वाला अंश: 1 = पूरा।</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>स्थूल ल्यूमिनेंस (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>स्थूल, धब्बेदार चमक शोर का हटाया जाने वाला अंश: 1 = पूरा।</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>सूक्ष्म रंग (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>सूक्ष्म रंग शोर का हटाया जाने वाला अंश: 1 = पूरा। मोनो छवि पर उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>स्थूल रंग (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>स्थूल, धब्बेदार रंग शोर का हटाया जाने वाला अंश: 1 = पूरा। मोनो छवि पर उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>सूक्ष्म / स्थूल विभाजन (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>विवरण का आकार, पिक्सेल में, जहाँ सूक्ष्म शोर समाप्त होता है और स्थूल शोर शुरू होता है। डिफ़ॉल्ट 6 है।</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>स्थूल केवल इस SNR से नीचे:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>बंद (हर जगह)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>स्थूल शोर केवल वहीं हटाया जाता है जहाँ सिग्नल कमज़ोर है: जहाँ स्मूद की गई छवि आकाश से, आकाश के अपने धब्बेदारपन के इतने गुना से कम ऊपर है। नीहारिकाएँ, आकाशगंगाएँ और चमकीले तारों के आसपास के हिस्से अछूते रहते हैं। अधिक = छवि का अधिक हिस्सा। 0 = हर जगह। डिफ़ॉल्ट 3 है।</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>पाए गए चमक शोर का कितना हिस्सा हटाया जाता है: 1 = पूरा, 0 = कुछ नहीं।</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>पाए गए रंग शोर का कितना हिस्सा हटाया जाता है: 1 = पूरा, 0 = कुछ नहीं। मोनो छवि पर उपयोग नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>धूल और डोनट रिमूवर</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>बीटा। जब फ्लैट धूल को पूरी तरह नहीं हटा पाते, तब धूल द्वारा छोड़ी गई छायाएँ (काले धब्बे और डोनट) खोजता है और उन्हें हटा देता है। इसे रैखिक, कैलिब्रेट की गई छवि पर, किसी भी स्ट्रेच से पहले चलाएँ। यह रॉ, बिना कैलिब्रेट किए फ़्रेमों के लिए नहीं है।</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>शक्ति (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>पाई गई धूल का कितना हिस्सा सुधारा जाता है: 1 = पूरा। अगर धुंधला वलय बचा रहे तो इसे बढ़ाएँ, अगर कोई धब्बा बहुत चमकीला निकले तो घटाएँ।</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>सुधार:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>भाग दें (जैसे फ्लैट करता है)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>घटाएँ (गायब प्रकाश वापस जोड़ें)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>भाग दें: छवि को पाई गई धूल से बने एक धूल फ्लैट से भाग दिया जाता है, ताकि धूल के धब्बे के नीचे के तारे और नीहारिका आकाश के समान अनुपात में ऊपर उठें, जैसे असली फ्लैट करता है। घटाएँ: गायब प्रकाश एक चिकनी मात्रा के रूप में वापस जोड़ा जाता है।</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>धूल मानचित्र को नई छवि के रूप में भी खोलें</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>जो पाया गया उसे नई छवि के रूप में दिखाता है, जिसका नाम _dustmap पर समाप्त होता है: मध्य ग्रे = कुछ नहीं, गहरा = धूल की छाया, चमकीला = धूल द्वारा जोड़ा गया प्रकाश।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 छवि को बड़ा करता है और बड़ा करने में खोई तीक्ष्णता वापस लाता है। यह विवरण गढ़ता नहीं है। यह अंडरसैंपल्ड छवियों के लिए सबसे अधिक उपयोगी है, जहाँ तारे केवल एक या दो पिक्सेल चौड़े होते हैं।</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>दाने (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>बड़ी की गई छवि में मूल पिक्सेल से सूक्ष्म कोई दाने नहीं होते, इसलिए उस स्केल पर ली गई छवि के बगल में वह चिकनी दिख सकती है। यह छवि के अपने शोर से मेल खाते नए सूक्ष्म दाने जोड़ता है: 0 = कुछ नहीं, 1 = उतने जितने इस स्केल पर ली गई छवि में होते। दाने जोड़े जाते हैं, पुनर्प्राप्त नहीं किए जाते।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – धूल और डोनट रिमूवर</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14256,6 +14860,18 @@ O गाइड बदलता है, Shift+O उनका अभिविन�
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>हर छवि को इस बॉक्स तक क्रॉप करता है। किसी छवि पर पूर्ववत करने से वह वापस आ जाती है।</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>मार्जिन</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>क्रॉप बॉक्स बनाते या खींचते समय हर मार्जिन का आकार छवि पर दिखाता है। एम्बर रंग का मतलब है कि घुमाए गए बॉक्स का एक कोना उतना छवि से बाहर है; क्रॉप का वह हिस्सा काला आएगा।</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>छवि के इस किनारे से काटे जाने वाले पिक्सेल। क्रॉप बॉक्स बनाते या खींचते समय ये फ़ील्ड उसके साथ बदलते हैं (घुमाए गए बॉक्स के लिए उसके चारों ओर का बिना घुमाव वाला आयत)। मार्जिन लिखने से क्रॉप बॉक्स छवि के साथ सीधा (बिना घुमाव) फिर से बनता है।</translation>
     </message>
   </context>
   <context>
@@ -19018,6 +19634,14 @@ Only affects the HF component</source>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  ({1} दृश्य, {2} फ़ाइलें)</translation>
     </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>{0} खुले व्यू पर लागू किया गया।</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>ADBE चरण पर रोका गया; बाकी छवियाँ अपरिवर्तित रहीं।</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -20552,6 +21176,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>NBExtract खोलने के लिए क्लिक करें, जो इस तरह की रंगीन छवि को हर रेखा के लिए एक छवि में बाँटता है।</translation>
     </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>छवि कॉपी करें</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -21661,6 +22289,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>छवि पर पूर्ववत किए जा सकने वाले एक चरण के रूप में लागू करें। संवाद खुला रहता है और फिर सक्रिय छवि का अनुसरण करता है, ताकि आप वही सेटिंग्स किसी दूसरी छवि पर लागू कर सकें।</translation>
+    </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>लाइव पूर्वावलोकन। पैन के लिए खींचें; ज़ूम के लिए माउस व्हील।</translation>
     </message>
   </context>
   <context>
@@ -22982,6 +23614,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>केवल इन-हाउस Gaia चुना गया है, लेकिन कोई Gaia कैटलॉग इंस्टॉल नहीं है।</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>सफल सॉल्व के बाद, छवि का एक नया दृश्य खोलता है जिसमें कैटलॉग के तारे
+वहाँ घेरे जाते हैं जहाँ समाधान उन्हें रखता है:
+  हरा — 3 px के भीतर एक तारा
+  एम्बर — 8 px के भीतर एक तारा: वहाँ समाधान खिसका हुआ है
+  लाल — कोई तारा नहीं मिला
+
+अच्छा सॉल्व किनारे से किनारे तक हरा होता है। कोनों में इकट्ठा एम्बर ऐसी
+विकृति है जिसे फ़िट ने नहीं पकड़ा, हरे के बीच लाल धब्बा आकाश के सामने
+कुछ है, और हर जगह लाल का मतलब गलत समाधान है।
+
+सक्रिय दृश्य और फ़ाइल मोड।</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>सॉल्व करने के बाद मैच मैप दिखाएँ</translation>
     </message>
   </context>
   <context>
@@ -26006,6 +26667,10 @@ separator between them.</source>
 स्टैक किए गए फ़्रेम, तारीख, कैमरा, ...), किस क्रम में, और
 उनके बीच विभाजक।</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>SASpro में PyTorch का CPU संस्करण है, जो आपके ग्राफ़िक्स कार्ड का उपयोग नहीं कर सकता। SASpro रीस्टार्ट होने पर इसे बदला जाता है: SASpro शुरू होते समय CPU संस्करण हटाया जाता है, फिर GPU संस्करण (लगभग 2.5 GB) पृष्ठभूमि में इंस्टॉल होता है। यह पूरा होने पर SASpro एक बार और रीस्टार्ट करें।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -26867,6 +27532,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>चिपकाने के लिए अभी कुछ नहीं है। पहले एक ओवरले जोड़ें: यहाँ एक छवि लोड करें, टेक्स्ट जोड़ें (टेक्स्ट अनुभाग) या तकनीकी कार्ड चालू करें।</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>किसी ओवरले को खिसकाने के लिए उसे खींचें, या पैन करने के लिए खाली जगह। नीला बिंदु: आकार बदलें और घुमाएं। ओवरले पर राइट-क्लिक: किसी स्थिति पर स्नैप करें। माउस व्हील: ज़ूम।</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>छवि पर: किसी ओवरले को खिसकाने के लिए उसे खींचें (टेक्स्ट: उसका किनारा खींचें; टाइप करने के लिए अंदर क्लिक करें)। आकार बदलने और घुमाने के लिए नीला बिंदु खींचें। किसी ओवरले को कोने, किनारे या केंद्र पर स्नैप करने के लिए उस पर राइट-क्लिक करें। पैन करने के लिए खाली जगह खींचें; ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>ज़ूम (माउस व्हील):</translation>
     </message>
   </context>
   <context>
@@ -36231,6 +36908,176 @@ SNR वेटिंग, दो बार घटाया गया बायस,
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>लाल सब-फ़्रेम चिह्नित हैं। जो सब-फ़्रेम नहीं चाहिए उन्हें चिह्नित करें (F) या हटाएँ, फिर यहाँ क्लिक करें: कुछ भी न चुना हो तो हर बिना चिह्न वाला सब-फ़्रेम वापस जाता है, या भेजने वाले चुनें। भेजे गए हर फ़िल्टर के लिए, भेजे गए सब-फ़्रेम ही स्टैक होते हैं और बाकी Stacking Suite की सूचियों से हट जाते हैं (फ़ाइलें अछूती)। केवल लाल सब-फ़्रेम भेजने पर वे बस जोड़ दिए जाते हैं। फिर स्टैक दोबारा चलाएँ।</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>लाइट्स टैब पर हर समूह की डार्क और फ्लैट पंक्तियाँ कारण दिखाती हैं (आकार, या फ्लैट के लिए फ़िल्टर), और वहाँ किसी समूह को हाथ से मास्टर दिया जा सकता है। किसी समूह को बिना मास्टर के कैलिब्रेट करने और दोबारा न पूछे जाने के लिए, वहाँ कोई नहीं चुनें।</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>उनके बिना जारी रखें</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>ये समूह गायब मास्टर के बिना कैलिब्रेट होते हैं; कॉस्मेटिक सुधार और बाकी चरण फिर भी चलते हैं। लॉग हर फ़्रेम के मास्टर सूचीबद्ध करता है।</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} लाइट समूहों का कोई मेल खाता मास्टर नहीं है: मास्टर लोड हैं, लेकिन कोई भी उनसे मेल नहीं खाता। वे बिना मास्टर के कैलिब्रेट होंगे।</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>शुरू होने से पहले दिखाएँ कि “पूर्ण पाइपलाइन चलाएँ” क्या बनाएगा</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>“पूर्ण पाइपलाइन चलाएँ” शुरू होने से पहले SASpro इसके चरण दिखाता है, हर वह मास्टर जो यह
+स्टैक करेगा उसमें जाने वाले फ़्रेमों सहित, और मास्टर इतने क्यों हैं (हर
+सेट, फ़िल्टर, एक्सपोज़र... के लिए एक), तथा सेटों को एक साथ स्टैक करने के बटन भी।
+
+बंद होने पर: रन तुरंत शुरू हो जाता है। छवि एकीकरण टैब फिर भी दिखाता है
+कि उसकी सूची कितने मास्टर बनाती है।</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>ड्रिज़ल चालू होने पर, हर मास्टर {0} पर ड्रिज़ल करके भी सहेजा जाता है।</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>हर मास्टर की एक ऑटो-क्रॉप की गई प्रति भी बनती है।</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv हर मास्टर का एक डीकन्वोल्व किया गया संस्करण जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>धूमकेतु मोड एक धूमकेतु-संरेखित स्टैक भी बनाता है।</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>स्टार-ट्रेल</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>स्टार-ट्रेल मोड: हर फ़्रेम एक स्टार-ट्रेल छवि में जाता है।</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>कोई मास्टर नहीं</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>डुअल-बैंड विभाजन इन फ़्रेमों से कोई मास्टर नहीं बनाता।</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>मास्टर {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>ये फ़्रेम {1} में से मास्टर {0} के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>ये फ़्रेम सेट {2} में, {1} में से मास्टर {0} के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>मास्टर {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>डुअल-बैंड विभाजन इन फ़्रेमों को प्रति उत्सर्जन रेखा एक मास्टर में स्टैक करता है।</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>1 डार्क फ़्रेम से एक मास्टर डार्क बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>{0} डार्क फ़्रेमों से मास्टर डार्क बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>डार्क टैब पर मौजूद मास्टर डार्क का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>डार्क टैब पर मौजूद {0} मास्टर डार्क का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>कोई डार्क लोड नहीं है: लाइट्स से डार्क नहीं घटाया जाता।</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>1 फ्लैट फ़्रेम से एक मास्टर फ्लैट बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>{0} फ्लैट फ़्रेमों से मास्टर फ्लैट बनाएँ।</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>फ्लैट्स टैब पर मौजूद मास्टर फ्लैट का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>फ्लैट्स टैब पर मौजूद {0} मास्टर फ्लैट का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>कोई फ्लैट लोड नहीं है: लाइट्स पर फ्लैट-फ़ील्डिंग नहीं होती।</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>लाइट को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>सभी {0} लाइट्स को फिर से कैलिब्रेट करें (“पूरी तरह नई शुरुआत” चालू है)।</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>1 लाइट कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>{0} लाइट्स कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>पिछले रन में कैलिब्रेट की गई लाइट का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>पिछले रन में कैलिब्रेट की गई {0} लाइट्स का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>नई लाइट्स ({0}) को कैलिब्रेट करें और पिछले रन में कैलिब्रेट की गई लाइट्स ({1}) का फिर से उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>हर फ़्रेम को एक स्टार-ट्रेल छवि में स्टैक करें (कोई संरेखण नहीं)।</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>{0} सेटों में से प्रत्येक को उसके अपने संदर्भ फ़्रेम से संरेखित करें।</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>हर फ़्रेम को एक संदर्भ फ़्रेम से संरेखित करें।</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>फ़्रेमों को नीचे सूचीबद्ध मास्टर में स्टैक करें।</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40443,6 +41290,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>इस बंडल में जोड़ने के लिए खुली छवियाँ चुनें, फिर उन पर “{0}” चलाता है।</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>बंडल पर ADBE</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE हर छवि से पहले रुक सकता है ताकि आप किसी आकाशगंगा या नीहारिका के चारों ओर बहिष्करण क्षेत्र बना सकें, जहाँ से फिर वह नमूने नहीं लेगा। एक छवि पर बनाए क्षेत्र उसी आकार की अगली छवि पर फिर से दिए जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>हर छवि पर क्षेत्र बनाएँ</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>ADBE चलने से पहले हर छवि दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>बिना रुके चलाएँ</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>बिना बहिष्करण क्षेत्रों के हर छवि पर चलता है।</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>बहिष्करण क्षेत्रों की प्रतीक्षा…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>{0} छवियाँ छोड़ी गईं; वे अपरिवर्तित रहीं।</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>इस फ़ंक्शन बंडल में एक ADBE चरण है।</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>{0} खुली छवियों में ADBE पर रुकने से पहले चले फ़ंक्शन बंडल के चरण बने हुए हैं; संपादन &gt; पूर्ववत करें उन्हें वापस लेता है।</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -41086,6 +41973,10 @@ Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,
     <message>
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>पहले छवि पर धूमकेतु के नाभिक पर क्लिक करें; एक हरा वृत्त स्थान को चिह्नित करता है।</translation>
+    </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>छवि पर धूमकेतु के नाभिक के केंद्र पर बायाँ-क्लिक करें; एक हरा वृत्त स्थान को चिह्नित करता है (खिसकाने के लिए फिर से क्लिक करें), फिर ठीक है पर क्लिक करें। कर्सर पर ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
     </message>
   </context>
   <context>
@@ -43880,6 +44771,30 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>सूचीबद्ध करने के लिए सबसे कम ऊँचाई यहाँ डिग्री में टाइप करें (20), फिर गणना करें पर फिर से क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>अभी</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 दिन</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 दिन</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>दिनांक और समय को चुने गए समय क्षेत्र में आपके स्थल के वर्तमान क्षण पर सेट करता है।</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>दिनांक को आज से 7 दिन बाद पर सेट करता है। समय वही रहता है।</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>दिनांक को आज से 30 दिन बाद पर सेट करता है। समय वही रहता है।</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -45290,6 +46205,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>लंबवत</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>मूल छवि देखने के लिए दबाए रखें (या पूर्वावलोकन में Space दबाए रखें)</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -45679,6 +46598,18 @@ Continue?</source>
     <message>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>SASpro को नए फ़ोल्डर की ओर इंगित करता है और फ़ाइलों को पुराने फ़ोल्डर में अनुपयोगी छोड़ देता है। ब्लाइंड सॉल्विंग के लिए नए फ़ोल्डर में बनी परतें चाहिए।</translation>
+    </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>इन्हें फिर से बनाएँ</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>⚠ से चिह्नित परतों को इस कंप्यूटर पर पहले से मौजूद Gaia कैटलॉग से फिर से बनाता है। कुछ भी डाउनलोड नहीं होता।</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Gaia {1} से बनी परतें: {0}। इंस्टॉल किया गया कैटलॉग अब Gaia {2} है। उन्हें फिर से बनाएँ ताकि ब्लाइंड सॉल्व उसका उपयोग करें।</translation>
     </message>
   </context>
   <context>
@@ -46151,6 +47082,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>100% पर ज़ूम करें (प्रति छवि पिक्सेल एक स्क्रीन पिक्सेल)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>धूमकेतु के नाभिक को चिह्नित करने (हरा वृत्त) के लिए छवि पर उस पर बायाँ-क्लिक करें; फिर तीर कुंजियाँ उसे आधा पिक्सेल खिसकाती हैं। सूची के अन्य फ़्रेम जाँचें। ज़ूम के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>इस फ़्रेम में धूमकेतु के नाभिक को चिह्नित करने के लिए उस पर बायाँ-क्लिक करें; तीर कुंजियाँ चिह्न को आधा पिक्सेल खिसकाती हैं। ज़ूम के लिए माउस व्हील का उपयोग करें।</translation>
     </message>
   </context>
   <context>
@@ -48140,6 +49079,10 @@ RGGB / BGGR / GRBG / GBRG: वह पैटर्न लागू करें, 
       <source>Super resolution</source>
       <translation>सुपर रिज़ॉल्यूशन</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>धूल और डोनट हटाना</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49087,6 +50030,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>उन टाइलों का पिक्सेल में आकार जिन्हें मॉडल एक बार में प्रोसेस करता है। बड़ा = कम सीवन। 1024 डिफ़ॉल्ट है (DirectML के साथ 512, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI मॉडल:</translation>
     </message>
   </context>
   <context>
@@ -52368,6 +53315,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>यह सुझाव छिपाएँ। अगली बार SASpro शुरू होने पर दूसरा सुझाव दिखेगा।</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 कीबोर्ड शॉर्टकट के बारे में जानना चाहते हैं? सहायता मेनू के अंतर्गत पूरी चीट शीट है।</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 सहायता मेनू के अंतर्गत आइकन चीट शीट हर टूलबार आइकन को उसके फ़ंक्शन के साथ एक नज़र में दिखाती है।</translation>
+    </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 छवि तुलना किन्हीं भी दो खुली छवियों को खिसकाए जा सकने वाले विभाजक के साथ दिखाती है — प्रोसेसिंग के बदलावों को परखने के लिए बढ़िया।</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -54064,6 +55023,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>{1} के {0:.0f}" के भीतर कोई स्पेक्ट्रम नहीं मिला। RA/Dec मोड या सीधे source_id आज़माएँ। नोट: G 4 से अधिक चमकीले तारे Gaia DR4 XP लाइब्रेरी में नहीं हैं।</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>ब्राउज़र में डाउनलोड करें</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>अभी भी आवश्यक फ़ाइलों के लिंक:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>फिर से प्रयास करें</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>बाद में</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>कुछ परतें अभी इंस्टॉल किए गए कैटलॉग से पुरानी Gaia रिलीज़ से बनी थीं। उन्हें फिर से बनाने के लिए यह टैब खोलें।</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>इस समूह की फ़ाइल नहीं</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro डाउनलोड सर्वर ({0}) का पता नहीं खोज सका। आपका इंटरनेट कनेक्शन शायद ठीक है: इस कंप्यूटर या नेटवर्क पर कोई चीज़ बस इसी एक खोज को रोक रही है या विफल कर रही है।
+
+ये उपाय आज़माएँ:
+•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। ब्राउज़र अक्सर पते अपने तरीके से खोजते हैं, इसलिए जब SASpro नहीं खोज पाता, तब भी वे काम कर सकते हैं।
+•  VPN, Pi-hole या राउटर फ़िल्टर, या एंटीवायरस की "वेब सुरक्षा" सुविधा बंद करें, फिर "फिर से प्रयास करें" पर क्लिक करें।
+•  इस कंप्यूटर का DNS सर्वर 1.1.1.1 या 8.8.8.8 पर सेट करें।</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>डाउनलोड सर्वर ({0}) से कनेक्शन वहाँ पहुँचने से पहले ही अस्वीकार कर दिया गया। सर्वर खुद चालू है: इस कंप्यूटर या नेटवर्क पर किसी चीज़ ने कनेक्शन ठुकरा दिया।
+
+ये उपाय आज़माएँ:
+•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। अगर आपका ब्राउज़र फ़ाइल डाउनलोड कर लेता है, तो रोक केवल SASpro पर है: अपने फ़ायरवॉल या एंटीवायरस में SASpro को अनुमति दें।
+•  VPN या प्रॉक्सी बंद करें, फिर "फिर से प्रयास करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>डाउनलोड सर्वर ({0}) ने जवाब देना बंद कर दिया। या तो इंटरनेट कनेक्शन टूट गया, या इस कंप्यूटर और सर्वर के बीच कोई चीज़ चुपचाप उसे रोक रही है।
+
+ये उपाय आज़माएँ:
+•  इंटरनेट कनेक्शन जाँचें, फिर "फिर से प्रयास करें" पर क्लिक करें। आंशिक रूप से डाउनलोड हुई फ़ाइल वहीं से आगे बढ़ती है जहाँ वह रुकी थी।
+•  नीचे "ब्राउज़र में डाउनलोड करें" पर क्लिक करें। अगर आपका ब्राउज़र फ़ाइल डाउनलोड कर लेता है, तो अपने फ़ायरवॉल या एंटीवायरस में SASpro को अनुमति दें।
+•  VPN बंद करें, या कोई दूसरा नेटवर्क आज़माएँ, जैसे फ़ोन हॉटस्पॉट।</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>यह कंप्यूटर अभी इंटरनेट तक नहीं पहुँच पा रहा है ({0} पहुँच से बाहर है)। नेटवर्क कनेक्शन जाँचें, फिर "फिर से प्रयास करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>डाउनलोड सर्वर ने एक त्रुटि के साथ जवाब दिया (HTTP {0})। यह समस्या सर्वर की ओर से है, आपकी ओर से नहीं, और आमतौर पर अपने आप ठीक हो जाती है। कुछ देर बाद फिर से प्रयास करें; अगर यह बार-बार हो, तो www.setiastro.com पर SetiAstro को बताएँ।</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>लाइब्रेरी फ़ोल्डर ({0}) में इस फ़ाइल के लिए पर्याप्त खाली जगह नहीं है। कुछ जगह खाली करें, या "स्थान बदलें…" से लाइब्रेरी को अधिक जगह वाली ड्राइव पर ले जाएँ, फिर "फिर से प्रयास करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro लाइब्रेरी फ़ोल्डर ({0}) में नहीं लिख सकता। जाँचें कि ड्राइव जुड़ी हुई है, या "स्थान बदलें…" से ऐसा फ़ोल्डर चुनें जिसमें आप लिख सकें, फिर "फिर से प्रयास करें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>त्रुटि:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>आपका ब्राउज़र {0} डाउनलोड कर रहा है। डाउनलोड पूरा होने पर "आपकी मौजूदा फ़ाइलें उपयोग करें…" पर क्लिक करें और फ़ाइल चुनें: SASpro उसे जाँचता है और लाइब्रेरी में कॉपी करता है।</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro वेब ब्राउज़र नहीं खोल सका, इसलिए इसके बजाय लिंक कॉपी कर दिया गया है। {0} डाउनलोड करने के लिए इसे किसी ब्राउज़र में पेस्ट करें, फिर "आपकी मौजूदा फ़ाइलें उपयोग करें…" पर क्लिक करें और फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>आपका ब्लाइंड सॉल्व इंडेक्स (परतों की संख्या: {0}) Gaia {1} से बना था। क्या इसे अभी इंस्टॉल किए गए Gaia {2} कैटलॉग से फिर से बनाएँ?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>इंडेक्स फिर से बनाएँ</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>"ब्लाइंड सॉल्व इंडेक्स" टैब खोलता है और उन परतों को इस कंप्यूटर पर मौजूद Gaia डेटा से फिर से बनाता है। कुछ भी डाउनलोड नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>यह फ़ाइल उपयोग नहीं की जा सकती</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>प्रॉक्सी:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>इस समूह की बची हुई फ़ाइलें: {0}। "फिर से प्रयास करें" उन्हें डाउनलोड करता है, या हर फ़ाइल को इसी तरह प्राप्त करें: "विवरण दिखाएं" में लिंक दिए गए हैं।</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} उन फ़ाइलों में से नहीं है जो {1} के लिए चाहिए। आवश्यक फ़ाइलें:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>आपके वेब ब्राउज़र में {0} खोलता है। डाउनलोड पूरा होने पर इसे इस बटन से चुनें: आपकी मौजूदा फ़ाइलें उपयोग करें…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} Gaia {1} की है, लेकिन {2} को अब Gaia {3} चाहिए। इसके बजाय नई फ़ाइल डाउनलोड करें।</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} डाउनलोड नहीं हो सकी।</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro डाउनलोड एक प्रॉक्सी ({0}) के ज़रिए भेजता है, जो HTTPS_PROXY वेरिएबल या सिस्टम की प्रॉक्सी सेटिंग्स से सेट है। अगर वह प्रॉक्सी नहीं चल रहा है, तो हर डाउनलोड इसी तरह विफल होता है: सेटिंग हटाएँ या प्रॉक्सी चालू करें, फिर SASpro को दोबारा शुरू करें।</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>इस फ़ाइल के विफल होने से पहले पूरी हुई फ़ाइलें: {1} में से {0}; "फिर से प्रयास करें" उन्हें छोड़ देता है।</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} का उपयोग नहीं किया जा सकता: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -55253,6 +56360,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Gaia Local Library</source>
       <translation>Gaia स्थानीय लाइब्रेरी</translation>
     </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>छवि तुलना</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -55665,6 +56776,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
     <message>
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>दोनों छवियों का प्रदर्शन चमकीला करें। केवल प्रदर्शन; कोई पिक्सेल नहीं बदलता।</translation>
+    </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>लाल रेखा के बाएँ: यह इतिहास संस्करण। दाएँ: वर्तमान छवि।  •  बायाँ-क्लिक + खींचें: रेखा हिलाएँ  •  मध्य-क्लिक + खींचें, या Space दबाकर बायाँ-क्लिक + खींचें: छवि पैन करें  •  माउस व्हील: ज़ूम</translation>
     </message>
   </context>
   <context>
@@ -57039,6 +58154,142 @@ Their source views stay open.</source>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>पहले एक लेयर जोड़ें ("लेयर जोड़ें", या किसी छवि का ⧉ टैब सूची पर खींचें), फिर मास्क छवि के ⧉ टैब को उस लेयर पर Shift+खींचें।</translation>
     </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>लेयर नीचे की चीज़ को ढक देती है। अपारदर्शिता और मास्क तय करते हैं कि लेयर का कितना भाग दिखे।</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>गहरा करता है। लेयर में सफ़ेद कुछ नहीं बदलता; काला परिणाम को काला बना देता है। गहरा करने वाली लेयरों और तारा मास्क लागू करने के लिए।</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>दोनों में से गहरे को रखता है, हर चैनल में अलग से।</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>कम ल्यूमिनेंस वाला पूरा पिक्सेल (तीनों चैनल) रखता है, इसलिए रंग कभी मिश्रित नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>गहरा करता है और कंट्रास्ट जोड़ता है: लेयर जितनी गहरी होगी, नीचे की छवि को उतना ही अधिक जलाएगी। छायाएँ गहरी करता है; जल्दी ही काले पर क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>चमकीला करता है। लेयर में काला कुछ नहीं बदलता; सफ़ेद परिणाम को सफ़ेद बना देता है। कभी क्लिप नहीं होता। केवल-तारे लेयर को तारारहित छवि पर वापस रखने का सामान्य तरीका।</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>दोनों में से चमकीले को रखता है, हर चैनल में अलग से।</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>अधिक ल्यूमिनेंस वाला पूरा पिक्सेल (तीनों चैनल) रखता है, इसलिए रंग कभी मिश्रित नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>प्रबल रूप से चमकीला करता है: लेयर जितनी चमकीली होगी, नीचे की छवि को उतना ही अधिक उठाएगी। जल्दी ही सफ़ेद पर क्लिप हो जाता है; हाइलाइट्स बढ़ाने के लिए।</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>दोनों को जोड़ता है। 1 से ऊपर का कोई भी मान सफ़ेद पर क्लिप हो जाता है; Relativistic Addition इससे बचाता है।</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>दोनों को बिना क्लिप किए जोड़ता है: योग 1 के निकट पहुँचता है पर कभी उससे आगे नहीं जाता। कोर को फटने दिए बिना ऊपर से Hα या अन्य सिग्नल जोड़ने के लिए।</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>कंट्रास्ट जोड़ता है, नीचे की छवि द्वारा नियंत्रित: उसके गहरे आधे भाग पर Multiply और चमकीले आधे भाग पर Screen लागू होता है। मध्य-ग्रे लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>एक नरम Overlay: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। बनावट और कंट्रास्ट लेयरों के लिए।</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, पर नीचे की छवि के बजाय लेयर द्वारा नियंत्रित: लेयर के गहरे आधे भाग से Multiply और चमकीले आधे भाग से Screen होता है। मध्य-ग्रे लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>लेयर के गहरे भाग नीचे के अधिक चमकीले पिक्सेल की जगह ले लेते हैं, चमकीले भाग अधिक गहरे पिक्सेल की जगह, और मध्य-ग्रे कुछ नहीं बदलता। छाया या हाइलाइट के चयनात्मक प्रतिस्थापन के लिए।</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>दोनों के बीच कितना अंतर है; जहाँ वे मेल खाते हैं वहाँ काला होता है। संरेखण जाँचने और ग्रेडिएंट उजागर करने के लिए।</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Difference की तरह, पर छोटे अंतर काले की ओर डूब जाते हैं और बड़े अंतर उभरकर दिखते हैं।</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>एक नरम, कम कंट्रास्ट वाला Difference। काली लेयर कुछ नहीं बदलती; सफ़ेद लेयर अपने नीचे की छवि को उलट देती है।</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>जहाँ दोनों का योग 1 होता है वहाँ सफ़ेद, और योग 1 से जितना दूर हो उतना गहरा। काली लेयर कुछ नहीं बदलती।</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>लेयर को घटाता है; 0 से नीचे का कोई भी मान काले पर क्लिप हो जाता है। योगात्मक ग्रेडिएंट या पेडस्टल हटाने के लिए।</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>लेयर से भाग देता है; 1 से ऊपर का कोई भी मान सफ़ेद पर क्लिप हो जाता है। फ़्लैट-फ़ील्डिंग और असमान रोशनी ठीक करने के लिए।</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>अंतर, मध्य-ग्रे पर केंद्रित: दिखाता है कि लेयर क्या घटाती है। किसी ग्रेडिएंट को जाँचने के लिए मैप के रूप में बाहर निकालने हेतु।</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>लेयर को मध्य-ग्रे के आसपास जोड़ता है, जो Grain Extract को पूर्ववत करता है। निकाली गई लेयर को वापस रखने के लिए।</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>दोनों का औसत। 100 % अपारदर्शिता पर यह 50 % पर Normal के समान है।</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>गुणनफल का वर्गमूल: Multiply और Average के बीच, और जहाँ भी कोई एक काला हो वहाँ काला।</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>नीचे का रंग रखता है और इस लेयर का ल्यूमिनेंस लेता है: a का हर चैनल, p से उठाकर, एक ही कारक से स्केल किया जाता है, ताकि पिक्सेल का ल्यूमिनेंस लेयर का हो जाए। LRGB के लिए: रंगीन छवि पर अधिक तीखा L रखें।</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>नीचे का ल्यूमिनेंस रखता है और इस लेयर का रंग लेता है: लेयर को नीचे की छवि के ल्यूमिनेंस पर स्केल किया जाता है। मोनो छवि को रंगने के लिए।</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>नीचे की चमक के अनुसार मिलाता है: गहरे भाग नीचे की छवि रखते हैं, चमकीले भाग लेयर लेते हैं, और केंद्र (c) पर सहज S-आकार का बदलाव होता है; शक्ति (k) तय करती है कि बदलाव कितना तीखा हो। फूले हुए तारा कोर के ऊपर छोटे एक्सपोज़र के तारा कोर रखने के लिए।</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = इस लेयर के नीचे की छवि, s = यह लेयर, हर चैनल 0 से 1 तक। Y = ल्यूमिनेंस, ε = 0.000001, clip परिणाम को 0 और 1 के बीच रखता है।</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>सहायता पेज को इस ब्लेंड मोड पर खोलें: इसका समीकरण और यह क्या करता है। जब तक वह पेज खुला रहता है, वह आपके चुने गए मोड का अनुसरण करता है।</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>किसी मोड का समीकरण देखने के लिए खुली सूची में उस पर माउस रखें; ƒx चयनित मोड को सहायता पेज में खोलता है।</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Multiply से अधिक गहरा करता है: दोनों को जोड़कर 1 घटाता है। लेयर में सफ़ेद कुछ नहीं बदलता; 0 से नीचे का कोई भी मान काले पर क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>लेयर के गहरे आधे भाग पर Color Burn और चमकीले आधे भाग पर Color Dodge लागू होता है: कंट्रास्ट में तेज़ बढ़ोतरी। मध्य-ग्रे लेयर कुछ नहीं बदलती; दोनों सिरों पर जल्दी ही क्लिप हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>मध्य-ग्रे से लेयर की दूरी का दोगुना जोड़ता है: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। प्रबल प्रभाव; दोनों सिरों पर क्लिप होता है।</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -57169,6 +58420,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>लेयर की ऊँचाई उसके मूल आकार के प्रतिशत के रूप में (100% = अपरिवर्तित)।</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>आधार छवि देखने के लिए पूर्वावलोकन में Space दबाए रखें।</translation>
     </message>
   </context>
   <context>
@@ -62022,6 +63277,68 @@ Leave it empty for no filter.</source>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>{0} मोज़ेक तैयार, हर फ़िल्टर का एक ({1}) — {2}×{3}, सभी एक ही कैनवास पर</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>बनते हुए देखें</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>दाईं ओर के मानचित्र पर हर पैनल को मोज़ेक में जुड़ते हुए दिखाता है, जैसे-जैसे
+वह रखा और ब्लेंड किया जाता है, ताकि आप मोज़ेक को आकार लेते देख सकें।
+हर पैनल पर लगभग आधा सेकंड बढ़ता है। बंद: मोज़ेक पूरा होने पर
+मानचित्र उसे दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>बनाया जा रहा है: पैनल {0}/{1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;बनाया जा रहा है…&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>रोकें</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>टूटा हुआ प्लेट समाधान: {0}। बनाते समय इसे फिर से सॉल्व करने का विकल्प दिया जाता है।</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ टूटा हुआ</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>इसके विरूपण पद पिक्सेलों को {0:.0f} px (आकाश पर {1:.0f}′) तक खिसकाते हैं, जो किसी भी लेंस द्वारा फ़्रेम में लाए गए मोड़ से कहीं अधिक है</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>इसके विरूपण पद फ़्रेम को तह कर देते हैं: इसके भीतर के {1} में से {0} बिंदु वापस मैप नहीं किए जा सकते</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>इन पैनलों का प्लेट समाधान टूटा हुआ है। न "सटीक" और न ही "तेज़" प्लेसमेंट उन्हें सही जगह पर रख सकता है:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>टूटा हुआ प्लेट समाधान</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>फिर से सॉल्व करें और बनाएँ</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>उन पैनलों को उनके अपने तारों से फिर से प्लेट-सॉल्व करता है, फिर बनाता है।</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>नहीं बनाया गया: एक पैनल का प्लेट समाधान टूटा हुआ है।</translation>
     </message>
   </context>
   <context>
@@ -68807,6 +70124,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>हर फ़िल्टर के लिए, उसके अपने Q के साथ, पूर्ण रिज़ॉल्यूशन पर घटाव चलाएँ और परिणामों को नई छवियों के रूप में खोलें।</translation>
     </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>माउस व्हील: ज़ूम। खींचें: पैन।</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69431,6 +70752,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>हर समूह को कम से कम दो मेल खाते फ़्रेम चाहिए (समान फ़िल्टर, एक्सपोज़र और आकार)। फ़ाइलें जोड़ें… या फ़ोल्डर जोड़ें… पर क्लिक करें, या इस विंडो पर और फ़्रेम छोड़ें।</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>फ़्रेमों को फ़िल्टर, एक्सपोज़र, आकार और बिनिंग के आधार पर समूहित किया जाता है; हर समूह एक छवि बनता है। हर समूह के नीचे वह डार्क और फ्लैट चुनें जो वह उपयोग करेगा। कई पंक्तियाँ चुनने के लिए Ctrl+क्लिक या Shift+क्लिक करें। चयन पर राइट-क्लिक करके उसका फ़िल्टर या एक्सपोज़र हाथ से सेट करें।</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>हाथ से सेट किए गए फ़िल्टर या एक्सपोज़र वाले फ़्रेम: {0}। फ़ाइलें नहीं बदली जातीं।</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>हाथ से सेट किया गया; फ़ाइल में {0} है।</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>हाथ से सेट किया गया; फ़ाइल में कोई एक्सपोज़र नहीं है।</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>फ़िल्टर सेट करें</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>अन्य…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>एक्सपोज़र सेट करें</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>फ़ाइल का फ़िल्टर और एक्सपोज़र उपयोग करें</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>चयनित फ़्रेमों के लिए फ़िल्टर:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>चयनित फ़्रेमों के लिए एक्सपोज़र, सेकंड में:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>तैयार। फ़्रेमों पर राइट-क्लिक करके उनका फ़िल्टर या एक्सपोज़र हाथ से सेट करें।</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>फ़्रेमों पर राइट-क्लिक करके उनका फ़िल्टर या एक्सपोज़र हाथ से सेट करें।</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -69525,6 +70894,12 @@ Tip: if it is a license problem, open the Licenses / Activation tab in RC-Astro 
     <message>
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>rc-astro प्रोग्राम सेट नहीं किया गया है। स्मार्ट टूल्स &gt; RC-Astro टूल्स खोलें, ब्राउज़ करें… पर क्लिक करें और rc-astro चुनें (Windows पर rc-astro.exe)।</translation>
+    </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>सक्रिय मास्क लागू करने में विफल:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70470,6 +71845,18 @@ No: the image goes to StarNet as it is.</source>
       <source>Select rc-astro Executable</source>
       <translation>rc-astro एक्ज़ीक्यूटेबल चुनें</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>एक टूल चुनें:
+• SyQon Starless को एक SyQon मॉडल या SyQon का स्टैंडअलोन प्रोग्राम चाहिए (दोनों उसकी विंडो से सेट होते हैं)।
+• StarNet को अलग StarNet प्रोग्राम चाहिए।
+• CosmicClarity Dark Star SASpro के अपने AI मॉडल का उपयोग करता है। यह Cosmic Clarity का एक मोड भी है।
+• StarXTerminator को RC-Astro का rc-astro प्रोग्राम चाहिए, और यह RC-Astro टूल्स को StarXTerminator टैब पर खोलता है।</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -70739,6 +72126,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>हर तरफ़ जोड़े गए मिरर बॉर्डर की चौड़ाई, पिक्सेल में। बड़ा धीमा है।</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Cosmic Clarity 5 (AI5) मॉडल का उपयोग करें</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Cosmic Clarity 5 मॉडलों के साथ Dark Star चलाता है। इस कंप्यूटर पर AI5 लाइसेंस और मॉडल आवश्यक हैं। AI5 अपना टाइल आकार स्वयं तय करता है, इसलिए "स्ट्राइड" उपयोग नहीं होता।</translation>
     </message>
   </context>
   <context>
@@ -75669,6 +77064,264 @@ SSSC, SetiAstro Suite Pro का हिस्सा है &amp;mdash; www.setia
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>इस फ़िल्टर और कैमरा संयोजन के हर सहेजे गए समाधान को हमेशा के लिए हटा देता है।</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;SSSC क्या है?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) SetiAstro का अगली पीढ़ी का
+अनुभवजन्य रंग कैलिब्रेशन है, जो सीधे उस फ़ोटोमेट्रिक कैलिब्रेशन पाइपलाइन से लिया गया है
+जिसे Gaia अंतरिक्ष मिशन आंतरिक रूप से उपयोग करता है (Riello et al. 2021)। वही गणितीय
+ढाँचा जिससे Gaia एक अरब तारों को स्व-कैलिब्रेट करता है, यहाँ आपकी छवि को कैलिब्रेट करने के लिए
+लागू किया जाता है &amp;mdash; संदर्भ मानक के रूप में Gaia के अपने XP तारकीय स्पेक्ट्रा का उपयोग करके।
+&lt;/p&gt;
+&lt;p&gt;
+पारंपरिक कैलिब्रेशन टूल्स को इनपुट के रूप में &lt;b&gt;सेंसर QE कर्व&lt;/b&gt; चाहिए। समस्या यह है
+कि अधिकांश प्रकाशित QE कर्व प्रचार सामग्री होते हैं &amp;mdash; कमरे के तापमान पर
+खुले डाई पर मापे गए, जो अक्सर आपके विशिष्ट सेंसर बैच की स्वतंत्र रूप से सत्यापित
+प्रतिक्रिया के बजाय सर्वोत्तम-स्थिति नमूना दर्शाते हैं। उन्हें आपकी AR कोटिंग, आपकी
+ऑप्टिकल ट्रेन, आपके वायुमंडल या आपकी इलेक्ट्रॉनिक्स श्रृंखला की कोई जानकारी नहीं होती। आप जो कर्व लागू करते हैं वह शायद ही कभी
+वह कर्व होता है जो व्यवहार में आपके कैमरे का वास्तव में होता है।
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC QE कर्व को पूरी तरह छोड़ देता है।&lt;/b&gt; इसके बजाय, यह वास्तविक प्रभावी
+सिस्टम थ्रूपुट R(&amp;lambda;) को सीधे आपके छवि डेटा से हल करता है, Gaia XP तारकीय
+स्पेक्ट्रा को कैलिब्रेशन संदर्भ के रूप में उपयोग करके। कोई धारणा नहीं। कोई डेटाशीट नहीं। केवल आपका वास्तविक सिस्टम,
+आपके फ़ील्ड के तारों से अनुभवजन्य रूप से मापा गया।
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;यह कैसे काम करता है?&lt;/h2&gt;
+&lt;p&gt;
+प्रत्येक कैलिब्रेटर तारे के लिए, Gaia ने ~330&amp;ndash;1050&amp;nbsp;nm तक एक सतत फ्लक्स स्पेक्ट्रम
+~2.5&amp;nbsp;nm रिज़ॉल्यूशन पर मापा है। SSSC उन स्पेक्ट्रा को आपके फ़िल्टर संप्रेषण
+कर्व्स के माध्यम से एकीकृत करता है और वह R(&amp;lambda;) हल करता है जो Gaia के
+अनुमान और आपके कैमरे के वास्तविक माप के अंतर को सबसे अच्छी तरह समझाता है। मूल समीकरण है:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) वह सब कुछ समाहित करता है जो डेटाशीट आपको नहीं बता सकती: संचालन तापमान पर
+वास्तविक सेंसर QE, दर्पण और लेंस थ्रूपुट, AR कोटिंग, फ़ील्ड फ़्लैटनर,
+और वायुमंडलीय विलोपन। फ़िल्टर संप्रेषण कर्व इनपुट के रूप में बने रहते हैं &amp;mdash;
+निर्माता इनके लिए विश्वसनीय इंटरफ़ेरोमेट्रिक माप प्रकाशित करते हैं।
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;बूटस्ट्रैप चरण&lt;/h2&gt;
+&lt;p&gt;
+जैसे-जैसे अधिक कैलिब्रेटर तारे उपलब्ध होते हैं, समाधान की गुणवत्ता स्वतः बेहतर होती है।
+SSSC आपके फ़ील्ड द्वारा समर्थित उच्चतम चरण चुनता है:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;चरण 1 (&amp;lt;50 तारे):&lt;/span&gt;
+      स्केलर प्रति-चैनल गेन k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;।
+      यह पारंपरिक स्केलर SPCC के बराबर है &amp;mdash; प्रति चैनल एक एकल श्वेत-संतुलन
+      सुधार। हमेशा आधार रेखा के रूप में चलता है।&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;चरण 2 (50&amp;ndash;200 तारे):&lt;/span&gt;
+      प्रत्येक बैंड के भीतर रंग-निर्भर गेन, ढलान, एफ़ाइन या द्विघात के रूप में फ़िट,
+      इस पर निर्भर कि आपके डेटा का सबसे अच्छा वर्णन कौन करता है। प्रत्येक फ़िल्टर पासबैंड के भीतर
+      प्रमुख तरंगदैर्ध्य निर्भरता को पकड़ता है। SASpro के बहुपद
+      SPCC फ़िट के तुलनीय, जो अधिकांश सामान्य तारा क्षेत्रों पर पहले से ही पारंपरिक स्केलर SPCC गुणवत्ता से
+      बेहतर है &amp;mdash; और SSSC यह बिना किसी QE कर्व धारणा के प्राप्त करता है।&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;चरण 3 (200+ तारे, B&amp;minus;V विस्तार &amp;ge; 1.5):&lt;/span&gt;
+      पीसवाइज़-लीनियर नियंत्रण बिंदुओं पर एक सटीक लीस्ट-स्क्वेयर फ़िट से प्रति चैनल पूर्ण R(&amp;lambda;) आकार हल किया जाता है। गर्म नीले तारे प्रत्येक फ़िल्टर के नीले किनारे को सीमित करते हैं; ठंडे लाल तारे लाल किनारे को सीमित करते हैं। हर रन का समाधान सत्र इतिहास में सहेजा जाता है, जिसे बहु-रात्रि चरण 4 संयोजित करेगा।&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;चरण 4 (भविष्य &amp;mdash; बहु-रात्रि):&lt;/span&gt;
+      वायुमंडल/हार्डवेयर डीकोरिलेशन। अलग-अलग एयरमास पर कई रातों में
+      इमेजिंग करके, R(&amp;lambda;) एक स्थिर हार्डवेयर घटक और एक परिवर्तनशील
+      वायुमंडलीय घटक में अलग हो जाता है। अभिसरण के बाद, आपका अनुभवजन्य रूप से मापा गया QE कर्व
+      स्थायी रूप से लॉक हो जाता है &amp;mdash; कैलिब्रेशन चरण 3+ सटीकता के साथ चरण 2 की गति पर लौट आता है,
+      निर्माता के अनुमान के बजाय आपके वास्तविक कर्व का उपयोग करके।&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Gaia XP स्पेक्ट्रा के साथ SSSC आज क्या कर सकता है?&lt;/h2&gt;
+&lt;p&gt;
+SASpro की Gaia DR4 स्पेक्ट्रल लाइब्रेरी में G&amp;nbsp;4 से G&amp;nbsp;17 तक के लगभग
+15.5 करोड़ तारों के फ्लक्स-कैलिब्रेटेड XP स्पेक्ट्रा हैं। पहले DR3 से इंस्टॉल की गई लाइब्रेरी में
+G&amp;nbsp;15 तक के लगभग 3.4 करोड़ तारे हैं; एक सामान्य वाइड-फ़ील्ड छवि
+(0.5&amp;ndash;2&amp;deg; FOV) पर उससे ही 200&amp;ndash;600 कैलिब्रेटर तारे मिल जाते हैं,
+जो अधिकांश फ़ील्ड के लिए आराम से चरण 3 के दायरे में है।
+&lt;/p&gt;
+&lt;p&gt;
+वास्तविक डेटा पर परीक्षण में, SSSC के तारकीय रंग किसी भी QE कर्व के बिना एक पूर्ण स्पेक्ट्रोफ़ोटोमेट्रिक मानक से 1&amp;ndash;2&amp;nbsp;% के भीतर मेल खाते हैं। चलाए गए हर चरण का अवशिष्ट RMS हर रन पर कैलिब्रेशन गुणवत्ता वॉटरफ़ॉल पैनल में दिखाया जाता है।
+&lt;/p&gt;
+&lt;p class="note"&gt;
+सुझाव: एक ही रिग से कई रातों में ली गई छवियों पर SSSC चलाएँ। हर रन का R(&amp;lambda;) सत्र इतिहास में सहेजा जाता है, जो बहु-रात्रि चरण 4 के लिए तैयार रहता है। कैमरा&amp;nbsp;/&amp;nbsp;रिग लेबल फ़ील्ड इतिहास को प्रति सेंसर अलग करता है ताकि अलग-अलग इमेजिंग ट्रेनों के बीच समाधान आपस में न मिलें।
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Gaia DR4 क्या बदलता है?&lt;/h2&gt;
+&lt;p&gt;
+DR4 लाइब्रेरी DR3 से दो मैग्निट्यूड अधिक गहराई तक पहुँचती है, और उसमें लगभग
+&lt;b&gt;4.5 गुना अधिक स्पेक्ट्रा&lt;/b&gt; हैं। अधिकांश फ़ील्ड में इसका अर्थ है:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;जो फ़ील्ड DR3 के साथ केवल चरण 2 तक पहुँचते थे, उन्हें अब चरण 3 तक पहुँचना चाहिए&lt;/li&gt;
+  &lt;li&gt;16+ नियंत्रण बिंदुओं वाला चरण 3 बेहतर ढंग से सीमित होता है&lt;/li&gt;
+  &lt;li&gt;चरण 4 वायुमंडल डीकोरिलेशन (जो अभी आना बाकी है) को प्रति सत्र इतने तारे मिलते हैं कि
+      R(&amp;lambda;) के एयरमास-निर्भर घटक को हल किया जा सके&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+चरण 4 का अंतिम लक्ष्य: बहु-रात्रि डेटा से आपका हार्डवेयर R(&amp;lambda;) अभिसरित हो जाने पर,
+इसे स्थायी रूप से आपके सत्र कैश में सहेजा जाता है। हर बाद का कैलिब्रेशन
+रन उस कर्व को ज्ञात इनपुट के रूप में लोड करता है &amp;mdash; किसी सॉल्वर की आवश्यकता नहीं, चरण 2 की गति,
+अनुभवजन्य रूप से सही सटीकता। कर्व स्वयं को बनाए भी रखता है: दर्पण ऑक्सीकरण,
+सेंसर का पुराना होना, फ़िल्टर परिवर्तन सभी R(&amp;lambda;) में ड्रिफ़्ट के रूप में दिखते हैं और अपडेट शुरू करते हैं।
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;संदर्भ&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; वह कैलिब्रेशन पाइपलाइन जिसकी SSSC प्रतिकृति बनाता है&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC, SetiAstro Suite Pro का हिस्सा है &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -75904,6 +77557,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>पहले और बाद की तुलना करने के लिए पूर्वावलोकन पर पीली रेखा खींचें। व्हील ज़ूम करता है, खींचने से पैन होता है, डबल-क्लिक फिट करता है।</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>यह छवि मोनो है, इसलिए इसमें समायोजित करने के लिए कोई रंग नहीं है। SatChroma रंगीन (RGB) छवियों पर काम करता है।</translation>
     </message>
   </context>
   <context>
@@ -76492,6 +78149,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>ये स्क्रिप्ट मेनू में Samples के अंतर्गत हैं।</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -77685,6 +79346,14 @@ Thank you for being part of this journey. Clear skies.</source>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>यह अनुस्मारक हमेशा के लिए बंद करें। सहायता &gt; स्वागत और सेटअप में फिर भी हर चरण मौजूद है।</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>आपके ग्राफ़िक्स कार्ड पर स्विच करने के लिए तैयार</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>SASpro रीस्टार्ट करें। SASpro शुरू होते समय PyTorch का CPU संस्करण हटाया जाता है, फिर GPU संस्करण (लगभग 2.5 GB) पृष्ठभूमि में इंस्टॉल होता है।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -77775,6 +79444,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>सुझाव: डेस्कटॉप शॉर्टकट बनाने के लिए किसी टूलबार बटन या टूल विंडो के ग्रिप को यहाँ खींचें</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>क्लिपबोर्ड से पेस्ट करें</translation>
     </message>
   </context>
   <context>
@@ -84514,6 +86187,54 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <source>These files could not be read:</source>
       <translation>ये फ़ाइलें पढ़ी नहीं जा सकीं:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>चंद्रमा के संदर्भ मानचित्र लोड हो रहे हैं</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>चंद्रमा के संदर्भ मानचित्र डाउनलोड हो रहे हैं</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>चंद्रमा के संदर्भ मानचित्र लोड नहीं हो सके ({0}), इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>एंकर के पैमाने पर यह बहुत बड़ी होगी, या इसमें कुछ नहीं दिखता</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>सीम मापे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>टाइलें पुनः प्रक्षेपित की जा रही हैं</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Lunar Solver से टाइलें सॉल्व की जा रही हैं</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Lunar Solver से टाइलें सॉल्व की जा रही हैं (दूसरा प्रयास)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver कोई भी टाइल सॉल्व नहीं कर सका, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>बिना सॉल्व हुई टाइलें ओवरलैप से फ़िट की जा रही हैं</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>दो से कम टाइलें लूनर सॉल्व करके फ़िट की जा सकीं, इसलिए टाइलें केवल उनके ओवरलैप से मिलाई गईं।</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>फ़िट की गई किसी टाइल के साथ कोई विश्वसनीय ओवरलैप नहीं</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -84968,6 +86689,78 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Keep This Mosaic</source>
       <translation>यह मोज़ेक रखें</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>ओवरलैप से बनाया गया</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>कुछ टाइलें घूमी हुई हैं</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>दो से कम टाइलें एक साथ रखी जा सकीं, इसलिए कोई मोज़ेक नहीं बना।</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>ये टाइलें एंकर (पहली टिक की गई टाइल) के सापेक्ष घूमी हुई हैं। “घूर्णन हल करें” बंद होने पर इन्हें बिना घुमाए ही चिपकाया जा सकता था, जो गलत होता, इसलिए इन्हें बाहर रखा गया:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर एक नए व्यू में मोज़ेक फिर से बनाता है।</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>“घूर्णन हल करें” चालू करता है, जो घूमी हुई टाइलों को रखता है, फिर मोज़ेक फिर से बनाता है।</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>घूर्णन हल करें चालू करें और फिर से बनाएं</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>बनते हुए देखें</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>हर टाइल को ब्लेंड किए जाते समय टाइल लेआउट पैनल में मोज़ेक में जुड़ते हुए दिखाता है, ताकि आप मोज़ेक को आकार लेते देख सकें। हर टाइल पर लगभग आधा सेकंड बढ़ता है। बंद: मोज़ेक पूरा होने पर पैनल टाइल लेआउट दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>लूनर सॉल्व और फ़िट (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>केवल चंद्रमा के लिए। यह Mosaic Master के प्लेट सॉल्विंग की तरह काम करता है: Lunar Solver हर टाइल को चंद्रमा की अपनी सतह के आधार पर सॉल्व करता है, टाइलें अपने समाधानों से एक साथ फ़िट की जाती हैं, फिर ओवरलैप सीम को बारीकी से ठीक करते हैं। घुमाई गई, दर्पण-प्रतिबिंबित, दूसरे पैमाने की, दूसरी रात की, या किसी और टाइल से ओवरलैप न करने वाली टाइलें भी सही जगह पर फ़िट होती हैं। जिस टाइल को Lunar Solver सॉल्व नहीं कर पाता, उसे उसके ओवरलैप से किसी सॉल्व हुई टाइल पर फ़िट किया जाता है। फ़ाइल में कैप्चर समय न होने पर सॉल्व करने में प्रति टाइल लगभग 15 सेकंड लगते हैं; समय होने पर Lunar Solver का अवलोकन स्थल भी उपयोग होता है। किसी छवि के साथ पहले से सहेजा गया लूनर समाधान दोबारा उपयोग किया जाता है।</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>मोज़ेक खुल गया। लूनर सॉल्व हुईं: {0}; ओवरलैप से फ़िट हुईं: {1}।</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>मोज़ेक खुल गया: सभी {0} टाइलें लूनर सॉल्व करके फ़िट की गईं।</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>कुछ टाइलें फ़िट नहीं की जा सकीं</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>ये टाइलें लूनर सॉल्व से फ़िट नहीं की जा सकीं, और कोई ओवरलैप इन्हें किसी फ़िट की गई टाइल से नहीं जोड़ता था, इसलिए इन्हें मोज़ेक से बाहर रखा गया:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>“लूनर सॉल्व और फ़िट” बंद कर दिया जाता है: यह इन टाइलों को फ़िट नहीं कर सका।</translation>
     </message>
   </context>
   <context>
@@ -87003,6 +88796,14 @@ AxiomV3 के लिए उपलब्ध नहीं (वह मॉडल �
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>जब कोई टूल चलता है, तो विंडो के निचले दाएं कोने में एक छोटा कंसोल दिखाएं कि वह क्या कर रहा है और उसने कौन से मान गणना किए, और टूल समाप्त होने पर उसे छुपाएं। यह पैनल खुला रहने पर, पंक्तियाँ इसके बजाय यहाँ दिखाई देती हैं। किसी त्रुटि के बाद कंसोल तब तक खुला रहता है जब तक आप उसे बंद न करें।</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>प्रोग्राम आउटपुट</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>काम करते समय SASpro जो कुछ भी प्रिंट करता है: प्रगति, मापे गए मान, चेतावनियाँ। केवल वे संदेश देखने के लिए इसका चयन हटाएँ जो टूल चलते समय दिखाते हैं, जैसे Console / Status पैनल उन्हें दिखाता था।</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -87236,6 +89037,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>पूरी छवि को प्रीव्यू में फ़िट करें</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें। ज़ूम करने के लिए माउस व्हील का उपयोग करें।</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -87408,6 +89213,10 @@ Nothing is clipped; white stays white.</source>
     <message>
       <source>tile {0}</source>
       <translation>टाइल {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>बनाया जा रहा है — टाइल {0}/{1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -88831,6 +90640,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>पृष्ठभूमि में पूरी छवि पर WaveScale Dark Enhancer चलाएं और परिणाम ऊपर दिखाएं। पूर्वावलोकन बनने के बाद दस्तावेज़ पर लागू करें उपलब्ध होता है।</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -89017,6 +90830,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>वर्तमान मात्रा पर पूर्वावलोकन को छवि में एक पूर्ववत करने योग्य चरण के रूप में लिखें और बंद करें। पहले पूर्वावलोकन पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>पैन करने के लिए खींचें; ज़ूम करने के लिए माउस व्हील।</translation>
     </message>
   </context>
   <context>
@@ -91871,6 +93688,90 @@ V1: Original correction model.</source>
       <translation>V2: अपडेट किए गए वेट्स, बेहतर सुधार गुणवत्ता (अनुशंसित)।
 V1: मूल सुधार मॉडल।</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI मॉडल:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>विवर्तन स्पाइक्स के धुंधले दूर के सिरों को जैसा है वैसा रखें</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>डीनोइज़ विकल्प:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>सूक्ष्म / स्थूल विभाजन (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>धूल मानचित्र को नई छवि के रूप में भी खोलें</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), या dust (धूल और डोनट रिमूवर, केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 मुफ़्त Cosmic Clarity है। AI5, Cosmic Clarity 5 है; इसके लिए उस कंप्यूटर पर इसका लाइसेंस और मॉडल होने चाहिए जिस पर शॉर्टकट चलता है।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: जहाँ विवर्तन स्पाइक शार्पन करने के लिए बहुत धुंधला है, वहाँ उसकी चौड़ाई पहले जैसी रहती है, ताकि लंबे स्पाइक अपने सिरों तक सीधे रहें।</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: सामान्य शोर। banding: केवल पूरी पंक्तियों या स्तंभों में चलने वाली बैंडिंग। freq: सूक्ष्म और स्थूल शोर अलग-अलग मात्रा में। walking: Walking Noise, और सामान्य शोर भी। एक समय में एक ही विकल्प चलता है।</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>सूक्ष्म ल्यूमिनेंस (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>स्थूल ल्यूमिनेंस (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>सूक्ष्म रंग (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>स्थूल रंग (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>स्थूल केवल इस SNR से नीचे (0 = हर जगह):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>धूल शक्ति (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>पाई गई धूल का कितना हिस्सा सुधारा जाता है: 1 = पूरा।</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>धूल सुधार:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: छवि को पाई गई धूल से बने एक धूल फ्लैट से भाग दिया जाता है, जैसे असली फ्लैट करता है। subtract: गायब प्रकाश एक चिकनी मात्रा के रूप में वापस जोड़ा जाता है।</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>सुपर-रेज़ दाने (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>बड़ी की गई छवि के लिए नए सूक्ष्म दाने, छवि के अपने शोर से मेल खाते: 0 = कुछ नहीं, 1 = उतने जितने इस स्केल पर ली गई छवि में होते। ये जोड़े जाते हैं, पुनर्प्राप्त नहीं किए जाते।</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -92185,6 +94086,20 @@ The first checked item becomes the Primary HDU.</source>
     <message>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] फ़्रेम {1}/{2}</translation>
+    </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>{0} से लिखा जा रहा है</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>लिखने के लिए वीडियो फ़ाइल नहीं खोली जा सकी:
+{0}
+
+सुझाव: FFmpeg इंस्टॉल करें या `pip install imageio[ffmpeg]` चलाएँ।</translation>
     </message>
   </context>
   <context>
@@ -92747,6 +94662,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>यह परत अपने नीचे की परतों के साथ कैसे मिलती है। Screen तारों के लिए उपयुक्त है; Overlay या Soft Light मध्य परत के लिए। नीचे की अस्पष्टता परिणाम को नीचे की परतों की ओर वापस फीका करती है।</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>तारों के केंद्र स्थिर करें (झिलमिलाहट घटाएँ)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>तारों के केंद्रों को थोड़ा नरम करता है, उन्हें 2× पर रेंडर करता है और फिर क्षेत्र-औसत से छोटा करता है। उप-पिक्सेल तारों की बाइलीनियर रीसैंपलिंग से होने वाली फ़्रेम-दर-फ़्रेम झिलमिलाहट घटाता है। तारे थोड़े नरम होंगे; अधिक तीखे पर ज़्यादा झिलमिलाते तारों के लिए इसे अनचेक करें।</translation>
     </message>
   </context>
   <context>
@@ -93996,6 +95919,14 @@ RC-Astro इनमें से केवल एक सेट स्वीका
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>डिस्क स्थान खाली करने के लिए इस परत की फ़ाइल हटाएँ। आप इसे कभी भी फिर से बना सकते हैं।</translation>
     </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  फिर से बन गई, लेकिन पुरानी परत फ़ाइल अभी भी उपयोग में है, इसलिए ब्लाइंड सॉल्व फ़िलहाल उसी का उपयोग करते रहेंगे। नई फ़ाइल पर जाने के लिए SASpro की कोई भी अन्य विंडो बंद करें, या SASpro को दोबारा शुरू करें।</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Gaia {0} से बनी; इंस्टॉल किया गया कैटलॉग अब Gaia {1} है। उसका उपयोग करने के लिए इस परत को फिर से बनाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>_RGBAlignPresetDialog</name>
@@ -94387,6 +96318,10 @@ but increase processing time.</source>
     <message>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>पड़ोसी टाइल कितना ओवरलैप करती हैं, टाइल के अंश के रूप में (0.20 = 20%)। अधिक = कम सीम, धीमा। डिफ़ॉल्ट 0.20।</translation>
+    </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>छवि का सक्रिय मास्क स्टारलेस परिणाम और वैकल्पिक केवल-तारे छवि, दोनों में पिक्सेल की रक्षा करता है। [0, 1] से बाहर के इनपुट मान प्रोसेसिंग से पहले क्लिप कर दिए जाते हैं।</translation>
     </message>
   </context>
   <context>
@@ -96035,6 +97970,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>रन रद्द करता है (वर्तमान टाइल पूरी होने में थोड़ा समय लग सकता है) और बंद करता है। इस रन का परिणाम खो जाता है।</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>पूर्ण। सक्रिय मास्क लागू नहीं किया गया: SyQon Studio ने अलग आकार की छवि लौटाई।</translation>
     </message>
   </context>
   <context>
@@ -103124,6 +105063,1241 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>ल्यूमिनेंस स्रोत सहित इन्हीं सटीक सेटिंग्स के साथ 'ल्यूमिनेंस पुन: संयोजित करें' शॉर्टकट बनाने के लिए कैनवास पर खींचें।
 इन्हें हेडलेस रूप से लागू करने के लिए सीधे किसी छवि पर छोड़ें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>लाइव पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>पूर्वावलोकन में सुधार दिखाएँ।</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>दीर्घवृत्त छिपाएँ</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>परिणाम को बिना रुकावट देखने के लिए दीर्घवृत्त और उसके हैंडल छिपाएँ।</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>चिह्न साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>दीर्घवृत्त हटाएँ ताकि नया हेलो चिह्नित किया जा सके।</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>हेलो</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>कोण:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>दीर्घवृत्त का घुमाव, डिग्री में, स्क्रीन पर दक्षिणावर्त।</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>वृत्त</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>चिह्न को वृत्ताकार रखें।</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>ऑटो फिट</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>मोटे तौर पर लगाए गए चिह्न के नीचे हेलो को मापें और बाकी सब सेट करें: दीर्घवृत्त, तारे की स्थिति और आकार, फेदर, शक्ति और मिडटोन। पास के तारों और नीहारिका को फिट करने के बजाय अस्वीकार किया जाता है। जो कुछ भरोसे के साथ मापा नहीं जा सकता, उसे वैसा ही छोड़ दिया जाता है और "संदेश" पैनल में उसका कारण बताया जाता है।</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>त्रिज्य प्रोफ़ाइल</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>मापने के लिए पूर्वावलोकन पर एक हेलो चिह्नित करें।</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>माप सीमा (× दीर्घवृत्त):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>हेलो को कितनी दूर तक मापा जाता है, दीर्घवृत्त के गुणज के रूप में - और सुधार कितनी दूर तक पहुँच सकता है। पृष्ठभूमि बाहरी पट्टी से ली जाती है, इसलिए जब सुधारे गए हेलो के चारों ओर एक धुंधला बाहरी वलय बचा रहे तो इसे बढ़ाएँ: वह वलय हेलो की टेल है जिसे पृष्ठभूमि गिना जा रहा है।</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>मॉडल फिट करें</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>माप को बिंदु-दर-बिंदु घटाने के बजाय उस पर एक चिकना वक्र फिट करें। यह कोई किनारा नहीं छोड़ सकता, अपनी टेल के लिए बहुत तंग चिह्नित हेलो को ठीक कर देता है, और तारे के स्पाइक का अनुसरण करने के बजाय उसके नीचे से गुज़रता है।
+
+प्लॉट पर, सफ़ेद मापा गया है और हरा वह है जो घटाया जाएगा।</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>तीखा किनारा</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>फिट किए गए वक्र को कठोर बाहरी किनारे को गोल करने के बजाय उसका अनुसरण करने दें। इसे तब टिक करें जब सुधारे गए हेलो की अपनी सीमा पर एक पतला गहरा वलय रह जाए, और ठीक उसके अंदर एक धुंधला चमकीला किनारा - यह जोड़ी कोई भी "शक्ति" सेटिंग नहीं हटाती।
+
+किनारा उससे मापने योग्य रूप से अधिक तीखा होना चाहिए जितना वक्र पहले से बना सकता है, वरना इससे कुछ भी नहीं बदलता। प्लॉट के नीचे का कैप्शन बताता है कि कौन-सी स्थिति है।
+
+"मॉडल फिट करें" चालू होना आवश्यक है।</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>किनारे का अनुसरण (दिगंशीय)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>सुधार को बाहर की ओर के साथ-साथ हेलो के चारों ओर भी बदलने दें। इसका उपयोग तब करें जब सुधारा गया वलय असमान निकले - एक ओर अधिक चमकीले चाप, या प्रकाशिकी से आई बहुभुज रूपरेखा। समान हेलो पर यह केवल शोर जोड़ता है, इसीलिए यह डिफ़ॉल्ट रूप से बंद है।</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>मास्क</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>फेदर (सिग्मा):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>मास्क का किनारा कितनी कोमलता से फीका होता है, पिक्सेल में। हेलो का कोई कठोर किनारा नहीं होता, इसलिए मास्क का भी नहीं होना चाहिए - हेलो की त्रिज्या का कुछ प्रतिशत आमतौर पर पृष्ठभूमि में घुल जाता है।</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>मास्क दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>जहाँ मास्क ठोस है वहाँ छवि को ढक दें और फेदर किए गए किनारे से उसे धीरे-धीरे वापस दिखाएँ, ताकि नीचे के हेलो की तुलना में मास्क के ढलान को परखा जा सके।</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>प्रोफ़ाइल मास्क</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>मास्क को दीर्घवृत्त के बजाय मापे गए प्रोफ़ाइल से आकार दें, ताकि वलयाकार या लहरदार हेलो उसी तरह मिश्रित हो जैसे वह वास्तव में फीका पड़ता है।
+
+तब मिडटोन संतुलन शक्ति के बजाय हेडरूम तय करता है: इसे तब तक बढ़ाएँ जब तक हरा वक्र प्लॉट के ऊपरी सिरे से टकराकर चपटा होना बंद न कर दे।</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>तारा सुरक्षा</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>तारे को मॉडल करें</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>मार्कर पर तारे को फिट करें और उसे माप से बाहर निकालें।</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>तारे को सुरक्षित करें</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>तारा मार्कर पर एक गोल छेद छोड़ें, ताकि तारा अपने हेलो के साथ गहरा न हो।</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>त्रिज्या:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>तारे का कितना हिस्सा रखना है, पिक्सेल में - एम्बर रंग का वृत्त। "तारे को मॉडल करें" चालू होने पर, तारे की अपनी चमक इसके अंदर अधिकतर रखी जाती है और इसके बाहर अधिकतर हटाई जाती है, धीरे-धीरे घटते हुए ताकि तारा अपना आकार बनाए रखे - छोटी त्रिज्या छोटा तारा छोड़ती है। यह फिट किए गए तारा मॉडल की न्यूनतम पहुँच भी है। "तारे को सुरक्षित करें" चालू होने पर, इसके अंदर कुछ भी नहीं घटाया जाता।
+
+"ऑटो फिट" इसे तारे के फैलाव से सेट करता है।</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>फेदर:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>सुरक्षित वृत्त कितनी कोमलता से फीका होकर मिलता है, पिक्सेल में। 0 कठोर वृत्त देता है।</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>केंद्रित करें</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>तारे को वापस दीर्घवृत्त के केंद्र पर रखें।</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>सुधार</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>मॉडल घटाएँ</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>मास्क के ज़रिए गहरा करने के बजाय हेलो की अपनी चमक घटाएँ। अंदर की नीहारिका अपनी चमक बनाए रखती है, तारा अपना फ़्लक्स बनाए रखता है, और मॉडल से परे का आकाश अछूता रहता है, इसलिए वलय-दोष नहीं बन सकता।
+
+अनटिक होने पर मिडटोन ब्लेंड का उपयोग होता है।</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>शक्ति:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>मापे गए हेलो का कितना अंश घटाना है; 1.0 पूरा हटा देता है। यदि 1.0 गलत दिखे तो माप गलत है, और प्लॉट यह दिखाएगा। ज़रूरत से ज़्यादा आत्मविश्वासी मॉडल पर इसे घटाएँ; जब धुंधला बाहरी वलय बचा रहे तो इसे 1 से थोड़ा आगे बढ़ाएँ।</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>टेल:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>हेलो की धुंधली बाहरी टेल का कितना हिस्सा हटाना है। 1 पूरा मापा गया मॉडल हटाता है; कम मान वह नरम चमक छोड़ देते हैं जिसमें हेलो स्थित है - दीर्घवृत्त के बाहर और, उसी स्तर पर, उसके नीचे भी - जबकि हेलो का मुख्य भाग फिर भी हट जाता है।
+
+जब सुधार हेलो के चारों ओर एक चौड़ा घेरा गहरा कर दे, या ठीक उसके बाहर एक गहरी पट्टी छोड़ दे, तो इसे घटाएँ।</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>बनावट घटाएँ</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>मॉडल घटाए जाने के बाद, हेलो के अंदर बची धब्बेदार संरचना - घोस्ट का अपना किनारा और धब्बे, जिन्हें एक चिकना मॉडल नहीं हटा सकता - को पृष्ठभूमि वलय की बनावट तक चिकना करें।
+
+4 से 32 पिक्सेल के विवरण कम किए जाते हैं; पिक्सेल-स्तर का शोर-दाना और हर तारा जैसे हैं वैसे ही छोड़ दिए जाते हैं। हेलो के अंदर उस आकार की असली नीहारिका भी इसके साथ कम हो जाती है, इसलिए जहाँ हेलो ऐसी संरचना पर हो जिसे आप रखना चाहते हैं, वहाँ इसे बंद रखें।</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>बनावट:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>हेलो की बनावट को पृष्ठभूमि वलय की बनावट की ओर कितना ले जाना है। 1 उससे मेल कराता है; 0 बनावट को वैसा ही छोड़ता है जैसा घटाव ने छोड़ा था। यह चरण कभी भी वलय की अपनी बनावट से नीचे नहीं जाता।</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>मिडटोन:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>मास्क के ज़रिए हेलो को कितना गहरा किया जाता है। 0.5 कुछ नहीं बदलता, अधिक गहरा करता है।</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ हेलो ब्लास्ट करें</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>चिह्नित हेलो को कार्यशील छवि से एक चरण में हटाएँ ("पूर्ववत करें" इसे वापस लाता है), फिर अगले हेलो के लिए चिह्न साफ़ करें; सेटिंग्स बनी रहती हैं। "दस्तावेज़ पर लागू करें" हर बदलाव दस्तावेज़ में वापस लिखता है।</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>संदेश</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>बायाँ:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का बायाँ किनारा, छवि पिक्सेल में। यह छवि के बाहर भी हो सकता है: फ़्रेम के किनारे का हेलो काटा जाता है, पिचकाया नहीं जाता।</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>दायाँ:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का दायाँ किनारा, छवि पिक्सेल में।</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>ऊपर:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का ऊपरी किनारा, छवि पिक्सेल में, छवि के ऊपरी सिरे से नीचे की ओर मापा गया।</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>नीचे:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>हेलो बाउंडिंग बॉक्स का निचला किनारा, छवि पिक्सेल में, छवि के ऊपरी सिरे से नीचे की ओर मापा गया।</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>दीर्घवृत्त के x अक्ष के अनुदिश तारे की स्थिति, अर्ध-अक्ष के अंश के रूप में: 0 केंद्र है, 1 किनारा। यह दीर्घवृत्त के साथ घूमती है।</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>दीर्घवृत्त के y अक्ष के अनुदिश तारे की स्थिति, अर्ध-अक्ष के अंश के रूप में: 0 केंद्र है, 1 किनारा। यह दीर्घवृत्त के साथ घूमती है।</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>तारा X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>तारा Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: जो घटाया जाएगा</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>कोई हेलो चिह्नित नहीं।</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>मॉडल घटाने के लिए मापा गया हेलो चाहिए।
+
+एक हेलो चिह्नित करें और त्रिज्य प्रोफ़ाइल को स्थिर होने दें - मॉडल वही माप है।</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>प्रोफ़ाइल मास्क के लिए मापा गया प्रोफ़ाइल और 0.5 के अलावा कोई मिडटोन संतुलन चाहिए।
+
+एक हेलो चिह्नित करें, त्रिज्य प्रोफ़ाइल को स्थिर होने दें, और मिडटोन स्लाइडर हिलाएँ।</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: प्रोफ़ाइल मास्क</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>सफ़ेद: मापी गई अधिकता · हरा: फेदर किया गया दीर्घवृत्त मास्क</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>गणना हो रही है…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>कम नहीं किया गया</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>हेलो ब्लास्ट करने में विफल:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>पृष्ठभूमि के {0:.1f}× स्तर से</translation>
+    </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>कोई हेलो चिह्नित नहीं है।</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>त्रिज्य प्रोफ़ाइल मापा नहीं जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>प्रोफ़ाइल मास्क के लिए मापा गया प्रोफ़ाइल और 0.5 के अलावा कोई मिडटोन संतुलन चाहिए।</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>छवि तुलना</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  Ctrl+व्हील: ज़ूम</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>A ↔ B बदलें</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>बाईं और दाईं छवियों की अदला-बदली करें।</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>रीफ़्रेश</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>चुने गए व्यू से पिक्सेल डेटा फिर से लोड करें (मुख्य विंडो में संपादन के बाद)।</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>दो छवियाँ खोलें, फिर ऊपर छवि A और छवि B चुनें (या किसी व्यू के ⧉ टैब को किसी भी ड्रॉपडाउन पर खींचें)।</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फिट</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>ऑटोस्ट्रेच टॉगल करें</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>दोनों छवियों का डिस्प्ले चमकीला करें। केवल डिस्प्ले; कोई पिक्सेल नहीं बदलता।</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>विभाजक के बाईं ओर दिखाई गई छवि। {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>विभाजक के दाईं ओर दिखाई गई छवि। {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>छवि A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>छवि B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>तुलना के लिए दो खुली छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>छवि A और छवि B एक ही व्यू हैं — दो अलग-अलग छवियाँ चुनें।</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>एक छवि मोनो है और दूसरी रंगीन — तुलना के लिए दोनों RGB के रूप में दिखाई गई हैं।</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A का आकार {0}×{1} और B का {2}×{3} है — केवल डिस्प्ले के लिए दोनों को काली पट्टियों के साथ एक साझा कैनवास पर रखा गया है।</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>{0} (बाएँ) की तुलना {1} (दाएँ) से हो रही है।</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>लाल रेखा के बाईं ओर: छवि A। दाईं ओर: छवि B।  •  बायाँ-खींचें: रेखा खिसकाएँ  •  मध्य-खींचें या Space+बायाँ-खींचें: पैन  •  माउस व्हील: ज़ूम</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>आपका NVIDIA कार्ड ({0}) मिल गया, लेकिन उसका ड्राइवर नहीं चल रहा, इसलिए SASpro PyTorch का GPU संस्करण सेट अप नहीं कर सकता। कुछ भी नहीं बदला गया।
+
+nvidia-smi कहता है: {1}
+
+NVIDIA ड्राइवर इंस्टॉल या रिपेयर करें (Ubuntu पर: sudo ubuntu-drivers install), कंप्यूटर रीस्टार्ट करें, और जाँचें कि टर्मिनल में nvidia-smi आपका कार्ड दिखाता है। फिर इंस्टॉल/रिपेयर दोबारा चलाएँ।
+
+इसके बजाय CPU पर चलाने के लिए, सेटिंग्स &gt; वरीयताएँ खोलें, त्वरण के अंतर्गत वरीयता को केवल CPU पर सेट करें, और इंस्टॉल/रिपेयर चलाएँ।</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>आपके ग्राफ़िक्स कार्ड का उपयोग करने के लिए SASpro पहले ही एक बार PyTorch के अपने CPU संस्करण को बदल चुका है, लेकिन इस ग्राफ़िक्स ड्राइवर के साथ {0} संस्करण इंस्टॉल नहीं हो सका, इसलिए अभी भी CPU संस्करण ही लगा है। ग्राफ़िक्स ड्राइवर अपडेट करें, फिर इंस्टॉल/रिपेयर दोबारा चलाएँ।</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (कोई लक्ष्य नाम नहीं)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} फ़्रेम)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>स्टार-ट्रेल मोड: {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>यह रन 1 मास्टर लाइट बनाएगा</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>यह रन {0} मास्टर लाइट बनाएगा</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>यह सूची 1 मास्टर बनाएगी</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>यह सूची {0} मास्टर बनाएगी</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> सेट {0} में</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>उन सेटों को चुनें जो एक ही लक्ष्य हैं, और उनके लिए एक नाम चुनें। उनके फ़्रेम एक सेट में जाते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। मोज़ेक पैनल और अन्य लक्ष्यों को अलग रखें।</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>प्रत्येक सेट अलग से स्टैक होता है।</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए जाते हैं, और यह आपके फ़्रेमों में अलग-अलग है।</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} {1} सेटों में है, इसलिए इससे {1} {0} मास्टर बनते हैं।</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>आपके फ़्रेम {0} सेटों में हैं: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>इन सेटों को साथ स्टैक करें…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}।</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>प्रत्येक सेट अपने स्वयं के संदर्भ फ़्रेम से संरेखित होता है और अलग से स्टैक होता है, इसलिए हर सेट अपने स्वयं के मास्टर बनाता है।</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>इन सेटों के नाम आपके FITS हेडर में लक्ष्य नाम (OBJECT) से लिए गए हैं, जो आपके सभी फ़्रेमों पर एक जैसा नहीं है।</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>इनमें से कुछ नाम एक ही लक्ष्य के अलग-अलग ढंग से लिखे गए रूप लगते हैं।</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>यदि ये सभी एक ही लक्ष्य हैं, तो इन्हें साथ स्टैक करें। मोज़ेक पैनल या अलग-अलग लक्ष्यों के लिए इन्हें अलग रखें।</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>आपके फ़्रेम {0} सेटों में हैं</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → {3} मास्टर</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>एक ही फ़िल्टर के जिन फ़्रेमों के एक्सपोज़र में एक्सपोज़र सहिष्णुता ({0} s) से अधिक का अंतर है, वे अलग-अलग मास्टर के रूप में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>एक्सपोज़र अलग-अलग स्टैक होते हैं</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>एक्सपोज़र साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>एक्सपोज़र सहिष्णुता को {0} s पर सेट करता है, ताकि हर फ़िल्टर के फ़्रेम, एक्सपोज़र चाहे जो हो, एक मास्टर के रूप में स्टैक हों।</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>अलग-अलग फ़्रेम आकार</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>अलग-अलग आकार के फ़्रेम (बिनिंग या कैमरा) कभी एक मास्टर में स्टैक नहीं होते।</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>डुअल-बैंड विभाजन चालू है</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>प्रत्येक सेट प्रति उत्सर्जन रेखा एक मास्टर बनाता है: {0}।</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>विभाजन बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>डुअल-बैंड विभाजन को अनचेक करता है: हर फ़िल्टर एक मास्टर बनाता है।</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>विभाजन कुछ फ़्रेमों से कोई मास्टर नहीं बनाता</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: डुअल-बैंड विभाजन चालू रहने तक छोड़ दिए जाते हैं।</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>पिछले रन का 1 फ़्रेम भी स्टैक होगा</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>यह Calibrated फ़ोल्डर में है, लेकिन अभी लोड की गई लाइट्स में नहीं है।</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>इसे बाहर रखें</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Stacking Suite बंद करने तक इसे छवि एकीकरण सूची से हटा देता है। फ़ाइल डिस्क पर बनी रहती है।</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>पिछले रन के {0} फ़्रेम भी स्टैक होंगे</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>ये Calibrated फ़ोल्डर में हैं, लेकिन अभी लोड की गई लाइट्स में नहीं हैं।</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>इन्हें बाहर रखें</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Stacking Suite बंद करने तक इन्हें छवि एकीकरण सूची से हटा देता है। फ़ाइलें डिस्क पर बनी रहती हैं।</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>स्टार-ट्रेल मोड चालू है</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>सभी {0} फ़्रेम मिलकर एक स्टार-ट्रेल छवि बनाते हैं; कोई मास्टर स्टैक नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>स्टार-ट्रेल बंद करें</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>स्टार-ट्रेल मोड को अनचेक करता है: फ़्रेम संरेखित होकर मास्टर में स्टैक होते हैं।</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>प्रति फ़िल्टर एक मास्टर: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 फ़्रेम</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>सेटों को साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>चेक किए गए सेटों के फ़्रेम एक सेट में जाते हैं: वे एक संदर्भ फ़्रेम से संरेखित होते हैं और प्रति फ़िल्टर एक मास्टर के रूप में स्टैक होते हैं। किसी सेट को अलग रखने के लिए उसे अनचेक छोड़ दें (मोज़ेक पैनल या कोई अन्य लक्ष्य)।</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 फ़्रेम  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} फ़्रेम  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>संयुक्त सेट का नाम:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>नया नाम टाइप करें या कोई एक चुनें। संयुक्त सेट के मास्टरों के फ़ाइल नामों में यही नाम रहता है।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>साथ स्टैक करें</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>पूर्ण पाइपलाइन चलाएँ</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>मास्टर</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>सेट</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>फ़िल्टर</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>फ़्रेम</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>कुल एक्सपोज़र</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>सत्र</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>हर रन से पहले यह सारांश दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>इस विंडो के बिना “पूर्ण पाइपलाइन चलाएँ” शुरू करने के लिए अनचेक करें। छवि एकीकरण टैब फिर भी दिखाता है कि उसकी सूची कितने मास्टर बनाती है।</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} और</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>एक ही मास्टर क्यों:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>इतने मास्टर क्यों:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}। {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>ADBE बहिष्करण क्षेत्र: {0} ({2} में से {1})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>किसी आकाशगंगा या नीहारिका के चारों ओर बायाँ बटन दबाकर खींचें, ताकि ADBE वहाँ से नमूने न ले। किसी क्षेत्र को हटाने के लिए उस पर राइट-क्लिक करें। ज़ूम के लिए स्क्रॉल करें; खिसकाने के लिए बीच वाला बटन या Ctrl+खींचें।</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>ऑटोस्ट्रेच</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>केवल दिखाने के लिए; ADBE छवि पर उसी रूप में चलता है।</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>अंतिम क्षेत्र पूर्ववत करें</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>क्षेत्र साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फ़िट करें</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>रोकें</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>रन को यहीं रोकता है। जो छवियाँ हो चुकी हैं उनमें ADBE बना रहता है; बाकी अपरिवर्तित रहती हैं।</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>यह छवि छोड़ें</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>इस छवि को अपरिवर्तित छोड़कर अगली पर जाता है।</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>बाकी सब चलाएँ</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>इस छवि और उसी आकार की बाकी सभी छवियों को इन क्षेत्रों के साथ चलाता है, फिर से रुके बिना।</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>चलाएँ</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>इस छवि पर इन क्षेत्रों के साथ ADBE चलाता है। कोई क्षेत्र न हो तो पूरे फ़्रेम से नमूने लेता है।</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>पिछली छवि के {0} क्षेत्र यहाँ बने हैं। उन्हें बदलें, या चलाएँ दबाएँ।</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>{0} क्षेत्र</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>फ़ंक्शन बंडल चरण {1} में से {0}। इससे पहले के चरण इस छवि पर पहले ही चल चुके हैं।</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>फ़ंक्शन बंडल चरण {1} में से {0}।</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>इस छवि पर आगे कोई चरण नहीं चलाता और अगली पर जाता है। फ़ाइल अपरिवर्तित रहती है; खुली छवि में पहले चल चुके चरण बने रहते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>AI5 मॉडल डाउनलोड नहीं किए जा सके।</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>अपनी लाइसेंस कुंजी यहाँ पेस्ट करें। यह SASPRO-AI5 से शुरू होती है</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>पेस्ट करें</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>सदस्य पेज पर कॉपी की गई कुंजी पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>कुंजी फ़ाइल खोलें…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>सदस्य पेज से सहेजी गई कुंजी फ़ाइल का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>AI5 अनलॉक करें</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>कुंजी इसी कंप्यूटर पर जाँची जाती है। आपके, आपकी कुंजी या आपकी छवियों के बारे में कुछ भी कहीं नहीं भेजा जाता।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 का उपयोग उसकी &lt;a href="{url}"&gt;लाइसेंस शर्तों&lt;/a&gt; के अधीन होता है: कुंजी केवल आपकी है, और मॉडलों को कॉपी, साझा या अन्य AI मॉडलों को प्रशिक्षित करने के लिए उपयोग नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>लाइसेंस प्राप्त करें…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>आपके ब्राउज़र में Cosmic Clarity AI5 पेज खोलता है।</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>लाइसेंस हटाएँ…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>इस कंप्यूटर पर लाइसेंस कुंजी भुला दें। डाउनलोड किए गए मॉडल बने रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>AI5 मॉडल डाउनलोड करें</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>नए मॉडल जाँचें</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>AI5 मॉडलों की नई रिलीज़ खोजता है और जो बदला है उसे डाउनलोड करता है।</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>रोकें</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>लाइसेंसधारी: {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>AI5 मॉडल डाउनलोड हो रहे हैं। अगर आप डाउनलोड रोकते हैं या यह विंडो बंद करते हैं, तो जितना आ चुका है वह रखा जाता है और अगला डाउनलोड वहीं से आगे बढ़ता है।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 अनलॉक है और उपयोग के लिए तैयार है।</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>आपकी कुंजी मान्य है। AI5 मॉडल अभी डाउनलोड करने बाकी हैं।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 लॉक है</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>setiastro.com पर AI5 सदस्य पेज से अपनी लाइसेंस कुंजी कॉपी करें, फिर उसे नीचे पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>क्लिपबोर्ड खाली है। पहले सदस्य पेज पर "Copy key" दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>लाइसेंस कुंजी फ़ाइल</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>टेक्स्ट फ़ाइलें (*.txt *.key);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>वह फ़ाइल पढ़ी नहीं जा सकी: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>लाइसेंस हटाएँ</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>क्या इस कंप्यूटर से AI5 लाइसेंस कुंजी हटानी है? जब तक आप कुंजी फिर से दर्ज नहीं करते, Cosmic Clarity AI5 यहाँ लॉक रहेगा। आप वही कुंजी सदस्य पेज पर कभी भी फिर से प्राप्त कर सकते हैं।</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>डाउनलोड किए गए AI5 मॉडल इस कंप्यूटर पर बने रहते हैं।</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>AI5 मॉडल जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} / {2} MB</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>AI5 मॉडल डाउनलोड हो गए हैं ({0} MB)।</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>आपके पास नवीनतम AI5 मॉडल हैं।</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>डाउनलोड रोका गया। अब तक जो आ चुका है वह रखा गया है; अगला डाउनलोड वहीं से आगे बढ़ेगा।</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>AI5 डाउनलोड विफल</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>फिर से प्रयास करें</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>जो पहले से आ चुका है, वहीं से आगे बढ़ता है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: मुफ़्त Cosmic Clarity मॉडल। AI5: Cosmic Clarity 5, अगली पीढ़ी, जो setiastro.com से मिली लाइसेंस कुंजी से अनलॉक होती है। दोनों इंस्टॉल रहते हैं; हर रन के लिए चुनें।</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>लाइसेंस कुंजी दर्ज करें…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>Cosmic Clarity 5 इस कंप्यूटर पर लॉक है। इसे अनलॉक करने के लिए setiastro.com पर अपने सदस्य पेज से लाइसेंस कुंजी पेस्ट करें।</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>AI5 मॉडल डाउनलोड करें…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>लाइसेंसधारी: {0}। AI5 मॉडल अभी डाउनलोड करने बाकी हैं।</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>AI5 लाइसेंस…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>लाइसेंसधारी: {0}। लाइसेंस विंडो खोलता है, जहाँ आप नए AI5 मॉडल भी जाँच सकते हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>तुलना के लिए Space दबाए रखें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>वास्तविक आकार</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फ़िट करें</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>पूर्वावलोकन में फिट करें</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>डाउनसैंपल पूर्वावलोकन</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ज़ूम इन</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ज़ूम आउट</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>एक नया Cosmic Clarity मॉडल, अभी इंस्टॉल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>विपथन सुधार V2 मॉडल</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>विपथन सुधार मॉडल</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>क्षुद्रग्रहों और धूमकेतुओं की कक्षाएँ, ताकि उन्हें आपकी छवियों पर चिह्नित किया जा सके।</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>इस समूह की {0} फ़ाइलें डाउनलोड करने के लिए अपडेट करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Cosmic Clarity AI4 मॉडल</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Cosmic Clarity AI5 मॉडल</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>जाँच नहीं हो सकी: {0}। अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>डाउनलोड करें…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Gaia एस्ट्रोमेट्री</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Gaia स्पेक्ट्रम लाइब्रेरी</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>अभी भी {0} पर समूह: {1}।</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>लघु-पिंड कैटलॉग</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>अनुपलब्ध:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>मॉडल और डेटा अपडेट</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>मॉडल फ़ोल्डर: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>अभी डाउनलोड नहीं हुआ। {0}।</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>इंस्टॉल नहीं है। लगभग 2.8 GB।</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Gaia लाइब्रेरी खोलें…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Gaia स्थानीय लाइब्रेरी को अपडेट करने वाले पहले समूह पर खोलता है। हर समूह अपने अपडेट करें बटन से अपडेट होता है।</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>रिलीज़ {0} आ गई है (आपके पास {1} है)। डाउनलोड करने के लिए {2}।</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>{0} फ़ाइलें लगभग {1} की हैं।</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>इन AI मॉडल और डेटा लाइब्रेरी के लिए डाउनलोड करने को कुछ नया है:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>अपडेट करें…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>संस्करण {0} आ गया है (आपके पास {1} है)। लगभग 350 MB।</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>आपके AI मॉडल और डेटा लाइब्रेरी भी अप-टू-डेट हैं।</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} फ़ाइलें अनुपलब्ध या अधूरी हैं। डाउनलोड करने के लिए {1}।</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
     </message>
   </context>
 </TS>

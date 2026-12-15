@@ -42,6 +42,9 @@ def add_menu(mw, menubar):
     m = menubar.addMenu("AI5 &Debug")
     m.addAction("AI5 Sharpen...", lambda: open_dialog(mw, "sharpen"))
     m.addAction("AI5 Dark Star...", lambda: open_dialog(mw, "darkstar"))
+    m.addAction("AI5 Denoise...", lambda: open_dialog(mw, "denoise"))
+    m.addAction("AI5 Dust and Donut Remover...", lambda: open_dialog(mw, "dust"))
+    m.addAction("AI5 Super Resolution...", lambda: open_dialog(mw, "superres"))
     return m
 
 

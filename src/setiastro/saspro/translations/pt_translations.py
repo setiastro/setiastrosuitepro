@@ -26142,3 +26142,1086 @@ _ADDITIONS_2026_12_09_RECOMBINE_GRIP = {
 for _ctx, _msgs in _ADDITIONS_2026_12_09_RECOMBINE_GRIP.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-09: RC-Astro Tools honour the active mask (PR #154 StarXTerminator note + mask error).
+_ADDITIONS_2026_12_09_RCASTRO_MASK = {
+    '_SXTPanel': {
+        'The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.': 'A máscara ativa da imagem protege os pixels tanto no resultado sem estrelas quanto na imagem opcional apenas de estrelas. Valores de entrada fora de [0, 1] são cortados antes do processamento.',
+    },
+    'RCAstro': {
+        'Failed to apply the active mask:\n{0}': 'Falha ao aplicar a máscara ativa:\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_RCASTRO_MASK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-09: SyQon Studio results always go back through the active mask (status when they cannot).
+_ADDITIONS_2026_12_09_STUDIO_MASK = {
+    '_SyQonStudioHubPage': {
+        'Complete. The active mask was not applied: SyQon Studio returned a different image size.': 'Concluído. A máscara ativa não foi aplicada: o SyQon Studio retornou uma imagem de tamanho diferente.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_09_STUDIO_MASK.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-10: What's In My Sky quick-date buttons (Now, +7 days, +30 days) and their tooltips.
+_ADDITIONS_2026_12_10_WIMS_QUICK_DATES = {
+    'WhatsInMySkyDialog': {
+        'Now': 'Agora',
+        '+7 days': '+7 dias',
+        '+30 days': '+30 dias',
+        'Set Date and Time to the current moment at your site, in the selected Time Zone.': 'Define Data e Hora para o momento atual no seu local, no fuso horário selecionado.',
+        'Set Date to 7 days from today. Time stays as it is.': 'Define a Data para daqui a 7 dias. A Hora não muda.',
+        'Set Date to 30 days from today. Time stays as it is.': 'Define a Data para daqui a 30 dias. A Hora não muda.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_10_WIMS_QUICK_DATES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Halo Blaster mode in Blemish Blaster (grm's PR #155 folded in as a mode): the HaloBlasterMode panel + 4 BlemishBlasterDialogPro strings.
+_ADDITIONS_2026_12_11_HALO_BLASTER = {
+    'HaloBlasterMode': {
+        'Live preview': 'Visualização ao vivo',
+        'Show the correction in the preview.': 'Mostra a correção na visualização.',
+        'Hide ellipse': 'Ocultar elipse',
+        'Hide the ellipse and its handles to see the result unobstructed.': 'Oculta a elipse e suas alças para ver o resultado sem obstruções.',
+        'Clear marking': 'Limpar marcação',
+        'Remove the ellipse so a new halo can be marked.': 'Remove a elipse para que um novo halo possa ser marcado.',
+        'Halo': 'Halo',
+        'Angle:': 'Ângulo:',
+        'Rotation of the ellipse, in degrees, clockwise on screen.': 'Rotação da elipse, em graus, no sentido horário na tela.',
+        'Circle': 'Círculo',
+        'Keep the marking circular.': 'Mantém a marcação circular.',
+        'Auto fit': 'Ajuste automático',
+        'Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.': 'Mede o halo sob uma marcação aproximada e define o resto: elipse, posição e tamanho da estrela, suavização, intensidade e meios-tons. Estrelas próximas e nebulosidade são rejeitadas em vez de ajustadas. O que não puder ser medido com confiança fica como está e é explicado no painel Mensagens.',
+        'Radial profile': 'Perfil radial',
+        'Mark a halo on the preview to measure it.': 'Marque um halo na visualização para medi-lo.',
+        'Measure to (x ellipse):': 'Medir até (× elipse):',
+        'How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.': 'Até onde o halo é medido, como múltiplo da elipse - e até onde a correção pode chegar. O fundo vem da faixa externa, então aumente-o quando um halo corrigido mantiver um anel externo tênue: esse anel é cauda do halo sendo contada como fundo.',
+        'Fit model': 'Ajustar modelo',
+        'Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.\n\nOn the plot, white is measured and green is what will be subtracted.': 'Ajusta uma curva suave à medição em vez de subtraí-la ponto a ponto. Ela não pode deixar uma borda, corrige um halo marcado justo demais para a própria cauda e passa por baixo de um spike de difração em vez de segui-lo.\n\nNo gráfico, branco é o medido e verde é o que será subtraído.',
+        'Sharp rim': 'Borda nítida',
+        'Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.\n\nThe edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.\n\nNeeds Fit model.': 'Permite que a curva ajustada siga uma borda externa dura em vez de arredondá-la. Marque quando um halo corrigido mantiver um anel escuro fino no próprio limite, com uma borda clara tênue logo por dentro - o par que nenhum valor de Intensidade remove.\n\nA borda precisa ser mensuravelmente mais nítida do que a curva já consegue desenhar, ou isto não muda absolutamente nada. O texto sob o gráfico indica qual é o caso.\n\nRequer Ajustar modelo ativado.',
+        'Follow rim (azimuthal)': 'Seguir borda (azimutal)',
+        'Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.': 'Permite que a correção varie ao redor do halo, e não só para fora. Use quando um anel corrigido ficar irregular - arcos mais claros de um lado ou um contorno poligonal causado pela óptica. Em um halo uniforme só adiciona ruído, por isso vem desativado por padrão.',
+        'Mask': 'Máscara',
+        'Feathering (sigma):': 'Suavização (sigma):',
+        'How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.': 'Quão suavemente a borda da máscara esmaece, em pixels. Um halo não tem borda dura, então a máscara também não deve ter - uma pequena porcentagem do raio do halo costuma desaparecer no fundo.',
+        'Show mask': 'Mostrar máscara',
+        'Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.': 'Bloqueia a imagem onde a máscara é sólida e a faz reaparecer gradualmente pela borda suavizada, para que a transição possa ser avaliada contra o halo por baixo.',
+        'Profile mask': 'Máscara de perfil',
+        'Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.\n\nThe midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.': 'Molda a máscara a partir do perfil medido em vez da elipse, para que um halo anular ou ondulado seja mesclado do jeito que ele realmente decai.\n\nO equilíbrio dos meios-tons passa então a definir a margem em vez da intensidade: aumente-o até que a curva verde pare de se achatar contra o topo do gráfico.',
+        'Star protection': 'Proteção da estrela',
+        'Model the star': 'Modelar a estrela',
+        'Fit the star at the marker and take it out of the measurement.': 'Ajusta a estrela no marcador e a retira da medição.',
+        'Protect the star': 'Proteger a estrela',
+        'Leave a circular hole at the star marker, so the star is not darkened along with its halo.': 'Deixa um furo circular no marcador da estrela, para que a estrela não seja escurecida junto com seu halo.',
+        'Radius:': 'Raio:',
+        "How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.\n\nAuto fit sets it from the star's footprint.": 'Quanto da estrela manter, em pixels - o círculo âmbar. Com Modelar a estrela ativado, o brilho próprio da estrela é mantido em grande parte dentro dele e removido em grande parte fora dele, com uma transição suave para que a estrela mantenha sua forma - um raio menor deixa uma estrela menor. Também é o alcance mínimo do modelo de estrela ajustado. Com Proteger a estrela ativado, nada é subtraído dentro dele.\n\nAjuste automático o define a partir da extensão da estrela.',
+        'Feathering:': 'Suavização:',
+        'How softly the protected circle fades in, in pixels. 0 gives a hard circle.': 'Quão suavemente o círculo protegido esmaece, em pixels. 0 dá um círculo de borda dura.',
+        'Center': 'Centralizar',
+        'Put the star back at the center of the ellipse.': 'Coloca a estrela de volta no centro da elipse.',
+        'Correction': 'Correção',
+        'Subtract model': 'Subtrair modelo',
+        "Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.\n\nUnticked, the midtones blend is used.": 'Remove o brilho próprio do halo em vez de escurecer através de uma máscara. A nebulosidade interna mantém seu brilho, a estrela mantém seu fluxo e o céu além do modelo fica intocado, então não pode gerar anéis.\n\nDesmarcado, é usada a mesclagem de meios-tons.',
+        'Strength:': 'Intensidade:',
+        'Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.': 'Fração do halo medido a subtrair; 1.0 remove tudo. Se 1.0 parecer errado, a medição está errada, e o gráfico vai mostrar isso. Reduza-o quando o modelo exagerar; leve-o um pouco acima de 1 quando sobrar um anel externo tênue.',
+        'Tail:': 'Cauda:',
+        "How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.\n\nLower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.": 'Quanto da cauda externa tênue do halo remover. 1 remove todo o modelo medido; valores menores deixam o brilho suave sobre o qual o halo está - fora da elipse e, no mesmo nível, sob ela - enquanto o corpo do halo continua sendo removido.\n\nReduza-o quando a correção escurecer um círculo largo ao redor do halo ou deixar uma faixa escura logo fora dele.',
+        'Reduce texture': 'Reduzir textura',
+        "After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.\n\nDetails of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.": 'Depois que o modelo é subtraído, suaviza a estrutura irregular que fica dentro do halo - a própria borda e as manchas do reflexo fantasma, que um modelo suave não consegue remover - até a textura do anel de fundo.\n\nDetalhes de 4 a 32 pixels são reduzidos; o grão de ruído na escala de pixel e todas as estrelas ficam como estão. Nebulosidade real desse tamanho dentro do halo é reduzida junto, então deixe isto desligado onde o halo estiver sobre estruturas que você quer manter.',
+        'Texture:': 'Textura:',
+        "How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.": 'Quanto aproximar a textura do halo da textura do anel de fundo. 1 a iguala; 0 deixa a textura como a subtração a deixou. A redução nunca fica abaixo da própria textura do anel.',
+        'Midtones:': 'Meios-tons:',
+        'How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.': 'Quão forte o halo é escurecido através da máscara. 0.5 não muda nada; valores maiores escurecem.',
+        '⚡ Blast Halo': '⚡ Eliminar halo',
+        'Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.': 'Remove o halo marcado da imagem de trabalho como uma única etapa (Desfazer a reverte) e depois limpa a marcação para o próximo halo; as configurações são mantidas. Aplicar ao documento grava todas as alterações no documento.',
+        'Messages': 'Mensagens',
+        'Left:': 'Esquerda:',
+        'Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.': 'Borda esquerda da caixa delimitadora do halo, em pixels da imagem. Pode ficar fora da imagem: um halo na borda do quadro é recortado, não achatado.',
+        'Right:': 'Direita:',
+        'Right edge of the halo bounding box, in image pixels.': 'Borda direita da caixa delimitadora do halo, em pixels da imagem.',
+        'Top:': 'Superior:',
+        'Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.': 'Borda superior da caixa delimitadora do halo, em pixels da imagem, medida para baixo a partir do topo da imagem.',
+        'Bottom:': 'Inferior:',
+        'Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.': 'Borda inferior da caixa delimitadora do halo, em pixels da imagem, medida para baixo a partir do topo da imagem.',
+        "Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": 'Posição da estrela ao longo do eixo x da elipse, como fração do semieixo: 0 é o centro, 1 a borda. Ela gira com a elipse.',
+        "Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.": 'Posição da estrela ao longo do eixo y da elipse, como fração do semieixo: 0 é o centro, 1 a borda. Ela gira com a elipse.',
+        'Star X:': 'Estrela X:',
+        'Star Y:': 'Estrela Y:',
+        'white: measured excess · green: what will be subtracted': 'branco: excesso medido · verde: o que será subtraído',
+        'No halo marked.': 'Nenhum halo marcado.',
+        'Halo Blaster': 'Halo Blaster',
+        'Subtracting the model needs a measured halo.\n\nMark a halo and let the radial profile settle - the model is that measurement.': 'Subtrair o modelo requer um halo medido.\n\nMarque um halo e espere o perfil radial se estabilizar - o modelo é essa medição.',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.\n\nMark a halo, let the radial profile settle, and move the midtones slider.': 'A máscara de perfil precisa de um perfil medido e de um equilíbrio de meios-tons diferente de 0.5.\n\nMarque um halo, espere o perfil radial se estabilizar e mova o controle deslizante de meios-tons.',
+        'white: measured excess · green: profile mask': 'branco: excesso medido · verde: máscara de perfil',
+        'white: measured excess · green: feathered ellipse mask': 'branco: excesso medido · verde: máscara elíptica suavizada',
+        'computing…': 'calculando…',
+        'not reduced': 'sem redução',
+        'Failed to blast the halo:\n{0}': 'Falha ao eliminar o halo:\n{0}',
+        'from {0:.1f}x the background': 'de {0:.1f}× a do fundo',
+    },
+    'BlemishBlasterDialogPro': {
+        'Halo Blaster': 'Halo Blaster',
+        'Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.': 'Remove o halo de uma estrela ou um reflexo fantasma: arraste uma elipse ao redor dele na visualização. O halo é medido em anéis e um modelo dele é subtraído: confira com Visualização ao vivo e depois clique em Eliminar halo.',
+        'Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.': 'Desfaz a última correção, linha, passada de banding, halo ou traço da borracha nesta janela (Ctrl+Z). Até 20 etapas.',
+        'On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.': 'Na visualização: arraste uma elipse ao redor de um halo. Arraste as alças quadradas para redimensioná-la e girá-la (Shift mantém o ângulo), o marcador âmbar para mover a estrela e o interior da elipse para movê-la. A roda aplica zoom; segure Espaço e arraste para mover.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_HALO_BLASTER.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Dark Star is a Cosmic Clarity mode (its controls reuse DarkStarConfigDialog's translations) and Remove Stars offers StarXTerminator.
+_ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE = {
+    'CosmicClarityDialogPro': {
+        'Dark Star (Star Removal)': 'Dark Star (Remoção de Estrelas)',
+        'Dark Star': 'Dark Star',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.': 'Nitidez, Denoise, Ambos (nitidez e depois denoise), Super Resolução (amplia de 2x a 4x) ou Dark Star (remove as estrelas; também está em Remover Estrelas, com as mesmas configurações). Só as configurações do modo escolhido são mostradas.',
+        'Sharpen, denoise, super-resolution and star removal for the active image.': 'Nitidez, denoise, super-resolução e remoção de estrelas para a imagem ativa.',
+        'Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.': 'Remove as estrelas da imagem ativa com o Dark Star (esta janela acompanha a janela de imagem em que você clicar). O resultado substitui a imagem (Desfazer a traz de volta), e uma máscara ativa limita a alteração às suas áreas brancas. Uma execução do Dark Star não pode ser cancelada depois de iniciada.',
+        'How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.': 'Como a imagem apenas de estrelas é calculada; o resultado sem estrelas é o mesmo de qualquer forma. unscreen: para adicionar as estrelas de volta com uma mistura Tela. additive: original menos sem estrelas, para adicionar de volta com uma mistura Adicionar.',
+        "Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).": 'IA mono por canal: o modelo mono em R, G e B (três passadas, o mais lento). Híbrido: brilho do modelo mono com a cor do modelo de cor (duas passadas). Apenas IA de cor: o modelo de cor uma vez (o mais rápido).',
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Tamanho em pixels dos tiles que o modelo processa de cada vez. Maior = menos emendas. 1024 é o padrão (512 com DirectML, que usa no máximo 256 seja qual for o valor definido).',
+        'How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.': 'Quanto os tiles vizinhos se sobrepõem, como porcentagem do Tamanho do Bloco. Maior esconde melhor as emendas, mas é mais lento. 12.5% é o padrão.',
+        'Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.': 'Borda espelhada em pixels adicionada em volta da imagem antes do processamento e recortada depois, para que as estrelas nas bordas sejam removidas de forma limpa. 64 é o padrão.',
+        'Star Removal Mode:': 'Modo de Remoção de Estrelas:',
+        'Processing Path:': 'Caminho de Processamento:',
+        'Mono AI per channel': 'IA mono por canal',
+        'Hybrid Luma + Color (best balance)': 'Luma Híbrida + Cor (melhor equilíbrio)',
+        'Color AI only': 'Apenas IA de cor',
+        'Show Extracted Stars': 'Mostrar Estrelas Extraídas',
+        'Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.': 'Também abre as estrelas removidas como uma nova imagem (nome terminado em _stars), para adicioná-las de volta depois com Adicionar Estrelas.',
+        'Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.': 'Processa menos blocos de cada vez. Mais lento, mas usa menos memória da GPU; ative se uma execução falhar com erro de GPU ou de falta de memória.',
+        'Chunk Size (power of two):': 'Tamanho do Bloco (potência de dois):',
+        'Overlap (%):': 'Sobreposição (%):',
+        'Edge Padding:': 'Margem das Bordas:',
+        'Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.\nDrop directly on an image to apply them headlessly.': 'Arraste para a área de trabalho para criar um atalho de Remover Estrelas (DarkStar) com estas configurações exatas.\nSolte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.',
+    },
+    'RemoveStars': {
+        "Choose a tool:\n• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).\n• StarNet needs the separate StarNet program.\n• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.\n• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.": 'Escolha uma ferramenta:\n• O SyQon Starless precisa de um modelo SyQon ou do programa standalone da SyQon (ambos configurados na janela dele).\n• O StarNet precisa do programa StarNet separado.\n• O CosmicClarity Dark Star usa os próprios modelos de IA do SASpro. Ele também é um modo do Cosmic Clarity.\n• O StarXTerminator precisa do programa rc-astro da RC-Astro e abre as Ferramentas RC-Astro na aba StarXTerminator.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_STAR_REMOVAL_HARMONIZE.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: the two cheat sheets moved from View > Shortcuts to the Help menu; tips updated.
+_ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP = {
+    'FirstRunDialog': {
+        "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.": '💡 Curioso sobre os atalhos de teclado? Há um guia completo no menu Ajuda.',
+        '💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.': '💡 O Guia rápido de ícones, no menu Ajuda, mostra cada ícone da barra de ferramentas com sua função de relance.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_CHEAT_SHEETS_HELP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock blend modes: what each mode does (list tooltips), the symbol legend, and the fx button that opens the help page at the mode.
+_ADDITIONS_2026_12_11_BLEND_MODE_INFO = {
+    'LayersDock': {
+        'The layer covers what is below. Opacity and the mask set how much of it shows.': 'A camada cobre o que está abaixo. A opacidade e a máscara definem quanto dela aparece.',
+        'Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.': 'Escurece. O branco na camada não muda nada; o preto resulta em preto. Para camadas sobrepostas que escurecem e para aplicar uma máscara de estrelas.',
+        'Keeps the darker of the two, channel by channel.': 'Mantém o mais escuro dos dois, canal por canal.',
+        'Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.': 'Mantém o pixel inteiro (os três canais) que tiver a menor luminância, de modo que as cores nunca se misturam.',
+        'Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.': 'Escurece e adiciona contraste: quanto mais escura a camada, mais ela queima a imagem abaixo. Aprofunda as sombras; recorta para o preto rapidamente.',
+        'Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.': 'Clareia. O preto na camada não muda nada; o branco resulta em branco. Nunca recorta. A forma usual de recolocar uma camada apenas de estrelas sobre uma imagem sem estrelas.',
+        'Keeps the brighter of the two, channel by channel.': 'Mantém o mais claro dos dois, canal por canal.',
+        'Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.': 'Mantém o pixel inteiro (os três canais) que tiver a maior luminância, de modo que as cores nunca se misturam.',
+        'Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.': 'Clareia com força: quanto mais clara a camada, mais ela eleva a imagem abaixo. Recorta para o branco rapidamente; para realçar as altas luzes.',
+        'Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.': 'Soma os dois. Tudo o que passar de 1 é recortado para o branco; Relativistic Addition evita isso.',
+        'Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.': 'Soma os dois sem recortar: a soma se aproxima de 1, mas nunca passa dele. Para adicionar Hα ou outro sinal por cima sem estourar os núcleos.',
+        'Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.': 'Adiciona contraste, guiado pela imagem abaixo: sua metade escura é multiplicada e sua metade clara recebe Screen. Uma camada cinza médio não muda nada.',
+        'A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.': 'Um Overlay mais suave: valores da camada acima de 0.5 clareiam, abaixo de 0.5 escurecem e 0.5 não muda nada. Para camadas de textura e contraste.',
+        "Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.": 'Overlay, mas guiado pela camada: sua metade escura multiplica e sua metade clara aplica Screen. Uma camada cinza médio não muda nada.',
+        'Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.': 'As partes escuras da camada substituem os pixels mais claros abaixo, as partes claras substituem os mais escuros e o cinza médio não muda nada. Para substituir seletivamente sombras ou altas luzes.',
+        'How far apart the two are; where they match it is black. For checking alignment and revealing gradients.': 'Quanto os dois diferem; onde coincidem, fica preto. Para verificar o alinhamento e revelar gradientes.',
+        'Like Difference, but small differences sink toward black and large ones stand out.': 'Como Difference, mas as diferenças pequenas afundam em direção ao preto e as grandes se destacam.',
+        'A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.': 'Um Difference mais suave e de menor contraste. Uma camada preta não muda nada; uma camada branca inverte a imagem abaixo dela.',
+        'White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.': 'Branco onde os dois somam 1, mais escuro quanto mais a soma se afasta de 1. Uma camada preta não muda nada.',
+        'Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.': 'Subtrai a camada; tudo o que ficar abaixo de 0 é recortado para o preto. Para remover um gradiente aditivo ou um pedestal.',
+        'Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.': 'Divide pela camada; tudo o que passar de 1 é recortado para o branco. Para flat-fielding e para corrigir iluminação desigual.',
+        'The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.': 'A diferença, centrada no cinza médio: mostra o que a camada remove. Para extrair um gradiente como um mapa a ser inspecionado.',
+        'Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.': 'Soma a camada em torno do cinza médio, o que desfaz Grain Extract. Para recolocar uma camada extraída.',
+        'The mean of the two. At 100 % opacity it is the same as Normal at 50 %.': 'A média dos dois. Com 100 % de opacidade, é o mesmo que Normal a 50 %.',
+        'The square root of the product: between Multiply and Average, and black wherever either is black.': 'A raiz quadrada do produto: entre Multiply e Average, e preto onde qualquer um dos dois for preto.',
+        "Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.": 'Mantém a cor de baixo e usa a luminância desta camada: cada canal de a, acrescido de p, é escalado pelo mesmo fator, de modo que a luminância do pixel passa a ser a da camada. Para LRGB: colocar um L mais nítido sobre uma imagem colorida.',
+        "Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.": 'Mantém a luminância de baixo e usa a cor desta camada: a camada é escalada para a luminância da imagem abaixo. Para colorir uma imagem mono.',
+        'Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.': 'Mescla pelo brilho de baixo: as partes escuras mantêm a imagem abaixo e as claras recebem a camada, com uma transição suave em forma de S no Centro (c); Intensidade (k) define quão brusca ela é. Para colocar núcleos de estrelas de exposição curta sobre núcleos inchados.',
+        'a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.': 'a = a imagem abaixo desta camada, s = esta camada, cada canal de 0 a 1. Y = luminância, ε = 0.000001, clip mantém o resultado entre 0 e 1.',
+        'Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.': 'Abrir a página de ajuda neste modo de mesclagem: sua equação e o que ele faz. Enquanto essa página estiver aberta, ela acompanha o modo que você escolher.',
+        'Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.': 'Passe o mouse sobre um modo na lista aberta para ver sua equação; ƒx abre o modo selecionado na página de ajuda.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_MODE_INFO.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: SatChroma refuses a mono image with a message instead of an error box.
+_ADDITIONS_2026_12_11_SATCHROMA_MONO = {
+    'SatChromaTool': {
+        'This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.': 'Esta imagem é mono, então não tem cor para ajustar. SatChroma funciona em imagens coloridas (RGB).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_SATCHROMA_MONO.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-11: Layers dock: Linear Burn, Linear Light and Vivid Light are in the Blend list now.
+_ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES = {
+    'LayersDock': {
+        'Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.': 'Escurece mais que Multiply: soma os dois e subtrai 1. O branco na camada não muda nada; tudo o que ficar abaixo de 0 é recortado para o preto.',
+        "Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.": 'Color Burn para a metade escura da camada e Color Dodge para a metade clara: um forte aumento de contraste. Uma camada cinza médio não muda nada; recorta rapidamente nos dois extremos.',
+        "Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.": 'Soma o dobro da distância da camada ao cinza médio: valores da camada acima de 0.5 clareiam, abaixo de 0.5 escurecem e 0.5 não muda nada. Efeito forte; recorta nos dois extremos.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_11_BLEND_HIDDEN_MODES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Blink: Align Stars (display-only star alignment to a reference frame).
+_ADDITIONS_2026_12_12_BLINK_ALIGN_STARS = {
+    'BlinkComparatorPro': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Não alinhado: “Alinhar estrelas” não encontrou correspondência de estrelas com o frame de referência, então este frame é mostrado como foi capturado.',
+        'Align Stars': 'Alinhar estrelas',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Alinha cada frame ao que está na tela, para que uma visualização ampliada fique sobre as mesmas estrelas durante o blink. Clique primeiro no frame de referência. Para trocá-lo, desative esta opção, clique em outro frame e ative-a de novo.\n\nUsa as posições das estrelas medidas pelas métricas dos frames e as mede antes, se isso ainda não foi feito. Um frame cujas estrelas não correspondem é mostrado como foi capturado e listado em itálico.\n\nMuda só o que você vê (inclusive Exportar vídeo): métricas, marcações, movimentações e o envio ao Stacking usam os frames como foram capturados.',
+        'Matching stars…': 'Comparando estrelas…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Clique primeiro no frame de referência: “Alinhar estrelas” alinha todos os outros frames a ele.',
+        'Align Stars cancelled.': '“Alinhar estrelas” cancelado.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“Alinhar estrelas” foi desativado: um novo conjunto de frames foi carregado. Clique no frame de referência e ative-o de novo.',
+        '{0} is the frame the others are aligned to.': '{0} é o frame ao qual os outros estão alinhados.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Poucas estrelas encontradas em {0} para alinhar a ele. Clique em um frame com mais estrelas e depois em “Alinhar estrelas” de novo.',
+        'Aligned all {0} frames to {1}.': 'Todos os {0} frames alinhados a {1}.',
+        'Aligned to {0}.': 'Alinhado a {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Não alinhado: suas estrelas não correspondem às de {0}. Mostrado como foi capturado.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '{0} de {1} frames alinhados a {2}. O outro frame não tem correspondência de estrelas: é mostrado como foi capturado e listado em itálico.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '{0} de {1} frames alinhados a {2}. Os outros {3} não têm correspondência de estrelas: são mostrados como foram capturados e listados em itálico.',
+    },
+    'BlinkTab': {
+        'Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.': 'Não alinhado: “Alinhar estrelas” não encontrou correspondência de estrelas com o frame de referência, então este frame é mostrado como foi capturado.',
+        'Align Stars': 'Alinhar estrelas',
+        'Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.\n\nUses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.\n\nChanges only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.': 'Alinha cada frame ao que está na tela, para que uma visualização ampliada fique sobre as mesmas estrelas durante o blink. Clique primeiro no frame de referência. Para trocá-lo, desative esta opção, clique em outro frame e ative-a de novo.\n\nUsa as posições das estrelas medidas pelas métricas dos frames e as mede antes, se isso ainda não foi feito. Um frame cujas estrelas não correspondem é mostrado como foi capturado e listado em itálico.\n\nMuda só o que você vê (inclusive Exportar vídeo): métricas, marcações, movimentações e o envio ao Stacking usam os frames como foram capturados.',
+        'Matching stars…': 'Comparando estrelas…',
+        'Click the frame to align to first: Align Stars lines every other frame up with it.': 'Clique primeiro no frame de referência: “Alinhar estrelas” alinha todos os outros frames a ele.',
+        'Align Stars cancelled.': '“Alinhar estrelas” cancelado.',
+        'Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.': '“Alinhar estrelas” foi desativado: um novo conjunto de frames foi carregado. Clique no frame de referência e ative-o de novo.',
+        '{0} is the frame the others are aligned to.': '{0} é o frame ao qual os outros estão alinhados.',
+        'Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.': 'Poucas estrelas encontradas em {0} para alinhar a ele. Clique em um frame com mais estrelas e depois em “Alinhar estrelas” de novo.',
+        'Aligned all {0} frames to {1}.': 'Todos os {0} frames alinhados a {1}.',
+        'Aligned to {0}.': 'Alinhado a {0}.',
+        'Not aligned: its stars do not match {0}. Shown as captured.': 'Não alinhado: suas estrelas não correspondem às de {0}. Mostrado como foi capturado.',
+        'Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.': '{0} de {1} frames alinhados a {2}. O outro frame não tem correspondência de estrelas: é mostrado como foi capturado e listado em itálico.',
+        'Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.': '{0} de {1} frames alinhados a {2}. Os outros {3} não têm correspondência de estrelas: são mostrados como foram capturados e listados em itálico.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_BLINK_ALIGN_STARS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Image Compare tool (PR #161) and Nebula Flythrough star stabilize / video writer (PR #162).
+_ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH = {
+    'ImageCompareWindow': {
+        'Image Compare': 'Comparar Imagens',
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom': 'À esquerda da linha vermelha: Imagem A. À direita: Imagem B.  •  Arrastar com o botão esquerdo: mover a linha  •  Arrastar com o botão do meio ou Espaço + botão esquerdo: deslocar  •  Ctrl+roda: zoom',
+        'Swap A ↔ B': 'Trocar A ↔ B',
+        'Exchange left and right images.': 'Troca as imagens da esquerda e da direita.',
+        'Refresh': 'Atualizar',
+        'Reload the pixel data from the selected views (after an edit in the main window).': 'Recarrega os dados de pixels das visualizações selecionadas (após uma edição na janela principal).',
+        "Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).": 'Abra duas imagens e escolha a Imagem A e a Imagem B acima (ou arraste a aba ⧉ de uma visualização para qualquer uma das listas suspensas).',
+        'Zoom Out': 'Diminuir Zoom',
+        'Zoom In': 'Aumentar Zoom',
+        'Fit': 'Ajustar',
+        'Toggle AutoStretch': 'Alternar AutoStretch',
+        'Brighten the display of both images. Display only; no pixels change.': 'Clareia a exibição das duas imagens. Apenas exibição; nenhum pixel muda.',
+        'Image shown to the left of the divider. {0}': 'Imagem mostrada à esquerda do divisor. {0}',
+        'Image shown to the right of the divider. {0}': 'Imagem mostrada à direita do divisor. {0}',
+        'Image A:': 'Imagem A:',
+        'Image B:': 'Imagem B:',
+        'Pick two open images to compare.': 'Escolha duas imagens abertas para comparar.',
+        'Image A and Image B are the same view — pick two different images.': 'A Imagem A e a Imagem B são a mesma visualização — escolha duas imagens diferentes.',
+        'One image is mono and the other is colour — both shown as RGB for comparison.': 'Uma imagem é mono e a outra colorida — ambas são mostradas como RGB para a comparação.',
+        'A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.': 'A tem {0}×{1} e B tem {2}×{3} — colocadas com faixas pretas sobre uma tela comum, apenas para exibição.',
+        'Comparing {0} (left) with {1} (right).': 'Comparando {0} (esquerda) com {1} (direita).',
+    },
+    'AstroSuiteProMainWindow': {
+        'Image Compare...': 'Comparar Imagens...',
+        'Wipe between two open images with a draggable before/after divider': 'Compare duas imagens abertas com um divisor antes/depois arrastável',
+    },
+    'HelpSupport': {
+        'Image Compare': 'Comparar Imagens',
+    },
+    'FirstRunDialog': {
+        '💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.': '💡 Comparar Imagens mostra duas imagens abertas quaisquer separadas por um divisor arrastável — ótimo para avaliar mudanças de processamento.',
+    },
+    '_LayerPanel': {
+        'Stabilize star cores (reduce flicker)': 'Estabilizar núcleos das estrelas (reduzir cintilação)',
+        'Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.': 'Suaviza levemente os núcleos das estrelas, renderiza-as em 2× e depois reduz por média de área. Diminui a cintilação de um quadro para outro causada pela reamostragem bilinear de estrelas menores que um pixel. Estrelas um pouco mais suaves; desmarque para estrelas mais nítidas que cintilam mais.',
+    },
+    '_FlythroughWorker': {
+        'Writing with {0}': 'Gravando com {0}',
+        'Could not open video file for writing:\n{0}\n\nTip: install FFmpeg or `pip install imageio[ffmpeg]`.': 'Não foi possível abrir o arquivo de vídeo para gravação:\n{0}\n\nDica: instale o FFmpeg ou `pip install imageio[ffmpeg]`.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_IMAGE_COMPARE_FLYTHROUGH.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Gaia Local Library: download failures in plain words + Download in Browser + Use Files You Have… checks (GaiaDatabaseDialog), and the blind-index DR3->DR4 rebuild notices (GaiaDatabaseDialog, BlindSolveIndexTab, _QuadRowWidget).
+_ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP = {
+    'GaiaDatabaseDialog': {
+        'Download in Browser': 'Baixar no navegador',
+        'Links to the files still needed:': 'Links dos arquivos que ainda faltam:',
+        'Try Again': 'Tentar novamente',
+        'Later': 'Mais tarde',
+        'Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.': 'Algumas camadas foram geradas a partir de uma versão do Gaia mais antiga que a do catálogo instalado agora. Abra esta aba para gerá-las novamente.',
+        'Not a File for This Group': 'Não é um arquivo deste grupo',
+        'SASpro couldn\'t look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.\n\nThings to try:\n•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can\'t.\n•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.\n•  Set this computer\'s DNS server to 1.1.1.1 or 8.8.8.8.': 'O SASpro não conseguiu encontrar o endereço do servidor de download ({0}). Sua conexão com a internet pode estar funcionando: algo neste computador ou na rede está bloqueando ou fazendo falhar essa consulta específica.\n\nO que você pode tentar:\n•  Use “Baixar no navegador”, abaixo. Os navegadores costumam consultar endereços do seu próprio jeito, então podem funcionar quando o SASpro não consegue.\n•  Desative qualquer VPN, Pi-hole ou filtro do roteador, ou o recurso de “proteção web” do antivírus, e depois clique em “Tentar novamente”.\n•  Defina 1.1.1.1 ou 8.8.8.8 como servidor DNS deste computador.',
+        'The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.\n\nThings to try:\n•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.\n•  Turn off a VPN or proxy, then click Try Again.': 'A conexão com o servidor de download ({0}) foi recusada antes de chegar lá. O servidor está no ar: algo neste computador ou na rede recusou a conexão.\n\nO que você pode tentar:\n•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, o bloqueio é só no SASpro: libere o SASpro no firewall ou antivírus.\n•  Desative qualquer VPN ou proxy e depois clique em “Tentar novamente”.',
+        'The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.\n\nThings to try:\n•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.\n•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.\n•  Turn off a VPN, or try another network, such as a phone hotspot.': 'O servidor de download ({0}) parou de responder. Ou a conexão com a internet caiu, ou algo entre este computador e o servidor está bloqueando a conexão sem avisar.\n\nO que você pode tentar:\n•  Verifique a conexão com a internet e depois clique em “Tentar novamente”. Um arquivo baixado pela metade continua de onde parou.\n•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, libere o SASpro no firewall ou antivírus.\n•  Desative qualquer VPN ou tente outra rede, como a internet compartilhada do celular.',
+        "This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.": 'Este computador não consegue acessar a internet agora ({0} está fora de alcance). Verifique a conexão de rede e depois clique em “Tentar novamente”.',
+        "The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.": 'O servidor de download respondeu com um erro (HTTP {0}). O problema está do lado do servidor, não do seu, e costuma passar. Tente de novo daqui a pouco; se continuar acontecendo, avise a SetiAstro em www.setiastro.com.',
+        "There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.": 'Não há espaço livre suficiente para este arquivo na pasta da biblioteca ({0}). Libere espaço, ou use “Alterar local” para mover a biblioteca para uma unidade com mais espaço, e depois clique em “Tentar novamente”.',
+        "SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.": 'O SASpro não consegue gravar na pasta da biblioteca ({0}). Verifique se a unidade está conectada, ou use “Alterar local” para escolher uma pasta em que você possa gravar, e depois clique em “Tentar novamente”.',
+        'Error:': 'Erro:',
+        'Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.': 'Seu navegador está baixando {0}. Quando terminar, clique em “Usar arquivos que você tem…” e escolha o arquivo: o SASpro o verifica e o copia para a biblioteca.',
+        "SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.": 'O SASpro não conseguiu abrir um navegador, então o link foi copiado. Cole-o em um navegador para baixar {0}; depois, clique em “Usar arquivos que você tem…” e escolha o arquivo.',
+        'Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?': 'Seu índice de solução cega (camadas: {0}) foi gerado a partir do Gaia {1}. Gerá-lo novamente a partir do catálogo Gaia {2} instalado agora?',
+        'Rebuild Index': 'Gerar índice novamente',
+        'Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.': 'Abre a aba “Índice de solução cega” e gera essas camadas novamente a partir dos dados Gaia deste computador. Nada é baixado.',
+        "Can't Use This File": 'Não é possível usar este arquivo',
+        'Proxy:': 'Proxy:',
+        'This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.': 'Arquivos de que este grupo ainda precisa: {0}. “Tentar novamente” baixa os que faltam, ou você pode obter cada um do mesmo jeito: em “Mostrar detalhes” estão os links.',
+        "{0} isn't one of the files {1} needs. It needs:\n\n{2}": '{0} não é um dos arquivos de que {1} precisa. Precisa de:\n\n{2}',
+        'Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…': 'Abre {0} no seu navegador. Quando terminar, escolha-o com o botão Usar arquivos que você tem…',
+        '{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.': '{0} é do Gaia {1}, mas {2} agora precisa do Gaia {3}. Baixe o arquivo novo em vez dele.',
+        "{0} didn't download.": '{0} não foi baixado.',
+        "SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.": 'O SASpro envia os downloads por um proxy ({0}), definido por uma variável HTTPS_PROXY ou pelas configurações de proxy do sistema. Se esse proxy não estiver em execução, todo download falha desta forma: remova a configuração ou inicie o proxy e depois reinicie o SASpro.',
+        '{0} of {1} files finished before this one failed; Try Again skips them.': 'Arquivos concluídos antes desta falha: {0} de {1}. “Tentar novamente” pula o que já foi baixado.',
+        "{0} can't be used: {1}": '{0} não pode ser usado: {1}',
+    },
+    '_QuadRowWidget': {
+        '⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.': '⚠  Gerada novamente, mas o arquivo antigo da camada ainda está em uso, então as soluções cegas continuam usando-o por enquanto. Feche qualquer outra janela do SASpro, ou reinicie o SASpro, para passar ao novo.',
+        '⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.': '⚠  Gerada a partir do Gaia {0}; o catálogo instalado agora é o Gaia {1}. Gere esta camada novamente para usá-lo.',
+    },
+    'BlindSolveIndexTab': {
+        'Rebuild These': 'Gerar estas novamente',
+        'Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.': 'Gera novamente as camadas marcadas com ⚠ a partir do catálogo Gaia que já está neste computador. Nada é baixado.',
+        '⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.': '⚠  Camadas geradas a partir do Gaia {1}: {0}; o catálogo instalado agora é o Gaia {2}. Clique em “Gerar estas novamente” para que as soluções cegas o usem.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_GAIA_DOWNLOAD_HELP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Surface Mosaic - Place tiles on the Moon (Lunar Solver placement).
+_ADDITIONS_2026_12_12_LUNAR_MOSAIC = {
+    'SurfaceMosaic': {
+        'Loading the Moon reference maps': 'Carregando os mapas de referência da Lua',
+        'Downloading the Moon reference maps': 'Baixando os mapas de referência da Lua',
+        'The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.': 'Não foi possível carregar os mapas de referência da Lua ({0}), então os blocos foram correspondidos apenas pelas sobreposições.',
+        'The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.': 'O Lunar Solver não conseguiu resolver nenhum bloco, então os blocos foram correspondidos apenas pelas sobreposições.',
+        "at the anchor's scale it would be too large, or it shows nothing": 'na escala da âncora ficaria grande demais, ou não mostra nada',
+        'Fitting unsolved tiles by their overlap': 'Ajustando blocos não resolvidos pela sobreposição',
+        'Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.': 'Menos de dois blocos puderam ser resolvidos e ajustados pela resolução lunar, então os blocos foram correspondidos apenas pelas sobreposições.',
+        'Measuring seams': 'Medindo emendas',
+        'Reprojecting tiles': 'Reprojetando blocos',
+        'no reliable overlap with a fitted tile': 'nenhuma sobreposição confiável com um bloco ajustado',
+        'Solving tiles with the Lunar Solver': 'Resolvendo blocos com o Lunar Solver',
+        'Solving tiles with the Lunar Solver (second try)': 'Resolvendo blocos com o Lunar Solver (segunda tentativa)',
+    },
+    'SurfaceMosaicDialog': {
+        'Lunar solve and fit (Lunar Solver)': 'Resolução lunar e ajuste (Lunar Solver)',
+        "Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.": 'Somente para a Lua. Funciona como o plate solve no Mosaic Master: o Lunar Solver resolve cada bloco em relação à própria superfície da Lua, os blocos são ajustados entre si a partir das suas soluções e, depois, as sobreposições refinam as emendas. Blocos girados, espelhados, em outra escala, de outra noite ou que não se sobrepõem a nenhum outro ainda assim são ajustados no lugar certo. Um bloco que o Lunar Solver não consegue resolver é ajustado a um bloco resolvido pela sua sobreposição. A resolução leva cerca de 15 segundos por bloco quando o arquivo não tem horário de captura; com ele, o local de observação do Lunar Solver também é usado. Uma solução lunar já salva com uma imagem é reutilizada.',
+        'Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.': 'Mosaico aberto. Resolvidos pela resolução lunar: {0}; ajustados pela sobreposição: {1}.',
+        'Mosaic opened: all {0} tiles lunar-solved and fitted.': 'Mosaico aberto: todos os {0} blocos resolvidos e ajustados pela resolução lunar.',
+        'Some tiles could not be fitted': 'Alguns blocos não puderam ser ajustados',
+        'These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:\n\n{0}': 'Estes blocos não puderam ser ajustados pela resolução lunar, e nenhuma sobreposição os ligava a um bloco ajustado, então ficaram fora do mosaico:\n\n{0}',
+        'Built from the overlaps': 'Montado a partir das sobreposições',
+        'Some tiles are turned': 'Alguns blocos estão girados',
+        'Fewer than two tiles could be placed together, so no mosaic was produced.': 'Menos de dois blocos puderam ser posicionados juntos, então nenhum mosaico foi gerado.',
+        'These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:\n\n{0}': 'Estes blocos estão girados em relação à âncora (o primeiro bloco marcado). Com Resolver rotação desativado, eles só poderiam ser colados sem girar, o que estaria errado, então ficaram de fora:\n\n{0}',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.': 'Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente em uma nova visualização.',
+        'Turns on Solve rotation, which places turned tiles, then builds the mosaic again.': 'Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente.',
+        'Lunar solve and fit is turned off: it could not fit these tiles.': 'Resolução lunar e ajuste é desativado: não conseguiu ajustar estes blocos.',
+        'Turn On Solve Rotation and Rebuild': 'Ativar Resolver rotação e remontar',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_LUNAR_MOSAIC.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Watch it build (Mosaic Master Panels mode + Surface Mosaic).
+_ADDITIONS_2026_12_12_WATCH_BUILD = {
+    'MosaicMasterDialog': {
+        'Watch it build': 'Ver a montagem',
+        'Shows each panel going into the mosaic on the map at the right as it\nis placed and blended, so you can watch the mosaic come together.\nAdds about half a second per panel. Off: the map shows the mosaic\nwhen it is finished.': 'Mostra cada painel entrando no mosaico, no mapa à direita, à medida que\né posicionado e mesclado, para você ver o mosaico tomar forma.\nAcrescenta cerca de meio segundo por painel. Desligado: o mapa mostra o mosaico\nquando estiver pronto.',
+        'Building: panel {0} of {1} — {2}': 'Montando: painel {0} de {1} — {2}',
+        '<b>Building…</b>': '<b>Montando…</b>',
+    },
+    'SurfaceMosaicDialog': {
+        'Watch it build': 'Ver a montagem',
+        'Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.': 'Mostra cada bloco entrando no mosaico no painel Disposição dos blocos à medida que é mesclado, para você ver o mosaico tomar forma. Acrescenta cerca de meio segundo por bloco. Desligado: o painel mostra a disposição dos blocos quando o mosaico estiver pronto.',
+    },
+    'TileLayoutView': {
+        'Building — tile {0} of {1}: {2}': 'Montando — bloco {0} de {1}: {2}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_WATCH_BUILD.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_12_12_ACCEL_SWAP = {
+    'AccelInstaller': {
+        "Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.\n\nnvidia-smi says: {1}\n\nInstall or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.\n\nTo run on the CPU instead, open Settings > Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.": 'Sua placa NVIDIA ({0}) foi encontrada, mas o driver dela não está em execução, então o SASpro não consegue configurar a versão GPU do PyTorch. Nada foi alterado.\n\nnvidia-smi diz: {1}\n\nInstale ou repare o driver NVIDIA (no Ubuntu: sudo ubuntu-drivers install), reinicie o computador e verifique se o nvidia-smi em um terminal lista sua placa. Depois execute Instalar/Reparar novamente.\n\nPara usar a CPU em vez disso, abra Configurações > Preferências, defina Preferência como Apenas CPU na seção Aceleração e execute Instalar/Reparar.',
+        "SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.": 'O SASpro já substituiu uma vez sua versão CPU do PyTorch para usar sua placa de vídeo, mas a versão {0} não pôde ser instalada com este driver de vídeo, então a versão CPU continua instalada. Atualize o driver de vídeo e depois execute Instalar/Reparar novamente.',
+    },
+    'SettingsDialog': {
+        "SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.": 'O SASpro tem a versão CPU do PyTorch, que não consegue usar sua placa de vídeo. Ela é substituída quando o SASpro reinicia: a versão CPU é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano. Reinicie o SASpro mais uma vez quando isso terminar.',
+    },
+    'Setup': {
+        'Ready to switch to your graphics card': 'Pronto para passar para sua placa de vídeo',
+        'Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.': 'Reinicie o SASpro. A versão CPU do PyTorch é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_ACCEL_SWAP.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-12: Calibrate Lights, No Matching Master: Continue, not a file picker.
+_ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS = {
+    'StackingSuiteDialog': {
+        "Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.": 'As linhas Dark e Flat de cada grupo na aba Lights mostram o motivo (tamanho, ou filtro no caso dos flats) e permitem atribuir um master manualmente. Escolha Nenhum ali para calibrar um grupo sem master e não ser perguntado de novo.',
+        'Continue Without Them': 'Continuar sem eles',
+        "These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.": 'Estes grupos são calibrados sem o master que falta; a correção cosmética e os outros passos são executados mesmo assim. O log lista os masters de cada frame.',
+        '{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.': '{0} grupo(s) de lights não têm master compatível: há masters carregados, mas nenhum serve para eles. Serão calibrados sem um.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_12_CONTINUE_WITHOUT_MASTERS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Stacking Suite master plan: how many masters a list / run makes and why, with one-click fixes (new context StackingPlan: Integration banner, Run Full Pipeline summary, Stack Sets Together; StackingSuiteDialog: list row labels, run steps, Settings checkbox).
+_ADDITIONS_2026_12_13_STACKING_PLAN = {
+    'StackingPlan': {
+        'Default (no target name)': 'Default (sem nome de alvo)',
+        '{0} (1 frame)': '{0} (1 frame)',
+        '{0} ({1} frames)': '{0} ({1} frames)',
+        'Star-Trail Mode: {0} frames make one star-trail image': 'Modo Star-Trail: {0} frames formam uma única imagem de rastros de estrelas',
+        'This run makes 1 master light': 'Esta execução gera 1 master light',
+        'This run makes {0} master lights': 'Esta execução gera {0} master lights',
+        'This list makes 1 master': 'Esta lista gera 1 master',
+        'This list makes {0} masters': 'Esta lista gera {0} masters',
+        ' in Set {0}': ' no conjunto {0}',
+        'Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.': 'Escolha os conjuntos que correspondem ao mesmo alvo e um nome para eles. Os frames deles vão para um único conjunto e são empilhados como um master por filtro. Deixe separados os painéis de mosaico e os outros alvos.',
+        '{0} ({1})': '{0} ({1})',
+        'Each Set is stacked on its own.': 'Cada conjunto é empilhado separadamente.',
+        'Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.': 'Os conjuntos recebem o nome do alvo (OBJECT) dos seus cabeçalhos FITS, e esse nome muda entre os seus frames.',
+        '{0} is in {1} Sets, so it makes {1} {0} masters.': '{0} está em {1} conjuntos, então gera {1} masters de {0}.',
+        'Your frames are in {0} Sets: {1}': 'Seus frames estão em {0} conjuntos: {1}',
+        'Stack These Sets Together…': 'Empilhar estes conjuntos juntos…',
+        '{0}.': '{0}.',
+        'Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.': 'Cada conjunto é alinhado ao seu próprio frame de referência e empilhado separadamente, então cada conjunto gera os seus próprios masters.',
+        'These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.': 'Estes conjuntos recebem o nome do alvo (OBJECT) dos seus cabeçalhos FITS, que não é o mesmo em todos os seus frames.',
+        'Some of these names look like one target written differently.': 'Alguns destes nomes parecem ser o mesmo alvo escrito de outra forma.',
+        'If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.': 'Se todos forem o mesmo alvo, empilhe-os juntos. Deixe-os separados se forem painéis de mosaico ou alvos diferentes.',
+        'Your frames are in {0} Sets': 'Seus frames estão em {0} conjuntos',
+        '{0}{1}: {2} → {3} masters': '{0}{1}: {2} → {3} masters',
+        'Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.': 'Frames de um mesmo filtro cujas exposições diferem mais do que a “Tolerância de Exposição” ({0} s) são empilhados como masters separados.',
+        'Exposures stacked apart': 'Exposições empilhadas separadamente',
+        'Stack Exposures Together': 'Empilhar exposições juntas',
+        "Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.": 'Define a “Tolerância de Exposição” como {0} s, para que os frames de cada filtro sejam empilhados como um único master, qualquer que seja a exposição.',
+        '{0}{1}: {2}': '{0}{1}: {2}',
+        'Different frame sizes': 'Tamanhos de frame diferentes',
+        'Frames of different sizes (binning or camera) are never stacked into one master.': 'Frames de tamanhos diferentes (binning ou câmera) nunca são empilhados em um mesmo master.',
+        'Dual-band split is on': 'A divisão dual-band está ativada',
+        'Each Set makes one master per emission line: {0}.': 'Cada conjunto gera um master por linha de emissão: {0}.',
+        'Turn the Split Off': 'Desligar a divisão',
+        'Unticks the dual-band split: each filter makes one master.': 'Desmarca a divisão dual-band: cada filtro gera um master.',
+        'The split makes no master from some frames': 'A divisão deixa alguns frames sem master',
+        '{0}: left out while the dual-band split is on.': '{0}: fora do empilhamento enquanto a divisão dual-band estiver ativada.',
+        '1 frame from an earlier run is stacked too': '1 frame de uma execução anterior também é empilhado',
+        'It is in the Calibrated folder but is not among the lights loaded now.': 'Ele está na pasta “Calibrated”, mas não está entre os lights carregados agora.',
+        'Leave It Out': 'Deixá-lo de fora',
+        'Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.': 'Remove-o da lista de Integração de Imagem até você fechar o Stacking Suite. O arquivo permanece no disco.',
+        '{0} frames from an earlier run are stacked too': '{0} frames de uma execução anterior também são empilhados',
+        'They are in the Calibrated folder but are not among the lights loaded now.': 'Eles estão na pasta “Calibrated”, mas não estão entre os lights carregados agora.',
+        'Leave Them Out': 'Deixá-los de fora',
+        'Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.': 'Remove-os da lista de Integração de Imagem até você fechar o Stacking Suite. Os arquivos permanecem no disco.',
+        'Star-Trail Mode is on': 'O Modo Star-Trail está ativado',
+        'All {0} frames make one star-trail image; no masters are stacked.': 'Todos os {0} frames formam uma única imagem de rastros de estrelas; nenhum master é empilhado.',
+        'Turn Star-Trail Off': 'Desligar Star-Trail',
+        'Unticks Star-Trail Mode: the frames are aligned and stacked into masters.': 'Desmarca o Modo Star-Trail: os frames são alinhados e empilhados em masters.',
+        'One master per filter: {0}': 'Um master por filtro: {0}',
+        '  ·  1 frame': '  ·  1 frame',
+        '  ·  {0} frames': '  ·  {0} frames',
+        'Stack Sets Together': 'Empilhar conjuntos juntos',
+        'The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).': 'Os frames dos conjuntos marcados vão para um único conjunto: são alinhados a um único frame de referência e empilhados como um master por filtro. Deixe um conjunto desmarcado para mantê-lo separado (um painel de mosaico ou outro alvo).',
+        '{0}  ·  1 frame  ·  {1}': '{0}  ·  1 frame  ·  {1}',
+        '{0}  ·  {1} frames  ·  {2}': '{0}  ·  {1} frames  ·  {2}',
+        'Name of the combined Set:': 'Nome do conjunto combinado:',
+        "Type a new name or pick one. The combined Set's masters carry it in their file names.": 'Digite um novo nome ou escolha um. Os masters do conjunto combinado levam esse nome nos nomes de arquivo.',
+        'Cancel': 'Cancelar',
+        'Stack Together': 'Empilhar juntos',
+        'Run Full Pipeline': 'Executar pipeline completo',
+        'Master': 'Master',
+        'Set': 'Conjunto',
+        'Filter': 'Filtro',
+        'Exposure': 'Exposição',
+        'Frames': 'Frames',
+        'Integration': 'Integração total',
+        'Sessions': 'Sessões',
+        'Show this summary before each run': 'Mostrar este resumo antes de cada execução',
+        'Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.': 'Desmarque esta opção para que “Executar pipeline completo” comece sem esta janela. A aba Integração de Imagem continua mostrando quantos masters a lista dela gera.',
+        ' +{0} more': ' +{0} mais',
+        'Why one master:': 'Por que um único master:',
+        'Why this many masters:': 'Por que este número de masters:',
+        '{0}. {1}': '{0}. {1}',
+        '; ': '; ',
+    },
+    'StackingSuiteDialog': {
+        'Show what Run Full Pipeline will make before it starts': 'Mostrar o que “Executar pipeline completo” vai gerar antes de começar',
+        'Before Run Full Pipeline starts, SASpro shows its steps, every master it will\nstack with the frames that go into it, and why there are that many (one per\nSet, filter, exposure...), with buttons to stack Sets together.\n\nUnticked: the run starts straight away. The Image Integration tab still shows\nhow many masters its list makes.': 'Antes de “Executar pipeline completo” começar, o SASpro mostra as etapas, cada master\nque vai empilhar com os frames que entram nele e por que há esse número\n(um por conjunto, filtro, exposição...), com botões para empilhar conjuntos juntos.\n\nDesligado: a execução começa imediatamente. A aba Integração de Imagem continua\nmostrando quantos masters a lista dela gera.',
+        'With drizzle on, each master is also saved drizzled at {0}.': 'Com o drizzle ativado, cada master também é salvo com drizzle em {0}.',
+        'Each master also gets an auto-cropped copy.': 'Cada master também recebe uma cópia com recorte automático.',
+        'MFDeconv adds a deconvolved version of each master.': 'O MFDeconv adiciona uma versão desconvoluída de cada master.',
+        'Comet mode also makes a comet-aligned stack.': 'O modo cometa também gera um empilhamento alinhado ao cometa.',
+        'Star trail': 'Rastros de estrelas',
+        'Star-Trail Mode: every frame goes into one star-trail image.': 'Modo Star-Trail: todos os frames vão para uma única imagem de rastros de estrelas.',
+        'No master': 'Sem master',
+        'The dual-band split makes no master from these frames.': 'A divisão dual-band não gera nenhum master a partir destes frames.',
+        'Master {0}': 'Master {0}',
+        'These frames are stacked as master {0} of {1}.': 'Estes frames são empilhados como o master {0} de {1}.',
+        'These frames are stacked as master {0} of {1}, in Set {2}.': 'Estes frames são empilhados como o master {0} de {1}, no conjunto {2}.',
+        'Masters {0}': 'Masters {0}',
+        'The dual-band split stacks these frames into one master per emission line.': 'A divisão dual-band empilha estes frames em um master por linha de emissão.',
+        'Build a master dark from 1 dark frame.': 'Criar um master dark a partir de 1 frame de dark.',
+        'Build master darks from {0} dark frames.': 'Criar master darks a partir de {0} frames de dark.',
+        'Use the master dark on the Darks tab.': 'Usar o master dark da aba Darks.',
+        'Use the {0} master darks on the Darks tab.': 'Usar os {0} master darks da aba Darks.',
+        'No darks are loaded: the lights are not dark-subtracted.': 'Nenhum dark carregado: os lights não terão o dark subtraído.',
+        'Build a master flat from 1 flat frame.': 'Criar um master flat a partir de 1 frame de flat.',
+        'Build master flats from {0} flat frames.': 'Criar master flats a partir de {0} frames de flat.',
+        'Use the master flat on the Flats tab.': 'Usar o master flat da aba Flats.',
+        'Use the {0} master flats on the Flats tab.': 'Usar os {0} master flats da aba Flats.',
+        'No flats are loaded: the lights are not flat-fielded.': 'Nenhum flat carregado: os lights não serão corrigidos com flat.',
+        'Calibrate the light again (Force clean slate is on).': 'Calibrar o light novamente (“Forçar recomeço do zero” está ativado).',
+        'Calibrate all {0} lights again (Force clean slate is on).': 'Calibrar novamente todos os {0} lights (“Forçar recomeço do zero” está ativado).',
+        'Calibrate 1 light.': 'Calibrar 1 light.',
+        'Calibrate {0} lights.': 'Calibrar {0} lights.',
+        'Reuse the light an earlier run calibrated.': 'Reutilizar o light calibrado em uma execução anterior.',
+        'Reuse the {0} lights an earlier run calibrated.': 'Reutilizar os {0} lights calibrados em uma execução anterior.',
+        'Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).': 'Calibrar os lights novos ({0}) e reutilizar os calibrados em uma execução anterior ({1}).',
+        'Stack every frame into one star-trail image (no alignment).': 'Empilhar todos os frames em uma única imagem de rastros de estrelas (sem alinhamento).',
+        'Align each of the {0} Sets to its own reference frame.': 'Alinhar cada um dos {0} conjuntos ao seu próprio frame de referência.',
+        'Align every frame to one reference frame.': 'Alinhar todos os frames a um único frame de referência.',
+        'Stack the frames into the masters listed below.': 'Empilhar os frames nos masters listados abaixo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_STACKING_PLAN.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: Tab / Shift+Tab step through the open views (cheat sheet labels, context CheatSheet).
+_ADDITIONS_2026_12_13_TAB_VIEWS = {
+    'CheatSheet': {
+        'Next open view (not minimized)': 'Próxima visualização aberta (não minimizada)',
+        'Previous open view (not minimized)': 'Visualização aberta anterior (não minimizada)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_TAB_VIEWS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-13: the Console / Status panel is merged into the System Log; 'Program output' hides printed lines and leaves the tools' messages.
+_ADDITIONS_2026_12_13_LOG_PANEL_MERGE = {
+    'SystemLogDock': {
+        'Program output': 'Saída do programa',
+        'Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.': 'Tudo o que o SASpro imprime enquanto trabalha: progresso, valores medidos, avisos. Desmarque para ver apenas as mensagens que as ferramentas publicam ao serem executadas, como o painel Console / Status as mostrava.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_13_LOG_PANEL_MERGE.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Copy Image on a view's menu, Paste from Clipboard on the canvas, clipboard text as a table.
+_ADDITIONS_2026_12_14_CLIPBOARD = {
+    'ImageSubWindow': {
+        'Copy Image': 'Copiar imagem',
+    },
+    'ShortcutCanvas': {
+        'Paste from Clipboard': 'Colar da área de transferência',
+    },
+    'AstroSuiteProMainWindow': {
+        'Failed to copy the table:\n\n{0}': 'Falha ao copiar a tabela:\n\n{0}',
+        'The clipboard holds no image, text or file to paste.': 'A área de transferência não contém imagem, texto nem arquivo para colar.',
+        'Column {0}': 'Coluna {0}',
+        'Failed to paste the text as a table:\n\n{0}': 'Falha ao colar o texto como tabela:\n\n{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'Áreas de exclusão do ADBE: {0} ({1} de {2})',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": 'Arraste com o botão esquerdo ao redor de uma galáxia ou nebulosa para que o ADBE não colete amostras ali. Clique com o botão direito em uma área para removê-la. Role para dar zoom; arraste com o botão do meio ou Ctrl+arrastar para mover.',
+        'Autostretch': 'Autostretch',
+        'Display only; ADBE runs on the image as it is.': 'Apenas exibição; o ADBE é executado na imagem como ela está.',
+        'Undo Last Area': 'Desfazer última área',
+        'Clear Areas': 'Limpar áreas',
+        'Fit': 'Ajustar',
+        'Stop': 'Parar',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': 'Para a execução aqui. As imagens já processadas mantêm o ADBE; as demais ficam inalteradas.',
+        'Skip This Image': 'Pular esta imagem',
+        'Leaves this image unchanged and goes to the next one.': 'Deixa esta imagem inalterada e passa para a próxima.',
+        'Run All Remaining': 'Executar todas as restantes',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': 'Executa esta imagem e todas as restantes do mesmo tamanho com estas áreas, sem parar novamente.',
+        'Run': 'Executar',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': 'Executa o ADBE nesta imagem com estas áreas. Sem áreas, ele amostra o quadro inteiro.',
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': 'As {0} área(s) da imagem anterior estão desenhadas aqui. Altere-as ou clique em Executar.',
+        '{0} area(s)': '{0} área(s)',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': 'ADBE em um pacote',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": 'O ADBE pode parar antes de cada imagem para que você desenhe áreas de exclusão ao redor de uma galáxia ou nebulosa, onde ele então não coletará amostras. As áreas desenhadas em uma imagem são oferecidas novamente na próxima imagem do mesmo tamanho.',
+        'Draw Areas on Each Image': 'Desenhar áreas em cada imagem',
+        'Shows each image before ADBE runs on it.': 'Mostra cada imagem antes de o ADBE ser executado nela.',
+        'Run Without Stopping': 'Executar sem parar',
+        'Runs on every image with no exclusion areas.': 'Executa em todas as imagens sem áreas de exclusão.',
+        'waiting for exclusion areas…': 'aguardando as áreas de exclusão…',
+        'Skipped {0} image(s); they were left unchanged.': '{0} imagem(ns) pulada(s); ficaram inalteradas.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': 'Os quadros são agrupados por filtro, exposição, tamanho e binning; cada grupo vira uma imagem. Sob cada grupo, marque o Dark e o Flat que ele usará. Ctrl+clique ou Shift+clique para selecionar várias linhas. Clique com o botão direito na seleção para definir à mão o filtro ou a exposição.',
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': 'Quadros com filtro ou exposição definidos à mão: {0}. Os arquivos não são alterados.',
+        'Set by hand; the file says {0}.': 'Valor definido à mão; o arquivo informa {0}.',
+        'Set by hand; the file gives no exposure.': 'Valor definido à mão; o arquivo não informa a exposição.',
+        'Set Filter': 'Definir filtro',
+        'Other…': 'Outro…',
+        'Set Exposure': 'Definir exposição',
+        "Use the File's Filter and Exposure": 'Usar o filtro e a exposição do arquivo',
+        'Filter for the selected frames:': 'Filtro para os quadros selecionados:',
+        'Exposure for the selected frames, in seconds:': 'Exposição para os quadros selecionados, em segundos:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': 'Pronto. Clique com o botão direito nos quadros para definir à mão o filtro ou a exposição.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': 'Clique com o botão direito nos quadros para definir à mão o filtro ou a exposição.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': 'Pacote de Funções, passo {0} de {1}. Os passos anteriores já foram executados nesta imagem.',
+        'Function Bundle step {0} of {1}.': 'Pacote de Funções, passo {0} de {1}.',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': 'Não executa mais passos nesta imagem e passa para a próxima. Um arquivo fica inalterado; uma imagem aberta mantém os passos que já foram executados.',
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': 'Este Pacote de Funções tem um passo do ADBE.',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': '{0} imagem(ns) aberta(s) mantêm os passos do Pacote de Funções executados antes da parada do ADBE; Editar > Desfazer os reverte.',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': 'Aplicado a {0} visualização(ões) aberta(s).',
+        'Stopped at the ADBE step; the remaining images were left untouched.': 'Parado no passo do ADBE; as imagens restantes ficaram inalteradas.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': 'Margens',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': 'Mostra o tamanho de cada margem na imagem enquanto você desenha ou arrasta a caixa de corte. Âmbar significa que um canto de uma caixa girada está fora da imagem nessa quantidade; essa parte do corte sai preta.',
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': 'Pixels a cortar desta borda da imagem. Os campos acompanham a caixa de corte enquanto você a desenha ou arrasta (numa caixa girada, o seu contorno alinhado à imagem). Digitar uma margem redesenha a caixa de corte alinhada à imagem (sem rotação).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': 'Não foi possível baixar os modelos AI5.',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': 'Cole aqui sua chave de licença. Ela começa com SASPRO-AI5',
+        'Paste': 'Colar',
+        'Paste the key you copied on the member page.': 'Cola a chave que você copiou na página de membros.',
+        'Open Key File…': 'Abrir arquivo de chave…',
+        'Use the key file saved from the member page.': 'Usa o arquivo de chave salvo da página de membros.',
+        'Unlock AI5': 'Desbloquear AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': 'A chave é verificada neste computador. Nada sobre você, sua chave ou suas imagens é enviado a lugar nenhum.',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'O Cosmic Clarity 5 é usado conforme os seus <a href="{url}">termos de licença</a>: a chave é só sua, e os modelos não podem ser copiados, compartilhados nem usados para treinar outros modelos de IA.',
+        'Get a Licence…': 'Obter uma licença…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': 'Abre a página do Cosmic Clarity AI5 no seu navegador.',
+        'Remove Licence…': 'Remover licença…',
+        'Forget the licence key on this computer. The downloaded models stay.': 'Esquece a chave de licença neste computador. Os modelos baixados permanecem.',
+        'Download the AI5 Models': 'Baixar os modelos AI5',
+        'Check for New Models': 'Verificar novos modelos',
+        'Looks for a newer release of the AI5 models and downloads what changed.': 'Procura uma versão mais recente dos modelos AI5 e baixa o que mudou.',
+        'Stop': 'Parar',
+        'Close': 'Fechar',
+        'Licensed to {0}': 'Licenciado para {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': 'Baixando os modelos AI5. Se você parar ou fechar esta janela, o que já chegou é mantido e o próximo download continua a partir dali.',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': 'O Cosmic Clarity AI5 está desbloqueado e pronto para uso.',
+        'Your key is good. The AI5 models still need to be downloaded.': 'Sua chave é válida. Os modelos AI5 ainda precisam ser baixados.',
+        'Cosmic Clarity AI5 is locked': 'O Cosmic Clarity AI5 está bloqueado',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': 'Copie sua chave de licença na página de membros do AI5 em setiastro.com e depois cole-a abaixo.',
+        'The clipboard is empty. Press Copy key on the member page first.': 'A área de transferência está vazia. Clique primeiro em “Copy key” na página de membros.',
+        'Licence Key File': 'Arquivo de chave de licença',
+        'Text files (*.txt *.key);;All files (*)': 'Arquivos de texto (*.txt *.key);;Todos os arquivos (*)',
+        'That file could not be read: {0}': 'Não foi possível ler esse arquivo: {0}',
+        'Remove Licence': 'Remover licença',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': 'Remover a chave de licença AI5 deste computador? O Cosmic Clarity AI5 ficará bloqueado aqui até você inserir a chave de novo. Você pode obter a mesma chave novamente na página de membros a qualquer momento.',
+        'The downloaded AI5 models stay on this computer.': 'Os modelos AI5 baixados permanecem neste computador.',
+        'Checking for the AI5 models…': 'Verificando os modelos AI5…',
+        '{0}: {1} of {2} MB': '{0}: {1} de {2} MB',
+        'The AI5 models are downloaded ({0} MB).': 'Os modelos AI5 foram baixados ({0} MB).',
+        'You have the newest AI5 models.': 'Você já tem os modelos AI5 mais recentes.',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': 'Download interrompido. O que chegou até agora é mantido; o próximo download continua a partir dali.',
+        'AI5 Download Failed': 'Falha no download do AI5',
+        'Try Again': 'Tentar novamente',
+        'Carries on from what has already arrived.': 'Continua a partir do que já chegou.',
+    },
+    'MosaicMasterDialog': {
+        'Stop': 'Parar',
+        'Broken plate solution: {0}. Building offers to re-solve it.': 'Plate solve defeituoso: {0}. Ao montar, será oferecido resolvê-lo novamente.',
+        '⚠ Broken': '⚠ Mal resolvido',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': 'seus termos de distorção deslocam pixels em até {0:.0f} px ({1:.0f}′ no céu), muito mais do que qualquer lente deforma um quadro',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": 'seus termos de distorção dobram o quadro: {0} de {1} pontos dentro dele não podem ser mapeados de volta',
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': 'Estes painéis têm um plate solve defeituoso. Nem o posicionamento Exato nem o Rápido conseguem colocá-los no lugar certo:',
+        'Broken Plate Solution': 'Plate solve defeituoso',
+        'Re-solve and Build': 'Resolver novamente e montar',
+        'Plate-solves those panels again from their own stars, then builds.': 'Faz o plate solve desses painéis novamente a partir das próprias estrelas e depois monta.',
+        "Not built: a panel's plate solution is broken.": 'Não montado: o plate solve de um painel está defeituoso.',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4: os modelos gratuitos do Cosmic Clarity. AI5: Cosmic Clarity 5, a próxima geração, desbloqueada com uma chave de licença de setiastro.com. Ambos continuam instalados; escolha a cada execução.',
+        'Enter licence key…': 'Inserir chave de licença…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'O Cosmic Clarity 5 está bloqueado neste computador. Cole a chave de licença da sua página de membros em setiastro.com para desbloqueá-lo.',
+        'Download AI5 models…': 'Baixar modelos AI5…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': 'Licenciado para {0}. Os modelos AI5 ainda precisam ser baixados.',
+        'AI5 licence…': 'Licença AI5…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': 'Licenciado para {0}. Abre a janela da licença, onde você também pode verificar se há novos modelos AI5.',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'Modelo de IA:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Manter intactas as pontas distantes e fracas dos spikes de difração',
+        'Denoise Option:': 'Opção de denoise:',
+        'Fine / Coarse Split (px):': 'Limite fino / grosso (px):',
+        'Also open the dust map as a new image': 'Também abrir o mapa de poeira como nova imagem',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen (nitidez), denoise (redução de ruído), both (nitidez e depois denoise), superres (Super Resolução: amplia de 2x a 4x) ou dust (o Removedor de poeira e donuts, somente Cosmic Clarity 5). Só as configurações do modo escolhido são mostradas.',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 é o Cosmic Clarity gratuito. AI5 é o Cosmic Clarity 5; ele precisa da licença e dos modelos no computador em que o atalho for executado.',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5: onde um spike de difração é fraco demais para receber nitidez, ele mantém a largura que tinha, de modo que spikes longos continuam retos até as pontas.',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: ruído comum. banding: apenas o banding ao longo de linhas ou colunas inteiras. freq: ruído fino e grosso em quantidades separadas. walking: walking noise, e também o ruído comum. Uma opção é executada por vez.',
+        'Fine Luminance (0-1):': 'Luminância fina (0-1):',
+        'Coarse Luminance (0-1):': 'Luminância grossa (0-1):',
+        'Fine Color (0-1):': 'Cor fina (0-1):',
+        'Coarse Color (0-1):': 'Cor grossa (0-1):',
+        'Coarse Only Below SNR (0 = everywhere):': 'Grosso só abaixo da SNR (0 = em toda parte):',
+        'Dust Strength (0-2):': 'Intensidade da correção de poeira (0-2):',
+        'How much of the dust that was found is corrected: 1 = all of it.': 'Quanto da poeira encontrada é corrigida: 1 = toda.',
+        'Dust Correction:': 'Correção de poeira:',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': 'divide: a imagem é dividida por um flat de poeira feito a partir do que foi encontrado, como faz um flat real. subtract: a luz que falta é devolvida como uma quantidade suave.',
+        'Super-Res Grain (0-1):': 'Grão da super-resolução (0-1):',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": 'Grão fino novo para a imagem ampliada, ajustado ao próprio ruído da imagem: 0 = nenhum, 1 = tanto quanto uma imagem feita nesta escala teria. Ele é adicionado, não recuperado.',
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': 'Grava a imagem editada de volta na janela dela como uma única etapa que pode ser desfeita e fecha. Fechar sem aplicar descarta as edições.\n\nHalo Blaster: Visualização ao vivo apenas sobrepõe a correção — use primeiro ⚡ Eliminar halo (ou escolha Eliminar e aplicar quando solicitado).',
+        'A halo blast is still running. Wait for it to finish, then Apply.': 'Uma eliminação de halo ainda está em andamento. Aguarde terminar e depois aplique.',
+        'Halo not blasted': 'Halo não eliminado',
+        'A halo is marked but has not been blasted into the working image.': 'Há um halo marcado, mas ele ainda não foi eliminado da imagem de trabalho.',
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': 'Visualização ao vivo apenas sobrepõe a correção. ⚡ Eliminar halo a grava na imagem; depois, Aplicar ao documento grava essa imagem de volta.\n\nEliminar e aplicar faz as duas coisas. Aplicar sem eliminar mantém a imagem de trabalho como está (o halo permanece).',
+        'Blast && Apply': 'Eliminar e aplicar',
+        'Apply without blasting': 'Aplicar sem eliminar',
+        'Failed to blast the halo:\n{0}': 'Falha ao eliminar o halo:\n{0}',
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'imagem NB',
+        'Continuum image': 'imagem de contínuo',
+        'blue Continuum image': 'imagem de contínuo azul',
+        'it looks stretched': 'parece ter stretch',
+        'the starry image looks stretched': 'a imagem com estrelas parece ter stretch',
+        '{0:.1f}× brighter': '{0:.1f}× mais brilhante',
+        '{0:.1f}× fainter': '{0:.1f}× mais fraca',
+        'not on the same scale': 'não está na mesma escala',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}, {1} sem estrelas: fundo {2:.4g}, com estrelas {3:.4g} ({4})',
+        "Starless Images Don't Match": 'As imagens sem estrelas não correspondem',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": 'Cada imagem sem estrelas é subtraída com a calibração da sua imagem com estrelas, por isso precisa ser essa mesma imagem com as estrelas removidas, na mesma escala. Estas não são:',
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': 'Do jeito que estão, esses resultados sem estrelas sairiam pretos ou errados. Remova as estrelas da imagem linear com uma ferramenta que a mantenha linear e depois carregue-a de novo.',
+        'Run Without the Starless Images': 'Executar ignorando as imagens sem estrelas',
+        'Makes the starry results as usual and skips the starless ones.': 'Gera os resultados com estrelas normalmente e ignora os sem estrelas.',
+        'Run Anyway': 'Executar mesmo assim',
+        'Uses the starless images as they are; their results will not be right.': 'Usa as imagens sem estrelas como estão; os resultados delas não estarão corretos.',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': 'Remoção de poeira e donuts',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': 'Removedor de poeira e donuts (AI5, beta)',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'Nitidez, Denoise, Ambos (nitidez e depois denoise), Super Resolução (amplia de 2x a 4x), Dark Star (remove as estrelas; também está em Remover Estrelas, com as mesmas configurações) ou o Removedor de poeira e donuts (somente Cosmic Clarity 5). Só as configurações do modo escolhido são mostradas.',
+        'AI Model:': 'Modelo de IA:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Manter intactas as pontas distantes e fracas dos spikes de difração',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': 'Onde um spike de difração é fraco demais para receber nitidez, ele mantém a largura que tinha, de modo que spikes longos continuam retos até as pontas. A parte brilhante de um spike recebe nitidez normalmente. Para imagens lineares; quando nenhum spike é encontrado, nada muda.',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': 'Quanta nitidez as estrelas recebem: 0 = nenhuma, 1 = total. A quantidade vai para a própria rede, então 0.5 dá uma estrela com realmente metade da nitidez, e não uma mistura de duas imagens.',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': 'Quanta nitidez o detalhe de nebulosas e galáxias recebe: 0 = nenhuma, 1 = total. A quantidade vai para a própria rede.',
+        'Denoise Option:': 'Opção de denoise:',
+        'Normal': 'Normal',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': 'Remove o ruído comum. O brilho em grande escala fica exatamente como está.',
+        'Banding': 'Banding',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': 'Remove apenas o banding que percorre linhas ou colunas inteiras da imagem. O ruído em si permanece; para isso, execute Normal.',
+        'Frequency (fine / coarse)': 'Frequência (fino / grosso)',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': 'O grão fino e o ruído grosso, em manchas, são removidos em quantidades separadas. O ruído grosso só é removido onde o sinal é fraco.',
+        'Walking Noise': 'Walking Noise',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': 'Para as listras deixadas pela deriva entre frames (walking noise). Também remove o ruído comum.',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': 'O que o Denoise do Cosmic Clarity 5 remove. Uma opção é executada por vez; para combinar duas, execute de novo com a outra opção.',
+        'Fine Luminance (0–1): {0:.2f}': 'Luminância fina (0–1): {0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': 'Proporção removida do ruído de brilho fino (grão): 1 = todo ele.',
+        'Coarse Luminance (0–1): {0:.2f}': 'Luminância grossa (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': 'Proporção removida do ruído de brilho grosso, em manchas: 1 = todo ele.',
+        'Fine Color (0–1): {0:.2f}': 'Cor fina (0–1): {0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': 'Proporção removida do ruído de cor fino: 1 = todo ele. Não é usado em imagem mono.',
+        'Coarse Color (0–1): {0:.2f}': 'Cor grossa (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': 'Proporção removida do ruído de cor grosso, em manchas: 1 = todo ele. Não é usado em imagem mono.',
+        'Fine / Coarse Split (px):': 'Limite fino / grosso (px):',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': 'O tamanho de detalhe, em pixels, onde o ruído fino termina e o grosso começa. 6 é o padrão.',
+        'Coarse Only Below SNR:': 'Grosso só abaixo da SNR:',
+        'Off (everywhere)': 'Desligado (em toda parte)',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": 'O ruído grosso só é removido onde o sinal é fraco: onde a imagem suavizada fica acima do céu menos que este número de vezes a irregularidade em manchas do próprio céu. Nebulosas, galáxias e os arredores de estrelas brilhantes ficam intactos. Maior = mais da imagem. 0 = em toda parte. 3 é o padrão.',
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': 'Quanto do ruído de brilho encontrado é removido: 1 = todo, 0 = nenhum.',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': 'Quanto do ruído de cor encontrado é removido: 1 = todo, 0 = nenhum. Não é usado em imagem mono.',
+        'Dust and Donut Remover': 'Removedor de poeira e donuts',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': 'Beta. Encontra as sombras que a poeira deixa quando os flats não a removeram totalmente (manchas escuras e donuts) e as elimina. Execute-o em uma imagem linear e calibrada, antes de qualquer stretch. Não serve para frames brutos não calibrados.',
+        'Strength (0–2): {0:.2f}': 'Intensidade (0–2): {0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': 'Quanto da poeira encontrada é corrigida: 1 = toda. Aumente se sobrar um anel tênue; diminua se uma mancha ficar clara demais.',
+        'Correction:': 'Correção:',
+        'Divide (as a flat would)': 'Dividir (como um flat faria)',
+        'Subtract (add the missing light back)': 'Subtrair (devolver a luz que falta)',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': 'Dividir: a imagem é dividida por um flat de poeira feito a partir do que foi encontrado, de modo que estrelas e nebulosa sob uma mancha de poeira são elevadas na mesma proporção que o céu, como faz um flat real. Subtrair: a luz que falta é devolvida como uma quantidade suave.',
+        'Also open the dust map as a new image': 'Também abrir o mapa de poeira como nova imagem',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': 'Mostra o que foi encontrado, como uma nova imagem com nome terminado em _dustmap: cinza médio = nada, escuro = uma sombra de poeira, claro = luz que a poeira adicionou.',
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': 'O Cosmic Clarity 5 amplia a imagem e devolve a nitidez que a ampliação tira. Não inventa detalhes. Faz mais diferença em imagens subamostradas, em que as estrelas têm só um ou dois pixels de largura.',
+        'Grain (0–1): {0:.2f}': 'Grão (0–1): {0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": 'Uma imagem ampliada não tem grão mais fino que os pixels do original, por isso pode parecer lisa ao lado de uma imagem feita nessa escala. Isto adiciona grão fino novo, ajustado ao próprio ruído da imagem: 0 = nenhum, 1 = tanto quanto uma imagem feita nesta escala teria. O grão é adicionado, não recuperado.',
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – Removedor de poeira e donuts',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'Modelo de IA:',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': 'Nenhum halo está marcado.',
+        'Could not measure the radial profile: {0}': 'Não foi possível medir o perfil radial: {0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': 'A máscara de perfil precisa de um perfil medido e de um equilíbrio de meios-tons diferente de 0.5.',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}: {1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': 'Usar os modelos do Cosmic Clarity 5 (AI5)',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': 'Executa o Dark Star com os modelos do Cosmic Clarity 5. Requer a licença e os modelos AI5 neste computador. O AI5 define o próprio tamanho de tile, então Passo não é usado.',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>O que é o SSSC?</h2>\n<p>\nO SSSC (Spectrophotometric Standard Star Calibration) é a calibração de cor empírica de nova geração\nda SetiAstro, derivada diretamente do pipeline de calibração fotométrica\nusado internamente pela missão espacial Gaia (Riello et al. 2021). O mesmo arcabouço\nmatemático que o Gaia usa para autocalibrar um bilhão de estrelas é aplicado aqui para calibrar\na sua imagem &mdash; usando os próprios espectros estelares XP do Gaia como padrão de referência.\n</p>\n<p>\nAs ferramentas de calibração tradicionais exigem uma <b>curva QE do sensor</b> como entrada. O problema é\nque a maioria das curvas QE publicadas é material promocional &mdash; medida em temperatura ambiente\nem um chip nu, muitas vezes representando uma amostra no melhor caso em vez de uma resposta\nverificada de forma independente para o seu lote específico de sensores. Elas nada sabem do seu revestimento AR, do seu\ntrem óptico, da sua atmosfera ou da sua cadeia eletrônica. A curva que você aplica raramente é\na curva que sua câmera realmente tem na prática.\n</p>\n<p>\n<b>O SSSC abandona totalmente a curva QE.</b> Em vez disso, ele resolve a verdadeira transmissão\nefetiva do sistema R(&lambda;) diretamente a partir dos dados da sua imagem, usando os espectros\nestelares Gaia XP como referências de calibração. Sem suposições. Sem fichas técnicas. Apenas o seu sistema real,\nmedido empiricamente a partir das estrelas do seu campo.\n</p>\n \n<hr>\n \n<h2>Como funciona?</h2>\n<p>\nPara cada estrela calibradora, o Gaia mediu um espectro de fluxo contínuo de ~330&ndash;1050&nbsp;nm\ncom resolução de ~2.5&nbsp;nm. O SSSC integra esses espectros pelas curvas de transmissão dos seus filtros\ne resolve o R(&lambda;) que melhor explica a diferença entre o que o Gaia\nprevê e o que sua câmera realmente mediu. A equação central é:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmedido<sub>c</sub>(i) = k<sub>c</sub> &times; &int; fluxo<sub>i</sub>(&lambda;)\n&times; T<sub>filtro</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nO R(&lambda;) absorve tudo o que a ficha técnica não pode lhe dizer: a QE real do sensor na\ntemperatura de operação, a transmissão de espelhos e lentes, o revestimento AR, o achatador de campo\ne a extinção atmosférica. As curvas de transmissão dos filtros continuam como entradas &mdash;\nos fabricantes publicam medições interferométricas confiáveis delas.\n</p>\n \n<hr>\n \n<h2>Estágios de bootstrap</h2>\n<p>\nA qualidade da solução melhora automaticamente à medida que mais estrelas calibradoras estão disponíveis.\nO SSSC seleciona o estágio mais alto que o seu campo suporta:\n</p>\n<ul>\n  <li><span class="stage">Estágio 1 (&lt;50 estrelas):</span>\n      Ganhos escalares por canal k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      Equivale ao SPCC escalar tradicional &mdash; uma única correção de balanço\n      de branco por canal. Sempre é executado como base.</li>\n  <li><span class="stage">Estágio 2 (50&ndash;200 estrelas):</span>\n      Ganho dependente da cor dentro de cada banda, ajustado como inclinação, afim ou quadrático\n      conforme o que melhor descreve seus dados. Captura a dependência dominante do comprimento de onda\n      dentro de cada banda passante do filtro. Comparável ao ajuste polinomial do SPCC do SASpro,\n      que já supera a qualidade do SPCC escalar tradicional na maioria dos campos estelares\n      normais &mdash; e o SSSC consegue isso sem nenhuma suposição de curva QE.</li>\n  <li><span class="stage">Estágio 3 (200+ estrelas, amplitude B&minus;V &ge; 1.5):</span>\n      Forma completa de R(&lambda;) resolvida por canal em pontos de controle lineares por partes, por um ajuste exato de mínimos quadrados. Estrelas azuis quentes restringem a borda azul de cada filtro; estrelas vermelhas frias restringem a borda vermelha. A solução de cada execução é salva no histórico da sessão, que o Estágio 4 de várias noites vai combinar.</li>\n  <li><span class="stage future">Estágio 4 (futuro &mdash; várias noites):</span>\n      Descorrelação atmosfera/hardware. Ao fotografar ao longo de várias noites em diferentes\n      massas de ar, o R(&lambda;) se separa em um componente estável de hardware e um componente\n      atmosférico variável. Depois de convergida, a sua curva QE medida empiricamente fica fixada\n      permanentemente &mdash; a calibração volta à velocidade do Estágio 2 com a precisão\n      do Estágio 3+, usando a sua curva real em vez de um palpite do fabricante.</li>\n</ul>\n \n<hr>\n \n<h2>O que o SSSC pode fazer hoje com os espectros XP do Gaia?</h2>\n<p>\nA biblioteca espectral Gaia DR4 do SASpro contém espectros XP calibrados em fluxo de cerca de\n155 milhões de estrelas, de G&nbsp;4 a G&nbsp;17. Uma biblioteca instalada antes a partir do DR3\ncontém cerca de 34 milhões, até G&nbsp;15; em uma imagem típica de campo amplo\n(FOV de 0.5&ndash;2&deg;) isso já rende 200&ndash;600 estrelas calibradoras,\nconfortavelmente no território do Estágio 3 para a maioria dos campos.\n</p>\n<p>\nEm testes com dados reais, as cores estelares do SSSC coincidem com um padrão espectrofotométrico completo com diferença de 1&ndash;2&nbsp;%, sem nenhuma curva QE. O RMS residual de cada estágio executado aparece no painel em cascata de Qualidade da Calibração em cada execução.\n</p>\n<p class="note">\nDica: execute o SSSC em imagens do mesmo equipamento ao longo de várias noites. O R(&lambda;) de cada execução é salvo no histórico da sessão, pronto para o Estágio 4 de várias noites. O campo de rótulo Câmera&nbsp;/&nbsp;Equipamento separa o histórico por sensor, para que as soluções não se misturem entre trens de imagem diferentes.\n</p>\n \n<hr>\n \n<h2>O que muda com o Gaia DR4?</h2>\n<p>\nUma biblioteca DR4 vai duas magnitudes mais fundo que o DR3, com cerca de\n<b>4.5 vezes mais espectros</b>. Na maioria dos campos isso significa:\n</p>\n<ul>\n  <li>Campos que com o DR3 chegavam só ao Estágio 2 devem chegar ao Estágio 3</li>\n  <li>O Estágio 3 com 16+ pontos de controle fica mais bem restringido</li>\n  <li>A descorrelação atmosférica do Estágio 4 (ainda por vir) ganha estrelas suficientes por\n      sessão para resolver o componente de R(&lambda;) dependente da massa de ar</li>\n</ul>\n<p>\nO objetivo final do Estágio 4: quando o R(&lambda;) do seu hardware tiver convergido a partir de dados\nde várias noites, ele é salvo permanentemente no cache de sessão. Cada execução de calibração\nsubsequente carrega essa curva como entrada conhecida &mdash; sem necessidade de solver, velocidade do Estágio 2,\nprecisão empiricamente correta. A curva também se mantém sozinha: oxidação do espelho,\nenvelhecimento do sensor e trocas de filtro aparecem como deriva em R(&lambda;) e disparam uma atualização.\n</p>\n \n<hr>\n \n<h2>Referências</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; o pipeline de calibração que o SSSC reproduz</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nO SSSC faz parte do SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': 'Agrupar só por filtro',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'Lista os frames de cada filtro sob um único cabeçalho em vez de um por tempo de exposição, para que ordenar por uma coluna classifique todos juntos. Pré-marcar qualidade e a coluna Nota continuam comparando cada tempo de exposição separadamente.',
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': 'Agrupar só por filtro',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'Lista os frames de cada filtro sob um único cabeçalho em vez de um por tempo de exposição, para que ordenar por uma coluna classifique todos juntos. Pré-marcar qualidade e a coluna Nota continuam comparando cada tempo de exposição separadamente.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: preview zoom bar (PR 166: Zoom In/Out, Actual Size, Fit, reduced-preview label) and Hold Space to compare (PR 167); preview tooltips reworded from Ctrl+wheel to the plain mouse wheel.
+_ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
+    'BackgroundNeutralizationDialog': {
+        'Ctrl': 'Ctrl',
+        'Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.': 'Clique com o botão esquerdo e arraste na visualização abaixo para desenhar uma caixa sobre céu vazio (sem estrelas nem nebulosa) ou clique em Encontrar fundo para escolher uma automaticamente. Arraste com o botão do meio, ou segure %1 enquanto arrasta, para mover a vista. Use a roda do mouse para aplicar zoom. Depois clique em Aplicar neutralização.',
+    },
+    'BeforeAfterCompare': {
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Pressione e segure (ou segure Espaço na visualização) para ver o original',
+    },
+    'CLAHEDialogPro': {
+        "Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.": 'Arraste para mover. Use a roda do mouse para aplicar zoom. No modo Dividir, arraste a alça redonda do divisor para movê-lo. Segure Espaço para ver o original.',
+        'Press and hold (or hold Space in the preview) to peek at the original': 'Pressione e segure (ou segure Espaço na visualização) para ver o original',
+    },
+    'CometCentroidPreview': {
+        "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.": 'Clique com o botão esquerdo no núcleo do cometa na imagem para marcá-lo (círculo verde); depois as setas do teclado o movem meio pixel. Confira os outros frames da lista. Use a roda do mouse para aplicar zoom.',
+        "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.": 'Clique com o botão esquerdo no núcleo do cometa para marcá-lo neste frame; as setas do teclado movem a marca meio pixel. Use a roda do mouse para aplicar zoom.',
+    },
+    'ContinuumSubtractTab': {
+        'Mouse wheel: zoom. Drag: pan.': 'Roda do mouse: zoom. Arrastar: mover.',
+    },
+    'HistoryImagePreview': {
+        'Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom': 'À esquerda da linha vermelha: esta versão do histórico. À direita: a imagem atual.  •  Clique esquerdo + arrastar: mover a linha  •  Clique do meio + arrastar, ou segurar Espaço + clique esquerdo + arrastar: mover a imagem  •  Roda do mouse: zoom',
+    },
+    'HoldPreview': {
+        'Hold Space to compare.': 'Segure Espaço para comparar.',
+    },
+    'ImageCompareWindow': {
+        'Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom': 'À esquerda da linha vermelha: Imagem A. À direita: Imagem B.  •  Arrastar com o botão esquerdo: mover a linha  •  Arrastar com o botão do meio ou Espaço + botão esquerdo: deslocar  •  Roda do mouse: zoom',
+    },
+    'LayersPreviewWindow': {
+        'Hold Space in the preview to see the base image.': 'Segure Espaço na visualização para ver a imagem base.',
+    },
+    'MorphologyDialogPro': {
+        'Live preview. Drag to pan; mouse wheel to zoom.': 'Visualização ao vivo. Arraste para mover; roda do mouse para aplicar zoom.',
+    },
+    'PreviewZoomBar': {
+        'Actual Size': 'Tamanho real',
+        'Fit': 'Ajustar',
+        'Fit to Preview': 'Ajustar à visualização',
+        'Reduced preview': 'Visualização reduzida',
+        'Zoom In': 'Aumentar zoom',
+        'Zoom Out': 'Diminuir zoom',
+    },
+    'QPreviewDialog': {
+        'Mouse wheel: zoom. Drag: pan.': 'Roda do mouse: zoom. Arrastar: mover.',
+    },
+    'SignatureInsertDialogPro': {
+        'Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.': 'Arraste uma sobreposição para movê-la, ou um espaço vazio para deslocar. Ponto azul: redimensionar e girar. Botão direito em uma sobreposição: encaixar em uma posição. Roda do mouse: zoom.',
+        'On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.': 'Na imagem: arraste uma sobreposição para movê-la (texto: arraste a borda dele; clique dentro para digitar). Arraste o ponto azul para redimensionar e girar. Clique com o botão direito em uma sobreposição para encaixá-la em um canto, uma borda ou no centro. Arraste um espaço vazio para deslocar; use a roda do mouse para dar zoom.',
+        'Zoom (Mouse Wheel):': 'Zoom (roda do mouse):',
+    },
+    'TextureClarityDialog': {
+        'Drag to pan. Use the mouse wheel to zoom.': 'Arraste para deslocar. Use a roda do mouse para dar zoom.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Arraste para deslocar; roda do mouse para dar zoom.',
+    },
+    'WaveScaleHDRDialogPro': {
+        'Drag to pan; mouse wheel to zoom.': 'Arraste para deslocar; roda do mouse para dar zoom.',
+    },
+    '_SimplePickDialog': {
+        "Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.": 'Clique com o botão esquerdo no centro do núcleo do cometa na imagem; um círculo verde marca o ponto (clique de novo para movê-lo), depois clique em OK. Use a roda do mouse para dar zoom no cursor.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Verificando os modelos de IA e as bibliotecas de dados...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Um novo modelo do Cosmic Clarity, ainda não instalado.',
+        'Aberration Correction V2 model': 'Modelo de correção de aberração V2',
+        'Aberration Correction model': 'Modelo de correção de aberração',
+        'Asteroid and comet orbits, for marking them on your images.': 'Órbitas de asteroides e cometas, para marcá-los nas suas imagens.',
+        'Click Update to download the {0} files for this group.': 'Clique em Atualizar para baixar os arquivos {0} deste grupo.',
+        'Cosmic Clarity AI4 models': 'Modelos AI4 do Cosmic Clarity',
+        'Cosmic Clarity AI5 models': 'Modelos AI5 do Cosmic Clarity',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Não foi possível verificar: {0}. Verifique sua conexão com a internet e tente novamente.',
+        'Download…': 'Baixar…',
+        'Gaia Astrometry': 'Astrometria Gaia',
+        'Gaia Spectrum Library': 'Biblioteca de espectros Gaia',
+        'Groups still on {0}: {1}.': 'Grupos ainda em {0}: {1}.',
+        'Minor-body catalog': 'Catálogo de corpos menores',
+        'Missing:': 'Ausentes:',
+        'Models and Data Updates': 'Atualizações de modelos e dados',
+        'Models folder: {0}': 'Pasta de modelos: {0}',
+        'Not downloaded yet. {0}.': 'Ainda não baixado. {0}.',
+        'Not installed. About 2.8 GB.': 'Não instalado. Cerca de 2.8 GB.',
+        'Open Gaia Library…': 'Abrir a biblioteca Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Abre a Biblioteca local Gaia no primeiro grupo a atualizar. Cada grupo é atualizado com o seu próprio botão Atualizar.',
+        'Release {0} is out (you have {1}). {2} to download.': 'A versão {0} foi lançada (você tem a {1}). {2} para baixar.',
+        'The {0} files are about {1}.': 'Os arquivos {0} têm cerca de {1}.',
+        'These AI models and data libraries have something new to download:': 'Estes modelos de IA e bibliotecas de dados têm algo novo para baixar:',
+        'Update…': 'Atualizar…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'A versão {0} foi lançada (você tem a {1}). Cerca de 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Seus modelos de IA e bibliotecas de dados também estão atualizados.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} arquivos estão ausentes ou incompletos. {1} para baixar.',
+        '{0} of {1} files are missing.': 'Faltam {0} de {1} arquivos.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'Após uma resolução bem-sucedida, abre uma nova visualização da imagem com\nas estrelas do catálogo circuladas onde a solução as coloca:\n  verde — uma estrela a até 3 px\n  âmbar — uma estrela a até 8 px: ali a solução está deslocada\n  vermelho — nenhuma estrela encontrada\n\nUma boa resolução é verde de ponta a ponta. Âmbar acumulado nos cantos é\ndistorção que o ajuste não acompanhou, uma mancha vermelha no meio do verde\né algo na frente do céu, e vermelho em toda parte é uma solução\nerrada.\n\nModos Visualização ativa e Arquivo.',
+        'Show a match map after solving': 'Mostrar um mapa de correspondência após resolver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

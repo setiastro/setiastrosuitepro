@@ -1,5 +1,7 @@
 #saspro.stacking_suite.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import glob
 import shutil
@@ -145,6 +147,8 @@ from datetime import datetime, time, timedelta, timezone
 from datetime import datetime as dt_datetime, time as dt_time, timedelta as dt_timedelta, timezone as dt_timezone
 
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from astropy.io import fits
 from astropy.stats import sigma_clipped_stats
 from PIL import Image                 # used by _get_image_size (and elsewhere)
@@ -225,6 +229,8 @@ from setiastro.saspro.stacking_master_picks import (
 from setiastro.saspro import comet_stacking as CS
 from setiastro.saspro import stacking_intake as SI
 from setiastro.saspro import stacking_prerun as PR
+from setiastro.saspro import stacking_master_plan as MP
+from setiastro.saspro.stacking_plan_ui import PlanBanner, ask_merge_sets, show_run_plan
 from setiastro.saspro.stacking_dark_level import closest_to_level, estimate_level
 #from setiastro.saspro.remove_stars import starnet_starless_from_array, darkstar_starless_from_array
 from setiastro.saspro.mfdeconv import MultiFrameDeconvWorker
@@ -371,6 +377,10 @@ _DARK_SPLIT_DAYS_DEFAULT = 30
 _ROLE_DARK_TEMP_KEY = int(Qt.ItemDataRole.UserRole) + 50      # bucket label (cache key)
 _ROLE_DARK_TEMP_RANGE = int(Qt.ItemDataRole.UserRole) + 51    # [lo, hi] of its darks
 _ROLE_DARK_TEMP = int(Qt.ItemDataRole.UserRole) + 52          # a dark row's own temperature
+
+# Image Integration rows: column 1's own text ("N files · time"), under the
+# "Master N" that _paint_master_numbers puts before it.
+_ROLE_ROW_BASE = int(Qt.ItemDataRole.UserRole) + 60
 
 
 def _safe_torch_inference_ctx():
@@ -3009,12 +3019,7 @@ class ReferenceFrameReviewDialog(QDialog):
         
         # Zoom control buttons
         zoom_layout = QHBoxLayout()
-        self.zoomInButton = QPushButton(self.tr("Zoom In"), self)
-        self.zoomInButton.clicked.connect(self.zoomIn)
-        zoom_layout.addWidget(self.zoomInButton)
-        self.zoomOutButton = QPushButton(self.tr("Zoom Out"), self)
-        self.zoomOutButton.clicked.connect(self.zoomOut)
-        zoom_layout.addWidget(self.zoomOutButton)
+        zoom_position = zoom_layout, zoom_layout.count()
         main_layout.addLayout(zoom_layout)
         
         # Stats display
@@ -3054,7 +3059,23 @@ class ReferenceFrameReviewDialog(QDialog):
         main_layout.addLayout(button_layout)
         self.setLayout(main_layout)
         self.zoomIn()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scrollArea.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_actual_size(),
+            fit=self.fitToPreview,
+            zoom_out=self.zoomOut,
+            zoom_in=self.zoomIn,
+            scale=lambda: self.zoom_factor,
+        )
     
+    def _set_actual_size(self):
+        self.zoom_factor = 1.0
+        if self.current_preview_image is not None:
+            self.updatePreview(self.current_preview_image)
+
     def _ensure_hwc(self, x: np.ndarray) -> np.ndarray:
         """Ensure HWC for RGB, HW for mono."""
         if x is None:
@@ -4201,8 +4222,7 @@ class _SimplePickDialog(QDialog):
 
         hint = QLabel(self.tr(
             "Left-click the center of the comet's nucleus on the image; a green circle "
-            "marks the spot (click again to move it), then click OK. Ctrl+wheel (Cmd+wheel "
-            "on a Mac) zooms at the cursor; the wheel alone scrolls."))
+            "marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor."))
         hint.setWordWrap(True)
         soft_text(hint)
         v.addWidget(hint)
@@ -4228,21 +4248,10 @@ class _SimplePickDialog(QDialog):
 
         # ---- Controls ----
         row = QHBoxLayout()
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.clicked.connect(self.fitToView)
-        row.addWidget(self.btn_fit)
+        zoom_position = row, row.count()
 
-        self.btn_1x = QPushButton(self.tr("1:1"))
-        self.btn_1x.clicked.connect(self.zoom1x)
-        row.addWidget(self.btn_1x)
 
-        self.btn_zi = QPushButton(self.tr("Zoom In"))
-        self.btn_zi.clicked.connect(lambda: self.zoomBy(1.2))
-        row.addWidget(self.btn_zi)
 
-        self.btn_zo = QPushButton(self.tr("Zoom Out"))
-        self.btn_zo.clicked.connect(lambda: self.zoomBy(1/1.2))
-        row.addWidget(self.btn_zo)
 
         self.btn_st = QPushButton(self.tr("Enable Autostretch"))
         self.btn_st.setCheckable(True)
@@ -4267,6 +4276,17 @@ class _SimplePickDialog(QDialog):
         # click to place marker
         self.view.mousePressOnScene = self._on_scene_click
         self.view.viewport().installEventFilter(self)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self.zoomBy(1 / 1.2),
+            zoom_in=lambda: self.zoomBy(1.2),
+            actual=self.zoom1x,
+            fit=self.fitToView,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def eventFilter(self, obj, ev):
         if obj is self.view.viewport():
@@ -4358,7 +4378,7 @@ class _SimplePickDialog(QDialog):
 
 class _ZoomableGraphicsView(QGraphicsView):
     """
-    Small helper view: Ctrl+wheel to zoom centered on cursor.
+    Small helper view: mouse wheel zoom centered on the cursor.
     Right or middle mouse drag pans (ScrollHandDrag is enabled).
     We call back to owner for clicks in scene coords.
     """
@@ -4370,7 +4390,7 @@ class _ZoomableGraphicsView(QGraphicsView):
         self.setMouseTracking(True)
 
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             factor = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             # zoom around cursor
             pos = e.position()
@@ -7818,6 +7838,7 @@ class SplitPreviewWidget(QWidget):
         self._dragging_split = False
 
         # zoom / pan state
+        self._fit_mode = True
         self._zoom    = 1.0
         self._offset  = QPoint(0, 0)   # top-left corner of the image in widget coords
         self._panning = False
@@ -7841,6 +7862,7 @@ class SplitPreviewWidget(QWidget):
         """Fit the image to the widget, centered."""
         if self._before is None:
             return
+        self._fit_mode = True
         iw, ih   = self._before.width(), self._before.height()
         ww, wh   = self.width(), self.height()
         if ww <= 0 or wh <= 0 or iw <= 0 or ih <= 0:
@@ -7853,8 +7875,9 @@ class SplitPreviewWidget(QWidget):
 
     def _zoom_by(self, factor: float, anchor: QPoint):
         """Zoom keeping the image point under `anchor` (widget coords) fixed."""
+        self._fit_mode = False
         old  = self._zoom
-        new  = max(0.05, min(16.0, old * factor))
+        new  = zoom_step(old, factor, 0.05, 16.0)
         if abs(new - old) < 1e-6:
             return
         # image-space coords under the anchor
@@ -7872,6 +7895,7 @@ class SplitPreviewWidget(QWidget):
         self.update()
 
     def zoom_100(self):
+        self._fit_mode = False
         if self._before is None:
             return
         iw, ih   = self._before.width(), self._before.height()
@@ -7980,8 +8004,18 @@ class SplitPreviewWidget(QWidget):
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
         # on first show / resize, re-fit
-        if self._before is not None and self._zoom == 1.0:
+        if self._before is not None and self._fit_mode:
             self._fit()
+
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+
+    def zoom_by(self, factor):
+        self._zoom_by(factor, self.rect().center())
+
 
 
 # =============================================================================
@@ -9057,13 +9091,7 @@ class FlatStrengthPreviewDialog(QDialog):
         top.addSpacing(16)
 
         # zoom buttons
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-        btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        btn_1_1 = themed_toolbtn("zoom-original", "1:1")
-        btn_fit.clicked.connect(self._fit)
-        btn_1_1.clicked.connect(self._zoom_100)
-        top.addWidget(btn_fit)
-        top.addWidget(btn_1_1)
+        zoom_position = top, top.count()
 
         root.addLayout(top)
 
@@ -9105,6 +9133,24 @@ class FlatStrengthPreviewDialog(QDialog):
         root.addLayout(btn_row)
 
         self.resize(1100, 720)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.split_view,
+            position=zoom_position,
+            zoom_in=lambda: self.split_view._zoom_by(
+                1.25,
+                self.split_view.rect().center(),
+            ),
+            zoom_out=lambda: self.split_view._zoom_by(
+                0.8,
+                self.split_view.rect().center(),
+            ),
+            actual=self._zoom_100,
+            fit=self._fit,
+            scale=lambda: self.split_view._zoom,
+            auto_refit=False,
+        )
 
     # ------------------------------------------------------------------
     def _fit(self):
@@ -10528,6 +10574,10 @@ class StackingSuiteDialog(QDialog):
             point_at(self.qs_lights_card.primary_btn, self.tr(
                 "No light frames are loaded. Click Add Light Folder… (or Add Light Files…), "
                 "then run the pipeline again."))
+            return
+        # What the run makes: how many masters, what goes into each and why
+        # (stack Sets together, widen the tolerance... right there).
+        if not self._show_run_plan():
             return
         if not self._prerun_gate(("calibrate", "integrate")):
             return
@@ -12332,6 +12382,7 @@ class StackingSuiteDialog(QDialog):
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
         "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
+        "plan_before_run",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -12882,6 +12933,19 @@ class StackingSuiteDialog(QDialog):
             self.settings.value("stacking/prerun_check", True, type=bool)
         )
         fl_general.addRow(self.prerun_check_cb)
+
+        self.plan_before_run_cb = QCheckBox(self.tr("Show what Run Full Pipeline will make before it starts"))
+        self.plan_before_run_cb.setToolTip(self.tr(
+            "Before Run Full Pipeline starts, SASpro shows its steps, every master it will\n"
+            "stack with the frames that go into it, and why there are that many (one per\n"
+            "Set, filter, exposure...), with buttons to stack Sets together.\n\n"
+            "Unticked: the run starts straight away. The Image Integration tab still shows\n"
+            "how many masters its list makes."
+        ))
+        self.plan_before_run_cb.setChecked(
+            self.settings.value("stacking/plan_before_run", True, type=bool)
+        )
+        fl_general.addRow(self.plan_before_run_cb)
 
         self.completion_sound_cb = QCheckBox(self.tr("Play a sound when stacking finishes"))
         self.completion_sound_cb.setToolTip(self.tr(
@@ -14466,6 +14530,9 @@ class StackingSuiteDialog(QDialog):
         if hasattr(self, "prerun_check_cb"):
             self.settings.setValue("stacking/prerun_check",
                                    bool(self.prerun_check_cb.isChecked()))
+        if hasattr(self, "plan_before_run_cb"):
+            self.settings.setValue("stacking/plan_before_run",
+                                   bool(self.plan_before_run_cb.isChecked()))
         self.settings.setValue("stacking/completion_sound",
                                bool(self.completion_sound_cb.isChecked()))
         self.settings.setValue("stacking/completion_sound_file",
@@ -16268,6 +16335,7 @@ class StackingSuiteDialog(QDialog):
             off = _get_key_float(hdr, "OFFSET")
             meta["offset"] = off if off is not None else _get_key_float(hdr, "BLKLEVEL")
             meta["night"] = self._file_local_night_date(path, hdr)
+            meta["object"] = self._object_from_header(hdr)
         try:
             meta["temp"] = self._get_light_temp(path)[2]
         except Exception:
@@ -18802,7 +18870,11 @@ class StackingSuiteDialog(QDialog):
 
         for i in range(tree.topLevelItemCount()):
             _summarize_item(tree.topLevelItem(i))
-        self._refresh_set_column()           
+        # The row's own numbers; _paint_master_numbers puts "Master N" before them.
+        for i in range(tree.topLevelItemCount()):
+            top = tree.topLevelItem(i)
+            top.setData(1, _ROLE_ROW_BASE, top.text(1))
+        self._refresh_set_column()
 
     def _find_or_make_exposure_group_key(self, grouped: dict, filt: str, exp: float, size: str,
                                           gain: float | None = None) -> str:
@@ -19022,7 +19094,18 @@ class StackingSuiteDialog(QDialog):
         self.set_ref_label.setText(os.path.basename(ref) if ref else self.tr("Auto (best in set)"))
 
     def _refresh_set_column(self):
-        """Paint each leaf's set name in column 3 and summarize sets on each group header."""
+        """Paint each leaf's set name in column 3 and summarize sets on each group header,
+        then number the rows by the master each one makes (_refresh_master_plan_ui)."""
+        depth = int(getattr(self, "_regroup_depth", 0) or 0)
+        if depth < 2:                       # bounded: a regroup settles in one pass
+            self._regroup_depth = depth + 1
+            try:
+                if self._regroup_reg_tree_by_set():
+                    # New rows need their numbers; that refresh comes back here.
+                    self._refresh_reg_tree_summaries()
+                    return
+            finally:
+                self._regroup_depth = depth
         for i in range(self.reg_tree.topLevelItemCount()):
             top = self.reg_tree.topLevelItem(i)
             sets_here = set()
@@ -19036,6 +19119,488 @@ class StackingSuiteDialog(QDialog):
             top.setText(3, self.tr("mixed") if len(sets_here) > 1 else
                             ("" if not sets_here or sets_here == {"Default"}
                              else next(iter(sets_here))))
+        self._refresh_master_plan_ui()
+
+    # ── How many masters: one list row per master ───────────────────────────
+    # stacking_master_plan follows the run (tolerance merge, one Set after
+    # another, the dual-band split); the rows are split by Set and put in the
+    # order the run stacks them, so each row is numbered by the master it makes
+    # and the banner over the list says how many and why.
+
+    def _regroup_reg_tree_by_set(self) -> bool:
+        """One Image Integration row per group and Set: a row whose frames are
+        in more than one Set becomes a row per Set (each Set is stacked on its
+        own, so each makes its own master), rows of one group that end up in
+        one Set join again (after Stack These Sets Together), and the rows are
+        put in the order the run takes the Sets. Rows keep their group key, so
+        drizzle settings and the run's grouping still match
+        (extract_light_files_from_tree joins rows of one key, then the run
+        splits them by Set). True when rows changed."""
+        tree = getattr(self, "reg_tree", None)
+        if tree is None or tree.topLevelItemCount() == 0:
+            return False
+        rank = {s: i for i, s in enumerate(MP.set_run_order(self.reg_sets.keys()))}
+        tops = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        groups = {}   # (key, Set) -> [rows it comes from, its frames, Set], first seen first
+        for n, top in enumerate(tops):
+            if is_control_item(top) or top.childCount() == 0:
+                groups[("\0row", n)] = [[top], None, None]      # kept as it is
+                continue
+            for j in range(top.childCount()):
+                leaf = top.child(j)
+                fp = leaf.data(0, Qt.ItemDataRole.UserRole)
+                s = self._set_of_frame(fp) if isinstance(fp, str) and fp else MP.SET_DEFAULT
+                g = groups.setdefault((top.text(0), s), [[], [], s])
+                if not any(t is top for t in g[0]):
+                    g[0].append(top)
+                g[1].append(leaf)
+        keys = list(groups)
+        order = sorted(range(len(keys)),
+                       key=lambda k: (rank.get(groups[keys[k]][2], len(rank)), k))
+        layout, owners = [], []   # [(row, frames or None)]
+        for k in order:
+            rows, leaves, _s = groups[keys[k]]
+            owner = next((t for t in rows if not any(t is o for o in owners)), None)
+            if owner is not None:
+                owners.append(owner)
+            layout.append((owner, leaves, rows[0]))
+
+        def _same(row, leaves, top):
+            if row is not top:
+                return False
+            if leaves is None:
+                return True
+            return len(leaves) == top.childCount() and all(
+                leaves[j] is top.child(j) for j in range(len(leaves)))
+        if len(layout) == len(tops) and all(
+                _same(row, leaves, top) for (row, leaves, _src), top in zip(layout, tops)):
+            return False
+
+        expanded = {id(t): t.isExpanded() for t in tops}
+        for t in tops:
+            if not is_control_item(t):
+                t.takeChildren()
+        while tree.topLevelItemCount():
+            tree.takeTopLevelItem(0)
+        items = []
+        for row, leaves, src in layout:
+            if row is None:                    # another Set's share: a row of its own
+                row = QTreeWidgetItem()
+                row.setText(0, src.text(0))
+                row.setText(2, src.text(2))
+                expanded[id(row)] = expanded.get(id(src), True)
+            if leaves is not None:
+                row.addChildren(leaves)
+                row.setData(0, Qt.ItemDataRole.UserRole,
+                            [l.data(0, Qt.ItemDataRole.UserRole) for l in leaves])
+            items.append(row)
+        tree.addTopLevelItems(items)
+        for item in items:
+            item.setExpanded(expanded.get(id(item), True))
+        return True
+
+    def _plan_frames_from_tree(self) -> list:
+        """The Image Integration list as stacking_master_plan frames."""
+        tree = getattr(self, "reg_tree", None)
+        if tree is None:
+            return []
+        objs = getattr(self, "_object_name_cache", None) or {}
+        split = self._dual_split_requested()
+        sessions = self._plan_sessions_by_twin()
+        out = []
+        for i in range(tree.topLevelItemCount()):
+            top = tree.topLevelItem(i)
+            if is_control_item(top):
+                continue
+            key = top.text(0)
+            for j in range(top.childCount()):
+                leaf = top.child(j)
+                fp = leaf.data(0, Qt.ItemDataRole.UserRole)
+                if leaf.childCount() or not isinstance(fp, str) or not fp:
+                    continue
+                out.append(MP.Frame(
+                    path=fp, group=key, set_name=self._set_of_frame(fp),
+                    target=objs.get(fp) or "",
+                    colour=self._frame_is_colour(fp) if split else None,
+                    session=sessions.get(self._set_key(fp), "")))
+        return out
+
+    def _plan_raw_lights(self) -> list:
+        """[(path, filter, exposure row label, session)] of the Lights tab's frames."""
+        out = []
+        tree = getattr(self, "light_tree", None)
+        if tree is None:
+            return out
+        for i in range(tree.topLevelItemCount()):
+            f_item = tree.topLevelItem(i)
+            for j in range(f_item.childCount()):
+                e_item = f_item.child(j)
+                for k in range(e_item.childCount()):
+                    leaf = e_item.child(k)
+                    if leaf.childCount() or is_control_item(leaf):
+                        continue
+                    p = leaf.data(0, Qt.ItemDataRole.UserRole)
+                    if isinstance(p, str) and p:
+                        sess = leaf.data(0, Qt.ItemDataRole.UserRole + 1)
+                        out.append((p, f_item.text(0), e_item.text(0), str(sess or "")))
+        return out
+
+    def _plan_sessions_by_twin(self) -> dict:
+        """{calibrated copy's set key: session} of the Lights tab's frames."""
+        caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+        out = {}
+        for raw, _f, _e, sess in self._plan_raw_lights():
+            if sess and sess != "Default":
+                out[self._set_key(_cal_out_name(raw, caldir))] = sess
+        return out
+
+    def _target_set_name(self, target: str) -> str:
+        """The Set frames with this target name (OBJECT) go into: the name
+        itself, or the Set it was stacked together with (_merge_sets). ""
+        stands for frames with no target name."""
+        alias = getattr(self, "_set_alias", None) or {}
+        return alias.get(target, target) if target else alias.get("", "")
+
+    def _build_master_plan(self, frames) -> "MP.Plan":
+        try:
+            exp_tol = int(self.exposure_tolerance_spin.value())
+            gain_tol = int(self.gain_tolerance_spin.value())
+        except Exception:
+            exp_tol = int(self.settings.value("stacking/exposure_tolerance", 0))
+            gain_tol = int(self.settings.value("stacking/gain_tolerance", 10))
+        split = self._dual_split_requested()
+        return MP.build_plan(
+            frames, exp_tol=exp_tol, gain_tol=gain_tol, set_order=list(self.reg_sets.keys()),
+            split=split, classify=self._classify_filter if split else None,
+            star_trail=bool(getattr(self, "star_trail_mode", False)))
+
+    def _plan_exp_tol(self) -> int:
+        try:
+            return int(self.exposure_tolerance_spin.value())
+        except Exception:
+            return 0
+
+    def _plan_notes(self, run: bool = False) -> list:
+        """Files each master brings besides itself."""
+        notes = []
+        try:
+            if self.drizzle_checkbox.isChecked():
+                notes.append(self.tr("With drizzle on, each master is also saved drizzled at {0}.")
+                             .format(self.drizzle_scale_combo.currentText()))
+        except Exception:
+            pass
+        if run and self.settings.value("stacking/autocrop_enabled", True, type=bool):
+            notes.append(self.tr("Each master also gets an auto-cropped copy."))
+        try:
+            if self._mf_enabled():
+                notes.append(self.tr("MFDeconv adds a deconvolved version of each master."))
+        except Exception:
+            pass
+        if bool(getattr(self, "comet_cb", None) and self.comet_cb.isChecked()):
+            notes.append(self.tr("Comet mode also makes a comet-aligned stack."))
+        return notes
+
+    def _refresh_master_plan_ui(self):
+        """Number the list rows by the master each makes and say over the list
+        how many masters it makes and why."""
+        tree = getattr(self, "reg_tree", None)
+        if tree is None:
+            return
+        banner = getattr(self, "plan_banner", None)
+        try:
+            plan = self._build_master_plan(self._plan_frames_from_tree())
+        except Exception as e:
+            if banner is not None:
+                banner.setVisible(False)
+            self.update_status(f"⚠️ Could not count the masters: {e}")
+            return
+        self._paint_master_numbers(plan)
+        if banner is not None:
+            banner.set_plan(plan, exp_tol=self._plan_exp_tol(), notes=self._plan_notes())
+        try:
+            self._refresh_int_sections()         # "Registration Sets: N sets"
+        except Exception:
+            pass
+
+    def _paint_master_numbers(self, plan) -> None:
+        tree = self.reg_tree
+        nums = plan.numbers_by_path()
+        line_of = {m.number: m.line for m in plan.masters}
+        set_of = {m.number: m.set_name for m in plan.masters}
+        for i in range(tree.topLevelItemCount()):
+            top = tree.topLevelItem(i)
+            if is_control_item(top):
+                continue
+            base = top.data(1, _ROLE_ROW_BASE)
+            if base is None:
+                base = top.text(1)
+                top.setData(1, _ROLE_ROW_BASE, base)
+            ns = sorted({n for j in range(top.childCount())
+                         for n in nums.get(top.child(j).data(0, Qt.ItemDataRole.UserRole), ())})
+            if plan.star_trail:
+                label, tip = self.tr("Star trail"), self.tr(
+                    "Star-Trail Mode: every frame goes into one star-trail image.")
+            elif not ns:
+                label, tip = self.tr("No master"), self.tr(
+                    "The dual-band split makes no master from these frames.")
+            elif len(ns) == 1:
+                label = self.tr("Master {0}").format(ns[0])
+                s = set_of.get(ns[0], MP.SET_DEFAULT)
+                tip = (self.tr("These frames are stacked as master {0} of {1}.").format(ns[0], plan.count)
+                       if s == MP.SET_DEFAULT else
+                       self.tr("These frames are stacked as master {0} of {1}, in Set {2}.")
+                       .format(ns[0], plan.count, s))
+            else:
+                label = self.tr("Masters {0}").format(", ".join(
+                    f"{n} ({line_of[n]})" if line_of.get(n) else str(n) for n in ns))
+                tip = self.tr("The dual-band split stacks these frames into one master per "
+                              "emission line.")
+            top.setText(1, f"{label} · {base}" if base else label)
+            for c in (0, 1):
+                f = top.font(c)
+                if not f.bold():
+                    f.setBold(True)
+                    top.setFont(c, f)
+                top.setToolTip(c, tip)
+        # The columns are Interactive (populate_calibrated_lights): widen the
+        # master and Set columns to their text, never narrow what the user set.
+        hdr = tree.header()
+        for c in (1, 3):
+            want = tree.sizeHintForColumn(c) + 12
+            if hdr.sectionSize(c) < want:
+                hdr.resizeSection(c, want)
+        # Column 0: fit the group names ("L - 300.0s (6248x4176) [G100]"), not
+        # the long file names under them; at most 45% of the list.
+        want0 = 0
+        for i in range(tree.topLevelItemCount()):
+            top = tree.topLevelItem(i)
+            if not is_control_item(top):
+                want0 = max(want0, QFontMetrics(top.font(0)).horizontalAdvance(top.text(0)))
+        if want0:
+            want0 = min(want0 + tree.indentation() + 24, int(tree.viewport().width() * 0.45))
+            if hdr.sectionSize(0) < want0:
+                hdr.resizeSection(0, want0)
+
+    def _plan_apply_fix(self, reason, parent=None) -> bool:
+        """Do what a plan reason's button says. True when it was done."""
+        parent = parent or self
+        fx = getattr(reason, "fix", "")
+        try:
+            if fx == "merge_sets":
+                picked = ask_merge_sets(parent, reason.data[0])
+                if not picked:
+                    return False
+                self._merge_sets(*picked)
+            elif fx == "exposure_tol":
+                need = int(reason.fix_data[0])
+                self.exposure_tolerance_spin.setValue(need)     # regroups the list
+                self.update_status(f"🔀 Exposure Tolerance set to {need} s: each filter's "
+                                   f"exposures stack as one master.")
+            elif fx == "split_off":
+                for name in ("split_dualband_cb", "adv_nb_split_cb"):
+                    cb = getattr(self, name, None)
+                    if cb is not None:
+                        cb.setChecked(False)
+                self.update_status("🌈 Dual-band split turned off.")
+            elif fx == "trail_off":
+                self.trail_cb.setChecked(False)
+                self.update_status("🌠 Star-Trail Mode turned off.")
+            elif fx == "leave_out_earlier":
+                paths = list(reason.fix_data)
+                self._exclude_reg_paths(paths)
+                self.populate_calibrated_lights()
+                self._refresh_reg_tree_summaries()
+                self.update_status(f"🚫 Left {len(paths)} frame(s) from an earlier run off the "
+                                   f"Image Integration list (files kept).")
+            else:
+                return False
+        except Exception as e:
+            self.update_status(f"⚠️ Could not make that change: {e}")
+            return False
+        self._refresh_master_plan_ui()
+        self._update_prerun_line()
+        return True
+
+    def _merge_sets(self, names, into: str) -> int:
+        """Stack these Sets as one: their frames, listed now or calibrated
+        later, go into Set `into`. Frames whose target name (OBJECT) named one
+        of them follow (_set_alias, read by _auto_assign_sets_by_object), so a
+        Full Pipeline run that calibrates them afterwards keeps them together.
+        Returns the frames moved."""
+        names = [n for n in dict.fromkeys(names) if n]
+        into = (into or "").strip() or MP.SET_DEFAULT
+        if getattr(self, "_set_alias", None) is None:
+            self._set_alias = {}
+        alias = self._set_alias
+        moved = 0
+        for key, s in list(self.frame_set_of.items()):
+            if s in names and s != into:
+                if into == MP.SET_DEFAULT:
+                    self.frame_set_of.pop(key, None)
+                else:
+                    self.frame_set_of[key] = into
+                moved += 1
+        if MP.SET_DEFAULT in names and into != MP.SET_DEFAULT:
+            for fp in self._all_reg_tree_paths():
+                k = self._set_key(fp)
+                if k not in self.frame_set_of:
+                    self.frame_set_of[k] = into
+                    moved += 1
+            alias[""] = into
+        for n in names:
+            if n != MP.SET_DEFAULT:
+                alias[n] = into
+        for k, v in list(alias.items()):
+            if v in names:
+                alias[k] = into
+        self._ensure_default_set()
+        keep = self.reg_sets.get(into) or {"reference": None, "locked": False}
+        for n in names:
+            if n not in (MP.SET_DEFAULT, into):
+                self.reg_sets.pop(n, None)
+        if into != MP.SET_DEFAULT:
+            self.reg_sets[into] = keep
+        if self._active_set_name not in self.reg_sets:
+            self._active_set_name = into
+        self._rebuild_set_combo()
+        self._refresh_set_column()
+        self.update_status("🧩 Stacking Sets {0} together as '{1}' ({2} frame(s) moved).".format(
+            ", ".join(f"'{n}'" for n in names), into, moved))
+        return moved
+
+    # ── Run Full Pipeline: what the run does ────────────────────────────────
+
+    def _plan_frames_for_pipeline(self) -> list:
+        """The frames a Full Pipeline run stacks: the calibrated copy of every
+        light on the Lights tab (as populate_calibrated_lights will group and
+        place it), plus the frames already in Calibrated/ that are not from
+        those lights (it stacks the whole folder)."""
+        from dataclasses import replace as _dc_replace
+        self._ensure_reg_tree_loaded()
+        caldir = os.path.join(self.stacking_directory or "", "Calibrated")
+        listed = {self._set_key(f.path): f for f in self._plan_frames_from_tree()}
+        if getattr(self, "_object_name_cache", None) is None:
+            self._object_name_cache = {}
+        objs = self._object_name_cache
+        seen = getattr(self, "_auto_set_seen", None) or set()
+        split = self._dual_split_requested()
+        scratch, names, twins, out = {}, [], set(), []
+        for raw, filt, exp_label, sess in self._plan_raw_lights():
+            twin = _cal_out_name(raw, caldir)
+            k = self._set_key(twin)
+            if k in twins:
+                continue
+            twins.add(k)
+            sess = "" if sess == "Default" else sess
+            have = listed.get(k)
+            if have is not None:
+                out.append(_dc_replace(have, session=sess or have.session))
+                continue
+            meta = self._light_frame_meta(raw)       # cached at ingest
+            name = self._grouped_filter_name(self._sanitize_name(filt), names)
+            if name not in names:
+                names.append(name)
+            exp = self._exposure_from_label(exp_label) or 0.0
+            m = re.search(r"\(([^)]*)\)", exp_label or "")
+            size = m.group(1).strip() if m else "Unknown"
+            key = self._find_or_make_exposure_group_key(scratch, name, exp, size, gain=meta.get("gain"))
+            scratch.setdefault(key, [])
+            obj = meta.get("object")
+            if obj is None:
+                obj = objs.get(raw)
+                if obj is None:
+                    obj = objs[raw] = self._object_from_path(raw)
+            if k in self.frame_set_of:
+                set_name = self.frame_set_of[k]
+            elif k in seen:
+                set_name = MP.SET_DEFAULT        # listed before and left on Default
+            else:
+                set_name = self._target_set_name(obj) or MP.SET_DEFAULT
+            out.append(MP.Frame(path=twin, group=key, set_name=set_name, target=obj or "",
+                                exp=exp, colour=self._frame_is_colour(raw) if split else None,
+                                session=sess, origin="new"))
+        for k, f in listed.items():
+            if k not in twins:
+                out.append(_dc_replace(f, origin="earlier"))
+        # Calibrated/ is listed by name, then the frames added by hand.
+        cal_key = os.path.normcase(os.path.abspath(caldir))
+        in_cal = [f for f in out if os.path.normcase(os.path.dirname(os.path.abspath(f.path))) == cal_key]
+        others = [f for f in out if f not in in_cal]
+        return sorted(in_cal, key=lambda f: os.path.basename(f.path).casefold()) + others
+
+    def _run_plan_info(self) -> dict:
+        """RunPlanDialog's content: the steps, the masters and the notes."""
+        frames = self._plan_frames_for_pipeline()
+        plan = self._build_master_plan(frames)
+        n_lights = sum(1 for f in frames if f.origin != "earlier")
+        n_new = sum(1 for f in frames if f.origin == "new")
+        try:
+            clean = bool(self.pipeline_force_clean_slate_cb.isChecked())
+        except Exception:
+            clean = bool(self.settings.value("stacking/pipeline_force_clean_slate", False, type=bool))
+        steps = []
+        n_dark_raw = len(self._tree_frame_paths(self.dark_tree)) if hasattr(self, "dark_tree") else 0
+        n_dark_m = self._qs_master_dark_count()
+        if n_dark_raw:
+            steps.append(self.tr("Build a master dark from 1 dark frame.") if n_dark_raw == 1 else
+                         self.tr("Build master darks from {0} dark frames.").format(n_dark_raw))
+        elif n_dark_m:
+            steps.append(self.tr("Use the master dark on the Darks tab.") if n_dark_m == 1 else
+                         self.tr("Use the {0} master darks on the Darks tab.").format(n_dark_m))
+        else:
+            steps.append(self.tr("No darks are loaded: the lights are not dark-subtracted."))
+        n_flat_raw = len(self._tree_frame_paths(self.flat_tree)) if hasattr(self, "flat_tree") else 0
+        n_flat_m = self._qs_master_flat_count()
+        if n_flat_raw:
+            steps.append(self.tr("Build a master flat from 1 flat frame.") if n_flat_raw == 1 else
+                         self.tr("Build master flats from {0} flat frames.").format(n_flat_raw))
+        elif n_flat_m:
+            steps.append(self.tr("Use the master flat on the Flats tab.") if n_flat_m == 1 else
+                         self.tr("Use the {0} master flats on the Flats tab.").format(n_flat_m))
+        else:
+            steps.append(self.tr("No flats are loaded: the lights are not flat-fielded."))
+        if clean:
+            steps.append(self.tr("Calibrate the light again (Force clean slate is on).")
+                         if n_lights == 1 else
+                         self.tr("Calibrate all {0} lights again (Force clean slate is on).")
+                         .format(n_lights))
+        elif n_new == n_lights:
+            steps.append(self.tr("Calibrate 1 light.") if n_lights == 1 else
+                         self.tr("Calibrate {0} lights.").format(n_lights))
+        elif n_new == 0:
+            steps.append(self.tr("Reuse the light an earlier run calibrated.") if n_lights == 1 else
+                         self.tr("Reuse the {0} lights an earlier run calibrated.").format(n_lights))
+        else:
+            # Both counts vary; this wording reads right whatever they are.
+            steps.append(self.tr("Calibrate the new lights ({0}) and reuse the ones an earlier "
+                                 "run calibrated ({1}).").format(n_new, n_lights - n_new))
+        if plan.star_trail:
+            steps.append(self.tr("Stack every frame into one star-trail image (no alignment)."))
+        else:
+            if len(plan.sets) > 1:
+                steps.append(self.tr("Align each of the {0} Sets to its own reference frame.")
+                             .format(len(plan.sets)))
+            else:
+                steps.append(self.tr("Align every frame to one reference frame."))
+            steps.append(self.tr("Stack the frames into the masters listed below."))
+        return dict(plan=plan, steps=steps, notes=self._plan_notes(run=True),
+                    exp_tol=self._plan_exp_tol())
+
+    def _show_run_plan(self) -> bool:
+        """Run Full Pipeline's summary of what it will make. False when the
+        user cancelled."""
+        if not self.settings.value("stacking/plan_before_run", True, type=bool):
+            return True
+        try:
+            run, keep = show_run_plan(self, self._run_plan_info, self._plan_apply_fix,
+                                      keep_showing=True)
+        except Exception as e:
+            self.update_status(f"⚠️ Run summary skipped: {e}")
+            return True
+        self.settings.setValue("stacking/plan_before_run", bool(keep))
+        if not run:
+            self.update_status("🛑 Run cancelled at the run summary.")
+        return run
 
     def create_image_registration_tab(self):
         """
@@ -19078,6 +19643,12 @@ class StackingSuiteDialog(QDialog):
         top_v = QVBoxLayout(top)
         top_v.setContentsMargins(0, 0, 0, 0)
         top_v.addWidget(QLabel(self.tr("Calibrated Light Frames")))
+        # How many masters this list makes and why (_refresh_master_plan_ui),
+        # each reason with the button that changes it.
+        self.plan_banner = PlanBanner(top)
+        self.plan_banner.setVisible(False)
+        self.plan_banner.fixRequested.connect(lambda r: self._plan_apply_fix(r, self))
+        top_v.addWidget(self.plan_banner)
         top_v.addWidget(self.reg_tree, 1)
 
         # One refresh per batch of row changes: the model signals once per row,
@@ -20221,7 +20792,11 @@ class StackingSuiteDialog(QDialog):
         else:
             secs["drizzle"].set_summary(self.tr("Off"))
 
-        n_sets = len(getattr(self, "reg_sets", {}) or {})
+        # The Sets that hold frames, as the banner over the list counts them
+        # (Default is always in reg_sets, empty or not).
+        listed = self._all_reg_tree_paths()
+        n_sets = (len({self._set_of_frame(p) for p in listed}) if listed
+                  else len(getattr(self, "reg_sets", {}) or {}))
         secs["sets"].set_summary(
             self.tr("{0} sets").format(n_sets) if n_sets > 1 else self.tr("One set (Default)"),
             active=active["sets"])
@@ -21504,6 +22079,11 @@ class StackingSuiteDialog(QDialog):
                 "scale": float(scale),
                 "drop":  float(drop),
             }
+        # A group split into a row per Set shares one setting: show it on each.
+        keys = {self._ensure_group_key(it if it.parent() is None else it.parent()) for it in items}
+        for top in self._iter_group_items():
+            if top.text(0) in keys:
+                top.setText(2, txt_on if enabled else txt_off)
 
     def update_drizzle_settings(self):
         """
@@ -21758,8 +22338,10 @@ class StackingSuiteDialog(QDialog):
             if o is None:
                 o = self._object_from_path(fp)
                 self._object_name_cache[fp] = o
-            obj_of[fp] = o
-        distinct = {o for o in obj_of.values() if o}
+            # A target stacked together with another (_merge_sets) goes to
+            # that Set; frames with no target name only when the user said so.
+            obj_of[fp] = self._target_set_name(o)
+        distinct = {o for o in obj_of.values() if o and o != "Default"}
         if not distinct:
             return  # no OBJECT/TARGET on any frame -> nothing to key Sets on
         seen = getattr(self, "_auto_set_seen", None)
@@ -21771,7 +22353,7 @@ class StackingSuiteDialog(QDialog):
             if key in seen:
                 continue          # only auto-assign a given frame once
             seen.add(key)
-            if not o:
+            if not o or o == "Default":
                 continue
             if self.frame_set_of.get(key, "Default") != "Default":
                 continue          # respect an existing manual assignment
@@ -23647,6 +24229,7 @@ class StackingSuiteDialog(QDialog):
                     self._frame_colour_cache[_norm_path_key(path)] = _header_is_colour(header)
                     self._light_meta_cache[_norm_path_key(path)] = {
                         "size": image_size,
+                        "object": self._object_from_header(header),   # its Set (Run Full Pipeline's plan)
                         "gain": _get_key_float(header, "GAIN"),
                         "offset": l_off if l_off is not None else _get_key_float(header, "BLKLEVEL"),
                         "temp": l_temp,
@@ -27187,6 +27770,40 @@ class StackingSuiteDialog(QDialog):
             return total, n_counted, n_fallback
         return total, n_counted, n_fallback, proxy_total
 
+    def _dual_split_budget(self, paths, *, mode, geo_cache=None):
+        """
+        Estimated bytes the dual-band split writes to DualBand_Split/ for
+        `paths`: two float32 mono band frames per colour frame. Mono frames
+        cost nothing, because the split passes them through without writing.
+
+        mode = "debayer" for raw lights, where a CFA frame counts as colour
+        (registration debayers it), and "as_is" for registered frames, where
+        only a 3-plane frame does. Same meaning as in _estimate_frames_bytes.
+        A frame whose geometry can't be read counts as colour at ~2x its file
+        size per band, so the estimate is never silently too small.
+
+        Returns (total_bytes, n_colour_frames).
+        """
+        total = 0
+        n_colour = 0
+        for p in paths:
+            geo = geo_cache.get(p) if geo_cache is not None else None
+            if geo is None:
+                geo = self._frame_geometry(p)
+            if geo is None:
+                try:
+                    total += 2 * int(os.path.getsize(p) * 2)
+                    n_colour += 1
+                except Exception:
+                    pass
+                continue
+            h, w, n3, bayer = geo
+            colour = (n3 == 3) or (mode == "debayer" and bool(bayer))
+            if colour:
+                total += 2 * _frame_out_bytes(h, w, 1)
+                n_colour += 1
+        return total, n_colour
+
     def _confirm_disk_budget(self, target_dir, plan, *, title):
         """
         Compare an estimated write budget against free space on target_dir's
@@ -27341,78 +27958,68 @@ class StackingSuiteDialog(QDialog):
         return out
 
     def _confirm_unmatched_masters(self, leaf_paths, quiet: bool = False) -> bool:
-        """Warn before calibrating groups that no loaded master fits. Offers
-        to add a master (then checks again). False = the user cancelled.
+        """Say before calibrating which groups no loaded master fits. Masters
+        are never required (Frank, 2026-12-12): those groups are calibrated
+        without the missing one, and cosmetic correction, trail removal and the
+        rest still run, so the warning's one action is Continue. (It used to
+        offer a file picker first, which sent a user in circles re-adding a
+        flat that fits none of their lights.) False = the user cancelled.
         quiet (Full Pipeline): log only, never block."""
-        while True:
-            try:
-                miss = self._unmatched_light_master_groups(leaf_paths)
-            except Exception as e:
-                self.update_status(f"ℹ️ Master match check skipped: {e}")
-                return True
-            if not miss["dark"] and not miss["flat"]:
-                return True
+        try:
+            miss = self._unmatched_light_master_groups(leaf_paths)
+        except Exception as e:
+            self.update_status(f"ℹ️ Master match check skipped: {e}")
+            return True
+        if not miss["dark"] and not miss["flat"]:
+            return True
 
-            def _grp(key):
-                s = f"{key[0]} — {key[1]}"
-                if len(key) > 2 and key[2] and key[2] != "Default":
-                    s += f" [{key[2]}]"
-                return s
+        def _grp(key):
+            s = f"{key[0]} — {key[1]}"
+            if len(key) > 2 and key[2] and key[2] != "Default":
+                s += f" [{key[2]}]"
+            return s
 
-            for kind in ("dark", "flat"):
-                for key, n in miss[kind].items():
-                    self.update_status(f"⚠️ No loaded master {kind} fits {_grp(key)} "
-                                       f"({n} frame(s)).")
-            if quiet:
-                self.update_status("▶️ Full Pipeline: calibrating the groups above without "
-                                   "the missing master.")
-                return True
+        for kind in ("dark", "flat"):
+            for key, n in miss[kind].items():
+                self.update_status(f"⚠️ No loaded master {kind} fits {_grp(key)} "
+                                   f"({n} frame(s)).")
+        if quiet:
+            self.update_status("▶️ Full Pipeline: calibrating the groups above without "
+                               "the missing master.")
+            return True
 
-            n_groups = len({k[:2] for k in miss["dark"]} | {k[:2] for k in miss["flat"]})
-            details = []
-            if miss["dark"]:
-                details.append(self.tr("No master dark fits:"))
-                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
-                            for k, n in miss["dark"].items()]
-            if miss["flat"]:
-                if details:
-                    details.append("")
-                details.append(self.tr("No master flat fits:"))
-                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
-                            for k, n in miss["flat"].items()]
-            details.append("")
-            details.append(self.tr(
-                "Each group's Dark and Flat rows on the Lights tab show why (size, or filter "
-                "for flats). To calibrate a group without a master on purpose, pick None there."))
+        n_groups = len({k[:2] for k in miss["dark"]} | {k[:2] for k in miss["flat"]})
+        details = []
+        if miss["dark"]:
+            details.append(self.tr("No master dark fits:"))
+            details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                        for k, n in miss["dark"].items()]
+        if miss["flat"]:
+            if details:
+                details.append("")
+            details.append(self.tr("No master flat fits:"))
+            details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                        for k, n in miss["flat"].items()]
+        details.append("")
+        details.append(self.tr(
+            "Each group's Dark and Flat rows on the Lights tab show why (size, or filter "
+            "for flats), and can give a group a master by hand. Pick None there to "
+            "calibrate a group without one and not be asked again."))
 
-            acts = []
-            if miss["dark"]:
-                acts.append(Action("dark", self.tr("Choose a Master Dark…"), "recommended",
-                                   self.tr("Opens the file picker to add a master dark, then "
-                                           "checks again.")))
-            if miss["flat"]:
-                acts.append(Action("flat", self.tr("Choose a Master Flat…"), "recommended",
-                                   self.tr("Opens the file picker to add a master flat, then "
-                                           "checks again.")))
-            acts.append(Action("proceed", self.tr("Calibrate Without Them"), "risky",
-                               self.tr("These groups are calibrated without the missing "
-                                       "master; the log lists each frame's masters.")))
-            choice = ask_action(
-                self, self.tr("Calibrate Lights: No Matching Master"),
-                self.tr("{0} light group(s) have no matching master: masters are loaded, but "
-                        "none fits them, so they would be calibrated without one.").format(n_groups),
-                acts, details="\n".join(details))
-            if choice == "dark":
-                self.load_master_dark()
-                continue
-            if choice == "flat":
-                self.load_master_flat()
-                continue
-            if choice == "proceed":
-                self.update_status("▶️ Calibrating the groups above without the missing "
-                                   "master (user confirmed).")
-                return True
-            return False
+        acts = [Action("proceed", self.tr("Continue Without Them"), "recommended",
+                       self.tr("These groups are calibrated without the missing master; "
+                               "cosmetic correction and the other steps still run. The log "
+                               "lists each frame's masters."))]
+        choice = ask_action(
+            self, self.tr("Calibrate Lights: No Matching Master"),
+            self.tr("{0} light group(s) have no matching master: masters are loaded, but "
+                    "none fits them. They will be calibrated without one.").format(n_groups),
+            acts, details="\n".join(details))
+        if choice == "proceed":
+            self.update_status("▶️ Calibrating the groups above without the missing "
+                               "master (user confirmed).")
+            return True
+        return False
 
     def calibrate_lights(self):
         """
@@ -28941,7 +29548,10 @@ class StackingSuiteDialog(QDialog):
                 if fp and isinstance(fp, str) and os.path.exists(fp):
                     paths.append(fp)
             if paths:
-                light_files[group_key] = paths
+                # One group in several Sets is a row per Set
+                # (_regroup_reg_tree_by_set): the rows join again here and the
+                # run splits them by Set, as it always did.
+                light_files.setdefault(group_key, []).extend(paths)
                 top.setData(0, Qt.ItemDataRole.UserRole, paths)
                 total_paths += len(paths)
             if debug:
@@ -28959,104 +29569,9 @@ class StackingSuiteDialog(QDialog):
             gain_tol = int(self.settings.value("stacking/gain_tolerance",     10))
 
         if exp_tol > 0 or gain_tol > 0:
-            import re as _re
-
-            def _parse_key(key: str):
-                """
-                Extract (filter, exposure_sec, gain, width, height) from a group key.
-                Group keys look like:  "Ha - 300s - 100g - 6224x4168"
-                or older formats like: "Ha - 300s - 6224x4168"
-                Returns a dict of parsed fields; missing fields default to None.
-                """
-                exp   = None
-                gain  = None
-                filt  = key
-                dims  = None
-
-                # exposure: <number>s
-                m = _re.search(r'(\d+(?:\.\d+)?)s', key)
-                if m:
-                    try: exp = float(m.group(1))
-                    except Exception: pass
-
-                # gain: <number>g
-                m = _re.search(r'(\d+)g', key)
-                if m:
-                    try: gain = int(m.group(1))
-                    except Exception: pass
-
-                # dimensions: NxM
-                m = _re.search(r'(\d+)x(\d+)', key)
-                if m:
-                    dims = (int(m.group(1)), int(m.group(2)))
-
-                # filter: everything before the first ' - '
-                parts = key.split(' - ')
-                filt = parts[0].strip() if parts else key
-
-                return {"filter": filt, "exp": exp, "gain": gain, "dims": dims}
-
-            def _set_of_key(k: str) -> str:
-                # A group's set = the unique set of all its frames; mixed => a
-                # sentinel that never matches, so mixed groups never merge.
-                s = {self._set_of_frame(p) for p in light_files.get(k, [])}
-                return next(iter(s)) if len(s) == 1 else "__mixed__"
-
-            def _can_merge(a: str, b: str) -> bool:
-                """True if two group keys are tolerance-compatible AND same set."""
-                # Never merge across registration sets (mosaic panels / targets).
-                if _set_of_key(a) != _set_of_key(b):
-                    return False
-                pa = _parse_key(a)
-                pb = _parse_key(b)
-
-                # Different filter → never merge
-                if pa["filter"] != pb["filter"]:
-                    return False
-
-                # Different dimensions → never merge
-                if pa["dims"] != pb["dims"] and pa["dims"] is not None and pb["dims"] is not None:
-                    return False
-
-                # Exposure tolerance (+0.5s epsilon — see
-                # _find_or_make_exposure_group_key for rationale)
-                if pa["exp"] is not None and pb["exp"] is not None:
-                    if abs(pa["exp"] - pb["exp"]) > exp_tol + 0.5:
-                        return False
-
-                # Gain tolerance
-                if pa["gain"] is not None and pb["gain"] is not None:
-                    if abs(pa["gain"] - pb["gain"]) > gain_tol:
-                        return False
-
-                return True
-
-            # Union-find merge
-            keys = list(light_files.keys())
-            parent = {k: k for k in keys}
-
-            def _find(x):
-                while parent[x] != x:
-                    parent[x] = parent[parent[x]]
-                    x = parent[x]
-                return x
-
-            def _union(x, y):
-                rx, ry = _find(x), _find(y)
-                if rx != ry:
-                    parent[ry] = rx
-
-            for i in range(len(keys)):
-                for j in range(i + 1, len(keys)):
-                    if _can_merge(keys[i], keys[j]):
-                        _union(keys[i], keys[j])
-
-            merged: dict[str, list[str]] = {}
-            for k in keys:
-                root = _find(k)
-                if root not in merged:
-                    merged[root] = []
-                merged[root].extend(light_files[k])
+            # stacking_master_plan.merge_groups: the merge the Image Integration
+            # list numbers its rows by, so its master count is this run's.
+            merged = MP.merge_groups(light_files, self._set_of_frame, exp_tol, gain_tol)
 
             if len(merged) < len(light_files):
                 self.update_status((f"🔀 Tolerance merge: {len(light_files)} tree groups → {len(merged)} integration group(s) "
@@ -31876,6 +32391,14 @@ class StackingSuiteDialog(QDialog):
                              f"solve-grid proxy; reference and colour frames in full)", _v_bytes),
                             (f"Registered frames (× {n}, 32-bit)", per_set_bytes),
                         ]
+                # The dual-band split runs right after registration and writes
+                # two mono band frames per colour frame into DualBand_Split/.
+                if self._dual_split_requested():
+                    _sp_bytes, _sp_n = self._dual_split_budget(
+                        all_files, mode="debayer", geo_cache=_pf_geo)
+                    if _sp_n:
+                        _plan.append((f"Dual-band split frames (× {_sp_n}, 2 bands each, 32-bit)",
+                                      _sp_bytes))
                 if not self._confirm_disk_budget(
                     self.stacking_directory,
                     _plan,
@@ -41923,6 +42446,14 @@ class StackingSuiteDialog(QDialog):
                     plan.append(
                         (f"Prepared FITS from XISF (× {len(xisf_paths)})", prep_bytes)
                     )
+
+                # The dual-band split runs before integration on this path too
+                # and writes two mono band frames per colour frame.
+                if self._dual_split_requested():
+                    _sp_bytes, _sp_n = self._dual_split_budget(cand, mode="as_is")
+                    if _sp_n:
+                        plan.append((f"Dual-band split frames (× {_sp_n}, 2 bands each, 32-bit)",
+                                     _sp_bytes))
 
                 if plan and not self._confirm_disk_budget(
                     self.stacking_directory, plan,

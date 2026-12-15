@@ -1,5 +1,6 @@
 #src/setiastro/saspro/selective_luma.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 try:
@@ -15,7 +16,7 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -990,14 +991,7 @@ class SelectiveLuminanceCorrection(QDialog):
 
         # Zoom toolbar
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",  self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
-            "Fit the whole image in the preview and keep it fitted as the window is "
-            "resized."))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_1, self.btn_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1029,6 +1023,11 @@ class SelectiveLuminanceCorrection(QDialog):
         self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.lbl_preview.setMinimumSize(10, 10)
         self.scroll.setWidget(self.lbl_preview)
+        self._comparison = HoldPreview(
+            self, self.scroll, lambda _before: self._update_preview_pixmap(),
+            lambda: getattr(self, "_last_base", None) is not None
+                    and self.cb_live.isChecked(),
+            surfaces=(self.lbl_preview,))
         right.addWidget(self.scroll, 1)
 
         vp = self.scroll.viewport()
@@ -1037,11 +1036,11 @@ class SelectiveLuminanceCorrection(QDialog):
 
         self.lbl_preview.setMouseTracking(True)
         self.lbl_preview.installEventFilter(self)
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Click to read the brightness under the cursor; Shift+click selects that "
             "brightness ±0.05. Alt+drag draws a region that limits the mask. "
             "Ctrl+drag pans; the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are "
-            "Cmd/Option on a Mac."))
+            "Cmd/Option on a Mac.")))
 
         # Luminance readout
         self.lbl_lum_readout = QLabel(self.tr("Picked luminance: —"))
@@ -1097,10 +1096,6 @@ class SelectiveLuminanceCorrection(QDialog):
             lambda v: self._update_contrast_warning(v / 1000.0)   # slider is in thousandths
         )
         # Zoom buttons
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25, None))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25, None))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0, None))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         try:
             self.splitter.splitterMoved.connect(lambda *_: self._save_window_state())
@@ -1108,6 +1103,21 @@ class SelectiveLuminanceCorrection(QDialog):
             pass
 
         self._update_preview_pixmap()
+
+        def ratio():
+            return preview_ratio(getattr(self, '_last_base', None), self.img)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # =================================================================
     # Helpers
@@ -1373,7 +1383,8 @@ class SelectiveLuminanceCorrection(QDialog):
     def _apply_zoom(self, new_zoom, anchor_label_pos=None):
         self._fit_mode = False          # any zoom but Fit stops following the window
         old_zoom = getattr(self, "_zoom", 1.0)
-        new_zoom = max(0.05, min(16.0, float(new_zoom)))
+        ratio = preview_ratio(getattr(self, "_last_base", None), self.img)
+        new_zoom = max(1e-6, min(16.0 / ratio, float(new_zoom)))
         if abs(new_zoom - old_zoom) < 1e-6: return
 
         if anchor_label_pos is None:
@@ -1648,8 +1659,12 @@ class SelectiveLuminanceCorrection(QDialog):
 
         base = self._last_base
         mask = getattr(self, "_mask", np.zeros(base.shape[:2], np.float32))
+        before = self._comparison.held
 
-        if self.cb_live.isChecked():
+        if before:
+            # Hold-Space comparison: the untouched preview base, no overlays.
+            out = _ensure_rgb01(base)
+        elif self.cb_live.isChecked():
             out = _apply_selective_adjustments(
                 base, mask,
                 cyan=float(self.ds_c.value()),
@@ -1671,7 +1686,7 @@ class SelectiveLuminanceCorrection(QDialog):
         else:
             out = _ensure_rgb01(base)
 
-        if self.cb_show_mask.isChecked():
+        if self.cb_show_mask.isChecked() and not before:
             show = self._overlay_mask(out, mask * float(self.ds_int.value()))
         else:
             show = out
@@ -1686,7 +1701,8 @@ class SelectiveLuminanceCorrection(QDialog):
         pm_scaled = pm.scaled(zw, zh,
                               Qt.AspectRatioMode.IgnoreAspectRatio,
                               Qt.TransformationMode.SmoothTransformation)
-        pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
+        if not before:
+            pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
         self.lbl_preview.setPixmap(pm_scaled)
         self.lbl_preview.resize(zw, zh)
 

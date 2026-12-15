@@ -1486,15 +1486,26 @@ class FunctionBundleDialog(QDialog):
         # Files run the View Bundle way (headless, saved to disk), and that
         # asks first: save copies to a folder, or overwrite the originals.
         # Asked before anything runs, so the answer never waits mid-batch.
+        # An ADBE step asks first whether to stop on each image for exclusion
+        # areas, as an ADBE drop on a View Bundle does (abe_exclusion_prompt).
+        from setiastro.saspro.abe_exclusion_prompt import has_abe_stop
+        bundle_payload = {"command_id": "function_bundle", "steps": steps}
         vb = None
         out_dir = None
-        if files:
+        area_stops = None
+        if files or has_abe_stop(bundle_payload):
             try:
                 from setiastro.saspro.view_bundle import show_view_bundles
                 vb = show_view_bundles(mw, auto_spawn_only=True)
             except Exception as e:
                 print(f"[FunctionBundleDialog] View Bundles unavailable for files: {e}")
                 vb = None
+        if vb is not None:
+            go, area_stops = vb.ask_area_stops(bundle_payload, len(ptrs) + len(files),
+                                               parent=self)
+            if not go:
+                return
+        if files:
             if vb is not None:
                 what = (self._current_bundle() or {}).get("name") or self.tr("Function Bundle")
                 go, out_dir = vb.ask_file_output(files, what, parent=self)
@@ -1512,21 +1523,47 @@ class FunctionBundleDialog(QDialog):
         # only while the document they were added with is still behind it.
         from setiastro.saspro.view_bundle import resolve_bundle_member
         applied = 0
-        for p in ptrs:
+        # ADBE stop answers: images skipped untouched, open images stopped or
+        # skipped after earlier steps ran, and whether Stop ended the run.
+        halts = {"skipped": 0, "partial": 0, "stopped": False}
+
+        def _count_halt(choice, step_no):
+            if choice == "stop":
+                halts["stopped"] = True
+            if step_no > 1 and choice in ("skip", "stop"):
+                return "partial"
+            return "skipped" if choice == "skip" else None
+
+        for vi, p in enumerate(ptrs, 1):
+            if halts["stopped"]:
+                break
             _doc, sw = resolve_bundle_member(mw, uids, p)
             if sw is None:
                 self._pump_events(0)
                 continue
             _activate_target_sw(mw, sw)
-            self._apply_steps_to_target_sw(mw, sw, steps)
-            applied += 1
+
+            def _view_stop(step_no, st, _sw=sw, _vi=vi):
+                if area_stops is None or not area_stops.stops_at(st):
+                    return "run", st
+                view = _sw.widget() if _sw is not None else None
+                img = getattr(getattr(view, "document", None), "image", None)
+                return area_stops.ask(st, step_no, img, _sw.windowTitle() or "view", _vi)
+
+            halt = self._apply_steps_to_target_sw(mw, sw, steps, before_step=_view_stop)
+            if halt is None:
+                applied += 1
+            else:
+                kind = _count_halt(halt[0], halt[1])
+                if kind:
+                    halts[kind] += 1
             self._wait_for_cosmicclarity(mw)
             self._pump_events(0)
 
         # ---- the bundle's files: loaded, run and saved without opening a view ----
         file_ok = 0
         file_errors: list[str] = []
-        if files:
+        if files and not halts["stopped"]:
             import os
             if vb is None:
                 file_errors.append(self.tr("View Bundles could not be reached, so no file was run."))
@@ -1538,13 +1575,28 @@ class FunctionBundleDialog(QDialog):
                 payload = {"command_id": "function_bundle", "steps": file_steps}
                 used: set = set()
                 for n, path in enumerate(files, 1):
+                    if halts["stopped"]:
+                        break
                     self._progress_busy(self.tr("File {0}/{1}: {2}").format(
                         n, len(files), os.path.basename(path)))
+
+                    def _file_stop(doc, step_no, st, _name=os.path.basename(path),
+                                   _i=len(ptrs) + n):
+                        if not area_stops.stops_at(st):
+                            return st
+                        choice, run_st = area_stops.ask(st, step_no, doc.image, _name, _i)
+                        if choice == "stop":
+                            halts["stopped"] = True
+                        return run_st if choice == "run" else None
+
                     try:
-                        vb._apply_payload_to_single_file(
-                            payload, path, overwrite=out_dir is None, out_dir=out_dir,
-                            save_to=(vb._copy_target(path, out_dir, used) if out_dir else None))
-                        file_ok += 1
+                        if vb._apply_payload_to_single_file(
+                                payload, path, overwrite=out_dir is None, out_dir=out_dir,
+                                save_to=(vb._copy_target(path, out_dir, used) if out_dir else None),
+                                before_step=_file_stop if area_stops is not None else None):
+                            file_ok += 1
+                        elif not halts["stopped"]:
+                            halts["skipped"] += 1    # a file is left untouched
                     except Exception as e:
                         file_errors.append(f"{os.path.basename(path)}: {e}")
                     self._pump_events(0)
@@ -1555,9 +1607,18 @@ class FunctionBundleDialog(QDialog):
         except Exception:
             pass
 
-        if files:
-            msg = [self.tr("Applied to {0} open view(s) and {1} of {2} file(s).").format(
-                applied, file_ok, len(files))]
+        stop_notes = (vb.area_stop_notes(halts["skipped"], halts["partial"])
+                      if vb is not None else [])
+        if files or stop_notes or halts["stopped"]:
+            if files:
+                msg = [self.tr("Applied to {0} open view(s) and {1} of {2} file(s).").format(
+                    applied, file_ok, len(files))]
+            else:
+                msg = [self.tr("Applied to {0} open view(s).").format(applied)]
+            if halts["stopped"]:
+                msg.append(self.tr("Stopped at the ADBE step; the remaining images were "
+                                   "left untouched."))
+            msg.extend(stop_notes)
             if out_dir and file_ok:
                 msg.append(self.tr("Copies saved in:\n{0}").format(out_dir))
             if file_errors:
@@ -1587,7 +1648,13 @@ class FunctionBundleDialog(QDialog):
                 print(f"[FunctionBundleDialog] could not open View Bundles: {e}")
 
 
-    def _apply_steps_to_target_sw(self, mw, sw, steps: list[dict]):
+    def _apply_steps_to_target_sw(self, mw, sw, steps: list[dict], before_step=None):
+        """Run `steps` on one view. before_step(step_no, step), when given,
+        returns ("run", step to run) or ("skip" / "stop", None) and is asked
+        before each step (ADBE's stop for exclusion areas). Returns None when
+        every step ran, else (choice, step_no) for the step it ended at."""
+        halt = None
+
         # local logger
         def _fb(msg: str):
             m = f"[FunctionBundleDialog] {msg}"
@@ -1627,10 +1694,26 @@ class FunctionBundleDialog(QDialog):
                 continue
 
             cid = st.get("command_id")
-            if str(cid).lower().startswith("cosmic"):
-                _fb(f"  >>> BEGIN CC step[{i}/{total}] cid={cid} payload={repr(st)}")
+            if callable(before_step):
+                choice, run_st = before_step(i, st)
+                if choice != "run":
+                    _fb(f"  HALT at step[{i}/{total}] cid={cid}: {choice} (ADBE stop)")
+                    halt = (choice, i)
+                    break
+                st = run_st
+                # Drawn areas hold every vertex of the drag: log their count.
+                _pre = st.get("preset") if isinstance(st.get("preset"), dict) else {}
+                if _pre.get("exclusion_polygons"):
+                    _shown = dict(st, preset=dict(
+                        _pre, exclusion_polygons=f"<{len(_pre['exclusion_polygons'])} area(s)>"))
+                else:
+                    _shown = st
             else:
-                _fb(f"  BEGIN step[{i}/{total}] cid={cid} payload={repr(st)}")
+                _shown = st
+            if str(cid).lower().startswith("cosmic"):
+                _fb(f"  >>> BEGIN CC step[{i}/{total}] cid={cid} payload={repr(_shown)}")
+            else:
+                _fb(f"  BEGIN step[{i}/{total}] cid={cid} payload={repr(_shown)}")
 
             try:
                 # Arm BEFORE the step runs — many tools apply synchronously
@@ -1667,9 +1750,12 @@ class FunctionBundleDialog(QDialog):
         except Exception:
             pass
 
-        self.run_status.setText(self.tr("Done."))
-        self.run_progress.setRange(0, 100)
-        self.run_progress.setValue(100)
+        if halt is not None:
+            self._progress_reset()
+        else:
+            self.run_status.setText(self.tr("Done."))
+            self.run_progress.setRange(0, 100)
+            self.run_progress.setValue(100)
 
         if errors:
             _fb(f"EXIT with errors: {errors}")
@@ -1680,6 +1766,7 @@ class FunctionBundleDialog(QDialog):
             )
         else:
             _fb("EXIT OK (no errors)")
+        return halt
 
 
     def _compress_to_chip(self):

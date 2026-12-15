@@ -19,6 +19,7 @@ BLEND_MODES = [
     "Color Dodge",
     "Color Burn",
     "Pin Light",
+    "Linear Burn", "Linear Light", "Vivid Light",
     "Add",    "Relativistic Addition",
     "Subtract", "Divide",    
     "Lighten", "Darken", "Lighter Color", "Darker Color",
@@ -435,7 +436,10 @@ def _apply_mode(base: np.ndarray, src: np.ndarray, layer: ImageLayer) -> np.ndar
         # bright base → move towards src
         luma = _luminance01(base)  # (H, W)
 
-        center = float(getattr(layer, "sigmoid_center", 0.5) or 0.5)
+        # A Center of 0 is a real setting (the card allows 0 to 1): only a
+        # missing value takes the default. `or 0.5` turned 0 into 0.5.
+        center = getattr(layer, "sigmoid_center", None)
+        center = 0.5 if center is None else float(center)
         strength = float(getattr(layer, "sigmoid_strength", 10.0) or 10.0)
 
         # weight in [0..1]
@@ -668,3 +672,36 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
         out = out * (1.0 - alpha) + blended * alpha
 
     return out
+
+
+def collapse_mono_composite(comp: np.ndarray, base_img: np.ndarray) -> np.ndarray:
+    """Collapse a 3-channel composite back to mono when the base image is mono.
+
+    composite_stack always returns (H, W, 3) because the preview canvas renders
+    RGB, and when every contributing image is mono the three channels are
+    identical by construction. The merge paths used to push that array into the
+    document as-is, so merging mono images produced an RGB image (and, for a
+    merge into the current view, metadata that still said mono). PixelMath
+    collapses the same case (eval_single, identical channels on a mono source);
+    this does it for layers.
+
+    Returns `comp` unchanged unless the base is mono ((H, W) or (H, W, 1)) and
+    the composite's channels are all equal — a merged colour layer makes some
+    pixel differ, and the composite then stays RGB. The collapsed plane follows
+    the base's own format: (H, W) base gives (H, W), (H, W, 1) gives (H, W, 1).
+    """
+    if comp is None or base_img is None:
+        return comp
+    a = np.asarray(comp)
+    if a.ndim != 3 or a.shape[-1] != 3:
+        return comp
+    b = np.asarray(base_img)
+    if b.ndim == 3 and b.shape[-1] != 1:
+        return comp                      # colour base: the merge result is colour
+    if not (np.allclose(a[..., 0], a[..., 1], atol=1e-6)
+            and np.allclose(a[..., 1], a[..., 2], atol=1e-6)):
+        return comp                      # a colour layer somewhere in the stack
+    plane = a[..., 0]
+    if b.ndim == 3 and b.shape[-1] == 1:
+        plane = a[..., :1]
+    return np.ascontiguousarray(plane)

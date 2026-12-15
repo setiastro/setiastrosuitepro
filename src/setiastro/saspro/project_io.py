@@ -592,11 +592,17 @@ class ProjectWriter:
         # --- Shortcuts dump ---
         sc_dump = []
         if shortcuts is not None:
+            # Same rule as ShortcutManager.save_shortcuts: keep shortcuts that are
+            # not shown yet, store the intended position (_desired_pos, not a
+            # clamped pos()), and take out the canvas's home-corner growth.
+            try:
+                shift = shortcuts._home_offset()
+            except Exception:
+                shift = QPoint(0, 0)
             for sid, w in list(getattr(shortcuts, "widgets", {}).items()):
                 try:
-                    if hasattr(w, "isVisible") and not w.isVisible():
-                        continue
-                    p = w.pos()
+                    d = getattr(w, "_desired_pos", None) or w.pos()
+                    p = QPoint(max(0, int(d.x()) - shift.x()), max(0, int(d.y()) - shift.y()))
                     try:
                         preset = w._load_preset()
                     except Exception:
@@ -1338,6 +1344,10 @@ class LegacyProjectReader:
             # Undo/Redo
             doc._undo = self._coerce_legacy_stack(undo_by_slot.get(slot) or [])
             doc._redo = self._coerce_legacy_stack(redo_by_slot.get(slot) or [])
+            try:
+                doc._pin_last_undos(keep=5)
+            except Exception:
+                pass
 
             doc_for_slot[slot] = doc
 
@@ -1388,7 +1398,11 @@ class LegacyProjectReader:
                     arr = entry
                     meta, name = {}, "Edit"
                 arr = np.asarray(arr).astype(np.float32, copy=False)
-                out.append((arr, meta, name))
+                # Undo entries hold swap ids, as ProjectReader builds them; an
+                # array here made the first undo raise.
+                sid = get_swap_manager().save_state(arr)
+                if sid:
+                    out.append((sid, meta, name))
             except Exception:
                 continue
         return out            

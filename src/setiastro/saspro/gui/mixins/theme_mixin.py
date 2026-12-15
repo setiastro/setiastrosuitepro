@@ -6,11 +6,12 @@ This mixin contains all theme-related functionality: palette definitions,
 theme application, and system theme detection.
 """
 from __future__ import annotations
+import sys
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QPointF, QTimer, QRectF
+from PyQt6.QtCore import Qt, QEvent, QPoint, QPointF, QTimer, QRect, QRectF
 from PyQt6.QtGui import QBrush, QColor, QFont, QPalette, QPainter, QPen, QPixmap, QIcon, QTextOption
-from PyQt6.QtWidgets import QApplication, QProxyStyle, QStyle, QStyleOptionTitleBar
+from PyQt6.QtWidgets import QApplication, QMdiSubWindow, QMenu, QProxyStyle, QStyle, QStyleOptionTitleBar
 
 from setiastro.saspro.widgets.theme_colors import MASK_ACTIVE, mix
 
@@ -29,13 +30,76 @@ def _shows_masked_view(widget) -> bool:
     return getattr(inner, "_mask_dot_enabled", False) is True
 
 
+# Title bar buttons in the order macOS shows them, from the leading edge.
+_MAC_TITLE_BUTTONS = (
+    QStyle.SubControl.SC_TitleBarCloseButton,
+    QStyle.SubControl.SC_TitleBarMinButton,
+    QStyle.SubControl.SC_TitleBarNormalButton,
+    QStyle.SubControl.SC_TitleBarMaxButton,
+    QStyle.SubControl.SC_TitleBarShadeButton,
+    QStyle.SubControl.SC_TitleBarUnshadeButton,
+    QStyle.SubControl.SC_TitleBarContextHelpButton,
+)
+
+
 class _SinglePassTitleStyle(QProxyStyle):
     """Keep Fusion decorations, but draw MDI title text without its emboss pass,
     a masked view's title bar in burgundy, and a toolbar's overflow arrow in
-    the text color."""
+    the text color. On macOS the MDI title bar buttons sit on the left, in
+    the native order (close, minimize, zoom), like every other window there."""
+
+    # Class attribute so tests can exercise either layout on any platform.
+    title_buttons_leading = sys.platform == "darwin"
 
     def __init__(self):
         super().__init__("Fusion")
+
+    def subControlRect(self, control, option, subControl, widget=None):
+        rect = super().subControlRect(control, option, subControl, widget)
+        if (not self.title_buttons_leading
+                or control != QStyle.ComplexControl.CC_TitleBar
+                or not isinstance(option, QStyleOptionTitleBar)):
+            return rect
+        if subControl not in _MAC_TITLE_BUTTONS:
+            # Label and window icon: mirror Fusion's layout, so the label
+            # clears the buttons and the icon moves to the trailing edge.
+            return QStyle.visualRect(Qt.LayoutDirection.RightToLeft, option.rect, rect)
+        if not rect.isValid():
+            return rect                          # this button is not shown
+        # Mirror the slots Fusion uses for the buttons shown, then fill them
+        # from the leading edge in macOS order.
+        shown = []
+        for button in _MAC_TITLE_BUTTONS:
+            r = rect if button == subControl else super().subControlRect(control, option, button, widget)
+            if r.isValid():
+                shown.append((button, QStyle.visualRect(Qt.LayoutDirection.RightToLeft, option.rect, r)))
+        slots = sorted((r for _, r in shown), key=QRect.x,
+                       reverse=option.direction == Qt.LayoutDirection.RightToLeft)
+        return slots[[b for b, _ in shown].index(subControl)]
+
+    def polish(self, arg):
+        result = super().polish(arg)
+        if (self.title_buttons_leading and isinstance(arg, QMenu)
+                and isinstance(arg.parent(), QMdiSubWindow)):
+            arg.installEventFilter(self)         # the subwindow's system menu
+        return result
+
+    def eventFilter(self, obj, event):
+        # The window icon is on the right, but QMdiSubWindow opens its menu
+        # under the left end of the title bar: move it under the icon. A menu
+        # opened by right-clicking the title appears at the cursor and stays.
+        if event.type() == QEvent.Type.Show and isinstance(obj, QMenu):
+            sw = obj.parent()
+            if isinstance(sw, QMdiSubWindow) and obj is sw.systemMenu():
+                contents = sw.contentsRect()
+                # Qt may flip the menu above the window near the screen bottom; keep its y.
+                if obj.x() == sw.mapToGlobal(contents.topLeft()).x():
+                    x = sw.mapToGlobal(contents.topRight()).x() + 1 - obj.width()
+                    screen = obj.screen()
+                    if screen is not None:
+                        x = max(x, screen.availableGeometry().left())
+                    obj.move(x, obj.y())
+        return super().eventFilter(obj, event)
 
     def _draw_overflow_arrow(self, option, painter):
         """The arrow at the end of a toolbar that has more buttons than fit.

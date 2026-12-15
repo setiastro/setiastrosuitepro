@@ -5307,6 +5307,42 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Python scripts (*.py)</source>
       <translation>Python スクリプト (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>画像比較...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>ドラッグできる前後の分割線で、開いている 2 枚の画像をワイプ比較します</translation>
+    </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>表のコピーに失敗しました:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>クリップボードに貼り付けられる画像、テキスト、ファイルがありません。</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>列 {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>テキストを表として貼り付けられませんでした:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>AI モデルとデータライブラリを確認しています...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -6217,6 +6253,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>サンプルボックスがまだありません。このプレビューの何もない空の上で左クリックしてドラッグしてボックスを描くか、「背景を検索」をクリックしてください。その後、もう一度「中和を適用」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>下のプレビュー上で左クリックしてドラッグし、何もない空 (星や星雲がない部分) にボックスを描くか、「背景を検索」をクリックして自動で選択します。中ボタンでドラッグするか、%1 を押しながらドラッグするとパンします。マウスホイールでズームします。その後「中和を適用」をクリックしてください。</translation>
     </message>
   </context>
   <context>
@@ -7238,6 +7282,64 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
     <message>
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>円で囲めるものなら何でも修復します (ダストモート、残った星、反射、にじみ、短い筋など): プレビュー上でクリックしてください。円の内側はすべて周囲の画像から作り直され、縁、テクスチャ、粒状感が揃えられます。</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>星のハローや反射ゴーストを取り除きます: プレビュー上でその周りに楕円をドラッグします。ハローはリングごとに測定され、そのモデルが減算されます。「ライブプレビュー」で確認してから、「ハローを Blast」をクリックします。</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>このウィンドウでの最後の修復、ライン、バンディング処理、ハロー、または消しゴムのストロークを元に戻します (Ctrl+Z)。最大 20 ステップ。</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>プレビュー上: ハローの周りに楕円をドラッグします。四角いハンドルをドラッグしてサイズ変更と回転 (Shift で角度を保持)、琥珀色のマーカーをドラッグして星を移動、楕円の内側をドラッグして楕円を移動します。ホイールでズーム、スペースキーを押しながらドラッグでパンします。</translation>
+    </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>編集した画像を元の画像ウィンドウに 1 つの元に戻せるステップとして書き戻し、閉じます。適用せずに閉じると編集は破棄されます。
+
+Halo Blaster: 「ライブプレビュー」は補正を重ねて表示するだけです — 先に「⚡ ハローを Blast」を使用してください (または確認が表示されたら「Blast して適用」を選択)。</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>ハローの Blast がまだ実行中です。完了するのを待ってから適用してください。</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>ハローが Blast されていません</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>ハローはマークされていますが、まだ作業中の画像に Blast されていません。</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>「ライブプレビュー」は補正を重ねて表示するだけです。「⚡ ハローを Blast」で補正を画像に書き込み、その後「ドキュメントに適用」でその画像を書き戻します。
+
+「Blast して適用」はその両方を行います。「Blast せずに適用」は作業中の画像をそのままにします (ハローは残ります)。</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Blast して適用</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Blast せずに適用</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>ハローの Blast に失敗しました:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -8657,6 +8759,78 @@ Right-click a frame in the list for rename, move, delete and more.</source>
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
 フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>位置合わせなし: 「星で位置合わせ」で基準フレームと一致する星が見つからなかったため、このフレームは撮影したままの状態で表示されます。</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>星で位置合わせ</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>すべてのフレームを画面上のフレームに位置合わせし、ブリンク中も拡大表示が同じ星の上にとどまるようにします。先に基準にするフレームをクリックしてください。変更するには、これをオフにし、別のフレームをクリックしてから再度オンにします。
+
+フレームのメトリクスが測定した星の位置を使います。まだ測定していない場合は先に測定します。星が一致しないフレームは撮影したままの状態で表示され、リストでは斜体になります。
+
+変わるのは表示だけです (動画のエクスポートを含む): メトリクス、フラグ、移動、スタッキングへの送信は撮影したままのフレームを使います。</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>星を照合しています…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>先に基準にするフレームをクリックしてください: 「星で位置合わせ」は他のすべてのフレームをそのフレームに合わせます。</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>「星で位置合わせ」をキャンセルしました。</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>「星で位置合わせ」はオフになりました: 新しいフレームのセットが読み込まれました。基準にするフレームをクリックして、再度オンにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} は他のフレームの位置合わせの基準です。</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} で見つかった星が少なすぎるため、基準にできません。星の多いフレームをクリックしてから、もう一度「星で位置合わせ」を押してください。</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>{0} 枚すべてのフレームを {1} に位置合わせしました。</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} に位置合わせ済み。</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>位置合わせなし: 星が {0} と一致しません。撮影したままの状態で表示しています。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りのフレームは星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>フィルターのみでグループ化</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
     </message>
   </context>
   <context>
@@ -10727,6 +10901,78 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>リストのフレームをクリックすると表示されます。F キーでフラグを設定/解除し、スペースキーで再生/一時停止します。
 フレームを右クリックすると名前の変更、移動、削除などができます。見出しを右クリックすると、その下のすべてのフレームに対して行えます。</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>位置合わせなし: 「星で位置合わせ」で基準フレームと一致する星が見つからなかったため、このフレームは撮影したままの状態で表示されます。</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>星で位置合わせ</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>すべてのフレームを画面上のフレームに位置合わせし、ブリンク中も拡大表示が同じ星の上にとどまるようにします。先に基準にするフレームをクリックしてください。変更するには、これをオフにし、別のフレームをクリックしてから再度オンにします。
+
+フレームのメトリクスが測定した星の位置を使います。まだ測定していない場合は先に測定します。星が一致しないフレームは撮影したままの状態で表示され、リストでは斜体になります。
+
+変わるのは表示だけです (動画のエクスポートを含む): メトリクス、フラグ、移動、スタッキングへの送信は撮影したままのフレームを使います。</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>星を照合しています…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>先に基準にするフレームをクリックしてください: 「星で位置合わせ」は他のすべてのフレームをそのフレームに合わせます。</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>「星で位置合わせ」をキャンセルしました。</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>「星で位置合わせ」はオフになりました: 新しいフレームのセットが読み込まれました。基準にするフレームをクリックして、再度オンにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} は他のフレームの位置合わせの基準です。</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>{0} で見つかった星が少なすぎるため、基準にできません。星の多いフレームをクリックしてから、もう一度「星で位置合わせ」を押してください。</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>{0} 枚すべてのフレームを {1} に位置合わせしました。</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>{0} に位置合わせ済み。</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>位置合わせなし: 星が {0} と一致しません。撮影したままの状態で表示しています。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りのフレームは星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>フィルターのみでグループ化</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -10959,6 +11205,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>ドラッグでパン、Ctrl+スクロールでズーム。分割モードでは、分割線の丸いハンドルをドラッグして移動します。スペースキーを押している間は元画像が表示されます。</translation>
+    </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>ドラッグでパン。マウスホイールでズーム。分割モードでは、分割線の丸いハンドルをドラッグして移動します。スペースキーを押している間は元画像が表示されます。</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます</translation>
     </message>
   </context>
   <context>
@@ -11242,6 +11496,14 @@ approximation, so what you see is what Apply will commit.</source>
     <message>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>その場所でこの画像を使用 (チャンネル、スロット、参照画像、パネルリスト)</translation>
+    </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>次の開いているビュー（最小化されていないもの）</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>前の開いているビュー（最小化されていないもの）</translation>
     </message>
   </context>
   <context>
@@ -12366,6 +12628,74 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>No S2O3 (starless)</source>
       <translation>S2O3 なし (星なし)</translation>
+    </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB 画像</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>連続光画像</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>青の連続光画像</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>ストレッチ済みに見える</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>星ありの画像がストレッチ済みに見える</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× 明るい</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× 暗い</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>スケールが一致しない</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}、星なしの{1}: 背景 {2:.4g}、星あり {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>星なし画像が一致しません</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>星なしの各画像は、対応する星ありの画像のキャリブレーションで減算されます。そのため、星なしの画像は星ありの画像から星を除去したもので、スケールも同じである必要があります。次の画像は条件を満たしていません:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>このままでは、これらの星なしの結果は真っ黒になるか、正しくなりません。リニアを保つツールでリニア画像から星を除去してから、もう一度読み込んでください。</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>星なし画像を使わずに実行</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>星ありの結果を通常どおり作成し、星なしの結果はスキップします。</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>それでも実行</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>星なし画像をそのまま使用します。その結果は正しくなりません。</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>マウスホイール: ズーム。ドラッグ: パン。</translation>
     </message>
   </context>
   <context>
@@ -13673,6 +14003,280 @@ Lite: 小さく高速ですが、細部がわずかに少なくなります。</
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>AI が一度に処理するタイルのサイズ (ピクセル)。大きいほど継ぎ目が減ります。4 GB の GPU では 128 または 192 を試してください。既定値は 512 です (DirectML では 256。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (星の除去)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、または Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>アクティブな画像のシャープ化、ノイズ除去、超解像、星の除去。</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Dark Star でアクティブな画像から星を除去します (このウィンドウはクリックした画像ウィンドウに追従します)。結果は画像を置き換えます (元に戻すで戻せます)。アクティブなマスクがある場合、変更はその白い部分に限定されます。Dark Star の実行は開始後にキャンセルできません。</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>星のみの画像の計算方法。星なしの結果はどちらでも同じです。unscreen: スクリーン ブレンドで星を戻す場合用。additive: 元画像 − 星なしで、加算ブレンドで戻す場合用。</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>チャネルごとのモノクロ AI: R、G、B にモノクロモデルを使用 (3 パス、最も遅い)。ハイブリッド: モノクロモデルの明るさとカラーモデルの色 (2 パス)。カラー AI のみ: カラーモデルを 1 回 (最速)。</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>隣接するタイルの重なり (チャンクサイズに対する割合)。高いほど継ぎ目がよく隠れますが、遅くなります。既定値は 12.5% です。</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>処理前に画像の周囲に追加し、処理後に切り取る鏡像の境界 (ピクセル)。端の星もきれいに除去されます。既定値は 64 です。</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>星の除去モード:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>処理経路:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>チャネルごとのモノクロ AI</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>ハイブリッド 輝度 + カラー (最良のバランス)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>カラー AI のみ</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>抽出した星を表示</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>除去した星も新しい画像 (名前の末尾が _stars) として開き、後で「星を追加」で戻せるようにします。</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>一度に処理するタイルを減らします。遅くなりますが GPU メモリの使用量が減ります。GPU エラーやメモリ不足エラーで失敗する場合はオンにしてください。</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>チャンクサイズ (2 のべき乗):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>重なり (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>端のパディング:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>キャンバスにドラッグすると、この設定のままの「星を削除」(DarkStar) ショートカットを作成します。
+画像に直接ドロップするとヘッドレスで適用します。</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>ダスト・ドーナツ除去 (AI5、ベータ版)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、またはダスト・ドーナツ除去 (Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>回折光条の淡い先端部分をそのまま保持</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>回折光条が暗すぎてシャープ化できない部分では元の幅を保つため、長い光条も先端までまっすぐなままです。光条の明るい部分は通常どおりシャープ化されます。リニア画像向けです。光条が見つからない場合は何も変わりません。</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>星をどれだけシャープ化するか: 0 = まったくしない、1 = 完全に。この量はネットワーク自体に渡されるため、0.5 では 2 枚の画像のブレンドではなく、本当に半分だけシャープ化された星になります。</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>星雲や銀河の細部をどれだけシャープ化するか: 0 = まったくしない、1 = 完全に。この量はネットワーク自体に渡されます。</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>ノイズ除去オプション:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>ノーマル</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>通常のノイズを除去します。大きなスケールの明るさはまったく変更されません。</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>バンディング</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>画像の行全体または列全体に沿って現れるバンディングだけを除去します。ノイズ自体は残ります。ノイズを除去するには「ノーマル」を実行してください。</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>周波数 (細かい / 粗い)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>細かい粒状ノイズと、粗いまだらなノイズを別々の量で除去します。粗いノイズは信号が弱い部分でのみ除去されます。</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>フレーム間のドリフトで残る筋 (Walking Noise) 向けです。通常のノイズも除去します。</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Cosmic Clarity 5 のノイズ除去で除去する対象。一度に実行できるオプションは 1 つです。2 つを組み合わせるには、もう一方のオプションでもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>細かい輝度ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>細かい明るさのノイズ (粒状ノイズ) を除去する割合: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>粗い輝度ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>粗いまだらな明るさのノイズを除去する割合: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>細かいカラーノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>細かいカラーノイズを除去する割合: 1 = すべて。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>粗いカラーノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>粗いまだらなカラーノイズを除去する割合: 1 = すべて。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>細かい / 粗いの境界 (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>細かいノイズが終わり、粗いノイズが始まるディテールのサイズ (ピクセル)。既定値は 6 です。</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>粗いノイズ除去の SNR 上限:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>オフ (全域)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>粗いノイズは信号が弱い部分でのみ除去されます: 平滑化した画像が空の背景を上回る量が、空自体のまだらさのこの倍数未満である部分です。星雲、銀河、明るい星の周囲はそのままです。高いほど画像の広い範囲が対象になります。0 = 全域。既定値は 3 です。</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>検出された明るさのノイズをどれだけ除去するか: 1 = すべて、0 = なし。</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>検出されたカラーノイズをどれだけ除去するか: 1 = すべて、0 = なし。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>ダスト・ドーナツ除去</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>ベータ版。フラットで完全に除去しきれなかったダストの影 (暗い斑点やドーナツ) を見つけて取り除きます。ストレッチ前の、リニアでキャリブレーション済みの画像に実行してください。キャリブレーションしていない生フレーム向けではありません。</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>強度 (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>検出されたダストをどれだけ補正するか: 1 = すべて。淡いリングが残る場合は上げ、斑点が明るくなりすぎる場合は下げてください。</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>補正:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>除算 (フラットと同様)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>減算 (失われた光を足し戻す)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>除算: 検出結果から作ったダストフラットで画像を除算するため、ダストの斑点の下にある星や星雲も、本物のフラットと同じように空と同じ割合で持ち上げられます。減算: 失われた光を滑らかな量として足し戻します。</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>ダストマップも新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>検出結果を、名前の末尾が _dustmap の新しい画像として表示します: 中間のグレー = なし、暗い = ダストの影、明るい = ダストが加えた光。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 は画像を拡大し、拡大によって失われるシャープさを取り戻します。ディテールを作り出すことはありません。星の幅が 1～2 ピクセルしかないアンダーサンプリングの画像で最も効果を発揮します。</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>粒状ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>拡大した画像には元のピクセルより細かい粒状ノイズがないため、そのスケールで撮影した画像と並べると滑らかに見えることがあります。これは画像自体のノイズに合わせた新しい細かい粒状ノイズを加えます: 0 = なし、1 = このスケールで撮影した画像と同程度。粒状ノイズは加えられるもので、復元されるものではありません。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – ダスト・ドーナツ除去</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14088,6 +14692,18 @@ O でガイドを切り替え、Shift+O で向きを切り替えます。</trans
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>各画像をこのボックスで切り抜きます。画像で元に戻すを実行すると復元されます。</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>マージン</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>切り抜きボックスを描いたりドラッグしたりしている間、各マージンの大きさを画像上に表示します。琥珀色は、回転したボックスの角がその分だけ画像の外に出ていることを示します。その部分は黒くなります。</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>画像のこの辺から削るピクセル数。各欄は切り抜きボックスを描いたりドラッグしたりすると追従します (回転したボックスでは、それを囲む回転なしの外枠の値)。マージンを入力すると、切り抜きボックスが画像に対して水平に (回転なしで) 描き直されます。</translation>
     </message>
   </context>
   <context>
@@ -18850,6 +19466,14 @@ HF 成分にのみ影響します</translation>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  ({1} ビュー、{2} ファイル)</translation>
     </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>{0} 個の開いているビューに適用しました。</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>ADBE ステップで停止しました。残りの画像は変更されていません。</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -20384,6 +21008,10 @@ Available on a preview tab (made with ⟂) once a tool has been run on it.</sour
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>クリックすると NBExtract が開きます。このようなカラー画像を、ラインごとに 1 枚の画像に分割します。</translation>
     </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>画像をコピー</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -21493,6 +22121,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>画像に 1 つの元に戻せるステップとして適用します。ダイアログは開いたままアクティブな画像に追従するので、同じ設定を別の画像にも適用できます。</translation>
+    </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>ライブプレビュー。ドラッグでパン、マウスホイールでズームします。</translation>
     </message>
   </context>
   <context>
@@ -22814,6 +23446,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>「内蔵 Gaia のみ」が選択されていますが、Gaia カタログがインストールされていません。</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>解決に成功したら、画像の新しいビューを開き、解の示す位置に
+カタログの星を丸で囲みます:
+  緑 — 3 px 以内に星がある
+  琥珀色 — 8 px 以内に星がある: その付近で解がずれている
+  赤 — 星が見つからない
+
+良い解は端から端まで緑です。隅に琥珀色が集まるのはフィットが
+追従できなかった歪み、緑の中の赤い部分は空の手前にある何か、
+全体が赤なら解が間違っています。
+
+アクティブ ビュー モードとファイル モード。</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>解決後にマッチマップを表示</translation>
     </message>
   </context>
   <context>
@@ -25838,6 +26499,10 @@ separator between them.</source>
 スタック枚数、日付、カメラなど)、その順序、および
 項目間の区切り文字を選びます。</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>SASpro には PyTorch の CPU 版が入っており、グラフィックカードを使用できません。SASpro の再起動時に置き換えられます。SASpro の起動時に CPU 版が削除され、続いて GPU 版 (約 2.5 GB) がバックグラウンドでインストールされます。完了したら、もう一度 SASpro を再起動してください。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -26699,6 +27364,18 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>確定するものがまだありません。まずオーバーレイを追加してください: ここで画像を読み込むか、テキストを追加するか (「テキスト」セクション)、テクニカルカードをオンにします。</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>オーバーレイをドラッグすると移動、空いている場所をドラッグするとパンします。青い点: サイズ変更と回転。オーバーレイを右クリック: 位置に配置。マウスホイール: ズーム。</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>画像上で: オーバーレイをドラッグすると移動します (テキストは縁をドラッグし、内側をクリックすると入力できます)。青い点をドラッグすると、サイズ変更と回転ができます。オーバーレイを右クリックすると、隅、辺、または中央に配置できます。空いている場所のドラッグでパン、マウスホイールでズームします。</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>ズーム (マウスホイール):</translation>
     </message>
   </context>
   <context>
@@ -36285,6 +36962,176 @@ SASpro はこのスタックの品質を下げるもの (フレームが少な�
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>赤いサブフレームにはフラグが付いています。不要なサブフレームにフラグを付ける (F) かリストから外してから、ここをクリックしてください。何も選択していなければフラグのないサブフレームがすべて戻ります。送るものを選択することもできます。送ったフィルターごとに、送ったサブフレームがスタックされ、残りは Stacking Suite のリストから外れます (ファイルはそのまま)。赤いサブフレームだけを送った場合は、それらが追加されるだけです。その後、スタックをもう一度実行してください。</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>「ライト」タブの各グループの「ダーク」と「フラット」の行に理由 (サイズ、フラットの場合はフィルター) が表示され、そこでグループにマスターを手動で割り当てることもできます。そこで「なし」を選ぶと、そのグループはマスターなしでキャリブレーションされ、今後は確認されません。</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>なしで続行</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>これらのグループは不足しているマスターなしでキャリブレーションされます。コスメティック補正などの他の処理はそのまま実行されます。各フレームのマスターはログに記録されます。</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} 個のライトグループに一致するマスターがありません: マスターは読み込まれていますが、どれも合いません。マスターなしでキャリブレーションされます。</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>「フルパイプラインを実行」の開始前に、作成されるものを表示</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>「フルパイプラインを実行」の開始前に、SASpro は処理の手順、スタックする各マスターと
+それに含まれるフレーム、マスターがその数になる理由 (セット、フィルター、露出...
+ごとに 1 枚) を表示し、セットをまとめてスタックするボタンも用意します。
+
+オフ: すぐに実行が始まります。画像統合タブには引き続き、
+リストから作成されるマスターの数が表示されます。</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>ドリズルがオンの場合、各マスターは {0} でドリズルした版も保存されます。</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>各マスターには自動切り抜きしたコピーも作成されます。</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>MFDeconv により、各マスターのデコンボリューション版も追加されます。</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>彗星モードでは、彗星に合わせたスタックも作成されます。</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>日周運動</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>日周運動モード: すべてのフレームが 1 枚の日周運動画像になります。</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>マスターなし</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>デュアルバンド分割では、これらのフレームからマスターは作成されません。</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>マスター {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>これらのフレームはマスター {0} (全 {1} 枚) としてスタックされます。</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>これらのフレームはセット {2} でマスター {0} (全 {1} 枚) としてスタックされます。</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>マスター {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>デュアルバンド分割により、これらのフレームは輝線ごとに 1 枚のマスターにスタックされます。</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>1 フレームのダークからマスターダークを作成します。</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>{0} フレームのダークからマスターダークを作成します。</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>ダークタブのマスターダークを使用します。</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>ダークタブの {0} 枚のマスターダークを使用します。</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>ダークが読み込まれていません: ライトはダーク減算されません。</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>1 フレームのフラットからマスターフラットを作成します。</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>{0} フレームのフラットからマスターフラットを作成します。</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>フラットタブのマスターフラットを使用します。</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>フラットタブの {0} 枚のマスターフラットを使用します。</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>フラットが読み込まれていません: ライトはフラット補正されません。</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>ライトを再キャリブレーションします (「完全にやり直す」がオン)。</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>ライト {0} フレームをすべて再キャリブレーションします (「完全にやり直す」がオン)。</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>ライト 1 フレームをキャリブレーションします。</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>ライト {0} フレームをキャリブレーションします。</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>以前の実行でキャリブレーション済みのライトを再利用します。</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>以前の実行でキャリブレーション済みのライト {0} フレームを再利用します。</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>新しいライト ({0}) をキャリブレーションし、以前の実行でキャリブレーション済みのライト ({1}) を再利用します。</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>すべてのフレームを 1 枚の日周運動画像にスタックします (位置合わせなし)。</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>{0} 個のセットを、それぞれのリファレンスフレームに位置合わせします。</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>すべてのフレームを 1 枚のリファレンスフレームに位置合わせします。</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>フレームをスタックして、以下に一覧表示された各マスターを作成します。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40528,6 +41375,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>このバンドルに追加する開いている画像を選び、それらに対して「{0}」を実行します。</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>バンドルに ADBE</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE は各画像の前で止まり、銀河や星雲の周りに除外領域を描けるようにできます。そこからはサンプルを取りません。ある画像で描いた領域は、同じサイズの次の画像でも再び提示されます。</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>各画像に領域を描く</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>ADBE を実行する前に各画像を表示します。</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>止まらずに実行</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>除外領域なしですべての画像を処理します。</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>除外領域を待っています…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>{0} 枚の画像をスキップしました。変更されていません。</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>この機能バンドルには ADBE ステップがあります。</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>{0} 枚の開いている画像には、ADBE で止まる前に実行された機能バンドルのステップが残っています。「編集 &gt; 元に戻す」で取り消せます。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -41171,6 +42058,10 @@ Ctrl を押しながらドラッグすると、アストロメトリ解 (WCS) �
     <message>
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>まず画像上で彗星の核をクリックしてください。緑の円がその位置を示します。</translation>
+    </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>画像上で彗星の核の中心を左クリックします。緑の円がその位置を示します (もう一度クリックすると移動します)。その後 OK をクリックしてください。マウスホイールでカーソル位置をズームします。</translation>
     </message>
   </context>
   <context>
@@ -43965,6 +44856,30 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>ここに一覧表示する最低高度を度で入力してから (20)、もう一度「計算」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>現在</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 日</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 日</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>日付と時刻を、選択したタイムゾーンでの観測地の現在時刻に設定します。</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>日付を今日から 7 日後に設定します。時刻は変わりません。</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>日付を今日から 30 日後に設定します。時刻は変わりません。</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -45375,6 +46290,10 @@ No personal information is collected — not your name, email, IP address, or lo
       <source>Vertical</source>
       <translation>垂直</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>押し続ける (またはプレビューでスペースキーを押し続ける) と元の画像を確認できます</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -45764,6 +46683,18 @@ Continue?</source>
     <message>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>SASpro の参照先を新しいフォルダーにし、ファイルは古いフォルダーに残します (使用されません)。ブラインドソルブには新しいフォルダーで作成したレイヤーが必要です。</translation>
+    </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>これらを再作成</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>このコンピューターに既にある Gaia カタログから、⚠ の付いたレイヤーを再作成します。何もダウンロードされません。</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  作成済みのレイヤー {0} 個は Gaia {1} から作成されていますが、インストール済みのカタログは現在 Gaia {2} です。ブラインドソルブで新しいカタログを使うには、これらを再作成してください。</translation>
     </message>
   </context>
   <context>
@@ -46236,6 +47167,14 @@ Use [ and ] to decrease/increase brush size.</source>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>100% にズーム (画像の 1 ピクセルを画面の 1 ピクセルで表示)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>画像上で彗星の核を左クリックしてマークします (緑の円)。その後、矢印キーで半ピクセルずつ動かせます。リストの他のフレームも確認してください。マウスホイールでズームします。</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>彗星の核を左クリックすると、このフレームでマークします。矢印キーでマークを半ピクセルずつ動かせます。マウスホイールでズームします。</translation>
     </message>
   </context>
   <context>
@@ -48225,6 +49164,10 @@ RGGB / BGGR / GRBG / GBRG: そのパターンを強制し、各ピクセルを�
       <source>Super resolution</source>
       <translation>超解像</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>ダスト・ドーナツ除去</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49172,6 +50115,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
     </message>
   </context>
   <context>
@@ -52453,6 +53400,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>このヒントを非表示にします。次回 SASpro の起動時に別のヒントが表示されます。</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 キーボードショートカットが気になりますか？「ヘルプ」メニューに完全なチートシートがあります。</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 「ヘルプ」メニューの「アイコン チートシート」で、すべてのツールバーアイコンとその機能を一覧できます。</translation>
+    </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 画像比較では、開いている任意の 2 枚の画像をドラッグできる分割線でワイプ比較できます — 処理による変化の確認に最適です。</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -54149,6 +55108,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>{1} から {0:.0f}" 以内にスペクトルが見つかりませんでした。RA/Dec モードまたは source_id を直接試してください。注: G 4 より明るい星は Gaia DR4 XP ライブラリに含まれていません。</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>ブラウザーでダウンロード</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>まだ必要なファイルのリンク:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>再試行</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>後で</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>一部のレイヤーは、現在インストールされているカタログより古い Gaia リリースから作成されています。このタブを開いて再作成してください。</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>このグループのファイルではありません</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>SASpro はダウンロードサーバー ({0}) のアドレスを調べられませんでした。インターネット接続自体は問題ないかもしれません。このコンピューターかネットワーク上の何かが、このアドレスの照会だけをブロックしているか、失敗させています。
+
+試せること:
+•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーは独自の方法でアドレスを調べることが多いため、SASpro でできなくても成功する場合があります。
+•  VPN、Pi-hole やルーターのフィルター、またはウイルス対策ソフトの「Web 保護」機能をオフにしてから、「再試行」をクリックしてください。
+•  このコンピューターの DNS サーバーを 1.1.1.1 または 8.8.8.8 に設定してください。</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>ダウンロードサーバー ({0}) への接続が、サーバーに届く前に拒否されました。サーバー自体は動いています。このコンピューターかネットワーク上の何かが接続を拒否しています。
+
+試せること:
+•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーでファイルをダウンロードできる場合、ブロックされているのは SASpro だけです。ファイアウォールやウイルス対策ソフトで SASpro を許可してください。
+•  VPN やプロキシをオフにしてから、「再試行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>ダウンロードサーバー ({0}) が応答しなくなりました。インターネット接続が切れたか、このコンピューターとサーバーの間の何かが通信を黙ってブロックしています。
+
+試せること:
+•  インターネット接続を確認してから、「再試行」をクリックしてください。途中までダウンロードしたファイルは、止まったところから続きをダウンロードします。
+•  下の「ブラウザーでダウンロード」を使ってください。ブラウザーでファイルをダウンロードできる場合は、ファイアウォールやウイルス対策ソフトで SASpro を許可してください。
+•  VPN をオフにするか、スマートフォンのテザリングなど別のネットワークを試してください。</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>このコンピューターは現在インターネットに接続できません ({0} に到達できません)。ネットワーク接続を確認してから、「再試行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>ダウンロードサーバーがエラーを返しました (HTTP {0})。これはお使いの環境ではなくサーバー側の問題で、たいていはしばらくすると解消します。少し時間をおいてからもう一度お試しください。繰り返し起こる場合は、www.setiastro.com から SetiAstro にお知らせください。</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>ライブラリフォルダー ({0}) に、このファイルを保存するだけの空き容量がありません。空き容量を増やすか、「場所を変更」でライブラリを空き容量の多いドライブに移動してから、「再試行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>SASpro はライブラリフォルダー ({0}) に書き込めません。ドライブが接続されているか確認するか、「場所を変更」で書き込み可能なフォルダーを選んでから、「再試行」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>エラー:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>ブラウザーで {0} をダウンロードしています。完了したら「手持ちのファイルを使用…」をクリックしてファイルを選んでください。SASpro がファイルを確認し、ライブラリにコピーします。</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>SASpro は Web ブラウザーを開けなかったため、代わりにリンクをコピーしました。ブラウザーに貼り付けて {0} をダウンロードしてから、「手持ちのファイルを使用…」をクリックしてファイルを選んでください。</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>ブラインドソルブ インデックス ({0} レイヤー) は Gaia {1} から作成されています。現在インストールされている Gaia {2} カタログから再作成しますか？</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>インデックスを再作成</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>「ブラインドソルブ インデックス」タブを開き、このコンピューターにある Gaia データからそれらのレイヤーを再作成します。何もダウンロードされません。</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>このファイルは使用できません</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>プロキシ:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>このグループにはあと {0} 個のファイルが必要です。「再試行」でダウンロードするか、同じ方法で 1 つずつ入手してください。リンクは「詳細を表示」で確認できます。</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} は {1} に必要なファイルではありません。必要なファイル:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>{0} を Web ブラウザーで開きます。完了したら、次のボタンでファイルを選んでください: 手持ちのファイルを使用…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} は Gaia {1} のファイルですが、{2} には現在 Gaia {3} が必要です。代わりに新しいファイルをダウンロードしてください。</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} をダウンロードできませんでした。</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>SASpro は、HTTPS_PROXY 変数またはシステムのプロキシ設定で指定されたプロキシ ({0}) を経由してダウンロードします。そのプロキシが動作していないと、すべてのダウンロードがこのように失敗します。設定を削除するかプロキシを起動してから、SASpro を再起動してください。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>このファイルが失敗する前に、{1} 個中 {0} 個のファイルが完了しています。「再試行」ではそれらはスキップされます。</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} は使用できません: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -55338,6 +56445,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Gaia Local Library</source>
       <translation>Gaia ローカルライブラリ</translation>
     </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>画像比較</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -55750,6 +56861,10 @@ Tip: drag a multi-selection straight onto an image to run the recipe there.</sou
     <message>
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>両方の画像の表示を明るくします。表示のみで、ピクセルは変更されません。</translation>
+    </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>赤い線の左: この履歴のバージョン。右: 現在の画像。  •  左クリック + ドラッグ: 線を移動  •  中クリック + ドラッグ、または Space を押しながら左クリック + ドラッグ: 画像をパン  •  マウスホイール: ズーム</translation>
     </message>
   </context>
   <context>
@@ -57124,6 +58239,142 @@ Their source views stay open.</source>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>先にレイヤーを追加し (「レイヤーを追加」、または画像の ⧉ タブをリストにドラッグ)、マスク画像の ⧉ タブをそのレイヤーに Shift+ドラッグしてください。</translation>
     </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>レイヤーが下にあるものを覆います。どれだけ見えるかは不透明度とマスクで決まります。</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>暗くします。レイヤーの白は何も変えず、黒は黒になります。暗くするレイヤーや星マスクの適用に使います。</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>チャネルごとに、2 つのうち暗い方を残します。</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>輝度の低い方のピクセル全体 (3 チャネルすべて) を残すため、色が混ざることはありません。</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>暗くしてコントラストを加えます: レイヤーが暗いほど、下の画像を強く焼き込みます。シャドウを深くし、すぐに黒にクリップされます。</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>明るくします。レイヤーの黒は何も変えず、白は白になります。クリップすることはありません。星のみレイヤーを星なし画像に戻す一般的な方法です。</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>チャネルごとに、2 つのうち明るい方を残します。</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>輝度の高い方のピクセル全体 (3 チャネルすべて) を残すため、色が混ざることはありません。</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>強く明るくします: レイヤーが明るいほど、下の画像を大きく持ち上げます。すぐに白にクリップされます。ハイライトの強調に使います。</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>2 つを加算します。1 を超える部分は白にクリップされます。Relativistic Addition ではそれを避けられます。</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>クリップせずに 2 つを加算します: 和は 1 に近づきますが、超えることはありません。コアを白飛びさせずに Hα などの信号を上に加えるのに使います。</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>下の画像に応じてコントラストを加えます: 下の画像の暗い半分は Multiply、明るい半分は Screen で合成されます。中間グレーのレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>より穏やかな Overlay: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。テクスチャやコントラスト用のレイヤーに使います。</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>代わりにレイヤーに応じて働く Overlay: レイヤーの暗い半分は Multiply、明るい半分は Screen で合成されます。中間グレーのレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>レイヤーの暗い部分は下のより明るいピクセルを、明るい部分はより暗いピクセルを置き換え、中間グレーは何も変えません。シャドウやハイライトを選択的に置き換えるのに使います。</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>2 つがどれだけ離れているか。一致する部分は黒になります。位置合わせの確認やグラデーションの可視化に使います。</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Difference と同様ですが、小さな差は黒に沈み、大きな差が際立ちます。</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>より柔らかく、コントラストの低い Difference。黒いレイヤーは何も変えず、白いレイヤーは反転させます。</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>2 つの和が 1 になる部分は白になり、和が 1 から離れるほど暗くなります。黒いレイヤーは何も変えません。</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>レイヤーを差し引きます。0 未満の部分は黒にクリップされます。加算性のグラデーションやペデスタルの除去に使います。</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>レイヤーで除算します。1 を超える部分は白にクリップされます。フラット補正や照明ムラの補正に使います。</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>中間グレーを中心とした差: レイヤーが取り除く分を示します。グラデーションを取り出して確認用のマップにするのに使います。</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>中間グレーを中心にレイヤーを加算し、Grain Extract を打ち消します。抽出したレイヤーを元に戻すのに使います。</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>2 つの平均。不透明度 100 % では、50 % の Normal と同じです。</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>積の平方根: Multiply と Average の中間で、どちらかが黒の部分は黒になります。</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>下の色を保ち、このレイヤーの輝度を取ります: p だけ持ち上げた a の各チャネルを同じ係数でスケーリングし、ピクセルの輝度をレイヤーの輝度にします。LRGB 用: よりシャープな L をカラー画像に乗せます。</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>下の輝度を保ち、このレイヤーの色を取ります: レイヤーは下の画像の輝度に合わせてスケーリングされます。モノクロ画像の色付けに使います。</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>下の明るさに応じてブレンドします: 暗い部分は下の画像を保ち、明るい部分はレイヤーを取り、中心 (c) で滑らかな S 字状に切り替わります。強度 (k) で切り替わりの鋭さを設定します。肥大した星のコアの上に短時間露光の星のコアを重ねるのに使います。</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = このレイヤーの下の画像、s = このレイヤー、各チャネルは 0 ～ 1。Y = 輝度、ε = 0.000001、clip は結果を 0 ～ 1 の範囲に収めます。</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>このブレンドモードの位置でヘルプページを開きます: 式とその働きを示します。ページが開いている間は、選んだモードに追従します。</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>開いたリストでモードにカーソルを合わせると式が表示されます。ƒx で選択中のモードをヘルプページで開きます。</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Multiply より強く暗くします: 2 つを加算して 1 を引きます。レイヤーの白は何も変えず、0 未満の部分は黒にクリップされます。</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>レイヤーの暗い半分は Color Burn、明るい半分は Color Dodge で合成されます: コントラストを強く上げます。中間グレーのレイヤーは何も変えません。両端ともすぐにクリップされます。</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>中間グレーからのレイヤーの差の 2 倍を加えます: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。効果が強く、両端でクリップされます。</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -57254,6 +58505,10 @@ Only the preview; the layer keeps its blend mode.</source>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>元のサイズに対するレイヤーの高さのパーセント (100% = 変更なし)。</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>プレビューでスペースキーを押し続けるとベース画像が表示されます。</translation>
     </message>
   </context>
   <context>
@@ -62107,6 +63362,68 @@ Leave it empty for no filter.</source>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>{0} 個のモザイクの準備完了、フィルターごとに 1 つ ({1}) — {2}×{3}、すべて同じキャンバス上</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>構築の様子を表示</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>各パネルが配置・ブレンドされてモザイクに加わる様子を
+右側のマップに表示し、モザイクができあがっていく過程を見られます。
+パネルごとに約 0.5 秒かかります。オフ: モザイクが完成すると
+マップに表示されます。</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>構築中: パネル {0}/{1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;構築中…&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>プレートソルブ結果が壊れています: {0}。構築時に再ソルブするか確認されます。</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ 破損</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>歪み項によってピクセルが最大 {0:.0f} px (天空上で {1:.0f}′) 移動しており、どのレンズによるフレームの歪みよりもはるかに大きい</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>歪み項によってフレームが折り返されています: フレーム内の {1} 点中 {0} 点を逆写像できません</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>これらのパネルのプレートソルブ結果は壊れています。「正確」と「高速」のどちらの配置でも、正しい位置に置くことはできません:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>壊れたプレートソルブ結果</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>再ソルブして構築</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>それらのパネルを自身の星から再度プレートソルブしてから、構築します。</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>構築されませんでした: パネルのプレートソルブ結果が壊れています。</translation>
     </message>
   </context>
   <context>
@@ -68892,6 +70209,10 @@ cover (whole-disc work uses the 35 MB set only).</source>
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>すべてのフィルターについて、それぞれの Q でフル解像度の減算を実行し、結果を新しい画像として開きます。</translation>
     </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>マウスホイール: ズーム。ドラッグ: パン。</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69516,6 +70837,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>各グループには一致するフレーム (同じフィルター、露出、サイズ) が少なくとも 2 枚必要です。「ファイルを追加…」または「フォルダを追加…」をクリックするか、このウィンドウにフレームをさらにドロップしてください。</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>フレームはフィルター、露出、サイズ、ビニングでグループ化され、各グループが 1 枚の画像になります。各グループの下で、使用するダークとフラットを確認してください。複数の行を選択するには Ctrl+クリックまたは Shift+クリックします。選択範囲を右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>フィルターまたは露出を手動で設定したフレーム: {0}。ファイル自体は変更されません。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>手動で設定済み。ファイルの値は {0} です。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>手動で設定済み。ファイルに露出の記録はありません。</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>フィルターを設定</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>その他…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>露出を設定</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>ファイルのフィルターと露出を使用</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>選択したフレームのフィルター:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>選択したフレームの露出（秒）:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>準備完了。フレームを右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>フレームを右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -69610,6 +70979,12 @@ rc-astro の報告内容は、進行状況ウィンドウのログに表示さ�
     <message>
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>rc-astro プログラムが設定されていません。スマートツール &gt; RC-Astro ツール を開き、「参照…」をクリックして rc-astro (Windows では rc-astro.exe) を選択してください。</translation>
+    </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>アクティブなマスクの適用に失敗しました:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70555,6 +71930,18 @@ No: the image goes to StarNet as it is.</source>
       <source>Select rc-astro Executable</source>
       <translation>rc-astro 実行ファイルを選択</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>ツールを選択してください:
+• SyQon Starless には SyQon のモデルまたは SyQon のスタンドアロンプログラムが必要です (どちらもそのウィンドウから設定します)。
+• StarNet には別途 StarNet プログラムが必要です。
+• CosmicClarity Dark Star は SASpro 独自の AI モデルを使用します。Cosmic Clarity のモードとしても使えます。
+• StarXTerminator には RC-Astro の rc-astro プログラムが必要です。RC-Astro ツールを StarXTerminator タブで開きます。</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -70824,6 +72211,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>各辺に追加する鏡像の境界の幅 (ピクセル)。大きいほど遅くなります。</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Cosmic Clarity 5 (AI5) モデルを使用</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Cosmic Clarity 5 モデルで Dark Star を実行します。このコンピューターに AI5 のライセンスとモデルが必要です。AI5 はタイルサイズを自分で設定するため、「ストライド」は使用されません。</translation>
     </message>
   </context>
   <context>
@@ -75754,6 +77149,262 @@ SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>このフィルターとカメラの組み合わせで保存されたすべての解を、完全に削除します。</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+
+&lt;h2&gt;SSSC とは？&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) は、SetiAstro の次世代の経験的な色キャリブレーションです。Gaia 宇宙ミッションが内部で使用している測光キャリブレーション パイプライン (Riello et al. 2021) から直接導かれています。Gaia が 10 億個の星を自己キャリブレーションするのと同じ数学的枠組みを、ここではあなたの画像のキャリブレーションに適用します &amp;mdash; 基準として Gaia 自身の XP 恒星スペクトルを使用します。
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+従来のキャリブレーション ツールは入力として&lt;b&gt;センサーの QE カーブ&lt;/b&gt;を必要とします。問題は、公開されている QE カーブの多くが販促資料であることです &amp;mdash; 室温でベアダイ上で測定され、お使いのセンサーロットについて独立に検証された応答ではなく、最良のサンプルを表していることがよくあります。AR コーティング、光学系、大気、電子回路については何も反映していません。適用するカーブが、実際のカメラの特性と一致することはまれです。
+
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC は QE カーブを完全に排除します。&lt;/b&gt;代わりに、Gaia XP 恒星スペクトルをキャリブレーション基準として、画像データから真の実効システムスループット R(&amp;lambda;) を直接求めます。仮定なし。データシートなし。視野内の星から経験的に測定した、あなたの実際のシステムだけを使います。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;仕組み&lt;/h2&gt;
+&lt;p&gt;
+各キャリブレーション星について、Gaia は ~330&amp;ndash;1050&amp;nbsp;nm の連続フラックススペクトルを ~2.5&amp;nbsp;nm の分解能で測定しています。SSSC はこれらのスペクトルをフィルター透過カーブを通して積分し、Gaia の予測とカメラの実測値の差を最もよく説明する R(&amp;lambda;) を求めます。基本式は次のとおりです:
+
+
+
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) は、データシートでは分からないすべてを吸収します: 動作温度での実際のセンサー QE、ミラーとレンズのスループット、AR コーティング、フィールドフラットナー、そして大気減光です。フィルター透過カーブは入力として残ります &amp;mdash; これについてはメーカーが信頼性の高い干渉計測定値を公開しています。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;ブートストラップ ステージ&lt;/h2&gt;
+&lt;p&gt;
+キャリブレーション星が多いほど、解の品質は自動的に向上します。SSSC は視野がサポートする最も高いステージを選択します:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 1 (星 &amp;lt;50 個):&lt;/span&gt;
+      チャネルごとのスカラーゲイン k&lt;sub&gt;R&lt;/sub&gt;、k&lt;sub&gt;G&lt;/sub&gt;、k&lt;sub&gt;B&lt;/sub&gt;。従来のスカラー SPCC と同等です &amp;mdash; チャネルごとに単一のホワイトバランス補正を行います。常にベースラインとして実行されます。
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 2 (星 50&amp;ndash;200 個):&lt;/span&gt;
+      各バンド内の色依存ゲインを、データを最もよく表すものに応じて傾き、アフィン、または二次式でフィットします。各フィルター通過帯域内の主要な波長依存性を捉えます。SASpro の多項式 SPCC フィットに匹敵し、これはほとんどの通常の星野で既に従来のスカラー SPCC の品質を上回っています &amp;mdash; しかも SSSC は QE カーブの仮定を一切使わずにこれを実現します。
+
+
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 3 (星 200 個以上、B&amp;minus;V 範囲 &amp;ge; 1.5):&lt;/span&gt;
+      区分線形の制御点上で、厳密な最小二乗フィットによりチャネルごとに R(&amp;lambda;) の完全な形状を求めます。高温の青い星が各フィルターの青側エッジを、低温の赤い星が赤側エッジを拘束します。各実行の解はセッション履歴に保存され、複数夜のステージ 4 がそれらを統合します。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;ステージ 4 (将来 &amp;mdash; 複数夜):&lt;/span&gt;
+      大気とハードウェアの分離。異なるエアマスで複数夜にわたって撮影することで、R(&amp;lambda;) は安定したハードウェア成分と変動する大気成分に分離されます。収束すると、経験的に測定された QE カーブが恒久的に固定されます &amp;mdash; キャリブレーションはステージ 2 の速度に戻りつつステージ 3 以上の精度を保ち、メーカーの推定値ではなく実際のカーブを使用します。
+
+
+
+      &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia XP スペクトルで現在 SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+SASpro の Gaia DR4 スペクトルライブラリには、G&amp;nbsp;4 から G&amp;nbsp;17 までの約 1 億 5,500 万個の星について、フラックスキャリブレーション済みの XP スペクトルが収録されています。以前に DR3 からインストールしたライブラリは G&amp;nbsp;15 までの約 3,400 万個ですが、一般的な広視野画像 (視野 0.5&amp;ndash;2&amp;deg;) ではそれだけでも 200&amp;ndash;600 個のキャリブレーション星が得られ、ほとんどの視野で余裕をもってステージ 3 の領域に入ります。
+
+
+&lt;/p&gt;
+&lt;p&gt;
+実データでのテストでは、SSSC の星の色は QE カーブを一切使わずに、完全な分光測光標準と 1&amp;ndash;2&amp;nbsp;% 以内で一致します。実行されたすべてのステージの残差 RMS は、毎回の実行で「キャリブレーション品質」ウォーターフォール パネルに表示されます。
+&lt;/p&gt;
+&lt;p class="note"&gt;
+ヒント: 同じ機材で複数の夜に撮影した画像で SSSC を実行してください。各実行の R(&amp;lambda;) はセッション履歴に保存され、複数夜のステージ 4 に備えます。「カメラ&amp;nbsp;/&amp;nbsp;機材」ラベル欄でセンサーごとに履歴が分けられるため、異なる撮影系の間で解が混ざることはありません。
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia DR4 で何が変わるか&lt;/h2&gt;
+&lt;p&gt;
+DR4 ライブラリは DR3 より 2 等級深くまで届き、&lt;b&gt;スペクトルの数は約 4.5 倍&lt;/b&gt;です。ほとんどの視野では、これにより次のようになります:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;DR3 ではステージ 2 までしか到達しなかった視野も、ステージ 3 に到達するはずです&lt;/li&gt;
+  &lt;li&gt;16 個以上の制御点を持つステージ 3 がより強く拘束されます&lt;/li&gt;
+  &lt;li&gt;ステージ 4 の大気分離 (今後実装予定) で、セッションごとに R(&amp;lambda;) のエアマス依存成分を分離できるだけの星が得られます
+      &lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+ステージ 4 の最終目標: 複数夜のデータからハードウェアの R(&amp;lambda;) が収束すると、それはセッションキャッシュに恒久的に保存されます。以降のすべてのキャリブレーション実行では、そのカーブを既知の入力として読み込みます &amp;mdash; ソルバー不要、ステージ 2 の速度で、経験的に正しい精度が得られます。カーブは自己保守もします: ミラーの酸化、センサーの経年劣化、フィルターの変更はすべて R(&amp;lambda;) のドリフトとして現れ、更新のきっかけになります。
+
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;参考文献&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; SSSC が再現しているキャリブレーション パイプライン&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -75989,6 +77640,10 @@ Chroma (Lab): adjusts perceptual colour strength — less hue shift.</source>
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>プレビューの黄色い線をドラッグして、処理前と処理後を比較します。ホイールでズーム、ドラッグでパン、ダブルクリックで表示に合わせます。</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>この画像はモノクロなので、調整する色がありません。SatChroma はカラー (RGB) 画像で動作します。</translation>
     </message>
   </context>
   <context>
@@ -76577,6 +78232,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>スクリプトメニューの Samples にあります。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -77770,6 +79429,14 @@ Thank you for being part of this journey. Clear skies.</source>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>このリマインダーを今後表示しません。「ヘルプ &gt; ようこそとセットアップ」からは引き続きすべてのステップを利用できます。</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>グラフィックカードへの切り替えの準備ができました</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>SASpro を再起動してください。SASpro の起動時に PyTorch の CPU 版が削除され、続いて GPU 版 (約 2.5 GB) がバックグラウンドでインストールされます。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -77860,6 +79527,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>ヒント: ツールバーボタンやツールウィンドウのグリップをここにドラッグすると、デスクトップショートカットを作成します</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>クリップボードから貼り付け</translation>
     </message>
   </context>
   <context>
@@ -84599,6 +86270,54 @@ The original light files go, and SASpro's calibrated copies of them. There is no
       <source>These files could not be read:</source>
       <translation>次のファイルを読み込めませんでした:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>月の参照マップを読み込み中</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>月の参照マップをダウンロード中</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>アンカーの縮尺では大きすぎるか、何も写っていません</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>継ぎ目を測定中</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>タイルを再投影中</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>月の参照マップを読み込めなかったため ({0})、重なりだけでタイルを照合しました。</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Lunar Solver でタイルをソルブ中</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Lunar Solver でタイルをソルブ中 (2 回目)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>Lunar Solver がどのタイルもソルブできなかったため、重なりだけでタイルを照合しました。</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>ソルブできなかったタイルを重なりでフィット中</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>月面ソルブでフィットできたタイルが 2 枚未満だったため、重なりだけでタイルを照合しました。</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>フィット済みのタイルとの確実な重なりがありません</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -85053,6 +86772,78 @@ This usually means too little overlap or too little structure (poor seeing). Mor
     <message>
       <source>Keep This Mosaic</source>
       <translation>このモザイクを残す</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>重なりから作成しました</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>一部のタイルが回転しています</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>一緒に配置できたタイルが 2 枚未満だったため、モザイクは作成されませんでした。</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>次のタイルはアンカー (最初にチェックしたタイル) に対して回転しています。「回転を求める」がオフのままでは回転させずに貼るしかなく、それでは誤った結果になるため、除外しました:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>「回転を求める」をオンにして回転したタイルを配置できるようにし、新しいビューでモザイクを再作成します。</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>「回転を求める」をオンにして回転したタイルを配置できるようにし、モザイクを再作成します。</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>「回転を求める」をオンにして再作成</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>構築の様子を表示</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>各タイルがブレンドされてモザイクに加わる様子を「タイル配置」パネルに表示し、モザイクができあがっていく過程を見られます。タイルごとに約 0.5 秒かかります。オフ: モザイクが完成するとパネルにタイル配置が表示されます。</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>月面ソルブとフィット (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>月専用です。Mosaic Master のプレートソルブと同じように働きます。Lunar Solver が月の表面そのものを基準に各タイルをソルブし、その結果からタイル同士をフィットさせ、その後、重なりで継ぎ目を微調整します。回転したタイル、鏡像のタイル、縮尺の異なるタイル、別の夜のタイル、他のどのタイルとも重ならないタイルも、正しい位置にフィットします。Lunar Solver がソルブできないタイルは、重なりによってソルブ済みのタイルにフィットさせます。ファイルに撮影時刻がない場合、ソルブにはタイル 1 枚あたり約 15 秒かかります。撮影時刻がある場合は、Lunar Solver の観測地も使います。画像と一緒に保存済みの月面ソルブ結果は再利用します。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>モザイクを開きました。月面ソルブ: {0}、重なりでフィット: {1}。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>モザイクを開きました: {0} 枚のタイルをすべて月面ソルブでフィットしました。</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>一部のタイルをフィットできませんでした</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>次のタイルは月面ソルブでフィットできず、フィット済みのタイルにつながる重なりもなかったため、モザイクから除外されました:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>「月面ソルブとフィット」はオフになります。このタイルをフィットできなかったためです。</translation>
     </message>
   </context>
   <context>
@@ -87088,6 +88879,14 @@ AxiomV3 では使用できません (このモデルは各タイルを自身で�
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>ツールの実行中に、処理内容と計算した値を表示する小さなコンソールをウィンドウの右下に表示し、ツールが終わると非表示にします。このパネルが開いている間は、代わりにここに表示されます。エラーが発生した後は、閉じるまでコンソールが開いたままになります。</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>プログラム出力</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>SASpro が処理中に出力するすべての内容（進行状況、測定した値、警告）。チェックを外すと、ツールの実行時に表示されるメッセージだけになり、以前の Console / Status パネルと同じ表示になります。</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -87321,6 +89120,10 @@ Nothing is clipped; white stays white.</source>
       <source>Fit the whole image in the preview</source>
       <translation>画像全体をプレビューに合わせる</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>ドラッグでパン。マウスホイールでズームします。</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -87493,6 +89296,10 @@ Nothing is clipped; white stays white.</source>
     <message>
       <source>tile {0}</source>
       <translation>タイル {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>構築中 — タイル {0}/{1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -88916,6 +90723,10 @@ Higher -&gt; deeper and slower; above 5 rarely helps. Default: 2.</source>
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>バックグラウンドで画像全体に WaveScale Dark Enhancer を実行し、結果を上に表示します。プレビューができると「ドキュメントに適用」が使えるようになります。</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>ドラッグでパン、マウスホイールでズームします。</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -89102,6 +90913,10 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>現在の量でプレビューを、元に戻せる 1 つのステップとして画像に書き込み、閉じます。先に「プレビュー」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>ドラッグでパン、マウスホイールでズームします。</translation>
     </message>
   </context>
   <context>
@@ -91956,6 +93771,90 @@ V1: Original correction model.</source>
       <translation>V2: 更新された重み、補正品質の向上 (推奨)。
 V1: 元の補正モデル。</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>回折光条の淡い先端部分をそのまま保持</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>ノイズ除去オプション:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>細かい / 粗いの境界 (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>ダストマップも新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (シャープ化)、denoise (ノイズ除去)、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、または dust (ダスト・ドーナツ除去、Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 は無料の Cosmic Clarity です。AI5 は Cosmic Clarity 5 で、ショートカットを実行するコンピューターにそのライセンスとモデルが必要です。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: 回折光条が暗すぎてシャープ化できない部分では元の幅を保つため、長い光条も先端までまっすぐなままです。</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: 通常のノイズ。banding: 行全体または列全体に沿ったバンディングのみ。freq: 細かいノイズと粗いノイズを別々の量で。walking: Walking Noise と通常のノイズ。一度に実行できるオプションは 1 つです。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>細かい輝度ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>粗い輝度ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>細かいカラーノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>粗いカラーノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>粗いノイズ除去の SNR 上限 (0 = 全域):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>ダスト強度 (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>検出されたダストをどれだけ補正するか: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>ダスト補正:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: 検出結果から作ったダストフラットで、本物のフラットと同じように画像を除算します。subtract: 失われた光を滑らかな量として足し戻します。</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>超解像の粒状ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>拡大した画像に加える、画像自体のノイズに合わせた新しい細かい粒状ノイズ: 0 = なし、1 = このスケールで撮影した画像と同程度。加えられるもので、復元されるものではありません。</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -92270,6 +94169,20 @@ The first checked item becomes the Primary HDU.</source>
     <message>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] フレーム {1}/{2}</translation>
+    </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>{0} で書き込み中</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>書き込み用に動画ファイルを開けませんでした:
+{0}
+
+ヒント: FFmpeg をインストールするか、`pip install imageio[ffmpeg]` を実行してください。</translation>
     </message>
   </context>
   <context>
@@ -92832,6 +94745,14 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>このレイヤーを下のレイヤーと合成する方法。星には Screen、中間レイヤーには Overlay または Soft Light が適しています。下の「不透明度」で、結果を下のレイヤー側に戻すようにフェードします。</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>星の中心を安定化 (ちらつきを軽減)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>星の中心をわずかに柔らかくし、2× でレンダリングしてから面積平均で縮小します。1 ピクセル未満の星をバイリニアで再サンプリングすることで生じるフレームごとのちらつきを抑えます。星はやや柔らかくなります。チェックを外すと、星はシャープになりますがちらつきが増えます。</translation>
     </message>
   </context>
   <context>
@@ -94081,6 +96002,14 @@ RC-Astro はどちらか一方のセットしか受け付けません。</transl
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>ディスク容量を空けるため、このレイヤーのファイルを削除します。いつでも再作成できます。</translation>
     </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  再作成しましたが、古いレイヤーファイルがまだ使用中のため、当面はブラインドソルブでそのファイルが使われます。他の SASpro ウィンドウを閉じるか、SASpro を再起動すると、新しいファイルに切り替わります。</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Gaia {0} から作成されています。インストール済みのカタログは現在 Gaia {1} です。このカタログを使うには、このレイヤーを再作成してください。</translation>
+    </message>
   </context>
   <context>
     <name>_RGBAlignPresetDialog</name>
@@ -94472,6 +96401,10 @@ but increase processing time.</source>
     <message>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>隣接するタイルの重なり (タイルに対する割合、0.20 = 20%)。高いほど継ぎ目が減りますが、遅くなります。既定値 0.20。</translation>
+    </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>画像のアクティブなマスクは、星なしの結果と任意の星のみの画像の両方でピクセルを保護します。[0, 1] の範囲外の入力値は処理前にクリップされます。</translation>
     </message>
   </context>
   <context>
@@ -96120,6 +98053,10 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>実行をキャンセルして閉じます (現在のタイルの完了まで少し時間がかかる場合があります)。今回の実行結果は失われます。</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>完了。アクティブなマスクは適用されませんでした: SyQon Studio から返された画像のサイズが異なります。</translation>
     </message>
   </context>
   <context>
@@ -103209,6 +105146,1241 @@ Compresses over-bright scaling to protect highlights.</source>
 Drop directly on an image to apply them headlessly.</source>
       <translation>キャンバスにドラッグすると、輝度ソースを含むこの設定のままの「輝度を再結合」ショートカットを作成します。
 画像に直接ドロップするとヘッドレスで適用します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>ライブプレビュー</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>補正結果をプレビューに表示します。</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>楕円を非表示</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>楕円とそのハンドルを隠して、結果を遮るものなく確認します。</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>マークをクリア</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>楕円を削除して、新しいハローをマークできるようにします。</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>ハロー</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>角度:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>楕円の回転角 (度、画面上で時計回り)。</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>円形</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>マークを円形に保ちます。</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>自動フィット</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>大まかなマークの下にあるハローを測定し、残りを設定します: 楕円、星の位置とサイズ、境界のぼかし、強度、中間調。近くの星や星雲はフィットせずに除外します。確実に測定できないものはそのままにして、「メッセージ」で理由を説明します。</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>ラジアルプロファイル</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>プレビュー上でハローをマークすると測定します。</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>測定範囲 (楕円の倍数):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>ハローを外側のどこまで測定するか (楕円の倍数)。補正が届く範囲でもあります。背景は外側の帯から取るので、補正後のハローに淡い外側のリングが残る場合は値を上げてください: そのリングは、背景として数えられてしまったハローのテールです。</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>モデルをフィット</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>測定値を一点ずつ減算する代わりに、滑らかな曲線をフィットします。縁が残ることはなく、テールに対してきつくマークしすぎたハローも補い、星の光条は追わずにその下を通ります。
+
+グラフでは、白が測定値、緑が減算される量です。</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>シャープな外縁</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>外縁を丸めずに、フィット曲線が硬い外縁に沿うようにします。補正後のハローの境界に細い暗いリングが残り、そのすぐ内側に淡い明るい縁がある場合にチェックしてください。この組み合わせは「強度」をどう設定しても消えません。
+
+外縁が、曲線ですでに描ける以上にシャープであると測定で確認できなければ、何も変わりません。どちらなのかはグラフの下のキャプションに表示されます。
+
+「モデルをフィット」が必要です。</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>外縁に追従 (方位方向)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>補正を外側方向だけでなく、ハローの周方向にも変化させます。補正後のリングが不均一になる場合に使います (片側に明るい弧がある、光学系による多角形の輪郭があるなど)。均一なハローではノイズが増えるだけなので、既定ではオフです。</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>マスク</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>境界のぼかし (シグマ):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>マスクの縁がどれだけ柔らかくフェードするか (ピクセル)。ハローには硬い縁がないので、マスクにも硬い縁は不要です。通常はハロー半径の数パーセントで背景に溶け込みます。</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>マスクを表示</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>マスクが完全にかかる部分では画像を隠し、ぼかした縁で画像が徐々に戻るように表示して、下にあるハローと比べて減衰の具合を判断できるようにします。</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>プロファイルマスク</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>楕円ではなく測定したプロファイルからマスクを形作り、環状や波打つハローを実際の減衰どおりにブレンドします。
+
+このとき中間調バランスは強度ではなく余裕 (ヘッドルーム) を決めます: 緑の曲線がグラフの上端に張り付いて平らにならなくなるまで上げてください。</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>星の保護</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>星をモデル化</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>マーカー位置の星をフィットし、測定から取り除きます。</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>星を保護</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>星のマーカー位置に円形の穴を残し、星がハローと一緒に暗くならないようにします。</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>半径:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>星をどれだけ残すか (ピクセル)。琥珀色の円です。「星をモデル化」がオンのときは、星自身のグローは円の内側ではほぼ残り、外側ではほぼ取り除かれ、星の形が保たれるよう滑らかに移行します。半径が小さいほど残る星も小さくなります。これはフィットした星モデルの最小の到達範囲でもあります。「星を保護」がオンのときは、円の内側では何も減算されません。
+
+「自動フィット」は星の広がりからこの値を設定します。</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>境界のぼかし:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>保護する円がどれだけ柔らかくフェードインするか (ピクセル)。0 で硬い縁の円になります。</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>中心に戻す</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>星を楕円の中心に戻します。</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>補正</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>モデルを減算</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>マスクを通して暗くする代わりに、ハロー自身の明るさを差し引きます。内側の星雲は明るさを保ち、星はフラックスを保ち、モデルの外側の空には手を加えないので、リングが生じることはありません。
+
+チェックを外すと、中間調ブレンドが使われます。</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>強度:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>減算する測定ハローの割合。1.0 ですべて取り除きます。1.0 でおかしく見える場合は測定が間違っており、グラフにそれが表れます。モデルが過信気味のときは下げ、淡い外側のリングが残るときは 1 を少し超えて上げてください。</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>テール:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>ハローの淡い外側のテールをどれだけ取り除くか。1 で測定したモデル全体を取り除きます。値を下げると、ハローが乗っている柔らかなグロー (楕円の外側と、同じレベルで楕円の下にある分) を残しつつ、ハロー本体は取り除かれます。
+
+補正でハローの周囲の広い円が暗くなる場合や、すぐ外側に暗い帯が残る場合は値を下げてください。</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>テクスチャを低減</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>モデルを減算した後、ハローの内側に残るまだらな構造 (滑らかなモデルでは取り除けない、ゴースト自身の縁やしみ) を、背景の環状領域のテクスチャまで滑らかにします。
+
+4 から 32 ピクセルのディテールが低減され、ピクセル単位のノイズの粒状感とすべての星はそのまま残ります。ハローの内側にあるその大きさの本物の星雲も一緒に低減されるので、残したい構造の上にハローがある場合はオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>テクスチャ:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>ハローのテクスチャを背景の環状領域のテクスチャにどこまで近づけるか。1 で一致させ、0 で減算後のテクスチャのままにします。この処理で環状領域自身のテクスチャを下回ることはありません。</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>中間調:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>マスクを通してハローをどれだけ強く暗くするか。0.5 では何も変わらず、高いほど暗くなります。</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ ハローを Blast</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>マークしたハローを作業中の画像からひとつのステップとして取り除き (「元に戻す」で取り消せます)、次のハローのためにマークをクリアします。設定は保持されます。「ドキュメントに適用」ですべての変更を書き戻します。</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>メッセージ</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>左:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>ハローのバウンディングボックスの左端 (画像ピクセル)。画像の外側にあってもかまいません: フレームの端にあるハローは押しつぶされず、切り取られます。</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>右:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>ハローのバウンディングボックスの右端 (画像ピクセル)。</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>上:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>ハローのバウンディングボックスの上端 (画像ピクセル、画像の上端から下向きに測定)。</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>下:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>ハローのバウンディングボックスの下端 (画像ピクセル、画像の上端から下向きに測定)。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>楕円の x 軸に沿った星の位置 (半軸に対する割合): 0 が中心、1 が縁です。楕円と一緒に回転します。</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>楕円の y 軸に沿った星の位置 (半軸に対する割合): 0 が中心、1 が縁です。楕円と一緒に回転します。</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>星 X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>星 Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>白: 測定した超過分 · 緑: 減算される量</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>ハローがマークされていません。</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>モデルの減算には測定済みのハローが必要です。
+
+ハローをマークし、ラジアルプロファイルが落ち着くまで待ってください。モデルはその測定結果そのものです。</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>プロファイルマスクには、測定済みのプロファイルと 0.5 以外の中間調バランスが必要です。
+
+ハローをマークし、ラジアルプロファイルが落ち着くのを待ってから、中間調スライダーを動かしてください。</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>白: 測定した超過分 · 緑: プロファイルマスク</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>白: 測定した超過分 · 緑: ぼかした楕円マスク</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>計算中…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>低減なし</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>ハローの Blast に失敗しました:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>背景の {0:.1f} 倍から</translation>
+    </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>ハローがマークされていません。</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>ラジアルプロファイルを測定できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>プロファイルマスクには、測定済みのプロファイルと 0.5 以外の中間調バランスが必要です。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>画像比較</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  Ctrl+ホイール: ズーム</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>A ↔ B を入れ替え</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>左右の画像を入れ替えます。</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>選択したビューからピクセルデータを再読み込みします (メインウィンドウで編集した後に使用)。</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>画像を 2 枚開き、上で画像 A と画像 B を選んでください (またはビューの ⧉ タブをどちらかのドロップダウンにドラッグ)。</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>自動ストレッチ切り替え</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>両方の画像の表示を明るくします。表示のみで、ピクセルは変更されません。</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>分割線の左に表示する画像。{0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>分割線の右に表示する画像。{0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>画像 A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>画像 B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>比較する開いている画像を 2 枚選んでください。</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>画像 A と画像 B が同じビューです — 異なる 2 枚の画像を選んでください。</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>一方の画像はモノクロ、もう一方はカラーです — 比較のため両方とも RGB で表示します。</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A は {0}×{1}、B は {2}×{3} です — 表示用にのみ、共通のキャンバスに黒い余白付きで配置しています。</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>{0} (左) と {1} (右) を比較しています。</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>赤い線の左: 画像 A。右: 画像 B。  •  左ドラッグ: 線を移動  •  中ボタンドラッグまたはスペース+左ドラッグ: パン  •  マウスホイール: ズーム</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>NVIDIA カード ({0}) は見つかりましたが、ドライバーが動作していないため、SASpro は PyTorch の GPU 版をセットアップできません。何も変更していません。
+
+nvidia-smi の出力: {1}
+
+NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sudo ubuntu-drivers install)、コンピューターを再起動して、ターミナルで nvidia-smi がカードを表示することを確認してください。その後、もう一度インストール/修復を実行してください。
+
+代わりに CPU で実行するには、設定 &gt; 環境設定 を開き、アクセラレーションの優先設定を CPU のみ にして、インストール/修復を実行してください。</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>SASpro はグラフィックカードを使うために PyTorch の CPU 版を一度置き換えましたが、このグラフィックドライバーでは {0} 版をインストールできなかったため、CPU 版のままになっています。グラフィックドライバーを更新してから、もう一度インストール/修復を実行してください。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (ターゲット名なし)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 フレーム)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} フレーム)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>日周運動モード: {0} フレームで 1 枚の日周運動画像を作成</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>この実行でマスターライトを 1 枚作成します</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>この実行でマスターライトを {0} 枚作成します</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>このリストからマスターを 1 枚作成します</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>このリストからマスターを {0} 枚作成します</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> (セット {0})</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>同じ対象のセットを選び、名前を付けてください。それらのフレームは 1 つのセットにまとめられ、フィルターごとに 1 枚のマスターとしてスタックされます。モザイクのパネルや別の対象は分けたままにしてください。</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>各セットは個別にスタックされます。</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>セットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられ、その名前がフレームによって異なります。</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} は {1} 個のセットにあるため、{0} のマスターが {1} 枚作成されます。</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>フレームが {0} 個のセットに分かれています: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>これらのセットをまとめてスタック…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}。</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>各セットはそれぞれのリファレンスフレームに位置合わせされ、個別にスタックされるため、セットごとに独自のマスターが作成されます。</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>これらのセットは FITS ヘッダーのターゲット名 (OBJECT) から名前が付けられていますが、その名前がすべてのフレームで同じではありません。</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>これらの名前の一部は、同じ対象を別の表記で書いたもののようです。</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>すべて同じ対象なら、まとめてスタックしてください。モザイクのパネルや別の対象であれば、分けたままにしてください。</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>フレームが {0} 個のセットに分かれています</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → マスター {3} 枚</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>同じフィルターのフレームでも、露出の差が露出公差 ({0} s) を超えると、別々のマスターとしてスタックされます。</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>露出ごとに別々にスタック</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>露出をまとめてスタック</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>露出公差を {0} s に設定し、露出に関係なく各フィルターのフレームを 1 枚のマスターとしてスタックします。</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>フレームサイズが異なる</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>サイズの異なるフレーム (ビニングやカメラの違い) が 1 枚のマスターにスタックされることはありません。</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>デュアルバンド分割がオン</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>各セットは輝線ごとに 1 枚のマスターを作成します: {0}。</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>分割をオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>デュアルバンド分割のチェックを外します: 各フィルターから 1 枚のマスターを作成します。</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>分割により一部のフレームからはマスターが作成されません</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: デュアルバンド分割がオンの間は除外されます。</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>以前の実行で処理された 1 フレームもスタックされます</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>このフレームは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>これを除外</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Stacking Suite を閉じるまで、このフレームを画像統合リストから外します。ファイルはディスクに残ります。</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>以前の実行で処理された {0} フレームもスタックされます</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>これらは Calibrated フォルダーにありますが、現在読み込まれているライトには含まれていません。</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>これらを除外</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Stacking Suite を閉じるまで、これらのフレームを画像統合リストから外します。ファイルはディスクに残ります。</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>日周運動モードがオン</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>{0} フレームすべてで 1 枚の日周運動画像を作成します。マスターはスタックされません。</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>日周運動モードをオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>日周運動モードのチェックを外します: フレームは位置合わせされ、マスターにスタックされます。</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>フィルターごとに 1 枚のマスター: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 フレーム</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} フレーム</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>セットをまとめてスタック</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>チェックしたセットのフレームは 1 つのセットにまとめられ、1 枚のリファレンスフレームに位置合わせされて、フィルターごとに 1 枚のマスターとしてスタックされます。分けておくセット (モザイクのパネルや別の対象) はチェックを外したままにしてください。</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 フレーム  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} フレーム  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>まとめたセットの名前:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>新しい名前を入力するか、一覧から選んでください。まとめたセットのマスターのファイル名にこの名前が付きます。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>まとめてスタック</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>フルパイプラインを実行</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>マスター</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>セット</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>露出</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>フレーム数</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>総露出時間</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>セッション</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>実行のたびにこの概要を表示</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>チェックを外すと、このウィンドウを表示せずに「フルパイプラインを実行」を開始します。画像統合タブには、引き続きリストから作成されるマスターの数が表示されます。</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>マスターが 1 枚になる理由:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>マスターがこの枚数になる理由:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}。{1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>；</translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>ADBE 除外領域: {0} ({1} / {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>銀河や星雲の周りを左ドラッグで囲むと、ADBE はそこからサンプルを取りません。領域を右クリックすると削除されます。ホイールでズーム、中ボタンドラッグまたは Ctrl+ドラッグでパン。</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>自動ストレッチ</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>表示のみです。ADBE は画像をそのまま処理します。</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>最後の領域を元に戻す</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>領域をクリア</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>全体表示</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>ここで処理を止めます。処理済みの画像には ADBE が適用されたまま、残りは変更されません。</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>この画像をスキップ</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>この画像を変更せずに次へ進みます。</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>残りをすべて実行</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>この画像と、同じサイズの残りの画像すべてをこれらの領域で処理し、以後は止まりません。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>この画像にこれらの領域で ADBE を実行します。領域がなければフレーム全体からサンプルを取ります。</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>前の画像の {0} 個の領域がここに描かれています。変更するか、[実行] を押してください。</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>{0} 個の領域</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>機能バンドルのステップ {0} / {1}。これより前のステップはこの画像にすでに実行されています。</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>機能バンドルのステップ {0} / {1}。</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>この画像ではこれ以上ステップを実行せず、次へ進みます。ファイルは変更されません。開いている画像には、すでに実行されたステップが残ります。</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>AI5 モデルをダウンロードできませんでした。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>ここにライセンスキーを貼り付けてください。SASPRO-AI5 で始まります</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>貼り付け</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>会員ページでコピーしたキーを貼り付けます。</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>キーファイルを開く…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>会員ページから保存したキーファイルを使用します。</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>AI5 のロックを解除</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>キーはこのコンピューター上で確認されます。あなた自身、キー、画像に関する情報がどこかへ送信されることはありません。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 は&lt;a href="{url}"&gt;ライセンス条項&lt;/a&gt;に基づいて使用されます: キーはあなた個人のものであり、モデルをコピー、共有したり、他の AI モデルの学習に使用したりすることはできません。</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>ライセンスを入手…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>ブラウザーで Cosmic Clarity AI5 のページを開きます。</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>ライセンスを削除…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>このコンピューターに保存されたライセンスキーを消去します。ダウンロード済みのモデルは残ります。</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>AI5 モデルをダウンロード</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>新しいモデルを確認</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>AI5 モデルの新しいリリースを探し、変更された部分をダウンロードします。</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>ライセンス所有者: {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>AI5 モデルをダウンロードしています。停止したりこのウィンドウを閉じたりしても、ダウンロード済みの部分は保持され、次回のダウンロードはそこから続行されます。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 のロックが解除され、使用できる状態です。</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>キーは有効です。AI5 モデルのダウンロードがまだ必要です。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 はロックされています</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>setiastro.com の AI5 会員ページでライセンスキーをコピーし、下に貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>クリップボードが空です。先に会員ページで「Copy key」を押してください。</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>ライセンスキーファイル</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>テキストファイル (*.txt *.key);;すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>そのファイルを読み込めませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>ライセンスを削除</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>このコンピューターから AI5 のライセンスキーを削除しますか？キーを再入力するまで、このコンピューターでは Cosmic Clarity AI5 がロックされます。同じキーは会員ページからいつでも再取得できます。</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>ダウンロード済みの AI5 モデルはこのコンピューターに残ります。</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>AI5 モデルを確認しています…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} / {2} MB</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>AI5 モデルをダウンロードしました ({0} MB)。</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>AI5 モデルは最新です。</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>ダウンロードを停止しました。ここまでにダウンロードした部分は保持され、次回のダウンロードはそこから続行されます。</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>AI5 のダウンロードに失敗しました</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>再試行</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>ダウンロード済みの部分から続行します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: 無料の Cosmic Clarity モデル。AI5: 次世代の Cosmic Clarity 5。setiastro.com のライセンスキーでロックを解除します。どちらもインストールされたままなので、実行ごとに選べます。</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>ライセンスキーを入力…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>このコンピューターでは Cosmic Clarity 5 がロックされています。ロックを解除するには、setiastro.com の会員ページにあるライセンスキーを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>AI5 モデルをダウンロード…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>ライセンス所有者: {0}。AI5 モデルのダウンロードがまだ必要です。</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>AI5 ライセンス…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>ライセンス所有者: {0}。ライセンスウィンドウを開きます。そこで新しい AI5 モデルの確認もできます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>スペースキーを押し続けると比較できます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>実際のサイズ</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>プレビューに合わせる</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>縮小プレビュー</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>新しい Cosmic Clarity モデル (未インストール)。</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>収差補正 V2 モデル</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>収差補正モデル</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>小惑星と彗星の軌道。画像上に印を付けるために使います。</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>[更新] をクリックすると、このグループの {0} ファイルをダウンロードします。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Cosmic Clarity AI4 モデル</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Cosmic Clarity AI5 モデル</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>確認できませんでした: {0}。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>ダウンロード…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Gaia アストロメトリ</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Gaia スペクトルライブラリ</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>まだ {0} のグループ: {1}。</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>小天体カタログ</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>不足:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>モデルとデータの更新</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>モデルフォルダー: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>まだダウンロードされていません。{0}。</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>未インストール。約 2.8 GB。</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Gaia ライブラリを開く…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Gaia ローカルライブラリを、更新が必要な最初のグループの位置で開きます。各グループはそれぞれの [更新] ボタンで更新します。</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>リリース {0} が出ています (お使いのものは {1})。ダウンロードは {2}。</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>{0} ファイルは約 {1} です。</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>次の AI モデルとデータライブラリに、ダウンロードできる新しいものがあります:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>更新…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>バージョン {0} が出ています (お使いのものは {1})。約 350 MB。</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>AI モデルとデータライブラリも最新の状態です。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} 個のファイルが不足しているか不完全です。ダウンロードは {1}。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>{1} 個中 {0} 個のファイルがありません。</translation>
     </message>
   </context>
 </TS>

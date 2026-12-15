@@ -39,6 +39,7 @@ SASPRO_TIPS = [
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Create an ROI to preview how a tool will affect just a small region before committing."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Don't forget about History Explorer — every edit is tracked and reversible."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 The Blink Comparator lets you rapidly compare multiple images to spot differences."),
+    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Right-click on tree widgets, images, and panels — there are often extra options lurking there."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 SASpro remembers your panel positions and sizes — float them anywhere and they'll be there next time."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Right-click on most tree widgets in the Stacking Suite for extra options and session assignment."),
@@ -65,7 +66,7 @@ SASPRO_TIPS = [
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Automate your entire processing workflow with Function Bundles and View Bundles — save and replay your full process in one click."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Did you know SASpro can project any galaxy to be viewed top-down? Check it out under the Functions menu."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Easily convert a mono image to a 3-channel color image under the Edit menu."),
-    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Curious about keyboard shortcuts? There's a full cheat sheet under View → Shortcuts."),
+    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Bored? Check under the Help menu. You're welcome. 🙂"),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Batch convert files from one format to another with Tools → Header Mods & Misc → Batch Converter."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Use Image Peeker to analyze your image and check if your sensor is too close to your reducer."),
@@ -82,7 +83,7 @@ SASPRO_TIPS = [
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 You can batch crop all your open views at the same time from the crop tool."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 The Header Viewer shows all FITS keywords for any open image."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 You can open multiple images at once — or drag and drop multiple files directly onto SASpro."),
-    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 The Icon Cheat Sheet under View → Shortcuts shows every toolbar icon with its function at a glance."),
+    QT_TRANSLATE_NOOP("FirstRunDialog", "💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 Press F1 (Help → Documentation) to browse and search every SASpro help page."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 DarkStar separates stars from nebulosity — find it under Remove Stars."),
     QT_TRANSLATE_NOOP("FirstRunDialog", "💡 You can link zoom and pan between windows using the View Sync controls."),
@@ -125,6 +126,13 @@ def maybe_show_first_run_dialog(main_window) -> None:
             QTimer.singleShot(1500, lambda: setup_center.show_reminder(main_window))
     except Exception as e:
         print(f"[setup] the welcome failed to open: {e!r}")
+    try:
+        # Install/Repair asked for a CPU PyTorch to be replaced: install the
+        # GPU build now that this start has set the old one aside.
+        from setiastro.saspro.setup_manager import continue_torch_swap
+        QTimer.singleShot(1500, lambda: continue_torch_swap(main_window))
+    except Exception as e:
+        print(f"[setup] the PyTorch swap did not continue: {e!r}")
 
 
 def maybe_show_tip_of_day(main_window) -> None:

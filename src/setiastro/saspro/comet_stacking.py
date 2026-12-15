@@ -1,5 +1,7 @@
 #saspro/comet_stacking.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import sys
 import tempfile
@@ -18,7 +20,6 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
     DarkStarParams,
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.legacy.image_manager import (load_image, save_image)
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
@@ -1362,7 +1363,7 @@ class CometCentroidPreview(QDialog):
         self.view.viewport().installEventFilter(self)
         self.view.setToolTip(self.tr(
             "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark "
-            "half a pixel. Ctrl+wheel zooms at the pointer; the wheel scrolls up and down."))
+            "half a pixel. Use the mouse wheel to zoom."))
 
         # --- right: controls ---
         self.s_gamma = QSlider(Qt.Orientation.Horizontal); self._prep_slider(self.s_gamma, 10, 200, int(self.gamma*100))
@@ -1409,7 +1410,7 @@ class CometCentroidPreview(QDialog):
         ctrls = QVBoxLayout()
         lbl_how = QLabel(self.tr(
             "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow "
-            "keys nudge it half a pixel. Check the other frames in the list. Ctrl+wheel zooms."))
+            "keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom."))
         lbl_how.setWordWrap(True)
         soft_text(lbl_how)
         ctrls.addWidget(lbl_how)
@@ -1421,18 +1422,7 @@ class CometCentroidPreview(QDialog):
 
         # Zoom buttons
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100% (one screen pixel per image pixel)"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        self.btn_zoom_in.clicked.connect(self._zoom_in)
-        self.btn_zoom_out.clicked.connect(self._zoom_out)
-        self.btn_zoom_100.clicked.connect(self._zoom_11)
-        self.btn_zoom_fit.clicked.connect(self._zoom_fit)
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         ctrls.addLayout(zoom_row)
 
         r1 = QHBoxLayout(); r1.addWidget(self.btn_auto); r1.addWidget(self.btn_copyf); r1.addWidget(self.n_prop); ctrls.addLayout(r1)
@@ -1460,6 +1450,17 @@ class CometCentroidPreview(QDialog):
         # Start with the image focused so the arrow-key nudge works at once.
         self.view.setFocus(Qt.FocusReason.OtherFocusReason)
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            actual=self._zoom_11,
+            fit=self._zoom_fit,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
+
     def eventFilter(self, obj, ev):
         # The view scrolls on arrow keys before the dialog sees them; take
         # them first for the nudge. (The frame list keeps Up/Down for
@@ -1472,10 +1473,9 @@ class CometCentroidPreview(QDialog):
                 obj.setCursor(QCursor(CursorShape.ArrowCursor))
                 return True
             if ev.type() == QEvent.Type.Wheel:
-                modifiers = ev.modifiers()
                 delta = ev.angleDelta().y()
-                if modifiers & Qt.KeyboardModifier.ControlModifier:
-                    # Ctrl+wheel: zoom anchored to mouse pointer
+                if is_image_zoom_wheel(ev):
+                    # Mouse wheel: zoom anchored to mouse pointer
                     if delta > 0:
                         self._zoom_by(self._zoom_step)
                     else:
@@ -1501,7 +1501,7 @@ class CometCentroidPreview(QDialog):
 
     # --- zoom helpers ---
     def _zoom_by(self, factor: float):
-        self.zoom = max(0.05, min(self.zoom * factor, 32.0))
+        self.zoom = zoom_step(self.zoom, factor, 0.05, 32.0)
         self.view.resetTransform()
         self.view.scale(self.zoom, self.zoom)
 

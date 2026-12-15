@@ -255,10 +255,43 @@ def _set_status_ui(parent, text: str):
             pass
 
 
+def _parent_cancel_event(parent):
+    """The threading.Event the window that started a solve sets to stop it
+    (PlateSolverDialog._solve_cancel), or None. Every other caller has none,
+    so for them nothing here changes."""
+    ev = getattr(parent, "_solve_cancel", None)
+    return ev if hasattr(ev, "is_set") else None
+
+
+def _raise_if_cancelled(parent) -> None:
+    """Unwind the whole solve once its window asked to stop. SolveCancelled
+    is a BaseException, so the 'except Exception' around every solver step
+    lets it through; _solve_numpy_with_fallback turns it into a failure."""
+    ev = _parent_cancel_event(parent)
+    if ev is not None and ev.is_set():
+        raise SolveCancelled()
+
+
+def _stop_process(proc: QProcess, *, force: bool = False) -> None:
+    """Stop a solver process cleanly, then force kill. force=True kills at
+    once (a cancel: nothing it writes is used, and the clean stop can block
+    the UI for 2 s on a console program that ignores it)."""
+    try:
+        if not force:
+            proc.terminate()
+            if proc.waitForFinished(2000):
+                return
+        proc.kill()
+        proc.waitForFinished(2000)
+    except Exception:
+        pass
+
+
 def _wait_process(proc: QProcess, timeout_ms: int, parent=None) -> bool:
     """
     Incrementally wait for a QProcess while pumping UI events so the dialog stays responsive.
-    Returns True if the process finished with NormalExit, else False.
+    Returns True if the process finished with NormalExit, else False. Raises
+    SolveCancelled, with the process stopped, when the parent cancels the solve.
     """
     deadline = time.monotonic() + (timeout_ms / 1000.0)
     step_ms = 100
@@ -266,17 +299,15 @@ def _wait_process(proc: QProcess, timeout_ms: int, parent=None) -> bool:
     while time.monotonic() < deadline:
         if proc.state() == QProcess.ProcessState.NotRunning:
             break
+        ev = _parent_cancel_event(parent)
+        if ev is not None and ev.is_set():
+            _stop_process(proc, force=True)
+            raise SolveCancelled()
         _sleep_ui(step_ms)
 
     if proc.state() != QProcess.ProcessState.NotRunning:
-        # Timed out: try to stop the process cleanly, then force kill.
-        try:
-            proc.terminate()
-            if not proc.waitForFinished(2000):
-                proc.kill()
-                proc.waitForFinished(2000)
-        except Exception:
-            pass
+        # Timed out.
+        _stop_process(proc)
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: process timed out."))
         return False
 
@@ -354,9 +385,11 @@ def _set_astrometry_api_key(settings, key: str) -> None:
 
 def _wcs_header_from_astrometry_calib(calib: dict, image_shape: tuple[int, ...]) -> Header:
     """
-    calib: dict with keys 'ra','dec','pixscale'(arcsec/px),'orientation'(deg, +CCW from North).
-           Also uses 'parity' (1.0 = flipped/mirrored, -1.0 = normal) when present.
+    calib: astrometry.net's calibration dict: 'ra', 'dec', 'pixscale'
+           (arcsec/px), 'orientation' (deg) and 'parity' (+1 or -1).
     image_shape: (H, W) or (H, W, C).
+
+    Only used when the WCS file itself cannot be downloaded.
     """
     H = int(image_shape[0]); W = int(image_shape[1])
     h = Header()
@@ -368,17 +401,26 @@ def _wcs_header_from_astrometry_calib(calib: dict, image_shape: tuple[int, ...])
     h["CRVAL2"] = float(calib["dec"])
 
     scale_deg = float(calib["pixscale"]) / 3600.0  # deg/px
-    theta = math.radians(float(calib.get("orientation", 0.0)))
 
-    # parity: Astrometry.net returns 1.0 when the solution required
-    # an E/W flip (i.e. the image is mirrored). -1.0 = normal orientation.
-    # When parity=1 we must negate the RA axis to un-mirror.
-    parity = float(calib.get("parity", -1.0))  # default -1.0 = normal
-    parity_sign = -1.0 if parity > 0 else 1.0   # flip RA axis when mirrored
+    # Both numbers are astrometry.net's own (net/wcs.py, copied from
+    # util/sip.c), measured on the file we uploaded:
+    #     parity      = +1 if det(CD) >= 0 else -1
+    #     orientation = -atan2(p*CD2_1 - CD1_2, p*CD1_1 + CD2_2)
+    # We upload the image row for row as FITS, so that is our own top-down
+    # frame (no JPEG up/down flip applies), where det > 0 is an UNmirrored
+    # image. Inverting the orientation formula for _cd_matrix's theta:
+    #     parity +1 (det > 0):  theta = -orientation - 180
+    #     parity -1 (det < 0):  theta = -orientation
+    # This used to read parity +1 as "mirrored" and take theta straight
+    # from orientation, which rebuilt every solve mirrored -- both parities,
+    # every roll.
+    orient = float(calib.get("orientation", 0.0))
+    mirrored = float(calib.get("parity", 1.0)) < 0
+    theta = math.radians(-orient if mirrored else -orient - 180.0)
 
     (h["CD1_1"], h["CD1_2"]), (h["CD2_1"], h["CD2_2"]) = _cd_matrix(
-        scale_deg, theta, mirrored=(parity_sign < 0))
-    h["CROTA2"] = float(calib.get("orientation", 0.0))
+        scale_deg, theta, mirrored=mirrored)
+    h["CROTA2"] = _crota2_from_cd(h["CD1_1"], h["CD1_2"], h["CD2_1"], h["CD2_2"])
 
     h["RADECSYS"] = "ICRS"
     h["WCSAXES"]  = 2
@@ -1246,6 +1288,7 @@ def _astrometry_poll_job(settings, subid: int, *, max_wait_s=900, parent=None) -
     base = _get_astrometry_api_url(settings)
     t0 = time.time()
     while time.time() - t0 < max_wait_s:
+        _raise_if_cancelled(parent)
         resp = _astrometry_api_request("GET", base + f"submissions/{subid}",
                                        parent=parent, stage="poll job")
         if resp:
@@ -1264,6 +1307,7 @@ def _astrometry_poll_calib(settings, job_id: int, *, max_wait_s=900, parent=None
     base = _get_astrometry_api_url(settings)
     t0 = time.time()
     while time.time() - t0 < max_wait_s:
+        _raise_if_cancelled(parent)
         resp = _astrometry_api_request("GET", base + f"jobs/{job_id}/calibration/",
                                        parent=parent, stage="poll calib")
         if resp and all(k in resp for k in ("ra","dec","pixscale")):
@@ -1600,8 +1644,9 @@ def _merge_wcs_into_base_header(base_header: Header | None, wcs_header: Header |
     # FLIPPED is written alongside, because a position angle cannot carry
     # parity on its own: the +180 below folds the det > 0 case onto the
     # same number the det < 0 case gives. det > 0 is the ordinary state of
-    # a top-down frame -- it is what the solve popup calls "Parity:
-    # flipped". Without this card the synthesis in _ensure_wcs_cd_matrix
+    # a top-down frame -- what the solve popup calls "Parity: normal"; the
+    # card keeps its older det > 0 sense so files already written still
+    # round-trip. Without this card the synthesis in _ensure_wcs_cd_matrix
     # rebuilds every such header mirrored; with it, PA + FLIPPED
     # reconstruct the original CD exactly, on both parities.
     try:
@@ -1611,10 +1656,7 @@ def _merge_wcs_into_base_header(base_header: Header | None, wcs_header: Header |
             _c21 = float(merged.get("CD2_1", 0.0))
             _c22 = float(merged.get("CD2_2", 0.0))
             _det = _c11 * _c22 - _c12 * _c21
-            rot = math.degrees(math.atan2(_c12, -_c11))
-            if _det > 0:
-                rot += 180.0
-            rot %= 360.0
+            rot = _crota2_from_cd(_c11, _c12, _c21, _c22)
             merged["CROTA1"] = rot
             merged["CROTA2"] = rot
             merged["FLIPPED"] = bool(_det > 0)
@@ -1823,6 +1865,9 @@ def _solve_numpy_with_fallback(parent, settings, image, seed_header):
     try:
         with _console:
             return _solve_numpy_with_fallback_impl(parent, settings, image, seed_header)
+    except SolveCancelled:
+        print("[PlateSolver] solve cancelled: its window was closed")
+        return False, "cancelled"
     finally:
         try:
             _status_popup_close()
@@ -1965,7 +2010,7 @@ def _unbin_solution(res_b: Header, b: int, full_seed) -> Header:
             wcs[k] = (res_b[k], res_b.comments[k])
     base = _strip_wcs_keys(full_seed) if isinstance(full_seed, Header) else None
     out = _merge_wcs_into_base_header(base, wcs)
-    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR"):
+    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR", "BLNDWIDE"):
         if k in res_b:
             out[k] = (res_b[k], res_b.comments[k])
     out["SOLVBIN"] = (int(b), "Solved on a binned copy; WCS scaled to full res")
@@ -3276,6 +3321,10 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
     bin_factor > 1 solves a bin_factor x bin_factor block-mean copy and
     returns the solution scaled back to `image` (see _unbin_solution).
     """
+    _raise_if_cancelled(parent)
+    if cancel_event is None:
+        # The dialog's close: the worker stops at its next status line.
+        cancel_event = _parent_cancel_event(parent)
     result = {}
     loop = QEventLoop()
 
@@ -3315,6 +3364,8 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
     loop.exec()
     worker.wait(10_000)
     worker.deleteLater()
+    # Stop here rather than fall through to the binned, blind and ASTAP passes.
+    _raise_if_cancelled(parent)
     return result.get("ok", False), result.get("res", "Gaia solver: worker did not return")
 
 # ---------- Blind solving via the local quad index ----------
@@ -3389,6 +3440,26 @@ def _set_force_blind(settings, on: bool):
         settings.setValue("plate_solver/force_blind", bool(on))
 
 
+def _get_match_map(settings) -> bool:
+    """Open a match map (solve_match_map) after a dialog solve. Off by
+    default. A display choice of the dialog, not a solve option, so it is
+    not part of the preset and headless solves never draw one."""
+    if settings is None:
+        return False
+    try:
+        v = settings.value("plate_solver/match_map", False)
+        if isinstance(v, str):
+            return v.strip().lower() in ("true", "1", "yes")
+        return bool(v)
+    except Exception:
+        return False
+
+
+def _set_match_map(settings, on: bool):
+    if settings is not None:
+        settings.setValue("plate_solver/match_map", bool(on))
+
+
 def _blind_seed_header(image: np.ndarray, scale_hint, say) -> tuple[bool, object]:
     """
     Ask the quad index where this image points. Returns (True, Header) with
@@ -3416,6 +3487,51 @@ def _blind_seed_header(image: np.ndarray, scale_hint, say) -> tuple[bool, object
         traceback.print_exc()
         blind_say(f"Status: Blind solve failed: {type(e).__name__}: {e}")
         return False, f"blind solve raised {type(e).__name__}: {e}"
+
+
+def _wide_lens_header(blind: "Header", original: "Header | None",
+                      pointing_only: bool, say) -> "Header":
+    """
+    A camera-lens blind solve (gaia_blind_wide), handed out as it is.
+
+    The spiral, matcher and refinement in _solve_with_GAIA are built for
+    telescope fields and cannot converge on one this wide -- measured on a
+    17 mm frame, 11,731" RMS on 13 stars from a correct seed -- so a BLNDWIDE
+    header skips them. It still goes through _gaia_build_final_header like
+    every other solve, so FOCALLEN is recomputed and the acquisition header
+    kept. Pointing only drops the SIP; the TAN part is centred on the optical
+    axis, so it stays the right centre, scale and rotation.
+    """
+    h = _wcs_only_from_header(blind)
+    if pointing_only:
+        for k in list(h.keys()):
+            if re.match(r"^(A|B|AP|BP)_(\d+_\d+|ORDER)$", str(k).upper()):
+                del h[k]
+        h["CTYPE1"], h["CTYPE2"] = "RA---TAN", "DEC--TAN"
+    wcs = WCS(h, relax=True)
+    if not pointing_only:
+        # Residuals of the lens model; without its SIP they no longer apply.
+        wcs._sas_solve_rms = blind.get("SOLVRMS")
+        wcs._sas_solve_p95 = blind.get("SOLVP95")
+        wcs._sas_solve_nstars = blind.get("SOLVNSTR")
+    out = _gaia_build_final_header(wcs, original)
+    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR", "BLNDWIDE"):
+        if k in blind:
+            out[k] = (blind[k], blind.comments[k])
+    for line in blind.get("HISTORY", []) or []:
+        if str(line).startswith("SASpro:"):
+            out.add_history(str(line))
+    rms = blind.get("SOLVRMS")
+    if _is_seed_grade(out):
+        what = "placement only, no lens fit (see the log)"
+    elif rms is not None:
+        what = (f"lens model fitted, {blind.get('SOLVNSTR')} stars at "
+                f"{float(rms):.1f}\" RMS")
+    else:
+        what = "solved"
+    say("Status: Wide-field (camera lens) solve: " + what
+        + (" — pointing only, distortion dropped" if pointing_only else ""))
+    return out
 
 
 def _merge_blind_seed(original: "Header | None", blind: "Header") -> "Header":
@@ -3832,6 +3948,9 @@ def _solve_with_GAIA(image: np.ndarray,
         ok_b, blind = _blind_seed_header(image, scale, _say)
         if not ok_b:
             return False, f"Gaia solver: {blind}"
+        if blind.get("BLNDWIDE"):
+            return True, _wide_lens_header(blind, seed_header, _pointing_only,
+                                           _say)
         _from_blind = True
         ra = _parse_ra_deg(blind)
         dec = _parse_dec_deg(blind)
@@ -4360,6 +4479,36 @@ def _cd_matrix(scale_deg: float, theta_rad: float, mirrored: bool):
     # det = +scale^2
     return ((-scale_deg * c,  scale_deg * s),
             (-scale_deg * s, -scale_deg * c))
+
+
+def _crota2_from_cd(c11: float, c12: float, c21: float, c22: float) -> float:
+    """
+    The CROTA2 SASpro writes into a solved header, in degrees [0, 360).
+
+    This is the FITS-card convention (it treats +y as up, i.e. row 1 at the
+    bottom), which is what _ensure_wcs_cd_matrix and the ASTAP-style .ini
+    expect back. It is NOT the rotation to show a person: on a top-down
+    image it reads 180 for north up. Use _up_position_angle for that.
+    """
+    rot = math.degrees(math.atan2(c12, -c11))
+    if c11 * c22 - c12 * c21 > 0:
+        rot += 180.0
+    return rot % 360.0
+
+
+def _up_position_angle(w, x: float, y: float, step_px: float = 10.0) -> float:
+    """
+    Position angle of the image's up direction at pixel (x, y): degrees from
+    north through east, [0, 360). North up reads 0 at either parity.
+
+    "Up" is toward row 0, the way SASpro shows the image. This is the number
+    N.I.N.A. reports as Position Angle for the same CD matrix (its ASTAP
+    adapter, 360 - (Rotation - 180)), checked at both parities. Measured on
+    the sky through the full WCS, so SIP is included.
+    """
+    c0 = w.pixel_to_world(x, y)
+    c1 = w.pixel_to_world(x, y - step_px)
+    return float(c0.position_angle(c1).deg) % 360.0
 
 
 def _sky_centroid(coords) -> "SkyCoord":
@@ -5261,7 +5410,17 @@ def _solve_numpy_with_astap(parent, settings, image: np.ndarray, seed_header: He
         return False, QCoreApplication.translate("PlateSolver", "Failed to start ASTAP: {0}").format(proc.errorString())
 
     _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: ASTAP solving…"))
-    if not _wait_process(proc, 300000, parent=parent):
+    try:
+        finished = _wait_process(proc, 300000, parent=parent)
+    except SolveCancelled:
+        for _f in (tmp_fit, sidecar_wcs):
+            try:
+                if _f and os.path.exists(_f):
+                    os.remove(_f)
+            except Exception:
+                pass
+        raise
+    if not finished:
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: ASTAP timed out."))
         return False, QCoreApplication.translate("PlateSolver", "ASTAP timed out.")
 
@@ -5513,7 +5672,10 @@ def plate_solve_doc_inplace(parent, doc, settings, *,
     ok_solve = False
     try:
         if gaia_blind:
-            ok, res = _gaia_blind_resolve(parent, settings, img, seed_h)
+            try:
+                ok, res = _gaia_blind_resolve(parent, settings, img, seed_h)
+            except SolveCancelled:
+                ok, res = False, "cancelled"
         else:
             ok, res = _solve_numpy_with_fallback(parent, settings, img, seed_h)
         if not ok:
@@ -5966,21 +6128,28 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
         if _fl and _fl > 0:
             lines.append(tr("<b>Focal length:</b>  {0:.1f} mm  (from solve)").format(_fl))
 
-        # Rotation: angle of North from image +y, measured at center
+        # Rotation: position angle of image-up, north through east, so north
+        # up really is 0 as the label says, and the number matches N.I.N.A.'s
+        # Position Angle. This used to be the angle of north from +y, which
+        # on a top-down image read 180 for north up (it equals CROTA2, which
+        # keeps that convention in the header).
         try:
-            xN, yN = w.world_to_pixel_values(ra_c, dec_c + 10.0 / 3600.0)
-            rot = math.degrees(math.atan2(float(xN) - cx, float(yN) - cy))
-            if rot < 0:
-                rot += 360.0
+            rot = round(_up_position_angle(w, cx, cy), 2) % 360.0
             lines.append(tr("<b>Rotation:</b>  {0:.2f}\u00b0 (N up = 0\u00b0)").format(rot))
         except Exception:
             pass
 
-        # Parity from det(CD): det > 0 = mirrored vs standard orientation
+        # Parity from det(CD), named the way the image is seen. Rows here are
+        # top-down, so an unmirrored view of the sky (north up puts east on
+        # the left) has det > 0: that is "normal", as astrometry.net's
+        # parity 1 and N.I.N.A.'s Flipped = false call it. det < 0 is a
+        # mirror image (a star diagonal, say). This label used to be the
+        # other way round -- right for a bottom-up FITS frame, wrong for
+        # the frame SASpro actually holds.
         try:
             cd = w.pixel_scale_matrix
             det = float(cd[0, 0] * cd[1, 1] - cd[0, 1] * cd[1, 0])
-            lines.append(tr("<b>Parity:</b>  flipped") if det > 0 else tr("<b>Parity:</b>  normal"))
+            lines.append(tr("<b>Parity:</b>  normal") if det > 0 else tr("<b>Parity:</b>  flipped"))
         except Exception:
             pass
 
@@ -6449,6 +6618,17 @@ class PlateSolverDialog(QDialog):
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        # A solve runs on this thread and pumps events, so the window can be
+        # closed while it runs. Deleting it then pulled it out from under the
+        # running code (field crash, 2.2.x: "wrapped C/C++ object of type
+        # QLabel has been deleted"). While _busy, a close hides the window and
+        # sets _solve_cancel, which the solver checks while it waits
+        # (_raise_if_cancelled); the real close follows once the solve has
+        # unwound (_run_busy).
+        import threading
+        self._busy = False
+        self._close_pending = False
+        self._solve_cancel = threading.Event()
 
         # ---------------- Main containers ----------------
         main = QVBoxLayout(self)
@@ -6637,6 +6817,21 @@ class PlateSolverDialog(QDialog):
         l2.addLayout(in_row); l2.addLayout(out_row); l2.addWidget(QLabel(self.tr("Status:"), p2)); l2.addWidget(self.log, 1)
         self.stack.addWidget(p2)
 
+        # ---------------- Output ----------------
+        self.chk_match_map = QCheckBox(self.tr("Show a match map after solving"), self)
+        self.chk_match_map.setToolTip(self.tr(
+            "After a successful solve, open a new view of the image with the\n"
+            "catalogue stars circled where the solution puts them:\n"
+            "  green — a star within 3 px\n"
+            "  amber — a star within 8 px: the solution is off there\n"
+            "  red — no star found\n\n"
+            "A good solve is green edge to edge. Amber gathering in the corners\n"
+            "is distortion the fit did not follow, a red patch inside green is\n"
+            "something in front of the sky, and red everywhere is a wrong\n"
+            "solution.\n\n"
+            "Active View and File modes."))
+        main.addWidget(self.chk_match_map)
+
         # ---------------- Status + buttons ----------------
         self.status = QLabel("", self)
         self.status.setMinimumHeight(20)
@@ -6686,6 +6881,8 @@ class PlateSolverDialog(QDialog):
 
         # ---------------- Connections ----------------
         self.mode_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)
+        self.mode_combo.currentIndexChanged.connect(
+            lambda i: self.chk_match_map.setEnabled(i != 2))
         btn_browse.clicked.connect(self._browse_file)
         b_in.clicked.connect(self._browse_in)
         b_out.clicked.connect(self._browse_out)
@@ -6715,6 +6912,8 @@ class PlateSolverDialog(QDialog):
         self.chk_blind.setChecked(_get_blind_enabled(self.settings))
         self.chk_force_blind.setChecked(_get_force_blind(self.settings))
         self.chk_blind.setEnabled(not self.chk_force_blind.isChecked())
+        self.chk_match_map.setChecked(_get_match_map(self.settings))
+        self.chk_match_map.setEnabled(self.mode_combo.currentIndex() != 2)
         self._refresh_quad_status()
 
         def _update_visibility():
@@ -6844,7 +7043,43 @@ class PlateSolverDialog(QDialog):
     def _persist_ui_to_settings(self) -> dict:
         spec = self.current_preset()
         apply_plate_solve_preset(self.settings, spec)
+        _set_match_map(self.settings, self.chk_match_map.isChecked())
         return spec
+
+    def _open_match_map(self, image, hdr, name: str):
+        """The match map of a finished solve, opened as a new view (see
+        solve_match_map). Never raises: the solve has already succeeded."""
+        if (image is None or not isinstance(hdr, Header)
+                or not self.chk_match_map.isChecked()):
+            return
+        mw = self.parent()
+        while mw is not None and not (hasattr(mw, "docman")
+                                      or hasattr(mw, "doc_manager")):
+            mw = mw.parent() if hasattr(mw, "parent") else None
+        dm = None
+        if mw is not None:
+            dm = getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
+        if dm is None or not hasattr(dm, "open_array"):
+            print("[PlateSolver] match map: no document manager to open it in")
+            return
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            from setiastro.saspro.solve_match_map import build_match_map
+            pic, info = build_match_map(np.asarray(image), hdr)
+        except Exception as e:
+            print(f"[PlateSolver] match map failed: {type(e).__name__}: {e}")
+            return
+        finally:
+            QApplication.restoreOverrideCursor()
+        print(f"[PlateSolver] match map: {info['text']}")
+        base = os.path.splitext(str(name or "image"))[0]
+        try:
+            dm.open_array(pic, metadata={"bit_depth": "32-bit floating point",
+                                         "is_mono": False,
+                                         "source": "Plate Solver match map"},
+                          title=f"{base}_match_map")
+        except Exception as e:
+            print(f"[PlateSolver] match map could not be opened: {e}")
 
     def _reset_to_factory(self):
         """Solve options back to their defaults. The defaults of an empty
@@ -6854,6 +7089,7 @@ class PlateSolverDialog(QDialog):
         if not self.btn_go.isEnabled():
             return                      # a solve is running
         self.seed_from_preset({})
+        self.chk_match_map.setChecked(False)
         self._persist_ui_to_settings()  # settings are otherwise saved on Start only
 
     def _lookup_catalog_object(self):
@@ -7147,26 +7383,71 @@ class PlateSolverDialog(QDialog):
             return True
         return False
 
+    def _gone(self) -> bool:
+        """True once Qt has deleted this window (with its parent, at exit)."""
+        from PyQt6 import sip
+        return sip.isdeleted(self)
+
+    def _close_after_solve(self):
+        """A close asked for mid-solve: hide now, stop the solve, and let
+        _run_busy close for real once the solve code has returned."""
+        self._close_pending = True
+        self._solve_cancel.set()
+        self.hide()
+
+    def closeEvent(self, e):
+        # The X button and Close. Mid-solve the event must be refused: an
+        # accepted close of a WA_DeleteOnClose window calls deleteLater(),
+        # and the solve's own event loop would then delete it under the solve.
+        if getattr(self, "_busy", False):
+            e.ignore()
+            self._close_after_solve()
+            return
+        super().closeEvent(e)
+
+    def done(self, r):
+        # Esc (reject -> done, which never sends a close event).
+        if getattr(self, "_busy", False):
+            self._close_after_solve()
+            return
+        super().done(r)
+
     def _run(self):
         if not self.btn_go.isEnabled():
             return
+        self._run_busy(self._run_impl)
+
+    def _apply_to_view_bundle(self):
+        self._run_busy(self._apply_to_view_bundle_impl)
+
+    def _run_busy(self, work):
+        """Run a solve with Start and the Gaia button disabled, and do a close
+        asked for meanwhile once it returns."""
+        if self._busy:
+            return
+        self._busy = True
+        self._solve_cancel.clear()
         self.btn_go.setEnabled(False)
         # The Gaia dialog can rebuild the quad index, and refreshing the
         # library closes and reopens the memmaps the running solve is reading
-        # from. _run_impl is synchronous but pumps events, so this button is
+        # from. The solve is synchronous but pumps events, so this button is
         # reachable mid-solve unless it is disabled with the Go button.
         try:
             self.btn_gaia_db.setEnabled(False)
         except Exception:
             pass
         try:
-            self._run_impl()
+            work()
         finally:
-            self.btn_go.setEnabled(True)
-            try:
-                self.btn_gaia_db.setEnabled(True)
-            except Exception:
-                pass
+            self._busy = False
+            if not self._gone():
+                self.btn_go.setEnabled(True)
+                try:
+                    self.btn_gaia_db.setEnabled(True)
+                except Exception:
+                    pass
+                if self._close_pending:
+                    QTimer.singleShot(0, self.close)
 
     def _run_impl(self):
         # ── Save all settings first ──────────────────────────────────────────
@@ -7191,6 +7472,8 @@ class PlateSolverDialog(QDialog):
                 offer_open_image(self, self.tr("Plate Solver"))
                 return
             ok, res = plate_solve_doc_inplace(self, doc, self.settings)
+            if self._gone() or self._close_pending:
+                return      # closed mid-solve: no summary, no prompt
             if ok:
                 self.status.setText(self.tr("Solved (WCS + SIP applied to active doc)."))
                 try:
@@ -7207,6 +7490,9 @@ class PlateSolverDialog(QDialog):
                         show_solve_summary(self.parent() or self, hdr_final,
                                            int(img.shape[1]), int(img.shape[0]),
                                            seed_ra=seed_ra, seed_dec=seed_dec)
+                        _nm = getattr(doc, "display_name", None)
+                        self._open_match_map(img, hdr_final,
+                                             _nm() if callable(_nm) else "image")
                 except Exception as e:
                     print("solve summary popup failed:", e)
                 QTimer.singleShot(0, self.accept)
@@ -7253,6 +7539,8 @@ class PlateSolverDialog(QDialog):
 
         # Solve
         ok, res = _solve_numpy_with_fallback(self, self.settings, image_data, seed_h)
+        if self._gone() or self._close_pending:
+            return      # closed mid-solve: no prompt, no Save dialog
         if not ok:
             self.status.setText(str(res))
             if offer_solver_fix(self, self.settings, str(res)) == "retry":
@@ -7265,6 +7553,9 @@ class PlateSolverDialog(QDialog):
             hdr_final = _merge_wcs_into_base_header(acq_base, solver_hdr)
         else:
             hdr_final = _sanitized_header_for_wcs(solver_hdr) if isinstance(solver_hdr, Header) else Header()
+
+        # Before the Save dialog, so the solve can be checked before saving it.
+        self._open_match_map(image_data, hdr_final, os.path.basename(path))
 
         # Save-as using legacy.save_image() with ORIGINAL pixels (not normalized)
         save_path, _ = QFileDialog.getSaveFileName(
@@ -7347,6 +7638,8 @@ class PlateSolverDialog(QDialog):
         QApplication.processEvents()
 
         for path in files:
+            if self._close_pending or self._gone():
+                return
             base = os.path.splitext(os.path.basename(path))[0]
             out  = os.path.join(out_dir, base + "_plate_solved.fits")
             self.log.append(f"▶ {path}") # Symbol, no need to translate
@@ -7512,7 +7805,7 @@ class PlateSolverDialog(QDialog):
             is_mono=doc.metadata.get("is_mono", is_mono),
         )
 
-    def _apply_to_view_bundle(self):
+    def _apply_to_view_bundle_impl(self):
         spec = self._persist_ui_to_settings()
         picked = self._pick_view_bundle()
         if not picked:
@@ -7528,6 +7821,8 @@ class PlateSolverDialog(QDialog):
             pass
         try:
             for p in ptrs or []:
+                if self._close_pending or self._gone():
+                    return
                 doc = None
                 sw = None
                 if mw is not None:
@@ -7549,6 +7844,8 @@ class PlateSolverDialog(QDialog):
                     errors.append(str(res))
                 QApplication.processEvents()
             for path in files or []:
+                if self._close_pending or self._gone():
+                    return
                 try:
                     self._solve_bundle_file(path, spec)
                     applied += 1

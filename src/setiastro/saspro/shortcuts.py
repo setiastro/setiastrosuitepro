@@ -1319,7 +1319,7 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
         from setiastro.saspro.spectral_calibration_preset import edit_preset
         return edit_preset(parent, command_id, cur)
     if command_id == "curves":
-        dlg = _CurvesPresetDialog(parent, initial=cur or {"shape":"linear","amount":0.5,"mode":"K (Brightness)"})
+        dlg = _CurvesPresetDialog(parent, initial=cur or {"shape":"linear","amount":1.0,"mode":"K (Brightness)"})
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
     if command_id in ("levels", "histogram_transform"):
@@ -1327,7 +1327,7 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
             "black": 0.0,
             "mid": 0.5,
             "white": 1.0,
-            "channel": "L",              # "L","R","G","B"
+            "channel": "K",              # "K","L","R","G","B" (K: the tool's default for colour)
             "live_preview": True,        # optional; UI-only but harmless
             "apply_mode": "inplace",     # "inplace" or "new_view"
             "new_view_title": "Levels",
@@ -1383,7 +1383,7 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
 
     if command_id == "abe":
         dlg = _ABEPresetDialog(parent, initial=cur or {
-            "degree":2, "samples":120, "downsample":6, "patch":15, "rbf":True, "rbf_smooth":1.0, "make_background_doc":False
+            "degree":2, "samples":120, "downsample":4, "patch":15, "rbf":True, "rbf_smooth":1.0, "make_background_doc":False
         })
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
@@ -1498,7 +1498,7 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
     if command_id == "rgb_align":
-        dlg = _RGBAlignPresetDialog(parent, initial=cur or {"model":"homography","new_doc":True})
+        dlg = _RGBAlignPresetDialog(parent, initial=cur or {"model":"edge","new_doc":True})
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
     if command_id in ("signature_insert","signature_adder","signature"):
@@ -1579,6 +1579,14 @@ class PresetDragHandle(QToolButton):
         self.setToolTip(tooltip or self.tr(
             "Drag onto empty canvas to create a shortcut with the current settings, "
             "or drop it on an image to apply them to that image."))
+
+    def set_command(self, command_id: str, tooltip: str | None = None):
+        """Make later drags carry another command, for a dialog whose mode
+        belongs to another tool (Cosmic Clarity's Dark Star mode drags a
+        Remove Stars shortcut)."""
+        self._command_id = str(command_id)
+        if tooltip:
+            self.setToolTip(tooltip)
 
     def mousePressEvent(self, e: QMouseEvent):
         if e.button() == Qt.MouseButton.LeftButton:
@@ -2236,6 +2244,21 @@ class ShortcutCanvas(QWidget):
         has_sel = sel_count > 0
         has_multi = sel_count > 1
         has_three = sel_count > 2
+
+        # Same as Ctrl+V, minus the text-box check (a right-click on the
+        # canvas means "here", even while a search box keeps focus): an
+        # image, copied files, or text as a table. Greyed out when the
+        # clipboard holds none of those.
+        mw = getattr(self._mgr, "mw", None)
+        a_paste = menu.addAction(
+            self.tr("Paste from Clipboard") + "\t"
+            + QKeySequence(QKeySequence.StandardKey.Paste).toString(QKeySequence.SequenceFormat.NativeText))
+        if mw is not None and hasattr(mw, "_paste_clipboard_to_workspace"):
+            a_paste.triggered.connect(mw._paste_clipboard_to_workspace)
+            a_paste.setEnabled(bool(mw._clipboard_can_paste()))
+        else:
+            a_paste.setEnabled(False)
+        menu.addSeparator()
 
         a_del = menu.addAction(self.tr("Delete Selected"), self._mgr.delete_selected)
         a_del.setEnabled(has_sel)
@@ -3166,13 +3189,18 @@ class ShortcutManager:
                 except Exception:
                     pass
 
-                # Pass the whole payload as cfg so things like bundle_key, etc., are available.
-                cfg = dict(payload)
-                try:
-                    run_function_bundle_command(self.mw, preset=payload.get("preset") or None, cfg=cfg)
-                except TypeError:
-                    # older signature: (ctx, cfg)
-                    run_function_bundle_command(self.mw, cfg)
+                # The runner takes (ctx, preset). ctx needs .app and .active_subwindow();
+                # the main window has neither, so wrap it in a ScriptContext pinned to
+                # this drop target. Bundle fields may sit in payload["preset"] or at
+                # the payload's top level.
+                from setiastro.saspro.ops.scripts import ScriptContext
+                ctx = ScriptContext(self.mw)
+                ctx.active_subwindow = lambda sw=subwin: sw
+                preset = dict(payload.get("preset") or {})
+                for k in ("bundle_name", "name", "inherit_target", "targets"):
+                    if k in payload and k not in preset:
+                        preset[k] = payload[k]
+                run_function_bundle_command(ctx, preset=preset)
                 print("[Shortcuts] function_bundle: run_function_bundle_command finished", flush=True)
                 QApplication.processEvents()
                 return
@@ -4464,7 +4492,7 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_curves.setRange(0.0, 1.0)
         self.spin_curves.setDecimals(2)
         self.spin_curves.setSingleStep(0.05)
-        self.spin_curves.setValue(float(init.get("curves_boost", 0.0)))
+        self.spin_curves.setValue(float(init.get("curves_boost", 0.2)))
         self.spin_curves.setEnabled(self.chk_curves.isChecked())
         self.chk_curves.toggled.connect(self.spin_curves.setEnabled)
         self.spin_curves.setToolTip(self.tr(
@@ -4501,7 +4529,7 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_hdr_amt.setRange(0.0, 1.0)
         self.spin_hdr_amt.setDecimals(2)
         self.spin_hdr_amt.setSingleStep(0.05)
-        self.spin_hdr_amt.setValue(float(init.get("hdr_amount", 0.0)))
+        self.spin_hdr_amt.setValue(float(init.get("hdr_amount", 0.15)))
         self.spin_hdr_amt.setToolTip(self.tr(
             "Compression strength (0–1). Start low (0.10–0.15). Too much can flatten the "
             "image and ring stars."))
@@ -4510,7 +4538,9 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_hdr_knee.setRange(0.0, 1.0)
         self.spin_hdr_knee.setDecimals(2)
         self.spin_hdr_knee.setSingleStep(0.05)
-        self.spin_hdr_knee.setValue(float(init.get("hdr_knee", 0.5)))
+        # no knee in the preset: target + 0.10, as the tool's knee follows its target
+        self.spin_hdr_knee.setValue(float(init.get(
+            "hdr_knee", min(0.95, max(0.10, float(init.get("target_median", 0.25)) + 0.10)))))
         self.spin_hdr_knee.setToolTip(self.tr(
             "Brightness where compression begins (0–1); pixels below it are not touched. "
             "Typical: target median + 0.10 to + 0.20."))
@@ -4531,8 +4561,9 @@ class _StatStretchPresetDialog(QDialog):
             "which keeps (and can boost) saturation. Linked channels is not used while this is on."))
 
         self.cmb_luma = QComboBox()
-        # keep in sync with your tool’s supported modes
-        self.cmb_luma.addItems(["rec709", "avg", "hsp", "max"])
+        # the tool's own list (its Luma mode combo): standard weights and sensor profiles
+        from setiastro.saspro.luminancerecombine import LUMA_PROFILES
+        self.cmb_luma.addItems(list(LUMA_PROFILES.keys()))
         init_mode = str(init.get("luma_mode", "rec709") or "rec709")
         idx = self.cmb_luma.findText(init_mode)
         if idx >= 0:
@@ -4544,7 +4575,7 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_luma_blend.setRange(0.0, 1.0)
         self.spin_luma_blend.setDecimals(2)
         self.spin_luma_blend.setSingleStep(0.05)
-        self.spin_luma_blend.setValue(float(init.get("luma_blend", 0.70)))
+        self.spin_luma_blend.setValue(float(init.get("luma_blend", 0.6)))
         self.spin_luma_blend.setToolTip(self.tr(
             "Blend between a normal linked RGB stretch (0.00) and a luminance-only stretch "
             "(1.00). Use this to tame the saturation punch of luma-only."))
@@ -6742,7 +6773,7 @@ class _CurvesPresetDialog(QDialog):
         self.amount = QDoubleSpinBox()
         self.amount.setRange(0.0, 1.0); self.amount.setDecimals(2)
         self.amount.setSingleStep(0.05)
-        self.amount.setValue(float(init.get("amount", 0.50)))
+        self.amount.setValue(float(init.get("amount", 1.0)))
 
         # --- Custom points (normalized "x,y; x,y; ...") -------------------
         self.points = QLineEdit()
@@ -7107,7 +7138,7 @@ class _ABEPresetDialog(QDialog):
             "real signal. 0 = skip the polynomial (RBF only). Typical 2."))
         self.samples = QSpinBox(); self.samples.setRange(20, 100000); self.samples.setSingleStep(20); self.samples.setValue(int(p.get("samples", 120)))
         self.samples.setToolTip(self.tr("How many background sample points are placed automatically."))
-        self.down    = QSpinBox(); self.down.setRange(1, 64); self.down.setValue(int(p.get("downsample", 6)))
+        self.down    = QSpinBox(); self.down.setRange(1, 64); self.down.setValue(int(p.get("downsample", 4)))
         self.down.setToolTip(self.tr(
             "Downsample factor for background fitting. Minimum 4 recommended: factor 1 (full "
             "resolution) can use extreme memory with RBF on."))

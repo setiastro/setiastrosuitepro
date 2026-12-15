@@ -4,6 +4,7 @@ Centralized preview dialog widgets for Seti Astro Suite Pro.
 """
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 from PyQt6.QtCore import Qt, QTimer, QPoint, QEvent
 from PyQt6.QtGui import QImage, QPixmap, QIcon
@@ -12,7 +13,6 @@ from PyQt6.QtWidgets import (
     QScrollArea, QToolButton
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 # Import stretch functions - these are core to the app
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -92,20 +92,9 @@ class ImagePreviewDialog(QDialog):
 
         bar.addStretch(1)
 
-        self.zoom_in_button = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.zoom_out_button = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.zoom_1to1_button = themed_toolbtn("zoom-original", self.tr("1:1 (100%)"))
-        self.fit_button = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.zoom_in_button.clicked.connect(self._zoom_in)
-        self.zoom_out_button.clicked.connect(self._zoom_out)
-        self.zoom_1to1_button.clicked.connect(self._one_to_one)
-        self.fit_button.clicked.connect(self._fit_to_preview)
 
-        bar.addWidget(self.zoom_in_button)
-        bar.addWidget(self.zoom_out_button)
-        bar.addWidget(self.zoom_1to1_button)
-        bar.addWidget(self.fit_button)
+        zoom_position = bar, bar.count()
 
         layout.addLayout(bar)
         
@@ -129,6 +118,17 @@ class ImagePreviewDialog(QDialog):
         
         # Center scrollbars after layout
         QTimer.singleShot(0, self._fit_to_preview)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            actual=self._one_to_one,
+            fit=self._fit_to_preview,
+            scale=lambda: self.zoom_factor,
+        )
     
     def _display_image(self, np_img: np.ndarray):
         """Convert numpy array to QImage and display at current zoom."""
@@ -189,7 +189,7 @@ class ImagePreviewDialog(QDialog):
 
         zx = vp.width() / float(base_w)
         zy = vp.height() / float(base_h)
-        self.zoom_factor = max(0.01, min(zx, zy))
+        self.zoom_factor = max(1e-6, min(zx, zy))
         self._apply_display()
 
 

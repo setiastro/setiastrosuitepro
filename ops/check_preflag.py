@@ -141,7 +141,7 @@ def _measure(path: str, scale: int = 1) -> dict:
         fwhm, ecc, stars = 30.0, 1.0, 0
         noise = patch = trail = float("nan")
     else:
-        fwhm_ds, ecc, stars, noise, patch, trail = res
+        fwhm_ds, ecc, stars, noise, patch, trail = res[:6]
         if not math.isfinite(float(fwhm_ds)):
             fwhm, ecc, stars = 30.0, 1.0, int(stars or 0)
         else:

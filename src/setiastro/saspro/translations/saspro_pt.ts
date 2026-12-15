@@ -5307,6 +5307,42 @@ As ferramentas que você adicionou são retiradas, as que você removeu voltam e
       <source>Python scripts (*.py)</source>
       <translation>Scripts Python (*.py)</translation>
     </message>
+    <message>
+      <source>Image Compare...</source>
+      <translation>Comparar Imagens...</translation>
+    </message>
+    <message>
+      <source>Wipe between two open images with a draggable before/after divider</source>
+      <translation>Compare duas imagens abertas com um divisor antes/depois arrastável</translation>
+    </message>
+    <message>
+      <source>Failed to copy the table:
+
+{0}</source>
+      <translation>Falha ao copiar a tabela:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The clipboard holds no image, text or file to paste.</source>
+      <translation>A área de transferência não contém imagem, texto nem arquivo para colar.</translation>
+    </message>
+    <message>
+      <source>Column {0}</source>
+      <translation>Coluna {0}</translation>
+    </message>
+    <message>
+      <source>Failed to paste the text as a table:
+
+{0}</source>
+      <translation>Falha ao colar o texto como tabela:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Verificando os modelos de IA e as bibliotecas de dados...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -6217,6 +6253,14 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
     <message>
       <source>No sample box yet. Left-click and drag a box over empty sky on this preview, or click Find Background. Then click Apply Neutralization again.</source>
       <translation>Ainda não há caixa de amostra. Clique com o botão esquerdo e arraste uma caixa sobre céu vazio nesta visualização ou clique em Encontrar fundo. Depois clique em Aplicar neutralização novamente.</translation>
+    </message>
+    <message>
+      <source>Ctrl</source>
+      <translation>Ctrl</translation>
+    </message>
+    <message>
+      <source>Left-click and drag on the preview below to draw a box over empty sky (no stars or nebula), or click Find Background to pick one automatically. Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. Then click Apply Neutralization.</source>
+      <translation>Clique com o botão esquerdo e arraste na visualização abaixo para desenhar uma caixa sobre céu vazio (sem estrelas nem nebulosa) ou clique em Encontrar fundo para escolher uma automaticamente. Arraste com o botão do meio, ou segure %1 enquanto arrasta, para mover a vista. Use a roda do mouse para aplicar zoom. Depois clique em Aplicar neutralização.</translation>
     </message>
   </context>
   <context>
@@ -7238,6 +7282,64 @@ Filtros após uma barra: {OBJECT|upper}, |lower, |strip, |slice:0:5 (primeiros 5
     <message>
       <source>Heal anything you can circle (a dust mote, leftover star, reflection, smudge or short streak): click it on the preview. Everything inside the circle is rebuilt from the image around it, matching the edge, texture and grain.</source>
       <translation>Corrige qualquer coisa que você consiga circular (uma mancha de poeira, uma estrela remanescente, um reflexo, um borrão ou um rastro curto): clique nela na visualização. Tudo o que está dentro do círculo é reconstruído a partir da imagem ao redor, combinando a borda, a textura e o grão.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Remove a star halo or reflection ghost: drag an ellipse around it on the preview. The halo is measured in rings and a model of it is subtracted: check it with Live preview, then click Blast Halo.</source>
+      <translation>Remove o halo de uma estrela ou um reflexo fantasma: arraste uma elipse ao redor dele na visualização. O halo é medido em anéis e um modelo dele é subtraído: confira com Visualização ao vivo e depois clique em Eliminar halo.</translation>
+    </message>
+    <message>
+      <source>Undo the last heal, line, banding pass, halo or eraser stroke in this window (Ctrl+Z). Up to 20 steps.</source>
+      <translation>Desfaz a última correção, linha, passada de banding, halo ou traço da borracha nesta janela (Ctrl+Z). Até 20 etapas.</translation>
+    </message>
+    <message>
+      <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
+      <translation>Na visualização: arraste uma elipse ao redor de um halo. Arraste as alças quadradas para redimensioná-la e girá-la (Shift mantém o ângulo), o marcador âmbar para mover a estrela e o interior da elipse para movê-la. A roda aplica zoom; segure Espaço e arraste para mover.</translation>
+    </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>Grava a imagem editada de volta na janela dela como uma única etapa que pode ser desfeita e fecha. Fechar sem aplicar descarta as edições.
+
+Halo Blaster: Visualização ao vivo apenas sobrepõe a correção — use primeiro ⚡ Eliminar halo (ou escolha Eliminar e aplicar quando solicitado).</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>Uma eliminação de halo ainda está em andamento. Aguarde terminar e depois aplique.</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>Halo não eliminado</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>Há um halo marcado, mas ele ainda não foi eliminado da imagem de trabalho.</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>Visualização ao vivo apenas sobrepõe a correção. ⚡ Eliminar halo a grava na imagem; depois, Aplicar ao documento grava essa imagem de volta.
+
+Eliminar e aplicar faz as duas coisas. Aplicar sem eliminar mantém a imagem de trabalho como está (o halo permanece).</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Eliminar e aplicar</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Aplicar sem eliminar</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Falha ao eliminar o halo:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -8657,6 +8759,78 @@ Clique com o botão direito em um frame da lista para renomear, mover, excluir e
 Right-click a frame for rename, move, delete and more, or a heading to do it to all of its frames.</source>
       <translation>Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.
 Clique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.</translation>
+    </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Não alinhado: “Alinhar estrelas” não encontrou correspondência de estrelas com o frame de referência, então este frame é mostrado como foi capturado.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Alinhar estrelas</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Alinha cada frame ao que está na tela, para que uma visualização ampliada fique sobre as mesmas estrelas durante o blink. Clique primeiro no frame de referência. Para trocá-lo, desative esta opção, clique em outro frame e ative-a de novo.
+
+Usa as posições das estrelas medidas pelas métricas dos frames e as mede antes, se isso ainda não foi feito. Um frame cujas estrelas não correspondem é mostrado como foi capturado e listado em itálico.
+
+Muda só o que você vê (inclusive Exportar vídeo): métricas, marcações, movimentações e o envio ao Stacking usam os frames como foram capturados.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Comparando estrelas…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Clique primeiro no frame de referência: “Alinhar estrelas” alinha todos os outros frames a ele.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>“Alinhar estrelas” cancelado.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>“Alinhar estrelas” foi desativado: um novo conjunto de frames foi carregado. Clique no frame de referência e ative-o de novo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} é o frame ao qual os outros estão alinhados.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Poucas estrelas encontradas em {0} para alinhar a ele. Clique em um frame com mais estrelas e depois em “Alinhar estrelas” de novo.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Todos os {0} frames alinhados a {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Alinhado a {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Não alinhado: suas estrelas não correspondem às de {0}. Mostrado como foi capturado.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{0} de {1} frames alinhados a {2}. O outro frame não tem correspondência de estrelas: é mostrado como foi capturado e listado em itálico.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{0} de {1} frames alinhados a {2}. Os outros {3} não têm correspondência de estrelas: são mostrados como foram capturados e listados em itálico.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Agrupar só por filtro</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Lista os frames de cada filtro sob um único cabeçalho em vez de um por tempo de exposição, para que ordenar por uma coluna classifique todos juntos. Pré-marcar qualidade e a coluna Nota continuam comparando cada tempo de exposição separadamente.</translation>
     </message>
   </context>
   <context>
@@ -10727,6 +10901,78 @@ Right-click a frame for rename, move, delete and more, or a heading to do it to 
       <translation>Clique em um frame na lista para vê-lo. Pressione F para marcá-lo ou desmarcá-lo; Espaço reproduz e pausa.
 Clique com o botão direito em um frame para renomear, mover, excluir e mais, ou em um cabeçalho para fazer isso com todos os frames dele.</translation>
     </message>
+    <message>
+      <source>Not aligned: Align Stars found no star match with the reference frame, so this frame is shown as captured.</source>
+      <translation>Não alinhado: “Alinhar estrelas” não encontrou correspondência de estrelas com o frame de referência, então este frame é mostrado como foi capturado.</translation>
+    </message>
+    <message>
+      <source>Align Stars</source>
+      <translation>Alinhar estrelas</translation>
+    </message>
+    <message>
+      <source>Lines every frame up with the one on screen, so a zoomed-in view stays on the same stars while you blink. Click the frame to align to first. To change it, turn this off, click another frame and turn it on again.
+
+Uses the star positions the frame metrics measure, and measures them first if that has not been done. A frame whose stars do not match is shown as captured and listed in italics.
+
+Changes only what you see (Export Video included): metrics, flags, moves and Send to Stacking all use the frames as captured.</source>
+      <translation>Alinha cada frame ao que está na tela, para que uma visualização ampliada fique sobre as mesmas estrelas durante o blink. Clique primeiro no frame de referência. Para trocá-lo, desative esta opção, clique em outro frame e ative-a de novo.
+
+Usa as posições das estrelas medidas pelas métricas dos frames e as mede antes, se isso ainda não foi feito. Um frame cujas estrelas não correspondem é mostrado como foi capturado e listado em itálico.
+
+Muda só o que você vê (inclusive Exportar vídeo): métricas, marcações, movimentações e o envio ao Stacking usam os frames como foram capturados.</translation>
+    </message>
+    <message>
+      <source>Matching stars…</source>
+      <translation>Comparando estrelas…</translation>
+    </message>
+    <message>
+      <source>Click the frame to align to first: Align Stars lines every other frame up with it.</source>
+      <translation>Clique primeiro no frame de referência: “Alinhar estrelas” alinha todos os outros frames a ele.</translation>
+    </message>
+    <message>
+      <source>Align Stars cancelled.</source>
+      <translation>“Alinhar estrelas” cancelado.</translation>
+    </message>
+    <message>
+      <source>Align Stars is off: a new set of frames was loaded. Click the frame to align to and turn it on again.</source>
+      <translation>“Alinhar estrelas” foi desativado: um novo conjunto de frames foi carregado. Clique no frame de referência e ative-o de novo.</translation>
+    </message>
+    <message>
+      <source>{0} is the frame the others are aligned to.</source>
+      <translation>{0} é o frame ao qual os outros estão alinhados.</translation>
+    </message>
+    <message>
+      <source>Too few stars found on {0} to align to. Click a frame with more stars, then Align Stars again.</source>
+      <translation>Poucas estrelas encontradas em {0} para alinhar a ele. Clique em um frame com mais estrelas e depois em “Alinhar estrelas” de novo.</translation>
+    </message>
+    <message>
+      <source>Aligned all {0} frames to {1}.</source>
+      <translation>Todos os {0} frames alinhados a {1}.</translation>
+    </message>
+    <message>
+      <source>Aligned to {0}.</source>
+      <translation>Alinhado a {0}.</translation>
+    </message>
+    <message>
+      <source>Not aligned: its stars do not match {0}. Shown as captured.</source>
+      <translation>Não alinhado: suas estrelas não correspondem às de {0}. Mostrado como foi capturado.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other frame has no star match: it is shown as captured and listed in italics.</source>
+      <translation>{0} de {1} frames alinhados a {2}. O outro frame não tem correspondência de estrelas: é mostrado como foi capturado e listado em itálico.</translation>
+    </message>
+    <message>
+      <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
+      <translation>{0} de {1} frames alinhados a {2}. Os outros {3} não têm correspondência de estrelas: são mostrados como foram capturados e listados em itálico.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Agrupar só por filtro</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Lista os frames de cada filtro sob um único cabeçalho em vez de um por tempo de exposição, para que ordenar por uma coluna classifique todos juntos. Pré-marcar qualidade e a coluna Nota continuam comparando cada tempo de exposição separadamente.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -10959,6 +11205,14 @@ reduzida, então o que você vê é o que Aplicar vai gravar.</translation>
     <message>
       <source>Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
       <translation>Arraste para mover; Ctrl+rolagem para zoom. No modo Dividir, arraste a alça redonda do divisor para movê-lo. Segure Espaço para ver o original.</translation>
+    </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom. In Split mode, drag the divider's round handle to move it. Hold Space to see the original.</source>
+      <translation>Arraste para mover. Use a roda do mouse para aplicar zoom. No modo Dividir, arraste a alça redonda do divisor para movê-lo. Segure Espaço para ver o original.</translation>
+    </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Pressione e segure (ou segure Espaço na visualização) para ver o original</translation>
     </message>
   </context>
   <context>
@@ -11242,6 +11496,14 @@ reduzida, então o que você vê é o que Aplicar vai gravar.</translation>
     <message>
       <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
       <translation>Usar esta imagem ali (um canal, um slot, uma imagem de referência ou uma lista de painéis)</translation>
+    </message>
+    <message>
+      <source>Next open view (not minimized)</source>
+      <translation>Próxima visualização aberta (não minimizada)</translation>
+    </message>
+    <message>
+      <source>Previous open view (not minimized)</source>
+      <translation>Visualização aberta anterior (não minimizada)</translation>
     </message>
   </context>
   <context>
@@ -12366,6 +12628,74 @@ O que ainda estiver brilhante depois disso é emissão de linha, não contínuo.
     <message>
       <source>No S2O3 (starless)</source>
       <translation>Sem S2O3 (sem estrelas)</translation>
+    </message>
+    <message>
+      <source>NB image</source>
+      <translation>imagem NB</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>imagem de contínuo</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>imagem de contínuo azul</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>parece ter stretch</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>a imagem com estrelas parece ter stretch</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× mais brilhante</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× mais fraca</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>não está na mesma escala</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}, {1} sem estrelas: fundo {2:.4g}, com estrelas {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>As imagens sem estrelas não correspondem</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>Cada imagem sem estrelas é subtraída com a calibração da sua imagem com estrelas, por isso precisa ser essa mesma imagem com as estrelas removidas, na mesma escala. Estas não são:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>Do jeito que estão, esses resultados sem estrelas sairiam pretos ou errados. Remova as estrelas da imagem linear com uma ferramenta que a mantenha linear e depois carregue-a de novo.</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>Executar ignorando as imagens sem estrelas</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>Gera os resultados com estrelas normalmente e ignora os sem estrelas.</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Executar mesmo assim</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>Usa as imagens sem estrelas como estão; os resultados delas não estarão corretos.</translation>
+    </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Roda do mouse: zoom. Arrastar: mover.</translation>
     </message>
   </context>
   <context>
@@ -13673,6 +14003,280 @@ Lite: menor e mais rápido, com um pouco menos de detalhe.</translation>
       <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Tamanho em pixels dos blocos que a IA processa de cada vez. Maior = menos emendas; experimente 128 ou 192 em GPUs de 4 GB. 512 é o padrão (256 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
     </message>
+    <message>
+      <source>Dark Star (Star Removal)</source>
+      <translation>Dark Star (Remoção de Estrelas)</translation>
+    </message>
+    <message>
+      <source>Dark Star</source>
+      <translation>Dark Star</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), or Dark Star (remove the stars; also in Remove Stars, with the same settings). Only the settings for the chosen mode are shown.</source>
+      <translation>Nitidez, Denoise, Ambos (nitidez e depois denoise), Super Resolução (amplia de 2x a 4x) ou Dark Star (remove as estrelas; também está em Remover Estrelas, com as mesmas configurações). Só as configurações do modo escolhido são mostradas.</translation>
+    </message>
+    <message>
+      <source>Sharpen, denoise, super-resolution and star removal for the active image.</source>
+      <translation>Nitidez, denoise, super-resolução e remoção de estrelas para a imagem ativa.</translation>
+    </message>
+    <message>
+      <source>Remove the stars from the active image with Dark Star (this window follows the image window you click). The result replaces the image (Undo brings it back), and an active mask limits the change to its white areas. A Dark Star run cannot be cancelled once it starts.</source>
+      <translation>Remove as estrelas da imagem ativa com o Dark Star (esta janela acompanha a janela de imagem em que você clicar). O resultado substitui a imagem (Desfazer a traz de volta), e uma máscara ativa limita a alteração às suas áreas brancas. Uma execução do Dark Star não pode ser cancelada depois de iniciada.</translation>
+    </message>
+    <message>
+      <source>How the stars-only image is computed; the starless result is the same either way. unscreen: for adding stars back with a Screen blend. additive: original minus starless, for adding back with an Add blend.</source>
+      <translation>Como a imagem apenas de estrelas é calculada; o resultado sem estrelas é o mesmo de qualquer forma. unscreen: para adicionar as estrelas de volta com uma mistura Tela. additive: original menos sem estrelas, para adicionar de volta com uma mistura Adicionar.</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel: the mono model on R, G and B (three passes, slowest). Hybrid: mono-model brightness with the color model's color (two passes). Color AI only: the color model once (fastest).</source>
+      <translation>IA mono por canal: o modelo mono em R, G e B (três passadas, o mais lento). Híbrido: brilho do modelo mono com a cor do modelo de cor (duas passadas). Apenas IA de cor: o modelo de cor uma vez (o mais rápido).</translation>
+    </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Tamanho em pixels dos tiles que o modelo processa de cada vez. Maior = menos emendas. 1024 é o padrão (512 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
+    </message>
+    <message>
+      <source>How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides seams better but is slower. 12.5% is the default.</source>
+      <translation>Quanto os tiles vizinhos se sobrepõem, como porcentagem do Tamanho do Bloco. Maior esconde melhor as emendas, mas é mais lento. 12.5% é o padrão.</translation>
+    </message>
+    <message>
+      <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
+      <translation>Borda espelhada em pixels adicionada em volta da imagem antes do processamento e recortada depois, para que as estrelas nas bordas sejam removidas de forma limpa. 64 é o padrão.</translation>
+    </message>
+    <message>
+      <source>Star Removal Mode:</source>
+      <translation>Modo de Remoção de Estrelas:</translation>
+    </message>
+    <message>
+      <source>Processing Path:</source>
+      <translation>Caminho de Processamento:</translation>
+    </message>
+    <message>
+      <source>Mono AI per channel</source>
+      <translation>IA mono por canal</translation>
+    </message>
+    <message>
+      <source>Hybrid Luma + Color (best balance)</source>
+      <translation>Luma Híbrida + Cor (melhor equilíbrio)</translation>
+    </message>
+    <message>
+      <source>Color AI only</source>
+      <translation>Apenas IA de cor</translation>
+    </message>
+    <message>
+      <source>Show Extracted Stars</source>
+      <translation>Mostrar Estrelas Extraídas</translation>
+    </message>
+    <message>
+      <source>Also opens the removed stars as a new image (name ending in _stars), for adding back later with Add Stars.</source>
+      <translation>Também abre as estrelas removidas como uma nova imagem (nome terminado em _stars), para adicioná-las de volta depois com Adicionar Estrelas.</translation>
+    </message>
+    <message>
+      <source>Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run fails with a GPU or out-of-memory error.</source>
+      <translation>Processa menos blocos de cada vez. Mais lento, mas usa menos memória da GPU; ative se uma execução falhar com erro de GPU ou de falta de memória.</translation>
+    </message>
+    <message>
+      <source>Chunk Size (power of two):</source>
+      <translation>Tamanho do Bloco (potência de dois):</translation>
+    </message>
+    <message>
+      <source>Overlap (%):</source>
+      <translation>Sobreposição (%):</translation>
+    </message>
+    <message>
+      <source>Edge Padding:</source>
+      <translation>Margem das Bordas:</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a Remove Stars (DarkStar) shortcut with these exact settings.
+Drop directly on an image to apply them headlessly.</source>
+      <translation>Arraste para a área de trabalho para criar um atalho de Remover Estrelas (DarkStar) com estas configurações exatas.
+Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>Removedor de poeira e donuts (AI5, beta)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>Nitidez, Denoise, Ambos (nitidez e depois denoise), Super Resolução (amplia de 2x a 4x), Dark Star (remove as estrelas; também está em Remover Estrelas, com as mesmas configurações) ou o Removedor de poeira e donuts (somente Cosmic Clarity 5). Só as configurações do modo escolhido são mostradas.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modelo de IA:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Manter intactas as pontas distantes e fracas dos spikes de difração</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>Onde um spike de difração é fraco demais para receber nitidez, ele mantém a largura que tinha, de modo que spikes longos continuam retos até as pontas. A parte brilhante de um spike recebe nitidez normalmente. Para imagens lineares; quando nenhum spike é encontrado, nada muda.</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>Quanta nitidez as estrelas recebem: 0 = nenhuma, 1 = total. A quantidade vai para a própria rede, então 0.5 dá uma estrela com realmente metade da nitidez, e não uma mistura de duas imagens.</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>Quanta nitidez o detalhe de nebulosas e galáxias recebe: 0 = nenhuma, 1 = total. A quantidade vai para a própria rede.</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Opção de denoise:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>Remove o ruído comum. O brilho em grande escala fica exatamente como está.</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>Banding</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>Remove apenas o banding que percorre linhas ou colunas inteiras da imagem. O ruído em si permanece; para isso, execute Normal.</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>Frequência (fino / grosso)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>O grão fino e o ruído grosso, em manchas, são removidos em quantidades separadas. O ruído grosso só é removido onde o sinal é fraco.</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>Para as listras deixadas pela deriva entre frames (walking noise). Também remove o ruído comum.</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>O que o Denoise do Cosmic Clarity 5 remove. Uma opção é executada por vez; para combinar duas, execute de novo com a outra opção.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>Luminância fina (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>Proporção removida do ruído de brilho fino (grão): 1 = todo ele.</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>Luminância grossa (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>Proporção removida do ruído de brilho grosso, em manchas: 1 = todo ele.</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>Cor fina (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Proporção removida do ruído de cor fino: 1 = todo ele. Não é usado em imagem mono.</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>Cor grossa (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Proporção removida do ruído de cor grosso, em manchas: 1 = todo ele. Não é usado em imagem mono.</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Limite fino / grosso (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>O tamanho de detalhe, em pixels, onde o ruído fino termina e o grosso começa. 6 é o padrão.</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>Grosso só abaixo da SNR:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>Desligado (em toda parte)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>O ruído grosso só é removido onde o sinal é fraco: onde a imagem suavizada fica acima do céu menos que este número de vezes a irregularidade em manchas do próprio céu. Nebulosas, galáxias e os arredores de estrelas brilhantes ficam intactos. Maior = mais da imagem. 0 = em toda parte. 3 é o padrão.</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>Quanto do ruído de brilho encontrado é removido: 1 = todo, 0 = nenhum.</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>Quanto do ruído de cor encontrado é removido: 1 = todo, 0 = nenhum. Não é usado em imagem mono.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>Removedor de poeira e donuts</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>Beta. Encontra as sombras que a poeira deixa quando os flats não a removeram totalmente (manchas escuras e donuts) e as elimina. Execute-o em uma imagem linear e calibrada, antes de qualquer stretch. Não serve para frames brutos não calibrados.</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>Intensidade (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>Quanto da poeira encontrada é corrigida: 1 = toda. Aumente se sobrar um anel tênue; diminua se uma mancha ficar clara demais.</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>Correção:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>Dividir (como um flat faria)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>Subtrair (devolver a luz que falta)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>Dividir: a imagem é dividida por um flat de poeira feito a partir do que foi encontrado, de modo que estrelas e nebulosa sob uma mancha de poeira são elevadas na mesma proporção que o céu, como faz um flat real. Subtrair: a luz que falta é devolvida como uma quantidade suave.</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Também abrir o mapa de poeira como nova imagem</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>Mostra o que foi encontrado, como uma nova imagem com nome terminado em _dustmap: cinza médio = nada, escuro = uma sombra de poeira, claro = luz que a poeira adicionou.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>O Cosmic Clarity 5 amplia a imagem e devolve a nitidez que a ampliação tira. Não inventa detalhes. Faz mais diferença em imagens subamostradas, em que as estrelas têm só um ou dois pixels de largura.</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>Grão (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>Uma imagem ampliada não tem grão mais fino que os pixels do original, por isso pode parecer lisa ao lado de uma imagem feita nessa escala. Isto adiciona grão fino novo, ajustado ao próprio ruído da imagem: 0 = nenhum, 1 = tanto quanto uma imagem feita nesta escala teria. O grão é adicionado, não recuperado.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – Removedor de poeira e donuts</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14088,6 +14692,18 @@ O alterna os guias; Shift+O, a orientação deles.</translation>
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>Corta cada imagem por esta caixa. Desfazer em uma imagem a restaura.</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>Margens</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>Mostra o tamanho de cada margem na imagem enquanto você desenha ou arrasta a caixa de corte. Âmbar significa que um canto de uma caixa girada está fora da imagem nessa quantidade; essa parte do corte sai preta.</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>Pixels a cortar desta borda da imagem. Os campos acompanham a caixa de corte enquanto você a desenha ou arrasta (numa caixa girada, o seu contorno alinhado à imagem). Digitar uma margem redesenha a caixa de corte alinhada à imagem (sem rotação).</translation>
     </message>
   </context>
   <context>
@@ -18854,6 +19470,14 @@ Afeta apenas o componente HF</translation>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  ({1} visualizações, {2} arquivos)</translation>
     </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>Aplicado a {0} visualização(ões) aberta(s).</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>Parado no passo do ADBE; as imagens restantes ficaram inalteradas.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -20398,6 +21022,10 @@ Disponível em uma aba de visualização (criada com ⟂) depois que uma ferrame
       <source>Click to open NBExtract, which splits a colour image like this one into one image per line.</source>
       <translation>Clique para abrir o NBExtract, que separa uma imagem colorida como esta em uma imagem por linha.</translation>
     </message>
+    <message>
+      <source>Copy Image</source>
+      <translation>Copiar imagem</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -21507,6 +22135,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
     <message>
       <source>Apply to the image as one undoable step. The dialog stays open and then follows the active image, so you can apply the same settings to another one.</source>
       <translation>Aplica à imagem como uma única etapa que pode ser desfeita. A caixa de diálogo continua aberta e passa a acompanhar a imagem ativa, para que você possa aplicar as mesmas configurações a outra.</translation>
+    </message>
+    <message>
+      <source>Live preview. Drag to pan; mouse wheel to zoom.</source>
+      <translation>Visualização ao vivo. Arraste para mover; roda do mouse para aplicar zoom.</translation>
     </message>
   </context>
   <context>
@@ -22828,6 +23460,36 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Apenas Gaia Interno está selecionado, mas nenhum catálogo Gaia está instalado.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Após uma resolução bem-sucedida, abre uma nova visualização da imagem com
+as estrelas do catálogo circuladas onde a solução as coloca:
+  verde — uma estrela a até 3 px
+  âmbar — uma estrela a até 8 px: ali a solução está deslocada
+  vermelho — nenhuma estrela encontrada
+
+Uma boa resolução é verde de ponta a ponta. Âmbar acumulado nos cantos é
+distorção que o ajuste não acompanhou, uma mancha vermelha no meio do verde
+é algo na frente do céu, e vermelho em toda parte é uma solução
+errada.
+
+Modos Visualização ativa e Arquivo.</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Mostrar um mapa de correspondência após resolver</translation>
     </message>
   </context>
   <context>
@@ -25852,6 +26514,10 @@ separator between them.</source>
 frames empilhados, data, câmera, ...), em que ordem e o
 separador entre as partes.</translation>
     </message>
+    <message>
+      <source>SASpro has the CPU version of PyTorch, which can't use your graphics card. It is replaced when SASpro restarts: the CPU version is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background. Restart SASpro once more when that finishes.</source>
+      <translation>O SASpro tem a versão CPU do PyTorch, que não consegue usar sua placa de vídeo. Ela é substituída quando o SASpro reinicia: a versão CPU é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano. Reinicie o SASpro mais uma vez quando isso terminar.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
@@ -26713,6 +27379,18 @@ Algumas fontes têm espaçamento de linha muito alto (Sans Serif Collection, Jav
     <message>
       <source>Nothing to affix yet. Add an overlay first: load an image here, add text (Text section) or turn on the Technical Card.</source>
       <translation>Ainda não há nada para fixar. Adicione primeiro uma sobreposição: carregue uma imagem aqui, adicione texto (seção Texto) ou ative o Cartão técnico.</translation>
+    </message>
+    <message>
+      <source>Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. Right-click an overlay: snap to a position. Mouse wheel: zoom.</source>
+      <translation>Arraste uma sobreposição para movê-la, ou um espaço vazio para deslocar. Ponto azul: redimensionar e girar. Botão direito em uma sobreposição: encaixar em uma posição. Roda do mouse: zoom.</translation>
+    </message>
+    <message>
+      <source>On the image: drag an overlay to move it (text: drag its edge; click inside to type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to a corner, an edge or the center. Drag empty space to pan; Use the mouse wheel to zoom.</source>
+      <translation>Na imagem: arraste uma sobreposição para movê-la (texto: arraste a borda dele; clique dentro para digitar). Arraste o ponto azul para redimensionar e girar. Clique com o botão direito em uma sobreposição para encaixá-la em um canto, uma borda ou no centro. Arraste um espaço vazio para deslocar; use a roda do mouse para dar zoom.</translation>
+    </message>
+    <message>
+      <source>Zoom (Mouse Wheel):</source>
+      <translation>Zoom (roda do mouse):</translation>
     </message>
   </context>
   <context>
@@ -36340,6 +37018,176 @@ Desligado: as execuções começam imediatamente. A página Pipeline continua li
       <source>The red subs are flagged. Flag (F) or remove the subs you don't want, then click here: with nothing selected every unflagged sub goes back, or select the ones to send. For each filter you send, the subs sent are the ones stacked and the rest leave the Stacking Suite's lists (files untouched). Sending only red subs just adds them. Then run the stack again.</source>
       <translation>Os subs vermelhos estão marcados. Marque (F) ou remova os subs que não quiser e clique aqui: sem nada selecionado, cada sub não marcado volta, ou selecione os que quer enviar. Para cada filtro enviado, os subs enviados são os empilhados e os demais saem das listas do Stacking Suite (arquivos intactos). Enviar só subs vermelhos apenas os adiciona. Depois execute o empilhamento de novo.</translation>
     </message>
+    <message>
+      <source>Each group's Dark and Flat rows on the Lights tab show why (size, or filter for flats), and can give a group a master by hand. Pick None there to calibrate a group without one and not be asked again.</source>
+      <translation>As linhas Dark e Flat de cada grupo na aba Lights mostram o motivo (tamanho, ou filtro no caso dos flats) e permitem atribuir um master manualmente. Escolha Nenhum ali para calibrar um grupo sem master e não ser perguntado de novo.</translation>
+    </message>
+    <message>
+      <source>Continue Without Them</source>
+      <translation>Continuar sem eles</translation>
+    </message>
+    <message>
+      <source>These groups are calibrated without the missing master; cosmetic correction and the other steps still run. The log lists each frame's masters.</source>
+      <translation>Estes grupos são calibrados sem o master que falta; a correção cosmética e os outros passos são executados mesmo assim. O log lista os masters de cada frame.</translation>
+    </message>
+    <message>
+      <source>{0} light group(s) have no matching master: masters are loaded, but none fits them. They will be calibrated without one.</source>
+      <translation>{0} grupo(s) de lights não têm master compatível: há masters carregados, mas nenhum serve para eles. Serão calibrados sem um.</translation>
+    </message>
+    <message>
+      <source>Show what Run Full Pipeline will make before it starts</source>
+      <translation>Mostrar o que “Executar pipeline completo” vai gerar antes de começar</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline starts, SASpro shows its steps, every master it will
+stack with the frames that go into it, and why there are that many (one per
+Set, filter, exposure...), with buttons to stack Sets together.
+
+Unticked: the run starts straight away. The Image Integration tab still shows
+how many masters its list makes.</source>
+      <translation>Antes de “Executar pipeline completo” começar, o SASpro mostra as etapas, cada master
+que vai empilhar com os frames que entram nele e por que há esse número
+(um por conjunto, filtro, exposição...), com botões para empilhar conjuntos juntos.
+
+Desligado: a execução começa imediatamente. A aba Integração de Imagem continua
+mostrando quantos masters a lista dela gera.</translation>
+    </message>
+    <message>
+      <source>With drizzle on, each master is also saved drizzled at {0}.</source>
+      <translation>Com o drizzle ativado, cada master também é salvo com drizzle em {0}.</translation>
+    </message>
+    <message>
+      <source>Each master also gets an auto-cropped copy.</source>
+      <translation>Cada master também recebe uma cópia com recorte automático.</translation>
+    </message>
+    <message>
+      <source>MFDeconv adds a deconvolved version of each master.</source>
+      <translation>O MFDeconv adiciona uma versão desconvoluída de cada master.</translation>
+    </message>
+    <message>
+      <source>Comet mode also makes a comet-aligned stack.</source>
+      <translation>O modo cometa também gera um empilhamento alinhado ao cometa.</translation>
+    </message>
+    <message>
+      <source>Star trail</source>
+      <translation>Rastros de estrelas</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: every frame goes into one star-trail image.</source>
+      <translation>Modo Star-Trail: todos os frames vão para uma única imagem de rastros de estrelas.</translation>
+    </message>
+    <message>
+      <source>No master</source>
+      <translation>Sem master</translation>
+    </message>
+    <message>
+      <source>The dual-band split makes no master from these frames.</source>
+      <translation>A divisão dual-band não gera nenhum master a partir destes frames.</translation>
+    </message>
+    <message>
+      <source>Master {0}</source>
+      <translation>Master {0}</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}.</source>
+      <translation>Estes frames são empilhados como o master {0} de {1}.</translation>
+    </message>
+    <message>
+      <source>These frames are stacked as master {0} of {1}, in Set {2}.</source>
+      <translation>Estes frames são empilhados como o master {0} de {1}, no conjunto {2}.</translation>
+    </message>
+    <message>
+      <source>Masters {0}</source>
+      <translation>Masters {0}</translation>
+    </message>
+    <message>
+      <source>The dual-band split stacks these frames into one master per emission line.</source>
+      <translation>A divisão dual-band empilha estes frames em um master por linha de emissão.</translation>
+    </message>
+    <message>
+      <source>Build a master dark from 1 dark frame.</source>
+      <translation>Criar um master dark a partir de 1 frame de dark.</translation>
+    </message>
+    <message>
+      <source>Build master darks from {0} dark frames.</source>
+      <translation>Criar master darks a partir de {0} frames de dark.</translation>
+    </message>
+    <message>
+      <source>Use the master dark on the Darks tab.</source>
+      <translation>Usar o master dark da aba Darks.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master darks on the Darks tab.</source>
+      <translation>Usar os {0} master darks da aba Darks.</translation>
+    </message>
+    <message>
+      <source>No darks are loaded: the lights are not dark-subtracted.</source>
+      <translation>Nenhum dark carregado: os lights não terão o dark subtraído.</translation>
+    </message>
+    <message>
+      <source>Build a master flat from 1 flat frame.</source>
+      <translation>Criar um master flat a partir de 1 frame de flat.</translation>
+    </message>
+    <message>
+      <source>Build master flats from {0} flat frames.</source>
+      <translation>Criar master flats a partir de {0} frames de flat.</translation>
+    </message>
+    <message>
+      <source>Use the master flat on the Flats tab.</source>
+      <translation>Usar o master flat da aba Flats.</translation>
+    </message>
+    <message>
+      <source>Use the {0} master flats on the Flats tab.</source>
+      <translation>Usar os {0} master flats da aba Flats.</translation>
+    </message>
+    <message>
+      <source>No flats are loaded: the lights are not flat-fielded.</source>
+      <translation>Nenhum flat carregado: os lights não serão corrigidos com flat.</translation>
+    </message>
+    <message>
+      <source>Calibrate the light again (Force clean slate is on).</source>
+      <translation>Calibrar o light novamente (“Forçar recomeço do zero” está ativado).</translation>
+    </message>
+    <message>
+      <source>Calibrate all {0} lights again (Force clean slate is on).</source>
+      <translation>Calibrar novamente todos os {0} lights (“Forçar recomeço do zero” está ativado).</translation>
+    </message>
+    <message>
+      <source>Calibrate 1 light.</source>
+      <translation>Calibrar 1 light.</translation>
+    </message>
+    <message>
+      <source>Calibrate {0} lights.</source>
+      <translation>Calibrar {0} lights.</translation>
+    </message>
+    <message>
+      <source>Reuse the light an earlier run calibrated.</source>
+      <translation>Reutilizar o light calibrado em uma execução anterior.</translation>
+    </message>
+    <message>
+      <source>Reuse the {0} lights an earlier run calibrated.</source>
+      <translation>Reutilizar os {0} lights calibrados em uma execução anterior.</translation>
+    </message>
+    <message>
+      <source>Calibrate the new lights ({0}) and reuse the ones an earlier run calibrated ({1}).</source>
+      <translation>Calibrar os lights novos ({0}) e reutilizar os calibrados em uma execução anterior ({1}).</translation>
+    </message>
+    <message>
+      <source>Stack every frame into one star-trail image (no alignment).</source>
+      <translation>Empilhar todos os frames em uma única imagem de rastros de estrelas (sem alinhamento).</translation>
+    </message>
+    <message>
+      <source>Align each of the {0} Sets to its own reference frame.</source>
+      <translation>Alinhar cada um dos {0} conjuntos ao seu próprio frame de referência.</translation>
+    </message>
+    <message>
+      <source>Align every frame to one reference frame.</source>
+      <translation>Alinhar todos os frames a um único frame de referência.</translation>
+    </message>
+    <message>
+      <source>Stack the frames into the masters listed below.</source>
+      <translation>Empilhar os frames nos masters listados abaixo.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40583,6 +41431,46 @@ Cópias salvas em:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>Escolhe imagens abertas para adicionar a este pacote e depois executa “{0}” nelas.</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>ADBE em um pacote</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>O ADBE pode parar antes de cada imagem para que você desenhe áreas de exclusão ao redor de uma galáxia ou nebulosa, onde ele então não coletará amostras. As áreas desenhadas em uma imagem são oferecidas novamente na próxima imagem do mesmo tamanho.</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>Desenhar áreas em cada imagem</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>Mostra cada imagem antes de o ADBE ser executado nela.</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>Executar sem parar</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>Executa em todas as imagens sem áreas de exclusão.</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>aguardando as áreas de exclusão…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>{0} imagem(ns) pulada(s); ficaram inalteradas.</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>Este Pacote de Funções tem um passo do ADBE.</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>{0} imagem(ns) aberta(s) mantêm os passos do Pacote de Funções executados antes da parada do ADBE; Editar &gt; Desfazer os reverte.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -41226,6 +42114,10 @@ Segure Ctrl ao arrastar para copiar a solução astrométrica (WCS) para outra v
     <message>
       <source>Click the comet's nucleus on the image first; a green circle marks the spot.</source>
       <translation>Clique primeiro no núcleo do cometa na imagem; um círculo verde marca o ponto.</translation>
+    </message>
+    <message>
+      <source>Left-click the center of the comet's nucleus on the image; a green circle marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor.</source>
+      <translation>Clique com o botão esquerdo no centro do núcleo do cometa na imagem; um círculo verde marca o ponto (clique de novo para movê-lo), depois clique em OK. Use a roda do mouse para dar zoom no cursor.</translation>
     </message>
   </context>
   <context>
@@ -44020,6 +44912,30 @@ A busca de corpos menores, a busca profunda no VizieR e a ampliação com o Gaia
       <source>Type the lowest altitude to list here, in degrees (20), then click Calculate again.</source>
       <translation>Digite aqui a altitude mais baixa a listar, em graus (20), e depois clique em Calcular novamente.</translation>
     </message>
+    <message>
+      <source>Now</source>
+      <translation>Agora</translation>
+    </message>
+    <message>
+      <source>+7 days</source>
+      <translation>+7 dias</translation>
+    </message>
+    <message>
+      <source>+30 days</source>
+      <translation>+30 dias</translation>
+    </message>
+    <message>
+      <source>Set Date and Time to the current moment at your site, in the selected Time Zone.</source>
+      <translation>Define Data e Hora para o momento atual no seu local, no fuso horário selecionado.</translation>
+    </message>
+    <message>
+      <source>Set Date to 7 days from today. Time stays as it is.</source>
+      <translation>Define a Data para daqui a 7 dias. A Hora não muda.</translation>
+    </message>
+    <message>
+      <source>Set Date to 30 days from today. Time stays as it is.</source>
+      <translation>Define a Data para daqui a 30 dias. A Hora não muda.</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -45430,6 +46346,10 @@ Nenhuma informação pessoal é coletada — nem seu nome, e-mail, endereço IP 
       <source>Vertical</source>
       <translation>Vertical</translation>
     </message>
+    <message>
+      <source>Press and hold (or hold Space in the preview) to peek at the original</source>
+      <translation>Pressione e segure (ou segure Espaço na visualização) para ver o original</translation>
+    </message>
   </context>
   <context>
     <name>BenchmarkDialog</name>
@@ -45819,6 +46739,18 @@ Continuar?</translation>
     <message>
       <source>Points SASpro at the new folder and leaves the files in the old one, unused. Blind solving needs layers built in the new folder.</source>
       <translation>Aponta o SASpro para a nova pasta e deixa os arquivos na antiga, sem uso. A solução cega precisa de camadas geradas na nova pasta.</translation>
+    </message>
+    <message>
+      <source>Rebuild These</source>
+      <translation>Gerar estas novamente</translation>
+    </message>
+    <message>
+      <source>Rebuilds the layers marked ⚠ from the Gaia catalog already on this computer. Nothing is downloaded.</source>
+      <translation>Gera novamente as camadas marcadas com ⚠ a partir do catálogo Gaia que já está neste computador. Nada é baixado.</translation>
+    </message>
+    <message>
+      <source>⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog is now Gaia {2}. Rebuild them so blind solves use it.</source>
+      <translation>⚠  Camadas geradas a partir do Gaia {1}: {0}; o catálogo instalado agora é o Gaia {2}. Clique em “Gerar estas novamente” para que as soluções cegas o usem.</translation>
     </message>
   </context>
   <context>
@@ -46291,6 +47223,14 @@ Use [ e ] para diminuir/aumentar o tamanho do pincel.</translation>
     <message>
       <source>Zoom to 100% (one screen pixel per image pixel)</source>
       <translation>Zoom em 100% (um pixel da tela por pixel da imagem)</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus on the image to mark it (green circle); then the arrow keys nudge it half a pixel. Check the other frames in the list. Use the mouse wheel to zoom.</source>
+      <translation>Clique com o botão esquerdo no núcleo do cometa na imagem para marcá-lo (círculo verde); depois as setas do teclado o movem meio pixel. Confira os outros frames da lista. Use a roda do mouse para aplicar zoom.</translation>
+    </message>
+    <message>
+      <source>Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark half a pixel. Use the mouse wheel to zoom.</source>
+      <translation>Clique com o botão esquerdo no núcleo do cometa para marcá-lo neste frame; as setas do teclado movem a marca meio pixel. Use a roda do mouse para aplicar zoom.</translation>
     </message>
   </context>
   <context>
@@ -48280,6 +49220,10 @@ RGGB / BGGR / GRBG / GBRG: força esse padrão, para que cada pixel seja compara
       <source>Super resolution</source>
       <translation>Super-resolução</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>Remoção de poeira e donuts</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49227,6 +50171,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Tamanho em pixels dos tiles que o modelo processa de cada vez. Maior = menos emendas. 1024 é o padrão (512 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modelo de IA:</translation>
     </message>
   </context>
   <context>
@@ -52578,6 +53526,18 @@ Carta desenhada: uma carta estelar vetorial (SVG / PDF / PNG / nova imagem).</tr
       <source>Hide this tip. Another one shows the next time SASpro starts.</source>
       <translation>Oculta esta dica. Outra é mostrada na próxima vez que o SASpro iniciar.</translation>
     </message>
+    <message>
+      <source>💡 Curious about keyboard shortcuts? There's a full cheat sheet under the Help menu.</source>
+      <translation>💡 Curioso sobre os atalhos de teclado? Há um guia completo no menu Ajuda.</translation>
+    </message>
+    <message>
+      <source>💡 The Icon Cheat Sheet under the Help menu shows every toolbar icon with its function at a glance.</source>
+      <translation>💡 O Guia rápido de ícones, no menu Ajuda, mostra cada ícone da barra de ferramentas com sua função de relance.</translation>
+    </message>
+    <message>
+      <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
+      <translation>💡 Comparar Imagens mostra duas imagens abertas quaisquer separadas por um divisor arrastável — ótimo para avaliar mudanças de processamento.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -54274,6 +55234,154 @@ Useful for keeping large files off your system drive.</source>
       <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
       <translation>Nenhum espectro encontrado a até {0:.0f}" de {1}. Tente o modo RA/Dec ou o source_id diretamente. Observação: estrelas mais brilhantes que G 4 não estão na biblioteca Gaia DR4 XP.</translation>
     </message>
+    <message>
+      <source>Download in Browser</source>
+      <translation>Baixar no navegador</translation>
+    </message>
+    <message>
+      <source>Links to the files still needed:</source>
+      <translation>Links dos arquivos que ainda faltam:</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Tentar novamente</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Mais tarde</translation>
+    </message>
+    <message>
+      <source>Some layers were built from an older Gaia release than the catalog now installed. Open this tab to rebuild them.</source>
+      <translation>Algumas camadas foram geradas a partir de uma versão do Gaia mais antiga que a do catálogo instalado agora. Abra esta aba para gerá-las novamente.</translation>
+    </message>
+    <message>
+      <source>Not a File for This Group</source>
+      <translation>Não é um arquivo deste grupo</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't look up the address of the download server ({0}). Your internet connection may be fine: something on this computer or network is blocking or failing that one lookup.
+
+Things to try:
+•  Download in Browser, below. Browsers often look addresses up their own way, so they can work when SASpro can't.
+•  Turn off a VPN, a Pi-hole or router filter, or an antivirus "web protection" feature, then click Try Again.
+•  Set this computer's DNS server to 1.1.1.1 or 8.8.8.8.</source>
+      <translation>O SASpro não conseguiu encontrar o endereço do servidor de download ({0}). Sua conexão com a internet pode estar funcionando: algo neste computador ou na rede está bloqueando ou fazendo falhar essa consulta específica.
+
+O que você pode tentar:
+•  Use “Baixar no navegador”, abaixo. Os navegadores costumam consultar endereços do seu próprio jeito, então podem funcionar quando o SASpro não consegue.
+•  Desative qualquer VPN, Pi-hole ou filtro do roteador, ou o recurso de “proteção web” do antivírus, e depois clique em “Tentar novamente”.
+•  Defina 1.1.1.1 ou 8.8.8.8 como servidor DNS deste computador.</translation>
+    </message>
+    <message>
+      <source>The connection to the download server ({0}) was refused before it got there. The server itself is up: something on this computer or network turned the connection away.
+
+Things to try:
+•  Download in Browser, below. If your browser can download the file, the block is on SASpro only: allow SASpro through your firewall or antivirus.
+•  Turn off a VPN or proxy, then click Try Again.</source>
+      <translation>A conexão com o servidor de download ({0}) foi recusada antes de chegar lá. O servidor está no ar: algo neste computador ou na rede recusou a conexão.
+
+O que você pode tentar:
+•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, o bloqueio é só no SASpro: libere o SASpro no firewall ou antivírus.
+•  Desative qualquer VPN ou proxy e depois clique em “Tentar novamente”.</translation>
+    </message>
+    <message>
+      <source>The download server ({0}) stopped answering. Either the internet connection dropped, or something between this computer and the server is quietly blocking it.
+
+Things to try:
+•  Check the internet connection, then click Try Again. A part-downloaded file carries on where it stopped.
+•  Download in Browser, below. If your browser can download the file, allow SASpro through your firewall or antivirus.
+•  Turn off a VPN, or try another network, such as a phone hotspot.</source>
+      <translation>O servidor de download ({0}) parou de responder. Ou a conexão com a internet caiu, ou algo entre este computador e o servidor está bloqueando a conexão sem avisar.
+
+O que você pode tentar:
+•  Verifique a conexão com a internet e depois clique em “Tentar novamente”. Um arquivo baixado pela metade continua de onde parou.
+•  Use “Baixar no navegador”, abaixo. Se o navegador conseguir baixar o arquivo, libere o SASpro no firewall ou antivírus.
+•  Desative qualquer VPN ou tente outra rede, como a internet compartilhada do celular.</translation>
+    </message>
+    <message>
+      <source>This computer can't reach the internet right now ({0} is out of reach). Check the network connection, then click Try Again.</source>
+      <translation>Este computador não consegue acessar a internet agora ({0} está fora de alcance). Verifique a conexão de rede e depois clique em “Tentar novamente”.</translation>
+    </message>
+    <message>
+      <source>The download server answered with an error (HTTP {0}). That is on the server's side, not yours, and usually passes. Try again in a while; if it keeps happening, let SetiAstro know at www.setiastro.com.</source>
+      <translation>O servidor de download respondeu com um erro (HTTP {0}). O problema está do lado do servidor, não do seu, e costuma passar. Tente de novo daqui a pouco; se continuar acontecendo, avise a SetiAstro em www.setiastro.com.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free space for this file in the library folder ({0}). Free some space, or use Change Location to move the library to a drive with more room, then click Try Again.</source>
+      <translation>Não há espaço livre suficiente para este arquivo na pasta da biblioteca ({0}). Libere espaço, ou use “Alterar local” para mover a biblioteca para uma unidade com mais espaço, e depois clique em “Tentar novamente”.</translation>
+    </message>
+    <message>
+      <source>SASpro can't write to the library folder ({0}). Check that the drive is connected, or use Change Location to pick a folder you can write to, then click Try Again.</source>
+      <translation>O SASpro não consegue gravar na pasta da biblioteca ({0}). Verifique se a unidade está conectada, ou use “Alterar local” para escolher uma pasta em que você possa gravar, e depois clique em “Tentar novamente”.</translation>
+    </message>
+    <message>
+      <source>Error:</source>
+      <translation>Erro:</translation>
+    </message>
+    <message>
+      <source>Your browser is downloading {0}. When it has finished, click Use Files You Have… and pick the file: SASpro checks it and copies it into the library.</source>
+      <translation>Seu navegador está baixando {0}. Quando terminar, clique em “Usar arquivos que você tem…” e escolha o arquivo: o SASpro o verifica e o copia para a biblioteca.</translation>
+    </message>
+    <message>
+      <source>SASpro couldn't open a web browser, so the link is copied instead. Paste it into a browser to download {0}, then click Use Files You Have… and pick the file.</source>
+      <translation>O SASpro não conseguiu abrir um navegador, então o link foi copiado. Cole-o em um navegador para baixar {0}; depois, clique em “Usar arquivos que você tem…” e escolha o arquivo.</translation>
+    </message>
+    <message>
+      <source>Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it from the Gaia {2} catalog now installed?</source>
+      <translation>Seu índice de solução cega (camadas: {0}) foi gerado a partir do Gaia {1}. Gerá-lo novamente a partir do catálogo Gaia {2} instalado agora?</translation>
+    </message>
+    <message>
+      <source>Rebuild Index</source>
+      <translation>Gerar índice novamente</translation>
+    </message>
+    <message>
+      <source>Opens the Blind Solve Index tab and rebuilds those layers from the Gaia data on this computer. Nothing is downloaded.</source>
+      <translation>Abre a aba “Índice de solução cega” e gera essas camadas novamente a partir dos dados Gaia deste computador. Nada é baixado.</translation>
+    </message>
+    <message>
+      <source>Can't Use This File</source>
+      <translation>Não é possível usar este arquivo</translation>
+    </message>
+    <message>
+      <source>Proxy:</source>
+      <translation>Proxy:</translation>
+    </message>
+    <message>
+      <source>This group needs {0} more file(s). Try Again downloads them, or get each one the same way: Show details lists the links.</source>
+      <translation>Arquivos de que este grupo ainda precisa: {0}. “Tentar novamente” baixa os que faltam, ou você pode obter cada um do mesmo jeito: em “Mostrar detalhes” estão os links.</translation>
+    </message>
+    <message>
+      <source>{0} isn't one of the files {1} needs. It needs:
+
+{2}</source>
+      <translation>{0} não é um dos arquivos de que {1} precisa. Precisa de:
+
+{2}</translation>
+    </message>
+    <message>
+      <source>Opens {0} in your web browser. When it has finished, pick it with Use Files You Have…</source>
+      <translation>Abre {0} no seu navegador. Quando terminar, escolha-o com o botão Usar arquivos que você tem…</translation>
+    </message>
+    <message>
+      <source>{0} is from Gaia {1}, but {2} now needs Gaia {3}. Download the new file instead.</source>
+      <translation>{0} é do Gaia {1}, mas {2} agora precisa do Gaia {3}. Baixe o arquivo novo em vez dele.</translation>
+    </message>
+    <message>
+      <source>{0} didn't download.</source>
+      <translation>{0} não foi baixado.</translation>
+    </message>
+    <message>
+      <source>SASpro sends downloads through a proxy ({0}), set by an HTTPS_PROXY variable or the system's proxy settings. If that proxy isn't running, every download fails this way: remove the setting or start the proxy, then restart SASpro.</source>
+      <translation>O SASpro envia os downloads por um proxy ({0}), definido por uma variável HTTPS_PROXY ou pelas configurações de proxy do sistema. Se esse proxy não estiver em execução, todo download falha desta forma: remova a configuração ou inicie o proxy e depois reinicie o SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files finished before this one failed; Try Again skips them.</source>
+      <translation>Arquivos concluídos antes desta falha: {0} de {1}. “Tentar novamente” pula o que já foi baixado.</translation>
+    </message>
+    <message>
+      <source>{0} can't be used: {1}</source>
+      <translation>{0} não pode ser usado: {1}</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -55463,6 +56571,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir a janela.</transla
       <source>Gaia Local Library</source>
       <translation>Biblioteca local Gaia</translation>
     </message>
+    <message>
+      <source>Image Compare</source>
+      <translation>Comparar Imagens</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -55875,6 +56987,10 @@ Dica: arraste uma seleção múltipla diretamente sobre uma imagem para executar
     <message>
       <source>Brighten the display of both images. Display only; no pixels change.</source>
       <translation>Clareia a exibição das duas imagens. Somente exibição; nenhum pixel muda.</translation>
+    </message>
+    <message>
+      <source>Left of the red line: this history version. Right: the current image.  •  Left-click + drag: move the line  •  Middle-click + drag, or hold Space + left-click + drag: pan image  •  Mouse wheel: zoom</source>
+      <translation>À esquerda da linha vermelha: esta versão do histórico. À direita: a imagem atual.  •  Clique esquerdo + arrastar: mover a linha  •  Clique do meio + arrastar, ou segurar Espaço + clique esquerdo + arrastar: mover a imagem  •  Roda do mouse: zoom</translation>
     </message>
   </context>
   <context>
@@ -57249,6 +58365,142 @@ As visualizações de origem continuam abertas.</translation>
       <source>Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then Shift+drag the mask image's ⧉ tab onto that layer.</source>
       <translation>Adicione primeiro uma camada (Adicionar Camada, ou arraste a aba ⧉ de uma imagem para a lista) e depois Shift+arraste a aba ⧉ da imagem de máscara sobre essa camada.</translation>
     </message>
+    <message>
+      <source>The layer covers what is below. Opacity and the mask set how much of it shows.</source>
+      <translation>A camada cobre o que está abaixo. A opacidade e a máscara definem quanto dela aparece.</translation>
+    </message>
+    <message>
+      <source>Darkens. White in the layer changes nothing; black makes black. For darkening layers and applying a star mask.</source>
+      <translation>Escurece. O branco na camada não muda nada; o preto resulta em preto. Para camadas sobrepostas que escurecem e para aplicar uma máscara de estrelas.</translation>
+    </message>
+    <message>
+      <source>Keeps the darker of the two, channel by channel.</source>
+      <translation>Mantém o mais escuro dos dois, canal por canal.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the lower luminance, so colors are never mixed.</source>
+      <translation>Mantém o pixel inteiro (os três canais) que tiver a menor luminância, de modo que as cores nunca se misturam.</translation>
+    </message>
+    <message>
+      <source>Darkens and adds contrast: the darker the layer, the harder it burns the image below. Deepens shadows; clips to black quickly.</source>
+      <translation>Escurece e adiciona contraste: quanto mais escura a camada, mais ela queima a imagem abaixo. Aprofunda as sombras; recorta para o preto rapidamente.</translation>
+    </message>
+    <message>
+      <source>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</source>
+      <translation>Clareia. O preto na camada não muda nada; o branco resulta em branco. Nunca recorta. A forma usual de recolocar uma camada apenas de estrelas sobre uma imagem sem estrelas.</translation>
+    </message>
+    <message>
+      <source>Keeps the brighter of the two, channel by channel.</source>
+      <translation>Mantém o mais claro dos dois, canal por canal.</translation>
+    </message>
+    <message>
+      <source>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</source>
+      <translation>Mantém o pixel inteiro (os três canais) que tiver a maior luminância, de modo que as cores nunca se misturam.</translation>
+    </message>
+    <message>
+      <source>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</source>
+      <translation>Clareia com força: quanto mais clara a camada, mais ela eleva a imagem abaixo. Recorta para o branco rapidamente; para realçar as altas luzes.</translation>
+    </message>
+    <message>
+      <source>Adds the two. Anything over 1 clips to white; Relativistic Addition avoids that.</source>
+      <translation>Soma os dois. Tudo o que passar de 1 é recortado para o branco; Relativistic Addition evita isso.</translation>
+    </message>
+    <message>
+      <source>Adds the two without clipping: the sum approaches 1 but never goes past it. For adding Hα or other signal on top without blowing out the cores.</source>
+      <translation>Soma os dois sem recortar: a soma se aproxima de 1, mas nunca passa dele. Para adicionar Hα ou outro sinal por cima sem estourar os núcleos.</translation>
+    </message>
+    <message>
+      <source>Adds contrast, steered by the image below: its dark half is multiplied and its bright half screened. A mid-gray layer changes nothing.</source>
+      <translation>Adiciona contraste, guiado pela imagem abaixo: sua metade escura é multiplicada e sua metade clara recebe Screen. Uma camada cinza médio não muda nada.</translation>
+    </message>
+    <message>
+      <source>A gentler Overlay: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. For texture and contrast layers.</source>
+      <translation>Um Overlay mais suave: valores da camada acima de 0.5 clareiam, abaixo de 0.5 escurecem e 0.5 não muda nada. Para camadas de textura e contraste.</translation>
+    </message>
+    <message>
+      <source>Overlay steered by the layer instead of the image below: the layer's dark half multiplies, its bright half screens. A mid-gray layer changes nothing.</source>
+      <translation>Overlay, mas guiado pela camada: sua metade escura multiplica e sua metade clara aplica Screen. Uma camada cinza médio não muda nada.</translation>
+    </message>
+    <message>
+      <source>Dark parts of the layer replace brighter pixels below, bright parts replace darker ones, and mid-gray changes nothing. For selective shadow or highlight replacement.</source>
+      <translation>As partes escuras da camada substituem os pixels mais claros abaixo, as partes claras substituem os mais escuros e o cinza médio não muda nada. Para substituir seletivamente sombras ou altas luzes.</translation>
+    </message>
+    <message>
+      <source>How far apart the two are; where they match it is black. For checking alignment and revealing gradients.</source>
+      <translation>Quanto os dois diferem; onde coincidem, fica preto. Para verificar o alinhamento e revelar gradientes.</translation>
+    </message>
+    <message>
+      <source>Like Difference, but small differences sink toward black and large ones stand out.</source>
+      <translation>Como Difference, mas as diferenças pequenas afundam em direção ao preto e as grandes se destacam.</translation>
+    </message>
+    <message>
+      <source>A softer, lower-contrast Difference. A black layer changes nothing; a white layer inverts the image below.</source>
+      <translation>Um Difference mais suave e de menor contraste. Uma camada preta não muda nada; uma camada branca inverte a imagem abaixo dela.</translation>
+    </message>
+    <message>
+      <source>White where the two add up to 1, darker the further their sum is from 1. A black layer changes nothing.</source>
+      <translation>Branco onde os dois somam 1, mais escuro quanto mais a soma se afasta de 1. Uma camada preta não muda nada.</translation>
+    </message>
+    <message>
+      <source>Subtracts the layer from the image below; anything below 0 clips to black. For removing an additive gradient or pedestal.</source>
+      <translation>Subtrai a camada; tudo o que ficar abaixo de 0 é recortado para o preto. Para remover um gradiente aditivo ou um pedestal.</translation>
+    </message>
+    <message>
+      <source>Divides by the layer; anything over 1 clips to white. For flat-fielding and correcting uneven illumination.</source>
+      <translation>Divide pela camada; tudo o que passar de 1 é recortado para o branco. Para flat-fielding e para corrigir iluminação desigual.</translation>
+    </message>
+    <message>
+      <source>The difference, centered on mid-gray: shows what the layer takes away. For pulling a gradient out as a map to inspect.</source>
+      <translation>A diferença, centrada no cinza médio: mostra o que a camada remove. Para extrair um gradiente como um mapa a ser inspecionado.</translation>
+    </message>
+    <message>
+      <source>Adds the layer around mid-gray, which undoes Grain Extract. For putting an extracted layer back.</source>
+      <translation>Soma a camada em torno do cinza médio, o que desfaz Grain Extract. Para recolocar uma camada extraída.</translation>
+    </message>
+    <message>
+      <source>The mean of the two. At 100 % opacity it is the same as Normal at 50 %.</source>
+      <translation>A média dos dois. Com 100 % de opacidade, é o mesmo que Normal a 50 %.</translation>
+    </message>
+    <message>
+      <source>The square root of the product: between Multiply and Average, and black wherever either is black.</source>
+      <translation>A raiz quadrada do produto: entre Multiply e Average, e preto onde qualquer um dos dois for preto.</translation>
+    </message>
+    <message>
+      <source>Keeps the color below and takes this layer's luminance: every channel of a, lifted by p, is scaled by the same factor, so the pixel's luminance becomes the layer's. For LRGB: put a sharper L on a color image.</source>
+      <translation>Mantém a cor de baixo e usa a luminância desta camada: cada canal de a, acrescido de p, é escalado pelo mesmo fator, de modo que a luminância do pixel passa a ser a da camada. Para LRGB: colocar um L mais nítido sobre uma imagem colorida.</translation>
+    </message>
+    <message>
+      <source>Keeps the luminance below and takes this layer's color: the layer is scaled to the luminance of the image below. For coloring a mono image.</source>
+      <translation>Mantém a luminância de baixo e usa a cor desta camada: a camada é escalada para a luminância da imagem abaixo. Para colorir uma imagem mono.</translation>
+    </message>
+    <message>
+      <source>Blends by the brightness below: dark parts keep the image below, bright parts take the layer, with a smooth S-shaped switch at Center (c); Strength (k) sets how sharp the switch is. For putting short-exposure star cores over bloated ones.</source>
+      <translation>Mescla pelo brilho de baixo: as partes escuras mantêm a imagem abaixo e as claras recebem a camada, com uma transição suave em forma de S no Centro (c); Intensidade (k) define quão brusca ela é. Para colocar núcleos de estrelas de exposição curta sobre núcleos inchados.</translation>
+    </message>
+    <message>
+      <source>a = the image below this layer, s = this layer, each channel from 0 to 1. Y = luminance, ε = 0.000001, clip keeps the result between 0 and 1.</source>
+      <translation>a = a imagem abaixo desta camada, s = esta camada, cada canal de 0 a 1. Y = luminância, ε = 0.000001, clip mantém o resultado entre 0 e 1.</translation>
+    </message>
+    <message>
+      <source>Open the help page at this blend mode: its equation and what it does. While that page is open it follows the mode you pick.</source>
+      <translation>Abrir a página de ajuda neste modo de mesclagem: sua equação e o que ele faz. Enquanto essa página estiver aberta, ela acompanha o modo que você escolher.</translation>
+    </message>
+    <message>
+      <source>Hover a mode in the open list for its equation; ƒx opens the selected mode in the help page.</source>
+      <translation>Passe o mouse sobre um modo na lista aberta para ver sua equação; ƒx abre o modo selecionado na página de ajuda.</translation>
+    </message>
+    <message>
+      <source>Darkens more than Multiply: adds the two and subtracts 1. White in the layer changes nothing; anything below 0 clips to black.</source>
+      <translation>Escurece mais que Multiply: soma os dois e subtrai 1. O branco na camada não muda nada; tudo o que ficar abaixo de 0 é recortado para o preto.</translation>
+    </message>
+    <message>
+      <source>Color Burn for the layer's dark half, Color Dodge for its bright half: a strong contrast boost. A mid-gray layer changes nothing; clips quickly at both ends.</source>
+      <translation>Color Burn para a metade escura da camada e Color Dodge para a metade clara: um forte aumento de contraste. Uma camada cinza médio não muda nada; recorta rapidamente nos dois extremos.</translation>
+    </message>
+    <message>
+      <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
+      <translation>Soma o dobro da distância da camada ao cinza médio: valores da camada acima de 0.5 clareiam, abaixo de 0.5 escurecem e 0.5 não muda nada. Efeito forte; recorta nos dois extremos.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -57379,6 +58631,10 @@ Só na visualização; a camada mantém seu modo de mesclagem.</translation>
     <message>
       <source>Layer height as a percent of its original size (100% = unchanged).</source>
       <translation>Altura da camada como porcentagem do tamanho original (100% = inalterada).</translation>
+    </message>
+    <message>
+      <source>Hold Space in the preview to see the base image.</source>
+      <translation>Segure Espaço na visualização para ver a imagem base.</translation>
     </message>
   </context>
   <context>
@@ -62232,6 +63488,68 @@ Deixe vazio para nenhum filtro.</translation>
     <message>
       <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
       <translation>{0} mosaicos prontos, um por filtro ({1}) — {2}×{3}, todos na mesma tela</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Ver a montagem</translation>
+    </message>
+    <message>
+      <source>Shows each panel going into the mosaic on the map at the right as it
+is placed and blended, so you can watch the mosaic come together.
+Adds about half a second per panel. Off: the map shows the mosaic
+when it is finished.</source>
+      <translation>Mostra cada painel entrando no mosaico, no mapa à direita, à medida que
+é posicionado e mesclado, para você ver o mosaico tomar forma.
+Acrescenta cerca de meio segundo por painel. Desligado: o mapa mostra o mosaico
+quando estiver pronto.</translation>
+    </message>
+    <message>
+      <source>Building: panel {0} of {1} — {2}</source>
+      <translation>Montando: painel {0} de {1} — {2}</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Building…&lt;/b&gt;</source>
+      <translation>&lt;b&gt;Montando…&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Parar</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>Plate solve defeituoso: {0}. Ao montar, será oferecido resolvê-lo novamente.</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ Mal resolvido</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>seus termos de distorção deslocam pixels em até {0:.0f} px ({1:.0f}′ no céu), muito mais do que qualquer lente deforma um quadro</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>seus termos de distorção dobram o quadro: {0} de {1} pontos dentro dele não podem ser mapeados de volta</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>Estes painéis têm um plate solve defeituoso. Nem o posicionamento Exato nem o Rápido conseguem colocá-los no lugar certo:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>Plate solve defeituoso</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>Resolver novamente e montar</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>Faz o plate solve desses painéis novamente a partir das próprias estrelas e depois monta.</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>Não montado: o plate solve de um painel está defeituoso.</translation>
     </message>
   </context>
   <context>
@@ -69059,6 +70377,10 @@ cobrirem (o trabalho com o disco inteiro usa só o conjunto de 35 MB).</translat
       <source>Run the subtraction at full resolution for every filter, each with its own Q, and open the results as new images.</source>
       <translation>Executa a subtração em resolução total para todos os filtros, cada um com o seu Q, e abre os resultados como novas imagens.</translation>
     </message>
+    <message>
+      <source>Mouse wheel: zoom. Drag: pan.</source>
+      <translation>Roda do mouse: zoom. Arrastar: mover.</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69683,6 +71005,54 @@ Masters e quadros soltos nesta janela, ou adicionados com os lights, são separa
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Cada grupo precisa de pelo menos dois quadros compatíveis (mesmo filtro, exposição e tamanho). Clique em Adicionar Arquivos… ou Adicionar Pasta…, ou solte mais quadros nesta janela.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Os quadros são agrupados por filtro, exposição, tamanho e binning; cada grupo vira uma imagem. Sob cada grupo, marque o Dark e o Flat que ele usará. Ctrl+clique ou Shift+clique para selecionar várias linhas. Clique com o botão direito na seleção para definir à mão o filtro ou a exposição.</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>Quadros com filtro ou exposição definidos à mão: {0}. Os arquivos não são alterados.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>Valor definido à mão; o arquivo informa {0}.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>Valor definido à mão; o arquivo não informa a exposição.</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Definir filtro</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>Outro…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>Definir exposição</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>Usar o filtro e a exposição do arquivo</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>Filtro para os quadros selecionados:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>Exposição para os quadros selecionados, em segundos:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Pronto. Clique com o botão direito nos quadros para definir à mão o filtro ou a exposição.</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Clique com o botão direito nos quadros para definir à mão o filtro ou a exposição.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -69777,6 +71147,12 @@ Dica: se for um problema de licença, abra a aba Licenças / Ativação em Ferra
     <message>
       <source>The rc-astro program has not been set. Open Smart Tools &gt; RC-Astro Tools, click Browse… and select rc-astro (rc-astro.exe on Windows).</source>
       <translation>O programa rc-astro não foi definido. Abra Ferramentas inteligentes &gt; Ferramentas RC-Astro, clique em Procurar… e selecione o rc-astro (rc-astro.exe no Windows).</translation>
+    </message>
+    <message>
+      <source>Failed to apply the active mask:
+{0}</source>
+      <translation>Falha ao aplicar a máscara ativa:
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70722,6 +72098,18 @@ Não: a imagem vai para o StarNet como está.</translation>
       <source>Select rc-astro Executable</source>
       <translation>Selecionar Executável do rc-astro</translation>
     </message>
+    <message>
+      <source>Choose a tool:
+• SyQon Starless needs a SyQon model or SyQon's standalone program (both set up from its window).
+• StarNet needs the separate StarNet program.
+• CosmicClarity Dark Star uses SASpro's own AI models. It is also a mode of Cosmic Clarity.
+• StarXTerminator needs RC-Astro's rc-astro program, and opens RC-Astro Tools on its StarXTerminator tab.</source>
+      <translation>Escolha uma ferramenta:
+• O SyQon Starless precisa de um modelo SyQon ou do programa standalone da SyQon (ambos configurados na janela dele).
+• O StarNet precisa do programa StarNet separado.
+• O CosmicClarity Dark Star usa os próprios modelos de IA do SASpro. Ele também é um modo do Cosmic Clarity.
+• O StarXTerminator precisa do programa rc-astro da RC-Astro e abre as Ferramentas RC-Astro na aba StarXTerminator.</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -70991,6 +72379,14 @@ Execute a ferramenta SyQon interativa uma vez para instalá-lo.</translation>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>Largura da borda espelhada adicionada em cada lado, em pixels. Maior é mais lento.</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Usar os modelos do Cosmic Clarity 5 (AI5)</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Executa o Dark Star com os modelos do Cosmic Clarity 5. Requer a licença e os modelos AI5 neste computador. O AI5 define o próprio tamanho de tile, então Passo não é usado.</translation>
     </message>
   </context>
   <context>
@@ -75953,6 +77349,264 @@ O SSSC faz parte do SetiAstro Suite Pro &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>Remove definitivamente todas as soluções salvas para esta combinação de filtro e câmera.</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;O que é o SSSC?&lt;/h2&gt;
+&lt;p&gt;
+O SSSC (Spectrophotometric Standard Star Calibration) é a calibração de cor empírica de nova geração
+da SetiAstro, derivada diretamente do pipeline de calibração fotométrica
+usado internamente pela missão espacial Gaia (Riello et al. 2021). O mesmo arcabouço
+matemático que o Gaia usa para autocalibrar um bilhão de estrelas é aplicado aqui para calibrar
+a sua imagem &amp;mdash; usando os próprios espectros estelares XP do Gaia como padrão de referência.
+&lt;/p&gt;
+&lt;p&gt;
+As ferramentas de calibração tradicionais exigem uma &lt;b&gt;curva QE do sensor&lt;/b&gt; como entrada. O problema é
+que a maioria das curvas QE publicadas é material promocional &amp;mdash; medida em temperatura ambiente
+em um chip nu, muitas vezes representando uma amostra no melhor caso em vez de uma resposta
+verificada de forma independente para o seu lote específico de sensores. Elas nada sabem do seu revestimento AR, do seu
+trem óptico, da sua atmosfera ou da sua cadeia eletrônica. A curva que você aplica raramente é
+a curva que sua câmera realmente tem na prática.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;O SSSC abandona totalmente a curva QE.&lt;/b&gt; Em vez disso, ele resolve a verdadeira transmissão
+efetiva do sistema R(&amp;lambda;) diretamente a partir dos dados da sua imagem, usando os espectros
+estelares Gaia XP como referências de calibração. Sem suposições. Sem fichas técnicas. Apenas o seu sistema real,
+medido empiricamente a partir das estrelas do seu campo.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Como funciona?&lt;/h2&gt;
+&lt;p&gt;
+Para cada estrela calibradora, o Gaia mediu um espectro de fluxo contínuo de ~330&amp;ndash;1050&amp;nbsp;nm
+com resolução de ~2.5&amp;nbsp;nm. O SSSC integra esses espectros pelas curvas de transmissão dos seus filtros
+e resolve o R(&amp;lambda;) que melhor explica a diferença entre o que o Gaia
+prevê e o que sua câmera realmente mediu. A equação central é:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+medido&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; fluxo&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filtro&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+O R(&amp;lambda;) absorve tudo o que a ficha técnica não pode lhe dizer: a QE real do sensor na
+temperatura de operação, a transmissão de espelhos e lentes, o revestimento AR, o achatador de campo
+e a extinção atmosférica. As curvas de transmissão dos filtros continuam como entradas &amp;mdash;
+os fabricantes publicam medições interferométricas confiáveis delas.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Estágios de bootstrap&lt;/h2&gt;
+&lt;p&gt;
+A qualidade da solução melhora automaticamente à medida que mais estrelas calibradoras estão disponíveis.
+O SSSC seleciona o estágio mais alto que o seu campo suporta:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Estágio 1 (&amp;lt;50 estrelas):&lt;/span&gt;
+      Ganhos escalares por canal k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Equivale ao SPCC escalar tradicional &amp;mdash; uma única correção de balanço
+      de branco por canal. Sempre é executado como base.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Estágio 2 (50&amp;ndash;200 estrelas):&lt;/span&gt;
+      Ganho dependente da cor dentro de cada banda, ajustado como inclinação, afim ou quadrático
+      conforme o que melhor descreve seus dados. Captura a dependência dominante do comprimento de onda
+      dentro de cada banda passante do filtro. Comparável ao ajuste polinomial do SPCC do SASpro,
+      que já supera a qualidade do SPCC escalar tradicional na maioria dos campos estelares
+      normais &amp;mdash; e o SSSC consegue isso sem nenhuma suposição de curva QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Estágio 3 (200+ estrelas, amplitude B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Forma completa de R(&amp;lambda;) resolvida por canal em pontos de controle lineares por partes, por um ajuste exato de mínimos quadrados. Estrelas azuis quentes restringem a borda azul de cada filtro; estrelas vermelhas frias restringem a borda vermelha. A solução de cada execução é salva no histórico da sessão, que o Estágio 4 de várias noites vai combinar.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Estágio 4 (futuro &amp;mdash; várias noites):&lt;/span&gt;
+      Descorrelação atmosfera/hardware. Ao fotografar ao longo de várias noites em diferentes
+      massas de ar, o R(&amp;lambda;) se separa em um componente estável de hardware e um componente
+      atmosférico variável. Depois de convergida, a sua curva QE medida empiricamente fica fixada
+      permanentemente &amp;mdash; a calibração volta à velocidade do Estágio 2 com a precisão
+      do Estágio 3+, usando a sua curva real em vez de um palpite do fabricante.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;O que o SSSC pode fazer hoje com os espectros XP do Gaia?&lt;/h2&gt;
+&lt;p&gt;
+A biblioteca espectral Gaia DR4 do SASpro contém espectros XP calibrados em fluxo de cerca de
+155 milhões de estrelas, de G&amp;nbsp;4 a G&amp;nbsp;17. Uma biblioteca instalada antes a partir do DR3
+contém cerca de 34 milhões, até G&amp;nbsp;15; em uma imagem típica de campo amplo
+(FOV de 0.5&amp;ndash;2&amp;deg;) isso já rende 200&amp;ndash;600 estrelas calibradoras,
+confortavelmente no território do Estágio 3 para a maioria dos campos.
+&lt;/p&gt;
+&lt;p&gt;
+Em testes com dados reais, as cores estelares do SSSC coincidem com um padrão espectrofotométrico completo com diferença de 1&amp;ndash;2&amp;nbsp;%, sem nenhuma curva QE. O RMS residual de cada estágio executado aparece no painel em cascata de Qualidade da Calibração em cada execução.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Dica: execute o SSSC em imagens do mesmo equipamento ao longo de várias noites. O R(&amp;lambda;) de cada execução é salvo no histórico da sessão, pronto para o Estágio 4 de várias noites. O campo de rótulo Câmera&amp;nbsp;/&amp;nbsp;Equipamento separa o histórico por sensor, para que as soluções não se misturem entre trens de imagem diferentes.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;O que muda com o Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Uma biblioteca DR4 vai duas magnitudes mais fundo que o DR3, com cerca de
+&lt;b&gt;4.5 vezes mais espectros&lt;/b&gt;. Na maioria dos campos isso significa:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Campos que com o DR3 chegavam só ao Estágio 2 devem chegar ao Estágio 3&lt;/li&gt;
+  &lt;li&gt;O Estágio 3 com 16+ pontos de controle fica mais bem restringido&lt;/li&gt;
+  &lt;li&gt;A descorrelação atmosférica do Estágio 4 (ainda por vir) ganha estrelas suficientes por
+      sessão para resolver o componente de R(&amp;lambda;) dependente da massa de ar&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+O objetivo final do Estágio 4: quando o R(&amp;lambda;) do seu hardware tiver convergido a partir de dados
+de várias noites, ele é salvo permanentemente no cache de sessão. Cada execução de calibração
+subsequente carrega essa curva como entrada conhecida &amp;mdash; sem necessidade de solver, velocidade do Estágio 2,
+precisão empiricamente correta. A curva também se mantém sozinha: oxidação do espelho,
+envelhecimento do sensor e trocas de filtro aparecem como deriva em R(&amp;lambda;) e disparam uma atualização.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Referências&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; o pipeline de calibração que o SSSC reproduz&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+O SSSC faz parte do SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -76220,6 +77874,10 @@ Croma (Lab): ajusta a intensidade perceptual da cor — menos desvio de matiz.</
     <message>
       <source>Drag the yellow line on the preview to compare before and after. Wheel zooms, drag pans, double-click fits.</source>
       <translation>Arraste a linha amarela na visualização para comparar antes e depois. A roda do mouse dá zoom, arrastar desloca, clique duplo ajusta.</translation>
+    </message>
+    <message>
+      <source>This image is mono, so it has no color to adjust. SatChroma works on color (RGB) images.</source>
+      <translation>Esta imagem é mono, então não tem cor para ajustar. SatChroma funciona em imagens coloridas (RGB).</translation>
     </message>
   </context>
   <context>
@@ -76808,6 +78466,10 @@ Já existiam:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>Eles estão no menu Scripts, em Samples.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -78001,6 +79663,14 @@ Obrigado por fazer parte desta jornada. Céus limpos.</translation>
       <source>Stop this reminder for good. Help &gt; Welcome and Setup still has every step.</source>
       <translation>Parar este lembrete de vez. Ajuda &gt; Boas-vindas e Configuração continua tendo todas as etapas.</translation>
     </message>
+    <message>
+      <source>Ready to switch to your graphics card</source>
+      <translation>Pronto para passar para sua placa de vídeo</translation>
+    </message>
+    <message>
+      <source>Restart SASpro. The CPU version of PyTorch is removed as SASpro starts, then the GPU version (about 2.5 GB) installs in the background.</source>
+      <translation>Reinicie o SASpro. A versão CPU do PyTorch é removida quando o SASpro inicia e depois a versão GPU (cerca de 2.5 GB) é instalada em segundo plano.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutCanvas</name>
@@ -78091,6 +79761,10 @@ Obrigado por fazer parte desta jornada. Céus limpos.</translation>
     <message>
       <source>Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut</source>
       <translation>Dica: arraste para cá um botão da barra de ferramentas ou a alça de uma janela de ferramenta para criar um atalho na área de trabalho</translation>
+    </message>
+    <message>
+      <source>Paste from Clipboard</source>
+      <translation>Colar da área de transferência</translation>
     </message>
   </context>
   <context>
@@ -84842,6 +86516,54 @@ Os arquivos de luz originais são excluídos, e as cópias calibradas do SASpro 
       <source>These files could not be read:</source>
       <translation>Não foi possível ler estes arquivos:</translation>
     </message>
+    <message>
+      <source>Loading the Moon reference maps</source>
+      <translation>Carregando os mapas de referência da Lua</translation>
+    </message>
+    <message>
+      <source>Downloading the Moon reference maps</source>
+      <translation>Baixando os mapas de referência da Lua</translation>
+    </message>
+    <message>
+      <source>at the anchor's scale it would be too large, or it shows nothing</source>
+      <translation>na escala da âncora ficaria grande demais, ou não mostra nada</translation>
+    </message>
+    <message>
+      <source>Measuring seams</source>
+      <translation>Medindo emendas</translation>
+    </message>
+    <message>
+      <source>Reprojecting tiles</source>
+      <translation>Reprojetando blocos</translation>
+    </message>
+    <message>
+      <source>The Moon reference maps could not be loaded ({0}), so the tiles were matched by their overlaps alone.</source>
+      <translation>Não foi possível carregar os mapas de referência da Lua ({0}), então os blocos foram correspondidos apenas pelas sobreposições.</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver</source>
+      <translation>Resolvendo blocos com o Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Solving tiles with the Lunar Solver (second try)</source>
+      <translation>Resolvendo blocos com o Lunar Solver (segunda tentativa)</translation>
+    </message>
+    <message>
+      <source>The Lunar Solver could not solve any tile, so the tiles were matched by their overlaps alone.</source>
+      <translation>O Lunar Solver não conseguiu resolver nenhum bloco, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
+    </message>
+    <message>
+      <source>Fitting unsolved tiles by their overlap</source>
+      <translation>Ajustando blocos não resolvidos pela sobreposição</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be lunar-solved and fitted, so the tiles were matched by their overlaps alone.</source>
+      <translation>Menos de dois blocos puderam ser resolvidos e ajustados pela resolução lunar, então os blocos foram correspondidos apenas pelas sobreposições.</translation>
+    </message>
+    <message>
+      <source>no reliable overlap with a fitted tile</source>
+      <translation>nenhuma sobreposição confiável com um bloco ajustado</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -85296,6 +87018,78 @@ Isso geralmente significa sobreposição insuficiente ou estrutura insuficiente 
     <message>
       <source>Keep This Mosaic</source>
       <translation>Manter este mosaico</translation>
+    </message>
+    <message>
+      <source>Built from the overlaps</source>
+      <translation>Montado a partir das sobreposições</translation>
+    </message>
+    <message>
+      <source>Some tiles are turned</source>
+      <translation>Alguns blocos estão girados</translation>
+    </message>
+    <message>
+      <source>Fewer than two tiles could be placed together, so no mosaic was produced.</source>
+      <translation>Menos de dois blocos puderam ser posicionados juntos, então nenhum mosaico foi gerado.</translation>
+    </message>
+    <message>
+      <source>These tiles are turned against the anchor (the first ticked tile). With Solve rotation off they could only be pasted unturned, which would be wrong, so they were left out:
+
+{0}</source>
+      <translation>Estes blocos estão girados em relação à âncora (o primeiro bloco marcado). Com Resolver rotação desativado, eles só poderiam ser colados sem girar, o que estaria errado, então ficaram de fora:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again in a new view.</source>
+      <translation>Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente em uma nova visualização.</translation>
+    </message>
+    <message>
+      <source>Turns on Solve rotation, which places turned tiles, then builds the mosaic again.</source>
+      <translation>Ativa Resolver rotação, que posiciona blocos girados, e depois monta o mosaico novamente.</translation>
+    </message>
+    <message>
+      <source>Turn On Solve Rotation and Rebuild</source>
+      <translation>Ativar Resolver rotação e remontar</translation>
+    </message>
+    <message>
+      <source>Watch it build</source>
+      <translation>Ver a montagem</translation>
+    </message>
+    <message>
+      <source>Shows each tile going into the mosaic in the Tile layout panel as it is blended, so you can watch the mosaic come together. Adds about half a second per tile. Off: the panel shows the tile layout when the mosaic is finished.</source>
+      <translation>Mostra cada bloco entrando no mosaico no painel Disposição dos blocos à medida que é mesclado, para você ver o mosaico tomar forma. Acrescenta cerca de meio segundo por bloco. Desligado: o painel mostra a disposição dos blocos quando o mosaico estiver pronto.</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit (Lunar Solver)</source>
+      <translation>Resolução lunar e ajuste (Lunar Solver)</translation>
+    </message>
+    <message>
+      <source>Moon only. Works like plate solving in Mosaic Master: the Lunar Solver solves each tile against the Moon's own surface, the tiles are fitted together from their solutions, and the overlaps then fine-tune the seams. Tiles that are rotated, mirrored, at another scale, from another night, or that overlap no other tile still fit in the right place. A tile the Lunar Solver can't solve is fitted to a solved one by its overlap. Solving takes about 15 seconds per tile when the file has no capture time; with one, the Lunar Solver's observing site is used too. A lunar solution already saved with an image is reused.</source>
+      <translation>Somente para a Lua. Funciona como o plate solve no Mosaic Master: o Lunar Solver resolve cada bloco em relação à própria superfície da Lua, os blocos são ajustados entre si a partir das suas soluções e, depois, as sobreposições refinam as emendas. Blocos girados, espelhados, em outra escala, de outra noite ou que não se sobrepõem a nenhum outro ainda assim são ajustados no lugar certo. Um bloco que o Lunar Solver não consegue resolver é ajustado a um bloco resolvido pela sua sobreposição. A resolução leva cerca de 15 segundos por bloco quando o arquivo não tem horário de captura; com ele, o local de observação do Lunar Solver também é usado. Uma solução lunar já salva com uma imagem é reutilizada.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened. Lunar-solved: {0}; fitted by their overlap: {1}.</source>
+      <translation>Mosaico aberto. Resolvidos pela resolução lunar: {0}; ajustados pela sobreposição: {1}.</translation>
+    </message>
+    <message>
+      <source>Mosaic opened: all {0} tiles lunar-solved and fitted.</source>
+      <translation>Mosaico aberto: todos os {0} blocos resolvidos e ajustados pela resolução lunar.</translation>
+    </message>
+    <message>
+      <source>Some tiles could not be fitted</source>
+      <translation>Alguns blocos não puderam ser ajustados</translation>
+    </message>
+    <message>
+      <source>These tiles could not be fitted by the lunar solve, and no overlap tied them to a fitted tile, so they were left out of the mosaic:
+
+{0}</source>
+      <translation>Estes blocos não puderam ser ajustados pela resolução lunar, e nenhuma sobreposição os ligava a um bloco ajustado, então ficaram fora do mosaico:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Lunar solve and fit is turned off: it could not fit these tiles.</source>
+      <translation>Resolução lunar e ajuste é desativado: não conseguiu ajustar estes blocos.</translation>
     </message>
   </context>
   <context>
@@ -87331,6 +89125,14 @@ Não disponível para o AxiomV3 (esse modelo normaliza cada tile sozinho).</tran
       <source>While a tool runs, show a small console at the lower right of the window with what it is doing and the values it calculated, and hide it when the tool finishes. While this panel is open, the lines appear here instead. After an error the console stays open until you close it.</source>
       <translation>Enquanto uma ferramenta é executada, mostra um pequeno console no canto inferior direito da janela com o que ela está fazendo e os valores que calculou, e o oculta quando a ferramenta termina. Enquanto este painel estiver aberto, as linhas aparecem aqui. Após um erro, o console permanece aberto até você fechá-lo.</translation>
     </message>
+    <message>
+      <source>Program output</source>
+      <translation>Saída do programa</translation>
+    </message>
+    <message>
+      <source>Everything SASpro prints while it works: progress, values it measured, warnings. Untick it to see only the messages tools post when they run, as the Console / Status panel showed them.</source>
+      <translation>Tudo o que o SASpro imprime enquanto trabalha: progresso, valores medidos, avisos. Desmarque para ver apenas as mensagens que as ferramentas publicam ao serem executadas, como o painel Console / Status as mostrava.</translation>
+    </message>
   </context>
   <context>
     <name>TableStatsPanel</name>
@@ -87564,6 +89366,10 @@ Nada é cortado; o branco continua branco.</translation>
       <source>Fit the whole image in the preview</source>
       <translation>Ajustar a imagem inteira na pré-visualização</translation>
     </message>
+    <message>
+      <source>Drag to pan. Use the mouse wheel to zoom.</source>
+      <translation>Arraste para deslocar. Use a roda do mouse para dar zoom.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -87736,6 +89542,10 @@ Nada é cortado; o branco continua branco.</translation>
     <message>
       <source>tile {0}</source>
       <translation>bloco {0}</translation>
+    </message>
+    <message>
+      <source>Building — tile {0} of {1}: {2}</source>
+      <translation>Montando — bloco {0} de {1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -89159,6 +90969,10 @@ Maior -&gt; mais profundo e mais lento; acima de 5 raramente ajuda. Padrão: 2.<
       <source>Run WaveScale Dark Enhancer on the whole image in the background and show the result above. Apply to Document becomes available once a preview exists.</source>
       <translation>Executa o WaveScale Dark Enhancer na imagem inteira em segundo plano e mostra o resultado acima. Aplicar ao documento fica disponível quando existe uma visualização.</translation>
     </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Arraste para deslocar; roda do mouse para dar zoom.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRDialogPro</name>
@@ -89345,6 +91159,10 @@ Maior -&gt; estrutura de escala maior realçada. Padrão: 5.</translation>
     <message>
       <source>Write the preview, at the current Amount, to the image as one undoable step and close. Click Preview first.</source>
       <translation>Grava a visualização, com a Quantidade atual, na imagem como uma etapa que pode ser desfeita e fecha. Clique em Visualização primeiro.</translation>
+    </message>
+    <message>
+      <source>Drag to pan; mouse wheel to zoom.</source>
+      <translation>Arraste para deslocar; roda do mouse para dar zoom.</translation>
     </message>
   </context>
   <context>
@@ -92215,6 +94033,90 @@ V1: Original correction model.</source>
       <translation>V2: pesos atualizados, qualidade de correção melhorada (recomendado).
 V1: modelo de correção original.</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Modelo de IA:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Manter intactas as pontas distantes e fracas dos spikes de difração</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Opção de denoise:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Limite fino / grosso (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Também abrir o mapa de poeira como nova imagem</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (nitidez), denoise (redução de ruído), both (nitidez e depois denoise), superres (Super Resolução: amplia de 2x a 4x) ou dust (o Removedor de poeira e donuts, somente Cosmic Clarity 5). Só as configurações do modo escolhido são mostradas.</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 é o Cosmic Clarity gratuito. AI5 é o Cosmic Clarity 5; ele precisa da licença e dos modelos no computador em que o atalho for executado.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: onde um spike de difração é fraco demais para receber nitidez, ele mantém a largura que tinha, de modo que spikes longos continuam retos até as pontas.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: ruído comum. banding: apenas o banding ao longo de linhas ou colunas inteiras. freq: ruído fino e grosso em quantidades separadas. walking: walking noise, e também o ruído comum. Uma opção é executada por vez.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>Luminância fina (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>Luminância grossa (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>Cor fina (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>Cor grossa (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>Grosso só abaixo da SNR (0 = em toda parte):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>Intensidade da correção de poeira (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>Quanto da poeira encontrada é corrigida: 1 = toda.</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>Correção de poeira:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: a imagem é dividida por um flat de poeira feito a partir do que foi encontrado, como faz um flat real. subtract: a luz que falta é devolvida como uma quantidade suave.</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>Grão da super-resolução (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>Grão fino novo para a imagem ampliada, ajustado ao próprio ruído da imagem: 0 = nenhum, 1 = tanto quanto uma imagem feita nesta escala teria. Ele é adicionado, não recuperado.</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -92600,6 +94502,20 @@ O primeiro item marcado se torna o HDU primário.</translation>
     <message>
       <source>[{0}] Frame {1}/{2}</source>
       <translation>[{0}] Frame {1}/{2}</translation>
+    </message>
+    <message>
+      <source>Writing with {0}</source>
+      <translation>Gravando com {0}</translation>
+    </message>
+    <message>
+      <source>Could not open video file for writing:
+{0}
+
+Tip: install FFmpeg or `pip install imageio[ffmpeg]`.</source>
+      <translation>Não foi possível abrir o arquivo de vídeo para gravação:
+{0}
+
+Dica: instale o FFmpeg ou `pip install imageio[ffmpeg]`.</translation>
     </message>
   </context>
   <context>
@@ -93162,6 +95078,14 @@ Você pode tentar novamente — os arquivos já baixados serão ignorados.</tran
     <message>
       <source>How this layer combines with the layers below it. Screen suits stars; Overlay or Soft Light suit a mid layer. Opacity below fades the result back toward the layers underneath.</source>
       <translation>Como esta camada se combina com as camadas abaixo dela. Screen serve para estrelas; Overlay ou Soft Light servem para uma camada intermediária. A Opacidade abaixo esmaece o resultado de volta em direção às camadas de baixo.</translation>
+    </message>
+    <message>
+      <source>Stabilize star cores (reduce flicker)</source>
+      <translation>Estabilizar núcleos das estrelas (reduzir cintilação)</translation>
+    </message>
+    <message>
+      <source>Softens star cores slightly and renders them at 2× then area-downsamples. Cuts the frame-to-frame scintillation from bilinear resampling of sub-pixel stars. Slightly softer stars; untick for sharper stars that flicker more.</source>
+      <translation>Suaviza levemente os núcleos das estrelas, renderiza-as em 2× e depois reduz por média de área. Diminui a cintilação de um quadro para outro causada pela reamostragem bilinear de estrelas menores que um pixel. Estrelas um pouco mais suaves; desmarque para estrelas mais nítidas que cintilam mais.</translation>
     </message>
   </context>
   <context>
@@ -94411,6 +96335,14 @@ O RC-Astro aceita um conjunto ou o outro, não ambos.</translation>
       <source>Delete this layer's file to free disk space. You can rebuild it at any time.</source>
       <translation>Exclui o arquivo desta camada para liberar espaço em disco. Você pode gerá-la de novo a qualquer momento.</translation>
     </message>
+    <message>
+      <source>⚠  Rebuilt, but the old layer file is still in use, so blind solves keep using it for now. Close any other SASpro window, or restart SASpro, to switch to the new one.</source>
+      <translation>⚠  Gerada novamente, mas o arquivo antigo da camada ainda está em uso, então as soluções cegas continuam usando-o por enquanto. Feche qualquer outra janela do SASpro, ou reinicie o SASpro, para passar ao novo.</translation>
+    </message>
+    <message>
+      <source>⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. Rebuild this layer to use it.</source>
+      <translation>⚠  Gerada a partir do Gaia {0}; o catálogo instalado agora é o Gaia {1}. Gere esta camada novamente para usá-lo.</translation>
+    </message>
   </context>
   <context>
     <name>_RGBAlignPresetDialog</name>
@@ -94802,6 +96734,10 @@ mas aumentam o tempo de processamento.</translation>
     <message>
       <source>How much neighboring tiles overlap, as a fraction of the tile (0.20 = 20%). Higher = fewer seams, slower. Default 0.20.</source>
       <translation>Quanto os tiles vizinhos se sobrepõem, como fração do tile (0.20 = 20%). Maior = menos emendas, mais lento. Padrão 0.20.</translation>
+    </message>
+    <message>
+      <source>The active image mask protects pixels in both the starless result and the optional stars-only output. Input values outside [0, 1] are clipped before processing.</source>
+      <translation>A máscara ativa da imagem protege os pixels tanto no resultado sem estrelas quanto na imagem opcional apenas de estrelas. Valores de entrada fora de [0, 1] são cortados antes do processamento.</translation>
     </message>
   </context>
   <context>
@@ -96450,6 +98386,10 @@ Cancelar e fechar? (Pode levar um momento para terminar o bloco atual.)</transla
     <message>
       <source>Cancels the run (it may take a moment to finish the current tile) and closes. This run's result is lost.</source>
       <translation>Cancela a execução (pode levar um momento para terminar o bloco atual) e fecha. O resultado desta execução é perdido.</translation>
+    </message>
+    <message>
+      <source>Complete. The active mask was not applied: SyQon Studio returned a different image size.</source>
+      <translation>Concluído. A máscara ativa não foi aplicada: o SyQon Studio retornou uma imagem de tamanho diferente.</translation>
     </message>
   </context>
   <context>
@@ -103627,6 +105567,1241 @@ Comprime a escala excessivamente clara para proteger os realces.</translation>
 Drop directly on an image to apply them headlessly.</source>
       <translation>Arraste para a área de trabalho para criar um atalho de Recombinar Luminância com estas configurações exatas, incluindo a origem da luminância.
 Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HaloBlasterMode</name>
+    <message>
+      <source>Live preview</source>
+      <translation>Visualização ao vivo</translation>
+    </message>
+    <message>
+      <source>Show the correction in the preview.</source>
+      <translation>Mostra a correção na visualização.</translation>
+    </message>
+    <message>
+      <source>Hide ellipse</source>
+      <translation>Ocultar elipse</translation>
+    </message>
+    <message>
+      <source>Hide the ellipse and its handles to see the result unobstructed.</source>
+      <translation>Oculta a elipse e suas alças para ver o resultado sem obstruções.</translation>
+    </message>
+    <message>
+      <source>Clear marking</source>
+      <translation>Limpar marcação</translation>
+    </message>
+    <message>
+      <source>Remove the ellipse so a new halo can be marked.</source>
+      <translation>Remove a elipse para que um novo halo possa ser marcado.</translation>
+    </message>
+    <message>
+      <source>Halo</source>
+      <translation>Halo</translation>
+    </message>
+    <message>
+      <source>Angle:</source>
+      <translation>Ângulo:</translation>
+    </message>
+    <message>
+      <source>Rotation of the ellipse, in degrees, clockwise on screen.</source>
+      <translation>Rotação da elipse, em graus, no sentido horário na tela.</translation>
+    </message>
+    <message>
+      <source>Circle</source>
+      <translation>Círculo</translation>
+    </message>
+    <message>
+      <source>Keep the marking circular.</source>
+      <translation>Mantém a marcação circular.</translation>
+    </message>
+    <message>
+      <source>Auto fit</source>
+      <translation>Ajuste automático</translation>
+    </message>
+    <message>
+      <source>Measure the halo under a rough marking and set the rest: ellipse, star position and size, feathering, strength and midtones. Nearby stars and nebulosity are rejected rather than fitted. Anything that cannot be measured confidently is left alone and explained under Messages.</source>
+      <translation>Mede o halo sob uma marcação aproximada e define o resto: elipse, posição e tamanho da estrela, suavização, intensidade e meios-tons. Estrelas próximas e nebulosidade são rejeitadas em vez de ajustadas. O que não puder ser medido com confiança fica como está e é explicado no painel Mensagens.</translation>
+    </message>
+    <message>
+      <source>Radial profile</source>
+      <translation>Perfil radial</translation>
+    </message>
+    <message>
+      <source>Mark a halo on the preview to measure it.</source>
+      <translation>Marque um halo na visualização para medi-lo.</translation>
+    </message>
+    <message>
+      <source>Measure to (x ellipse):</source>
+      <translation>Medir até (× elipse):</translation>
+    </message>
+    <message>
+      <source>How far out the halo is measured, as a multiple of the ellipse - and how far the correction can reach. The background comes from the outer band, so raise it when a corrected halo keeps a faint outer ring: that ring is halo tail being counted as background.</source>
+      <translation>Até onde o halo é medido, como múltiplo da elipse - e até onde a correção pode chegar. O fundo vem da faixa externa, então aumente-o quando um halo corrigido mantiver um anel externo tênue: esse anel é cauda do halo sendo contada como fundo.</translation>
+    </message>
+    <message>
+      <source>Fit model</source>
+      <translation>Ajustar modelo</translation>
+    </message>
+    <message>
+      <source>Fit a smooth curve to the measurement instead of subtracting it point by point. It cannot leave an edge, it repairs a halo marked too tightly for its own tail, and it passes under a star spike rather than following it.
+
+On the plot, white is measured and green is what will be subtracted.</source>
+      <translation>Ajusta uma curva suave à medição em vez de subtraí-la ponto a ponto. Ela não pode deixar uma borda, corrige um halo marcado justo demais para a própria cauda e passa por baixo de um spike de difração em vez de segui-lo.
+
+No gráfico, branco é o medido e verde é o que será subtraído.</translation>
+    </message>
+    <message>
+      <source>Sharp rim</source>
+      <translation>Borda nítida</translation>
+    </message>
+    <message>
+      <source>Let the fitted curve follow a hard outer edge instead of rounding it off. Tick it when a corrected halo keeps a thin dark ring at its own boundary, with a faint bright rim just inside - the pair no Strength setting removes.
+
+The edge has to be measurably sharper than the curve can already draw, or this changes nothing at all. The caption under the plot says whether it did.
+
+Needs Fit model.</source>
+      <translation>Permite que a curva ajustada siga uma borda externa dura em vez de arredondá-la. Marque quando um halo corrigido mantiver um anel escuro fino no próprio limite, com uma borda clara tênue logo por dentro - o par que nenhum valor de Intensidade remove.
+
+A borda precisa ser mensuravelmente mais nítida do que a curva já consegue desenhar, ou isto não muda absolutamente nada. O texto sob o gráfico indica qual é o caso.
+
+Requer Ajustar modelo ativado.</translation>
+    </message>
+    <message>
+      <source>Follow rim (azimuthal)</source>
+      <translation>Seguir borda (azimutal)</translation>
+    </message>
+    <message>
+      <source>Let the correction vary around the halo as well as outward. Use it when a corrected ring comes out uneven - brighter arcs on one side, or a polygonal outline from the optics. On an even halo it only adds noise, which is why it is off by default.</source>
+      <translation>Permite que a correção varie ao redor do halo, e não só para fora. Use quando um anel corrigido ficar irregular - arcos mais claros de um lado ou um contorno poligonal causado pela óptica. Em um halo uniforme só adiciona ruído, por isso vem desativado por padrão.</translation>
+    </message>
+    <message>
+      <source>Mask</source>
+      <translation>Máscara</translation>
+    </message>
+    <message>
+      <source>Feathering (sigma):</source>
+      <translation>Suavização (sigma):</translation>
+    </message>
+    <message>
+      <source>How softly the mask edge fades, in pixels. A halo has no hard edge, so the mask should not either - a few percent of the halo radius usually disappears into the background.</source>
+      <translation>Quão suavemente a borda da máscara esmaece, em pixels. Um halo não tem borda dura, então a máscara também não deve ter - uma pequena porcentagem do raio do halo costuma desaparecer no fundo.</translation>
+    </message>
+    <message>
+      <source>Show mask</source>
+      <translation>Mostrar máscara</translation>
+    </message>
+    <message>
+      <source>Block the image where the mask is solid and fade it back in through the feathered edge, so the falloff can be judged against the halo underneath.</source>
+      <translation>Bloqueia a imagem onde a máscara é sólida e a faz reaparecer gradualmente pela borda suavizada, para que a transição possa ser avaliada contra o halo por baixo.</translation>
+    </message>
+    <message>
+      <source>Profile mask</source>
+      <translation>Máscara de perfil</translation>
+    </message>
+    <message>
+      <source>Shape the mask from the measured profile instead of the ellipse, so an annular or wavy halo is blended the way it really falls off.
+
+The midtones balance then sets headroom rather than strength: raise it until the green curve stops flattening against the top of the plot.</source>
+      <translation>Molda a máscara a partir do perfil medido em vez da elipse, para que um halo anular ou ondulado seja mesclado do jeito que ele realmente decai.
+
+O equilíbrio dos meios-tons passa então a definir a margem em vez da intensidade: aumente-o até que a curva verde pare de se achatar contra o topo do gráfico.</translation>
+    </message>
+    <message>
+      <source>Star protection</source>
+      <translation>Proteção da estrela</translation>
+    </message>
+    <message>
+      <source>Model the star</source>
+      <translation>Modelar a estrela</translation>
+    </message>
+    <message>
+      <source>Fit the star at the marker and take it out of the measurement.</source>
+      <translation>Ajusta a estrela no marcador e a retira da medição.</translation>
+    </message>
+    <message>
+      <source>Protect the star</source>
+      <translation>Proteger a estrela</translation>
+    </message>
+    <message>
+      <source>Leave a circular hole at the star marker, so the star is not darkened along with its halo.</source>
+      <translation>Deixa um furo circular no marcador da estrela, para que a estrela não seja escurecida junto com seu halo.</translation>
+    </message>
+    <message>
+      <source>Radius:</source>
+      <translation>Raio:</translation>
+    </message>
+    <message>
+      <source>How much of the star to keep, in pixels - the amber circle. With Model the star on, the star's own glow is mostly kept inside it and mostly removed outside it, rolled off smoothly so the star keeps its shape - a smaller radius leaves a smaller star. It is also the smallest radius the fitted star model reaches. With Protect the star on, nothing is subtracted inside it at all.
+
+Auto fit sets it from the star's footprint.</source>
+      <translation>Quanto da estrela manter, em pixels - o círculo âmbar. Com Modelar a estrela ativado, o brilho próprio da estrela é mantido em grande parte dentro dele e removido em grande parte fora dele, com uma transição suave para que a estrela mantenha sua forma - um raio menor deixa uma estrela menor. Também é o alcance mínimo do modelo de estrela ajustado. Com Proteger a estrela ativado, nada é subtraído dentro dele.
+
+Ajuste automático o define a partir da extensão da estrela.</translation>
+    </message>
+    <message>
+      <source>Feathering:</source>
+      <translation>Suavização:</translation>
+    </message>
+    <message>
+      <source>How softly the protected circle fades in, in pixels. 0 gives a hard circle.</source>
+      <translation>Quão suavemente o círculo protegido esmaece, em pixels. 0 dá um círculo de borda dura.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Centralizar</translation>
+    </message>
+    <message>
+      <source>Put the star back at the center of the ellipse.</source>
+      <translation>Coloca a estrela de volta no centro da elipse.</translation>
+    </message>
+    <message>
+      <source>Correction</source>
+      <translation>Correção</translation>
+    </message>
+    <message>
+      <source>Subtract model</source>
+      <translation>Subtrair modelo</translation>
+    </message>
+    <message>
+      <source>Take away the halo's own brightness instead of darkening through a mask. Nebulosity inside keeps its brightness, the star keeps its flux, and sky beyond the model is untouched, so it cannot leave a ring.
+
+Unticked, the midtones blend is used.</source>
+      <translation>Remove o brilho próprio do halo em vez de escurecer através de uma máscara. A nebulosidade interna mantém seu brilho, a estrela mantém seu fluxo e o céu além do modelo fica intocado, então não pode gerar anéis.
+
+Desmarcado, é usada a mesclagem de meios-tons.</translation>
+    </message>
+    <message>
+      <source>Strength:</source>
+      <translation>Intensidade:</translation>
+    </message>
+    <message>
+      <source>Fraction of the measured halo to subtract; 1.0 removes all of it. If 1.0 looks wrong the measurement is wrong, and the plot will show it. Lower it when the model overestimates the halo; push a little past 1 when a faint outer ring is left.</source>
+      <translation>Fração do halo medido a subtrair; 1.0 remove tudo. Se 1.0 parecer errado, a medição está errada, e o gráfico vai mostrar isso. Reduza-o quando o modelo exagerar; leve-o um pouco acima de 1 quando sobrar um anel externo tênue.</translation>
+    </message>
+    <message>
+      <source>Tail:</source>
+      <translation>Cauda:</translation>
+    </message>
+    <message>
+      <source>How much of the halo's faint outer tail to remove. 1 removes the whole measured model; lower values leave the soft glow the halo sits in - outside the ellipse and, at the same level, under it - while the halo's body still comes off.
+
+Lower it when the correction darkens a wide circle around the halo, or leaves a dark band just outside it.</source>
+      <translation>Quanto da cauda externa tênue do halo remover. 1 remove todo o modelo medido; valores menores deixam o brilho suave sobre o qual o halo está - fora da elipse e, no mesmo nível, sob ela - enquanto o corpo do halo continua sendo removido.
+
+Reduza-o quando a correção escurecer um círculo largo ao redor do halo ou deixar uma faixa escura logo fora dele.</translation>
+    </message>
+    <message>
+      <source>Reduce texture</source>
+      <translation>Reduzir textura</translation>
+    </message>
+    <message>
+      <source>After the model is subtracted, smooth the mottled structure left inside the halo - the ghost's own rim and blotches, which a smooth model cannot remove - down to the texture of the background annulus.
+
+Details of 4 to 32 pixels are reduced; the pixel-scale noise grain and every star are left as they are. Real nebulosity of that size inside the halo is reduced with it, so leave this off where the halo sits on structure you want to keep.</source>
+      <translation>Depois que o modelo é subtraído, suaviza a estrutura irregular que fica dentro do halo - a própria borda e as manchas do reflexo fantasma, que um modelo suave não consegue remover - até a textura do anel de fundo.
+
+Detalhes de 4 a 32 pixels são reduzidos; o grão de ruído na escala de pixel e todas as estrelas ficam como estão. Nebulosidade real desse tamanho dentro do halo é reduzida junto, então deixe isto desligado onde o halo estiver sobre estruturas que você quer manter.</translation>
+    </message>
+    <message>
+      <source>Texture:</source>
+      <translation>Textura:</translation>
+    </message>
+    <message>
+      <source>How far to bring the halo's texture toward the background annulus's. 1 matches it; 0 leaves the texture as the subtraction left it. The reduction never goes below the annulus's own texture.</source>
+      <translation>Quanto aproximar a textura do halo da textura do anel de fundo. 1 a iguala; 0 deixa a textura como a subtração a deixou. A redução nunca fica abaixo da própria textura do anel.</translation>
+    </message>
+    <message>
+      <source>Midtones:</source>
+      <translation>Meios-tons:</translation>
+    </message>
+    <message>
+      <source>How hard the halo is darkened through the mask. 0.5 changes nothing, higher darkens.</source>
+      <translation>Quão forte o halo é escurecido através da máscara. 0.5 não muda nada; valores maiores escurecem.</translation>
+    </message>
+    <message>
+      <source>⚡ Blast Halo</source>
+      <translation>⚡ Eliminar halo</translation>
+    </message>
+    <message>
+      <source>Remove the marked halo from the working image as one step (Undo takes it back), then clear the marking for the next halo; the settings are kept. Apply to Document writes every change back.</source>
+      <translation>Remove o halo marcado da imagem de trabalho como uma única etapa (Desfazer a reverte) e depois limpa a marcação para o próximo halo; as configurações são mantidas. Aplicar ao documento grava todas as alterações no documento.</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>Mensagens</translation>
+    </message>
+    <message>
+      <source>Left:</source>
+      <translation>Esquerda:</translation>
+    </message>
+    <message>
+      <source>Left edge of the halo bounding box, in image pixels. It may sit outside the image: a halo at the frame edge is clipped, not squashed.</source>
+      <translation>Borda esquerda da caixa delimitadora do halo, em pixels da imagem. Pode ficar fora da imagem: um halo na borda do quadro é recortado, não achatado.</translation>
+    </message>
+    <message>
+      <source>Right:</source>
+      <translation>Direita:</translation>
+    </message>
+    <message>
+      <source>Right edge of the halo bounding box, in image pixels.</source>
+      <translation>Borda direita da caixa delimitadora do halo, em pixels da imagem.</translation>
+    </message>
+    <message>
+      <source>Top:</source>
+      <translation>Superior:</translation>
+    </message>
+    <message>
+      <source>Top edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Borda superior da caixa delimitadora do halo, em pixels da imagem, medida para baixo a partir do topo da imagem.</translation>
+    </message>
+    <message>
+      <source>Bottom:</source>
+      <translation>Inferior:</translation>
+    </message>
+    <message>
+      <source>Bottom edge of the halo bounding box, in image pixels, measured downward from the top of the image.</source>
+      <translation>Borda inferior da caixa delimitadora do halo, em pixels da imagem, medida para baixo a partir do topo da imagem.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's x axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Posição da estrela ao longo do eixo x da elipse, como fração do semieixo: 0 é o centro, 1 a borda. Ela gira com a elipse.</translation>
+    </message>
+    <message>
+      <source>Star position along the ellipse's y axis, as a fraction of the semi-axis: 0 is the center, 1 the rim. It rotates with the ellipse.</source>
+      <translation>Posição da estrela ao longo do eixo y da elipse, como fração do semieixo: 0 é o centro, 1 a borda. Ela gira com a elipse.</translation>
+    </message>
+    <message>
+      <source>Star X:</source>
+      <translation>Estrela X:</translation>
+    </message>
+    <message>
+      <source>Star Y:</source>
+      <translation>Estrela Y:</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: what will be subtracted</source>
+      <translation>branco: excesso medido · verde: o que será subtraído</translation>
+    </message>
+    <message>
+      <source>No halo marked.</source>
+      <translation>Nenhum halo marcado.</translation>
+    </message>
+    <message>
+      <source>Halo Blaster</source>
+      <translation>Halo Blaster</translation>
+    </message>
+    <message>
+      <source>Subtracting the model needs a measured halo.
+
+Mark a halo and let the radial profile settle - the model is that measurement.</source>
+      <translation>Subtrair o modelo requer um halo medido.
+
+Marque um halo e espere o perfil radial se estabilizar - o modelo é essa medição.</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.
+
+Mark a halo, let the radial profile settle, and move the midtones slider.</source>
+      <translation>A máscara de perfil precisa de um perfil medido e de um equilíbrio de meios-tons diferente de 0.5.
+
+Marque um halo, espere o perfil radial se estabilizar e mova o controle deslizante de meios-tons.</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: profile mask</source>
+      <translation>branco: excesso medido · verde: máscara de perfil</translation>
+    </message>
+    <message>
+      <source>white: measured excess · green: feathered ellipse mask</source>
+      <translation>branco: excesso medido · verde: máscara elíptica suavizada</translation>
+    </message>
+    <message>
+      <source>computing…</source>
+      <translation>calculando…</translation>
+    </message>
+    <message>
+      <source>not reduced</source>
+      <translation>sem redução</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Falha ao eliminar o halo:
+{0}</translation>
+    </message>
+    <message>
+      <source>from {0:.1f}x the background</source>
+      <translation>de {0:.1f}× a do fundo</translation>
+    </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>Nenhum halo está marcado.</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>Não foi possível medir o perfil radial: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>A máscara de perfil precisa de um perfil medido e de um equilíbrio de meios-tons diferente de 0.5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImageCompareWindow</name>
+    <message>
+      <source>Image Compare</source>
+      <translation>Comparar Imagens</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Ctrl+wheel: zoom</source>
+      <translation>À esquerda da linha vermelha: Imagem A. À direita: Imagem B.  •  Arrastar com o botão esquerdo: mover a linha  •  Arrastar com o botão do meio ou Espaço + botão esquerdo: deslocar  •  Ctrl+roda: zoom</translation>
+    </message>
+    <message>
+      <source>Swap A ↔ B</source>
+      <translation>Trocar A ↔ B</translation>
+    </message>
+    <message>
+      <source>Exchange left and right images.</source>
+      <translation>Troca as imagens da esquerda e da direita.</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Atualizar</translation>
+    </message>
+    <message>
+      <source>Reload the pixel data from the selected views (after an edit in the main window).</source>
+      <translation>Recarrega os dados de pixels das visualizações selecionadas (após uma edição na janela principal).</translation>
+    </message>
+    <message>
+      <source>Open two images, then pick Image A and Image B above (or drag a view's ⧉ tab onto either dropdown).</source>
+      <translation>Abra duas imagens e escolha a Imagem A e a Imagem B acima (ou arraste a aba ⧉ de uma visualização para qualquer uma das listas suspensas).</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Diminuir Zoom</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Aumentar Zoom</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajustar</translation>
+    </message>
+    <message>
+      <source>Toggle AutoStretch</source>
+      <translation>Alternar AutoStretch</translation>
+    </message>
+    <message>
+      <source>Brighten the display of both images. Display only; no pixels change.</source>
+      <translation>Clareia a exibição das duas imagens. Apenas exibição; nenhum pixel muda.</translation>
+    </message>
+    <message>
+      <source>Image shown to the left of the divider. {0}</source>
+      <translation>Imagem mostrada à esquerda do divisor. {0}</translation>
+    </message>
+    <message>
+      <source>Image shown to the right of the divider. {0}</source>
+      <translation>Imagem mostrada à direita do divisor. {0}</translation>
+    </message>
+    <message>
+      <source>Image A:</source>
+      <translation>Imagem A:</translation>
+    </message>
+    <message>
+      <source>Image B:</source>
+      <translation>Imagem B:</translation>
+    </message>
+    <message>
+      <source>Pick two open images to compare.</source>
+      <translation>Escolha duas imagens abertas para comparar.</translation>
+    </message>
+    <message>
+      <source>Image A and Image B are the same view — pick two different images.</source>
+      <translation>A Imagem A e a Imagem B são a mesma visualização — escolha duas imagens diferentes.</translation>
+    </message>
+    <message>
+      <source>One image is mono and the other is colour — both shown as RGB for comparison.</source>
+      <translation>Uma imagem é mono e a outra colorida — ambas são mostradas como RGB para a comparação.</translation>
+    </message>
+    <message>
+      <source>A is {0}×{1} and B is {2}×{3} — letterboxed onto a common canvas for display only.</source>
+      <translation>A tem {0}×{1} e B tem {2}×{3} — colocadas com faixas pretas sobre uma tela comum, apenas para exibição.</translation>
+    </message>
+    <message>
+      <source>Comparing {0} (left) with {1} (right).</source>
+      <translation>Comparando {0} (esquerda) com {1} (direita).</translation>
+    </message>
+    <message>
+      <source>Left of the red line: Image A. Right: Image B.  •  Left-drag: move the line  •  Middle-drag or Space+left-drag: pan  •  Mouse wheel: zoom</source>
+      <translation>À esquerda da linha vermelha: Imagem A. À direita: Imagem B.  •  Arrastar com o botão esquerdo: mover a linha  •  Arrastar com o botão do meio ou Espaço + botão esquerdo: deslocar  •  Roda do mouse: zoom</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccelInstaller</name>
+    <message>
+      <source>Your NVIDIA card ({0}) was found, but its driver isn't running, so SASpro can't set up the GPU version of PyTorch. Nothing was changed.
+
+nvidia-smi says: {1}
+
+Install or repair the NVIDIA driver (on Ubuntu: sudo ubuntu-drivers install), restart the computer, and check that nvidia-smi in a terminal lists your card. Then run Install/Repair again.
+
+To run on the CPU instead, open Settings &gt; Preferences, set Preference under Acceleration to CPU only, and run Install/Repair.</source>
+      <translation>Sua placa NVIDIA ({0}) foi encontrada, mas o driver dela não está em execução, então o SASpro não consegue configurar a versão GPU do PyTorch. Nada foi alterado.
+
+nvidia-smi diz: {1}
+
+Instale ou repare o driver NVIDIA (no Ubuntu: sudo ubuntu-drivers install), reinicie o computador e verifique se o nvidia-smi em um terminal lista sua placa. Depois execute Instalar/Reparar novamente.
+
+Para usar a CPU em vez disso, abra Configurações &gt; Preferências, defina Preferência como Apenas CPU na seção Aceleração e execute Instalar/Reparar.</translation>
+    </message>
+    <message>
+      <source>SASpro already replaced its CPU version of PyTorch once to use your graphics card, but the {0} version couldn't be installed with this graphics driver, so the CPU version is still in place. Update the graphics driver, then run Install/Repair again.</source>
+      <translation>O SASpro já substituiu uma vez sua versão CPU do PyTorch para usar sua placa de vídeo, mas a versão {0} não pôde ser instalada com este driver de vídeo, então a versão CPU continua instalada. Atualize o driver de vídeo e depois execute Instalar/Reparar novamente.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPlan</name>
+    <message>
+      <source>Default (no target name)</source>
+      <translation>Default (sem nome de alvo)</translation>
+    </message>
+    <message>
+      <source>{0} (1 frame)</source>
+      <translation>{0} (1 frame)</translation>
+    </message>
+    <message>
+      <source>{0} ({1} frames)</source>
+      <translation>{0} ({1} frames)</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode: {0} frames make one star-trail image</source>
+      <translation>Modo Star-Trail: {0} frames formam uma única imagem de rastros de estrelas</translation>
+    </message>
+    <message>
+      <source>This run makes 1 master light</source>
+      <translation>Esta execução gera 1 master light</translation>
+    </message>
+    <message>
+      <source>This run makes {0} master lights</source>
+      <translation>Esta execução gera {0} master lights</translation>
+    </message>
+    <message>
+      <source>This list makes 1 master</source>
+      <translation>Esta lista gera 1 master</translation>
+    </message>
+    <message>
+      <source>This list makes {0} masters</source>
+      <translation>Esta lista gera {0} masters</translation>
+    </message>
+    <message>
+      <source> in Set {0}</source>
+      <translation> no conjunto {0}</translation>
+    </message>
+    <message>
+      <source>Tick the Sets that are one target and give them one name. Their frames go into one Set and stack as one master per filter. Leave mosaic panels and other targets apart.</source>
+      <translation>Escolha os conjuntos que correspondem ao mesmo alvo e um nome para eles. Os frames deles vão para um único conjunto e são empilhados como um master por filtro. Deixe separados os painéis de mosaico e os outros alvos.</translation>
+    </message>
+    <message>
+      <source>{0} ({1})</source>
+      <translation>{0} ({1})</translation>
+    </message>
+    <message>
+      <source>Each Set is stacked on its own.</source>
+      <translation>Cada conjunto é empilhado separadamente.</translation>
+    </message>
+    <message>
+      <source>Sets are named from the target name (OBJECT) in your FITS headers, and it differs between your frames.</source>
+      <translation>Os conjuntos recebem o nome do alvo (OBJECT) dos seus cabeçalhos FITS, e esse nome muda entre os seus frames.</translation>
+    </message>
+    <message>
+      <source>{0} is in {1} Sets, so it makes {1} {0} masters.</source>
+      <translation>{0} está em {1} conjuntos, então gera {1} masters de {0}.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets: {1}</source>
+      <translation>Seus frames estão em {0} conjuntos: {1}</translation>
+    </message>
+    <message>
+      <source>Stack These Sets Together…</source>
+      <translation>Empilhar estes conjuntos juntos…</translation>
+    </message>
+    <message>
+      <source>{0}.</source>
+      <translation>{0}.</translation>
+    </message>
+    <message>
+      <source>Each Set is aligned to its own reference frame and stacked on its own, so every Set makes its own masters.</source>
+      <translation>Cada conjunto é alinhado ao seu próprio frame de referência e empilhado separadamente, então cada conjunto gera os seus próprios masters.</translation>
+    </message>
+    <message>
+      <source>These Sets are named from the target name (OBJECT) in your FITS headers, which is not the same on all of your frames.</source>
+      <translation>Estes conjuntos recebem o nome do alvo (OBJECT) dos seus cabeçalhos FITS, que não é o mesmo em todos os seus frames.</translation>
+    </message>
+    <message>
+      <source>Some of these names look like one target written differently.</source>
+      <translation>Alguns destes nomes parecem ser o mesmo alvo escrito de outra forma.</translation>
+    </message>
+    <message>
+      <source>If they are all one target, stack them together. Leave them apart for mosaic panels or different targets.</source>
+      <translation>Se todos forem o mesmo alvo, empilhe-os juntos. Deixe-os separados se forem painéis de mosaico ou alvos diferentes.</translation>
+    </message>
+    <message>
+      <source>Your frames are in {0} Sets</source>
+      <translation>Seus frames estão em {0} conjuntos</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2} → {3} masters</source>
+      <translation>{0}{1}: {2} → {3} masters</translation>
+    </message>
+    <message>
+      <source>Frames of one filter whose exposures are more than the Exposure Tolerance ({0} s) apart stack as separate masters.</source>
+      <translation>Frames de um mesmo filtro cujas exposições diferem mais do que a “Tolerância de Exposição” ({0} s) são empilhados como masters separados.</translation>
+    </message>
+    <message>
+      <source>Exposures stacked apart</source>
+      <translation>Exposições empilhadas separadamente</translation>
+    </message>
+    <message>
+      <source>Stack Exposures Together</source>
+      <translation>Empilhar exposições juntas</translation>
+    </message>
+    <message>
+      <source>Changes Exposure Tolerance to {0} s, so each filter's frames stack as one master whatever their exposure.</source>
+      <translation>Define a “Tolerância de Exposição” como {0} s, para que os frames de cada filtro sejam empilhados como um único master, qualquer que seja a exposição.</translation>
+    </message>
+    <message>
+      <source>{0}{1}: {2}</source>
+      <translation>{0}{1}: {2}</translation>
+    </message>
+    <message>
+      <source>Different frame sizes</source>
+      <translation>Tamanhos de frame diferentes</translation>
+    </message>
+    <message>
+      <source>Frames of different sizes (binning or camera) are never stacked into one master.</source>
+      <translation>Frames de tamanhos diferentes (binning ou câmera) nunca são empilhados em um mesmo master.</translation>
+    </message>
+    <message>
+      <source>Dual-band split is on</source>
+      <translation>A divisão dual-band está ativada</translation>
+    </message>
+    <message>
+      <source>Each Set makes one master per emission line: {0}.</source>
+      <translation>Cada conjunto gera um master por linha de emissão: {0}.</translation>
+    </message>
+    <message>
+      <source>Turn the Split Off</source>
+      <translation>Desligar a divisão</translation>
+    </message>
+    <message>
+      <source>Unticks the dual-band split: each filter makes one master.</source>
+      <translation>Desmarca a divisão dual-band: cada filtro gera um master.</translation>
+    </message>
+    <message>
+      <source>The split makes no master from some frames</source>
+      <translation>A divisão deixa alguns frames sem master</translation>
+    </message>
+    <message>
+      <source>{0}: left out while the dual-band split is on.</source>
+      <translation>{0}: fora do empilhamento enquanto a divisão dual-band estiver ativada.</translation>
+    </message>
+    <message>
+      <source>1 frame from an earlier run is stacked too</source>
+      <translation>1 frame de uma execução anterior também é empilhado</translation>
+    </message>
+    <message>
+      <source>It is in the Calibrated folder but is not among the lights loaded now.</source>
+      <translation>Ele está na pasta “Calibrated”, mas não está entre os lights carregados agora.</translation>
+    </message>
+    <message>
+      <source>Leave It Out</source>
+      <translation>Deixá-lo de fora</translation>
+    </message>
+    <message>
+      <source>Takes it off the Image Integration list until you close the Stacking Suite. The file stays on disk.</source>
+      <translation>Remove-o da lista de Integração de Imagem até você fechar o Stacking Suite. O arquivo permanece no disco.</translation>
+    </message>
+    <message>
+      <source>{0} frames from an earlier run are stacked too</source>
+      <translation>{0} frames de uma execução anterior também são empilhados</translation>
+    </message>
+    <message>
+      <source>They are in the Calibrated folder but are not among the lights loaded now.</source>
+      <translation>Eles estão na pasta “Calibrated”, mas não estão entre os lights carregados agora.</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Deixá-los de fora</translation>
+    </message>
+    <message>
+      <source>Takes them off the Image Integration list until you close the Stacking Suite. The files stay on disk.</source>
+      <translation>Remove-os da lista de Integração de Imagem até você fechar o Stacking Suite. Os arquivos permanecem no disco.</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode is on</source>
+      <translation>O Modo Star-Trail está ativado</translation>
+    </message>
+    <message>
+      <source>All {0} frames make one star-trail image; no masters are stacked.</source>
+      <translation>Todos os {0} frames formam uma única imagem de rastros de estrelas; nenhum master é empilhado.</translation>
+    </message>
+    <message>
+      <source>Turn Star-Trail Off</source>
+      <translation>Desligar Star-Trail</translation>
+    </message>
+    <message>
+      <source>Unticks Star-Trail Mode: the frames are aligned and stacked into masters.</source>
+      <translation>Desmarca o Modo Star-Trail: os frames são alinhados e empilhados em masters.</translation>
+    </message>
+    <message>
+      <source>One master per filter: {0}</source>
+      <translation>Um master por filtro: {0}</translation>
+    </message>
+    <message>
+      <source>  ·  1 frame</source>
+      <translation>  ·  1 frame</translation>
+    </message>
+    <message>
+      <source>  ·  {0} frames</source>
+      <translation>  ·  {0} frames</translation>
+    </message>
+    <message>
+      <source>Stack Sets Together</source>
+      <translation>Empilhar conjuntos juntos</translation>
+    </message>
+    <message>
+      <source>The frames of the ticked Sets go into one Set: they are aligned to one reference frame and stacked as one master per filter. Leave a Set unticked to keep it apart (a mosaic panel or another target).</source>
+      <translation>Os frames dos conjuntos marcados vão para um único conjunto: são alinhados a um único frame de referência e empilhados como um master por filtro. Deixe um conjunto desmarcado para mantê-lo separado (um painel de mosaico ou outro alvo).</translation>
+    </message>
+    <message>
+      <source>{0}  ·  1 frame  ·  {1}</source>
+      <translation>{0}  ·  1 frame  ·  {1}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1} frames  ·  {2}</source>
+      <translation>{0}  ·  {1} frames  ·  {2}</translation>
+    </message>
+    <message>
+      <source>Name of the combined Set:</source>
+      <translation>Nome do conjunto combinado:</translation>
+    </message>
+    <message>
+      <source>Type a new name or pick one. The combined Set's masters carry it in their file names.</source>
+      <translation>Digite um novo nome ou escolha um. Os masters do conjunto combinado levam esse nome nos nomes de arquivo.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Stack Together</source>
+      <translation>Empilhar juntos</translation>
+    </message>
+    <message>
+      <source>Run Full Pipeline</source>
+      <translation>Executar pipeline completo</translation>
+    </message>
+    <message>
+      <source>Master</source>
+      <translation>Master</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Conjunto</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filtro</translation>
+    </message>
+    <message>
+      <source>Exposure</source>
+      <translation>Exposição</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Frames</translation>
+    </message>
+    <message>
+      <source>Integration</source>
+      <translation>Integração total</translation>
+    </message>
+    <message>
+      <source>Sessions</source>
+      <translation>Sessões</translation>
+    </message>
+    <message>
+      <source>Show this summary before each run</source>
+      <translation>Mostrar este resumo antes de cada execução</translation>
+    </message>
+    <message>
+      <source>Untick to start Run Full Pipeline without this window. The Image Integration tab still shows how many masters its list makes.</source>
+      <translation>Desmarque esta opção para que “Executar pipeline completo” comece sem esta janela. A aba Integração de Imagem continua mostrando quantos masters a lista dela gera.</translation>
+    </message>
+    <message>
+      <source> +{0} more</source>
+      <translation> +{0} mais</translation>
+    </message>
+    <message>
+      <source>Why one master:</source>
+      <translation>Por que um único master:</translation>
+    </message>
+    <message>
+      <source>Why this many masters:</source>
+      <translation>Por que este número de masters:</translation>
+    </message>
+    <message>
+      <source>{0}. {1}</source>
+      <translation>{0}. {1}</translation>
+    </message>
+    <message>
+      <source>; </source>
+      <translation>; </translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>Áreas de exclusão do ADBE: {0} ({1} de {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>Arraste com o botão esquerdo ao redor de uma galáxia ou nebulosa para que o ADBE não colete amostras ali. Clique com o botão direito em uma área para removê-la. Role para dar zoom; arraste com o botão do meio ou Ctrl+arrastar para mover.</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Autostretch</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>Apenas exibição; o ADBE é executado na imagem como ela está.</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>Desfazer última área</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>Limpar áreas</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajustar</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Parar</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>Para a execução aqui. As imagens já processadas mantêm o ADBE; as demais ficam inalteradas.</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>Pular esta imagem</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>Deixa esta imagem inalterada e passa para a próxima.</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>Executar todas as restantes</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>Executa esta imagem e todas as restantes do mesmo tamanho com estas áreas, sem parar novamente.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Executar</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>Executa o ADBE nesta imagem com estas áreas. Sem áreas, ele amostra o quadro inteiro.</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>As {0} área(s) da imagem anterior estão desenhadas aqui. Altere-as ou clique em Executar.</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>{0} área(s)</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>Pacote de Funções, passo {0} de {1}. Os passos anteriores já foram executados nesta imagem.</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>Pacote de Funções, passo {0} de {1}.</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>Não executa mais passos nesta imagem e passa para a próxima. Um arquivo fica inalterado; uma imagem aberta mantém os passos que já foram executados.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>Não foi possível baixar os modelos AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>Cole aqui sua chave de licença. Ela começa com SASPRO-AI5</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>Colar</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>Cola a chave que você copiou na página de membros.</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>Abrir arquivo de chave…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>Usa o arquivo de chave salvo da página de membros.</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>Desbloquear AI5</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>A chave é verificada neste computador. Nada sobre você, sua chave ou suas imagens é enviado a lugar nenhum.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>O Cosmic Clarity 5 é usado conforme os seus &lt;a href="{url}"&gt;termos de licença&lt;/a&gt;: a chave é só sua, e os modelos não podem ser copiados, compartilhados nem usados para treinar outros modelos de IA.</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>Obter uma licença…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>Abre a página do Cosmic Clarity AI5 no seu navegador.</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>Remover licença…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>Esquece a chave de licença neste computador. Os modelos baixados permanecem.</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>Baixar os modelos AI5</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>Verificar novos modelos</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>Procura uma versão mais recente dos modelos AI5 e baixa o que mudou.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Parar</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>Licenciado para {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>Baixando os modelos AI5. Se você parar ou fechar esta janela, o que já chegou é mantido e o próximo download continua a partir dali.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>O Cosmic Clarity AI5 está desbloqueado e pronto para uso.</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>Sua chave é válida. Os modelos AI5 ainda precisam ser baixados.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>O Cosmic Clarity AI5 está bloqueado</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>Copie sua chave de licença na página de membros do AI5 em setiastro.com e depois cole-a abaixo.</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>A área de transferência está vazia. Clique primeiro em “Copy key” na página de membros.</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>Arquivo de chave de licença</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>Arquivos de texto (*.txt *.key);;Todos os arquivos (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>Não foi possível ler esse arquivo: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>Remover licença</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>Remover a chave de licença AI5 deste computador? O Cosmic Clarity AI5 ficará bloqueado aqui até você inserir a chave de novo. Você pode obter a mesma chave novamente na página de membros a qualquer momento.</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>Os modelos AI5 baixados permanecem neste computador.</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>Verificando os modelos AI5…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} de {2} MB</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>Os modelos AI5 foram baixados ({0} MB).</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>Você já tem os modelos AI5 mais recentes.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>Download interrompido. O que chegou até agora é mantido; o próximo download continua a partir dali.</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>Falha no download do AI5</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Tentar novamente</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>Continua a partir do que já chegou.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: os modelos gratuitos do Cosmic Clarity. AI5: Cosmic Clarity 5, a próxima geração, desbloqueada com uma chave de licença de setiastro.com. Ambos continuam instalados; escolha a cada execução.</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>Inserir chave de licença…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>O Cosmic Clarity 5 está bloqueado neste computador. Cole a chave de licença da sua página de membros em setiastro.com para desbloqueá-lo.</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>Baixar modelos AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>Licenciado para {0}. Os modelos AI5 ainda precisam ser baixados.</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>Licença AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>Licenciado para {0}. Abre a janela da licença, onde você também pode verificar se há novos modelos AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>HoldPreview</name>
+    <message>
+      <source>Hold Space to compare.</source>
+      <translation>Segure Espaço para comparar.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PreviewZoomBar</name>
+    <message>
+      <source>Actual Size</source>
+      <translation>Tamanho real</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajustar</translation>
+    </message>
+    <message>
+      <source>Fit to Preview</source>
+      <translation>Ajustar à visualização</translation>
+    </message>
+    <message>
+      <source>Reduced preview</source>
+      <translation>Visualização reduzida</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Aumentar zoom</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Diminuir zoom</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Um novo modelo do Cosmic Clarity, ainda não instalado.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Modelo de correção de aberração V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Modelo de correção de aberração</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Órbitas de asteroides e cometas, para marcá-los nas suas imagens.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Clique em Atualizar para baixar os arquivos {0} deste grupo.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Modelos AI4 do Cosmic Clarity</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Modelos AI5 do Cosmic Clarity</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Não foi possível verificar: {0}. Verifique sua conexão com a internet e tente novamente.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Baixar…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Astrometria Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Biblioteca de espectros Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Grupos ainda em {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Catálogo de corpos menores</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Ausentes:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Atualizações de modelos e dados</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Pasta de modelos: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Ainda não baixado. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Não instalado. Cerca de 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Abrir a biblioteca Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Abre a Biblioteca local Gaia no primeiro grupo a atualizar. Cada grupo é atualizado com o seu próprio botão Atualizar.</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>A versão {0} foi lançada (você tem a {1}). {2} para baixar.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Os arquivos {0} têm cerca de {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Estes modelos de IA e bibliotecas de dados têm algo novo para baixar:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Atualizar…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>A versão {0} foi lançada (você tem a {1}). Cerca de 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Seus modelos de IA e bibliotecas de dados também estão atualizados.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} arquivos estão ausentes ou incompletos. {1} para baixar.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Faltam {0} de {1} arquivos.</translation>
     </message>
   </context>
 </TS>

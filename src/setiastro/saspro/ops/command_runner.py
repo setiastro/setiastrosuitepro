@@ -9,10 +9,25 @@ class CommandError(RuntimeError):
     pass
 
 
+def _tool_filled_keys(cid: str) -> set:
+    """Preset keys a migrated tool's core fills in itself from its ToolSpec, whose
+    defaults are the tool dialog's. Scripts leave those to the core, so a script's
+    defaults cannot drift from the dialog's through this table."""
+    try:
+        import importlib
+        importlib.import_module("setiastro.saspro.tool_cores")   # registers the tool specs; no cores load
+        from setiastro.saspro.ops.tool_registry import TOOLS
+        tool = TOOLS.get(cid)
+        return {p.key for p in tool.params if p.in_preset} if tool is not None else set()
+    except Exception:
+        return set()
+
+
 def _merge_defaults(spec: CommandSpec, preset: Dict[str, Any]) -> Dict[str, Any]:
     out = dict(preset or {})
+    skip = _tool_filled_keys(spec.id)
     for ps in spec.presets:
-        if ps.key not in out and ps.default is not None:
+        if ps.key not in out and ps.default is not None and ps.key not in skip:
             out[ps.key] = ps.default
     return out
 
@@ -196,22 +211,18 @@ def run_command(ctx, command_id: str, preset: Optional[Dict[str, Any]] = None,
                 kwargs[name] = preset
                 continue
 
-        # ✅ First try pure kwargs (best match for your headless via_preset funcs)
-        try:
-            return fn(**kwargs)
-        except TypeError:
-            # ---------- safe fallbacks ----------
-            # common module-level patterns
+        # Pick the call shape by binding the signature, then call once: a
+        # TypeError raised inside the tool must not run it again another way.
+        # Pure kwargs first (best match for the headless via_preset funcs),
+        # then the common module-level patterns.
+        shapes = [((), kwargs), ((app, doc, preset), {}), ((doc, preset), {}), ((doc,), {}), ((preset,), {})]
+        for args, kw in shapes:
             try:
-                return fn(app, doc, preset)
+                sig.bind(*args, **kw)
             except TypeError:
-                try:
-                    return fn(doc, preset)
-                except TypeError:
-                    try:
-                        return fn(doc)
-                    except TypeError:
-                        return fn(preset)
+                continue
+            return fn(*args, **kw)
+        return fn(preset)
 
     except Exception as e:
         raise CommandError(f"{spec.id}: executor failed: {e}") from e

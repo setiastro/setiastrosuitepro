@@ -1,6 +1,8 @@
 # src/setiastro/saspro/ser_batch_dialog.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import traceback
 from typing import Optional, List
@@ -90,17 +92,7 @@ class _AnchorPickerDialog(QDialog):
         outer.addWidget(self._scroll, 1)
 
         zoom_row = QHBoxLayout()
-        self.btn_zo  = QPushButton("–", self)
-        self.btn_zi  = QPushButton("+", self)
-        self.btn_fit = QPushButton(self.tr("Fit"), self)
-        self.btn_100 = QPushButton("1:1", self)
-        self.btn_zo.setToolTip(self.tr("Zoom out ({0} also zooms)").format(zoom_g))
-        self.btn_zi.setToolTip(self.tr("Zoom in ({0} also zooms)").format(zoom_g))
-        self.btn_fit.setToolTip(self.tr("Fit the whole frame in the window"))
-        self.btn_100.setToolTip(self.tr("Show the frame at 100 % (one screen pixel per image pixel)"))
-        for b in (self.btn_zo, self.btn_zi, self.btn_fit, self.btn_100):
-            b.setFixedWidth(44)
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         self.lbl_anchor_status = QLabel(self.tr("No anchor set — Shift+drag to define"), self)
         self.lbl_anchor_status.setStyleSheet("color:#c66;")
@@ -116,15 +108,22 @@ class _AnchorPickerDialog(QDialog):
         btns.addWidget(self.btn_cancel)
         outer.addLayout(btns, 0)
 
-        self.btn_fit.clicked.connect(self._fit_to_window)
-        self.btn_100.clicked.connect(lambda: self._set_zoom(1.0))
-        self.btn_zi.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zo.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
 
         self._base_u8 = self._make_u8(self._ref)
         self._render()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self._scroll.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            actual=lambda: self._set_zoom(1.0),
+            fit=self._fit_to_window,
+            scale=lambda: self._zoom,
+        )
 
     @staticmethod
     def _make_u8(img01: np.ndarray) -> np.ndarray:
@@ -180,10 +179,10 @@ class _AnchorPickerDialog(QDialog):
     def _fit_to_window(self):
         vw = max(1, self._scroll.viewport().width() - 4)
         vh = max(1, self._scroll.viewport().height() - 4)
-        self._set_zoom(min(vw / max(1, self._W), vh / max(1, self._H)))
+        self._set_zoom(min(vw / max(1, self._W), vh / max(1, self._H)), fitting=True)
 
-    def _set_zoom(self, z: float):
-        self._zoom = float(max(0.05, min(8.0, z)))
+    def _set_zoom(self, z: float, *, fitting=False):
+        self._zoom = max(1e-6, float(z)) if fitting else zoom_step(self._zoom, z / self._zoom, 0.05, 8.0)
         self._render()
 
     def showEvent(self, e):
@@ -246,8 +245,7 @@ class _AnchorPickerDialog(QDialog):
                     event.accept()
                     return True
 
-                elif (et == QEvent.Type.Wheel
-                      and event.modifiers() & Qt.KeyboardModifier.ControlModifier):
+                elif et == QEvent.Type.Wheel and is_image_zoom_wheel(event):
                     dy = event.angleDelta().y()
                     self._set_zoom(self._zoom * (1.25 if dy > 0 else 1 / 1.25))
                     event.accept()
