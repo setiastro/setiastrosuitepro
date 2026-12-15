@@ -6,9 +6,10 @@ This mixin contains all theme-related functionality: palette definitions,
 theme application, and system theme detection.
 """
 from __future__ import annotations
+import sys
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QPointF, QTimer, QRectF
+from PyQt6.QtCore import Qt, QPointF, QTimer, QRect, QRectF
 from PyQt6.QtGui import QBrush, QColor, QFont, QPalette, QPainter, QPen, QPixmap, QIcon, QTextOption
 from PyQt6.QtWidgets import QApplication, QProxyStyle, QStyle, QStyleOptionTitleBar
 
@@ -29,13 +30,52 @@ def _shows_masked_view(widget) -> bool:
     return getattr(inner, "_mask_dot_enabled", False) is True
 
 
+# Title bar buttons in the order macOS shows them, from the leading edge.
+_MAC_TITLE_BUTTONS = (
+    QStyle.SubControl.SC_TitleBarCloseButton,
+    QStyle.SubControl.SC_TitleBarMinButton,
+    QStyle.SubControl.SC_TitleBarNormalButton,
+    QStyle.SubControl.SC_TitleBarMaxButton,
+    QStyle.SubControl.SC_TitleBarShadeButton,
+    QStyle.SubControl.SC_TitleBarUnshadeButton,
+    QStyle.SubControl.SC_TitleBarContextHelpButton,
+)
+
+
 class _SinglePassTitleStyle(QProxyStyle):
     """Keep Fusion decorations, but draw MDI title text without its emboss pass,
     a masked view's title bar in burgundy, and a toolbar's overflow arrow in
-    the text color."""
+    the text color. On macOS the MDI title bar buttons sit on the left, in
+    the native order (close, minimize, zoom), like every other window there."""
+
+    # Class attribute so tests can exercise either layout on any platform.
+    title_buttons_leading = sys.platform == "darwin"
 
     def __init__(self):
         super().__init__("Fusion")
+
+    def subControlRect(self, control, option, subControl, widget=None):
+        rect = super().subControlRect(control, option, subControl, widget)
+        if (not self.title_buttons_leading
+                or control != QStyle.ComplexControl.CC_TitleBar
+                or not isinstance(option, QStyleOptionTitleBar)):
+            return rect
+        if subControl not in _MAC_TITLE_BUTTONS:
+            # Label and window icon: mirror Fusion's layout, so the label
+            # clears the buttons and the icon moves to the trailing edge.
+            return QStyle.visualRect(Qt.LayoutDirection.RightToLeft, option.rect, rect)
+        if not rect.isValid():
+            return rect                          # this button is not shown
+        # Mirror the slots Fusion uses for the buttons shown, then fill them
+        # from the leading edge in macOS order.
+        shown = []
+        for button in _MAC_TITLE_BUTTONS:
+            r = rect if button == subControl else super().subControlRect(control, option, button, widget)
+            if r.isValid():
+                shown.append((button, QStyle.visualRect(Qt.LayoutDirection.RightToLeft, option.rect, r)))
+        slots = sorted((r for _, r in shown), key=QRect.x,
+                       reverse=option.direction == Qt.LayoutDirection.RightToLeft)
+        return slots[[b for b, _ in shown].index(subControl)]
 
     def _draw_overflow_arrow(self, option, painter):
         """The arrow at the end of a toolbar that has more buttons than fit.
