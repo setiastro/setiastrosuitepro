@@ -242,12 +242,20 @@ def _force_layer_resolution_on_main_thread() -> str | None:
             layer, SELECTED_PRIORITY,
         )
         if layer not in ("tbb", "omp"):
+            if sys.platform == "darwin":
+                # numba's omp layer on macOS is LLVM's libomp.dylib, which the
+                # 'intel-openmp' package does not supply.
+                hint = ("On macOS, numba's 'omp' layer needs LLVM's libomp.dylib "
+                        "where numba can load it; installing 'intel-openmp' does "
+                        "not provide it.")
+            else:
+                hint = ("To get a threadsafe layer: install 'intel-openmp' or "
+                        "'tbb' into this environment.")
             logging.warning(
                 "[numba_bootstrap] layer is '%s' — NOT threadsafe. "
                 "NUMBA_PARALLEL_LOCK will serialize parallel kernels to stay "
-                "safe (~2-3× cost in debayer/stretch). To get a threadsafe "
-                "layer: install 'intel-openmp' or 'tbb' into this environment.",
-                layer,
+                "safe (~2-3× cost in debayer/stretch). %s",
+                layer, hint,
             )
 
         # Pin the resolved layer into numba_utils' lazy lock decision so the
