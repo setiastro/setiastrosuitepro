@@ -8,16 +8,30 @@ from PyQt6.QtGui import QGuiApplication, QInputDevice
 from PyQt6.QtWidgets import QAbstractScrollArea, QGraphicsView
 
 
-def _wheel_device_is_known():
-    """False on Wayland, where Qt can't see which device a wheel event came from.
+def _device_is_touchpad(device):
+    """Whether a wheel event's device can be trusted to mean a touchpad.
 
-    Qt's Wayland plugin tags every wheel event with the seat's primary pointing
-    device, and when the compositor offers touchpad gestures (KWin, Mutter) the
-    only device it registers is a placeholder "touchpad". A mouse wheel then
-    reports DeviceType.TouchPad. Scroll phases and pixel deltas, which Wayland
-    sends only for finger and continuous scrolling, still mark a real touchpad.
+    Wayland: Qt can't see which device a wheel event came from. It tags every
+    wheel event with the seat's primary pointing device, and when the
+    compositor offers touchpad gestures (KWin, Mutter) the only device it
+    registers is a placeholder "touchpad", so a mouse wheel reports
+    DeviceType.TouchPad. Scroll phases and pixel deltas, which Wayland sends
+    only for finger and continuous scrolling, still mark a real touchpad.
+
+    X11: Qt also types any relative-motion device with "Rel Vert Wheel"
+    valuators as a touchpad. That covers mice on the evdev driver, and
+    Xwayland's relative pointer, which carries every scroll when Qt runs on
+    X11 under a Wayland desktop. Those report a single touch point; a real
+    touchpad's touch or gesture class reports several.
     """
-    return not QGuiApplication.platformName().startswith('wayland')
+    if device is None or device.type() != QInputDevice.DeviceType.TouchPad:
+        return False
+    platform = QGuiApplication.platformName()
+    if platform.startswith('wayland'):
+        return False
+    if platform == 'xcb':
+        return device.maximumPoints() > 1
+    return True
 
 
 def is_image_zoom_wheel(event):
@@ -121,7 +135,7 @@ class MiddleButtonPan(QObject):
 
 def pan_touchpad(widget, event):
     """Handle two-finger scrolling without invoking any zoom handlers."""
-    device = event.device()
+    device = event.pointingDevice()
     phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
     pixels = not event.pixelDelta().isNull()
     if sys.platform == 'darwin' and pixels:
@@ -129,9 +143,7 @@ def pan_touchpad(widget, event):
         # phases to distinguish a continuous gesture from those wheel ticks.
         touchpad = phased or event.angleDelta().isNull()
     else:
-        touchpad = (phased or pixels or (device is not None
-                    and device.type() == QInputDevice.DeviceType.TouchPad
-                    and _wheel_device_is_known()))
+        touchpad = phased or pixels or _device_is_touchpad(device)
     if not touchpad:
         return False
     pan = _pan_target(widget)

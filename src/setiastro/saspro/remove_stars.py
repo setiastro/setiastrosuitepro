@@ -12,7 +12,7 @@ import stat
 import tempfile
 import numpy as np
 
-from PyQt6.QtCore import QThread, pyqtSignal, Qt, QSettings, QUrl, QCoreApplication
+from PyQt6.QtCore import QThread, pyqtSignal, Qt, QSettings, QUrl, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtWidgets import (
     QInputDialog, QMessageBox, QFileDialog,QGroupBox,
     QDialog, QVBoxLayout, QTextEdit, QPushButton, QProgressBar, QDoubleSpinBox,
@@ -2905,7 +2905,14 @@ def _darkstar_run_with_values(main, doc, v: dict):
             if hasattr(main, "_log"):
                 main._log("Dark Star (Cosmic Clarity 5): " + str(text).split(" | ")[0])
 
+        def _on_stage(text):                    # the step the run is on; the bar keeps its place
+            try:
+                dlg.lbl_stage.setText(str(text))
+            except Exception:
+                pass
+
         thr.note_signal.connect(_on_note)
+        thr.stage_signal.connect(_on_stage)
     else:
         thr = _DarkStarThread(x, params, parent=None)
 
@@ -3433,6 +3440,20 @@ class _DarkStarThread(QThread):
         except Exception as e:
             self.finished_signal.emit(None, None, False, str(e))
 
+# What a Cosmic Clarity 5 Dark Star run is doing, shown after the stage's name in the progress
+# window (ai5_engine's status keys). Between and after its tile passes the bar does not move.
+_AI5_DS_STEP_LABELS = {
+    "prepare": QT_TRANSLATE_NOOP("RemoveStars", "preparing the image"),
+    "load": QT_TRANSLATE_NOOP("RemoveStars", "loading the models"),
+    "darkstar": QT_TRANSLATE_NOOP("RemoveStars", "removing stars"),
+    "darkstar_luma": QT_TRANSLATE_NOOP("RemoveStars", "removing stars, luminance pass"),
+    "darkstar_color": QT_TRANSLATE_NOOP("RemoveStars", "removing stars, color pass"),
+    "stitch": QT_TRANSLATE_NOOP("RemoveStars", "joining the tiles"),
+    "spike_clean": QT_TRANSLATE_NOOP("RemoveStars", "cleaning up spike leftovers"),
+    "finish": QT_TRANSLATE_NOOP("RemoveStars", "finishing"),
+}
+
+
 class _DarkStarAI5Thread(QThread):
     """Dark Star with the Cosmic Clarity 5 models (ai5_engine.run_stage, the one AI5 run
     path), with _DarkStarThread's signals so one result handler serves both. The engine
@@ -3442,6 +3463,7 @@ class _DarkStarAI5Thread(QThread):
     progress_signal = pyqtSignal(int, int, str)   # done, total, stage
     finished_signal = pyqtSignal(object, object, bool, str)  # starless, stars_only, was_mono, errstr
     note_signal = pyqtSignal(str)                 # the engine's summary: 'short | details'
+    stage_signal = pyqtSignal(str)                # the progress window's label: the step the run is on
 
     def __init__(self, img01: np.ndarray, processing_path: str, mode: str, use_gpu: bool,
                  want_stars: bool, parent=None):
@@ -3459,10 +3481,23 @@ class _DarkStarAI5Thread(QThread):
             from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
             x = np.asarray(self._img, dtype=np.float32)
             was_mono = (x.ndim == 2) or (x.ndim == 3 and x.shape[2] == 1)
+            base = "Dark Star (Cosmic Clarity 5)"
+            label = [base]                        # the progress calls repeat the step's label
+
+            def _status(key, done=None, total=None):
+                text = _AI5_DS_STEP_LABELS.get(str(key))
+                if not text or self.isInterruptionRequested():
+                    return
+                text = _tr(text)
+                if key == "darkstar" and done and total and int(total) > 1:   # Mono per channel
+                    text = _tr("{0}, channel {1} of {2}").format(text, int(done), int(total))
+                label[0] = _tr("{0}: {1}…").format(base, text)
+                self.stage_signal.emit(label[0])
+
             starless, _layer, info = ai5_engine.run_stage(
                 "darkstar", x, {"processing_path": self._path}, use_gpu=self._use_gpu,
-                progress=lambda d, t: self.progress_signal.emit(int(d), int(t), "Dark Star (Cosmic Clarity 5)"),
-                cancelled=self.isInterruptionRequested)
+                progress=lambda d, t: self.progress_signal.emit(int(d), int(t), label[0]),
+                cancelled=self.isInterruptionRequested, status=_status)
             starless = np.asarray(starless, dtype=np.float32)
             stars = None
             if self._want_stars:

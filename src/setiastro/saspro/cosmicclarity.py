@@ -476,6 +476,30 @@ class CosmicClarityEngineWorker(QThread):
         "dust": QT_TRANSLATE_NOOP("CosmicClarity", "Dust and donut removal"),
     }
 
+    # What a Cosmic Clarity 5 run is doing, shown after the stage's label (ai5_engine's status keys).
+    # Before and after the tiles the bar does not move: on a 62-megapixel colour frame the star rules
+    # run for half a minute after the last Sharpen tile, and the window said nothing.
+    _AI5_STEP_LABELS = {
+        "prepare": QT_TRANSLATE_NOOP("CosmicClarity", "preparing the image"),
+        "correct": QT_TRANSLATE_NOOP("CosmicClarity", "correcting star shapes"),
+        "sharpen": QT_TRANSLATE_NOOP("CosmicClarity", "sharpening stars and detail"),
+        "denoise": QT_TRANSLATE_NOOP("CosmicClarity", "removing noise"),
+        "stitch": QT_TRANSLATE_NOOP("CosmicClarity", "joining the tiles"),
+        "mix": QT_TRANSLATE_NOOP("CosmicClarity", "blending the result"),
+        "unstretch": QT_TRANSLATE_NOOP("CosmicClarity", "restoring the image's levels"),
+        "spikes": QT_TRANSLATE_NOOP("CosmicClarity", "checking diffraction spikes"),
+        "star_colour": QT_TRANSLATE_NOOP("CosmicClarity", "keeping star colors"),
+        "star_light": QT_TRANSLATE_NOOP("CosmicClarity", "keeping star light"),
+        "banding": QT_TRANSLATE_NOOP("CosmicClarity", "removing banding"),
+        "enlarge": QT_TRANSLATE_NOOP("CosmicClarity", "enlarging the image"),
+        "superres": QT_TRANSLATE_NOOP("CosmicClarity", "rebuilding fine detail"),
+        "grain": QT_TRANSLATE_NOOP("CosmicClarity", "adding grain"),
+        "dust_find": QT_TRANSLATE_NOOP("CosmicClarity", "looking for dust"),
+        "dust_correct": QT_TRANSLATE_NOOP("CosmicClarity", "correcting the image"),
+        "finish": QT_TRANSLATE_NOOP("CosmicClarity", "finishing"),
+    }
+    _AI5_PASS_KEYS = ("correct", "sharpen", "denoise")
+
     def __init__(self, img_rgb01: np.ndarray, preset: dict, parent=None, *,
                  mask: np.ndarray | None = None, collapse_to_mono: bool = False):
         super().__init__(parent)
@@ -526,6 +550,27 @@ class CosmicClarityEngineWorker(QThread):
                 self._last_pct = pct
                 self.progress.emit(pct)
             return True
+        return _cb
+
+    def _mk_status_cb(self, stage_text: str):
+        """ai5_engine's status(key, done, total) -> the wait window's label: the stage, then the step."""
+        tr = QCoreApplication.translate
+
+        def _cb(key, done=None, total=None):
+            lbl = self._AI5_STEP_LABELS.get(str(key))
+            if not lbl or self._stop_requested():
+                return
+            text = tr("CosmicClarity", lbl)
+            try:
+                d, t = int(done), int(total)
+            except (TypeError, ValueError):
+                d = t = 0
+            if t > 1 and d > 0:
+                if key in self._AI5_PASS_KEYS:
+                    text = tr("CosmicClarity", "{0}, pass {1} of {2}").format(text, d, t)
+                else:
+                    text = tr("CosmicClarity", "{0}, part {1} of {2}").format(text, d, t)
+            self.stage.emit(tr("CosmicClarity", "{0}: {1}…").format(stage_text, text))
         return _cb
 
     def run(self):
@@ -579,7 +624,8 @@ class CosmicClarityEngineWorker(QThread):
                 base_pct = (100.0 * si) / float(n)
                 self.log.emit(f"Running {st}…")
                 _lbl = self._STAGE_LABELS.get(st)
-                self.stage.emit((QCoreApplication.translate("CosmicClarity", _lbl) if _lbl else st.title()) + "…")
+                _stage_text = QCoreApplication.translate("CosmicClarity", _lbl) if _lbl else st.title()
+                self.stage.emit(_stage_text + "…")
 
                 if ai5 and st in ("sharpen", "denoise", "dust", "superres"):
                     # One run path for this dialog, shortcuts and scripts (ai5_engine.run_stage).
@@ -590,7 +636,8 @@ class CosmicClarityEngineWorker(QThread):
                     res5, extra5, note5 = ai5_engine.run_stage(
                         st, src5, p, use_gpu=bool(use_gpu),
                         progress=lambda d, t, _p=prog: _p(int(d), int(t)),
-                        cancelled=self._stop_requested)
+                        cancelled=self._stop_requested,
+                        status=self._mk_status_cb(_stage_text))
                     self.log.emit(str(note5))
                     if st == "dust" and extra5 is not None and bool(p.get("dust_map", True)):
                         self.extra = (np.asarray(extra5, dtype=np.float32), "dustmap")
@@ -2405,6 +2452,24 @@ class CosmicClarityDialogPro(QDialog):
                 for child in self.findChildren(QGroupBox):
                     child.layout().activate()
                     child.updateGeometry()
+                if getattr(self, "_cc_geometry_placed", False):
+                    # Already placed: leave the window where the user put it and at
+                    # the size they gave it. Grow only when the controls now showing
+                    # need more room, and never past the screen. (Restoring the saved
+                    # geometry here put the window back where it was last closed on
+                    # every dropdown change.)
+                    if not (self.isMaximized() or self.isFullScreen()):
+                        need = self.minimumSizeHint()
+                        w = max(self.width(), need.width())
+                        h = max(self.height(), need.height())
+                        scr = self.screen()
+                        if scr is not None:
+                            avail = scr.availableGeometry()
+                            w = min(w, max(self.width(), avail.width()))
+                            h = min(h, max(self.height(), avail.height()))
+                        if (w, h) != (self.width(), self.height()):
+                            self.resize(w, h)
+                    return
                 self.adjustSize()
                 # if we have a saved geometry, don't let adjustSize shrink below it
                 s = QSettings()
@@ -3039,6 +3104,8 @@ class CosmicClarityDialogPro(QDialog):
         g = s.value("cc/dialog_geometry")
         if g:
             self.restoreGeometry(g)
+        # From here on the window is the user's to move: later relayouts keep it.
+        self._cc_geometry_placed = True
 
     def _restore_cc_geometry(self):
         s = QSettings()

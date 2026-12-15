@@ -144,14 +144,30 @@ def _sr_grain(out, small, scale, amount, valid=None, seed=5):
     return np.clip(res, 0.0, 1.0)
 
 
-def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, grain=0.0):
+def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, grain=0.0,
+                 status=None):
     """AI5 Super Resolution on an image. path: "ai5:<released model>" or a training checkpoint. The image as the
     Sharpen engine stretches it (no-data filled, equal channel backgrounds on linear colour, each median -> 0.25), bicubic x scale
     (cv2.INTER_CUBIC = the trainer's degrade), then the net with the scale as its control; un-stretched the same
     way. ONE net for 2x / 3x / 4x and all three channels at once (AI4: a net per scale, a channel at a time).
     The engines' tiling on the enlarged image. 0.0 = no-data stays 0.0 (the mask enlarged by pixel copy).
     grain > 0: _sr_grain adds that share of a native image's fine grain (NEW random noise, not recovered).
+    status: called as status(key, done, total) when the run starts a step, so a progress window can say what it
+    is doing: prepare, enlarge, superres (the tiles), stitch, unstretch, grain, finish. It changes no pixel.
     -> (result, scale x larger than img and shaped like it, None, info)."""
+    def say(key, done=None, total=None):                # what the run is doing now (see ai5_engine.run_model)
+        if status is not None:
+            try:
+                status(key, done, total)
+            except Exception:
+                pass
+
+    def step(key):                                      # ... at a point where the run can also be stopped
+        if cancelled():
+            raise EngineCancelled()
+        say(key)
+
+    say("prepare")
     import cv2
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import ai5_engine as E          # here, not at import: it imports this module
@@ -180,8 +196,10 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         s = x
     s = np.ascontiguousarray(s, np.float32)
     H, W = s.shape[:2]
+    step("enlarge")
     up = cv2.resize(s, (W * scale, H * scale), interpolation=cv2.INTER_CUBIC)       # not clipped, as in training
     del s, xs
+    step("superres")
     net, desc = E.load_net_for("sharpen", path, ema, torch, dev, use_gpu, E.CHUNK)   # an AI5Net with three controls
     ran = E._ran_on((net,), dev)
     try:
@@ -202,9 +220,13 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
             amp = E._amp(torch, dev)
             with torch.no_grad(), amp:
                 y, _ = net(t, c)
-            outs.append((torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0))[:h, :w][oy:oy + th, ox:ox + tw],
+            # H, W, C laid out on the device, not after the copy (ai5_engine's tile loop: on the CPU that
+            # re-layout wakes torch's thread pool at every tile and its threads then spin; the same values)
+            outs.append((torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).contiguous())[:h, :w][oy:oy + th,
+                                                                                                          ox:ox + tw],
                          i, j))
             progress(k + 1, len(chunks))
+        step("stitch")
         out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=E.CHUNK, overlap=SR_OVERLAP,
                                                      border_size=E.BORDER), SR_PAD)    # here the tile-edge trim
         del outs, b
@@ -214,17 +236,20 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         if dev.type == "cuda":
             torch.cuda.empty_cache()
     if linear:
+        step("unstretch")
         out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
     out = np.clip(out, 0.0, 1.0)
     if eq is not None:                                  # back to the image's own backgrounds, exactly
         out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
     out = out.astype(np.float32)
     if grain and float(grain) > 0:
+        step("grain")
         valid = None if nodata is None else ~nodata
         if mono:                                        # one grain for the three equal channels
             out = np.repeat(_sr_grain(out[..., :1], x[..., :1], scale, float(grain), valid), 3, 2)
         else:
             out = _sr_grain(out, x, scale, float(grain), valid)
+    say("finish")
     if nodata is not None:                              # no-data stays no-data
         out[np.repeat(np.repeat(nodata, scale, 0), scale, 1)] = 0.0
     if mono:

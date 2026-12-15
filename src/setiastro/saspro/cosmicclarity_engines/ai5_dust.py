@@ -448,7 +448,7 @@ def correct(L, p, mode="divide"):
 
 
 # ----------------------------------------------------------------------------- the whole run
-def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelled=lambda: False):
+def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, status=None):
     """AI5 Dust and Donut Remover on an image, channel by channel (predict: shrink to the working width, noise units,
     the net's map averaged over four flips and kept only where all four see the patch, and only where three working
     widths agree when asked, 0.0 = no data masked; correct: divide by the dust flat made from the map, or add the
@@ -456,7 +456,17 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     working width).
     No stretch and no tiling: the net was trained on whole linear masters. The values are kept inside the input's own
     range (or 0 - 1), so a star under a donut cannot push the view into its HDR display.
+    status: called as status(key, done, total) when the run starts a step, so a progress window can say what it
+    is doing: prepare, dust_find, dust_correct (done, total = which channel of how many), finish. It changes no pixel.
     -> (result like img, the map as a 0 - 1 picture shaped like img: 0.5 = nothing found, +-3 sigma = 0 / 1, info)."""
+    def say(key, done=None, total=None):                # what the run is doing now (see ai5_engine.run_model)
+        if status is not None:
+            try:
+                status(key, done, total)
+            except Exception:
+                pass
+
+    say("prepare")
     from setiastro.saspro.runtime_torch import import_torch
     t0 = time.time()
     strength, mode, agree, width = opts
@@ -481,13 +491,17 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
             # missed is fitted to that channel's own pixels (predict_shared)
             if cancelled():
                 raise EngineCancelled("Cancelled.")
+            say("dust_find")
             preds, _ = predict_shared(net, np.stack([np.ascontiguousarray(L, np.float32) for L in chans], 2),
                                       int(width), notes=shared, **kw)
         for c, L in enumerate(chans):
             if cancelled():
                 raise EngineCancelled("Cancelled.")
             L = np.ascontiguousarray(L, np.float32)
+            if preds is None:
+                say("dust_find", c + 1, len(chans))
             p = preds[c] if preds is not None else predict(net, L, int(width), **kw)
+            say("dust_correct", c + 1, len(chans))
             n_dropped = max(n_dropped, int(p.get("dropped", 0)))
             if strength != 1.0:
                 p["D"] = (p["D"] * float(strength)).astype(np.float32)
@@ -506,6 +520,7 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
         del net
         if dev.type == "cuda":
             torch.cuda.empty_cache()
+    say("finish")
     if mono:
         out, dmap = outs[0].reshape(a.shape), maps[0].reshape(a.shape)
     else:

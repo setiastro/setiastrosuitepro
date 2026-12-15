@@ -8,7 +8,8 @@ the same there, but they come back as 0.07 and 1.0: the channels of one star lea
 gains (Frank 2026-12-14, RGB_Combined at 1 / 1 / 1: peach stars came out with white cores and red / magenta halos;
 given 0.029 0.034 0.041 -> net 1.0 0.07 1.0 in one core; peak R / G 1.86 -> 5.9 over 112 stars).
 
-  keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False) -> (result, note)
+  keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False, progress=None)
+      -> (result, note)
 
 Sharpening a star moves light from its wings into its core. The net decides HOW MUCH light each pixel gains or
 loses (R + G + B of every pixel stays exactly what the net made); this rule decides its colour:
@@ -55,7 +56,7 @@ numpy and OpenCV only; no torch, no Qt.
 from __future__ import annotations
 
 import os
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 import cv2
@@ -71,7 +72,9 @@ PIX_LO, PIX_HI = 6.0, 14.0     # a pixel's own light in pixel noise: above, its 
 IN_LO, IN_HI = 0.5, 0.8        # light=True: a star whose brightest given pixel is above IN_HI is left to the net
 SEED_K, SEED_REL = 6.0, 0.15   # a neighbour is its own star when it stands this far (noise; share of the level) above its surroundings
 BLOCK, MARGIN = 2048, 256      # a large frame is done in blocks of BLOCK px, each seen with MARGIN px around it
-MAX_WORKERS = 4
+MAX_WORKERS = 4                # blocks at once on any computer ...
+MAX_WORKERS_FAST = 12          # ... and up to this many where the cores and the free memory are there
+BLOCK_BYTES = 2 * 1024 ** 3    # free memory counted per extra block at once (one block peaks near 1 GB)
 
 
 def _smoothstep(x, lo, hi):
@@ -250,6 +253,21 @@ def _block(given, out, head, head_given, inner=None, light=False):
     return res, counts
 
 
+def _workers(n_jobs):
+    """How many blocks run at once. The blocks do not depend on each other, so the result is the same for any
+    number (Frank 12-15, a 62-megapixel frame: 31 s of a 51 s wait after the last tile was this rule on 4 threads
+    of 36)."""
+    cpu = (os.cpu_count() or 2) // 2
+    w = max(1, min(MAX_WORKERS, n_jobs, cpu))
+    try:
+        import psutil
+        free = int(psutil.virtual_memory().available)
+        w = max(w, min(MAX_WORKERS_FAST, n_jobs, cpu, free // BLOCK_BYTES))
+    except Exception:
+        pass
+    return int(w)
+
+
 def _note(c, light=False, mono=False):
     if not c[0]:
         return "no stars found"
@@ -260,8 +278,9 @@ def _note(c, light=False, mono=False):
     return note + (f"; star light: {c[4]} of them held to the light they lost" if light else "")
 
 
-def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False):
-    """-> (result HWC float32, note). `out` itself comes back when there is nothing to do."""
+def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False, progress=None):
+    """-> (result HWC float32, note). `out` itself comes back when there is nothing to do.
+    progress: called as progress(blocks done, blocks) on a frame large enough to be worked in blocks."""
     out = np.ascontiguousarray(out, np.float32)
     given = np.ascontiguousarray(given, np.float32)
     if (out.ndim != 3 or out.shape[2] != 3 or given.shape != out.shape or head is None
@@ -291,12 +310,16 @@ def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, 
             res[y0:y1, x0:x1] = r[y0 - a0:y1 - a0, x0 - b0:x1 - b0]
         return c
 
-    workers = max(1, min(MAX_WORKERS, len(jobs), (os.cpu_count() or 2) // 2))
+    workers = _workers(len(jobs))
     old = cv2.getNumThreads()
     try:                                                       # the pool owns the cores (cv2 releases the GIL)
         cv2.setNumThreads(1)
         with ThreadPoolExecutor(max_workers=workers) as ex:
-            cs = list(ex.map(work, jobs))
+            cs = []
+            for f in as_completed([ex.submit(work, j) for j in jobs]):   # as they finish, for the count
+                cs.append(f.result())
+                if progress is not None:
+                    progress(len(cs), len(jobs))
     finally:
         cv2.setNumThreads(old)
     if cancelled is not None and cancelled():
