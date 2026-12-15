@@ -39,6 +39,7 @@ import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (disable_dml, dml_disabled, is_device_lost_error,
                                                                     safe_exception_str)
+from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 ONNX_SET = "onnx"                      # the name of these files' set in the AI5 download list (ai5_license)
 DML = "DmlExecutionProvider"
@@ -206,7 +207,7 @@ class OrtNet:
 
     def __call__(self, x, ctrl=None):
         torch = self._torch
-        a = np.ascontiguousarray(x.detach().float().cpu().numpy(), dtype=np.float32)
+        a = np.ascontiguousarray(torch_to_np(x.float()), dtype=np.float32)
         if a.ndim != 4 or a.shape[1] != 3:
             raise RuntimeError(f"{self.name}: expected [B, 3, h, w], got {tuple(a.shape)}")
         B, _, h, w = a.shape
@@ -219,7 +220,7 @@ class OrtNet:
         if self._c is not None:
             if ctrl is None:
                 raise RuntimeError(f"{self.name} needs its {self.n_ctrl} controls")
-            c = np.ascontiguousarray(ctrl.detach().float().cpu().numpy(), dtype=np.float32).reshape(-1, self.n_ctrl)
+            c = np.ascontiguousarray(torch_to_np(ctrl.float()), dtype=np.float32).reshape(-1, self.n_ctrl)
         outs = [[] for _ in range(self.n_out)]
         for b in range(B):
             feed = {self._x: a[b:b + 1]}
@@ -227,7 +228,7 @@ class OrtNet:
                 feed[self._c] = c[min(b, c.shape[0] - 1)][None]
             for k, y in enumerate(self._run(feed)):
                 outs[k].append(y[:, :, :h, :w])
-        res = [torch.from_numpy(np.ascontiguousarray(np.concatenate(o, 0))) for o in outs]
+        res = [np_to_torch(np.concatenate(o, 0), torch=torch) for o in outs]
         if self._c is None:
             return res[0]
         return (res[0], res[1]) if len(res) > 1 else (res[0], None)

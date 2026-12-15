@@ -35,6 +35,7 @@ import cv2
 import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 DUST_MODEL = "dust_AI5.pth"                          # the released model (ai5_license)
 DUST_WIDTH = 1152                                    # working width its checks ran at (trained on 640 - 1536 px frames)
@@ -211,7 +212,7 @@ def _raw_map(torch, net, Ls, med, sig, flips=True, flip_agree=None):
     their mean, the weakest at least FLIP_FRAC x the mean; the weight blurred 4 px like agree_map's)."""
     flip_agree = FLIP_AGREE if flip_agree is None else flip_agree
     dev = next(net.parameters()).device
-    x = torch.from_numpy(encode_in(Ls, med, sig))[None, None].to(dev)
+    x = np_to_torch(encode_in(Ls, med, sig), torch=torch)[None, None].to(dev)         # DLPack: see runtime_torch
     H, W = x.shape[-2:]
     acc = torch.zeros_like(x, dtype=torch.float32)
     each = []
@@ -224,8 +225,8 @@ def _raw_map(torch, net, Ls, med, sig, flips=True, flip_agree=None):
             o = o[..., dy:dy + H, dx:dx + W]
             acc += o
             if flip_agree:
-                each.append(o[0, 0].clamp(-1.6, 1.6).cpu().numpy())
-    o = (acc / len(todo))[0, 0].clamp(-1.6, 1.6).cpu().numpy()
+                each.append(torch_to_np(o[0, 0].clamp(-1.6, 1.6)))
+    o = torch_to_np((acc / len(todo))[0, 0].clamp(-1.6, 1.6))
     D = decode_map(o, sig).astype(np.float32)
     if flip_agree and len(each) > 1:
         weakest = (decode_map(np.stack(each), sig) * np.sign(D)[None]).min(axis=0)

@@ -30,6 +30,7 @@ import time
 import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 SR_MODEL = "deep_superres_AI5.pth"                   # the released model (ai5_license)
 SR_SCALES = (2, 3, 4)                                # the one-hot order the net was trained with
@@ -197,11 +198,11 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
             th, tw = tile.shape[:2]
             src, oy, ox = E._onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
             tp, h, w = E._pad16(src)
-            t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
+            t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)         # DLPack: see runtime_torch
             amp = E._amp(torch, dev)
             with torch.no_grad(), amp:
                 y, _ = net(t, c)
-            outs.append((y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w][oy:oy + th, ox:ox + tw],
+            outs.append((torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0))[:h, :w][oy:oy + th, ox:ox + tw],
                          i, j))
             progress(k + 1, len(chunks))
         out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=E.CHUNK, overlap=SR_OVERLAP,

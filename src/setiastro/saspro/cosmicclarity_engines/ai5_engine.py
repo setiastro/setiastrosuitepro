@@ -49,6 +49,7 @@ import numpy as np
 from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
+from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
 
@@ -822,7 +823,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                 th, tw = tile.shape[:2]
                 src, oy, ox = _onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
                 tp, h, w = _pad16(src)
-                t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
+                t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)     # DLPack: see runtime_torch
                 amp = _amp(torch, dev)
                 with torch.no_grad(), amp:
                     if c is None:
@@ -830,11 +831,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     else:
                         y, st = net(t, c)
                         if hd_tiles is not None:        # the star layer, for the star colour rule
-                            hd_tiles.append((st.float().amax(1)[0].cpu().numpy()[:h, :w][oy:oy + th, ox:ox + tw],
+                            hd_tiles.append((torch_to_np(st.float().amax(1)[0])[:h, :w][oy:oy + th, ox:ox + tw],
                                              i, j))
                         if head == "star":              # DS5: starless = input - star head
                             y = t.float() - st.float()
-                y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w][oy:oy + th, ox:ox + tw]
+                y = torch_to_np(y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0))[:h, :w][oy:oy + th, ox:ox + tw]
                 if not np.isfinite(y).all():
                     raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
                                        "Run it again with Use GPU set to No.")
