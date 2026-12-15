@@ -1,10 +1,10 @@
 {
-  "version": "2.2.3",
+  "version": "2.3.0",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.3/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.2.3\nFixes three Mac problems: SASpro closing at every start on some Macs with a font error, and on Apple Silicon, hangs, crashes and red or blue lines after ADBE and Survey Gradient. The installed apps start faster on every platform. In the Stacking Suite, the sub review can move, delete or hand the subs below its red line to Blink, one filter written two ways (Ha and H-alpha) stacks as one, and Auto picks master darks by measured dark level. Blink skips calibration frames when loading a folder, and its culls carry over to the Stacking Suite. Blemish Blaster has a new heal that keeps the grain, Recombine Luminance has a live preview, and the Lunar Solver outlines the maria. Scripts can be added from the menu or by dropping a .py file, and Smart view naming can be customized. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.0\nIntroduces Cosmic Clarity 5, the next generation of SetiAstro's AI models: Sharpen, Denoise, Dark Star, Super Resolution and a new Dust and Donut Remover, sold separately at setiastro.com. The AI4 models stay free, and you pick AI4 or AI5 on each run. Blemish Blaster gains Halo Blaster for star halos and reflection ghosts, and Image Compare wipes between any two open images. Blink can line up every frame's stars with one frame and group subs by filter alone. The Stacking Suite shows what a run will make before it starts. Surface Mosaic can place lunar tiles with the Lunar Solver. Tool previews share one zoom bar and show the original while you hold Space. Help > Check for Updates also lists AI models and data libraries with something new. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
