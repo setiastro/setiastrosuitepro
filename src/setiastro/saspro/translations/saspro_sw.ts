@@ -5339,6 +5339,10 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Inaangalia modeli za AI na maktaba za data...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -23590,6 +23594,36 @@ quad index ya blind-solve kutoka kwa data uliyonayo tayari.</translation>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Gaia ya Ndani pekee imechaguliwa, lakini hakuna katalogi ya Gaia iliyosakinishwa.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Baada ya solve kufaulu, inafungua mwonekano mpya wa picha ambapo nyota
+za katalogi zimezungushiwa duara mahali suluhisho linapoziweka:
+  kijani — nyota ndani ya 3 px
+  kaharabu — nyota ndani ya 8 px: suluhisho limekosea hapo
+  nyekundu — hakuna nyota iliyopatikana
+
+Solve nzuri ni ya kijani kutoka ukingo hadi ukingo. Kaharabu inayokusanyika
+pembeni ni upotoshaji ambao ulinganishaji haukufuata, doa jekundu katikati ya
+kijani ni kitu kilicho mbele ya anga, na nyekundu kila mahali ni suluhisho
+lisilo sahihi.
+
+Hali za Mwonekano Unaotumika na Faili.</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Onyesha ramani ya ulinganifu baada ya kusolve</translation>
     </message>
   </context>
   <context>
@@ -106808,6 +106842,129 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>Zoom Out</source>
       <translation>Punguza</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Modeli mpya ya Cosmic Clarity, bado haijasakinishwa.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Modeli ya Marekebisho ya Aberration V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Modeli ya Marekebisho ya Aberration</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Mizunguko ya asteroidi na kometi, ili kuziwekea alama kwenye picha zako.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Bofya Sasisha ili kupakua faili za {0} za kundi hili.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Modeli za Cosmic Clarity AI4</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Modeli za Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Haikuweza kuangalia: {0}. Angalia muunganisho wako wa intaneti kisha ujaribu tena.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Pakua…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Astrometry ya Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Maktaba ya Spectrum ya Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Makundi ambayo bado yako kwenye {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Katalogi ya miili midogo</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Zinazokosekana:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Masasisho ya Modeli na Data</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Folda ya modeli: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Bado hazijapakuliwa. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Haijasakinishwa. Takriban 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Fungua Maktaba ya Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Inafungua Maktaba ya Ndani ya Gaia kwenye kundi la kwanza linalohitaji kusasishwa. Kila kundi husasishwa kwa kitufe chake cha Sasisha.</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>Toleo {0} limetoka (una {1}). {2} za kupakua.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Faili za {0} ni takriban {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Modeli hizi za AI na maktaba za data zina kitu kipya cha kupakua:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Sasisha…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>Toleo {0} limetoka (una {1}). Takriban 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Modeli zako za AI na maktaba za data pia ziko kisasa.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>Faili {0} zinakosekana au hazijakamilika. {1} za kupakua.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Faili {0} kati ya {1} zinakosekana.</translation>
     </message>
   </context>
 </TS>

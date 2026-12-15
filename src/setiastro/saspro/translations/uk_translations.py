@@ -27473,3 +27473,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Перевірка моделей ШІ та бібліотек даних...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Нова модель Cosmic Clarity, ще не встановлена.',
+        'Aberration Correction V2 model': 'Модель корекції аберацій V2',
+        'Aberration Correction model': 'Модель корекції аберацій',
+        'Asteroid and comet orbits, for marking them on your images.': 'Орбіти астероїдів і комет, щоб позначати їх на ваших знімках.',
+        'Click Update to download the {0} files for this group.': 'Натисніть «Оновити», щоб завантажити файли {0} для цієї групи.',
+        'Cosmic Clarity AI4 models': 'Моделі Cosmic Clarity AI4',
+        'Cosmic Clarity AI5 models': 'Моделі Cosmic Clarity AI5',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Не вдалося перевірити: {0}. Перевірте підключення до інтернету й спробуйте ще раз.',
+        'Download…': 'Завантажити…',
+        'Gaia Astrometry': 'Астрометрія Gaia',
+        'Gaia Spectrum Library': 'Спектральна бібліотека Gaia',
+        'Groups still on {0}: {1}.': 'Групи досі на {0}: {1}.',
+        'Minor-body catalog': 'Каталог малих тіл',
+        'Missing:': 'Відсутні:',
+        'Models and Data Updates': 'Оновлення моделей і даних',
+        'Models folder: {0}': 'Папка моделей: {0}',
+        'Not downloaded yet. {0}.': 'Ще не завантажено. {0}.',
+        'Not installed. About 2.8 GB.': 'Не встановлено. Близько 2.8 GB.',
+        'Open Gaia Library…': 'Відкрити бібліотеку Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Відкриває «Локальну бібліотеку Gaia» на першій групі, яку треба оновити. Кожна група оновлюється власною кнопкою «Оновити».',
+        'Release {0} is out (you have {1}). {2} to download.': 'Вийшов випуск {0} (у вас {1}). Завантажити потрібно {2}.',
+        'The {0} files are about {1}.': 'Файли {0} займають близько {1}.',
+        'These AI models and data libraries have something new to download:': 'Для цих моделей ШІ та бібліотек даних є що завантажити:',
+        'Update…': 'Оновити…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'Вийшла версія {0} (у вас {1}). Близько 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Ваші моделі ШІ та бібліотеки даних теж актуальні.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': 'Відсутніх або незавершених файлів: {0}. Завантажити потрібно {1}.',
+        '{0} of {1} files are missing.': 'Відсутні файли: {0} з {1}.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': "Після успішного вирішення відкриває новий вигляд зображення, де зорі\nкаталогу обведено там, куди їх ставить розв'язок:\n  зелений — зоря в межах 3 px\n  бурштиновий — зоря в межах 8 px: розв'язок там зміщений\n  червоний — зорю не знайдено\n\nДобре вирішення зелене від краю до краю. Бурштинове, що збирається в кутах, —\nце дисторсія, якої підгонка не врахувала; червона пляма всередині зеленого —\nщось перед небом; червоне всюди — хибний розв'язок.\n\nРежими «Активне вікно» і «Файл».",
+        'Show a match map after solving': 'Показати карту збігів після вирішення',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

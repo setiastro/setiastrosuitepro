@@ -28020,3 +28020,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Controllo dei modelli IA e delle librerie di dati...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Un nuovo modello Cosmic Clarity, non ancora installato.',
+        'Aberration Correction V2 model': 'Modello di correzione aberrazione V2',
+        'Aberration Correction model': 'Modello di correzione aberrazione',
+        'Asteroid and comet orbits, for marking them on your images.': 'Orbite di asteroidi e comete, per segnarli sulle tue immagini.',
+        'Click Update to download the {0} files for this group.': 'Fai clic su Aggiorna per scaricare i file {0} di questo gruppo.',
+        'Cosmic Clarity AI4 models': 'Modelli AI4 di Cosmic Clarity',
+        'Cosmic Clarity AI5 models': 'Modelli AI5 di Cosmic Clarity',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Impossibile verificare: {0}. Controlla la connessione a Internet e riprova.',
+        'Download…': 'Scarica…',
+        'Gaia Astrometry': 'Astrometria Gaia',
+        'Gaia Spectrum Library': 'Libreria spettri Gaia',
+        'Groups still on {0}: {1}.': 'Gruppi ancora su {0}: {1}.',
+        'Minor-body catalog': 'Catalogo corpi minori',
+        'Missing:': 'Mancanti:',
+        'Models and Data Updates': 'Aggiornamenti di modelli e dati',
+        'Models folder: {0}': 'Cartella dei modelli: {0}',
+        'Not downloaded yet. {0}.': 'Non ancora scaricato. {0}.',
+        'Not installed. About 2.8 GB.': 'Non installato. Circa 2.8 GB.',
+        'Open Gaia Library…': 'Apri la libreria Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Apre la Libreria locale Gaia sul primo gruppo da aggiornare. Ogni gruppo si aggiorna con il proprio pulsante Aggiorna.',
+        'Release {0} is out (you have {1}). {2} to download.': 'È uscita la versione {0} (hai la {1}). {2} da scaricare.',
+        'The {0} files are about {1}.': 'I file {0} sono di circa {1}.',
+        'These AI models and data libraries have something new to download:': 'Questi modelli IA e librerie di dati hanno qualcosa di nuovo da scaricare:',
+        'Update…': 'Aggiorna…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'È uscita la versione {0} (hai la {1}). Circa 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Anche i tuoi modelli IA e le librerie di dati sono aggiornati.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} file mancano o sono incompleti. {1} da scaricare.',
+        '{0} of {1} files are missing.': 'Mancano {0} file su {1}.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': "Dopo una risoluzione riuscita, apre una nuova vista dell'immagine con le\nstelle del catalogo cerchiate dove le colloca la soluzione:\n  verde — una stella entro 3 px\n  ambra — una stella entro 8 px: lì la soluzione è fuori posto\n  rosso — nessuna stella trovata\n\nUna buona risoluzione è verde da bordo a bordo. L'ambra che si raccoglie negli\nangoli è distorsione che il fit non ha seguito, una macchia rossa dentro il\nverde è qualcosa davanti al cielo, e il rosso ovunque è una soluzione\nsbagliata.\n\nModalità Vista attiva e File.",
+        'Show a match map after solving': 'Mostra una mappa delle corrispondenze dopo la risoluzione',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

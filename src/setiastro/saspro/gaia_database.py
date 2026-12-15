@@ -2956,6 +2956,36 @@ def _release_older(rel: Optional[str], than: Optional[str]) -> bool:
     return bool(a and b) and int(a[2:]) < int(b[2:])
 
 
+def outdated_groups() -> List[Tuple[str, "GroupDef", int, List[str]]]:
+    """(kind, group, outdated file count, their releases) for each installed
+    group holding files from an older Gaia release than SASpro offers: the
+    rows that show Update. kind is "spectral" or "astro". Reads each file's
+    own metadata and opens no library, so it can run on a worker thread
+    (Help > Check for Updates, gui/data_updates.py). Same rule as
+    GaiaDatabaseDialog._outdated_files."""
+    out = []
+    for kind, defs, get_dir in (("spectral", GROUP_DEFS, get_library_dir),
+                                ("astro", ASTRO_GROUP_DEFS, get_astro_library_dir)):
+        try:
+            lib_dir = get_dir()
+        except Exception:
+            continue
+        for g in defs:
+            if g.legacy:
+                continue
+            old = []
+            for f in g.filenames:
+                p = lib_dir / f
+                if not p.exists() or _update_path(p).exists():
+                    continue
+                rel = _file_release(p)
+                if _release_older(rel, g.release):
+                    old.append(rel)
+            if old:
+                out.append((kind, g, len(old), sorted(set(old))))
+    return out
+
+
 def _server_file_identity(headers) -> str:
     for k in ("x-bz-file-id", "ETag", "Last-Modified"):
         v = headers.get(k)

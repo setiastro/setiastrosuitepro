@@ -27178,3 +27178,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Verificando os modelos de IA e as bibliotecas de dados...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Um novo modelo do Cosmic Clarity, ainda não instalado.',
+        'Aberration Correction V2 model': 'Modelo de correção de aberração V2',
+        'Aberration Correction model': 'Modelo de correção de aberração',
+        'Asteroid and comet orbits, for marking them on your images.': 'Órbitas de asteroides e cometas, para marcá-los nas suas imagens.',
+        'Click Update to download the {0} files for this group.': 'Clique em Atualizar para baixar os arquivos {0} deste grupo.',
+        'Cosmic Clarity AI4 models': 'Modelos AI4 do Cosmic Clarity',
+        'Cosmic Clarity AI5 models': 'Modelos AI5 do Cosmic Clarity',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Não foi possível verificar: {0}. Verifique sua conexão com a internet e tente novamente.',
+        'Download…': 'Baixar…',
+        'Gaia Astrometry': 'Astrometria Gaia',
+        'Gaia Spectrum Library': 'Biblioteca de espectros Gaia',
+        'Groups still on {0}: {1}.': 'Grupos ainda em {0}: {1}.',
+        'Minor-body catalog': 'Catálogo de corpos menores',
+        'Missing:': 'Ausentes:',
+        'Models and Data Updates': 'Atualizações de modelos e dados',
+        'Models folder: {0}': 'Pasta de modelos: {0}',
+        'Not downloaded yet. {0}.': 'Ainda não baixado. {0}.',
+        'Not installed. About 2.8 GB.': 'Não instalado. Cerca de 2.8 GB.',
+        'Open Gaia Library…': 'Abrir a biblioteca Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Abre a Biblioteca local Gaia no primeiro grupo a atualizar. Cada grupo é atualizado com o seu próprio botão Atualizar.',
+        'Release {0} is out (you have {1}). {2} to download.': 'A versão {0} foi lançada (você tem a {1}). {2} para baixar.',
+        'The {0} files are about {1}.': 'Os arquivos {0} têm cerca de {1}.',
+        'These AI models and data libraries have something new to download:': 'Estes modelos de IA e bibliotecas de dados têm algo novo para baixar:',
+        'Update…': 'Atualizar…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'A versão {0} foi lançada (você tem a {1}). Cerca de 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Seus modelos de IA e bibliotecas de dados também estão atualizados.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} arquivos estão ausentes ou incompletos. {1} para baixar.',
+        '{0} of {1} files are missing.': 'Faltam {0} de {1} arquivos.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'Após uma resolução bem-sucedida, abre uma nova visualização da imagem com\nas estrelas do catálogo circuladas onde a solução as coloca:\n  verde — uma estrela a até 3 px\n  âmbar — uma estrela a até 8 px: ali a solução está deslocada\n  vermelho — nenhuma estrela encontrada\n\nUma boa resolução é verde de ponta a ponta. Âmbar acumulado nos cantos é\ndistorção que o ajuste não acompanhou, uma mancha vermelha no meio do verde\né algo na frente do céu, e vermelho em toda parte é uma solução\nerrada.\n\nModos Visualização ativa e Arquivo.',
+        'Show a match map after solving': 'Mostrar um mapa de correspondência após resolver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

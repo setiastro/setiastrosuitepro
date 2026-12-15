@@ -5630,6 +5630,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Перевірка моделей ШІ та бібліотек даних...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -25808,6 +25812,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Вибрано «Лише вбудований Gaia», але каталог Gaia не встановлено.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Після успішного вирішення відкриває новий вигляд зображення, де зорі
+каталогу обведено там, куди їх ставить розв'язок:
+  зелений — зоря в межах 3 px
+  бурштиновий — зоря в межах 8 px: розв'язок там зміщений
+  червоний — зорю не знайдено
+
+Добре вирішення зелене від краю до краю. Бурштинове, що збирається в кутах, —
+це дисторсія, якої підгонка не врахувала; червона пляма всередині зеленого —
+щось перед небом; червоне всюди — хибний розв'язок.
+
+Режими «Активне вікно» і «Файл».</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Показати карту збігів після вирішення</translation>
     </message>
   </context>
   <context>
@@ -107576,6 +107609,129 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>Zoom Out</source>
       <translation>Зменшити</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Нова модель Cosmic Clarity, ще не встановлена.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Модель корекції аберацій V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Модель корекції аберацій</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Орбіти астероїдів і комет, щоб позначати їх на ваших знімках.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Натисніть «Оновити», щоб завантажити файли {0} для цієї групи.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Моделі Cosmic Clarity AI4</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Моделі Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Не вдалося перевірити: {0}. Перевірте підключення до інтернету й спробуйте ще раз.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Завантажити…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Астрометрія Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Спектральна бібліотека Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Групи досі на {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Каталог малих тіл</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Відсутні:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Оновлення моделей і даних</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Папка моделей: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Ще не завантажено. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Не встановлено. Близько 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Відкрити бібліотеку Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Відкриває «Локальну бібліотеку Gaia» на першій групі, яку треба оновити. Кожна група оновлюється власною кнопкою «Оновити».</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>Вийшов випуск {0} (у вас {1}). Завантажити потрібно {2}.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Файли {0} займають близько {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Для цих моделей ШІ та бібліотек даних є що завантажити:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Оновити…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>Вийшла версія {0} (у вас {1}). Близько 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Ваші моделі ШІ та бібліотеки даних теж актуальні.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>Відсутніх або незавершених файлів: {0}. Завантажити потрібно {1}.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Відсутні файли: {0} з {1}.</translation>
     </message>
   </context>
 </TS>

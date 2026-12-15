@@ -5339,6 +5339,10 @@ As ferramentas que você adicionou são retiradas, as que você removeu voltam e
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>Verificando os modelos de IA e as bibliotecas de dados...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -23456,6 +23460,36 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>Apenas Gaia Interno está selecionado, mas nenhum catálogo Gaia está instalado.</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>Após uma resolução bem-sucedida, abre uma nova visualização da imagem com
+as estrelas do catálogo circuladas onde a solução as coloca:
+  verde — uma estrela a até 3 px
+  âmbar — uma estrela a até 8 px: ali a solução está deslocada
+  vermelho — nenhuma estrela encontrada
+
+Uma boa resolução é verde de ponta a ponta. Âmbar acumulado nos cantos é
+distorção que o ajuste não acompanhou, uma mancha vermelha no meio do verde
+é algo na frente do céu, e vermelho em toda parte é uma solução
+errada.
+
+Modos Visualização ativa e Arquivo.</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>Mostrar um mapa de correspondência após resolver</translation>
     </message>
   </context>
   <context>
@@ -106645,6 +106679,129 @@ Para usar a CPU em vez disso, abra Configurações &gt; Preferências, defina Pr
     <message>
       <source>Zoom Out</source>
       <translation>Diminuir zoom</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>Um novo modelo do Cosmic Clarity, ainda não instalado.</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>Modelo de correção de aberração V2</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>Modelo de correção de aberração</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>Órbitas de asteroides e cometas, para marcá-los nas suas imagens.</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>Clique em Atualizar para baixar os arquivos {0} deste grupo.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Modelos AI4 do Cosmic Clarity</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Modelos AI5 do Cosmic Clarity</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>Não foi possível verificar: {0}. Verifique sua conexão com a internet e tente novamente.</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>Baixar…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Astrometria Gaia</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Biblioteca de espectros Gaia</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>Grupos ainda em {0}: {1}.</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>Catálogo de corpos menores</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>Ausentes:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>Atualizações de modelos e dados</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>Pasta de modelos: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>Ainda não baixado. {0}.</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>Não instalado. Cerca de 2.8 GB.</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Abrir a biblioteca Gaia…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Abre a Biblioteca local Gaia no primeiro grupo a atualizar. Cada grupo é atualizado com o seu próprio botão Atualizar.</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>A versão {0} foi lançada (você tem a {1}). {2} para baixar.</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>Os arquivos {0} têm cerca de {1}.</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>Estes modelos de IA e bibliotecas de dados têm algo novo para baixar:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>Atualizar…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>A versão {0} foi lançada (você tem a {1}). Cerca de 350 MB.</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>Seus modelos de IA e bibliotecas de dados também estão atualizados.</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} arquivos estão ausentes ou incompletos. {1} para baixar.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>Faltam {0} de {1} arquivos.</translation>
     </message>
   </context>
 </TS>

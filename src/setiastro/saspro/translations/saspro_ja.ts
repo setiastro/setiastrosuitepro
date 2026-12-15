@@ -5339,6 +5339,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>AI モデルとデータライブラリを確認しています...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -23442,6 +23446,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>「内蔵 Gaia のみ」が選択されていますが、Gaia カタログがインストールされていません。</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>解決に成功したら、画像の新しいビューを開き、解の示す位置に
+カタログの星を丸で囲みます:
+  緑 — 3 px 以内に星がある
+  琥珀色 — 8 px 以内に星がある: その付近で解がずれている
+  赤 — 星が見つからない
+
+良い解は端から端まで緑です。隅に琥珀色が集まるのはフィットが
+追従できなかった歪み、緑の中の赤い部分は空の手前にある何か、
+全体が赤なら解が間違っています。
+
+アクティブ ビュー モードとファイル モード。</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>解決後にマッチマップを表示</translation>
     </message>
   </context>
   <context>
@@ -106225,6 +106258,129 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>Zoom Out</source>
       <translation>ズームアウト</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>新しい Cosmic Clarity モデル (未インストール)。</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>収差補正 V2 モデル</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>収差補正モデル</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>小惑星と彗星の軌道。画像上に印を付けるために使います。</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>[更新] をクリックすると、このグループの {0} ファイルをダウンロードします。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Cosmic Clarity AI4 モデル</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Cosmic Clarity AI5 モデル</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>確認できませんでした: {0}。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>ダウンロード…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Gaia アストロメトリ</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Gaia スペクトルライブラリ</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>まだ {0} のグループ: {1}。</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>小天体カタログ</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>不足:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>モデルとデータの更新</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>モデルフォルダー: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>まだダウンロードされていません。{0}。</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>未インストール。約 2.8 GB。</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Gaia ライブラリを開く…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Gaia ローカルライブラリを、更新が必要な最初のグループの位置で開きます。各グループはそれぞれの [更新] ボタンで更新します。</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>リリース {0} が出ています (お使いのものは {1})。ダウンロードは {2}。</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>{0} ファイルは約 {1} です。</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>次の AI モデルとデータライブラリに、ダウンロードできる新しいものがあります:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>更新…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>バージョン {0} が出ています (お使いのものは {1})。約 350 MB。</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>AI モデルとデータライブラリも最新の状態です。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} 個のファイルが不足しているか不完全です。ダウンロードは {1}。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>{1} 個中 {0} 個のファイルがありません。</translation>
     </message>
   </context>
 </TS>

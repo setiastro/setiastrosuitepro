@@ -149,27 +149,40 @@ class MinorBodyUpdateCheckWorker(QThread):
 
     def run(self):
         try:
-            from setiastro.saspro import minorbodycatalog as mbc
-            local_ver = ""
-            try:
-                lm = mbc.load_local_manifest(
-                    self.data_dir / mbc.DEFAULT_MANIFEST_BASENAME)
-                if lm is not None:
-                    local_ver = str(lm.version)
-            except Exception:
-                local_ver = ""
-
-            remote_ver = ""
-            try:
-                rm = mbc.fetch_remote_manifest(mbc.MANIFEST_URL)
-                remote_ver = str(rm.version)
-            except Exception:
-                remote_ver = ""
-
+            local_ver, remote_ver = minorbody_versions(self.data_dir)
             avail = bool(local_ver) and bool(remote_ver) and (remote_ver != local_ver)
             self.result.emit(avail, remote_ver, local_ver)
         except Exception:
             self.result.emit(False, "", "")
+
+
+def minorbody_versions(data_dir: Path) -> tuple[str, str]:
+    """
+    (installed version, published version) of the minor-body catalog in
+    data_dir, "" for one that can't be read. The published one is fetched
+    (the small manifest only) just when a catalog is installed: there is
+    nothing to compare otherwise. Never raises. Used by the Preferences badge
+    above and Help > Check for Updates (gui/data_updates.py).
+    """
+    try:
+        from setiastro.saspro import minorbodycatalog as mbc
+    except Exception:
+        return "", ""
+    local_ver = ""
+    try:
+        lm = mbc.load_local_manifest(Path(data_dir) / mbc.DEFAULT_MANIFEST_BASENAME)
+        if lm is not None:
+            local_ver = str(lm.version)
+    except Exception:
+        local_ver = ""
+    if not local_ver:
+        return "", ""
+    remote_ver = ""
+    try:
+        remote_ver = str(mbc.fetch_remote_manifest(mbc.MANIFEST_URL).version)
+    except Exception:
+        remote_ver = ""
+    return local_ver, remote_ver
 
 
 class SettingsDialog(QDialog):

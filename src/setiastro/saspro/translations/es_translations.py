@@ -27492,3 +27492,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Comprobando los modelos de IA y las bibliotecas de datos...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Un modelo nuevo de Cosmic Clarity, aún sin instalar.',
+        'Aberration Correction V2 model': 'Modelo de corrección de aberración V2',
+        'Aberration Correction model': 'Modelo de corrección de aberración',
+        'Asteroid and comet orbits, for marking them on your images.': 'Órbitas de asteroides y cometas, para marcarlos en sus imágenes.',
+        'Click Update to download the {0} files for this group.': 'Haga clic en Actualizar para descargar los archivos {0} de este grupo.',
+        'Cosmic Clarity AI4 models': 'Modelos AI4 de Cosmic Clarity',
+        'Cosmic Clarity AI5 models': 'Modelos AI5 de Cosmic Clarity',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'No se pudo comprobar: {0}. Revise su conexión a internet e inténtelo de nuevo.',
+        'Download…': 'Descargar…',
+        'Gaia Astrometry': 'Astrometría de Gaia',
+        'Gaia Spectrum Library': 'Biblioteca espectral de Gaia',
+        'Groups still on {0}: {1}.': 'Grupos aún en {0}: {1}.',
+        'Minor-body catalog': 'Catálogo de cuerpos menores',
+        'Missing:': 'Faltan:',
+        'Models and Data Updates': 'Actualizaciones de modelos y datos',
+        'Models folder: {0}': 'Carpeta de modelos: {0}',
+        'Not downloaded yet. {0}.': 'Aún no descargado. {0}.',
+        'Not installed. About 2.8 GB.': 'No instalado. Unos 2.8 GB.',
+        'Open Gaia Library…': 'Abrir la biblioteca de Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Abre la Biblioteca local de Gaia en el primer grupo que hay que actualizar. Cada grupo se actualiza con su propio botón Actualizar.',
+        'Release {0} is out (you have {1}). {2} to download.': 'Ya está disponible la versión {0} (tiene la {1}). {2} para descargar.',
+        'The {0} files are about {1}.': 'Los archivos {0} ocupan unos {1}.',
+        'These AI models and data libraries have something new to download:': 'Estos modelos de IA y bibliotecas de datos tienen algo nuevo para descargar:',
+        'Update…': 'Actualizar…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'Ya está disponible la versión {0} (tiene la {1}). Unos 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Sus modelos de IA y bibliotecas de datos también están al día.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': 'Faltan {0} archivos o están incompletos. {1} para descargar.',
+        '{0} of {1} files are missing.': 'Faltan {0} de {1} archivos.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'Tras una resolución correcta, abre una vista nueva de la imagen con las\nestrellas del catálogo marcadas con un círculo donde las sitúa la solución:\n  verde — una estrella a menos de 3 px\n  ámbar — una estrella a menos de 8 px: ahí la solución está desviada\n  rojo — no se encontró ninguna estrella\n\nUna buena resolución es verde de borde a borde. El ámbar acumulado en las\nesquinas es distorsión que el ajuste no siguió, una mancha roja dentro del\nverde es algo delante del cielo, y rojo en todas partes es una solución\nerrónea.\n\nModos Vista Activa y Archivo.',
+        'Show a match map after solving': 'Mostrar un mapa de coincidencias tras resolver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

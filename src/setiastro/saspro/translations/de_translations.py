@@ -27163,3 +27163,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'KI-Modelle und Datenbibliotheken werden geprüft...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Ein neues Cosmic-Clarity-Modell, noch nicht installiert.',
+        'Aberration Correction V2 model': 'Aberrationskorrektur-Modell V2',
+        'Aberration Correction model': 'Aberrationskorrektur-Modell',
+        'Asteroid and comet orbits, for marking them on your images.': 'Bahnen von Asteroiden und Kometen, um sie in Ihren Bildern zu markieren.',
+        'Click Update to download the {0} files for this group.': 'Klicken Sie auf „Aktualisieren“, um die {0}-Dateien dieser Gruppe herunterzuladen.',
+        'Cosmic Clarity AI4 models': 'Cosmic-Clarity-AI4-Modelle',
+        'Cosmic Clarity AI5 models': 'Cosmic-Clarity-AI5-Modelle',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Prüfung nicht möglich: {0}. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
+        'Download…': 'Herunterladen…',
+        'Gaia Astrometry': 'Gaia-Astrometrie',
+        'Gaia Spectrum Library': 'Gaia-Spektralbibliothek',
+        'Groups still on {0}: {1}.': 'Gruppen noch auf {0}: {1}.',
+        'Minor-body catalog': 'Kleinkörperkatalog',
+        'Missing:': 'Fehlend:',
+        'Models and Data Updates': 'Updates für Modelle und Daten',
+        'Models folder: {0}': 'Modellordner: {0}',
+        'Not downloaded yet. {0}.': 'Noch nicht heruntergeladen. {0}.',
+        'Not installed. About 2.8 GB.': 'Nicht installiert. Etwa 2.8 GB.',
+        'Open Gaia Library…': 'Gaia-Bibliothek öffnen…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Öffnet die Lokale Gaia-Bibliothek bei der ersten Gruppe, die aktualisiert werden muss. Jede Gruppe wird mit ihrer eigenen Schaltfläche „Aktualisieren“ aktualisiert.',
+        'Release {0} is out (you have {1}). {2} to download.': 'Version {0} ist erschienen (Sie haben {1}). {2} zum Herunterladen.',
+        'The {0} files are about {1}.': 'Die {0}-Dateien sind etwa {1} groß.',
+        'These AI models and data libraries have something new to download:': 'Für diese KI-Modelle und Datenbibliotheken gibt es etwas Neues zum Herunterladen:',
+        'Update…': 'Aktualisieren…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'Version {0} ist erschienen (Sie haben {1}). Etwa 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Ihre KI-Modelle und Datenbibliotheken sind ebenfalls auf dem neuesten Stand.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} Dateien fehlen oder sind unvollständig. {1} zum Herunterladen.',
+        '{0} of {1} files are missing.': '{0} von {1} Dateien fehlen.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'Nach erfolgreichem Lösen eine neue Ansicht des Bildes öffnen, in der die\nKatalogsterne dort eingekreist sind, wo die Lösung sie platziert:\n  grün — ein Stern innerhalb von 3 px\n  bernsteinfarben — ein Stern innerhalb von 8 px: dort liegt die Lösung daneben\n  rot — kein Stern gefunden\n\nEine gute Lösung ist von Rand zu Rand grün. Bernstein, das sich in den Ecken\nsammelt, ist Verzeichnung, der die Anpassung nicht gefolgt ist; ein roter Fleck\ninmitten von Grün ist etwas vor dem Himmel, und überall Rot ist eine falsche\nLösung.\n\nModi „Aktive Ansicht“ und „Datei“.',
+        'Show a match map after solving': 'Nach dem Lösen eine Abgleichkarte anzeigen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

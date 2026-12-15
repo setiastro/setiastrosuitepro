@@ -5339,6 +5339,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>正在检查 AI 模型和数据库...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -23622,6 +23626,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>已选择 仅内置 Gaia，但未安装 Gaia 星表。</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>解析成功后，打开图像的新视图，并在解算结果所指的位置
+圈出星表中的恒星：
+  绿色 — 3 px 内有星
+  琥珀色 — 8 px 内有星：该处解算有偏差
+  红色 — 未找到星
+
+好的解析从边到边都是绿色。琥珀色聚集在角落，是拟合没有跟上的
+畸变；绿色中间的一块红色，是天空前面有东西；到处都是红色，
+说明解算结果是错的。
+
+适用于“活动视图”和“文件”模式。</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>解析后显示匹配图</translation>
     </message>
   </context>
   <context>
@@ -106411,6 +106444,129 @@ nvidia-smi 显示：{1}
     <message>
       <source>Zoom Out</source>
       <translation>缩小</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>新的 Cosmic Clarity 模型，尚未安装。</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>像差校正 V2 模型</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>像差校正模型</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>小行星和彗星的轨道，用于在图像上标出它们。</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>点击“更新”，下载该组的 {0} 文件。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Cosmic Clarity AI4 模型</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Cosmic Clarity AI5 模型</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>无法检查：{0}。请检查网络连接后重试。</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>下载…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Gaia 天体测量</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Gaia 光谱库</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>仍为 {0} 的组：{1}。</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>小天体星表</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>缺少：</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>模型和数据更新</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>模型文件夹：{0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>尚未下载。{0}。</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>未安装。约 2.8 GB。</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>打开 Gaia 库…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>打开 Gaia 本地库并定位到第一个需要更新的组。每个组用它自己的“更新”按钮更新。</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>已发布 {0} 版（你的是 {1}）。需下载 {2}。</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>{0} 文件约 {1}。</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>以下 AI 模型和数据库有新内容可下载：</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>更新…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>已发布 {0} 版（你的是 {1}）。约 350 MB。</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>你的 AI 模型和数据库也都是最新的。</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} 个文件缺失或不完整。需下载 {1}。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>缺少 {0} 个文件（共 {1} 个）。</translation>
     </message>
   </context>
 </TS>

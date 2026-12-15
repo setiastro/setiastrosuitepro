@@ -27451,3 +27451,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': "Vérification des modèles d'IA et des bibliothèques de données...",
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Un nouveau modèle Cosmic Clarity, pas encore installé.',
+        'Aberration Correction V2 model': "Modèle de correction d'aberration V2",
+        'Aberration Correction model': "Modèle de correction d'aberration",
+        'Asteroid and comet orbits, for marking them on your images.': 'Orbites des astéroïdes et des comètes, pour les repérer sur vos images.',
+        'Click Update to download the {0} files for this group.': 'Cliquez sur Mettre à jour pour télécharger les fichiers {0} de ce groupe.',
+        'Cosmic Clarity AI4 models': 'Modèles AI4 de Cosmic Clarity',
+        'Cosmic Clarity AI5 models': 'Modèles AI5 de Cosmic Clarity',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Vérification impossible : {0}. Vérifiez votre connexion Internet et réessayez.',
+        'Download…': 'Télécharger…',
+        'Gaia Astrometry': 'Astrométrie Gaia',
+        'Gaia Spectrum Library': 'Bibliothèque spectrale Gaia',
+        'Groups still on {0}: {1}.': 'Groupes encore en {0} : {1}.',
+        'Minor-body catalog': 'Catalogue des petits corps',
+        'Missing:': 'Manquants :',
+        'Models and Data Updates': 'Mises à jour des modèles et des données',
+        'Models folder: {0}': 'Dossier des modèles : {0}',
+        'Not downloaded yet. {0}.': 'Pas encore téléchargé. {0}.',
+        'Not installed. About 2.8 GB.': 'Non installé. Environ 2,8 Go.',
+        'Open Gaia Library…': 'Ouvrir la bibliothèque Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Ouvre la Bibliothèque Gaia locale sur le premier groupe à mettre à jour. Chaque groupe se met à jour avec son propre bouton Mettre à jour.',
+        'Release {0} is out (you have {1}). {2} to download.': 'La version {0} est disponible (vous avez la {1}). {2} à télécharger.',
+        'The {0} files are about {1}.': 'Les fichiers {0} font environ {1}.',
+        'These AI models and data libraries have something new to download:': "Ces modèles d'IA et bibliothèques de données ont du nouveau à télécharger :",
+        'Update…': 'Mettre à jour…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'La version {0} est disponible (vous avez la {1}). Environ 350 Mo.',
+        'Your AI models and data libraries are up to date too.': "Vos modèles d'IA et bibliothèques de données sont également à jour.",
+        '{0} GB': '{0} Go',
+        '{0} MB': '{0} Mo',
+        '{0} files are missing or incomplete. {1} to download.': '{0} fichiers sont manquants ou incomplets. {1} à télécharger.',
+        '{0} of {1} files are missing.': '{0} fichiers sur {1} sont manquants.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': "Après une résolution réussie, ouvre une nouvelle vue de l'image où les\nétoiles du catalogue sont entourées là où la solution les place :\n  vert — une étoile à moins de 3 px\n  ambre — une étoile à moins de 8 px : la solution y est décalée\n  rouge — aucune étoile trouvée\n\nUne bonne résolution est verte d'un bord à l'autre. De l'ambre regroupé dans\nles coins est une distorsion que l'ajustement n'a pas suivie, une tache rouge\nau milieu du vert est quelque chose devant le ciel, et du rouge partout est\nune solution fausse.\n\nModes Vue Active et Fichier.",
+        'Show a match map after solving': 'Afficher une carte de correspondance après la résolution',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

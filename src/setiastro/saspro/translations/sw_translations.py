@@ -27248,3 +27248,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Inaangalia modeli za AI na maktaba za data...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Modeli mpya ya Cosmic Clarity, bado haijasakinishwa.',
+        'Aberration Correction V2 model': 'Modeli ya Marekebisho ya Aberration V2',
+        'Aberration Correction model': 'Modeli ya Marekebisho ya Aberration',
+        'Asteroid and comet orbits, for marking them on your images.': 'Mizunguko ya asteroidi na kometi, ili kuziwekea alama kwenye picha zako.',
+        'Click Update to download the {0} files for this group.': 'Bofya Sasisha ili kupakua faili za {0} za kundi hili.',
+        'Cosmic Clarity AI4 models': 'Modeli za Cosmic Clarity AI4',
+        'Cosmic Clarity AI5 models': 'Modeli za Cosmic Clarity AI5',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Haikuweza kuangalia: {0}. Angalia muunganisho wako wa intaneti kisha ujaribu tena.',
+        'Download…': 'Pakua…',
+        'Gaia Astrometry': 'Astrometry ya Gaia',
+        'Gaia Spectrum Library': 'Maktaba ya Spectrum ya Gaia',
+        'Groups still on {0}: {1}.': 'Makundi ambayo bado yako kwenye {0}: {1}.',
+        'Minor-body catalog': 'Katalogi ya miili midogo',
+        'Missing:': 'Zinazokosekana:',
+        'Models and Data Updates': 'Masasisho ya Modeli na Data',
+        'Models folder: {0}': 'Folda ya modeli: {0}',
+        'Not downloaded yet. {0}.': 'Bado hazijapakuliwa. {0}.',
+        'Not installed. About 2.8 GB.': 'Haijasakinishwa. Takriban 2.8 GB.',
+        'Open Gaia Library…': 'Fungua Maktaba ya Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Inafungua Maktaba ya Ndani ya Gaia kwenye kundi la kwanza linalohitaji kusasishwa. Kila kundi husasishwa kwa kitufe chake cha Sasisha.',
+        'Release {0} is out (you have {1}). {2} to download.': 'Toleo {0} limetoka (una {1}). {2} za kupakua.',
+        'The {0} files are about {1}.': 'Faili za {0} ni takriban {1}.',
+        'These AI models and data libraries have something new to download:': 'Modeli hizi za AI na maktaba za data zina kitu kipya cha kupakua:',
+        'Update…': 'Sasisha…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'Toleo {0} limetoka (una {1}). Takriban 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Modeli zako za AI na maktaba za data pia ziko kisasa.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': 'Faili {0} zinakosekana au hazijakamilika. {1} za kupakua.',
+        '{0} of {1} files are missing.': 'Faili {0} kati ya {1} zinakosekana.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'Baada ya solve kufaulu, inafungua mwonekano mpya wa picha ambapo nyota\nza katalogi zimezungushiwa duara mahali suluhisho linapoziweka:\n  kijani — nyota ndani ya 3 px\n  kaharabu — nyota ndani ya 8 px: suluhisho limekosea hapo\n  nyekundu — hakuna nyota iliyopatikana\n\nSolve nzuri ni ya kijani kutoka ukingo hadi ukingo. Kaharabu inayokusanyika\npembeni ni upotoshaji ambao ulinganishaji haukufuata, doa jekundu katikati ya\nkijani ni kitu kilicho mbele ya anga, na nyekundu kila mahali ni suluhisho\nlisilo sahihi.\n\nHali za Mwonekano Unaotumika na Faili.',
+        'Show a match map after solving': 'Onyesha ramani ya ulinganifu baada ya kusolve',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

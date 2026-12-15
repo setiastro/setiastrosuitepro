@@ -27130,3 +27130,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'AI モデルとデータライブラリを確認しています...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': '新しい Cosmic Clarity モデル (未インストール)。',
+        'Aberration Correction V2 model': '収差補正 V2 モデル',
+        'Aberration Correction model': '収差補正モデル',
+        'Asteroid and comet orbits, for marking them on your images.': '小惑星と彗星の軌道。画像上に印を付けるために使います。',
+        'Click Update to download the {0} files for this group.': '[更新] をクリックすると、このグループの {0} ファイルをダウンロードします。',
+        'Cosmic Clarity AI4 models': 'Cosmic Clarity AI4 モデル',
+        'Cosmic Clarity AI5 models': 'Cosmic Clarity AI5 モデル',
+        "Couldn't check: {0}. Check your internet connection and try again.": '確認できませんでした: {0}。インターネット接続を確認して、もう一度お試しください。',
+        'Download…': 'ダウンロード…',
+        'Gaia Astrometry': 'Gaia アストロメトリ',
+        'Gaia Spectrum Library': 'Gaia スペクトルライブラリ',
+        'Groups still on {0}: {1}.': 'まだ {0} のグループ: {1}。',
+        'Minor-body catalog': '小天体カタログ',
+        'Missing:': '不足:',
+        'Models and Data Updates': 'モデルとデータの更新',
+        'Models folder: {0}': 'モデルフォルダー: {0}',
+        'Not downloaded yet. {0}.': 'まだダウンロードされていません。{0}。',
+        'Not installed. About 2.8 GB.': '未インストール。約 2.8 GB。',
+        'Open Gaia Library…': 'Gaia ライブラリを開く…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Gaia ローカルライブラリを、更新が必要な最初のグループの位置で開きます。各グループはそれぞれの [更新] ボタンで更新します。',
+        'Release {0} is out (you have {1}). {2} to download.': 'リリース {0} が出ています (お使いのものは {1})。ダウンロードは {2}。',
+        'The {0} files are about {1}.': '{0} ファイルは約 {1} です。',
+        'These AI models and data libraries have something new to download:': '次の AI モデルとデータライブラリに、ダウンロードできる新しいものがあります:',
+        'Update…': '更新…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'バージョン {0} が出ています (お使いのものは {1})。約 350 MB。',
+        'Your AI models and data libraries are up to date too.': 'AI モデルとデータライブラリも最新の状態です。',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} 個のファイルが不足しているか不完全です。ダウンロードは {1}。',
+        '{0} of {1} files are missing.': '{1} 個中 {0} 個のファイルがありません。',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': '解決に成功したら、画像の新しいビューを開き、解の示す位置に\nカタログの星を丸で囲みます:\n  緑 — 3 px 以内に星がある\n  琥珀色 — 8 px 以内に星がある: その付近で解がずれている\n  赤 — 星が見つからない\n\n良い解は端から端まで緑です。隅に琥珀色が集まるのはフィットが\n追従できなかった歪み、緑の中の赤い部分は空の手前にある何か、\n全体が赤なら解が間違っています。\n\nアクティブ ビュー モードとファイル モード。',
+        'Show a match map after solving': '解決後にマッチマップを表示',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

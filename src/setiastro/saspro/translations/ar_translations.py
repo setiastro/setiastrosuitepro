@@ -27451,3 +27451,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'جارٍ التحقق من نماذج الذكاء الاصطناعي ومكتبات البيانات...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'نموذج Cosmic Clarity جديد، لم يُثبَّت بعد.',
+        'Aberration Correction V2 model': 'نموذج تصحيح الزيغ V2',
+        'Aberration Correction model': 'نموذج تصحيح الزيغ',
+        'Asteroid and comet orbits, for marking them on your images.': 'مدارات الكويكبات والمذنبات، لتمييزها على صورك.',
+        'Click Update to download the {0} files for this group.': 'انقر تحديث لتنزيل ملفات {0} لهذه المجموعة.',
+        'Cosmic Clarity AI4 models': 'نماذج Cosmic Clarity AI4',
+        'Cosmic Clarity AI5 models': 'نماذج Cosmic Clarity AI5',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'تعذر التحقق: {0}. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+        'Download…': 'تنزيل…',
+        'Gaia Astrometry': 'القياس الفلكي من Gaia',
+        'Gaia Spectrum Library': 'المكتبة الطيفية من Gaia',
+        'Groups still on {0}: {1}.': 'مجموعات ما زالت على {0}: {1}.',
+        'Minor-body catalog': 'كتالوج الأجرام الصغيرة',
+        'Missing:': 'المفقودة:',
+        'Models and Data Updates': 'تحديثات النماذج والبيانات',
+        'Models folder: {0}': 'مجلد النماذج: {0}',
+        'Not downloaded yet. {0}.': 'لم يُنزَّل بعد. {0}.',
+        'Not installed. About 2.8 GB.': 'غير مثبت. نحو 2.8 GB.',
+        'Open Gaia Library…': 'فتح مكتبة Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'يفتح مكتبة Gaia المحلية عند أول مجموعة تحتاج إلى تحديث. تُحدَّث كل مجموعة بزر تحديث الخاص بها.',
+        'Release {0} is out (you have {1}). {2} to download.': 'صدر الإصدار {0} (لديك {1}). {2} للتنزيل.',
+        'The {0} files are about {1}.': 'ملفات {0} حجمها نحو {1}.',
+        'These AI models and data libraries have something new to download:': 'لنماذج الذكاء الاصطناعي ومكتبات البيانات هذه شيء جديد للتنزيل:',
+        'Update…': 'تحديث…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'صدر الإصدار {0} (لديك {1}). نحو 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'نماذج الذكاء الاصطناعي ومكتبات البيانات لديك محدّثة أيضًا.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} ملفات مفقودة أو غير مكتملة. {1} للتنزيل.',
+        '{0} of {1} files are missing.': '{0} من {1} ملفات مفقودة.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'بعد حلٍّ ناجح، يفتح عرضًا جديدًا للصورة تُحاط فيه نجوم الكتالوج\nبدوائر حيث يضعها الحل:\n  أخضر — نجم ضمن 3 px\n  كهرماني — نجم ضمن 8 px: الحل منحرف هناك\n  أحمر — لم يُعثر على نجم\n\nالحل الجيد أخضر من الحافة إلى الحافة. الكهرماني المتجمع في الزوايا\nتشوّه لم يتبعه التوفيق، وبقعة حمراء وسط الأخضر شيء أمام السماء،\nوالأحمر في كل مكان يعني حلًا خاطئًا.\n\nوضعا العرض النشط والملف.',
+        'Show a match map after solving': 'إظهار خريطة التطابق بعد الحل',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

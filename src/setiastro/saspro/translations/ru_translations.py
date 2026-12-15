@@ -26959,3 +26959,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'Проверка моделей ИИ и библиотек данных...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'Новая модель Cosmic Clarity, ещё не установлена.',
+        'Aberration Correction V2 model': 'Модель коррекции аберраций V2',
+        'Aberration Correction model': 'Модель коррекции аберраций',
+        'Asteroid and comet orbits, for marking them on your images.': 'Орбиты астероидов и комет, чтобы отмечать их на ваших снимках.',
+        'Click Update to download the {0} files for this group.': 'Нажмите «Обновить», чтобы скачать файлы {0} для этой группы.',
+        'Cosmic Clarity AI4 models': 'Модели Cosmic Clarity AI4',
+        'Cosmic Clarity AI5 models': 'Модели Cosmic Clarity AI5',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'Не удалось проверить: {0}. Проверьте подключение к интернету и повторите попытку.',
+        'Download…': 'Скачать…',
+        'Gaia Astrometry': 'Астрометрия Gaia',
+        'Gaia Spectrum Library': 'Спектральная библиотека Gaia',
+        'Groups still on {0}: {1}.': 'Группы всё ещё на {0}: {1}.',
+        'Minor-body catalog': 'Каталог малых тел',
+        'Missing:': 'Отсутствуют:',
+        'Models and Data Updates': 'Обновления моделей и данных',
+        'Models folder: {0}': 'Папка моделей: {0}',
+        'Not downloaded yet. {0}.': 'Ещё не скачано. {0}.',
+        'Not installed. About 2.8 GB.': 'Не установлено. Около 2.8 GB.',
+        'Open Gaia Library…': 'Открыть библиотеку Gaia…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Открывает «Локальную библиотеку Gaia» на первой группе, которую нужно обновить. Каждая группа обновляется своей кнопкой «Обновить».',
+        'Release {0} is out (you have {1}). {2} to download.': 'Вышел выпуск {0} (у вас {1}). Скачать нужно {2}.',
+        'The {0} files are about {1}.': 'Файлы {0} занимают около {1}.',
+        'These AI models and data libraries have something new to download:': 'Для этих моделей ИИ и библиотек данных есть что скачать:',
+        'Update…': 'Обновить…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'Вышла версия {0} (у вас {1}). Около 350 MB.',
+        'Your AI models and data libraries are up to date too.': 'Ваши модели ИИ и библиотеки данных тоже актуальны.',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': 'Отсутствующих или недокачанных файлов: {0}. Скачать нужно {1}.',
+        '{0} of {1} files are missing.': 'Отсутствует файлов: {0} из {1}.',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'После успешного решения открывает новый вид изображения, где звёзды\nкаталога обведены там, куда их помещает решение:\n  зелёный — звезда в пределах 3 px\n  янтарный — звезда в пределах 8 px: решение там смещено\n  красный — звезда не найдена\n\nХорошее решение зелёное от края до края. Янтарное, скопившееся в углах, —\nэто дисторсия, которую подгонка не учла; красное пятно внутри зелёного —\nчто-то перед небом; красное везде — неверное решение.\n\nРежимы «Активный вид» и «Файл».',
+        'Show a match map after solving': 'Показать карту совпадений после решения',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

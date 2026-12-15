@@ -5339,6 +5339,10 @@ Tools you added are taken off, the ones you removed come back, and the order is 
 
 {0}</translation>
     </message>
+    <message>
+      <source>Checking AI models and data libraries...</source>
+      <translation>AI मॉडल और डेटा लाइब्रेरी जाँची जा रही हैं...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -23610,6 +23614,35 @@ blind-solve quad index from the data you already have.</source>
     <message>
       <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
       <translation>केवल इन-हाउस Gaia चुना गया है, लेकिन कोई Gaia कैटलॉग इंस्टॉल नहीं है।</translation>
+    </message>
+    <message>
+      <source>After a successful solve, open a new view of the image with the
+catalogue stars circled where the solution puts them:
+  green — a star within 3 px
+  amber — a star within 8 px: the solution is off there
+  red — no star found
+
+A good solve is green edge to edge. Amber gathering in the corners
+is distortion the fit did not follow, a red patch inside green is
+something in front of the sky, and red everywhere is a wrong
+solution.
+
+Active View and File modes.</source>
+      <translation>सफल सॉल्व के बाद, छवि का एक नया दृश्य खोलता है जिसमें कैटलॉग के तारे
+वहाँ घेरे जाते हैं जहाँ समाधान उन्हें रखता है:
+  हरा — 3 px के भीतर एक तारा
+  एम्बर — 8 px के भीतर एक तारा: वहाँ समाधान खिसका हुआ है
+  लाल — कोई तारा नहीं मिला
+
+अच्छा सॉल्व किनारे से किनारे तक हरा होता है। कोनों में इकट्ठा एम्बर ऐसी
+विकृति है जिसे फ़िट ने नहीं पकड़ा, हरे के बीच लाल धब्बा आकाश के सामने
+कुछ है, और हर जगह लाल का मतलब गलत समाधान है।
+
+सक्रिय दृश्य और फ़ाइल मोड।</translation>
+    </message>
+    <message>
+      <source>Show a match map after solving</source>
+      <translation>सॉल्व करने के बाद मैच मैप दिखाएँ</translation>
     </message>
   </context>
   <context>
@@ -106142,6 +106175,129 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>Zoom Out</source>
       <translation>ज़ूम आउट</translation>
+    </message>
+  </context>
+  <context>
+    <name>DataUpdatesDialog</name>
+    <message>
+      <source>A new Cosmic Clarity model, not installed yet.</source>
+      <translation>एक नया Cosmic Clarity मॉडल, अभी इंस्टॉल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Aberration Correction V2 model</source>
+      <translation>विपथन सुधार V2 मॉडल</translation>
+    </message>
+    <message>
+      <source>Aberration Correction model</source>
+      <translation>विपथन सुधार मॉडल</translation>
+    </message>
+    <message>
+      <source>Asteroid and comet orbits, for marking them on your images.</source>
+      <translation>क्षुद्रग्रहों और धूमकेतुओं की कक्षाएँ, ताकि उन्हें आपकी छवियों पर चिह्नित किया जा सके।</translation>
+    </message>
+    <message>
+      <source>Click Update to download the {0} files for this group.</source>
+      <translation>इस समूह की {0} फ़ाइलें डाउनलोड करने के लिए अपडेट करें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI4 models</source>
+      <translation>Cosmic Clarity AI4 मॉडल</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 models</source>
+      <translation>Cosmic Clarity AI5 मॉडल</translation>
+    </message>
+    <message>
+      <source>Couldn't check: {0}. Check your internet connection and try again.</source>
+      <translation>जाँच नहीं हो सकी: {0}। अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>Download…</source>
+      <translation>डाउनलोड करें…</translation>
+    </message>
+    <message>
+      <source>Gaia Astrometry</source>
+      <translation>Gaia एस्ट्रोमेट्री</translation>
+    </message>
+    <message>
+      <source>Gaia Spectrum Library</source>
+      <translation>Gaia स्पेक्ट्रम लाइब्रेरी</translation>
+    </message>
+    <message>
+      <source>Groups still on {0}: {1}.</source>
+      <translation>अभी भी {0} पर समूह: {1}।</translation>
+    </message>
+    <message>
+      <source>Minor-body catalog</source>
+      <translation>लघु-पिंड कैटलॉग</translation>
+    </message>
+    <message>
+      <source>Missing:</source>
+      <translation>अनुपलब्ध:</translation>
+    </message>
+    <message>
+      <source>Models and Data Updates</source>
+      <translation>मॉडल और डेटा अपडेट</translation>
+    </message>
+    <message>
+      <source>Models folder: {0}</source>
+      <translation>मॉडल फ़ोल्डर: {0}</translation>
+    </message>
+    <message>
+      <source>Not downloaded yet. {0}.</source>
+      <translation>अभी डाउनलोड नहीं हुआ। {0}।</translation>
+    </message>
+    <message>
+      <source>Not installed. About 2.8 GB.</source>
+      <translation>इंस्टॉल नहीं है। लगभग 2.8 GB।</translation>
+    </message>
+    <message>
+      <source>Open Gaia Library…</source>
+      <translation>Gaia लाइब्रेरी खोलें…</translation>
+    </message>
+    <message>
+      <source>Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.</source>
+      <translation>Gaia स्थानीय लाइब्रेरी को अपडेट करने वाले पहले समूह पर खोलता है। हर समूह अपने अपडेट करें बटन से अपडेट होता है।</translation>
+    </message>
+    <message>
+      <source>Release {0} is out (you have {1}). {2} to download.</source>
+      <translation>रिलीज़ {0} आ गई है (आपके पास {1} है)। डाउनलोड करने के लिए {2}।</translation>
+    </message>
+    <message>
+      <source>The {0} files are about {1}.</source>
+      <translation>{0} फ़ाइलें लगभग {1} की हैं।</translation>
+    </message>
+    <message>
+      <source>These AI models and data libraries have something new to download:</source>
+      <translation>इन AI मॉडल और डेटा लाइब्रेरी के लिए डाउनलोड करने को कुछ नया है:</translation>
+    </message>
+    <message>
+      <source>Update…</source>
+      <translation>अपडेट करें…</translation>
+    </message>
+    <message>
+      <source>Version {0} is out (you have {1}). About 350 MB.</source>
+      <translation>संस्करण {0} आ गया है (आपके पास {1} है)। लगभग 350 MB।</translation>
+    </message>
+    <message>
+      <source>Your AI models and data libraries are up to date too.</source>
+      <translation>आपके AI मॉडल और डेटा लाइब्रेरी भी अप-टू-डेट हैं।</translation>
+    </message>
+    <message>
+      <source>{0} GB</source>
+      <translation>{0} GB</translation>
+    </message>
+    <message>
+      <source>{0} MB</source>
+      <translation>{0} MB</translation>
+    </message>
+    <message>
+      <source>{0} files are missing or incomplete. {1} to download.</source>
+      <translation>{0} फ़ाइलें अनुपलब्ध या अधूरी हैं। डाउनलोड करने के लिए {1}।</translation>
+    </message>
+    <message>
+      <source>{0} of {1} files are missing.</source>
+      <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
     </message>
   </context>
 </TS>

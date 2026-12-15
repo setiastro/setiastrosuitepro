@@ -85,7 +85,103 @@ class UpdateMixin:
         """Check for updates interactively (show result to user)."""
         if self.statusBar():
             self.statusBar().showMessage(self.tr("Checking for updates..."))
+        self._start_data_update_check()
         self._kick_update_check(interactive=True)
+
+    # ---- models and data (gui/data_updates.py) --------------------------------
+    # An interactive check also looks at the AI models and data libraries,
+    # side by side with the version request. The version reply waits for it
+    # (_on_update_reply defers), so the result shows as one answer: the Up to
+    # Date box says they are current too, or a list offers each download.
+    def _start_data_update_check(self):
+        if getattr(self, "_data_check_relay", None) is not None:
+            return                                  # one already running
+        self._data_check_result = None
+        try:
+            from setiastro.saspro.gui import data_updates
+            self._data_check_relay = data_updates.start_check(self._on_data_check_done)
+        except Exception as e:
+            print(f"[updates] models and data check not started: {type(e).__name__}: {e}")
+            self._data_check_relay = None
+
+    def _on_data_check_done(self, result):
+        self._data_check_relay = None
+        self._data_check_result = result
+        reply = getattr(self, "_deferred_update_reply", None)
+        self._deferred_update_reply = None
+        if reply is not None:
+            self._on_update_reply(reply)
+
+    def _show_data_updates(self, header: str = "") -> bool:
+        """The list of AI models and data with something to download, if any;
+        then start the one whose button was clicked. False when there is
+        nothing to list (or no check result)."""
+        result = getattr(self, "_data_check_result", None)
+        if not result or not result.get("items"):
+            note = ""
+            try:
+                from setiastro.saspro.gui.data_updates import unchecked_text
+                note = unchecked_text(result) if not header else ""
+            except Exception:
+                pass
+            if note and self.statusBar():
+                self.statusBar().showMessage(note, 8000)
+            return False
+        from setiastro.saspro.gui.data_updates import DataUpdatesDialog
+        from PyQt6.QtWidgets import QApplication as _QApp
+        parent = _QApp.activeModalWidget() or self
+        dlg = DataUpdatesDialog(result, header=header, parent=parent)
+        dlg.exec()
+        choice = dlg.choice
+        dlg.deleteLater()
+        if choice is not None:
+            try:
+                self._run_data_update(choice)
+            except Exception as e:
+                print(f"[updates] {choice.get('key')} download failed to start: {type(e).__name__}: {e}")
+        return True
+
+    def _preferences_for_update(self):
+        """Preferences, for a download that runs in it: the one already open
+        (the menu's copy is modal, so a second one would sit blocked behind
+        it), else the AI Models one Help opens."""
+        dlg = getattr(self, "_settings_dlg_cache", None)
+        if dlg is not None and dlg.isVisible():
+            return dlg
+        self._open_preferences_models()
+        return self._settings_dlg
+
+    def _run_data_update(self, it: dict):
+        key = it.get("key")
+        if key == "ai4":
+            dlg = self._preferences_for_update()
+            dlg.start_models_update()
+        elif key == "correct":
+            if it.get("version") == 2:
+                self._download_correct_v2_model_only()
+            else:
+                self._download_correct_model_only()
+        elif key == "ai5":
+            from PyQt6.QtCore import QTimer, Qt as _Qt
+            from setiastro.saspro.ai5_license_dialog import AI5LicenceDialog
+            dlg = AI5LicenceDialog(self)
+            dlg.setAttribute(_Qt.WidgetAttribute.WA_DeleteOnClose, False)
+            if dlg.ready():                         # an older release: get the new one
+                QTimer.singleShot(0, dlg._start_download)
+            dlg.exec()                              # (models missing: it starts by itself)
+            dlg.deleteLater()
+        elif key == "minorbody":
+            dlg = self._preferences_for_update()
+            dlg._download_minorbody_clicked(force=False)
+        elif key == "gaia":
+            from PyQt6.QtCore import QTimer
+            from setiastro.saspro.gui.data_updates import gaia_point_text
+            self._open_gaia_database()
+            win = getattr(self, "_gaia_db_window", None)
+            keys = it.get("group_keys") or [None]
+            if win is not None and hasattr(win, "_point_at_install"):
+                QTimer.singleShot(0, lambda: win._point_at_install(
+                    it.get("kind"), keys[0], gaia_point_text(it)))
 
     def check_for_updates_startup(self):
         """Check for updates silently at startup."""
@@ -115,6 +211,21 @@ class UpdateMixin:
         if bool(reply.property("is_update_download")):
             self._on_windows_update_download_finished(reply)
             return
+
+        if interactive and getattr(self, "_data_check_relay", None) is not None:
+            # The models and data check is still out: answer once it is in.
+            if getattr(self, "_deferred_update_reply", None) is not None:
+                reply.deleteLater()                 # a second click meanwhile: one answer
+                return
+            self._deferred_update_reply = reply
+            if self.statusBar():
+                self.statusBar().showMessage(self.tr("Checking AI models and data libraries..."))
+            return
+
+        # The models and data list follows whatever the version check shows,
+        # unless that was the up-to-date box (which carries it) or the user
+        # chose to install the new SASpro.
+        listed = not interactive
 
         try:
             if reply.error() != QNetworkReply.NetworkError.NoError:
@@ -208,6 +319,7 @@ class UpdateMixin:
                     msg_box.setDetailedText(details)
 
                 if msg_box.exec() == QMessageBox.StandardButton.Yes:
+                    listed = True                   # installing SASpro: models can wait
                     plat = sys.platform
                     
                     if plat.startswith("darwin"):
@@ -266,29 +378,47 @@ class UpdateMixin:
                         installed_norm = installed_str
                         reported_norm  = reported_str
 
-                    QMessageBox.information(
-                        self,
-                        self.tr("Up to Date"),
-                        self.tr(
-                            "You're already running the latest version.\n\n"
-                            "Installed version: {0}\n"
-                            "Update source reports: {1}"
-                        ).format(installed_norm, reported_norm)
-                    )
-            try:
-                self._maybe_warn_missing_ai4_models(interactive=interactive)
-            except Exception as e:
-                print(f"[models] ai4 check failed: {type(e).__name__}: {e}")
-            try:
-                self._maybe_notify_correct_model_available()
-            except Exception as e:
-                print(f"[models] correct model check failed: {type(e).__name__}: {e}")  
-            try:
-                self._maybe_notify_correct_v2_model_available()
-            except Exception as e:
-                print(f"[models] correct v2 model check failed: {type(e).__name__}: {e}")                             
+                    up_text = self.tr(
+                        "You're already running the latest version.\n\n"
+                        "Installed version: {0}\n"
+                        "Update source reports: {1}"
+                    ).format(installed_norm, reported_norm)
+                    listed = True
+                    # Something to download: one window says both. Else the
+                    # usual box, adding that the models and data are current.
+                    if not self._show_data_updates(header=up_text):
+                        box = QMessageBox(QMessageBox.Icon.Information, self.tr("Up to Date"),
+                                          up_text, QMessageBox.StandardButton.Ok, self)
+                        try:
+                            from setiastro.saspro.gui.data_updates import all_clear_text
+                            extra = all_clear_text(getattr(self, "_data_check_result", None))
+                        except Exception:
+                            extra = ""
+                        if extra:
+                            box.setInformativeText(extra)
+                        box.exec()
+            # An interactive check lists these with everything else
+            # (_show_data_updates); the startup check keeps its own prompts.
+            if not interactive or getattr(self, "_data_check_result", None) is None:
+                try:
+                    self._maybe_warn_missing_ai4_models(interactive=interactive)
+                except Exception as e:
+                    print(f"[models] ai4 check failed: {type(e).__name__}: {e}")
+                try:
+                    self._maybe_notify_correct_model_available()
+                except Exception as e:
+                    print(f"[models] correct model check failed: {type(e).__name__}: {e}")  
+                try:
+                    self._maybe_notify_correct_v2_model_available()
+                except Exception as e:
+                    print(f"[models] correct v2 model check failed: {type(e).__name__}: {e}")                             
         finally:
             reply.deleteLater()
+            if not listed:
+                try:
+                    self._show_data_updates()
+                except Exception as e:
+                    print(f"[updates] models and data list failed: {type(e).__name__}: {e}")
 
     def _maybe_notify_correct_v2_model_available(self):
         """

@@ -27098,3 +27098,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': 'AI मॉडल और डेटा लाइब्रेरी जाँची जा रही हैं...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': 'एक नया Cosmic Clarity मॉडल, अभी इंस्टॉल नहीं है।',
+        'Aberration Correction V2 model': 'विपथन सुधार V2 मॉडल',
+        'Aberration Correction model': 'विपथन सुधार मॉडल',
+        'Asteroid and comet orbits, for marking them on your images.': 'क्षुद्रग्रहों और धूमकेतुओं की कक्षाएँ, ताकि उन्हें आपकी छवियों पर चिह्नित किया जा सके।',
+        'Click Update to download the {0} files for this group.': 'इस समूह की {0} फ़ाइलें डाउनलोड करने के लिए अपडेट करें पर क्लिक करें।',
+        'Cosmic Clarity AI4 models': 'Cosmic Clarity AI4 मॉडल',
+        'Cosmic Clarity AI5 models': 'Cosmic Clarity AI5 मॉडल',
+        "Couldn't check: {0}. Check your internet connection and try again.": 'जाँच नहीं हो सकी: {0}। अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।',
+        'Download…': 'डाउनलोड करें…',
+        'Gaia Astrometry': 'Gaia एस्ट्रोमेट्री',
+        'Gaia Spectrum Library': 'Gaia स्पेक्ट्रम लाइब्रेरी',
+        'Groups still on {0}: {1}.': 'अभी भी {0} पर समूह: {1}।',
+        'Minor-body catalog': 'लघु-पिंड कैटलॉग',
+        'Missing:': 'अनुपलब्ध:',
+        'Models and Data Updates': 'मॉडल और डेटा अपडेट',
+        'Models folder: {0}': 'मॉडल फ़ोल्डर: {0}',
+        'Not downloaded yet. {0}.': 'अभी डाउनलोड नहीं हुआ। {0}।',
+        'Not installed. About 2.8 GB.': 'इंस्टॉल नहीं है। लगभग 2.8 GB।',
+        'Open Gaia Library…': 'Gaia लाइब्रेरी खोलें…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': 'Gaia स्थानीय लाइब्रेरी को अपडेट करने वाले पहले समूह पर खोलता है। हर समूह अपने अपडेट करें बटन से अपडेट होता है।',
+        'Release {0} is out (you have {1}). {2} to download.': 'रिलीज़ {0} आ गई है (आपके पास {1} है)। डाउनलोड करने के लिए {2}।',
+        'The {0} files are about {1}.': '{0} फ़ाइलें लगभग {1} की हैं।',
+        'These AI models and data libraries have something new to download:': 'इन AI मॉडल और डेटा लाइब्रेरी के लिए डाउनलोड करने को कुछ नया है:',
+        'Update…': 'अपडेट करें…',
+        'Version {0} is out (you have {1}). About 350 MB.': 'संस्करण {0} आ गया है (आपके पास {1} है)। लगभग 350 MB।',
+        'Your AI models and data libraries are up to date too.': 'आपके AI मॉडल और डेटा लाइब्रेरी भी अप-टू-डेट हैं।',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} फ़ाइलें अनुपलब्ध या अधूरी हैं। डाउनलोड करने के लिए {1}।',
+        '{0} of {1} files are missing.': '{1} में से {0} फ़ाइलें अनुपलब्ध हैं।',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': 'सफल सॉल्व के बाद, छवि का एक नया दृश्य खोलता है जिसमें कैटलॉग के तारे\nवहाँ घेरे जाते हैं जहाँ समाधान उन्हें रखता है:\n  हरा — 3 px के भीतर एक तारा\n  एम्बर — 8 px के भीतर एक तारा: वहाँ समाधान खिसका हुआ है\n  लाल — कोई तारा नहीं मिला\n\nअच्छा सॉल्व किनारे से किनारे तक हरा होता है। कोनों में इकट्ठा एम्बर ऐसी\nविकृति है जिसे फ़िट ने नहीं पकड़ा, हरे के बीच लाल धब्बा आकाश के सामने\nकुछ है, और हर जगह लाल का मतलब गलत समाधान है।\n\nसक्रिय दृश्य और फ़ाइल मोड।',
+        'Show a match map after solving': 'सॉल्व करने के बाद मैच मैप दिखाएँ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

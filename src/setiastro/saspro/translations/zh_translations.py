@@ -27202,3 +27202,50 @@ _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_PREVIEW_ZOOM_COMPARE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-15: Help > Check for Updates lists out-of-date AI models and data libraries (gui/data_updates.py); Plate Solver match map option (8c82bdd9).
+_ADDITIONS_2026_12_15_DATA_UPDATES = {
+    'AstroSuiteProMainWindow': {
+        'Checking AI models and data libraries...': '正在检查 AI 模型和数据库...',
+    },
+    'DataUpdatesDialog': {
+        'A new Cosmic Clarity model, not installed yet.': '新的 Cosmic Clarity 模型，尚未安装。',
+        'Aberration Correction V2 model': '像差校正 V2 模型',
+        'Aberration Correction model': '像差校正模型',
+        'Asteroid and comet orbits, for marking them on your images.': '小行星和彗星的轨道，用于在图像上标出它们。',
+        'Click Update to download the {0} files for this group.': '点击“更新”，下载该组的 {0} 文件。',
+        'Cosmic Clarity AI4 models': 'Cosmic Clarity AI4 模型',
+        'Cosmic Clarity AI5 models': 'Cosmic Clarity AI5 模型',
+        "Couldn't check: {0}. Check your internet connection and try again.": '无法检查：{0}。请检查网络连接后重试。',
+        'Download…': '下载…',
+        'Gaia Astrometry': 'Gaia 天体测量',
+        'Gaia Spectrum Library': 'Gaia 光谱库',
+        'Groups still on {0}: {1}.': '仍为 {0} 的组：{1}。',
+        'Minor-body catalog': '小天体星表',
+        'Missing:': '缺少：',
+        'Models and Data Updates': '模型和数据更新',
+        'Models folder: {0}': '模型文件夹：{0}',
+        'Not downloaded yet. {0}.': '尚未下载。{0}。',
+        'Not installed. About 2.8 GB.': '未安装。约 2.8 GB。',
+        'Open Gaia Library…': '打开 Gaia 库…',
+        'Opens the Gaia Local Library at the first group to update. Each group updates with its own Update button.': '打开 Gaia 本地库并定位到第一个需要更新的组。每个组用它自己的“更新”按钮更新。',
+        'Release {0} is out (you have {1}). {2} to download.': '已发布 {0} 版（你的是 {1}）。需下载 {2}。',
+        'The {0} files are about {1}.': '{0} 文件约 {1}。',
+        'These AI models and data libraries have something new to download:': '以下 AI 模型和数据库有新内容可下载：',
+        'Update…': '更新…',
+        'Version {0} is out (you have {1}). About 350 MB.': '已发布 {0} 版（你的是 {1}）。约 350 MB。',
+        'Your AI models and data libraries are up to date too.': '你的 AI 模型和数据库也都是最新的。',
+        '{0} GB': '{0} GB',
+        '{0} MB': '{0} MB',
+        '{0} files are missing or incomplete. {1} to download.': '{0} 个文件缺失或不完整。需下载 {1}。',
+        '{0} of {1} files are missing.': '缺少 {0} 个文件（共 {1} 个）。',
+    },
+    'PlateSolverDialog': {
+        'After a successful solve, open a new view of the image with the\ncatalogue stars circled where the solution puts them:\n  green — a star within 3 px\n  amber — a star within 8 px: the solution is off there\n  red — no star found\n\nA good solve is green edge to edge. Amber gathering in the corners\nis distortion the fit did not follow, a red patch inside green is\nsomething in front of the sky, and red everywhere is a wrong\nsolution.\n\nActive View and File modes.': '解析成功后，打开图像的新视图，并在解算结果所指的位置\n圈出星表中的恒星：\n  绿色 — 3 px 内有星\n  琥珀色 — 8 px 内有星：该处解算有偏差\n  红色 — 未找到星\n\n好的解析从边到边都是绿色。琥珀色聚集在角落，是拟合没有跟上的\n畸变；绿色中间的一块红色，是天空前面有东西；到处都是红色，\n说明解算结果是错的。\n\n适用于“活动视图”和“文件”模式。',
+        'Show a match map after solving': '解析后显示匹配图',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
