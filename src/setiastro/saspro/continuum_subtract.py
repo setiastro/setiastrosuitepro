@@ -1,5 +1,6 @@
 #saspro/continuum_subtract.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.main_helpers import non_blocking_sleep
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -47,7 +48,6 @@ from setiastro.saspro.imageops.starbasedwhitebalance import (
 from setiastro.saspro.legacy.numba_utils import apply_curves_numba
 from setiastro.saspro.imageops import continuum_calibration as _ccal
 from setiastro.saspro.help_support import make_help_button
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -382,15 +382,8 @@ class QPreviewDialog(QDialog):
         # ── zoom toolbar row ──────────────────────────────────────────────────
         zoom_row = QHBoxLayout()
 
-        btn_zoom_out  = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        btn_zoom_in   = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        btn_zoom_1to1 = themed_toolbtn("zoom-original", "1:1 (100%)")
-        btn_zoom_fit  = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        zoom_row.addWidget(btn_zoom_out)
-        zoom_row.addWidget(btn_zoom_in)
-        zoom_row.addWidget(btn_zoom_1to1)
-        zoom_row.addWidget(btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         outer.addLayout(zoom_row)
 
@@ -401,7 +394,7 @@ class QPreviewDialog(QDialog):
         self._view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._pix_item = QGraphicsPixmapItem()
         # on the item: a QGraphicsView's own tooltip never shows
-        self._pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
+        self._pix_item.setToolTip(self.tr("Mouse wheel: zoom. Drag: pan."))
         self._scene.addItem(self._pix_item)
         # Full-resolution redraw of the visible area, laid over the preview.
         self._detail_item = QGraphicsPixmapItem()
@@ -410,12 +403,6 @@ class QPreviewDialog(QDialog):
         self._scene.addItem(self._detail_item)
         self._view.viewChanged.connect(self._schedule_detail)
         outer.addWidget(self._view, stretch=1)
-
-        # wire zoom buttons
-        btn_zoom_out.clicked.connect(self._view.zoom_out)
-        btn_zoom_in.clicked.connect(self._view.zoom_in)
-        btn_zoom_1to1.clicked.connect(self._zoom_one_to_one)
-        btn_zoom_fit.clicked.connect(self._fit_view)
 
         # ── status + buttons ──────────────────────────────────────────────────
         self._status = QLabel(self.tr("Adjust Q and click Accept to run final subtraction."))
@@ -440,6 +427,18 @@ class QPreviewDialog(QDialog):
         btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(btn_cancel)
         outer.addLayout(btn_row)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self._view.viewport(),
+            position=zoom_position,
+            actual=self._zoom_one_to_one,
+            zoom_out=self._view.zoom_out,
+            zoom_in=self._view.zoom_in,
+            fit=self._fit_view,
+            scale=lambda: (abs(self._view.transform().m11())
+                           / self._frame_ratio()),
+        )
 
     # ── slots ─────────────────────────────────────────────────────────────────
 
@@ -3988,7 +3987,6 @@ class ContinuumSubtractTab(QWidget):
 
 
         from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
         from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 
         # ---------- helpers ----------
@@ -4071,7 +4069,7 @@ class ContinuumSubtractTab(QWidget):
         view.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         pix_item = QGraphicsPixmapItem()
-        pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
+        pix_item.setToolTip(self.tr("Mouse wheel: zoom. Drag: pan."))
         scene.addItem(pix_item)
         outer.addWidget(view, stretch=1)
 
@@ -4086,25 +4084,14 @@ class ContinuumSubtractTab(QWidget):
         # Toolbar row (themed zoom helper)
         row = QHBoxLayout()
 
-        btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        btn_zoom_1to1 = themed_toolbtn("zoom-original", "1:1 (100%)")
-        btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        btn_zoom_out.clicked.connect(view.zoom_out)
-        btn_zoom_in.clicked.connect(view.zoom_in)
         def _zoom_1to1():
             # one image pixel per screen pixel, keeping the centre in place
             centre = view.mapToScene(view.viewport().rect().center())
             view.reset_zoom()
             view.centerOn(centre)
-        btn_zoom_1to1.clicked.connect(_zoom_1to1)
-        btn_zoom_fit.clicked.connect(lambda: view.fit_to_item(pix_item))
 
-        row.addWidget(btn_zoom_out)
-        row.addWidget(btn_zoom_in)
-        row.addWidget(btn_zoom_1to1)
-        row.addWidget(btn_zoom_fit)
+        zoom_position = row, row.count()
 
         row.addStretch(1)
 
@@ -4194,6 +4181,16 @@ class ContinuumSubtractTab(QWidget):
         except Exception:
             pass
 
+        dlg.zoom_bar = PreviewZoomBar.insert(
+            dlg,
+            view.viewport(),
+            position=zoom_position,
+            actual=_zoom_1to1,
+            zoom_out=view.zoom_out,
+            zoom_in=view.zoom_in,
+            fit=lambda: view.fit_to_item(pix_item),
+            scale=lambda: abs(view.transform().m11()),
+        )
         dlg.exec()
 
 

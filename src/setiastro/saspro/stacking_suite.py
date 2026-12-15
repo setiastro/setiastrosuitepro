@@ -1,5 +1,7 @@
 #saspro.stacking_suite.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import glob
 import shutil
@@ -3017,12 +3019,7 @@ class ReferenceFrameReviewDialog(QDialog):
         
         # Zoom control buttons
         zoom_layout = QHBoxLayout()
-        self.zoomInButton = QPushButton(self.tr("Zoom In"), self)
-        self.zoomInButton.clicked.connect(self.zoomIn)
-        zoom_layout.addWidget(self.zoomInButton)
-        self.zoomOutButton = QPushButton(self.tr("Zoom Out"), self)
-        self.zoomOutButton.clicked.connect(self.zoomOut)
-        zoom_layout.addWidget(self.zoomOutButton)
+        zoom_position = zoom_layout, zoom_layout.count()
         main_layout.addLayout(zoom_layout)
         
         # Stats display
@@ -3062,7 +3059,23 @@ class ReferenceFrameReviewDialog(QDialog):
         main_layout.addLayout(button_layout)
         self.setLayout(main_layout)
         self.zoomIn()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scrollArea.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_actual_size(),
+            fit=self.fitToPreview,
+            zoom_out=self.zoomOut,
+            zoom_in=self.zoomIn,
+            scale=lambda: self.zoom_factor,
+        )
     
+    def _set_actual_size(self):
+        self.zoom_factor = 1.0
+        if self.current_preview_image is not None:
+            self.updatePreview(self.current_preview_image)
+
     def _ensure_hwc(self, x: np.ndarray) -> np.ndarray:
         """Ensure HWC for RGB, HW for mono."""
         if x is None:
@@ -4209,8 +4222,7 @@ class _SimplePickDialog(QDialog):
 
         hint = QLabel(self.tr(
             "Left-click the center of the comet's nucleus on the image; a green circle "
-            "marks the spot (click again to move it), then click OK. Ctrl+wheel (Cmd+wheel "
-            "on a Mac) zooms at the cursor; the wheel alone scrolls."))
+            "marks the spot (click again to move it), then click OK. Use the mouse wheel to zoom at the cursor."))
         hint.setWordWrap(True)
         soft_text(hint)
         v.addWidget(hint)
@@ -4236,21 +4248,10 @@ class _SimplePickDialog(QDialog):
 
         # ---- Controls ----
         row = QHBoxLayout()
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.clicked.connect(self.fitToView)
-        row.addWidget(self.btn_fit)
+        zoom_position = row, row.count()
 
-        self.btn_1x = QPushButton(self.tr("1:1"))
-        self.btn_1x.clicked.connect(self.zoom1x)
-        row.addWidget(self.btn_1x)
 
-        self.btn_zi = QPushButton(self.tr("Zoom In"))
-        self.btn_zi.clicked.connect(lambda: self.zoomBy(1.2))
-        row.addWidget(self.btn_zi)
 
-        self.btn_zo = QPushButton(self.tr("Zoom Out"))
-        self.btn_zo.clicked.connect(lambda: self.zoomBy(1/1.2))
-        row.addWidget(self.btn_zo)
 
         self.btn_st = QPushButton(self.tr("Enable Autostretch"))
         self.btn_st.setCheckable(True)
@@ -4275,6 +4276,17 @@ class _SimplePickDialog(QDialog):
         # click to place marker
         self.view.mousePressOnScene = self._on_scene_click
         self.view.viewport().installEventFilter(self)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self.zoomBy(1 / 1.2),
+            zoom_in=lambda: self.zoomBy(1.2),
+            actual=self.zoom1x,
+            fit=self.fitToView,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def eventFilter(self, obj, ev):
         if obj is self.view.viewport():
@@ -4366,7 +4378,7 @@ class _SimplePickDialog(QDialog):
 
 class _ZoomableGraphicsView(QGraphicsView):
     """
-    Small helper view: Ctrl+wheel to zoom centered on cursor.
+    Small helper view: mouse wheel zoom centered on the cursor.
     Right or middle mouse drag pans (ScrollHandDrag is enabled).
     We call back to owner for clicks in scene coords.
     """
@@ -4378,7 +4390,7 @@ class _ZoomableGraphicsView(QGraphicsView):
         self.setMouseTracking(True)
 
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             factor = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             # zoom around cursor
             pos = e.position()
@@ -7826,6 +7838,7 @@ class SplitPreviewWidget(QWidget):
         self._dragging_split = False
 
         # zoom / pan state
+        self._fit_mode = True
         self._zoom    = 1.0
         self._offset  = QPoint(0, 0)   # top-left corner of the image in widget coords
         self._panning = False
@@ -7849,6 +7862,7 @@ class SplitPreviewWidget(QWidget):
         """Fit the image to the widget, centered."""
         if self._before is None:
             return
+        self._fit_mode = True
         iw, ih   = self._before.width(), self._before.height()
         ww, wh   = self.width(), self.height()
         if ww <= 0 or wh <= 0 or iw <= 0 or ih <= 0:
@@ -7861,8 +7875,9 @@ class SplitPreviewWidget(QWidget):
 
     def _zoom_by(self, factor: float, anchor: QPoint):
         """Zoom keeping the image point under `anchor` (widget coords) fixed."""
+        self._fit_mode = False
         old  = self._zoom
-        new  = max(0.05, min(16.0, old * factor))
+        new  = zoom_step(old, factor, 0.05, 16.0)
         if abs(new - old) < 1e-6:
             return
         # image-space coords under the anchor
@@ -7880,6 +7895,7 @@ class SplitPreviewWidget(QWidget):
         self.update()
 
     def zoom_100(self):
+        self._fit_mode = False
         if self._before is None:
             return
         iw, ih   = self._before.width(), self._before.height()
@@ -7988,8 +8004,18 @@ class SplitPreviewWidget(QWidget):
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
         # on first show / resize, re-fit
-        if self._before is not None and self._zoom == 1.0:
+        if self._before is not None and self._fit_mode:
             self._fit()
+
+    def pan_by(self, delta):
+        self._offset += delta
+        self._fit_mode = False
+        self.update()
+
+
+    def zoom_by(self, factor):
+        self._zoom_by(factor, self.rect().center())
+
 
 
 # =============================================================================
@@ -9065,13 +9091,7 @@ class FlatStrengthPreviewDialog(QDialog):
         top.addSpacing(16)
 
         # zoom buttons
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-        btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        btn_1_1 = themed_toolbtn("zoom-original", "1:1")
-        btn_fit.clicked.connect(self._fit)
-        btn_1_1.clicked.connect(self._zoom_100)
-        top.addWidget(btn_fit)
-        top.addWidget(btn_1_1)
+        zoom_position = top, top.count()
 
         root.addLayout(top)
 
@@ -9113,6 +9133,24 @@ class FlatStrengthPreviewDialog(QDialog):
         root.addLayout(btn_row)
 
         self.resize(1100, 720)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.split_view,
+            position=zoom_position,
+            zoom_in=lambda: self.split_view._zoom_by(
+                1.25,
+                self.split_view.rect().center(),
+            ),
+            zoom_out=lambda: self.split_view._zoom_by(
+                0.8,
+                self.split_view.rect().center(),
+            ),
+            actual=self._zoom_100,
+            fit=self._fit,
+            scale=lambda: self.split_view._zoom,
+            auto_refit=False,
+        )
 
     # ------------------------------------------------------------------
     def _fit(self):

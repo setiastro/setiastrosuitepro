@@ -1,6 +1,7 @@
 # src/setiastro/saspro/histogram_transform_pro.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 from PyQt6.QtGui import QImage, QPixmap, QPainter, QPen, QColor, QCursor, QIcon
@@ -11,7 +12,6 @@ from PyQt6.QtWidgets import (
     QSizePolicy, QComboBox
 )
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 
 from setiastro.saspro.histogram_transform_math import (  # noqa: F401  (Qt-free math, kept importable from here)
@@ -603,12 +603,7 @@ class HistogramTransformDialogPro(QDialog):
         right = QVBoxLayout()
 
         zrow = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         right.addLayout(zrow)
 
@@ -635,9 +630,6 @@ class HistogramTransformDialogPro(QDialog):
             w.valueChanged.connect(self._schedule)
         self.cb_live.toggled.connect(self._schedule)
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         # panning
         self.scroll.viewport().installEventFilter(self)
@@ -649,6 +641,26 @@ class HistogramTransformDialogPro(QDialog):
         self.curve.paramsChanged.connect(self._on_curve_drag)
         # initial
         self.resize(1100, 720)
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_preview_base', None),
+                self._base,
+            )
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._zoom_at(
+                1.0 / max(self._zoom * ratio(), 1e-09),
+            ),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     def _on_curve_drag(self, black: float, mid: float, white: float):
         """Called when user drags a handle on the CurveWidget."""
@@ -1073,7 +1085,10 @@ class HistogramTransformDialogPro(QDialog):
         self.lbl_preview.resize(scaled.size())
 
     def _zoom_at(self, factor: float):
-        self._zoom = max(self._min_zoom, min(self._max_zoom, self._zoom * float(factor)))
+        ratio = preview_ratio(self._preview_base, self._base)
+        self._zoom = max(
+            1e-6, min(max(self._zoom, self._max_zoom / ratio),
+                      self._zoom * float(factor)))
         self._apply_zoom()
 
     def _fit_to_preview(self):
@@ -1084,7 +1099,7 @@ class HistogramTransformDialogPro(QDialog):
         if pm.width() <= 0 or pm.height() <= 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._zoom = max(self._min_zoom, min(self._max_zoom, float(k)))
+        self._zoom = max(1e-6, float(k))
         self._apply_zoom()
 
     def eventFilter(self, obj, ev):

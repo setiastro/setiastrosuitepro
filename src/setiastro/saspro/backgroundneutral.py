@@ -13,8 +13,8 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.imageops.stretch import stretch_color_image
 # Shared utilities
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.image_utils import run_row_blocks, rgb_mean_f32
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 
@@ -96,6 +96,8 @@ class BackgroundNeutralizationDialog(QDialog):
         self.auto_stretch = True
         self.zoom_factor = 1.0
         self._user_zoomed = False
+        self._pan_pos = None
+        self._pan_button = Qt.MouseButton.NoButton
 
         # --- scene / view ---
         self.scene = QGraphicsScene(self)
@@ -113,7 +115,9 @@ class BackgroundNeutralizationDialog(QDialog):
         instruction = QLabel(self.tr(
             "Left-click and drag on the preview below to draw a box over empty sky "
             "(no stars or nebula), or click Find Background to pick one automatically. "
-            "Then click Apply Neutralization."))
+            "Middle-drag or hold %1 while dragging to pan. Use the mouse wheel to zoom. "
+            "Then click Apply Neutralization."
+        ).replace("%1", "⌘" if platform.system() == "Darwin" else self.tr("Ctrl")))
         instruction.setWordWrap(True)
         soft_text(instruction)
         layout.addWidget(instruction)
@@ -140,20 +144,14 @@ class BackgroundNeutralizationDialog(QDialog):
             "Pick a 50 × 50 pixel patch of the darkest sky automatically and mark its "
             "center with a gold crosshair. Replaces any box you drew."))
 
-        # Zoom row
-        # Zoom row (standardized themed toolbuttons)
-        zoom_row = QHBoxLayout()
-
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_fit)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addStretch(1)  # optional: keeps them left-aligned
-
-        layout.addLayout(zoom_row)
+        self.zoom_bar = PreviewZoomBar(
+            self, self.graphics_view.viewport(), zoom_in=self.zoom_in,
+            zoom_out=self.zoom_out, actual=self._zoom_actual,
+            fit=self.fit_to_view,
+            scale=lambda: self.graphics_view.transform().m11(),
+            wheel_buttons=True, native_middle=True,
+        )
+        layout.insertWidget(2, self.zoom_bar)
 
         # --- preset drag handle (grip) ---
         try:
@@ -188,9 +186,7 @@ class BackgroundNeutralizationDialog(QDialog):
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle_stretch.clicked.connect(self._toggle_auto_stretch)
         self.btn_find_bg.clicked.connect(self._on_find_background)
-        self.btn_zoom_out.clicked.connect(self.zoom_out)
-        self.btn_fit.clicked.connect(self.fit_to_view)
-        self.btn_zoom_in.clicked.connect(self.zoom_in)        
+
 
         self.graphics_view.viewport().installEventFilter(self)
         self.origin_scene = QPointF()
@@ -297,6 +293,33 @@ class BackgroundNeutralizationDialog(QDialog):
     def eventFilter(self, source, event):
         if source is self.graphics_view.viewport():
             et = event.type()
+            if self._pan_pos is not None:
+                if et == QEvent.Type.MouseMove:
+                    pos = event.position().toPoint()
+                    delta = pos - self._pan_pos
+                    self._pan_pos = pos
+                    horizontal = self.graphics_view.horizontalScrollBar()
+                    vertical = self.graphics_view.verticalScrollBar()
+                    horizontal.setValue(horizontal.value() - delta.x())
+                    vertical.setValue(vertical.value() - delta.y())
+                    return True
+                if et == QEvent.Type.MouseButtonRelease and event.button() == self._pan_button:
+                    self._pan_pos = None
+                    self._pan_button = Qt.MouseButton.NoButton
+                    source.unsetCursor()
+                    return True
+                if et in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+                    return True
+            if et == QEvent.Type.MouseButtonPress and not self.drawing:
+                button = event.button()
+                if button == Qt.MouseButton.MiddleButton or (
+                    button == Qt.MouseButton.LeftButton
+                    and event.modifiers() & Qt.KeyboardModifier.ControlModifier
+                ):
+                    self._pan_button = button
+                    self._pan_pos = event.position().toPoint()
+                    source.setCursor(Qt.CursorShape.ClosedHandCursor)
+                    return True
             if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
                 self.drawing = True
                 self.origin_scene = self.graphics_view.mapToScene(event.pos())
@@ -612,15 +635,27 @@ class BackgroundNeutralizationDialog(QDialog):
         self._user_zoomed = True
         cur = self.graphics_view.transform().m11()
         new_scale = cur * factor
-        if new_scale < 0.01 or new_scale > 100.0:
+        if new_scale < 1e-6 or new_scale > max(8.0, cur):
             return
+        center = self.graphics_view.mapToScene(
+            self.graphics_view.viewport().rect().center()
+        )
         self.graphics_view.scale(factor, factor)
+        self.graphics_view.centerOn(center)
 
     def zoom_in(self):
         self._zoom(1.25)
 
     def zoom_out(self):
         self._zoom(0.8)
+
+    def _zoom_actual(self):
+        self._user_zoomed = True
+        center = self.graphics_view.mapToScene(
+            self.graphics_view.viewport().rect().center()
+        )
+        self.graphics_view.resetTransform()
+        self.graphics_view.centerOn(center)
 
     def fit_to_view(self):
         self._user_zoomed = False

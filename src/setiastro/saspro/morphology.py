@@ -1,5 +1,6 @@
 #saspro/morphology.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
 
@@ -17,7 +18,6 @@ from setiastro.saspro.widgets.image_utils import (
     extract_mask_resized as _get_active_mask_resized,
     blend_with_mask as _blend_with_mask
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 
@@ -164,7 +164,7 @@ class MorphologyDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Live preview. Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(self.tr("Live preview. Drag to pan; mouse wheel to zoom."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         v.addWidget(self.view, 1)
@@ -173,17 +173,9 @@ class MorphologyDialogPro(QDialog):
         z = QHBoxLayout()
         z.addStretch(1)
 
-        btn_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        btn_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        btn_in.clicked.connect(self.view.zoom_in)
-        btn_out.clicked.connect(self.view.zoom_out)
-        btn_fit.clicked.connect(lambda: self.view.fit_to_item(self.pix))
 
-        z.addWidget(btn_in)
-        z.addWidget(btn_out)
-        z.addWidget(btn_fit)
+        zoom_position = z, z.count()
         v.addLayout(z) 
 
 
@@ -228,6 +220,17 @@ class MorphologyDialogPro(QDialog):
         # First preview on the worker once the event loop runs; the view is
         # fitted to it when it lands (seed_from_preset starts it at once).
         self._timer.start(0)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=self.view.reset_zoom,
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_to_item(self.pix),
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _debounce(self): self._timer.start(200)
 

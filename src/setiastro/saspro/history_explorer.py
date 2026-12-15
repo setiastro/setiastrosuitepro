@@ -1,8 +1,10 @@
 from __future__ import annotations
-from PyQt6.QtCore import Qt, QSize, QPointF, QEvent, QMimeData
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
+from PyQt6.QtCore import Qt, QSize, QEvent, QMimeData
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QPushButton, QLabel,
-    QScrollArea, QWidget, QMessageBox, QSlider, QListWidgetItem, QApplication,
+    QScrollArea, QWidget, QMessageBox, QListWidgetItem, QApplication,
     QInputDialog, QAbstractItemView, QMenu
 )
 from PyQt6.QtGui import QImage, QPixmap, QPainter, QMouseEvent, QDrag
@@ -14,7 +16,6 @@ from .autostretch import autostretch
 from .dnd_mime import MIME_CMD
 from setiastro.saspro.swap_manager import get_swap_manager
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 
 # ---------- helpers ----------
@@ -870,7 +871,7 @@ class HistoryImagePreview(QWidget):
 
         self.zoom = 1.0
         self._panning = False
-        self._pan_start = QPointF()
+        self._pan_start = None
         self._autostretch_on = False
 
         self._qimg_src = None
@@ -888,11 +889,7 @@ class HistoryImagePreview(QWidget):
         self.btn_stretch = QPushButton(self.tr("Toggle AutoStretch"))
         self.btn_stretch.clicked.connect(self._toggle_autostretch)
 
-        self.btn_fit = QPushButton(self.tr("Fit"))
-        self.btn_fit.clicked.connect(self._fit_to_view)
 
-        self.btn_1to1 = QPushButton("1:1")
-        self.btn_1to1.clicked.connect(lambda: self._set_zoom(1.0))
 
         self.btn_compare = QPushButton(self.tr("Compare to Current…"))
         self.btn_compare.clicked.connect(self._open_compare)
@@ -900,18 +897,9 @@ class HistoryImagePreview(QWidget):
         self.btn_restore = QPushButton(self.tr("Restore This Version"))
         self.btn_restore.clicked.connect(self._restore)
 
-        self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(10, 800)
-        self.slider.setValue(100)
-        self.slider.valueChanged.connect(lambda v: self._set_zoom(v/100.0))
-
         self.btn_stretch.setToolTip(self.tr(
             "Brighten the display of a dark (linear) image. Display only: "
             "Restore This Version uses the real pixels."))
-        self.btn_fit.setToolTip(self.tr("Zoom so the whole image fits the window."))
-        self.btn_1to1.setToolTip(self.tr("Show at 100%: one image pixel per screen pixel."))
-        self.slider.setToolTip(self.tr(
-            "Zoom, 10% to 800%. Ctrl+wheel over the image also zooms; drag the image to pan."))
         self.btn_compare.setToolTip(self.tr(
             "Open a before/after view of this version against the current image, "
             "with a divider you drag."))
@@ -922,9 +910,7 @@ class HistoryImagePreview(QWidget):
         ctrl = QHBoxLayout()
         ctrl.addWidget(self.btn_stretch)
         ctrl.addStretch(1)
-        ctrl.addWidget(self.btn_fit)
-        ctrl.addWidget(self.btn_1to1)
-        ctrl.addWidget(self.slider)
+        zoom_position = ctrl, ctrl.count()
         ctrl.addWidget(self.btn_compare)
         ctrl.addWidget(self.btn_restore)
 
@@ -934,6 +920,17 @@ class HistoryImagePreview(QWidget):
 
         self._rebuild_source()
         self._fit_to_view()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            zoom_in=lambda: self._set_zoom(self.zoom * 1.25),
+            zoom_out=lambda: self._set_zoom(self.zoom / 1.25),
+            actual=lambda: self._set_zoom(1.0),
+            fit=self._fit_to_view,
+            scale=lambda: self.zoom,
+        )
 
     # data → qimage
     def _make_vis(self) -> np.ndarray:
@@ -956,11 +953,8 @@ class HistoryImagePreview(QWidget):
         self._update_scaled()
 
     # zoom/pan
-    def _set_zoom(self, z: float):
-        self.zoom = float(max(0.05, min(z, 8.0)))
-        self.slider.blockSignals(True)
-        self.slider.setValue(int(self.zoom * 100))
-        self.slider.blockSignals(False)
+    def _set_zoom(self, z: float, *, fitting=False):
+        self.zoom = max(1e-6, float(z)) if fitting else zoom_step(self.zoom, z / self.zoom, 0.05, 8.0)
         self._update_scaled()
 
     def _fit_to_view(self):
@@ -970,7 +964,7 @@ class HistoryImagePreview(QWidget):
         if self._qimg_src.width() == 0 or self._qimg_src.height() == 0:
             return
         s = min(vp.width() / self._qimg_src.width(), vp.height() / self._qimg_src.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(s, fitting=True)
 
     def _update_scaled(self):
         if self._qimg_src is None:
@@ -1003,7 +997,7 @@ class HistoryImagePreview(QWidget):
             self.tr("Left of the red line: this history version. Right: the current image.  •  "
             "Left-click + drag: move the line  •  "
             "Middle-click + drag, or hold Space + left-click + drag: pan image  •  "
-            "Ctrl+wheel: zoom")
+            "Mouse wheel: zoom")
         )
         help_lbl.setWordWrap(True)
         v.addWidget(help_lbl)
@@ -1012,17 +1006,11 @@ class HistoryImagePreview(QWidget):
         v.addWidget(self.slider_widget, 1)
 
         bar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out")); b_in = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit")); b_1  = QPushButton("1:1")
         b_st  = QPushButton(self.tr("Toggle AutoStretch"))
         b_st.setToolTip(self.tr("Brighten the display of both images. Display only; no pixels change."))
-        b_out.clicked.connect(self.slider_widget.zoom_out)
-        b_in.clicked.connect(self.slider_widget.zoom_in)
-        b_fit.clicked.connect(self.slider_widget.fit_to_view)
-        b_1.clicked.connect(lambda: self.slider_widget.set_zoom(1.0))
         b_st.clicked.connect(self.slider_widget.toggle_autostretch)
 
-        bar.addWidget(b_out); bar.addWidget(b_in); bar.addWidget(b_fit); bar.addWidget(b_1)
+        zoom_position = bar, bar.count()
         bar.addStretch(1); bar.addWidget(b_st)
         v.addLayout(bar)
 
@@ -1031,6 +1019,20 @@ class HistoryImagePreview(QWidget):
         mw = self._find_main_window()
         if mw and hasattr(mw, "_log"):
             mw._log("History: opened Compare with Current.")
+
+        slider_widget = self.slider_widget
+        win.zoom_bar = PreviewZoomBar.insert(
+            win,
+            self.slider_widget,
+            position=zoom_position,
+            actual=lambda: slider_widget.set_zoom(1.0),
+            zoom_out=self.slider_widget.zoom_out,
+            zoom_in=self.slider_widget.zoom_in,
+            fit=self.slider_widget.fit_to_view,
+            scale=lambda: slider_widget.zoom,
+            pinch_zoom=lambda f: slider_widget.set_zoom(slider_widget.zoom * f),
+            native_middle=True,
+        )
 
     def _restore(self):
         try:
@@ -1059,7 +1061,7 @@ class HistoryImagePreview(QWidget):
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
             if ev.type() == QEvent.Type.Wheel:
-                if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                if is_image_zoom_wheel(ev):
                     if self._qimg_src is None or self.label.pixmap() is None:
                         return True
                     factor = 1.25 if ev.angleDelta().y() > 0 else 1/1.25
@@ -1080,16 +1082,17 @@ class HistoryImagePreview(QWidget):
         if obj is self.scroll.viewport() or obj is self.label:
             if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
                 self._panning = True
-                self._pan_start = ev.position()
+                self._pan_start = ev.globalPosition().toPoint()
                 self.scroll.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
                 return True
             if ev.type() == QEvent.Type.MouseMove and self._panning:
-                d = ev.position() - self._pan_start
+                pos = ev.globalPosition().toPoint()
+                d = pos - self._pan_start
                 hbar = self.scroll.horizontalScrollBar()
                 vbar = self.scroll.verticalScrollBar()
-                hbar.setValue(hbar.value() - int(d.x()))
-                vbar.setValue(vbar.value() - int(d.y()))
-                self._pan_start = ev.position()
+                hbar.setValue(hbar.value() - d.x())
+                vbar.setValue(vbar.value() - d.y())
+                self._pan_start = pos
                 return True
             if ev.type() == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
                 self._panning = False
@@ -1099,7 +1102,7 @@ class HistoryImagePreview(QWidget):
         return super().eventFilter(obj, ev)
 
 class ComparisonSlider(QWidget):
-    """Before/after slider with Ctrl+wheel zoom, Fit, 1:1, optional display autostretch.
+    """Before/after slider with mouse wheel zoom, Fit, 1:1, optional display autostretch.
 
     Panning:
       - Middle-click drag pans the image.
@@ -1144,8 +1147,9 @@ class ComparisonSlider(QWidget):
         self._q_after,  self._buf_after  = qa, ba
 
     # public controls
-    def set_zoom(self, z: float):
-        self.zoom = float(max(0.05, min(z, 8.0))); self.update()
+    def set_zoom(self, z: float, *, fitting=False):
+        self.zoom = max(1e-6, float(z)) if fitting else zoom_step(self.zoom, z / self.zoom, 0.05, 8.0)
+        self.update()
     def zoom_in(self):  self.set_zoom(self.zoom * 1.25)
     def zoom_out(self): self.set_zoom(self.zoom / 1.25)
     def fit_to_view(self):
@@ -1156,7 +1160,7 @@ class ComparisonSlider(QWidget):
         s = min(W/iw, H/ih)
         self.pan_x = 0.0
         self.pan_y = 0.0
-        self.set_zoom(max(0.05, s))
+        self.set_zoom(s, fitting=True)
 
     def toggle_autostretch(self):
         self.autostretch_on = not self.autostretch_on
@@ -1177,7 +1181,7 @@ class ComparisonSlider(QWidget):
         W,H = self.width(), self.height()
         iw, ih = self._q_before.width(), self._q_before.height()
         if iw==0 or ih==0: return
-        s = min(W/iw, H/ih) * self.zoom
+        s = self.zoom
         tw, th = int(iw*s), int(ih*s)
         b = self._q_before.scaled(tw, th, Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)
@@ -1228,8 +1232,17 @@ class ComparisonSlider(QWidget):
     def _set_div(self, x):
         self.slider_pos = min(max(x / max(1, self.width()), 0.0), 1.0); self.update()
 
+    def event(self, event):
+        from setiastro.saspro.widgets.preview_gestures import view_native_gesture
+        if view_native_gesture(event, lambda factor: self.set_zoom(self.zoom * factor)):
+            return True
+        return super().event(event)
+
     def wheelEvent(self, ev):
-        if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+        if pan_touchpad(self, ev):
+            return
+        if is_image_zoom_wheel(ev):
             self.set_zoom(self.zoom * (1.25 if ev.angleDelta().y() > 0 else 0.8))
             ev.accept()
         else:
@@ -1252,3 +1265,7 @@ class ComparisonSlider(QWidget):
             ev.accept()
             return
         super().keyReleaseEvent(ev)
+    def pan_by(self, delta):
+        self.pan_x += delta.x()
+        self.pan_y += delta.y()
+        self.update()

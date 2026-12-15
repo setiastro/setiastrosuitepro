@@ -1,6 +1,7 @@
 #src/setiastro/saspro/clone_stamp.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import numpy as np
 from typing import Optional, Tuple
 
@@ -15,7 +16,6 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 from setiastro.saspro.eraser_brush import EraserFillPicker, fill_dab_inplace, display_fill
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -237,9 +237,6 @@ class CloneStampDialogPro(QDialog):
         self.scroll.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         self._zoom = 1.0
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         ctrls = QGroupBox(self.tr("Controls"))
         form = QFormLayout(ctrls)
@@ -406,9 +403,7 @@ class CloneStampDialogPro(QDialog):
         zoom_box = QGroupBox(self.tr("Zoom"))
         zoom_lay = QHBoxLayout(zoom_box)
         zoom_lay.addStretch(1)
-        zoom_lay.addWidget(self.btn_zoom_out)
-        zoom_lay.addWidget(self.btn_zoom_in)
-        zoom_lay.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_lay, zoom_lay.count()
         zoom_lay.addStretch(1)
 
         right.addWidget(zoom_box)
@@ -456,9 +451,6 @@ class CloneStampDialogPro(QDialog):
         except Exception:
             pass
 
-        self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
-        self.btn_zoom_fit.clicked.connect(self._fit_view)
 
         self.btn_apply.clicked.connect(self._commit_to_doc)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -509,11 +501,23 @@ class CloneStampDialogPro(QDialog):
             self.rb_clone, self.rb_eraser, self.eraser_fill,
             self.cb_autostretch, self.s_target_median, self.cb_linked))
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_zoom(1.0),
+            zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
+            zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
+            fit=self._fit_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
+
     def _reset_to_factory(self):
         if self._painting:
             return
         restore_controls(self._factory)
         _reset_eraser_fill(self.eraser_fill)
+
 
     def _make_stretched_buffer(self, src: np.ndarray) -> np.ndarray:
         src = np.asarray(src, dtype=np.float32)
@@ -968,7 +972,7 @@ class CloneStampDialogPro(QDialog):
             step = 1.25 if ctrl_down else 1.15
             factor = step if dy > 0 else 1.0 / step
 
-        new_zoom = max(0.05, min(4.0, self._zoom * factor))
+        new_zoom = zoom_step(self._zoom, factor, 0.05, 4.0)
         if abs(new_zoom - self._zoom) < 1e-6:
             ev.accept()
             return
@@ -987,7 +991,7 @@ class CloneStampDialogPro(QDialog):
         ev.accept()
 
     def _set_zoom(self, z: float):
-        z = float(max(0.05, min(4.0, z)))
+        z = zoom_step(self._zoom, float(z) / self._zoom, 0.05, 4.0)
         if abs(z - self._zoom) < 1e-4:
             return
         self._zoom = z

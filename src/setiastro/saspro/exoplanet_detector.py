@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.main_helpers import non_blocking_sleep
 
 import os
@@ -62,7 +63,6 @@ from setiastro.saspro import exoplanet_photometry as xphot
 from setiastro.saspro import exoplanet_transit as xfit
 from setiastro.saspro import gaia_xp_photometry as _xpphot
 from setiastro.saspro import aavso_transform as _atrans
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
 
@@ -1020,22 +1020,10 @@ class ReferenceOverlayDialog(QDialog):
 
         btns = QHBoxLayout()
 
-        self.zoom_in_btn = QPushButton(self.tr("Zoom In"))
-        self.zoom_in_btn.clicked.connect(lambda: self.view.scale(1.2, 1.2))
-        btns.addWidget(self.zoom_in_btn)
+        zoom_position = btns, btns.count()
 
-        self.zoom_out_btn = QPushButton(self.tr("Zoom Out"))
-        self.zoom_out_btn.clicked.connect(lambda: self.view.scale(1/1.2, 1/1.2))
-        btns.addWidget(self.zoom_out_btn)
 
-        self.reset_btn = QPushButton(self.tr("Reset Zoom"))
-        self.reset_btn.setToolTip(self.tr("Back to 100% zoom: one screen pixel per pixel of the frame."))
-        self.reset_btn.clicked.connect(self._fit_to_100pct)
-        btns.addWidget(self.reset_btn)
 
-        self.fit_btn = QPushButton(self.tr("Fit to Window"))
-        self.fit_btn.clicked.connect(self._fit_to_window)
-        btns.addWidget(self.fit_btn)
 
         self.stretch_btn = QPushButton()
         self.stretch_btn.setToolTip(self.tr(
@@ -1061,6 +1049,18 @@ class ReferenceOverlayDialog(QDialog):
         lay.addWidget(hint)
         lay.addLayout(btns)
         self.resize(800, 600)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self.view.scale(1 / 1.2, 1 / 1.2),
+            zoom_in=lambda: self.view.scale(1.2, 1.2),
+            actual=self._fit_to_100pct,
+            fit=self._fit_to_window,
+            scale=lambda: abs(self.view.transform().m11()),
+            wheel_buttons=True,
+        )
 
     def _update_stretch_button_text(self):
         self.stretch_btn.setText(self.tr("Stretch: ON") if self.autostretch else self.tr("Stretch: OFF"))

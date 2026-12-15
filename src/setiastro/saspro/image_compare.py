@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.history_explorer import ComparisonSlider
 from setiastro.saspro.view_drop import install_combo_view_drop, view_drop_hint
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 
 
 def _doc_name(d) -> str:
@@ -98,7 +99,7 @@ class ImageCompareWindow(QWidget):
             "Left of the red line: Image A. Right: Image B.  •  "
             "Left-drag: move the line  •  "
             "Middle-drag or Space+left-drag: pan  •  "
-            "Ctrl+wheel: zoom"
+            "Mouse wheel: zoom"
         ))
         tip.setWordWrap(True)
         root.addWidget(tip)
@@ -136,6 +137,7 @@ class ImageCompareWindow(QWidget):
 
         # Placeholder until both images are chosen
         self._slider: ComparisonSlider | None = None
+        self.zoom_bar: PreviewZoomBar | None = None
         self._slider_host = QVBoxLayout()
         root.addLayout(self._slider_host, 1)
         self._empty = QLabel(self.tr(
@@ -145,24 +147,14 @@ class ImageCompareWindow(QWidget):
         self._empty.setWordWrap(True)
         self._slider_host.addWidget(self._empty, 1)
 
-        bar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out"))
-        b_in = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit"))
-        b_1 = QPushButton("1:1")
+        self._controls = QHBoxLayout()
         b_st = QPushButton(self.tr("Toggle AutoStretch"))
         b_st.setToolTip(self.tr(
             "Brighten the display of both images. Display only; no pixels change."))
-        b_out.clicked.connect(lambda: self._slider and self._slider.zoom_out())
-        b_in.clicked.connect(lambda: self._slider and self._slider.zoom_in())
-        b_fit.clicked.connect(lambda: self._slider and self._slider.fit_to_view())
-        b_1.clicked.connect(lambda: self._slider and self._slider.set_zoom(1.0))
         b_st.clicked.connect(lambda: self._slider and self._slider.toggle_autostretch())
-        for w in (b_out, b_in, b_fit, b_1):
-            bar.addWidget(w)
-        bar.addStretch(1)
-        bar.addWidget(b_st)
-        root.addLayout(bar)
+        self._controls.addStretch(1)
+        self._controls.addWidget(b_st)
+        root.addLayout(self._controls)
 
         from setiastro.saspro.shortcuts import ShortcutGrip
         grip_row = QHBoxLayout()
@@ -333,8 +325,15 @@ class ImageCompareWindow(QWidget):
 
         if self._slider is None:
             self._empty.hide()
-            self._slider = ComparisonSlider(dispA, dispB, parent=self)
-            self._slider_host.addWidget(self._slider, 1)
+            slider = self._slider = ComparisonSlider(dispA, dispB, parent=self)
+            self._slider_host.addWidget(slider, 1)
+            self.zoom_bar = PreviewZoomBar.insert(
+                self, slider, position=(self._controls, 0), zoom_in=slider.zoom_in,
+                zoom_out=slider.zoom_out, actual=lambda: slider.set_zoom(1.0),
+                fit=slider.fit_to_view, scale=lambda: slider.zoom,
+                pinch_zoom=lambda factor: slider.set_zoom(slider.zoom * factor),
+                native_middle=True, auto_refit=False,
+            )
         else:
             self._slider.set_images(dispA, dispB)
 
@@ -349,7 +348,12 @@ class ImageCompareWindow(QWidget):
 
     def _show_empty(self):
         if self._slider is not None:
+            self._controls.removeWidget(self.zoom_bar)
+            self.zoom_bar.hide()
+            self.zoom_bar.deleteLater()
+            self.zoom_bar = None
             self._slider_host.removeWidget(self._slider)
+            self._slider.hide()
             self._slider.deleteLater()
             self._slider = None
         self._empty.show()

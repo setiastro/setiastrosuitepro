@@ -1,5 +1,7 @@
 #saspro/pixelmath.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import os
 import re
 import json
@@ -18,7 +20,6 @@ from setiastro.saspro.autostretch import autostretch
 # Import shared utilities
 from setiastro.saspro.widgets.image_utils import nearest_resize_2d as _nearest_resize_2d
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1076,7 +1077,7 @@ class _Evaluator:
         return out
 
 class _PreviewView(QGraphicsView):
-    """QGraphicsView with left-drag panning and Ctrl+wheel zoom."""
+    """QGraphicsView with left-drag panning and mouse wheel zoom."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)  # click & drag to pan
@@ -1087,11 +1088,14 @@ class _PreviewView(QGraphicsView):
         self._max_zoom = 20.0
 
     def wheelEvent(self, ev):
-        # Ctrl + wheel → zoom; otherwise, default scroll behavior
-        if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        # Use the view’s existing zoom step for bare wheel and Primary-wheel.
+        if is_image_zoom_wheel(ev):
             angle = ev.angleDelta().y()
             step = 1.25 if angle > 0 else 1/1.25
-            new_zoom = max(self._min_zoom, min(self._zoom * step, self._max_zoom))
+            self._zoom = abs(self.transform().m11())
+            new_zoom = max(
+                min(self._min_zoom, self._zoom / 1.25),
+                min(self._zoom * step, max(self._zoom, self._max_zoom)))
             step = new_zoom / self._zoom  # clamp-aware step
             self._zoom = new_zoom
             self.scale(step, step)
@@ -1105,7 +1109,10 @@ class _PreviewView(QGraphicsView):
         self._zoom = 1.0
 
     def zoom_by(self, factor: float):
-        new_zoom = max(self._min_zoom, min(self._zoom * float(factor), self._max_zoom))
+        self._zoom = abs(self.transform().m11())
+        new_zoom = max(
+            min(self._min_zoom, self._zoom / 1.25),
+            min(self._zoom * float(factor), max(self._zoom, self._max_zoom)))
         factor = new_zoom / self._zoom
         self._zoom = new_zoom
         self.scale(factor, factor)
@@ -1431,16 +1438,11 @@ class PixelMathDialogPro(QDialog):
         self._set_as_sigma  = _set_sigma
 
         # existing zoom buttons
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_1_1 = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         tb.addWidget(self.btn_preview)
         tb.addWidget(self.btn_autostretch)          # ← NEW
         tb.addSpacing(12)
-        tb.addWidget(self.btn_zoom_in); tb.addWidget(self.btn_zoom_out)
-        tb.addWidget(self.btn_zoom_1_1); tb.addWidget(self.btn_fit)
+        zoom_position = tb, tb.count()
         tb.addStretch(1)
         pv_lay.addLayout(tb)
 
@@ -1458,10 +1460,6 @@ class PixelMathDialogPro(QDialog):
 
         # Wire up preview actions
         self.btn_preview.clicked.connect(self._do_preview)
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(1/1.25))
-        self.btn_zoom_1_1.clicked.connect(self._zoom_reset_1_1)
-        self.btn_fit.clicked.connect(self._fit_to_view)
 
         # ──────────────────────────────────────────────────────────────────────────
         # Examples (insertable templates)
@@ -1556,6 +1554,16 @@ class PixelMathDialogPro(QDialog):
         self.resize(940, 700)
         QTimer.singleShot(0, lambda: self._splitter.setSizes([320, max(620, self.width() - 320)]))
 
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.preview_view.viewport(),
+            position=zoom_position,
+            actual=self._zoom_reset_1_1,
+            zoom_out=lambda: self._zoom_by(1 / 1.25),
+            zoom_in=lambda: self._zoom_by(1.25),
+            fit=self._fit_to_view,
+            scale=lambda: abs(self.preview_view.transform().m11()),
+        )
         # Reset covers Output and expression Mode. Left alone: the typed
         # expressions (user input), favourites, the example picker and the
         # preview auto-stretch.

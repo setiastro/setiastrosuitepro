@@ -1,6 +1,7 @@
 # src/setiastro/saspro/narrowband_normalization.py
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 import os
 import numpy as np
 from PIL import Image
@@ -21,7 +22,6 @@ from setiastro.saspro.legacy.image_manager import load_image as legacy_load_imag
 # your statistical stretch (mono + color) like SASv2 (for DISPLAY only)
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 from setiastro.saspro.linear_fit import linear_fit_mono_to_ref, _nanmedian
 
@@ -270,18 +270,10 @@ class NarrowbandNormalization(QWidget):
         tools = QHBoxLayout()
         tools.setSpacing(6)
 
-        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom_at(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom_at(0.8))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         tools.addStretch(1)
-        tools.addWidget(self.btn_zoom_out)
-        tools.addWidget(self.btn_zoom_in)
-        tools.addWidget(self.btn_fit)
+        zoom_position = tools, tools.count()
         tools.addStretch(1)
         right.addLayout(tools)
 
@@ -350,6 +342,17 @@ class NarrowbandNormalization(QWidget):
 
         # Initial state
         self._refresh_visibility()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
+            zoom_out=lambda: self._zoom_at(0.8),
+            zoom_in=lambda: self._zoom_at(1.25),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom,
+        )
 
 
     def _init_widgets(self):
@@ -2069,8 +2072,9 @@ class NarrowbandNormalization(QWidget):
         self.preview.resize(scaled.size())
 
 
-    def _set_zoom(self, new_zoom: float):
-        self._zoom = max(self._min_zoom, min(self._max_zoom, new_zoom))
+    def _set_zoom(self, new_zoom: float, *, fitting=False):
+        self._zoom = max(1e-6, float(new_zoom)) if fitting else zoom_step(
+            self._zoom, new_zoom / self._zoom, self._min_zoom, self._max_zoom)
         self._update_preview_pixmap()
 
     def _zoom_at(self, factor: float = 1.25, anchor_vp: QPoint | None = None):
@@ -2084,7 +2088,7 @@ class NarrowbandNormalization(QWidget):
         lbl_before = self.preview.mapFrom(vp, anchor_vp)
 
         old_zoom = self._zoom
-        new_zoom = max(self._min_zoom, min(self._max_zoom, old_zoom * factor))
+        new_zoom = zoom_step(old_zoom, factor, self._min_zoom, self._max_zoom)
         ratio = new_zoom / max(old_zoom, 1e-6)
         if abs(ratio - 1.0) < 1e-6:
             return
@@ -2108,7 +2112,7 @@ class NarrowbandNormalization(QWidget):
         if pm.width() == 0 or pm.height() == 0:
             return
         k = min(vp.width() / pm.width(), vp.height() / pm.height())
-        self._set_zoom(max(self._min_zoom, min(self._max_zoom, k)))
+        self._set_zoom(k, fitting=True)
         self._center_scrollbars()
 
     def _center_scrollbars(self):

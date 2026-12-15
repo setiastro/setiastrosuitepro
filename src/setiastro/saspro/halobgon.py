@@ -1,5 +1,7 @@
 #saspro/halobgon.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
+from setiastro.saspro.widgets.preview_gestures import is_image_zoom_wheel
 import numpy as np
 import cv2
 from typing import Optional
@@ -22,7 +24,6 @@ except Exception:
 
 from setiastro.saspro.tool_cores.halo_b_gon import (  # noqa: F401
     compute_halo_b_gon, _halo_prep, _halo_f32, _HALO_GAMMAS)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
@@ -134,14 +135,14 @@ class _PreviewView(QGraphicsView):
         self._zoom = 1.0
 
     def wheelEvent(self, e):
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if is_image_zoom_wheel(e):
             step = 1.15 if e.angleDelta().y() > 0 else 1/1.15
             self.set_zoom(self._zoom * step)
             e.accept(); return
         super().wheelEvent(e)
 
     def set_zoom(self, z):
-        z = max(0.1, min(10.0, float(z)))
+        z = zoom_step(self._zoom, float(z) / self._zoom, 0.1, 10.0)
         self._zoom = z
         self.setTransform(QTransform().scale(z, z))
 
@@ -150,7 +151,7 @@ class _PreviewView(QGraphicsView):
     def fit_to(self, rect: QRectF):
         if rect.isEmpty(): return
         self.fitInView(rect, Qt.AspectRatioMode.KeepAspectRatio)
-        self._zoom = 1.0
+        self._zoom = abs(self.transform().m11())
 
 class _HaloPreviewWorker(QThread):
     """One preview off the GUI thread (2-3.5 s on 22 MP, all of it on the GUI
@@ -269,17 +270,9 @@ class HaloBGonDialogPro(QDialog):
         soft_text(lbl_zoom)
         row.addWidget(lbl_zoom)
 
-        b_minus = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        b_plus  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        b_fit   = themed_toolbtn("zoom-fit-best", self.tr("Fit to View"))
 
-        b_minus.clicked.connect(self.view.zoom_out)
-        b_plus .clicked.connect(self.view.zoom_in)
-        b_fit  .clicked.connect(lambda: self.view.fit_to(self.scene.itemsBoundingRect()))
 
-        row.addWidget(b_minus)
-        row.addWidget(b_plus)
-        row.addWidget(b_fit)
+        zoom_position = row, row.count()
         row.addStretch(1)
         v.addLayout(row)
 
@@ -326,6 +319,17 @@ class HaloBGonDialogPro(QDialog):
         self._timer.start(0)
         self.resize(900, 620)
         self._factory = snapshot_controls(self)   # before any preset seeds the controls
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=lambda: self.view.set_zoom(1.0),
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_to(self.scene.itemsBoundingRect()),
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _debounce(self): self._timer.start(180)
 

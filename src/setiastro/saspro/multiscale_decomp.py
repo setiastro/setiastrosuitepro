@@ -1,5 +1,6 @@
 # src/setiastro/saspro/multiscale_decomp.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 import cv2
 import os
@@ -12,7 +13,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QFormLayout,
     QPushButton, QComboBox, QSpinBox, QDoubleSpinBox, QCheckBox,
     QTableWidget, QTableWidgetItem, QWidget, QLabel, QGraphicsView,
-    QGraphicsScene, QGraphicsPixmapItem, QMessageBox, QToolButton, QSlider, QSplitter,
+    QGraphicsScene, QGraphicsPixmapItem, QMessageBox, QSlider, QSplitter,
     QProgressDialog, QApplication
 )
 from contextlib import contextmanager
@@ -1275,33 +1276,14 @@ class MultiscaleDecompDialog(QDialog):
         self._busy_depth = 0
         zoom_row = QHBoxLayout()
 
-        self.zoom_out_btn = QToolButton()
-        self.zoom_out_btn.setIcon(QIcon.fromTheme("zoom-out"))
-        self.zoom_out_btn.setToolTip(self.tr("Zoom Out"))
 
-        self.zoom_in_btn = QToolButton()
-        self.zoom_in_btn.setIcon(QIcon.fromTheme("zoom-in"))
-        self.zoom_in_btn.setToolTip(self.tr("Zoom In"))
 
-        self.fit_btn = QToolButton()
-        self.fit_btn.setIcon(QIcon.fromTheme("zoom-fit-best"))
-        self.fit_btn.setToolTip(self.tr("Fit to Preview"))
 
-        self.one_to_one_btn = QToolButton()
-        self.one_to_one_btn.setIcon(QIcon.fromTheme("zoom-original"))
-        self.one_to_one_btn.setToolTip(self.tr("Zoom to 1:1 (one image pixel per screen pixel)"))
 
-        self.zoom_out_btn.clicked.connect(lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()))
-        self.zoom_in_btn.clicked.connect(lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()))
-        self.fit_btn.clicked.connect(self._fit_view)
-        self.one_to_one_btn.clicked.connect(self._one_to_one)
 
         zoom_row.addStretch(1)
-        zoom_row.addWidget(self.zoom_out_btn)
-        zoom_row.addWidget(self.zoom_in_btn)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addSpacing(10)
-        zoom_row.addWidget(self.fit_btn)
-        zoom_row.addWidget(self.one_to_one_btn)
         zoom_row.addSpacing(10)
         zoom_row.addWidget(self.busy_spinner)   # <-- add here
         zoom_row.addStretch(1)
@@ -1566,6 +1548,17 @@ class MultiscaleDecompDialog(QDialog):
 
         # Connect viewport scroll changes
         self._connect_viewport_signals()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()),
+            zoom_in=lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()),
+            actual=self._one_to_one,
+            fit=self._fit_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     # ---------- preset (grip / headless) ----------
     def _multiscale_params(self) -> dict:

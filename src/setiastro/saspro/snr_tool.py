@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import numpy as np
 
 import math
@@ -891,18 +892,10 @@ class RegionPickerDialog(QDialog):
         btn_row.addWidget(self.btn_find_bg)
         v.addLayout(btn_row)
 
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom out (or roll the mouse wheel down over the image)"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom in (or roll the mouse wheel up over the image)"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100%: one image pixel per screen pixel"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the window"))
 
-        zoom_row.addWidget(self.btn_zoom_out)
-        zoom_row.addWidget(self.btn_zoom_in)
-        zoom_row.addWidget(self.btn_zoom_100)
-        zoom_row.addWidget(self.btn_zoom_fit)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         v.addLayout(zoom_row)
 
@@ -911,10 +904,6 @@ class RegionPickerDialog(QDialog):
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)
         self.btn_find_bg.clicked.connect(lambda _=False: self._on_find_background(reroll=True))
-        self.btn_zoom_in.clicked.connect(lambda: self._zoom(1.25))
-        self.btn_zoom_out.clicked.connect(lambda: self._zoom(0.8))
-        self.btn_zoom_100.clicked.connect(self.zoom_100)
-        self.btn_zoom_fit.clicked.connect(self.fit_to_view)
         self.btn_apply.clicked.connect(self._on_use_target)
 
         # mouse events
@@ -935,6 +924,17 @@ class RegionPickerDialog(QDialog):
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
         self._load_image()
         QTimer.singleShot(0, self.fit_to_view)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            zoom_out=lambda: self._zoom(0.8),
+            zoom_in=lambda: self._zoom(1.25),
+            actual=self.zoom_100,
+            fit=self.fit_to_view,
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     # ---------- doc helpers ----------
     def _begin_interactive_present(self):

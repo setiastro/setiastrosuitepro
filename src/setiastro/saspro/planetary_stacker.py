@@ -19,6 +19,7 @@ setting it uses has changed since, a re-align when the alignment points
 changed. Log lines stay English (support reads them).
 """
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import os
 import platform as _platform
@@ -50,7 +51,6 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import (
     CARD_RADIUS, CONTROL_RADIUS, keep_themed, mix, soft_text, theme_colors)
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
 try:
     from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
@@ -305,7 +305,8 @@ class _Canvas(QWidget):
     def set_zoom(self, z: float, anchor: QPointF | None = None):
         if self._img is None:
             return
-        z = float(max(0.02, min(32.0, z)))
+        current = self.zoom()
+        z = zoom_step(current, float(z) / current, 0.02, 32.0)
         if anchor is None:
             anchor = QPointF(self.width() * 0.5, self.height() * 0.5)
         ix, iy = self.to_image(anchor)
@@ -537,6 +538,16 @@ class _Canvas(QWidget):
                 print(f"[Planetary Stacker] key: {e}")
         super().keyPressEvent(ev)
 
+    def pan_by(self, delta):
+        if self._img is None or self._fit:
+            return
+        self._cx -= delta.x() / self._zoom
+        self._cy -= delta.y() / self._zoom
+        self._clamp_center()
+        self.update()
+        self.viewChanged.emit()
+
+
 
 class _ColumnScroll(QScrollArea):
     """A side column in a vertical-only scroll area that is never narrower
@@ -694,6 +705,19 @@ class PlanetaryStacker(QDialog):
         self._restore_layout()
         self._set_mode("frames")
         self._sync_all()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self, self.canvas,
+            position=self._zoom_position,
+            zoom_out=lambda: self.canvas.zoom_by(1 / 1.25),
+            zoom_in=lambda: self.canvas.zoom_by(1.25),
+            actual=lambda: self.canvas.set_zoom(1.0),
+            fit=self.canvas.fit,
+            scale=self.canvas.zoom, pinch_zoom=self.canvas.zoom_by,
+            native_middle=True,
+        )
+        self.canvas.viewChanged.connect(self._sync_zoom_mode)
+
 
     # ═════════════════════════════════════════════════════════════════════
     # UI
@@ -927,18 +951,7 @@ class PlanetaryStacker(QDialog):
         keep_themed(self.mode_bar, self._mode_bar_sheet)
         bar.addWidget(self.mode_bar)
         bar.addStretch(1)
-        self.lbl_zoom = QLabel("", top)
-        soft_text(self.lbl_zoom)
-        bar.addWidget(self.lbl_zoom)
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_1 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_1.setToolTip(self.tr("Show the image at 100 % (one screen pixel per image pixel)"))
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        self.btn_zoom_fit.setToolTip(self.tr("Fit the whole image in the view"))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_1, self.btn_zoom_fit):
-            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            bar.addWidget(b)
+        self._zoom_position = bar, bar.count()
         tv.addLayout(bar)
 
         self.canvas = _Canvas(top)
@@ -1620,10 +1633,6 @@ class PlanetaryStacker(QDialog):
 
         for key, b in self._mode_btns.items():
             b.clicked.connect(lambda _=False, k=key: self._set_mode(k))
-        self.btn_zoom_out.clicked.connect(lambda: self.canvas.zoom_by(1 / 1.25))
-        self.btn_zoom_in.clicked.connect(lambda: self.canvas.zoom_by(1.25))
-        self.btn_zoom_1.clicked.connect(lambda: self.canvas.set_zoom(1.0))
-        self.btn_zoom_fit.clicked.connect(self.canvas.fit)
         self.canvas.viewChanged.connect(self._update_zoom_label)
         self.canvas.rectDrawn.connect(self._on_rect_drawn)
         self.canvas.clicked.connect(self._on_canvas_click)
@@ -2179,14 +2188,8 @@ class PlanetaryStacker(QDialog):
             self.lbl_flat.setText(self.tr("{0} ({1:.1f} MB)").format(os.path.basename(self._flat_path), mb))
 
     def _update_zoom_label(self):
-        if not self.canvas.has_image():
-            self.lbl_zoom.setText("")
-            return
-        z = self.canvas.zoom()
-        if self.canvas.is_fit():
-            self.lbl_zoom.setText(self.tr("Fit ({0:.0f} %)").format(z * 100.0))
-        else:
-            self.lbl_zoom.setText("{0:.0f} %".format(z * 100.0))
+        if hasattr(self, 'zoom_bar'):
+            self.zoom_bar.refresh()
 
     # ═════════════════════════════════════════════════════════════════════
     # opening a clip
@@ -3854,3 +3857,6 @@ class PlanetaryStacker(QDialog):
             except Exception:
                 pass
         super().closeEvent(ev)
+
+    def _sync_zoom_mode(self):
+        self.zoom_bar._fit_mode = self.canvas.is_fit()

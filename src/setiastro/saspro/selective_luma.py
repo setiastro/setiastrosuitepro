@@ -1,5 +1,6 @@
 #src/setiastro/saspro/selective_luma.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio
 import numpy as np
 
 try:
@@ -15,7 +16,6 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
@@ -990,14 +990,7 @@ class SelectiveLuminanceCorrection(QDialog):
 
         # Zoom toolbar
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",  self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
-            "Fit the whole image in the preview and keep it fitted as the window is "
-            "resized."))
-        for b in (self.btn_zoom_out, self.btn_zoom_in, self.btn_zoom_1, self.btn_fit):
-            zoom_row.addWidget(b)
+        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         right.addLayout(zoom_row)
 
@@ -1097,10 +1090,6 @@ class SelectiveLuminanceCorrection(QDialog):
             lambda v: self._update_contrast_warning(v / 1000.0)   # slider is in thousandths
         )
         # Zoom buttons
-        self.btn_zoom_in.clicked.connect(lambda: self._apply_zoom(self._zoom * 1.25, None))
-        self.btn_zoom_out.clicked.connect(lambda: self._apply_zoom(self._zoom / 1.25, None))
-        self.btn_zoom_1.clicked.connect(lambda: self._apply_zoom(1.0, None))
-        self.btn_fit.clicked.connect(self._fit_to_preview)
 
         try:
             self.splitter.splitterMoved.connect(lambda *_: self._save_window_state())
@@ -1108,6 +1097,21 @@ class SelectiveLuminanceCorrection(QDialog):
             pass
 
         self._update_preview_pixmap()
+
+        def ratio():
+            return preview_ratio(getattr(self, '_last_base', None), self.img)
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._apply_zoom(1.0 / ratio()),
+            zoom_out=lambda: self._apply_zoom(self._zoom / 1.25, None),
+            zoom_in=lambda: self._apply_zoom(self._zoom * 1.25, None),
+            fit=self._fit_to_preview,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # =================================================================
     # Helpers
@@ -1373,7 +1377,8 @@ class SelectiveLuminanceCorrection(QDialog):
     def _apply_zoom(self, new_zoom, anchor_label_pos=None):
         self._fit_mode = False          # any zoom but Fit stops following the window
         old_zoom = getattr(self, "_zoom", 1.0)
-        new_zoom = max(0.05, min(16.0, float(new_zoom)))
+        ratio = preview_ratio(getattr(self, "_last_base", None), self.img)
+        new_zoom = max(1e-6, min(16.0 / ratio, float(new_zoom)))
         if abs(new_zoom - old_zoom) < 1e-6: return
 
         if anchor_label_pos is None:

@@ -1,5 +1,6 @@
 # saspro/pedestal.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_ratio, zoom_step
 import os
 import numpy as np
 
@@ -350,13 +351,7 @@ class RemovePedestalDialog(QDialog):
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
         zoombar = QHBoxLayout()
-        b_out = QPushButton(self.tr("Zoom Out"))
-        b_in = QPushButton(self.tr("Zoom In"))
-        b_fit = QPushButton(self.tr("Fit to Preview"))
-        b_out.clicked.connect(self._zoom_out)
-        b_in.clicked.connect(self._zoom_in)
-        b_fit.clicked.connect(self._fit)
-        zoombar.addWidget(b_out); zoombar.addWidget(b_in); zoombar.addWidget(b_fit)
+        zoom_position = zoombar, zoombar.count()
         right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
@@ -383,6 +378,24 @@ class RemovePedestalDialog(QDialog):
         self._sync_pct_enabled()
         self.label.setText(self.tr("Computing preview…"))
         self._schedule_preview()
+
+        def ratio():
+            return preview_ratio(
+                getattr(self, '_pix', None),
+                getattr(self.doc, 'image', None),
+            )
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll.viewport(),
+            position=zoom_position,
+            actual=lambda: self._set_zoom(1.0 / ratio()),
+            zoom_out=self._zoom_out,
+            zoom_in=self._zoom_in,
+            fit=self._fit,
+            scale=lambda: self._zoom * ratio(),
+            reduced=lambda: ratio() < 0.999,
+        )
 
     # --- mode label helper -------------------------------------------------
     def _mode_label(self, mode: str) -> str:
@@ -670,7 +683,8 @@ class RemovePedestalDialog(QDialog):
         if self._pix is None:
             return
         old = self._zoom
-        new = float(max(0.05, min(old * factor, 8.0)))
+        ratio = preview_ratio(self._pix, self.doc.image)
+        new = zoom_step(old, factor, 0.05 / ratio, 8.0 / ratio)
         if abs(new - old) < 1e-9:
             return
 
@@ -711,10 +725,14 @@ class RemovePedestalDialog(QDialog):
         vp = self.scroll.viewport().size()
         if self._pix.width() == 0 or self._pix.height() == 0: return
         s = min(vp.width() / self._pix.width(), vp.height() / self._pix.height())
-        self._set_zoom(max(0.05, s))
+        self._set_zoom(max(1e-6, s))
 
     def _set_zoom(self, z: float):
-        self._zoom = float(max(0.05, min(z, 8.0)))
+        ratio = preview_ratio(
+            getattr(self, '_pix', None),
+            getattr(self.doc, 'image', None),
+        )
+        self._zoom = float(max(1e-6, min(z, 8.0 / ratio)))
         self._apply_zoom()
 
     # --- event filter (wheel zoom + panning) ------------------------------

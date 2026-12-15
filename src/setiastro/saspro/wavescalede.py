@@ -1,5 +1,6 @@
 #saspro/wavescalede.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import functools
 import math
 import numpy as np
@@ -11,7 +12,6 @@ from PyQt6.QtWidgets import (
     QSlider, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QScrollArea,
     QMessageBox, QProgressBar, QMainWindow
 )
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -262,7 +262,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
+        self.view.setToolTip(self.tr("Drag to pan; mouse wheel to zoom."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True); self.scroll.setWidget(self.view)
@@ -392,12 +392,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
 
         zoom_box = QGroupBox(self.tr("Zoom Controls"))
         zr = QHBoxLayout(zoom_box)
-        self.btn_zin  = QPushButton(self.tr("Zoom In"))
-        self.btn_zout = QPushButton(self.tr("Zoom Out"))
-        self.btn_fit  = QPushButton(self.tr("Fit to Preview"))
-        self.btn_zin.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
-        self.btn_zout.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
-        zr.addWidget(self.btn_zin); zr.addWidget(self.btn_zout); zr.addWidget(self.btn_fit)
+        zoom_position = zr, zr.count()
         main.addWidget(zoom_box)
 
         h = QHBoxLayout()
@@ -447,9 +442,6 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.btn_reset.clicked.connect(self._reset)
         self.btn_toggle.clicked.connect(self._toggle)
 
-        self.btn_zin.clicked.connect(self.view.zoom_in)
-        self.btn_zout.clicked.connect(self.view.zoom_out)
-        self.btn_fit.clicked.connect(lambda: self.view.fit_item(self.pix))
 
         # gamma debounce → live mask updates (250ms)
         self._gamma_timer = QTimer(self)
@@ -466,6 +458,17 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # init preview & initial mask (built by a background job; the dialog
         # opens without waiting for it)
         self._update_mask_only()
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.view.viewport(),
+            position=zoom_position,
+            actual=self.view.reset_zoom,
+            zoom_out=self.view.zoom_out,
+            zoom_in=self.view.zoom_in,
+            fit=lambda: self.view.fit_item(self.pix),
+            scale=lambda: abs(self.view.transform().m11()),
+        )
 
     def _combine_with_doc_mask(self, op_mask: np.ndarray | None) -> np.ndarray | None:
         doc_m = self._get_doc_active_mask_2d()

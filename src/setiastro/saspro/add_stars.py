@@ -1,5 +1,6 @@
 #saspro/add_stars.py
 from __future__ import annotations
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 import os
 import numpy as np
 
@@ -14,7 +15,6 @@ from PyQt6.QtWidgets import (
 
 # I/O (use your legacy functions)
 from setiastro.saspro.legacy.image_manager import load_image
-from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
@@ -441,17 +441,9 @@ class AddStarsDialog(QDialog):
 
         # Zoom row (standardized themed toolbuttons)
         zrow = QHBoxLayout()
-        self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
-        self.btn_zoom_in.clicked.connect(self.zoom_in)
-        self.btn_zoom_out.clicked.connect(self.zoom_out)
-        self.btn_fit.clicked.connect(self.fit_to_preview)
 
-        zrow.addWidget(self.btn_zoom_in)
-        zrow.addWidget(self.btn_zoom_out)
-        zrow.addWidget(self.btn_fit)
+        zoom_position = zrow, zrow.count()
         zrow.addStretch(1)
         layout.addLayout(zrow)
 
@@ -568,6 +560,21 @@ class AddStarsDialog(QDialog):
         self.slider_ratio.valueChanged.connect(lambda *_: _save())
         self.cmb_starless.currentIndexChanged.connect(lambda *_: _save())
         self.cmb_stars.currentIndexChanged.connect(lambda *_: _save())
+
+        self.zoom_bar = PreviewZoomBar.insert(
+            self,
+            self.scroll_area.viewport(),
+            position=zoom_position,
+            actual=lambda: (
+                setattr(self, 'scale_factor', 1.0),
+                self._refresh_scaled(),
+            ),
+            zoom_out=self.zoom_out,
+            wheel_buttons=True,
+            zoom_in=self.zoom_in,
+            fit=self.fit_to_preview,
+            scale=lambda: self.scale_factor,
+        )
 
     # Populate combos with open docs (+ sentinel for file)
     def _populate_doc_combos(self):
