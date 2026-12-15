@@ -9,9 +9,9 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QPointF, QTimer, QRect, QRectF
+from PyQt6.QtCore import Qt, QEvent, QPoint, QPointF, QTimer, QRect, QRectF
 from PyQt6.QtGui import QBrush, QColor, QFont, QPalette, QPainter, QPen, QPixmap, QIcon, QTextOption
-from PyQt6.QtWidgets import QApplication, QProxyStyle, QStyle, QStyleOptionTitleBar
+from PyQt6.QtWidgets import QApplication, QMdiSubWindow, QMenu, QProxyStyle, QStyle, QStyleOptionTitleBar
 
 from setiastro.saspro.widgets.theme_colors import MASK_ACTIVE, mix
 
@@ -76,6 +76,30 @@ class _SinglePassTitleStyle(QProxyStyle):
         slots = sorted((r for _, r in shown), key=QRect.x,
                        reverse=option.direction == Qt.LayoutDirection.RightToLeft)
         return slots[[b for b, _ in shown].index(subControl)]
+
+    def polish(self, arg):
+        result = super().polish(arg)
+        if (self.title_buttons_leading and isinstance(arg, QMenu)
+                and isinstance(arg.parent(), QMdiSubWindow)):
+            arg.installEventFilter(self)         # the subwindow's system menu
+        return result
+
+    def eventFilter(self, obj, event):
+        # The window icon is on the right, but QMdiSubWindow opens its menu
+        # under the left end of the title bar: move it under the icon. A menu
+        # opened by right-clicking the title appears at the cursor and stays.
+        if event.type() == QEvent.Type.Show and isinstance(obj, QMenu):
+            sw = obj.parent()
+            if isinstance(sw, QMdiSubWindow) and obj is sw.systemMenu():
+                contents = sw.contentsRect()
+                # Qt may flip the menu above the window near the screen bottom; keep its y.
+                if obj.x() == sw.mapToGlobal(contents.topLeft()).x():
+                    x = sw.mapToGlobal(contents.topRight()).x() + 1 - obj.width()
+                    screen = obj.screen()
+                    if screen is not None:
+                        x = max(x, screen.availableGeometry().left())
+                    obj.move(x, obj.y())
+        return super().eventFilter(obj, event)
 
     def _draw_overflow_arrow(self, option, painter):
         """The arrow at the end of a toolbar that has more buttons than fit.
