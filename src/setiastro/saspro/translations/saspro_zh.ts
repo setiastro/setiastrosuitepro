@@ -7463,6 +7463,48 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
       <translation>在预览上：围绕光晕拖出一个椭圆。拖动方形控制柄可调整其大小和旋转（按住 Shift 保持角度），拖动琥珀色标记可移动星点，在椭圆内部拖动可移动椭圆。滚轮缩放；按住空格键并拖动以平移。</translation>
     </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>将编辑后的图像以一个可撤销步骤写回其图像窗口，然后关闭。不应用就关闭会丢弃编辑。
+
+Halo Blaster：“实时预览”只是叠加显示校正效果——请先使用“⚡ 清除光晕”（或在提示时选择“清除并应用”）。</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>光晕清除仍在进行中。请等待其完成，然后再应用。</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>光晕尚未清除</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>已标记光晕，但尚未将清除结果写入工作图像。</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>“实时预览”只是叠加显示校正效果。“⚡ 清除光晕”会将校正写入图像；然后“应用到文档”会将该图像写回。
+
+“清除并应用”会同时完成这两步。“不清除直接应用”会保持工作图像不变（光晕仍然保留）。</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>清除并应用</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>不清除直接应用</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>清除光晕失败：
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8945,6 +8987,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>仅按滤镜分组</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。</translation>
     </message>
   </context>
   <context>
@@ -11083,6 +11133,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>已将 {1} 帧中的 {0} 帧对齐到 {2}。其余 {3} 帧没有匹配的星点：按原样显示，并在列表中以斜体列出。</translation>
     </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>仅按滤镜分组</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>将每个滤镜的帧列在同一个标题下，而不是每种曝光时长各一个标题，这样按列排序时会把它们放在一起排名。预标记质量和“等级”列仍按每种曝光时长分别比较。</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -12731,6 +12789,70 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>No S2O3 (starless)</source>
       <translation>无 S2O3（无星）</translation>
     </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB 图像</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>连续谱图像</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>蓝色连续谱图像</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>它看起来已拉伸</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>有星图像看起来已拉伸</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>亮 {0:.1f}×</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>暗 {0:.1f}×</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>不在同一尺度上</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}，无星的{1}：背景 {2:.4g}，有星图像 {3:.4g}（{4}）</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>无星图像不匹配</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>每幅无星图像都使用其有星图像的校准进行扣除，因此它必须是去除了星点的有星图像，并且处于同一尺度。以下图像不符合：</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>按现状，这些无星结果会变黑或出错。请使用能保持线性的工具从线性图像中去除星点，然后重新加载。</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>不使用无星图像运行</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>照常生成有星结果，跳过无星结果。</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>仍然运行</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>按原样使用无星图像；其结果将不正确。</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -14127,6 +14249,190 @@ Drop directly on an image to apply them headlessly.</source>
       <translation>拖到画布上以使用这些完全相同的设置创建移除星点 (DarkStar) 快捷方式。
 直接拖放到图像上即可无头应用。</translation>
     </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>灰尘与甜甜圈去除（AI5，测试版）</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）、Dark Star（移除星点；“移除星点”中也有，设置相同），或灰尘与甜甜圈去除（仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI 模型：</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>保持衍射星芒暗弱的远端不变</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>在衍射星芒暗弱到无法锐化的部分，保持其原有宽度，使长星芒一直到尖端都保持笔直。星芒的明亮部分照常锐化。适用于线性图像；未找到星芒时不做任何改变。</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>恒星的锐化程度：0 = 完全不锐化，1 = 完全锐化。该数值直接输入网络本身，因此 0.5 得到的是真正锐化了一半的恒星，而不是两幅图像的混合。</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>星云和星系细节的锐化程度：0 = 完全不锐化，1 = 完全锐化。该数值直接输入网络本身。</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>降噪选项：</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>普通</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>去除普通噪声。大尺度亮度完全保持不变。</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>条纹</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>仅去除沿图像整行或整列分布的条纹。噪声本身保留；如需去除噪声，请运行“普通”。</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>频率（细粒 / 粗粒）</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>细粒噪声（颗粒）与粗粒的斑块状噪声分别按各自的数值去除。粗粒噪声只在信号较弱处去除。</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>行走噪声</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>用于去除帧间漂移留下的条纹（行走噪声）。也会去除普通噪声。</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Cosmic Clarity 5 降噪要去除的内容。每次只运行一个选项；如需组合两个选项，请用另一个选项再运行一次。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>细粒亮度噪声 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>细粒亮度噪声（颗粒）的去除比例：1 = 全部去除。</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>粗粒亮度噪声 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>粗粒、斑块状亮度噪声的去除比例：1 = 全部去除。</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>细粒色彩噪声 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>细粒色彩噪声的去除比例：1 = 全部去除。不用于单色图像。</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>粗粒色彩噪声 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>粗粒、斑块状色彩噪声的去除比例：1 = 全部去除。不用于单色图像。</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>细粒 / 粗粒分界 (px)：</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>细粒噪声结束、粗粒噪声开始的细节尺寸，单位为像素。默认为 6。</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>粗粒降噪的 SNR 上限：</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>关闭（全图）</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>粗粒噪声只在信号较弱处去除：即平滑后的图像高出天空背景的幅度，小于天空自身斑驳程度的此倍数的区域。星云、星系和亮星周围不受影响。越高 = 处理的范围越大。0 = 全图。默认为 3。</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>检测到的亮度噪声去除多少：1 = 全部去除，0 = 不去除。</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>检测到的色彩噪声去除多少：1 = 全部去除，0 = 不去除。不用于单色图像。</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>灰尘与甜甜圈去除</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>测试版。查找平场未能完全去除的灰尘阴影（暗斑和甜甜圈），并将其去除。请在任何拉伸之前，对线性、已校准的图像运行。不适用于未经校准的原始帧。</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>强度 (0–2)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>对检测到的灰尘校正多少：1 = 全部校正。如果残留微弱的环，请调高；如果斑点变得过亮，请调低。</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>校正：</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>除法（与平场相同）</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>减法（补回缺失的光）</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>除法：将图像除以根据检测结果生成的灰尘平场，因此灰尘斑点下的恒星和星云会与天空背景按相同比例提亮，就像真正的平场一样。减法：以平滑的量补回缺失的光。</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>同时将灰尘图作为新图像打开</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>将检测结果显示为一幅新图像，名称以 _dustmap 结尾：中灰 = 无，暗 = 灰尘阴影，亮 = 灰尘增加的光。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 会放大图像，并找回放大所损失的锐度。它不会凭空生成细节。对于欠采样图像（星点只有一两个像素宽）效果最为显著。</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>颗粒 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>放大后的图像没有比原始像素更细的颗粒，因此与以该比例拍摄的图像相比可能显得过于平滑。此选项会添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – 灰尘与甜甜圈去除</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14542,6 +14848,18 @@ O cycles the guides, Shift+O their orientation.</source>
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>将每幅图像裁剪到此框。在图像上撤销即可恢复。</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>边距</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>在绘制或拖动裁剪框时，在图像上显示每个边距的大小。琥珀色表示旋转后的裁剪框有一个角超出图像这么多；该部分裁剪结果为黑色。</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>从图像此边裁掉的像素数。绘制或拖动裁剪框时，这些字段会随之更新（旋转的框显示其不旋转的外接矩形）。输入边距会重新绘制与图像对齐的裁剪框（无旋转）。</translation>
     </message>
   </context>
   <context>
@@ -19303,6 +19621,14 @@ Only affects the HF component</source>
     <message>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  （{1} 个视图，{2} 个文件）</translation>
+    </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>已应用到 {0} 个打开的视图。</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>已在 ADBE 步骤停止；其余图像保持不变。</translation>
     </message>
   </context>
   <context>
@@ -41165,6 +41491,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>选择要添加到此捆绑包的已打开图像，然后在其上运行“{0}”。</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>对捆绑包运行 ADBE</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE 可以在每张图像前停下，让你在星系或星云周围画出排除区域，之后它不会在那里取样。在一张图像上画的区域会在下一张同尺寸图像上再次提供。</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>在每张图像上画区域</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>在 ADBE 处理每张图像之前先显示它。</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>不停顿地运行</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>在所有图像上运行，不使用排除区域。</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>正在等待排除区域…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>已跳过 {0} 张图像；它们保持不变。</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>此功能捆绑包包含 ADBE 步骤。</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>{0} 张打开的图像保留了在 ADBE 停顿之前运行的功能捆绑包步骤；“编辑 &gt; 撤销”可将其撤回。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -48898,6 +49264,10 @@ RGGB / BGGR / GRBG / GBRG：强制使用该模式，使每个像素与同色的�
       <source>Super resolution</source>
       <translation>超分辨率</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>灰尘与甜甜圈去除</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49845,6 +50215,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI 模型：</translation>
     </message>
   </context>
   <context>
@@ -63103,6 +63477,46 @@ when it is finished.</source>
       <source>&lt;b&gt;Building…&lt;/b&gt;</source>
       <translation>&lt;b&gt;正在构建…&lt;/b&gt;</translation>
     </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>解析结果已损坏：{0}。构建时会提示重新解析。</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ 已损坏</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>其畸变项使像素最多移动 {0:.0f} px（天空上 {1:.0f}′），远超任何镜头对画面造成的畸变</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>其畸变项使画面发生折叠：画面内 {1} 个点中有 {0} 个无法反向映射</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>以下面板带有已损坏的解析结果。无论“精确”还是“快速”放置，都无法将它们放到正确位置：</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>解析结果已损坏</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>重新解析并构建</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>根据这些面板自身的恒星重新解析它们，然后构建。</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>未构建：某个面板的解析结果已损坏。</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -70511,6 +70925,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>每个分组至少需要两个匹配的帧（相同滤镜、曝光和尺寸）。单击 添加文件… 或 添加文件夹…，或将更多帧拖放到此窗口。</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>帧按滤镜、曝光、尺寸和合并分组；每个分组生成一幅图像。在每个分组下，勾选其要使用的暗场和平场。按 Ctrl+单击 或 Shift+单击 可选择多行。右键单击所选内容，可手动设置其滤镜或曝光。</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>手动设置了滤镜或曝光的帧：{0}。文件本身不会被修改。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>手动设置；文件中为 {0}。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>手动设置；文件中没有曝光时间。</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>设置滤镜</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>其他…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>设置曝光</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>使用文件中的滤镜和曝光</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>所选帧的滤镜：</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>所选帧的曝光时间（秒）：</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>就绪。右键单击帧，可手动设置其滤镜或曝光。</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>右键单击帧，可手动设置其滤镜或曝光。</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -71837,6 +72299,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>每侧添加的镜像边框宽度（像素）。越大越慢。</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>使用 Cosmic Clarity 5 (AI5) 模型</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>使用 Cosmic Clarity 5 模型运行 Dark Star。需要本计算机上有 AI5 许可证和模型。AI5 会自行设置分块大小，因此不使用“步幅”。</translation>
     </message>
   </context>
   <context>
@@ -76767,6 +77237,263 @@ SSSC 是 SetiAstro Suite Pro 的一部分 &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>永久删除此滤镜与相机组合的所有已保存解。</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;什么是 SSSC？&lt;/h2&gt;
+&lt;p&gt;
+SSSC（光谱光度标准星校准）是 SetiAstro 的新一代
+经验色彩校准，直接源自 Gaia 空间任务内部使用的
+光度校准流程（Riello et al. 2021）。Gaia 用于自校准十亿颗恒星的
+同一数学框架在此被用于校准
+您的图像 &amp;mdash; 以 Gaia 自身的 XP 恒星光谱作为参考标准。
+&lt;/p&gt;
+&lt;p&gt;
+传统校准工具需要 &lt;b&gt;传感器 QE 曲线&lt;/b&gt; 作为输入。问题在于
+大多数公开的 QE 曲线都是宣传材料 &amp;mdash; 在室温下
+对裸芯片测量，往往代表最佳样品，而不是针对您这批传感器
+经过独立验证的响应。它们不了解您的增透膜、您的
+光学系统、您的大气或您的电子链路。您应用的曲线很少
+是您的相机实际具有的曲线。
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC 完全抛弃了 QE 曲线。&lt;/b&gt; 它以 Gaia XP 恒星光谱作为校准参考，
+直接从您的图像数据中求解真实的有效系统通量 R(&amp;lambda;)。
+没有假设。没有数据手册。只有您的实际系统，
+根据视场中的恒星经验测得。
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;它是如何工作的？&lt;/h2&gt;
+&lt;p&gt;
+对于每颗校准星，Gaia 都测量了 ~330&amp;ndash;1050&amp;nbsp;nm 的连续通量光谱，
+分辨率约 ~2.5&amp;nbsp;nm。SSSC 将这些光谱通过您的滤镜透过率
+曲线积分，并求解最能解释 Gaia 预测值与相机实际测量值之间差异的
+R(&amp;lambda;)。核心方程为：
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) 吸收了数据手册无法告诉您的一切：工作温度下真实的传感器 QE、
+反射镜和透镜通量、增透膜、平场镜，
+以及大气消光。滤镜透过率曲线仍作为输入 &amp;mdash;
+制造商会为其公布可靠的干涉测量数据。
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;自举阶段&lt;/h2&gt;
+&lt;p&gt;
+随着可用校准星增多，解的质量会自动提高。
+SSSC 会选择您的视场所能支持的最高阶段：
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;阶段 1（&amp;lt;50 颗星）：&lt;/span&gt;
+      逐通道标量增益 k&lt;sub&gt;R&lt;/sub&gt;、k&lt;sub&gt;G&lt;/sub&gt;、k&lt;sub&gt;B&lt;/sub&gt;。
+      这相当于传统的标量 SPCC &amp;mdash; 每个通道一次白平衡
+      校正。始终作为基线运行。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;阶段 2（50&amp;ndash;200 颗星）：&lt;/span&gt;
+      每个波段内与颜色相关的增益，根据最能描述您数据的形式，
+      拟合为斜率、仿射或二次函数。捕获每个滤镜通带内
+      主要的波长依赖性。可与 SASpro 的多项式
+      SPCC 拟合相媲美，后者在大多数普通星场上已超过传统标量 SPCC 的质量
+      &amp;mdash; 而 SSSC 完全无需任何 QE 曲线假设即可做到这一点。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;阶段 3（200+ 颗星，B&amp;minus;V 跨度 &amp;ge; 1.5）：&lt;/span&gt;
+      通过精确的最小二乘拟合，在分段线性控制点上逐通道求解完整的 R(&amp;lambda;) 形状。炽热的蓝星约束每个滤镜的蓝端；较冷的红星约束红端。每次运行的解都会保存到会话历史中，多夜的阶段 4 将合并这些历史。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;阶段 4（未来 &amp;mdash; 多夜）：&lt;/span&gt;
+      大气/硬件去相关。通过在多个夜晚以不同
+      大气质量成像，R(&amp;lambda;) 可分离为稳定的硬件分量和可变的
+      大气分量。一旦收敛，您经验测得的 QE 曲线将被永久
+      锁定 &amp;mdash; 校准将回到阶段 2 的速度，同时具备阶段 3+ 的
+      精度，使用您的实际曲线而非制造商的估计。&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;SSSC 目前借助 Gaia XP 光谱能做什么？&lt;/h2&gt;
+&lt;p&gt;
+SASpro 的 Gaia DR4 光谱库收录了约 1.55 亿颗恒星（G&amp;nbsp;4 至 G&amp;nbsp;17）
+经过通量校准的 XP 光谱。早先从 DR3 安装的库约有 3400 万颗，至 G&amp;nbsp;15；
+在典型的广域图像（0.5&amp;ndash;2&amp;deg; 视场）上，这已能提供 200&amp;ndash;600 颗
+校准星，对大多数视场而言可轻松达到阶段 3。
+&lt;/p&gt;
+&lt;p&gt;
+在真实数据的测试中，SSSC 的恒星颜色在不使用任何 QE 曲线的情况下与完整的分光光度标准相差在 1&amp;ndash;2&amp;nbsp;% 以内。每次运行时，已运行的每个阶段的残差 RMS 都会显示在校准质量瀑布面板中。
+&lt;/p&gt;
+&lt;p class="note"&gt;
+提示：在多个夜晚用同一套设备拍摄的图像上运行 SSSC。每次运行的 R(&amp;lambda;) 都会保存到会话历史中，供多夜的阶段 4 使用。相机&amp;nbsp;/&amp;nbsp;设备标签字段会按传感器区分历史记录，因此不同成像系统之间的解不会混淆。
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Gaia DR4 带来了什么变化？&lt;/h2&gt;
+&lt;p&gt;
+DR4 库比 DR3 深两个星等，
+&lt;b&gt;光谱数量约为其 4.5 倍&lt;/b&gt;。在大多数视场中，这意味着：
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;使用 DR3 只能达到阶段 2 的视场应能达到阶段 3&lt;/li&gt;
+  &lt;li&gt;具有 16+ 个控制点的阶段 3 得到更好的约束&lt;/li&gt;
+  &lt;li&gt;阶段 4 大气去相关（尚待推出）在每个会话中都能获得足够的恒星，
+      以解析 R(&amp;lambda;) 中与大气质量相关的分量&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+阶段 4 的最终目标：一旦您的硬件 R(&amp;lambda;) 通过多夜数据收敛，
+它将被永久保存到您的会话缓存中。之后的每次校准
+运行都会将该曲线作为已知输入加载 &amp;mdash; 无需求解器，阶段 2 的速度，
+经验上正确的精度。该曲线还能自我维护：反射镜氧化、
+传感器老化、滤镜更换都会表现为 R(&amp;lambda;) 的漂移并触发更新。
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;参考文献&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; SSSC 所复现的校准流程&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC 是 SetiAstro Suite Pro 的一部分 &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -77594,6 +78321,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>它们位于“脚本”菜单的 Samples 下。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}：{1}</translation>
     </message>
   </context>
   <context>
@@ -93117,6 +93848,90 @@ V1: Original correction model.</source>
       <translation>V2：更新的权重，校正质量更好（推荐）。
 V1：原始校正模型。</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI 模型：</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>保持衍射星芒暗弱的远端不变</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>降噪选项：</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>细粒 / 粗粒分界 (px)：</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>同时将灰尘图作为新图像打开</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍），或 dust（灰尘与甜甜圈去除，仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 是免费的 Cosmic Clarity。AI5 是 Cosmic Clarity 5；运行此快捷方式的计算机上需要有其许可证和模型。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5：在衍射星芒暗弱到无法锐化的部分，保持其原有宽度，使长星芒一直到尖端都保持笔直。</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal：普通噪声。banding：仅去除沿整行或整列的条纹。freq：按各自的数值去除细粒和粗粒噪声。walking：行走噪声，同时也去除普通噪声。每次只运行一个选项。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>细粒亮度噪声 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>粗粒亮度噪声 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>细粒色彩噪声 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>粗粒色彩噪声 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>粗粒降噪的 SNR 上限（0 = 全图）：</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>灰尘强度 (0-2)：</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>对检测到的灰尘校正多少：1 = 全部校正。</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>灰尘校正：</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide：将图像除以根据检测结果生成的灰尘平场，与真正的平场作用相同。subtract：以平滑的量补回缺失的光。</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>超分辨率颗粒 (0-1)：</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>为放大后的图像添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -104774,6 +105589,18 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>from {0:.1f}x the background</source>
       <translation>原为背景的 {0:.1f} 倍</translation>
     </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>未标记光晕。</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>无法测量径向轮廓：{0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>轮廓蒙版需要已测量的轮廓，以及不等于 0.5 的中间调平衡。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -105182,6 +106009,294 @@ nvidia-smi 显示：{1}
     <message>
       <source>; </source>
       <translation>；</translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>ADBE 排除区域：{0}（第 {1} / {2} 张）</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>按住左键拖动圈出星系或星云，ADBE 就不会在那里取样。右键单击区域可将其删除。滚轮缩放；中键拖动或 Ctrl+拖动可平移。</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>自动拉伸</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>仅用于显示；ADBE 按图像原样处理。</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>撤销上一个区域</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>清除区域</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>适应窗口</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>在此停止运行。已处理的图像保留 ADBE 结果；其余图像保持不变。</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>跳过此图像</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>保持此图像不变并转到下一张。</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>运行所有剩余图像</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>用这些区域处理此图像以及所有剩余的同尺寸图像，不再停下。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>运行</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>用这些区域对此图像运行 ADBE。没有区域时对整幅画面取样。</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>这里画出了上一张图像的 {0} 个区域。可修改它们，或按“运行”。</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>{0} 个区域</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>功能捆绑包第 {0} 步（共 {1} 步）。之前的步骤已在此图像上运行。</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>功能捆绑包第 {0} 步（共 {1} 步）。</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>不再对此图像运行后续步骤，并转到下一张。文件保持不变；打开的图像保留已运行的步骤。</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>无法下载 AI5 模型。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>在此粘贴您的许可证密钥。它以 SASPRO-AI5 开头</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>粘贴</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>粘贴您在会员页面上复制的密钥。</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>打开密钥文件…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>使用从会员页面保存的密钥文件。</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>解锁 AI5</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>密钥在本计算机上验证。不会向任何地方发送有关您、您的密钥或您的图像的任何信息。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 依据其&lt;a href="{url}"&gt;许可条款&lt;/a&gt;使用：密钥仅归您个人所有，模型不得复制、共享或用于训练其他 AI 模型。</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>获取许可证…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>在浏览器中打开 Cosmic Clarity AI5 页面。</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>移除许可证…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>从本计算机中清除许可证密钥。已下载的模型会保留。</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>下载 AI5 模型</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>检查新模型</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>查找更新版本的 AI5 模型，并下载有变化的部分。</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>已授权给 {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>正在下载 AI5 模型。如果您停止或关闭此窗口，已下载的部分会保留，下次下载将从该处继续。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 已解锁，可以使用。</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>您的密钥有效。仍需下载 AI5 模型。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 已锁定</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>请在 setiastro.com 的 AI5 会员页面上复制您的许可证密钥，然后粘贴到下方。</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>剪贴板为空。请先在会员页面上按“Copy key”。</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>许可证密钥文件</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>文本文件 (*.txt *.key);;所有文件 (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>无法读取该文件：{0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>移除许可证</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>要从本计算机中移除 AI5 许可证密钥吗？在您再次输入密钥之前，Cosmic Clarity AI5 在此计算机上将处于锁定状态。您随时可以在会员页面上再次获取同一密钥。</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>已下载的 AI5 模型会保留在本计算机上。</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>正在检查 AI5 模型…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}：{1} / {2} MB</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>AI5 模型已下载（{0} MB）。</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>您已拥有最新的 AI5 模型。</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>下载已停止。目前已下载的部分会保留；下次下载将从该处继续。</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>AI5 下载失败</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>重试</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>从已下载的部分继续。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4：免费的 Cosmic Clarity 模型。AI5：Cosmic Clarity 5，新一代模型，使用 setiastro.com 提供的许可证密钥解锁。两者都会保持安装；每次运行时可任选其一。</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>输入许可证密钥…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>Cosmic Clarity 5 在本计算机上处于锁定状态。请粘贴 setiastro.com 会员页面上的许可证密钥以解锁。</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>下载 AI5 模型…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>已授权给 {0}。仍需下载 AI5 模型。</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>AI5 许可证…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>已授权给 {0}。打开许可证窗口，您还可以在其中检查新的 AI5 模型。</translation>
     </message>
   </context>
 </TS>

@@ -145,6 +145,8 @@ from datetime import datetime, time, timedelta, timezone
 from datetime import datetime as dt_datetime, time as dt_time, timedelta as dt_timedelta, timezone as dt_timezone
 
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from astropy.io import fits
 from astropy.stats import sigma_clipped_stats
 from PIL import Image                 # used by _get_image_size (and elsewhere)

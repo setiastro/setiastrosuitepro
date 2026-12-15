@@ -146,8 +146,8 @@ def run_cosmicclarity_on_array(
     """
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
 
-    Cosmic Clarity 5: "ai_version": "AI5" runs Sharpen / Denoise / Both with the AI5 models
-    (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover (AI5
+    Cosmic Clarity 5: "ai_version": "AI5" runs Sharpen / Denoise / Both / Super Resolution with
+    the AI5 models (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover (AI5
     only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
     These need the Cosmic Clarity 5 licence and models on this computer; without them the
     run raises a RuntimeError that says what is missing.
@@ -206,7 +206,7 @@ def run_cosmicclarity_on_array(
     for i, stage in enumerate(stages):
         prog = stage_progress_adapter(i)
 
-        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar"):
+        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres"):
             # Cosmic Clarity 5: the run path the Cosmic Clarity dialog uses (ai5_engine.run_stage).
             # A mono image goes in as mono, as the models were tested.
             if stage == "darkstar":

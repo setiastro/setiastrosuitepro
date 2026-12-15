@@ -720,8 +720,10 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
         names = ["R","G","B"]
         target = {0:"highest median", 1:"lowest median", 2:"Red", 3:"Green", 4:"Blue"}.get(rgb_idx, "highest median")
         step = f"Linear Fit (RGB → {names[ref_idx]} / {target})"
-        doc_manager.apply_edit_to_active(
-            out, step_name=step,
+        # Onto active_doc itself, which a View Bundle's file run passes
+        # without it ever being the active document.
+        doc_manager.update_active_document(
+            out, step_name=step, doc=active_doc,
             metadata={"step_name": step, "command_id": "linear_fit",
                       "preset": {"mode": "rgb",
                                  "rgb_mode_idx": rgb_idx,
@@ -769,8 +771,8 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
     _info: dict = {}
     out, _m_src, _m_ref = linear_fit_mono_to_ref(img, ref, rescale_idx, _info)
     step = f"Linear Fit (mono → {others[cb.currentIndex()].display_name()})"
-    doc_manager.apply_edit_to_active(
-        out, step_name=step,
+    doc_manager.update_active_document(
+        out, step_name=step, doc=active_doc,
         metadata={"step_name": step, "command_id": "linear_fit",
                   "preset": {"mode": "mono", "rescale_mode_idx": rescale_idx}},
     )

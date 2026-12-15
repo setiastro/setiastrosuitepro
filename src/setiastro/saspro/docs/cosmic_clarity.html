@@ -34,7 +34,7 @@ p { margin: 6px 0; }
 <b>SetiAstro Cosmic Clarity — original neural network models by Franklin Marek</b> (<a href="https://setiastro.com">setiastro.com</a>). Every network in this dialog — the stellar aberration correction (V1 and V2), the stellar sharpening model, the non-stellar sharpening model, the standard denoise, the Lite denoise, the Walking Noise specialist, the super-resolution upscaler, the Dark Star star-removal models, and the satellite-trail segmenter — was architected, trained, and optimized in-house by SetiAstro, on datasets curated from real deep-sky integration data. The weights ship with SASpro; nothing talks to a remote server at inference time.
 </div>
 
-<h2>1. The five modes</h2>
+<h2>1. The modes</h2>
 <p>The <b>Mode</b> dropdown selects the pipeline for this run:</p>
 <ul>
 <li><b>Sharpen</b> — stellar and/or non-stellar deconvolution-equivalent sharpening. Optionally preceded by Stellar Correction (aberration cleanup).</li>
@@ -42,9 +42,39 @@ p { margin: 6px 0; }
 <li><b>Both</b> — Sharpen followed by Denoise, with stage-weighted progress. One-click AI pass for a stacked integration.</li>
 <li><b>Super Resolution</b> — 2×/3×/4× upscaling that invents detail from a learned prior, intended for cropping into small objects or printing larger than your native resolution would allow.</li>
 <li><b>Dark Star (Star Removal)</b> — SASpro's own star removal, the same Dark Star as <b>Remove Stars</b> &rarr; CosmicClarity Dark Star (&sect;5).</li>
+<li><b>Dust and Donut Remover (AI5, beta)</b> — finds and removes the dust shadows and donuts the flats did not fully take out. Cosmic Clarity 5 only (&sect;1.1).</li>
 </ul>
 <p>The dialog's left column holds the <b>Sharpen</b> and <b>Denoise</b> groups (or the <b>Dark Star</b> group); the right column holds <b>Super Resolution</b> and <b>Advanced</b> (chunk, overlap, temporary-stretch assist). Only the groups and controls relevant to the current Mode are visible; the others are hidden to keep the dialog compact. Super Resolution leaves the left column empty, so its groups take the full width.</p>
 <p>The dialog works on the active view and follows it: click another image window and the next Execute runs on that image. A run already in progress stays on the image it started with.</p>
+
+<h2 id="ai5">1.1. Cosmic Clarity 5 — the AI5 models</h2>
+<p>The <b>AI Model</b> choice at the top of the dialog picks the generation of models a run uses:</p>
+<ul>
+<li><b>AI4</b> — the free models. Sections 2 to 9 describe these, and nothing about them has changed.</li>
+<li><b>AI5 (Cosmic Clarity 5)</b> — a newer set of models, sold separately at <a href="https://www.setiastro.com/cosmic-clarity-ai5">setiastro.com</a> and unlocked with a personal licence key.</li>
+</ul>
+<p>The choice applies to Sharpen, Denoise, Both, Super Resolution and Dark Star. The <b>Dust and Donut Remover</b> exists only in Cosmic Clarity 5, so the choice is greyed out in that mode.</p>
+
+<h3>Unlocking AI5</h3>
+<p>The button beside the AI Model choice follows the state of this computer:</p>
+<ul>
+<li><b>Enter licence key…</b> — AI5 is locked. Copy your key on the AI5 member page, press <b>Paste</b> (or <b>Open Key File…</b>), then <b>Unlock AI5</b>. A key starts with <code>SASPRO-AI5</code>.</li>
+<li><b>Download AI5 models…</b> — the key is good and the models still have to be downloaded (about 570 MB, once; about 1.1 GB on a Windows computer whose graphics card is AMD or Intel, which also gets the models in the form DirectML runs). A download that was stopped carries on from what has already arrived.</li>
+<li><b>AI5 licence…</b> — AI5 is ready. The window shows who the key is licensed to, and has <b>Check for New Models</b> and <b>Remove Licence…</b>.</li>
+</ul>
+<p>The key is checked on your own computer. An internet connection is needed only to download the models; after that AI5 runs offline: on an NVIDIA GPU (CUDA), on an AMD or Intel GPU under Windows (DirectML), or on the CPU. If DirectML cannot run a model on a card, AI5 carries on with the CPU and the result line says so. The Dust and Donut Remover always uses CUDA or the CPU; it takes seconds either way. If a run is started with AI5 chosen while it is still locked, the licence window opens first.</p>
+
+<h3>What changes in the dialog</h3>
+<p>AI5 takes its amounts as inputs to the network instead of blending a result with the original, and it has one tiling and one stretch, the ones it was tested with. So the AI4-only choices are hidden while AI5 is chosen: model versions, the PSF controls, the per-channel options, Compatibility Mode, and the whole <b>Advanced</b> group (chunk, overlap, temporary stretch).</p>
+<ul>
+<li><b>Sharpen</b> — <b>Stellar Correction</b> (Correct Only / Correct + Sharpen / Sharpen Only) uses AI5's own correction model. <b>Stellar Amount</b> and <b>Non-Stellar Amount</b> set how far stars and extended detail are sharpened. <b>Keep the faint far ends of diffraction spikes as they are</b> leaves the far ends of long spikes alone. Each star keeps the color it came in with.</li>
+<li><b>Denoise</b> — <b>Denoise Option</b> picks what is removed, one option per run: <b>Normal</b> (ordinary noise; large-scale brightness is left exactly as it is), <b>Banding</b> (only banding that runs along whole rows or columns; it has no amounts), <b>Frequency (fine / coarse)</b> (fine grain and coarse blotches by separate amounts for luminance and color, with <b>Fine / Coarse Split (px)</b> and <b>Coarse Only Below SNR</b>, which keeps the coarse removal to where the signal is weak: 3 is the default, 0 = everywhere), and <b>Walking Noise</b> (the streaks left by drift between frames). To combine two, run it again with the other option.</li>
+<li><b>Both</b> — AI5 Sharpen, then AI5 Denoise.</li>
+<li><b>Dark Star</b> — the same choices as &sect;5, run with AI5's own mono and color models.</li>
+<li><b>Super Resolution</b> — <b>Scale Factor</b> 2x / 3x / 4x. AI5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail, and it does the most for undersampled images, where the stars are only a pixel or two wide. <b>Grain</b> (0–1) adds new fine grain, matched to the image's own noise, so the result does not look smooth beside an image taken at that scale. That grain is new noise, not recovered detail; 0 adds none. The GPU choice stays visible: AI5 Super Resolution runs on the GPU or the CPU.</li>
+<li><b>Dust and Donut Remover (beta)</b> — finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch; it is not for raw, uncalibrated frames. <b>Strength</b> (0–2) is how much of what was found is corrected, 1 = all of it. <b>Correction</b> is Divide (as a flat would) or Subtract (add the missing light back). <b>Also open the dust map as a new image</b> shows what was found, in a view whose name ends in <code>_dustmap</code>: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</li>
+</ul>
+<div class="tip">Presets and shortcut buttons remember the AI Model. One saved with AI5 runs AI5 wherever it is dropped; one saved before AI5 existed keeps running AI4.</div>
 
 <h2>2. Sharpen mode</h2>
 <p>The Sharpen group bundles two independent capabilities — stellar aberration correction and sharpening itself — behind a single Execute. The <b>Stellar Correction</b> radio row at the top of the group decides which:</p>
@@ -97,6 +127,8 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <p>Unlike interpolation (bilinear, bicubic, Lanczos), the model <i>invents</i> plausible high-frequency detail based on patterns it learned during training. On stars this produces tight, round cores at the new resolution. On extended structure (nebulosity, galaxy arms, dust lanes) it produces plausible texture that reads correctly at the new scale but is not literally what a longer-focal-length scope would have captured. Use with the understanding that this is upscaling with invention, not resolution recovery — it's for printing larger, for cropping into small objects, and for making web-sized versions of large captures look pin-sharp.</p>
 
 <p>GPU is used unconditionally for Super Resolution (the models are heavy enough that CPU inference would be prohibitively slow); the GPU dropdown is hidden when this mode is selected. The sharpen and denoise sub-controls are also hidden — super-resolution runs in isolation — and so are Chunk Size and Overlap, which super-resolution does not use.</p>
+
+<p>The paragraphs above describe AI4. With <b>AI Model</b> set to AI5, Super Resolution does not invent detail, keeps the GPU choice visible and adds a <b>Grain</b> amount (&sect;1.1).</p>
 
 <h2>5. Dark Star mode</h2>
 <p><b>Dark Star (Star Removal)</b> is SASpro's own star removal: the same Dark Star as <b>Remove Stars</b> &rarr; CosmicClarity Dark Star, one mode switch away from sharpening and denoising. The two windows share one set of Dark Star settings (what you choose in one is what the other shows next time) and run the same code. The starless result, the history step, the optional <code>_stars</code> image and the Replay entry are the same whichever window you start from.</p>

@@ -216,11 +216,30 @@ def fit_arm(L, cy, cx, ang, r0, r1, sig, half=14):
     return S, flank, cy, cx, ang
 
 
-def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None):
+FADE_IN = 8                               # px: the mask's soft inner end
+SKIRT_DEG = (-32.0, -22.0, 22.0, 32.0)    # the lines the skirt is read on: clear of the arm's own width from r0 on
+
+
+def _skirt_diff(E, y, x, a, r0, r1):
+    """(input - net) at each radius r0..r1 from the star, on the four side lines beside the arm (median of four, 3 px
+    wide, smoothed along the radius): what the net did to the star's round skirt where there is no spike."""
+    planes = [E] if E.ndim == 2 else [E[..., c] for c in range(E.shape[2])]
+    res = []
+    for P in planes:
+        P = np.ascontiguousarray(P, np.float32)
+        lines = np.stack([_strip(P, y, x, a + d, r0, r1, 1).mean(axis=0) for d in SKIRT_DEG])
+        d = np.median(lines, axis=0).astype(np.float32)
+        res.append(cv2.blur(d[None], (15, 1), borderType=cv2.BORDER_REPLICATE)[0])
+    return res
+
+
+def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_in=FADE_IN):
     inp = np.asarray(inp, np.float32); out = np.asarray(out, np.float32)
     L = _lum(inp)
     H, W = L.shape
     M = np.zeros((H, W), np.float32)
+    E = inp - out
+    Dm = np.zeros(out.shape, np.float32)
     sig = _sigma(L)
     stars, med = find_stars(L, sig)
     if notes is None:
@@ -284,6 +303,8 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None):
             q = np.clip((snr_hi - amp) / (snr_hi - snr_lo), 0.0, 1.0)
             q = np.maximum.accumulate(q)                 # once faint, faint all the way out
             q[end:] = 0.0
+            if fade_in and end > fade_in:                # ... and in over the first px: no hard inner edge
+                q[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
             if end < len(q):                             # fade the mask out over the last 15 px
                 k0 = max(0, end - 15)
                 q[k0:end] *= np.linspace(1.0, 0.0, end - k0, dtype=np.float32)
@@ -307,11 +328,19 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None):
             mapx = (r - r0).astype(np.float32); mapy = (t + half).astype(np.float32)
             qq = cv2.remap((q[None] * keep).astype(np.float32), mapx, mapy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
             m = np.where(inside, qq * w, 0.0).astype(np.float32)
+            if skirt:                                    # the net's own skirt under the arm (see _skirt_diff)
+                n = S.shape[1]
+                rho = np.sqrt(dx * dx + dy * dy) - r0
+                top = m > M[ya:yb, xa:xb]
+                for ci, d in enumerate(_skirt_diff(E, y, x, a, r0, r0 + n - 1)):
+                    dmap = np.interp(rho.ravel(), np.arange(n, dtype=np.float32), d).reshape(rho.shape).astype(np.float32)
+                    box = Dm[ya:yb, xa:xb] if Dm.ndim == 2 else Dm[ya:yb, xa:xb, ci]
+                    box[top] = dmap[top]
             M[ya:yb, xa:xb] = np.maximum(M[ya:yb, xa:xb], m)
             n_arm += 1
     notes.append(f"{n_arm} arm(s) kept on {len(stars)} bright star(s); {100.0 * float((M > 0.5).mean()):.2f} % of the frame given back")
     Mc = M if out.ndim == 2 else M[..., None]
-    return (out * (1.0 - Mc) + inp * Mc).astype(np.float32), M, notes
+    return (out * (1.0 - Mc) + (inp - Dm) * Mc).astype(np.float32), M, notes
 
 
 # ----------------------------------------------------------------------------- AI5 Dark Star: spike leftovers

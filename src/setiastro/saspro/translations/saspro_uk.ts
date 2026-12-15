@@ -7824,6 +7824,48 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
       <translation>У перегляді: обведіть ореол еліпсом, перетягуючи мишею. Перетягуйте квадратні маркери, щоб змінити розмір і повернути еліпс (Shift зберігає кут), бурштинову позначку — щоб перемістити зірку, а всередині еліпса — щоб перемістити його. Коліщатко змінює масштаб; утримуйте Пробіл і перетягуйте для панорамування.</translation>
     </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>Записати відредаговане зображення назад у його вікно одним кроком, який можна скасувати, потім закрити. Закриття без застосування відкидає зміни.
+
+Halo Blaster: «Перегляд наживо» лише накладає корекцію — спершу натисніть «⚡ Прибрати ореол» (або виберіть «Прибрати й застосувати», коли з'явиться запит).</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>Прибирання ореолу ще триває. Дочекайтеся його завершення, потім застосуйте.</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>Ореол не прибрано</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>Ореол позначено, але ще не прибрано з робочого зображення.</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>«Перегляд наживо» лише накладає корекцію. «⚡ Прибрати ореол» записує її в зображення; потім «Застосувати до документа» зберігає це зображення назад.
+
+«Прибрати й застосувати» робить і те, і те. «Застосувати без прибирання» залишає робоче зображення як є (ореол лишається).</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Прибрати й застосувати</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Застосувати без прибирання</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>Не вдалося прибрати ореол:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorDialog</name>
@@ -9357,6 +9399,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>Вирівняно {0} з {1} кадрів за {2}. Інші {3} не мають збігів зірок: їх показано такими, якими їх знято, і позначено курсивом у списку.</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Групувати лише за фільтром</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показує кадри кожного фільтра під одним заголовком замість окремого заголовка для кожної тривалості експозиції, тож сортування за стовпцем ранжує їх усі разом. «Попередньо позначити за якістю» і стовпець «Оцінка» й надалі порівнюють кожну тривалість експозиції окремо.</translation>
     </message>
   </context>
   <context>
@@ -11375,6 +11425,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>Вирівняно {0} з {1} кадрів за {2}. Інші {3} не мають збігів зірок: їх показано такими, якими їх знято, і позначено курсивом у списку.</translation>
     </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>Групувати лише за фільтром</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>Показує кадри кожного фільтра під одним заголовком замість окремого заголовка для кожної тривалості експозиції, тож сортування за стовпцем ранжує їх усі разом. «Попередньо позначити за якістю» і стовпець «Оцінка» й надалі порівнюють кожну тривалість експозиції окремо.</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialog</name>
@@ -13169,6 +13227,70 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>No S2O3 (starless)</source>
       <translation>Немає S2O3 (без зірок)</translation>
     </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB-зображення</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>зображення континууму</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>синє зображення континууму</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>воно виглядає розтягнутим</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>зображення із зірками виглядає розтягнутим</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× яскравіше</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× тьмяніше</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>не в тому самому масштабі</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}, беззоряне {1}: фон {2:.4g}, із зірками {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>Беззоряні зображення не відповідають</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>Кожне беззоряне зображення віднімається з калібруванням свого зображення із зірками, тож воно має бути тим самим зображенням, лише з видаленими зірками, у тому самому масштабі. Ці — ні:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>У такому вигляді ці беззоряні результати вийдуть чорними або хибними. Видаліть зірки з лінійного зображення інструментом, який зберігає його лінійним, потім завантажте його знову.</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>Запустити без беззоряних зображень</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>Створює результати із зірками як завжди й пропускає беззоряні.</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Усе одно запустити</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>Використовує беззоряні зображення як є; їхні результати будуть хибними.</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -14715,6 +14837,190 @@ Drop directly on an image to apply them headlessly.</source>
       <translation>Перетягніть на робочий стіл, щоб створити ярлик видалення зірок (DarkStar) з саме цими налаштуваннями.
 Перетягніть прямо на зображення, щоб застосувати їх без інтерфейсу.</translation>
     </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>Видалення пилу та бубликів (AI5, бета)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x), Dark Star (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями) або «Видалення пилу та бубликів» (лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Зберігати слабкі дальні кінці дифракційних променів як є</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>Там, де дифракційний промінь надто слабкий для підвищення різкості, він зберігає попередню ширину, тож довгі промені лишаються прямими до самих кінчиків. Різкість яскравої частини променя підвищується як зазвичай. Для лінійних зображень; якщо промені не знайдено, нічого не змінюється.</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>Наскільки підвищується різкість зірок: 0 = зовсім ні, 1 = повністю. Значення передається самій нейромережі, тож 0.5 дає зірку, різкість якої справді підвищено наполовину, а не суміш двох зображень.</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>Наскільки підвищується різкість деталей туманностей і галактик: 0 = зовсім ні, 1 = повністю. Значення передається самій нейромережі.</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Варіант шумозаглушення:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Звичайний</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>Прибирає звичайний шум. Великомасштабна яскравість лишається точно такою, як була.</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>Смуги</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>Прибирає лише смуги, що тягнуться вздовж цілих рядків або цілих стовпців зображення. Сам шум лишається; для нього запустіть «Звичайний».</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>Частотний (дрібний / крупний)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>Дрібне зерно й крупний плямистий шум прибираються з окремою силою. Крупний шум прибирається лише там, де сигнал слабкий.</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>Для смуг, залишених дрейфом між кадрами (walking noise). Також прибирає звичайний шум.</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Що прибирає шумозаглушення Cosmic Clarity 5. За раз працює один варіант; щоб поєднати два, запустіть ще раз з іншим варіантом.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>Яскравість, дрібний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>Частка дрібного шуму яскравості (зерна), що прибирається: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>Яскравість, крупний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>Частка крупного плямистого шуму яскравості, що прибирається: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>Колір, дрібний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Частка дрібного колірного шуму, що прибирається: 1 = весь. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>Колір, крупний шум (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>Частка крупного плямистого колірного шуму, що прибирається: 1 = весь. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Межа дрібний / крупний (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>Розмір деталей у пікселях, де закінчується дрібний шум і починається крупний. За замовчуванням 6.</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>Крупний шум лише при SNR нижче:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>Вимк. (всюди)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>Крупний шум прибирається лише там, де сигнал слабкий: де згладжене зображення піднімається над небом менше, ніж на вказану кількість значень власної плямистості неба. Туманності, галактики й околиці яскравих зірок не зачіпаються. Більше = більша частина зображення. 0 = всюди. За замовчуванням 3.</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>Яка частка знайденого шуму яскравості прибирається: 1 = весь, 0 = жодного.</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>Яка частка знайденого колірного шуму прибирається: 1 = весь, 0 = жодного. Не використовується для монохромного зображення.</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>Видалення пилу та бубликів</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>Бета. Знаходить тіні від пилу, які флети прибрали не повністю (темні плями й бублики), і прибирає їх. Запускайте на лінійному каліброваному зображенні, до будь-якого стретчу. Не призначено для сирих, некаліброваних кадрів.</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>Сила (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>Яка частка знайденого пилу виправляється: 1 = весь. Збільште, якщо лишається слабке кільце; зменште, якщо пляма виходить надто світлою.</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>Корекція:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>Ділення (як флет)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>Віднімання (повернути відсутнє світло)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>Ділення: зображення ділиться на пиловий флет, побудований зі знайденого, тож зірки й туманність під пилинкою піднімаються в тій самій частці, що й небо, — як це робить справжній флет. Віднімання: відсутнє світло додається назад плавною величиною.</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Також відкрити карту пилу як нове зображення</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>Показує знайдене як нове зображення з назвою, що закінчується на _dustmap: середньо-сірий = нічого, темне = тінь від пилу, світле = світло, яке додав пил.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 збільшує зображення й повертає різкість, яку забирає збільшення. Деталі не вигадуються. Найбільше користі для недодискретизованих зображень, де зірки завширшки лише один-два пікселі.</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>Зерно (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>Збільшене зображення не має зерна, дрібнішого за пікселі оригіналу, тож поруч із зображенням, знятим у такому масштабі, воно може виглядати гладким. Цей параметр додає нове дрібне зерно, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – видалення пилу та бубликів</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -15256,6 +15562,18 @@ O перемикає напрямні, Shift+O — їхню орієнтацію
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>Обрізає кожне зображення за цією рамкою. Скасування на зображенні відновлює його.</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>Поля</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>Показує розмір кожного поля на зображенні, поки ви малюєте або перетягуєте рамку обрізки. Бурштиновий колір означає, що кут повернутої рамки виходить за зображення на цю величину; ця частина обрізки буде чорною.</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>Скільки пікселів обрізати з цього краю зображення. Значення стежать за рамкою обрізки, поки ви її малюєте або перетягуєте (для повернутої рамки — описаний навколо неї прямокутник без повороту). Введення поля перемальовує рамку обрізки паралельно краям зображення (без повороту).</translation>
     </message>
   </context>
   <context>
@@ -20568,6 +20886,14 @@ Only affects the HF component</source>
     <message>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  (видів: {1}, файлів: {2})</translation>
+    </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>Застосовано до відкритих видів: {0}.</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>Зупинено на кроці ADBE; решта зображень лишилася без змін.</translation>
     </message>
   </context>
   <context>
@@ -42339,6 +42665,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>Виберіть відкриті зображення для додавання до цього набору, потім на них виконується «{0}».</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>ADBE для пакета</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE може зупинятися перед кожним зображенням, щоб ви обвели області виключення навколо галактики чи туманності, де він потім не братиме зразків. Області, намальовані на одному зображенні, пропонуються знову на наступному зображенні того самого розміру.</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>Малювати області на кожному зображенні</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>Показує кожне зображення перед запуском ADBE.</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>Виконати без зупинок</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>Обробляє всі зображення без областей виключення.</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>очікування областей виключення…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>Пропущено зображень: {0}; вони лишилися без змін.</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>У цьому наборі функцій є крок ADBE.</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>Відкриті зображення ({0}) зберігають кроки набору функцій, виконані до зупинки ADBE; «Правка &gt; Скасувати» скасовує їх.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -49664,6 +50030,10 @@ RGGB / BGGR / GRBG / GBRG: примусово цей шаблон, щоб кож
       <source>Super resolution</source>
       <translation>Суперроздільність</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>Видалення пилу та бубликів</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -50611,6 +50981,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>Розмір у пікселях плиток, які модель обробляє за раз. Більше = менше швів. За замовчуванням 1024 (512 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
     </message>
   </context>
   <context>
@@ -63939,6 +64313,46 @@ when it is finished.</source>
       <source>&lt;b&gt;Building…&lt;/b&gt;</source>
       <translation>&lt;b&gt;Побудова…&lt;/b&gt;</translation>
     </message>
+    <message>
+      <source>Stop</source>
+      <translation>Зупинити</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>Пошкоджене рішення координат: {0}. Під час побудови буде запропоновано вирішити його заново.</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ Пошкоджено</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>члени дисторсії зсувають пікселі на величину до {0:.0f} px ({1:.0f}′ на небі) — значно більше, ніж будь-який об'єктив викривлює кадр</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>члени дисторсії перегинають кадр: усередині нього не вдається відобразити назад точки ({0} з {1})</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>Ці панелі мають пошкоджене рішення координат. Ні розміщення «Точно», ні «Швидко» не може поставити їх на правильне місце:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>Пошкоджене рішення координат</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>Перевирішити й побудувати</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>Повторно вирішує координати цих панелей за їхніми власними зірками, потім будує.</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>Не побудовано: рішення координат однієї з панелей пошкоджене.</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -71389,6 +71803,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>Кожній групі потрібно щонайменше два відповідні кадри (той самий фільтр, експозиція і розмір). Натисніть «Додати файли…» чи «Додати папку…» або перетягніть більше кадрів у це вікно.</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>Кадри групуються за фільтром, експозицією, розміром і бінінгом; кожна група стає одним зображенням. Під кожною групою позначте Dark і Flat, які вона використовуватиме. Ctrl+клік або Shift+клік вибирає кілька рядків. Клацніть правою кнопкою на виділенні, щоб задати його фільтр або експозицію вручну.</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>Кадрів із фільтром або експозицією, заданими вручну: {0}. Файли не змінюються.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>Задано вручну; у файлі: {0}.</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>Задано вручну; у файлі немає експозиції.</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Задати фільтр</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>Інше…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>Задати експозицію</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>Використати фільтр і експозицію з файлу</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>Фільтр для вибраних кадрів:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>Експозиція для вибраних кадрів, у секундах:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Готово. Клацніть правою кнопкою на кадрах, щоб задати їхній фільтр або експозицію вручну.</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>Клацніть правою кнопкою на кадрах, щоб задати їхній фільтр або експозицію вручну.</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -72715,6 +73177,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>Ширина віддзеркаленої рамки з кожного боку, у пікселях. Більше — повільніше.</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Використовувати моделі Cosmic Clarity 5 (AI5)</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Запускає Dark Star з моделями Cosmic Clarity 5. Потрібні ліцензія AI5 і моделі на цьому комп'ютері. AI5 сам задає розмір плитки, тож «Крок» не використовується.</translation>
     </message>
   </context>
   <context>
@@ -77677,6 +78147,264 @@ SSSC є частиною SetiAstro Suite Pro &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>Назавжди видаляє всі збережені розв'язки для цієї комбінації фільтрів і камери.</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;Що таке SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) &amp;mdash; це емпіричне калібрування кольору
+нового покоління від SetiAstro, отримане безпосередньо з конвеєра фотометричного калібрування,
+який використовується всередині космічної місії Gaia (Riello et al. 2021). Та сама математична
+основа, за допомогою якої Gaia самокалібрує мільярд зірок, застосовується тут для калібрування
+вашого зображення &amp;mdash; з використанням власних зоряних спектрів XP Gaia як еталонного стандарту.
+&lt;/p&gt;
+&lt;p&gt;
+Традиційні інструменти калібрування потребують на вході &lt;b&gt;криву QE сенсора&lt;/b&gt;. Проблема в тому,
+що більшість опублікованих кривих QE &amp;mdash; це рекламні матеріали, виміряні за кімнатної температури
+на голому кристалі, часто для найкращого зразка, а не незалежно перевірений
+відгук для вашої конкретної партії сенсорів. Вони нічого не знають про ваше просвітлююче покриття, вашу
+оптичну систему, вашу атмосферу чи ваш електронний тракт. Крива, яку ви застосовуєте, рідко збігається
+з кривою, яку ваша камера має насправді.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC повністю відмовляється від кривої QE.&lt;/b&gt; Натомість вона знаходить справжню ефективну
+пропускну здатність системи R(&amp;lambda;) безпосередньо з даних вашого зображення, використовуючи зоряні
+спектри Gaia XP як калібрувальні еталони. Жодних припущень. Жодних даташитів. Лише ваша реальна система,
+виміряна емпірично за зірками у вашому полі.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Як це працює?&lt;/h2&gt;
+&lt;p&gt;
+Для кожної калібрувальної зірки Gaia виміряла неперервний спектр потоку в діапазоні ~330&amp;ndash;1050&amp;nbsp;нм
+з роздільністю ~2.5&amp;nbsp;нм. SSSC інтегрує ці спектри через криві пропускання ваших фільтрів
+і знаходить R(&amp;lambda;), що найкраще пояснює різницю між тим, що передбачає Gaia,
+і тим, що насправді виміряла ваша камера. Основне рівняння:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) поглинає все, чого не може сказати даташит: справжню QE сенсора за
+робочої температури, пропускання дзеркал і лінз, просвітлююче покриття, польовий вирівнювач
+та атмосферну екстинкцію. Криві пропускання фільтрів залишаються вхідними даними &amp;mdash;
+виробники публікують для них надійні інтерферометричні вимірювання.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Етапи бутстрепу&lt;/h2&gt;
+&lt;p&gt;
+Якість розв&amp;rsquo;язку автоматично покращується зі збільшенням кількості доступних калібрувальних зірок.
+SSSC вибирає найвищий етап, який підтримує ваше поле:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 1 (&amp;lt;50 зірок):&lt;/span&gt;
+      Скалярні посилення для кожного каналу k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Це еквівалентно традиційному скалярному SPCC &amp;mdash; одна корекція балансу білого
+      на канал. Завжди виконується як базовий рівень.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 2 (50&amp;ndash;200 зірок):&lt;/span&gt;
+      Залежне від кольору посилення в межах кожної смуги, апроксимоване нахилом, афінною або квадратичною
+      функцією залежно від того, що найкраще описує ваші дані. Охоплює домінантну залежність
+      від довжини хвилі в межах смуги пропускання кожного фільтра. Порівнянне з поліноміальною
+      апроксимацією SPCC у SASpro, яка вже перевершує якість традиційного скалярного SPCC на більшості звичайних
+      зоряних полів &amp;mdash; а SSSC досягає цього взагалі без жодних припущень щодо кривої QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Етап 3 (200+ зірок, діапазон B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Повна форма R(&amp;lambda;) розв&amp;rsquo;язується для кожного каналу на кусково-лінійних контрольних точках точною підгонкою методом найменших квадратів. Гарячі блакитні зірки обмежують синій край кожного фільтра; холодні червоні зірки обмежують червоний край. Розв&amp;rsquo;язок кожного запуску зберігається в історії сесії, яку об&amp;rsquo;єднає багатонічний етап 4.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Етап 4 (у майбутньому &amp;mdash; кілька ночей):&lt;/span&gt;
+      Декореляція атмосфери та обладнання. Під час зйомки протягом кількох ночей за різних
+      повітряних мас R(&amp;lambda;) розділяється на стабільну апаратну складову і змінну
+      атмосферну складову. Після збіжності ваша емпірично виміряна крива QE фіксується
+      назавжди &amp;mdash; калібрування повертається до швидкості етапу 2 з точністю етапу 3+,
+      використовуючи вашу реальну криву замість припущення виробника.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Що SSSC може сьогодні зі спектрами Gaia XP?&lt;/h2&gt;
+&lt;p&gt;
+Спектральна бібліотека Gaia DR4 у SASpro містить відкалібровані за потоком спектри XP приблизно
+для 155 мільйонів зірок від G&amp;nbsp;4 до G&amp;nbsp;17. Бібліотека, встановлена раніше з DR3,
+містить близько 34 мільйонів, до G&amp;nbsp;15; на типовому ширококутному зображенні
+(поле зору 0.5&amp;ndash;2&amp;deg;) це вже дає 200&amp;ndash;600 калібрувальних зірок,
+що для більшості полів впевнено відповідає етапу 3.
+&lt;/p&gt;
+&lt;p&gt;
+Під час тестування на реальних даних кольори зірок SSSC збігаються з повним спектрофотометричним стандартом у межах 1&amp;ndash;2&amp;nbsp;% без жодної кривої QE. Залишковий RMS кожного виконаного етапу показується на каскадній панелі «Якість калібрування» після кожного запуску.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Порада: запускайте SSSC на зображеннях з того самого обладнання протягом кількох ночей. R(&amp;lambda;) кожного запуску зберігається в історії сесії, готова для багатонічного етапу 4. Поле мітки «Камера&amp;nbsp;/&amp;nbsp;Обладнання» розділяє історію за сенсорами, щоб розв&amp;rsquo;язки не змішувалися між різними оптичними трактами.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Що змінює Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Бібліотека DR4 сягає на дві зоряні величини глибше, ніж DR3, і містить приблизно
+&lt;b&gt;у 4.5 раза більше спектрів&lt;/b&gt;. У більшості полів це означає:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Поля, які з DR3 досягали лише етапу 2, мають досягати етапу 3&lt;/li&gt;
+  &lt;li&gt;Етап 3 з 16+ контрольними точками краще обмежений&lt;/li&gt;
+  &lt;li&gt;Декореляція атмосфери етапу 4 (ще в розробці) отримує достатньо зірок за
+      сесію, щоб виділити залежну від повітряної маси складову R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+Кінцева мета етапу 4: щойно ваша апаратна R(&amp;lambda;) зійдеться за даними кількох
+ночей, вона назавжди зберігається у кеші сесій. Кожен наступний запуск калібрування
+завантажує цю криву як відому вхідну величину &amp;mdash; без розв&amp;rsquo;язувача, зі швидкістю етапу 2
+та емпірично правильною точністю. Крива також самопідтримується: окиснення дзеркала,
+старіння сенсора, зміна фільтрів &amp;mdash; усе це проявляється як дрейф R(&amp;lambda;) і запускає оновлення.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Джерела&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; конвеєр калібрування, який відтворює SSSC&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC є частиною SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -78536,6 +79264,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>Вони в меню «Скрипти», у розділі Samples.</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -94122,6 +94854,90 @@ V1: Original correction model.</source>
       <translation>V2: оновлені ваги, краща якість корекції (рекомендовано).
 V1: оригінальна модель корекції.</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>Модель AI:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>Зберігати слабкі дальні кінці дифракційних променів як є</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>Варіант шумозаглушення:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>Межа дрібний / крупний (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>Також відкрити карту пилу як нове зображення</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (різкість), denoise (шумозаглушення), both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x) або dust (видалення пилу та бубликів, лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 — безкоштовний Cosmic Clarity. AI5 — це Cosmic Clarity 5; йому потрібні ліцензія й моделі на комп'ютері, де запускається ярлик.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: там, де дифракційний промінь надто слабкий для підвищення різкості, він зберігає попередню ширину, тож довгі промені лишаються прямими до самих кінчиків.</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: звичайний шум. banding: лише смуги вздовж цілих рядків або стовпців. freq: дрібний і крупний шум з окремою силою. walking: дрейфовий шум (walking noise), а також звичайний шум. За раз працює один варіант.</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>Яскравість, дрібний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>Яскравість, крупний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>Колір, дрібний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>Колір, крупний шум (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>Крупний шум лише при SNR нижче (0 = всюди):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>Сила видалення пилу (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>Яка частка знайденого пилу виправляється: 1 = весь.</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>Корекція пилу:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: зображення ділиться на пиловий флет, побудований зі знайденого, як це робить справжній флет. subtract: відсутнє світло додається назад плавною величиною.</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>Зерно суперроздільності (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>Нове дрібне зерно для збільшеного зображення, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -105938,6 +106754,18 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>from {0:.1f}x the background</source>
       <translation>з {0:.1f}× від фону</translation>
     </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>Ореол не позначено.</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>Не вдалося виміряти радіальний профіль: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>Для маски за профілем потрібні виміряний профіль і баланс півтонів, відмінний від 0.5.</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -106346,6 +107174,294 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>; </source>
       <translation>; </translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>Області виключення ADBE: {0} ({1} з {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>Обведіть лівою кнопкою миші галактику чи туманність, щоб ADBE не брав там зразки. Клацання правою кнопкою на області видаляє її. Коліщатко — масштаб; середня кнопка або Ctrl+перетягування — прокручування.</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Авто-стретч</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>Лише для показу; ADBE працює із зображенням як є.</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>Скасувати останню область</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>Очистити області</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Стоп</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>Зупиняє обробку тут. Уже оброблені зображення зберігають ADBE; решта лишається без змін.</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>Пропустити це зображення</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>Лишає це зображення без змін і переходить до наступного.</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>Виконати всі решту</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>Обробляє це та всі решту зображень того самого розміру з цими областями, більше не зупиняючись.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Виконати</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>Запускає ADBE на цьому зображенні з цими областями. Без областей зразки беруться з усього кадру.</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>Тут намальовано області з попереднього зображення ({0}). Змініть їх або натисніть «Виконати».</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>Областей: {0}</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>Набір функцій, крок {0} з {1}. Попередні кроки вже виконано на цьому зображенні.</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>Набір функцій, крок {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>Більше не виконує кроків на цьому зображенні й переходить до наступного. Файл лишається без змін; відкрите зображення зберігає вже виконані кроки.</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>Не вдалося завантажити моделі AI5.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>Вставте сюди ліцензійний ключ. Він починається з SASPRO-AI5</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>Вставити</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>Вставляє ключ, скопійований на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>Відкрити файл ключа…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>Використати файл ключа, збережений зі сторінки учасника.</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>Розблокувати AI5</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>Ключ перевіряється на цьому комп'ютері. Жодні відомості про вас, ваш ключ чи ваші зображення нікуди не надсилаються.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 використовується на &lt;a href="{url}"&gt;умовах ліцензії&lt;/a&gt;: ключ належить лише вам, а моделі не можна копіювати, передавати іншим чи використовувати для навчання інших моделей AI.</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>Отримати ліцензію…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>Відкриває сторінку Cosmic Clarity AI5 у браузері.</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>Видалити ліцензію…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>Забути ліцензійний ключ на цьому комп'ютері. Завантажені моделі залишаються.</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>Завантажити моделі AI5</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>Перевірити нові моделі</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>Шукає новіший випуск моделей AI5 і завантажує те, що змінилося.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Зупинити</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>Ліцензію видано: {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>Завантаження моделей AI5. Якщо зупинити його або закрити це вікно, вже отримане збережеться, і наступне завантаження продовжиться з того самого місця.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 розблоковано й готово до роботи.</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>Ваш ключ дійсний. Моделі AI5 ще треба завантажити.</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 заблоковано</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>Скопіюйте ліцензійний ключ на сторінці учасника AI5 на setiastro.com, потім вставте його нижче.</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>Буфер обміну порожній. Спершу натисніть «Copy key» на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>Файл ліцензійного ключа</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>Текстові файли (*.txt *.key);;Усі файли (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>Не вдалося прочитати цей файл: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>Видалити ліцензію</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>Видалити ліцензійний ключ AI5 з цього комп'ютера? Cosmic Clarity AI5 буде заблоковано тут, доки ви знову не введете ключ. Той самий ключ можна будь-коли знову отримати на сторінці учасника.</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>Завантажені моделі AI5 залишаються на цьому комп'ютері.</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>Перевірка моделей AI5…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} з {2} МБ</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>Моделі AI5 завантажено ({0} МБ).</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>У вас найновіші моделі AI5.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>Завантаження зупинено. Вже отримане збережено; наступне завантаження продовжиться з цього місця.</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>Помилка завантаження AI5</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>Повторити</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>Продовжує з того, що вже отримано.</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: безкоштовні моделі Cosmic Clarity. AI5: Cosmic Clarity 5, наступне покоління, розблоковується ліцензійним ключем із setiastro.com. Обидві залишаються встановленими; вибирайте для кожного запуску.</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>Ввести ліцензійний ключ…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>Cosmic Clarity 5 заблоковано на цьому комп'ютері. Вставте ліцензійний ключ зі своєї сторінки учасника на setiastro.com, щоб розблокувати його.</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>Завантажити моделі AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>Ліцензію видано: {0}. Моделі AI5 ще треба завантажити.</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>Ліцензія AI5…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>Ліцензію видано: {0}. Відкриває вікно ліцензії, де також можна перевірити наявність нових моделей AI5.</translation>
     </message>
   </context>
 </TS>

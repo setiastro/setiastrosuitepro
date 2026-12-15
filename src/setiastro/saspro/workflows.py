@@ -1059,7 +1059,7 @@ def _derive_step_label(command_id: str, preset: dict, catalog) -> str:
         m = {"sharpen": "Sharpen", "denoise": "Denoise",
              "both": "Sharpen + Denoise", "superres": "Super Res",
              "dust": "Dust and Donut Remover"}.get(mode)
-        ai5 = mode == "dust" or (mode in ("sharpen", "denoise", "both")
+        ai5 = mode == "dust" or (mode in ("sharpen", "denoise", "both", "superres")
                                  and str(p.get("ai_version", "")).upper() == "AI5")
         return f"Cosmic Clarity{' 5' if ai5 else ''} — {m}" if m else (base or "Cosmic Clarity")
     if command_id == "syqontools":

@@ -143,7 +143,14 @@ _both = _cmd("both", "Sharpen then denoise",
                                           "sharpen_only with AI4, correct_sharpen with AI5)."),
               *_DENOISE, _AI, *_AI5_SHARPEN, *_AI5_DENOISE], {}, post=_ai_defaults)
 _superres = _cmd("superres", "Super resolution", [
-    *_CHUNK, Param("scale", "int", 2, "Upscale factor.", choices=[2, 3, 4])], {})
+    *_CHUNK, Param("scale", "int", 2, "Upscale factor.", choices=[2, 3, 4]),
+    replace(_AI, help="Cosmic Clarity generation: AI4, or AI5 (the Cosmic Clarity 5 Super Resolution model; "
+                      "needs the AI5 licence and models on this computer). With AI5, chunk and overlap "
+                      "are not used."),
+    Param("ai5_sr_grain", "float", 0.0,
+          "AI5: new fine grain added to the enlarged image, matched to the image's own noise, 0 to 1 "
+          "(0 = none, 1 = as much as an image taken at this scale would have)."),
+], {})
 _satellite = _cmd("satellite", "Satellite trail removal", [
     *_CHUNK,
     Param("sat_mode", "choice", "full",

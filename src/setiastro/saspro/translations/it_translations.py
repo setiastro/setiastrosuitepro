@@ -27627,3 +27627,327 @@ _ADDITIONS_2026_12_14_CLIPBOARD = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'Aree di esclusione ADBE: {0} ({1} di {2})',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": "Trascina con il tasto sinistro attorno a una galassia o nebulosa perché ADBE non vi prenda campioni. Clic destro su un'area per rimuoverla. Rotellina per lo zoom; trascina con il tasto centrale o con Ctrl per spostarti.",
+        'Autostretch': 'Autostretch',
+        'Display only; ADBE runs on the image as it is.': "Solo visualizzazione; ADBE viene eseguito sull'immagine così com'è.",
+        'Undo Last Area': 'Annulla ultima area',
+        'Clear Areas': 'Cancella aree',
+        'Fit': 'Adatta',
+        'Stop': 'Ferma',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': "Ferma l'esecuzione qui. Le immagini già elaborate mantengono il loro ADBE; le altre restano invariate.",
+        'Skip This Image': 'Salta questa immagine',
+        'Leaves this image unchanged and goes to the next one.': 'Lascia invariata questa immagine e passa alla successiva.',
+        'Run All Remaining': 'Esegui tutte le restanti',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': 'Esegue questa immagine e tutte le restanti della stessa dimensione con queste aree, senza fermarsi di nuovo.',
+        'Run': 'Esegui',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': "Esegue ADBE su questa immagine con queste aree. Senza aree campiona l'intero fotogramma.",
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': "Le {0} aree dell'immagine precedente sono disegnate qui. Modificale o premi Esegui.",
+        '{0} area(s)': '{0} aree',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': 'ADBE su una combinazione',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": "ADBE può fermarsi prima di ogni immagine per farti disegnare aree di esclusione attorno a una galassia o nebulosa, dove poi non prenderà campioni. Le aree disegnate su un'immagine vengono riproposte sull'immagine successiva della stessa dimensione.",
+        'Draw Areas on Each Image': 'Disegna aree su ogni immagine',
+        'Shows each image before ADBE runs on it.': 'Mostra ogni immagine prima che ADBE venga eseguito su di essa.',
+        'Run Without Stopping': 'Esegui senza fermarti',
+        'Runs on every image with no exclusion areas.': 'Viene eseguito su ogni immagine senza aree di esclusione.',
+        'waiting for exclusion areas…': 'in attesa delle aree di esclusione…',
+        'Skipped {0} image(s); they were left unchanged.': '{0} immagini saltate; sono rimaste invariate.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': "I frame sono raggruppati per filtro, esposizione, dimensione e binning; ogni gruppo diventa un'immagine. Sotto ogni gruppo, spunta il Dark e il Flat che userà. Ctrl+clic o Maiusc+clic per selezionare più righe. Fai clic destro sulla selezione per impostarne a mano il filtro o l'esposizione.",
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': 'Frame con filtro o esposizione impostati a mano: {0}. I file non vengono modificati.',
+        'Set by hand; the file says {0}.': 'Impostato a mano; il file indica {0}.',
+        'Set by hand; the file gives no exposure.': "Impostata a mano; il file non indica l'esposizione.",
+        'Set Filter': 'Imposta filtro',
+        'Other…': 'Altro…',
+        'Set Exposure': 'Imposta esposizione',
+        "Use the File's Filter and Exposure": 'Usa filtro ed esposizione del file',
+        'Filter for the selected frames:': 'Filtro per i frame selezionati:',
+        'Exposure for the selected frames, in seconds:': 'Esposizione per i frame selezionati, in secondi:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': "Pronto. Fai clic destro sui frame per impostarne a mano il filtro o l'esposizione.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': "Fai clic destro sui frame per impostarne a mano il filtro o l'esposizione.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': 'Pacchetto funzioni, passaggio {0} di {1}. I passaggi precedenti sono già stati eseguiti su questa immagine.',
+        'Function Bundle step {0} of {1}.': 'Pacchetto funzioni, passaggio {0} di {1}.',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': "Non esegue altri passaggi su questa immagine e passa alla successiva. Un file resta invariato; un'immagine aperta mantiene i passaggi già eseguiti.",
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': 'Questo Pacchetto funzioni contiene un passaggio ADBE.',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': '{0} immagini aperte mantengono i passaggi del Pacchetto funzioni eseguiti prima della sua fermata ADBE; Modifica > Annulla li annulla.',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': 'Applicato a {0} viste aperte.',
+        'Stopped at the ADBE step; the remaining images were left untouched.': 'Fermato al passaggio ADBE; le immagini rimanenti sono rimaste invariate.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': 'Margini',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': "Mostra la dimensione di ogni margine sull'immagine mentre disegni o trascini il riquadro di ritaglio. Ambra significa che un angolo di un riquadro ruotato esce dall'immagine di quella quantità; quella parte del ritaglio risulta nera.",
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': "Pixel da tagliare da questo bordo dell'immagine. I campi seguono il riquadro di ritaglio mentre lo disegni o lo trascini (per un riquadro ruotato, il suo contorno allineato all'immagine). Inserire un margine ridisegna il riquadro di ritaglio allineato all'immagine (senza rotazione).",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': 'Impossibile scaricare i modelli AI5.',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': 'Incolla qui la tua chiave di licenza. Inizia con SASPRO-AI5',
+        'Paste': 'Incolla',
+        'Paste the key you copied on the member page.': 'Incolla la chiave che hai copiato nella pagina riservata ai membri.',
+        'Open Key File…': 'Apri file chiave…',
+        'Use the key file saved from the member page.': 'Usa il file chiave salvato dalla pagina riservata ai membri.',
+        'Unlock AI5': 'Sblocca AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': 'La chiave viene verificata su questo computer. Nessun dato su di te, sulla tua chiave o sulle tue immagini viene inviato altrove.',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'Cosmic Clarity 5 si usa secondo i suoi <a href="{url}">termini di licenza</a>: la chiave è solo tua e i modelli non possono essere copiati, condivisi o usati per addestrare altri modelli AI.',
+        'Get a Licence…': 'Ottieni una licenza…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': 'Apre la pagina di Cosmic Clarity AI5 nel browser.',
+        'Remove Licence…': 'Rimuovi licenza…',
+        'Forget the licence key on this computer. The downloaded models stay.': 'Dimentica la chiave di licenza su questo computer. I modelli scaricati restano.',
+        'Download the AI5 Models': 'Scarica i modelli AI5',
+        'Check for New Models': 'Cerca nuovi modelli',
+        'Looks for a newer release of the AI5 models and downloads what changed.': 'Cerca una versione più recente dei modelli AI5 e scarica ciò che è cambiato.',
+        'Stop': 'Ferma',
+        'Close': 'Chiudi',
+        'Licensed to {0}': 'Licenza intestata a {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': 'Download dei modelli AI5 in corso. Se interrompi il download o chiudi questa finestra, ciò che è già arrivato viene conservato e il download successivo riprende da lì.',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': "Cosmic Clarity AI5 è sbloccato e pronto all'uso.",
+        'Your key is good. The AI5 models still need to be downloaded.': 'La chiave è valida. I modelli AI5 devono ancora essere scaricati.',
+        'Cosmic Clarity AI5 is locked': 'Cosmic Clarity AI5 è bloccato',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': 'Copia la tua chiave di licenza nella pagina dei membri AI5 su setiastro.com, poi incollala qui sotto.',
+        'The clipboard is empty. Press Copy key on the member page first.': 'Gli appunti sono vuoti. Premi prima il pulsante Copy key nella pagina riservata ai membri.',
+        'Licence Key File': 'File della chiave di licenza',
+        'Text files (*.txt *.key);;All files (*)': 'File di testo (*.txt *.key);;Tutti i file (*)',
+        'That file could not be read: {0}': 'Impossibile leggere il file: {0}',
+        'Remove Licence': 'Rimuovi licenza',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': 'Rimuovere la chiave di licenza AI5 da questo computer? Cosmic Clarity AI5 resterà bloccato qui finché non inserirai di nuovo la chiave. Puoi ottenere di nuovo la stessa chiave nella pagina riservata ai membri in qualsiasi momento.',
+        'The downloaded AI5 models stay on this computer.': 'I modelli AI5 scaricati restano su questo computer.',
+        'Checking for the AI5 models…': 'Verifica dei modelli AI5…',
+        '{0}: {1} of {2} MB': '{0}: {1} di {2} MB',
+        'The AI5 models are downloaded ({0} MB).': 'I modelli AI5 sono stati scaricati ({0} MB).',
+        'You have the newest AI5 models.': 'Hai già i modelli AI5 più recenti.',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': 'Download interrotto. Ciò che è arrivato finora viene conservato; il download successivo riprende da lì.',
+        'AI5 Download Failed': 'Download AI5 non riuscito',
+        'Try Again': 'Riprova',
+        'Carries on from what has already arrived.': 'Riprende da ciò che è già arrivato.',
+    },
+    'MosaicMasterDialog': {
+        'Stop': 'Ferma',
+        'Broken plate solution: {0}. Building offers to re-solve it.': 'Soluzione astrometrica difettosa: {0}. Alla creazione verrà proposto di risolverla di nuovo.',
+        '⚠ Broken': '⚠ Difettosa',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': 'i suoi termini di distorsione spostano i pixel fino a {0:.0f} px ({1:.0f}′ in cielo), molto più di quanto un qualsiasi obiettivo possa deformare un fotogramma',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": "i suoi termini di distorsione ripiegano il fotogramma su se stesso: {0} punti interni su {1} non possono essere rimappati all'indietro",
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': 'Questi pannelli hanno una soluzione astrometrica difettosa. Né il posizionamento Esatto né quello Veloce possono metterli al posto giusto:',
+        'Broken Plate Solution': 'Soluzione astrometrica difettosa',
+        'Re-solve and Build': 'Risolvi di nuovo e crea',
+        'Plate-solves those panels again from their own stars, then builds.': 'Esegue di nuovo il plate solving di quei pannelli a partire dalle loro stelle, poi crea il mosaico.',
+        "Not built: a panel's plate solution is broken.": 'Non creato: la soluzione astrometrica di un pannello è difettosa.',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4: i modelli gratuiti di Cosmic Clarity. AI5: Cosmic Clarity 5, la nuova generazione, sbloccata con una chiave di licenza da setiastro.com. Entrambi restano installati; scegli a ogni esecuzione.',
+        'Enter licence key…': 'Inserisci chiave di licenza…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'Cosmic Clarity 5 è bloccato su questo computer. Incolla la chiave di licenza dalla tua pagina riservata ai membri su setiastro.com per sbloccarlo.',
+        'Download AI5 models…': 'Scarica modelli AI5…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': 'Licenza intestata a {0}. I modelli AI5 devono ancora essere scaricati.',
+        'AI5 licence…': 'Licenza AI5…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': 'Licenza intestata a {0}. Apre la finestra della licenza, dove puoi anche cercare nuovi modelli AI5.',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'Modello AI:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Lascia invariate le deboli estremità lontane degli spike di diffrazione',
+        'Denoise Option:': 'Opzione denoise:',
+        'Fine / Coarse Split (px):': 'Soglia fine / grossolano (px):',
+        'Also open the dust map as a new image': 'Apri anche la mappa della polvere come nuova immagine',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (nitidezza, poi riduzione rumore), superres (Super Risoluzione: ingrandimento da 2x a 4x) o dust (Rimozione polvere e ciambelle, solo Cosmic Clarity 5). Vengono mostrate solo le impostazioni della modalità scelta.',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 è il Cosmic Clarity gratuito. AI5 è Cosmic Clarity 5; richiede la sua licenza e i suoi modelli sul computer su cui viene eseguita la scorciatoia.',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5: dove uno spike di diffrazione è troppo debole per la nitidezza, mantiene la larghezza che aveva, così gli spike lunghi restano dritti fino alle punte.',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': "normal: rumore ordinario. banding: solo il banding lungo intere righe o colonne. freq: rumore fine e grossolano in quantità separate. walking: walking noise, e anche il rumore ordinario. Viene eseguita un'opzione alla volta.",
+        'Fine Luminance (0-1):': 'Luminanza fine (0-1):',
+        'Coarse Luminance (0-1):': 'Luminanza grossolana (0-1):',
+        'Fine Color (0-1):': 'Colore fine (0-1):',
+        'Coarse Color (0-1):': 'Colore grossolano (0-1):',
+        'Coarse Only Below SNR (0 = everywhere):': 'Grossolano solo sotto SNR (0 = ovunque):',
+        'Dust Strength (0-2):': 'Intensità polvere (0-2):',
+        'How much of the dust that was found is corrected: 1 = all of it.': 'Quanta parte della polvere trovata viene corretta: 1 = tutta.',
+        'Dust Correction:': 'Correzione polvere:',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': "divide: l'immagine viene divisa per un flat della polvere creato da ciò che è stato trovato, come fa un vero flat. subtract: la luce mancante viene riaggiunta come una quantità uniforme.",
+        'Super-Res Grain (0-1):': 'Grana super risoluzione (0-1):',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": "Nuova grana fine per l'immagine ingrandita, adattata al rumore proprio dell'immagine: 0 = nessuna, 1 = quanta ne avrebbe un'immagine ripresa a questa scala. Viene aggiunta, non recuperata.",
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': "Riscrive l'immagine modificata nella sua finestra come unico passaggio annullabile, poi chiude. Chiudere senza applicare scarta le modifiche.\n\nHalo Blaster: Anteprima dal vivo si limita a sovrapporre la correzione — usa prima ⚡ Elimina alone (oppure scegli Elimina e applica quando richiesto).",
+        'A halo blast is still running. Wait for it to finish, then Apply.': "Un'eliminazione dell'alone è ancora in corso. Attendi che termini, poi applica.",
+        'Halo not blasted': 'Alone non eliminato',
+        'A halo is marked but has not been blasted into the working image.': "Un alone è marcato, ma la sua eliminazione non è ancora stata applicata all'immagine di lavoro.",
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': "Anteprima dal vivo si limita a sovrapporre la correzione. ⚡ Elimina alone la scrive nell'immagine; Applica al documento poi riscrive quell'immagine nella sua finestra.\n\nElimina e applica fa entrambe le cose. Applica senza eliminare mantiene l'immagine di lavoro così com'è (l'alone resta).",
+        'Blast && Apply': 'Elimina e applica',
+        'Apply without blasting': 'Applica senza eliminare',
+        'Failed to blast the halo:\n{0}': "Impossibile eliminare l'alone:\n{0}",
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'immagine NB',
+        'Continuum image': 'immagine Continuum',
+        'blue Continuum image': 'immagine Continuum blu',
+        'it looks stretched': 'sembra aver già subito uno stretch',
+        'the starry image looks stretched': "l'immagine con stelle sembra aver già subito uno stretch",
+        '{0:.1f}× brighter': '{0:.1f}× più luminosa',
+        '{0:.1f}× fainter': '{0:.1f}× più debole',
+        'not on the same scale': 'non sulla stessa scala',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}, {1} senza stelle: sfondo {2:.4g}, con stelle {3:.4g} ({4})',
+        "Starless Images Don't Match": 'Le immagini senza stelle non corrispondono',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": "Ogni immagine senza stelle viene sottratta con la calibrazione della sua immagine con stelle, quindi deve essere l'immagine con stelle a cui sono state rimosse le stelle, sulla stessa scala. Queste non lo sono:",
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': "Così come sono, quei risultati senza stelle verrebbero neri o sbagliati. Rimuovi le stelle dall'immagine lineare con uno strumento che la mantenga lineare, poi caricala di nuovo.",
+        'Run Without the Starless Images': 'Esegui escludendo le immagini senza stelle',
+        'Makes the starry results as usual and skips the starless ones.': 'Crea come al solito i risultati con stelle e salta quelli senza stelle.',
+        'Run Anyway': 'Esegui comunque',
+        'Uses the starless images as they are; their results will not be right.': 'Usa le immagini senza stelle così come sono; i loro risultati non saranno corretti.',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': 'Rimozione polvere e ciambelle',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': 'Rimozione polvere e ciambelle (AI5, beta)',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': "Nitidezza, Riduci rumore, Entrambi (nitidezza, poi riduzione rumore), Super Risoluzione (ingrandimento da 2x a 4x), Dark Star (rimuove le stelle; c'è anche in Rimuovi stelle, con le stesse impostazioni) o Rimozione polvere e ciambelle (solo Cosmic Clarity 5). Vengono mostrate solo le impostazioni della modalità scelta.",
+        'AI Model:': 'Modello AI:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Lascia invariate le deboli estremità lontane degli spike di diffrazione',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': 'Dove uno spike di diffrazione è troppo debole per la nitidezza, mantiene la larghezza che aveva, così gli spike lunghi restano dritti fino alle punte. La parte luminosa di uno spike viene resa più nitida come al solito. Per immagini lineari; se non vengono trovati spike, non cambia nulla.',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': 'Quanto vengono rese più nitide le stelle: 0 = per niente, 1 = completamente. Il valore viene passato direttamente alla rete, quindi 0.5 produce una stella resa davvero nitida a metà, non una fusione di due immagini.',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': 'Quanto viene reso più nitido il dettaglio di nebulose e galassie: 0 = per niente, 1 = completamente. Il valore viene passato direttamente alla rete.',
+        'Denoise Option:': 'Opzione denoise:',
+        'Normal': 'Normale',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': "Rimuove il rumore ordinario. La luminosità su grande scala resta esattamente com'è.",
+        'Banding': 'Banding',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': "Rimuove solo il banding che corre lungo intere righe o intere colonne dell'immagine. Il rumore vero e proprio resta; per quello esegui Normale.",
+        'Frequency (fine / coarse)': 'Frequenza (fine / grossolano)',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': 'La grana fine e il rumore grossolano a macchie vengono rimossi in quantità separate. Il rumore grossolano viene rimosso solo dove il segnale è debole.',
+        'Walking Noise': 'Walking Noise',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': 'Per le strisce lasciate dalla deriva tra i frame (walking noise). Rimuove anche il rumore ordinario.',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': "Cosa rimuove il denoise di Cosmic Clarity 5. Viene eseguita un'opzione alla volta; per combinarne due, eseguilo di nuovo con l'altra opzione.",
+        'Fine Luminance (0–1): {0:.2f}': 'Luminanza fine (0–1): {0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': 'Quota rimossa del rumore di luminosità fine (grana): 1 = tutto.',
+        'Coarse Luminance (0–1): {0:.2f}': 'Luminanza grossolana (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': 'Quota rimossa del rumore di luminosità grossolano a macchie: 1 = tutto.',
+        'Fine Color (0–1): {0:.2f}': 'Colore fine (0–1): {0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': "Quota rimossa del rumore di colore fine: 1 = tutto. Non usato su un'immagine mono.",
+        'Coarse Color (0–1): {0:.2f}': 'Colore grossolano (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': "Quota rimossa del rumore di colore grossolano a macchie: 1 = tutto. Non usato su un'immagine mono.",
+        'Fine / Coarse Split (px):': 'Soglia fine / grossolano (px):',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': 'La dimensione del dettaglio, in pixel, dove finisce il rumore fine e inizia quello grossolano. 6 è il valore predefinito.',
+        'Coarse Only Below SNR:': 'Grossolano solo sotto SNR:',
+        'Off (everywhere)': 'Disattivato (ovunque)',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": "Il rumore grossolano viene rimosso solo dove il segnale è debole: dove l'immagine smussata supera il cielo di meno di questo numero di volte la macchiettatura propria del cielo. Nebulose, galassie e i dintorni delle stelle luminose non vengono toccati. Più alto = una parte maggiore dell'immagine. 0 = ovunque. 3 è il valore predefinito.",
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': 'Quanto del rumore di luminosità trovato viene rimosso: 1 = tutto, 0 = niente.',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': "Quanto del rumore di colore trovato viene rimosso: 1 = tutto, 0 = niente. Non usato su un'immagine mono.",
+        'Dust and Donut Remover': 'Rimozione polvere e ciambelle',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': "Beta. Trova le ombre che la polvere lascia quando i flat non l'hanno rimossa del tutto (macchie scure e ciambelle) e le elimina. Eseguila su un'immagine lineare e calibrata, prima di qualsiasi stretch. Non è pensata per frame grezzi non calibrati.",
+        'Strength (0–2): {0:.2f}': 'Intensità (0–2): {0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': 'Quanta parte della polvere trovata viene corretta: 1 = tutta. Alzala se resta un anello debole, abbassala se una macchia risulta troppo luminosa.',
+        'Correction:': 'Correzione:',
+        'Divide (as a flat would)': 'Dividi (come farebbe un flat)',
+        'Subtract (add the missing light back)': 'Sottrai (riaggiunge la luce mancante)',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': "Dividi: l'immagine viene divisa per un flat della polvere creato da ciò che è stato trovato, così stelle e nebulosa sotto una macchia di polvere vengono sollevate nella stessa proporzione del cielo, come fa un vero flat. Sottrai: la luce mancante viene riaggiunta come una quantità uniforme.",
+        'Also open the dust map as a new image': 'Apri anche la mappa della polvere come nuova immagine',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': "Mostra ciò che è stato trovato, come nuova immagine con un nome che termina con _dustmap: grigio medio = niente, scuro = un'ombra di polvere, chiaro = luce aggiunta dalla polvere.",
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': "Cosmic Clarity 5 ingrandisce l'immagine e restituisce la nitidezza che l'ingrandimento fa perdere. Non inventa dettagli. Dà il meglio sulle immagini sottocampionate, dove le stelle sono larghe solo un pixel o due.",
+        'Grain (0–1): {0:.2f}': 'Grana (0–1): {0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": "Un'immagine ingrandita non ha grana più fine dei pixel dell'originale, quindi può sembrare liscia accanto a un'immagine ripresa a quella scala. Questo controllo aggiunge nuova grana fine, adattata al rumore proprio dell'immagine: 0 = nessuna, 1 = quanta ne avrebbe un'immagine ripresa a questa scala. La grana viene aggiunta, non recuperata.",
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – Rimozione polvere e ciambelle',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'Modello AI:',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': 'Nessun alone è marcato.',
+        'Could not measure the radial profile: {0}': 'Impossibile misurare il profilo radiale: {0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': 'La maschera da profilo richiede un profilo misurato e un bilanciamento dei toni medi diverso da 0.5.',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}: {1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': 'Usa i modelli Cosmic Clarity 5 (AI5)',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': 'Esegue Dark Star con i modelli Cosmic Clarity 5. Richiede la licenza e i modelli AI5 su questo computer. AI5 imposta da sé la dimensione dei tile, quindi Passo non viene usato.',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>Che cos\'è SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) è la calibrazione del colore empirica\ndi nuova generazione di SetiAstro, derivata direttamente dalla pipeline di calibrazione fotometrica\nusata internamente dalla missione spaziale Gaia (Riello et al. 2021). Lo stesso impianto\nmatematico che Gaia usa per autocalibrare un miliardo di stelle viene applicato qui per calibrare\nla tua immagine &mdash; usando come standard di riferimento gli spettri stellari XP di Gaia stessa.\n</p>\n<p>\nGli strumenti di calibrazione tradizionali richiedono in ingresso una <b>curva QE del sensore</b>. Il problema è\nche la maggior parte delle curve QE pubblicate è materiale promozionale &mdash; misurato a temperatura ambiente\nsu un die nudo, spesso rappresentativo di un campione nel caso migliore anziché di una risposta verificata\nin modo indipendente per il tuo specifico lotto di sensori. Non sanno nulla del tuo trattamento AR, del tuo\ntreno ottico, della tua atmosfera o della tua catena elettronica. La curva che applichi raramente è\nla curva che la tua camera ha davvero nella pratica.\n</p>\n<p>\n<b>SSSC abbandona completamente la curva QE.</b> Invece, risolve il vero throughput effettivo\ndel sistema R(&lambda;) direttamente dai dati della tua immagine, usando gli spettri stellari Gaia XP\ncome riferimenti di calibrazione. Nessuna ipotesi. Nessun datasheet. Solo il tuo sistema reale,\nmisurato empiricamente dalle stelle nel tuo campo.\n</p>\n \n<hr>\n \n<h2>Come funziona?</h2>\n<p>\nPer ogni stella di calibrazione, Gaia ha misurato uno spettro di flusso continuo da ~330&ndash;1050&nbsp;nm\ncon una risoluzione di ~2.5&nbsp;nm. SSSC integra questi spettri attraverso le curve di trasmissione\ndei tuoi filtri e risolve la R(&lambda;) che meglio spiega la differenza tra ciò che Gaia\nprevede e ciò che la tua camera ha effettivamente misurato. L\'equazione fondamentale è:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmisurato<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flusso<sub>i</sub>(&lambda;)\n&times; T<sub>filtro</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) assorbe tutto ciò che il datasheet non può dirti: la vera QE del sensore alla\ntemperatura di esercizio, il throughput di specchi e lenti, il trattamento AR, lo spianatore di campo\ne l\'estinzione atmosferica. Le curve di trasmissione dei filtri restano come input &mdash;\ni produttori pubblicano per questi misure interferometriche affidabili.\n</p>\n \n<hr>\n \n<h2>Fasi di bootstrap</h2>\n<p>\nLa qualità della soluzione migliora automaticamente man mano che sono disponibili più stelle di calibrazione.\nSSSC seleziona la fase più alta supportata dal tuo campo:\n</p>\n<ul>\n  <li><span class="stage">Fase 1 (&lt;50 stelle):</span>\n      Guadagni scalari per canale k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      Equivale alla tradizionale SPCC scalare &mdash; una singola correzione\n      del bilanciamento del bianco per canale. Viene sempre eseguita come base.</li>\n  <li><span class="stage">Fase 2 (50&ndash;200 stelle):</span>\n      Guadagno dipendente dal colore all\'interno di ogni banda, adattato come pendenza, affine o quadratico\n      a seconda di cosa descrive meglio i tuoi dati. Cattura la dipendenza dominante dalla lunghezza d\'onda\n      all\'interno di ogni banda passante dei filtri. Paragonabile al fit polinomiale SPCC di SASpro,\n      che già supera la qualità della tradizionale SPCC scalare sulla maggior parte dei normali\n      campi stellari &mdash; e SSSC ci riesce senza alcuna ipotesi sulla curva QE.</li>\n  <li><span class="stage">Fase 3 (200+ stelle, intervallo B&minus;V &ge; 1.5):</span>\n      Forma completa di R(&lambda;) risolta per canale su punti di controllo lineari a tratti con un fit esatto ai minimi quadrati. Le stelle calde blu vincolano il bordo blu di ogni filtro; le stelle fredde rosse vincolano il bordo rosso. La soluzione di ogni esecuzione viene salvata nella cronologia della sessione, che la Fase 4 su più notti combinerà.</li>\n  <li><span class="stage future">Fase 4 (futura &mdash; più notti):</span>\n      Decorrelazione atmosfera/hardware. Riprendendo in più notti a diverse\n      masse d\'aria, R(&lambda;) si separa in una componente hardware stabile e una componente\n      atmosferica variabile. Una volta convergente, la tua curva QE misurata empiricamente viene fissata\n      in modo permanente &mdash; la calibrazione torna alla velocità della Fase 2 con la precisione\n      della Fase 3+, usando la tua curva reale invece di una stima del produttore.</li>\n</ul>\n \n<hr>\n \n<h2>Cosa può fare oggi SSSC con gli spettri Gaia XP?</h2>\n<p>\nLa libreria spettrale Gaia DR4 di SASpro contiene spettri XP calibrati in flusso per circa\n155 milioni di stelle da G&nbsp;4 a G&nbsp;17. Una libreria installata in precedenza da DR3\nne contiene circa 34 milioni, fino a G&nbsp;15; su una tipica immagine a grande campo\n(0.5&ndash;2&deg; FOV) ciò fornisce già 200&ndash;600 stelle di calibrazione,\nampiamente nel territorio della Fase 3 per la maggior parte dei campi.\n</p>\n<p>\nNei test su dati reali, i colori stellari di SSSC corrispondono a uno standard spettrofotometrico completo entro l\'1&ndash;2&nbsp;% senza alcuna curva QE. L\'RMS residuo di ogni fase eseguita è mostrato nel pannello a cascata Qualità della calibrazione a ogni esecuzione.\n</p>\n<p class="note">\nSuggerimento: esegui SSSC su immagini della stessa configurazione in più notti. La R(&lambda;) di ogni esecuzione viene salvata nella cronologia della sessione, pronta per la Fase 4 su più notti. Il campo etichetta Camera&nbsp;/&nbsp;Configurazione separa la cronologia per sensore, così le soluzioni non si mescolano tra treni di ripresa diversi.\n</p>\n \n<hr>\n \n<h2>Cosa cambia con Gaia DR4?</h2>\n<p>\nUna libreria DR4 arriva due magnitudini più in profondità di DR3, con circa\n<b>4.5 volte più spettri</b>. Nella maggior parte dei campi ciò significa:\n</p>\n<ul>\n  <li>I campi che con DR3 raggiungevano solo la Fase 2 dovrebbero raggiungere la Fase 3</li>\n  <li>La Fase 3 con 16+ punti di controllo è vincolata meglio</li>\n  <li>La decorrelazione atmosferica della Fase 4 (ancora da realizzare) ottiene abbastanza stelle per\n      sessione da risolvere la componente di R(&lambda;) dipendente dalla massa d\'aria</li>\n</ul>\n<p>\nL\'obiettivo finale della Fase 4: una volta che la R(&lambda;) del tuo hardware è convergente dai dati\ndi più notti, viene salvata in modo permanente nella cache delle sessioni. Ogni successiva calibrazione\ncarica quella curva come input noto &mdash; nessun risolutore necessario, velocità della Fase 2,\nprecisione empiricamente corretta. La curva si mantiene anche da sola: ossidazione dello specchio,\ninvecchiamento del sensore e cambi di filtro appaiono come deriva in R(&lambda;) e attivano un aggiornamento.\n</p>\n \n<hr>\n \n<h2>Riferimenti</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; la pipeline di calibrazione che SSSC replica</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC fa parte di SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': 'Raggruppa solo per filtro',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": "Elenca i frame di ogni filtro sotto un'unica intestazione invece di una per durata di esposizione, così l'ordinamento per colonna li classifica tutti insieme. Pre-segnala per qualità e la colonna Voto confrontano comunque ogni durata di esposizione separatamente.",
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': 'Raggruppa solo per filtro',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": "Elenca i frame di ogni filtro sotto un'unica intestazione invece di una per durata di esposizione, così l'ordinamento per colonna li classifica tutti insieme. Pre-segnala per qualità e la colonna Voto confrontano comunque ogni durata di esposizione separatamente.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -1907,7 +1907,7 @@ class BlemishBlasterDialogPro(QDialog):
                 "saves that image back.\n\n"
                 "Blast & Apply does both. Apply without blasting keeps the "
                 "working image as it is (the halo stays)."))
-            blast_btn = box.addButton(self.tr("Blast & Apply"),
+            blast_btn = box.addButton(self.tr("Blast && Apply"),  # && = a literal & on a button
                                       QMessageBox.ButtonRole.AcceptRole)
             skip_btn = box.addButton(self.tr("Apply without blasting"),
                                      QMessageBox.ButtonRole.DestructiveRole)

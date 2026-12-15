@@ -14,7 +14,6 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from typing import Optional, List
-from collections import defaultdict
 # Qt
 from PyQt6.QtCore import Qt, QTimer, QEvent, QPointF, QRectF, pyqtSignal, QSettings, QPoint, QCoreApplication, QByteArray
 from PyQt6.QtGui import (QAction, QIcon, QImage, QPixmap, QBrush, QColor, QPalette,
@@ -39,6 +38,8 @@ except Exception:
     psutil = None
 sep.set_extract_pixstack(20000000)
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from collections import OrderedDict
 from setiastro.saspro.legacy.image_manager import load_image
 
@@ -2440,10 +2441,10 @@ class BlinkTab(QWidget):
         self.initUI()
         self.init_shortcuts()
         # Factory = as built. The preview stretch, Align Stars, zoom panel,
-        # zoom-panel controls and the Show filter are view state.
+        # zoom-panel controls, the Show filter and the grouping are view state.
         self._factory = snapshot_controls(self, exclude=(
             self.aggressive_button, self.align_button, self.zoom_panel_btn,
-            self._zoom_panel, self.tree_filter_combo))
+            self._zoom_panel, self.tree_filter_combo, self.group_filter_only_check))
         self._load_saved_options(_s)
 
         # Frames added, removed or replaced while Align Stars is on. Deferred
@@ -3405,6 +3406,23 @@ class BlinkTab(QWidget):
             pass
         self.tree_filter_combo.currentIndexChanged.connect(self._apply_tree_filter)
         filter_row.addWidget(self.tree_filter_combo)
+        # One heading per filter instead of one per filter and exposure, so a
+        # column sort ranks all of a filter's frames together (subs of 180 s
+        # and 200 s in one FWHM order). View state, like the Show filter.
+        try:
+            self._group_by_filter_only = bool(
+                QSettings().value("blink/group_by_filter_only", False, type=bool))
+        except Exception:
+            self._group_by_filter_only = False
+        self.group_filter_only_check = QCheckBox(self.tr("Group by filter only"), self)
+        self.group_filter_only_check.setStyleSheet("font-size: 11px;")
+        self.group_filter_only_check.setToolTip(self.tr(
+            "Lists each filter's frames under one heading instead of one heading per exposure "
+            "length, so sorting by a column ranks them all together. Pre-flag quality and the "
+            "Grade column still compare each exposure length on its own."))
+        self.group_filter_only_check.setChecked(self._group_by_filter_only)
+        self.group_filter_only_check.toggled.connect(self._set_group_by_filter_only)
+        filter_row.addWidget(self.group_filter_only_check)
         filter_row.addStretch(1)
         left_layout.addLayout(filter_row)
         # Tree view for file names
@@ -3877,18 +3895,16 @@ class BlinkTab(QWidget):
                         return True
             return False
 
-        root = self.fileTree.invisibleRootItem()
-        for i in range(root.childCount()):
-            obj_item = root.child(i)
-            obj_visible = _any_visible(obj_item)
-            obj_item.setHidden(not obj_visible)
-            for j in range(obj_item.childCount()):
-                filt_item = obj_item.child(j)
-                filt_visible = _any_visible(filt_item)
-                filt_item.setHidden(not filt_visible)
-                for k in range(filt_item.childCount()):
-                    exp_item = filt_item.child(k)
-                    exp_item.setHidden(not _any_visible(exp_item))
+        # Headings at any depth: the list has an Exposure level only when it
+        # is not grouped by filter only. Frame rows are left as they are.
+        def _sync(parent):
+            for i in range(parent.childCount()):
+                child = parent.child(i)
+                if child.childCount():
+                    _sync(child)
+                    child.setHidden(not _any_visible(child))
+
+        _sync(self.fileTree.invisibleRootItem())
 
     def _open_stacking_settings_from_blink(self):
         """
@@ -5914,58 +5930,107 @@ class BlinkTab(QWidget):
         panel._refresh_scatter_colors()
         self.metrics_window._update_status()
 
+    def _tree_heading_texts(self, hdr) -> list:
+        """The headings a frame's row sits under: Object, Filter and, unless
+        the list is grouped by filter only, Exposure."""
+        hdr = hdr or {}
+        texts = [self.tr("Object: {0}").format(_blink_hdr_text(hdr, 'OBJECT')),
+                 self.tr("Filter: {0}").format(_blink_hdr_text(hdr, 'FILTER'))]
+        if not getattr(self, "_group_by_filter_only", False):
+            texts.append(self.tr("Exposure: {0}").format(_blink_exposure_label(hdr)))
+        return texts
+
+    def _add_tree_rows(self, entries):
+        """Add a row for each (path, header), in filename order, under its
+        headings; headings are found by text or created expanded. The one
+        place the list's grouping is decided. Call inside _tree_bulk_update."""
+        root = self.fileTree.invisibleRootItem()
+        made = {}
+        for path, hdr in sorted(entries, key=lambda e: self._natural_key(e[0])):
+            parent, key = root, ()
+            for text in self._tree_heading_texts(hdr):
+                key += (text,)
+                item = made.get(key)
+                if item is None:
+                    item = next((parent.child(i) for i in range(parent.childCount())
+                                 if parent.child(i).text(0) == text
+                                 and not parent.child(i).data(0, Qt.ItemDataRole.UserRole)),
+                                None)
+                    if item is None:
+                        item = _BlinkSortItem([text])
+                        parent.addChild(item)
+                        item.setExpanded(True)
+                    made[key] = item
+                parent = item
+            leaf = _BlinkSortItem([os.path.basename(path), "", "", "", "", ""])
+            leaf.setData(0, Qt.ItemDataRole.UserRole, path)
+            parent.addChild(leaf)
+
+    def _set_group_by_filter_only(self, on):
+        """Regroup the list. The Show filter, the sort, the metric columns and
+        the selected frames stay; headings come back expanded."""
+        on = bool(on)
+        try:
+            QSettings().setValue("blink/group_by_filter_only", on)
+        except Exception:
+            pass
+        if on == self._group_by_filter_only:
+            return
+        self._group_by_filter_only = on
+        if not self.loaded_images:
+            return
+        tree = self.fileTree
+        cur = tree.currentItem()
+        cur_path = self._leaf_path(cur) if self._is_leaf(cur) else None
+        selected = {self._leaf_path(it) for it in tree.selectedItems() if self._is_leaf(it)}
+        show = self.tree_filter_combo.currentIndex()
+
+        self._rebuild_tree_from_loaded()        # puts Show back to All
+        self._update_tree_metrics_columns()     # rebuilt rows start blank; re-sorts
+        self.tree_filter_combo.blockSignals(True)
+        self.tree_filter_combo.setCurrentIndex(show)
+        self.tree_filter_combo.blockSignals(False)
+        # The Sat column (metrics may not have run), then the Show filter,
+        # which also hands the new order to the Metrics window.
+        self._update_tree_sat_column()
+
+        # The preview keeps its frame: the selection handler skips a row whose
+        # name is already on screen.
+        focus = None
+        leaves = self.get_all_leaf_items()
+        for leaf in leaves:
+            if self._leaf_path(leaf) == cur_path:
+                focus = leaf
+                break
+        if focus is not None:
+            tree.setCurrentItem(focus)
+        for leaf in leaves:
+            if leaf is not focus and self._leaf_path(leaf) in selected:
+                leaf.setSelected(True)
+        if focus is not None:
+            tree.scrollToItem(focus, QAbstractItemView.ScrollHint.PositionAtCenter)
+
     def _rebuild_tree_from_loaded(self):
         # Reset filter to All on rebuild so nothing gets stranded hidden
         if hasattr(self, "tree_filter_combo"):
             self.tree_filter_combo.blockSignals(True)
             self.tree_filter_combo.setCurrentIndex(0)
             self.tree_filter_combo.blockSignals(False)
-        from collections import defaultdict
 
         with self._tree_bulk_update():
             self.fileTree.clear()
-
-            grouped = defaultdict(list)
-            for entry in self.loaded_images:
-                hdr = entry.get('header', {}) or {}
-                obj = _blink_hdr_text(hdr, 'OBJECT')
-                fil = _blink_hdr_text(hdr, 'FILTER')
-                exp = _blink_exposure_label(hdr)
-                grouped[(obj, fil, exp)].append(entry['file_path'])
-
-            for key, paths in grouped.items():
-                paths.sort(key=lambda p: self._natural_key(os.path.basename(p)))
-
-            by_object = defaultdict(lambda: defaultdict(dict))
-            for (obj, fil, exp), paths in grouped.items():
-                by_object[obj][fil][exp] = paths
-
-            for obj in sorted(by_object, key=lambda o: o.lower()):
-                obj_item = _BlinkSortItem([self.tr("Object: {0}").format(obj)])
-                self.fileTree.addTopLevelItem(obj_item)
-                obj_item.setExpanded(True)
-
-                for fil in sorted(by_object[obj], key=lambda f: f.lower()):
-                    filt_item = _BlinkSortItem([self.tr("Filter: {0}").format(fil)])
-                    obj_item.addChild(filt_item)
-                    filt_item.setExpanded(True)
-
-                    for exp in sorted(by_object[obj][fil], key=lambda e: str(e).lower()):
-                        exp_item = _BlinkSortItem([self.tr("Exposure: {0}").format(exp)])
-                        filt_item.addChild(exp_item)
-                        exp_item.setExpanded(True)
-
-                        for p in by_object[obj][fil][exp]:
-                            leaf = _BlinkSortItem([os.path.basename(p), "", "", "", "", ""])
-                            leaf.setData(0, Qt.ItemDataRole.UserRole, p)
-                            exp_item.addChild(leaf)
+            self._add_tree_rows(
+                (entry['file_path'], entry.get('header')) for entry in self.loaded_images)
 
             # Re-apply flagged styling
             RED = Qt.GlobalColor.red
             normal = self.fileTree.palette().color(QPalette.ColorRole.WindowText)
+            rows = {}
+            for leaf in self.get_all_leaf_items():
+                rows.setdefault(leaf.data(0, Qt.ItemDataRole.UserRole), leaf)
 
             for idx, entry in enumerate(self.loaded_images):
-                item = self.get_tree_item_for_index(idx)
+                item = rows.get(self.image_paths[idx])
                 if not item:
                     continue
                 base = os.path.basename(self.image_paths[idx])
@@ -6718,41 +6783,10 @@ class BlinkTab(QWidget):
                 'load_scale':      self._load_scale,
             })
 
-        # 3) rebuild object/filter/exposure tree
-        grouped = defaultdict(list)
-        for entry in self.loaded_images:
-            hdr = entry['header']
-            obj = _blink_hdr_text(hdr, 'OBJECT')
-            filt = _blink_hdr_text(hdr, 'FILTER')
-            exp = _blink_exposure_label(hdr)
-            grouped[(obj, filt, exp)].append(entry['file_path'])
-
-        for key, paths in grouped.items():
-            paths.sort(key=lambda p: self._natural_key(os.path.basename(p)))
-        by_object = defaultdict(lambda: defaultdict(dict))
-        for (obj, filt, exp), paths in grouped.items():
-            by_object[obj][filt][exp] = paths
-
+        # 3) rebuild the object / filter (/ exposure) tree
         with self._tree_bulk_update():
-            for obj in sorted(by_object, key=lambda o: o.lower()):
-                obj_item = _BlinkSortItem([f"Object: {obj}"])
-                self.fileTree.addTopLevelItem(obj_item)
-                obj_item.setExpanded(True)
-
-                for filt in sorted(by_object[obj], key=lambda f: f.lower()):
-                    filt_item = _BlinkSortItem([f"Filter: {filt}"])
-                    obj_item.addChild(filt_item)
-                    filt_item.setExpanded(True)
-
-                    for exp in sorted(by_object[obj][filt], key=lambda e: str(e).lower()):
-                        exp_item = _BlinkSortItem([f"Exposure: {exp}"])
-                        filt_item.addChild(exp_item)
-                        exp_item.setExpanded(True)
-
-                        for p in by_object[obj][filt][exp]:
-                            leaf = _BlinkSortItem([os.path.basename(p), "", "", "", "", ""])
-                            leaf.setData(0, Qt.ItemDataRole.UserRole, p)
-                            exp_item.addChild(leaf)
+            self._add_tree_rows(
+                (entry['file_path'], entry['header']) for entry in self.loaded_images)
 
         try:
             hdr = self.fileTree.header()
@@ -7083,41 +7117,8 @@ class BlinkTab(QWidget):
         if not image_entry:
             return
 
-        header = image_entry['header']
-        object_name = _blink_hdr_text(header, 'OBJECT')
-        filter_name = _blink_hdr_text(header, 'FILTER')
-        exposure_time = _blink_exposure_label(header) if header else 'Unknown'
-
-        # Group images by filter and exposure time
-        group_key = (object_name, filter_name, exposure_time)
-
         with self._tree_bulk_update():
-            # Find or create the object item
-            object_item = self.findTopLevelItemByName(f"Object: {object_name}")
-            if not object_item:
-                object_item = _BlinkSortItem([f"Object: {object_name}"])
-                self.fileTree.addTopLevelItem(object_item)
-                object_item.setExpanded(True)
-
-            # Find or create the filter item
-            filter_item = self.findChildItemByName(object_item, f"Filter: {filter_name}")
-            if not filter_item:
-                filter_item = _BlinkSortItem([f"Filter: {filter_name}"])
-                object_item.addChild(filter_item)
-                filter_item.setExpanded(True)
-
-            # Find or create the exposure item
-            exposure_item = self.findChildItemByName(filter_item, f"Exposure: {exposure_time}")
-            if not exposure_item:
-                exposure_item = _BlinkSortItem([f"Exposure: {exposure_time}"])
-                filter_item.addChild(exposure_item)
-                exposure_item.setExpanded(True)
-
-            # Add the file item
-            file_name = os.path.basename(file_path)
-            item = _BlinkSortItem([file_name, "", "", "", "", ""])
-            item.setData(0, Qt.ItemDataRole.UserRole, file_path)
-            exposure_item.addChild(item)
+            self._add_tree_rows([(file_path, image_entry['header'])])
 
     def _tree_order_indices(self) -> list[int]:
         """Return the indices of loaded_images in the exact order the Tree shows."""

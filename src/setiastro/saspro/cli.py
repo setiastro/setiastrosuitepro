@@ -120,8 +120,8 @@ COMMANDS
                {cc}
                These may be run directly, with or without the leading "cc".
                --ai-version AI5 runs Cosmic Clarity 5 (sharpen, correct,
-               denoise, both, darkstar); "cc licence" unlocks it on this
-               computer with the key from your member page.
+               denoise, both, superres, darkstar); "cc licence" unlocks it
+               on this computer with the key from your member page.
                Aliases: cosmicclarity
 
   process      Run SASpro's own processing tools on image files, with the
@@ -292,7 +292,7 @@ def _run_cc_licence(args) -> int:
         elif not st["models_ready"]:
             print("  Download the models:  setiastrosuitepro cc licence --download")
         else:
-            print("  Use it with --ai-version AI5 (sharpen, correct, denoise, both, darkstar) "
+            print("  Use it with --ai-version AI5 (sharpen, correct, denoise, both, superres, darkstar) "
                   "or the dust command.")
         sys.stdout.flush()
 

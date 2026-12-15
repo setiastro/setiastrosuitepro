@@ -3,7 +3,8 @@
 Automatic Background Extraction as a function: float image in, corrected image out.
 
 This is the headless ABE the command line, shortcuts and drops run: automatic
-(or given) sample points, no exclusion polygons, optional multiscale gradient
+(or given) sample points, exclusion polygons only when the preset carries them
+(a View Bundle run's stop before each image), optional multiscale gradient
 refinement. The fit (`run_abe`), the starless estimate and the gradient stage
 (`gradient_refine`) are shared with the ABE dialog's threaded pipeline, which adds
 exclusion polygons, the preview cache, the structure document and luma refinement
@@ -104,6 +105,36 @@ def manual_points_for(preset: dict | None, hw: tuple[int, int]):
         mp_arr = mp_arr[keep]
         return mp_arr if len(mp_arr) > 0 else None
     return None
+
+
+def exclusion_mask_for(preset: dict | None, hw: tuple[int, int]):
+    """
+    The exclusion mask a preset's "exclusion_polygons" mean on an image of size hw
+    (True = sample, False = excluded), or None when it carries no area that covers a
+    pixel. Each area is [[x, y], ...] in full-image pixels; a View Bundle run's stop
+    before each image (abe_exclusion_prompt.py) is what puts them there.
+
+    The ADBE dialog's _build_exclusion_mask rules: vertices rounded to whole pixels,
+    an area needs 3 distinct vertices, and each area is filled on its own so where
+    two overlap the overlap stays excluded (one fillPoly call would cancel it).
+    """
+    polys = (preset or {}).get("exclusion_polygons")
+    if not polys:
+        return None
+    import cv2
+    H, W = int(hw[0]), int(hw[1])
+    mask = np.ones((H, W), dtype=np.uint8)
+    for poly in polys:
+        try:
+            pts = np.rint(np.asarray(poly, dtype=np.float64)).astype(np.int32).reshape(-1, 2)
+        except Exception:
+            continue
+        if len(pts) < 3 or np.unique(pts, axis=0).shape[0] < 3:
+            continue
+        cv2.fillPoly(mask, [pts], 0)
+    if not (mask == 0).any():
+        return None
+    return mask.astype(bool)
 
 
 def replay_params(preset: dict | None, hw: tuple[int, int]) -> dict:
@@ -457,14 +488,15 @@ def abe_compute(image: np.ndarray, params: dict, tc: ToolContext, *, exclusion_m
 
 
 def core(image: np.ndarray, preset: dict, tc: ToolContext) -> np.ndarray:
-    """Headless ABE: abe_compute with automatic (or given) points and no exclusion polygons."""
+    """Headless ABE: abe_compute with automatic (or given) points, and the preset's
+    exclusion areas when it carries any (none from a plain drop or the command line)."""
     p = resolve_params(preset)
     src01 = np.clip(np.asarray(image).astype(np.float32, copy=False), 0.0, 1.0)
     p["manual_points"] = manual_points_for(preset, src01.shape[:2])
     ms = p.get("multiscale")
     if ms is not None:
         p["multiscale"] = dict(ms, protect_grow=6)
-    return abe_compute(src01, p, tc)
+    return abe_compute(src01, p, tc, exclusion_mask=exclusion_mask_for(preset, src01.shape[:2]))
 
 
 core.resolve_params = resolve_params
@@ -482,6 +514,7 @@ def edit_metadata(p: dict, masked: bool, out, tc=None) -> dict:
     """The metadata ABE always recorded (the plain name, what it ran with, the mask)."""
     r = resolve_params(p)
     mid, mname = (tc.settings.get("mask_meta", (None, None)) if tc is not None else (None, None))
+    n_areas = int(tc.settings.get("exclusion_areas", 0)) if tc is not None else 0
     return {
         "step_name": "ABE",
         "abe": {
@@ -493,7 +526,8 @@ def edit_metadata(p: dict, masked: bool, out, tc=None) -> dict:
             "rbf_smooth": r["rbf_smooth"],
             "correction_mode": r["correction_mode"],
             "manual_sample_count": int(r.get("manual_sample_count", 0)),
-            "exclusion": "none",  # explicit marker for audit/history
+            # explicit marker for audit/history: areas come only from a bundle run's stops
+            "exclusion": f"{n_areas} area(s)" if n_areas else "none",
             "multiscale": r.get("multiscale"),  # None when disabled
         },
         "masked": bool(mid),
@@ -618,7 +652,11 @@ def run_on_document(main_window, doc, preset: dict | None = None) -> None:
             pass
 
     mask, mid, mname = _active_mask_layer(doc)
-    tc = ToolContext(log=_log, settings={"mask_meta": (mid, mname)})
+    excl = exclusion_mask_for(p, src01.shape[:2])
+    n_areas = len(p.get("exclusion_polygons") or []) if excl is not None else 0
+    if n_areas:
+        _log(f"[ABE] {n_areas} exclusion area(s), {int((~excl).sum())} px not sampled")
+    tc = ToolContext(log=_log, settings={"mask_meta": (mid, mname), "exclusion_areas": n_areas})
     out = core(src01, p, tc)
     if out is not None and mask is not None:
         # the dialog's Apply: a colour result for a mono document is squeezed, then

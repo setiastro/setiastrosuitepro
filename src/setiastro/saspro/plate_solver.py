@@ -255,10 +255,43 @@ def _set_status_ui(parent, text: str):
             pass
 
 
+def _parent_cancel_event(parent):
+    """The threading.Event the window that started a solve sets to stop it
+    (PlateSolverDialog._solve_cancel), or None. Every other caller has none,
+    so for them nothing here changes."""
+    ev = getattr(parent, "_solve_cancel", None)
+    return ev if hasattr(ev, "is_set") else None
+
+
+def _raise_if_cancelled(parent) -> None:
+    """Unwind the whole solve once its window asked to stop. SolveCancelled
+    is a BaseException, so the 'except Exception' around every solver step
+    lets it through; _solve_numpy_with_fallback turns it into a failure."""
+    ev = _parent_cancel_event(parent)
+    if ev is not None and ev.is_set():
+        raise SolveCancelled()
+
+
+def _stop_process(proc: QProcess, *, force: bool = False) -> None:
+    """Stop a solver process cleanly, then force kill. force=True kills at
+    once (a cancel: nothing it writes is used, and the clean stop can block
+    the UI for 2 s on a console program that ignores it)."""
+    try:
+        if not force:
+            proc.terminate()
+            if proc.waitForFinished(2000):
+                return
+        proc.kill()
+        proc.waitForFinished(2000)
+    except Exception:
+        pass
+
+
 def _wait_process(proc: QProcess, timeout_ms: int, parent=None) -> bool:
     """
     Incrementally wait for a QProcess while pumping UI events so the dialog stays responsive.
-    Returns True if the process finished with NormalExit, else False.
+    Returns True if the process finished with NormalExit, else False. Raises
+    SolveCancelled, with the process stopped, when the parent cancels the solve.
     """
     deadline = time.monotonic() + (timeout_ms / 1000.0)
     step_ms = 100
@@ -266,17 +299,15 @@ def _wait_process(proc: QProcess, timeout_ms: int, parent=None) -> bool:
     while time.monotonic() < deadline:
         if proc.state() == QProcess.ProcessState.NotRunning:
             break
+        ev = _parent_cancel_event(parent)
+        if ev is not None and ev.is_set():
+            _stop_process(proc, force=True)
+            raise SolveCancelled()
         _sleep_ui(step_ms)
 
     if proc.state() != QProcess.ProcessState.NotRunning:
-        # Timed out: try to stop the process cleanly, then force kill.
-        try:
-            proc.terminate()
-            if not proc.waitForFinished(2000):
-                proc.kill()
-                proc.waitForFinished(2000)
-        except Exception:
-            pass
+        # Timed out.
+        _stop_process(proc)
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: process timed out."))
         return False
 
@@ -1257,6 +1288,7 @@ def _astrometry_poll_job(settings, subid: int, *, max_wait_s=900, parent=None) -
     base = _get_astrometry_api_url(settings)
     t0 = time.time()
     while time.time() - t0 < max_wait_s:
+        _raise_if_cancelled(parent)
         resp = _astrometry_api_request("GET", base + f"submissions/{subid}",
                                        parent=parent, stage="poll job")
         if resp:
@@ -1275,6 +1307,7 @@ def _astrometry_poll_calib(settings, job_id: int, *, max_wait_s=900, parent=None
     base = _get_astrometry_api_url(settings)
     t0 = time.time()
     while time.time() - t0 < max_wait_s:
+        _raise_if_cancelled(parent)
         resp = _astrometry_api_request("GET", base + f"jobs/{job_id}/calibration/",
                                        parent=parent, stage="poll calib")
         if resp and all(k in resp for k in ("ra","dec","pixscale")):
@@ -1832,6 +1865,9 @@ def _solve_numpy_with_fallback(parent, settings, image, seed_header):
     try:
         with _console:
             return _solve_numpy_with_fallback_impl(parent, settings, image, seed_header)
+    except SolveCancelled:
+        print("[PlateSolver] solve cancelled: its window was closed")
+        return False, "cancelled"
     finally:
         try:
             _status_popup_close()
@@ -3285,6 +3321,10 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
     bin_factor > 1 solves a bin_factor x bin_factor block-mean copy and
     returns the solution scaled back to `image` (see _unbin_solution).
     """
+    _raise_if_cancelled(parent)
+    if cancel_event is None:
+        # The dialog's close: the worker stops at its next status line.
+        cancel_event = _parent_cancel_event(parent)
     result = {}
     loop = QEventLoop()
 
@@ -3324,6 +3364,8 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
     loop.exec()
     worker.wait(10_000)
     worker.deleteLater()
+    # Stop here rather than fall through to the binned, blind and ASTAP passes.
+    _raise_if_cancelled(parent)
     return result.get("ok", False), result.get("res", "Gaia solver: worker did not return")
 
 # ---------- Blind solving via the local quad index ----------
@@ -5300,7 +5342,17 @@ def _solve_numpy_with_astap(parent, settings, image: np.ndarray, seed_header: He
         return False, QCoreApplication.translate("PlateSolver", "Failed to start ASTAP: {0}").format(proc.errorString())
 
     _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: ASTAP solving…"))
-    if not _wait_process(proc, 300000, parent=parent):
+    try:
+        finished = _wait_process(proc, 300000, parent=parent)
+    except SolveCancelled:
+        for _f in (tmp_fit, sidecar_wcs):
+            try:
+                if _f and os.path.exists(_f):
+                    os.remove(_f)
+            except Exception:
+                pass
+        raise
+    if not finished:
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: ASTAP timed out."))
         return False, QCoreApplication.translate("PlateSolver", "ASTAP timed out.")
 
@@ -5552,7 +5604,10 @@ def plate_solve_doc_inplace(parent, doc, settings, *,
     ok_solve = False
     try:
         if gaia_blind:
-            ok, res = _gaia_blind_resolve(parent, settings, img, seed_h)
+            try:
+                ok, res = _gaia_blind_resolve(parent, settings, img, seed_h)
+            except SolveCancelled:
+                ok, res = False, "cancelled"
         else:
             ok, res = _solve_numpy_with_fallback(parent, settings, img, seed_h)
         if not ok:
@@ -6495,6 +6550,17 @@ class PlateSolverDialog(QDialog):
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        # A solve runs on this thread and pumps events, so the window can be
+        # closed while it runs. Deleting it then pulled it out from under the
+        # running code (field crash, 2.2.x: "wrapped C/C++ object of type
+        # QLabel has been deleted"). While _busy, a close hides the window and
+        # sets _solve_cancel, which the solver checks while it waits
+        # (_raise_if_cancelled); the real close follows once the solve has
+        # unwound (_run_busy).
+        import threading
+        self._busy = False
+        self._close_pending = False
+        self._solve_cancel = threading.Event()
 
         # ---------------- Main containers ----------------
         main = QVBoxLayout(self)
@@ -7193,26 +7259,71 @@ class PlateSolverDialog(QDialog):
             return True
         return False
 
+    def _gone(self) -> bool:
+        """True once Qt has deleted this window (with its parent, at exit)."""
+        from PyQt6 import sip
+        return sip.isdeleted(self)
+
+    def _close_after_solve(self):
+        """A close asked for mid-solve: hide now, stop the solve, and let
+        _run_busy close for real once the solve code has returned."""
+        self._close_pending = True
+        self._solve_cancel.set()
+        self.hide()
+
+    def closeEvent(self, e):
+        # The X button and Close. Mid-solve the event must be refused: an
+        # accepted close of a WA_DeleteOnClose window calls deleteLater(),
+        # and the solve's own event loop would then delete it under the solve.
+        if getattr(self, "_busy", False):
+            e.ignore()
+            self._close_after_solve()
+            return
+        super().closeEvent(e)
+
+    def done(self, r):
+        # Esc (reject -> done, which never sends a close event).
+        if getattr(self, "_busy", False):
+            self._close_after_solve()
+            return
+        super().done(r)
+
     def _run(self):
         if not self.btn_go.isEnabled():
             return
+        self._run_busy(self._run_impl)
+
+    def _apply_to_view_bundle(self):
+        self._run_busy(self._apply_to_view_bundle_impl)
+
+    def _run_busy(self, work):
+        """Run a solve with Start and the Gaia button disabled, and do a close
+        asked for meanwhile once it returns."""
+        if self._busy:
+            return
+        self._busy = True
+        self._solve_cancel.clear()
         self.btn_go.setEnabled(False)
         # The Gaia dialog can rebuild the quad index, and refreshing the
         # library closes and reopens the memmaps the running solve is reading
-        # from. _run_impl is synchronous but pumps events, so this button is
+        # from. The solve is synchronous but pumps events, so this button is
         # reachable mid-solve unless it is disabled with the Go button.
         try:
             self.btn_gaia_db.setEnabled(False)
         except Exception:
             pass
         try:
-            self._run_impl()
+            work()
         finally:
-            self.btn_go.setEnabled(True)
-            try:
-                self.btn_gaia_db.setEnabled(True)
-            except Exception:
-                pass
+            self._busy = False
+            if not self._gone():
+                self.btn_go.setEnabled(True)
+                try:
+                    self.btn_gaia_db.setEnabled(True)
+                except Exception:
+                    pass
+                if self._close_pending:
+                    QTimer.singleShot(0, self.close)
 
     def _run_impl(self):
         # ── Save all settings first ──────────────────────────────────────────
@@ -7237,6 +7348,8 @@ class PlateSolverDialog(QDialog):
                 offer_open_image(self, self.tr("Plate Solver"))
                 return
             ok, res = plate_solve_doc_inplace(self, doc, self.settings)
+            if self._gone() or self._close_pending:
+                return      # closed mid-solve: no summary, no prompt
             if ok:
                 self.status.setText(self.tr("Solved (WCS + SIP applied to active doc)."))
                 try:
@@ -7299,6 +7412,8 @@ class PlateSolverDialog(QDialog):
 
         # Solve
         ok, res = _solve_numpy_with_fallback(self, self.settings, image_data, seed_h)
+        if self._gone() or self._close_pending:
+            return      # closed mid-solve: no prompt, no Save dialog
         if not ok:
             self.status.setText(str(res))
             if offer_solver_fix(self, self.settings, str(res)) == "retry":
@@ -7393,6 +7508,8 @@ class PlateSolverDialog(QDialog):
         QApplication.processEvents()
 
         for path in files:
+            if self._close_pending or self._gone():
+                return
             base = os.path.splitext(os.path.basename(path))[0]
             out  = os.path.join(out_dir, base + "_plate_solved.fits")
             self.log.append(f"▶ {path}") # Symbol, no need to translate
@@ -7558,7 +7675,7 @@ class PlateSolverDialog(QDialog):
             is_mono=doc.metadata.get("is_mono", is_mono),
         )
 
-    def _apply_to_view_bundle(self):
+    def _apply_to_view_bundle_impl(self):
         spec = self._persist_ui_to_settings()
         picked = self._pick_view_bundle()
         if not picked:
@@ -7574,6 +7691,8 @@ class PlateSolverDialog(QDialog):
             pass
         try:
             for p in ptrs or []:
+                if self._close_pending or self._gone():
+                    return
                 doc = None
                 sw = None
                 if mw is not None:
@@ -7595,6 +7714,8 @@ class PlateSolverDialog(QDialog):
                     errors.append(str(res))
                 QApplication.processEvents()
             for path in files or []:
+                if self._close_pending or self._gone():
+                    return
                 try:
                     self._solve_bundle_file(path, spec)
                     applied += 1

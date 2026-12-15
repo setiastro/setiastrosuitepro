@@ -26855,3 +26855,327 @@ _ADDITIONS_2026_12_14_CLIPBOARD = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'Maeneo ya kutengwa ya ADBE: {0} ({1} kati ya {2})',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": 'Buruta kwa kitufe cha kushoto kuzunguka galaksi au nebula ili ADBE isichukue sampuli hapo. Bofya kulia eneo ili kuliondoa. Sogeza gurudumu kukuza; buruta kwa kitufe cha kati au Ctrl+buruta kusogeza.',
+        'Autostretch': 'Autostretch',
+        'Display only; ADBE runs on the image as it is.': 'Kwa kuonyesha tu; ADBE inaendeshwa kwenye picha kama ilivyo.',
+        'Undo Last Area': 'Tendua Eneo la Mwisho',
+        'Clear Areas': 'Futa Maeneo',
+        'Fit': 'Tosheleza',
+        'Stop': 'Simamisha',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': 'Inasimamisha uendeshaji hapa. Picha zilizokwisha kufanywa zinabaki na ADBE yao; zilizobaki hazibadilishwi.',
+        'Skip This Image': 'Ruka Picha Hii',
+        'Leaves this image unchanged and goes to the next one.': 'Inaacha picha hii bila kubadilishwa na kwenda kwenye inayofuata.',
+        'Run All Remaining': 'Endesha Zote Zilizobaki',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': 'Inaendesha picha hii na kila picha iliyobaki ya ukubwa uleule kwa maeneo haya, bila kusimama tena.',
+        'Run': 'Endesha',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': 'Inaendesha ADBE kwenye picha hii kwa maeneo haya. Bila maeneo inachukua sampuli kwenye fremu nzima.',
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': 'Maeneo {0} kutoka picha iliyotangulia yamechorwa hapa. Yabadilishe, au bonyeza Endesha.',
+        '{0} area(s)': 'Maeneo {0}',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': 'ADBE kwenye Kifurushi',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": 'ADBE inaweza kusimama kabla ya kila picha ili uchore maeneo ya kutengwa kuzunguka galaksi au nebula, ambapo haitachukua sampuli. Maeneo yaliyochorwa kwenye picha moja yanatolewa tena kwenye picha inayofuata ya ukubwa uleule.',
+        'Draw Areas on Each Image': 'Chora Maeneo kwenye Kila Picha',
+        'Shows each image before ADBE runs on it.': 'Inaonyesha kila picha kabla ADBE haijaendeshwa juu yake.',
+        'Run Without Stopping': 'Endesha Bila Kusimama',
+        'Runs on every image with no exclusion areas.': 'Inaendeshwa kwenye kila picha bila maeneo ya kutengwa.',
+        'waiting for exclusion areas…': 'inasubiri maeneo ya kutengwa…',
+        'Skipped {0} image(s); they were left unchanged.': 'Picha {0} zimerukwa; hazikubadilishwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': 'Fremu hupangwa kwa kichujio, muda wa mfiduo, ukubwa na binning; kila kikundi huwa picha moja. Chini ya kila kikundi, weka alama kwenye Dark na Flat kitakachotumia. Ctrl+bofya au Shift+bofya ili kuchagua safu kadhaa. Bofya kulia uteuzi ili kuweka kichujio au mfiduo wake kwa mkono.',
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': 'Fremu zenye kichujio au mfiduo uliowekwa kwa mkono: {0}. Faili hazibadilishwi.',
+        'Set by hand; the file says {0}.': 'Imewekwa kwa mkono; faili inasema {0}.',
+        'Set by hand; the file gives no exposure.': 'Imewekwa kwa mkono; faili haitaji mfiduo.',
+        'Set Filter': 'Weka Kichujio',
+        'Other…': 'Nyingine…',
+        'Set Exposure': 'Weka Mfiduo',
+        "Use the File's Filter and Exposure": 'Tumia Kichujio na Mfiduo wa Faili',
+        'Filter for the selected frames:': 'Kichujio cha fremu zilizochaguliwa:',
+        'Exposure for the selected frames, in seconds:': 'Mfiduo wa fremu zilizochaguliwa, kwa sekunde:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': 'Tayari. Bofya kulia fremu ili kuweka kichujio au mfiduo kwa mkono.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': 'Bofya kulia fremu ili kuweka kichujio au mfiduo kwa mkono.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': 'Kifurushi cha Vitendakazi, hatua {0} kati ya {1}. Hatua zilizotangulia tayari zimeendeshwa kwenye picha hii.',
+        'Function Bundle step {0} of {1}.': 'Kifurushi cha Vitendakazi, hatua {0} kati ya {1}.',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': 'Haiendeshi hatua zaidi kwenye picha hii na inaenda kwenye inayofuata. Faili haibadilishwi; picha iliyofunguliwa inabaki na hatua zilizokwisha kuendeshwa.',
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': 'Kifurushi hiki cha Vitendakazi kina hatua ya ADBE.',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': 'Picha {0} zilizofunguliwa zinabaki na hatua za Kifurushi cha Vitendakazi zilizoendeshwa kabla ya kusimama kwa ADBE; Hariri > Tendua huzirudisha.',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': 'Imetumika kwa mionekano {0} iliyofunguliwa.',
+        'Stopped at the ADBE step; the remaining images were left untouched.': 'Imesimama kwenye hatua ya ADBE; picha zilizobaki hazikubadilishwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': 'Pembezoni',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': 'Huonyesha ukubwa wa kila pembezoni kwenye picha unapochora au kuburuta kisanduku cha upunguzaji. Rangi ya kaharabu inamaanisha kona ya kisanduku kilichozungushwa iko nje ya picha kwa kiasi hicho; sehemu hiyo ya upunguzaji itatoka nyeusi.',
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': 'Pixel za kupunguza kutoka ukingo huu wa picha. Sehemu hizi hufuata kisanduku cha upunguzaji unapokichora au kukiburuta (kwa kisanduku kilichozungushwa, mstatili unaokizunguka bila mzunguko). Kuandika pembezoni huchora upya kisanduku cha upunguzaji kikiwa sambamba na picha (bila mzunguko).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': 'Modeli za AI5 hazikuweza kupakuliwa.',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': 'Bandika ufunguo wako wa leseni hapa. Unaanza na SASPRO-AI5',
+        'Paste': 'Bandika',
+        'Paste the key you copied on the member page.': 'Bandika ufunguo ulionakili kwenye ukurasa wa wanachama.',
+        'Open Key File…': 'Fungua Faili ya Ufunguo…',
+        'Use the key file saved from the member page.': 'Tumia faili ya ufunguo iliyohifadhiwa kutoka kwenye ukurasa wa wanachama.',
+        'Unlock AI5': 'Fungua AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': 'Ufunguo hukaguliwa kwenye kompyuta hii. Hakuna chochote kukuhusu wewe, ufunguo wako au picha zako kinachotumwa popote.',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'Cosmic Clarity 5 inatumika chini ya <a href="{url}">masharti yake ya leseni</a>: ufunguo ni wako peke yako, na modeli haziruhusiwi kunakiliwa, kushirikiwa, au kutumiwa kufunza modeli nyingine za AI.',
+        'Get a Licence…': 'Pata Leseni…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': 'Hufungua ukurasa wa Cosmic Clarity AI5 kwenye kivinjari chako.',
+        'Remove Licence…': 'Ondoa Leseni…',
+        'Forget the licence key on this computer. The downloaded models stay.': 'Sahau ufunguo wa leseni kwenye kompyuta hii. Modeli zilizopakuliwa hubaki.',
+        'Download the AI5 Models': 'Pakua Modeli za AI5',
+        'Check for New Models': 'Angalia Modeli Mpya',
+        'Looks for a newer release of the AI5 models and downloads what changed.': 'Hutafuta toleo jipya zaidi la modeli za AI5 na hupakua kilichobadilika.',
+        'Stop': 'Simamisha',
+        'Close': 'Funga',
+        'Licensed to {0}': 'Leseni imetolewa kwa {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': 'Inapakua modeli za AI5. Ukisimamisha au ukifunga dirisha hili, kilichokwisha fika huhifadhiwa na upakuaji unaofuata huendelea kutoka hapo.',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': 'Cosmic Clarity AI5 imefunguliwa na iko tayari kutumika.',
+        'Your key is good. The AI5 models still need to be downloaded.': 'Ufunguo wako ni sahihi. Modeli za AI5 bado zinahitaji kupakuliwa.',
+        'Cosmic Clarity AI5 is locked': 'Cosmic Clarity AI5 imefungwa',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': 'Nakili ufunguo wako wa leseni kwenye ukurasa wa wanachama wa AI5 katika setiastro.com, kisha uubandike hapa chini.',
+        'The clipboard is empty. Press Copy key on the member page first.': 'Ubao wa kunakili ni tupu. Bonyeza "Copy key" kwenye ukurasa wa wanachama kwanza.',
+        'Licence Key File': 'Faili ya Ufunguo wa Leseni',
+        'Text files (*.txt *.key);;All files (*)': 'Faili za maandishi (*.txt *.key);;Faili zote (*)',
+        'That file could not be read: {0}': 'Faili hiyo haikuweza kusomwa: {0}',
+        'Remove Licence': 'Ondoa Leseni',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': 'Ungependa kuondoa ufunguo wa leseni ya AI5 kwenye kompyuta hii? Cosmic Clarity AI5 itafungwa hapa hadi utakapoingiza ufunguo tena. Unaweza kupata ufunguo uleule tena kwenye ukurasa wa wanachama wakati wowote.',
+        'The downloaded AI5 models stay on this computer.': 'Modeli za AI5 zilizopakuliwa hubaki kwenye kompyuta hii.',
+        'Checking for the AI5 models…': 'Inakagua modeli za AI5…',
+        '{0}: {1} of {2} MB': '{0}: MB {1} kati ya {2}',
+        'The AI5 models are downloaded ({0} MB).': 'Modeli za AI5 zimepakuliwa (MB {0}).',
+        'You have the newest AI5 models.': 'Una modeli mpya zaidi za AI5.',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': 'Upakuaji umesimamishwa. Kilichofika hadi sasa kimehifadhiwa; upakuaji unaofuata huendelea kutoka hapo.',
+        'AI5 Download Failed': 'Upakuaji wa AI5 Umeshindwa',
+        'Try Again': 'Jaribu Tena',
+        'Carries on from what has already arrived.': 'Huendelea kutoka kwa kile kilichokwisha fika.',
+    },
+    'MosaicMasterDialog': {
+        'Stop': 'Simamisha',
+        'Broken plate solution: {0}. Building offers to re-solve it.': 'Suluhisho la plate limeharibika: {0}. Wakati wa kujenga utapewa chaguo la kulifanyia solve upya.',
+        '⚠ Broken': '⚠ Imeharibika',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': 'vigezo vyake vya upotoshaji husogeza pikseli hadi {0:.0f} px ({1:.0f}′ angani), zaidi sana kuliko lenzi yoyote inavyopinda fremu',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": 'vigezo vyake vya upotoshaji hukunja fremu: pointi {0} kati ya {1} zilizo ndani yake haziwezi kurudishwa kwenye pikseli',
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': 'Paneli hizi zina suluhisho la plate lililoharibika. Wala uwekaji wa Halisi wala wa Haraka hauwezi kuziweka mahali sahihi:',
+        'Broken Plate Solution': 'Suluhisho la Plate Lililoharibika',
+        'Re-solve and Build': 'Tatua Upya na Ujenge',
+        'Plate-solves those panels again from their own stars, then builds.': 'Hufanya plate solve ya paneli hizo tena kutoka kwa nyota zao zenyewe, kisha hujenga.',
+        "Not built: a panel's plate solution is broken.": 'Haijajengwa: suluhisho la plate la paneli moja limeharibika.',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4: modeli za bure za Cosmic Clarity. AI5: Cosmic Clarity 5, kizazi kijacho, inayofunguliwa kwa ufunguo wa leseni kutoka setiastro.com. Zote mbili hubaki zimesakinishwa; chagua kwa kila uendeshaji.',
+        'Enter licence key…': 'Weka ufunguo wa leseni…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'Cosmic Clarity 5 imefungwa kwenye kompyuta hii. Bandika ufunguo wa leseni kutoka kwenye ukurasa wako wa wanachama katika setiastro.com ili kuifungua.',
+        'Download AI5 models…': 'Pakua modeli za AI5…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': 'Leseni imetolewa kwa {0}. Modeli za AI5 bado zinahitaji kupakuliwa.',
+        'AI5 licence…': 'Leseni ya AI5…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': 'Leseni imetolewa kwa {0}. Hufungua dirisha la leseni, ambapo unaweza pia kuangalia modeli mpya za AI5.',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'Modeli ya AI:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Acha ncha hafifu za mbali za diffraction spikes kama zilivyo',
+        'Denoise Option:': 'Chaguo la Denoise:',
+        'Fine / Coarse Split (px):': 'Mpaka wa Ndogo / Kubwa (px):',
+        'Also open the dust map as a new image': 'Pia fungua ramani ya vumbi kama picha mpya',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), au dust (Kiondoa Vumbi na Donati, Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 ni Cosmic Clarity ya bure. AI5 ni Cosmic Clarity 5; inahitaji leseni yake na modeli zake kwenye kompyuta ambayo njia ya mkato inaendeshwa.',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5: pale diffraction spike ilipo hafifu mno kunolewa, hubaki na upana iliokuwa nao, ili spikes ndefu zibaki zimenyooka hadi kwenye ncha zake.',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: kelele ya kawaida. banding: banding pekee kando ya mistari mizima au safu wima. freq: kelele ndogo na kubwa kwa viwango tofauti. walking: walking noise, pamoja na kelele ya kawaida. Chaguo moja huendeshwa kwa wakati mmoja.',
+        'Fine Luminance (0-1):': 'Luminance ya Chembe Ndogo (0-1):',
+        'Coarse Luminance (0-1):': 'Luminance ya Chembe Kubwa (0-1):',
+        'Fine Color (0-1):': 'Rangi ya Chembe Ndogo (0-1):',
+        'Coarse Color (0-1):': 'Rangi ya Chembe Kubwa (0-1):',
+        'Coarse Only Below SNR (0 = everywhere):': 'Kelele Kubwa Pekee Chini ya SNR (0 = kila mahali):',
+        'Dust Strength (0-2):': 'Nguvu ya Vumbi (0-2):',
+        'How much of the dust that was found is corrected: 1 = all of it.': 'Kiasi cha vumbi lililopatikana kinachorekebishwa: 1 = lote.',
+        'Dust Correction:': 'Marekebisho ya Vumbi:',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': 'divide: picha hugawanywa kwa flat ya vumbi iliyotengenezwa kutoka kwa kilichopatikana, kama flat halisi inavyofanya. subtract: mwanga unaokosekana huongezwa tena kama kiasi laini.',
+        'Super-Res Grain (0-1):': 'Chembe za Super-Res (0-1):',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": 'Chembe mpya ndogo kwa picha iliyokuzwa, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Huongezwa, hazirejeshwi.',
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': 'Andika picha iliyohaririwa kurudi kwenye dirisha lake la picha kama hatua moja inayoweza kutenguliwa, kisha funga. Kufunga bila kutumia hutupa mabadiliko.\n\nHalo Blaster: Muhtasari wa moja kwa moja huonyesha marekebisho juu ya picha tu — tumia ⚡ Lipua Halo kwanza (au chagua Lipua na Tumia unapoulizwa).',
+        'A halo blast is still running. Wait for it to finish, then Apply.': 'Ulipuaji wa halo bado unaendelea. Subiri ukamilike, kisha Tumia.',
+        'Halo not blasted': 'Halo haijalipuliwa',
+        'A halo is marked but has not been blasted into the working image.': 'Halo imewekewa alama lakini haijalipuliwa kwenye picha ya kazi.',
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': 'Muhtasari wa moja kwa moja huonyesha marekebisho juu ya picha tu. ⚡ Lipua Halo huyaandika kwenye picha; Tumia kwa Hati kisha huhifadhi picha hiyo kurudi kwenye dirisha lake.\n\nLipua na Tumia hufanya yote mawili. Tumia bila kulipua huacha picha ya kazi kama ilivyo (halo hubaki).',
+        'Blast && Apply': 'Lipua na Tumia',
+        'Apply without blasting': 'Tumia bila kulipua',
+        'Failed to blast the halo:\n{0}': 'Imeshindwa kulipua halo:\n{0}',
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'picha ya NB',
+        'Continuum image': 'picha ya Continuum',
+        'blue Continuum image': 'picha ya Continuum ya bluu',
+        'it looks stretched': 'inaonekana imefanyiwa stretch',
+        'the starry image looks stretched': 'picha yenye nyota inaonekana imefanyiwa stretch',
+        '{0:.1f}× brighter': '{0:.1f}× angavu zaidi',
+        '{0:.1f}× fainter': '{0:.1f}× hafifu zaidi',
+        'not on the same scale': 'haziko kwenye kipimo kimoja',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}, {1} isiyo na nyota: mandharinyuma {2:.4g}, yenye nyota {3:.4g} ({4})',
+        "Starless Images Don't Match": 'Picha Zisizo na Nyota Hazilingani',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": 'Kila picha isiyo na nyota hutolewa kwa calibration ya picha yake yenye nyota, kwa hivyo lazima iwe picha hiyo yenye nyota ikiwa nyota zimeondolewa, kwenye kipimo kilekile. Hizi si hivyo:',
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': 'Zikiwa kama zilivyo, matokeo hayo yasiyo na nyota yangetoka meusi au yasiyo sahihi. Ondoa nyota kwenye picha ya linear kwa zana inayoiacha ikiwa linear, kisha uipakie tena.',
+        'Run Without the Starless Images': 'Endesha Bila Picha Zisizo na Nyota',
+        'Makes the starry results as usual and skips the starless ones.': 'Hutengeneza matokeo yenye nyota kama kawaida na huruka yale yasiyo na nyota.',
+        'Run Anyway': 'Endesha Hata Hivyo',
+        'Uses the starless images as they are; their results will not be right.': 'Hutumia picha zisizo na nyota kama zilivyo; matokeo yake hayatakuwa sahihi.',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': 'Inaondoa vumbi na donati',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': 'Kiondoa Vumbi na Donati (AI5, beta)',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile), au Kiondoa Vumbi na Donati (Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.',
+        'AI Model:': 'Modeli ya AI:',
+        'Keep the faint far ends of diffraction spikes as they are': 'Acha ncha hafifu za mbali za diffraction spikes kama zilivyo',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': 'Pale diffraction spike ilipo hafifu mno kunolewa, hubaki na upana iliokuwa nao, ili spikes ndefu zibaki zimenyooka hadi kwenye ncha zake. Sehemu angavu ya spike hunolewa kama kawaida. Kwa picha za linear; spikes zisipopatikana, hakuna kinachobadilika.',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': 'Kiasi ambacho nyota hunolewa: 0 = hakuna kabisa, 1 = kikamilifu. Kiasi hupelekwa moja kwa moja kwenye mtandao wa neva wenyewe, kwa hivyo 0.5 hutoa nyota iliyonolewa nusu kweli, si mchanganyiko wa picha mbili.',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': 'Kiasi ambacho maelezo ya nebula na galaksi hunolewa: 0 = hakuna kabisa, 1 = kikamilifu. Kiasi hupelekwa moja kwa moja kwenye mtandao wa neva wenyewe.',
+        'Denoise Option:': 'Chaguo la Denoise:',
+        'Normal': 'Kawaida',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': 'Huondoa kelele ya kawaida. Mwangaza wa kiwango kikubwa huachwa kama ulivyo kabisa.',
+        'Banding': 'Banding',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': 'Huondoa banding pekee inayopita kwenye mistari mizima au safu wima nzima za picha. Kelele yenyewe huachwa; endesha Kawaida kwa hilo.',
+        'Frequency (fine / coarse)': 'Masafa (chembe ndogo / kubwa)',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': 'Chembe ndogo na kelele kubwa ya madoadoa huondolewa kwa viwango tofauti. Kelele kubwa huondolewa tu pale ishara ilipo dhaifu.',
+        'Walking Noise': 'Walking Noise',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': 'Kwa michirizi inayoachwa na kusogea kati ya fremu (walking noise). Pia huondoa kelele ya kawaida.',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': 'Kile ambacho Denoise ya Cosmic Clarity 5 huondoa. Chaguo moja huendeshwa kwa wakati mmoja; ili kuunganisha mawili, iendeshe tena kwa chaguo jingine.',
+        'Fine Luminance (0–1): {0:.2f}': 'Luminance ya Chembe Ndogo (0–1): {0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': 'Sehemu inayoondolewa ya kelele ndogo ya mwangaza (chembe): 1 = yote.',
+        'Coarse Luminance (0–1): {0:.2f}': 'Luminance ya Chembe Kubwa (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': 'Sehemu inayoondolewa ya kelele kubwa ya mwangaza yenye madoadoa: 1 = yote.',
+        'Fine Color (0–1): {0:.2f}': 'Rangi ya Chembe Ndogo (0–1): {0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': 'Sehemu inayoondolewa ya kelele ndogo ya rangi: 1 = yote. Haitumiki kwenye picha ya mono.',
+        'Coarse Color (0–1): {0:.2f}': 'Rangi ya Chembe Kubwa (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': 'Sehemu inayoondolewa ya kelele kubwa ya rangi yenye madoadoa: 1 = yote. Haitumiki kwenye picha ya mono.',
+        'Fine / Coarse Split (px):': 'Mpaka wa Ndogo / Kubwa (px):',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': 'Ukubwa wa maelezo, kwa pixel, ambapo kelele ndogo huishia na kelele kubwa huanzia. 6 ni chaguo-msingi.',
+        'Coarse Only Below SNR:': 'Kelele Kubwa Pekee Chini ya SNR:',
+        'Off (everywhere)': 'Imezimwa (kila mahali)',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": 'Kelele kubwa huondolewa tu pale ishara ilipo dhaifu: pale ambapo picha iliyolainishwa iko juu ya anga kwa chini ya mara hizi za madoadoa ya anga yenyewe. Nebula, galaksi na mazingira ya nyota angavu huachwa bila kuguswa. Juu zaidi = sehemu kubwa zaidi ya picha. 0 = kila mahali. 3 ni chaguo-msingi.',
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': 'Kiasi cha kelele ya mwangaza iliyopatikana kinachoondolewa: 1 = yote, 0 = hakuna.',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': 'Kiasi cha kelele ya rangi iliyopatikana kinachoondolewa: 1 = yote, 0 = hakuna. Haitumiki kwenye picha ya mono.',
+        'Dust and Donut Remover': 'Kiondoa Vumbi na Donati',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': 'Beta. Hupata vivuli ambavyo vumbi huacha pale flats hazikuliondoa kikamilifu (madoa meusi na donati) na huviondoa. Kiendeshe kwenye picha ya linear iliyofanyiwa calibration, kabla ya stretch yoyote. Si kwa fremu ghafi zisizofanyiwa calibration.',
+        'Strength (0–2): {0:.2f}': 'Nguvu (0–2): {0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': 'Kiasi cha vumbi lililopatikana kinachorekebishwa: 1 = lote. Kiongeze ikiwa pete hafifu imebaki, kipunguze ikiwa doa linatoka angavu kupita kiasi.',
+        'Correction:': 'Marekebisho:',
+        'Divide (as a flat would)': 'Gawanya (kama flat ingefanya)',
+        'Subtract (add the missing light back)': 'Toa (rudisha mwanga unaokosekana)',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': 'Gawanya: picha hugawanywa kwa flat ya vumbi iliyotengenezwa kutoka kwa kilichopatikana, kwa hivyo nyota na nebula zilizo chini ya doa la vumbi huinuliwa kwa sehemu ileile kama anga, kama flat halisi inavyofanya. Toa: mwanga unaokosekana huongezwa tena kama kiasi laini.',
+        'Also open the dust map as a new image': 'Pia fungua ramani ya vumbi kama picha mpya',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': 'Huonyesha kilichopatikana, kama picha mpya yenye jina linaloishia na _dustmap: kijivu cha kati = hakuna kitu, giza = kivuli cha vumbi, angavu = mwanga ulioongezwa na vumbi.',
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': 'Cosmic Clarity 5 hukuza picha na hurudisha ukali ambao ukuzaji hupoteza. Haibuni maelezo. Husaidia zaidi kwa picha zenye sampuli pungufu (undersampled), ambapo nyota zina upana wa pixel moja au mbili tu.',
+        'Grain (0–1): {0:.2f}': 'Chembe (0–1): {0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": 'Picha iliyokuzwa haina chembe ndogo kuliko pixel za picha asili, kwa hivyo inaweza kuonekana laini kando ya picha iliyopigwa kwa kipimo hicho. Hii huongeza chembe mpya ndogo, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Chembe huongezwa, hazirejeshwi.',
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – Kiondoa Vumbi na Donati',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'Modeli ya AI:',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': 'Hakuna halo iliyowekewa alama.',
+        'Could not measure the radial profile: {0}': 'Haikuweza kupima wasifu wa radial: {0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': 'Maski ya wasifu inahitaji wasifu uliopimwa na uwiano wa toni za kati usio 0.5.',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}: {1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': 'Tumia modeli za Cosmic Clarity 5 (AI5)',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': 'Huendesha Dark Star kwa modeli za Cosmic Clarity 5. Inahitaji leseni na modeli za AI5 kwenye kompyuta hii. AI5 huweka ukubwa wake wa kigae, kwa hivyo Hatua (stride) haitumiki.',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>SSSC ni nini?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) ni calibration ya rangi ya kizazi kijacho ya SetiAstro\ninayotegemea vipimo halisi, iliyotokana moja kwa moja na mfumo wa calibration ya photometric\nunaotumiwa ndani na misheni ya anga ya Gaia (Riello et al. 2021). Mfumo uleule wa kihisabati\nambao Gaia hutumia kujicalibrate kwa nyota bilioni moja unatumika hapa kucalibrate\npicha yako &mdash; ukitumia spectra za nyota za XP za Gaia yenyewe kama kiwango cha marejeo.\n</p>\n<p>\nZana za kawaida za calibration zinahitaji <b>curve ya QE ya sensa</b> kama ingizo. Tatizo ni\nkwamba curves nyingi za QE zilizochapishwa ni nyenzo za matangazo &mdash; zimepimwa kwenye joto la chumba\nkwenye die tupu, mara nyingi zikiwakilisha sampuli bora kabisa badala ya mwitikio uliothibitishwa kwa kujitegemea\nkwa kundi lako mahususi la sensa. Hazijui chochote kuhusu AR coating yako,\noptical train yako, angahewa lako, wala mnyororo wako wa kielektroniki. Curve unayotumia mara chache\nhuwa ndiyo curve ambayo kamera yako inayo kwa vitendo.\n</p>\n<p>\n<b>SSSC inaacha curve ya QE kabisa.</b> Badala yake, inakokotoa throughput halisi inayofaa\nya mfumo R(&lambda;) moja kwa moja kutoka kwa data ya picha yako, ikitumia spectra za nyota za Gaia XP\nkama marejeo ya calibration. Hakuna dhana. Hakuna datasheets. Mfumo wako halisi tu,\nuliopimwa kwa majaribio kutoka kwa nyota zilizo kwenye uga wako.\n</p>\n \n<hr>\n \n<h2>Inafanyaje kazi?</h2>\n<p>\nKwa kila nyota ya calibration, Gaia imepima spectrum endelevu ya flux kutoka ~330&ndash;1050&nbsp;nm\nkwa resolution ya ~2.5&nbsp;nm. SSSC huunganisha spectra hizo kupitia curves za upitishaji za vichujio vyako\nna kukokotoa R(&lambda;) inayoeleza vyema tofauti kati ya kile Gaia\ninachotabiri na kile kamera yako ilichopima kwa kweli. Mlinganyo mkuu ni:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) hufyonza kila kitu ambacho datasheet haiwezi kukuambia: QE halisi ya sensa kwenye\njoto la uendeshaji, throughput ya kioo na lenzi, AR coating, field flattener,\nna extinction ya angahewa. Curves za upitishaji za vichujio hubaki kama maingizo &mdash;\nwatengenezaji huchapisha vipimo vya interferometric vinavyoaminika kwa hivi.\n</p>\n \n<hr>\n \n<h2>Hatua za Bootstrap</h2>\n<p>\nUbora wa suluhisho huboreka kiotomatiki kadiri nyota zaidi za calibration zinavyopatikana.\nSSSC huchagua hatua ya juu kabisa ambayo uga wako unaiwezesha:\n</p>\n<ul>\n  <li><span class="stage">Hatua ya 1 (nyota &lt;50):</span>\n      Gains za scalar kwa kila chaneli k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      Hii ni sawa na SPCC ya kawaida ya scalar &mdash; usahihishaji mmoja wa usawa mweupe\n      kwa kila chaneli. Huendeshwa kila mara kama msingi.</li>\n  <li><span class="stage">Hatua ya 2 (nyota 50&ndash;200):</span>\n      Gain inayotegemea rangi ndani ya kila bendi, inayolinganishwa kama mteremko, affine, au quadratic\n      kulingana na ipi inayoeleza data yako vyema. Hunasa utegemezi mkuu wa urefu wa wimbi\n      ndani ya kila passband ya kichujio. Inalinganishwa na fit ya polynomial ya SPCC ya SASpro,\n      ambayo tayari inazidi ubora wa SPCC ya kawaida ya scalar kwenye uga mwingi wa kawaida\n      wa nyota &mdash; na SSSC inafanikisha hili bila dhana yoyote ya curve ya QE.</li>\n  <li><span class="stage">Hatua ya 3 (nyota 200+, upana wa B&minus;V &ge; 1.5):</span>\n      Umbo kamili la R(&lambda;) hukokotolewa kwa kila chaneli kwenye pointi za udhibiti za piecewise-linear kwa fit kamili ya least-squares. Nyota za bluu zenye joto hudhibiti ukingo wa bluu wa kila kichujio; nyota nyekundu baridi hudhibiti ukingo wa nyekundu. Suluhisho la kila uendeshaji huhifadhiwa kwenye historia ya kipindi, ambayo Hatua ya 4 ya usiku mingi itaiunganisha.</li>\n  <li><span class="stage future">Hatua ya 4 (baadaye &mdash; usiku mingi):</span>\n      Kutenganisha angahewa/vifaa. Kwa kupiga picha katika usiku mingi kwenye\n      airmasses tofauti, R(&lambda;) hujitenga kuwa sehemu thabiti ya vifaa na sehemu inayobadilika\n      ya angahewa. Ikishatulia, curve yako ya QE iliyopimwa kwa majaribio hufungwa\n      kwa kudumu &mdash; calibration hurudi kwenye kasi ya Hatua ya 2 kwa usahihi wa Hatua ya 3+,\n      ukitumia curve yako halisi badala ya makisio ya mtengenezaji.</li>\n</ul>\n \n<hr>\n \n<h2>SSSC inaweza kufanya nini leo na spectra za Gaia XP?</h2>\n<p>\nMaktaba ya spectral ya Gaia DR4 ya SASpro ina spectra za XP zilizofanyiwa calibration ya flux kwa takriban\nnyota milioni 155 kutoka G&nbsp;4 hadi G&nbsp;17. Maktaba iliyosakinishwa awali kutoka DR3\nina takriban nyota milioni 34, hadi G&nbsp;15; kwenye picha ya kawaida ya uga mpana\n(0.5&ndash;2&deg; FOV) hiyo tayari hutoa nyota 200&ndash;600 za calibration,\nkwa urahisi katika eneo la Hatua ya 3 kwa uga mwingi.\n</p>\n<p>\nKatika majaribio kwenye data halisi, rangi za nyota za SSSC zinalingana na kiwango kamili cha spectrophotometric ndani ya 1&ndash;2&nbsp;% bila curve yoyote ya QE. RMS ya mabaki ya kila hatua iliyoendeshwa inaonyeshwa kwenye paneli ya waterfall ya Ubora wa Calibration kila unapoendesha.\n</p>\n<p class="note">\nKidokezo: endesha SSSC kwenye picha za kifaa kilekile kwa usiku kadhaa. R(&lambda;) ya kila uendeshaji huhifadhiwa kwenye historia ya kipindi, tayari kwa Hatua ya 4 ya usiku mingi. Sehemu ya lebo ya Kamera&nbsp;/&nbsp;Kifaa hutenganisha historia kwa kila sensa ili suluhisho zisichanganyike kati ya imaging trains tofauti.\n</p>\n \n<hr>\n \n<h2>Gaia DR4 inabadilisha nini?</h2>\n<p>\nMaktaba ya DR4 hufika magnitudo mbili ndani zaidi kuliko DR3, ikiwa na takriban\n<b>mara 4.5 ya idadi ya spectra</b>. Kwenye uga mwingi hii inamaanisha:\n</p>\n<ul>\n  <li>Uga ambao ulifikia Hatua ya 2 pekee kwa DR3 unapaswa kufikia Hatua ya 3</li>\n  <li>Hatua ya 3 yenye pointi 16+ za udhibiti inadhibitiwa vyema zaidi</li>\n  <li>Utenganishaji wa angahewa wa Hatua ya 4 (bado unakuja) unapata nyota za kutosha kwa kila\n      kipindi kutatua sehemu ya R(&lambda;) inayotegemea airmass</li>\n</ul>\n<p>\nLengo la mwisho la Hatua ya 4: mara R(&lambda;) ya vifaa vyako inapotulia kutoka kwa data ya usiku mingi,\nhuhifadhiwa kwa kudumu kwenye cache ya vipindi vyako. Kila uendeshaji wa calibration unaofuata\nhupakia curve hiyo kama ingizo linalojulikana &mdash; hakuna solver inayohitajika, kasi ya Hatua ya 2,\nusahihi uliothibitishwa kwa majaribio. Curve pia hujitunza yenyewe: oksidi kwenye kioo,\nkuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katika R(&lambda;) na kuanzisha sasisho.\n</p>\n \n<hr>\n \n<h2>Marejeo</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; mfumo wa calibration ambao SSSC inaunakili</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC ni sehemu ya SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': 'Panga kwa kichujio pekee',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.',
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': 'Panga kwa kichujio pekee',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'Huorodhesha fremu za kila kichujio chini ya kichwa kimoja badala ya kichwa kimoja kwa kila urefu wa mfiduo, ili kupanga kwa safu kuzipange zote pamoja. Weka alama ya ubora mapema na safu ya Daraja bado hulinganisha kila urefu wa mfiduo peke yake.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

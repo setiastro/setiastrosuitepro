@@ -90,6 +90,11 @@ the active view, the way the training evaluations run it.
                   bright = light the dust added), drawn at +-3 sigma of the
                   frame's noise.
 
+AI5 Super Resolution...   one checkpoint and a scale (2x, 3x, 4x): the image as the
+                  Sharpen engine stretches it, a bicubic enlargement, then the
+                  net (the scale is its control) takes out what the bicubic
+                  left. The result is a larger image. See run_superres.
+
 Pipeline (Sharpen, Dark Star, Denoise): each engine's own linear test, stretch and unstretch, so a
 comparison with AI4 differs only by the network (Sharpen: sharpen_engine,
 median - min < 0.08; Dark Star: darkstar_engine, < 0.125; Denoise:
@@ -190,8 +195,16 @@ SHARPEN_SCRIPTS = r"G:\data\cc_sharpen_ai5\scripts"   # the far-spike rule is im
 DUST_RUNS = r"G:\data\ai5_dust\runs"                 # AI5 Dust and Donut Remover (d1, d2, ...)
 DUST_SCRIPTS = r"G:\data\ai5_dust\scripts"           # its apply code is imported from here (dust_apply_v2.py)
 DUST_WIDTH = 1152                                    # working width its checks ran at (trained on 640 - 1536 px frames)
+SUPERRES_RUNS = r"C:\ai5_runs\ai5_superres\runs"      # AI5 Super Resolution (s1, ...): one net, the scale is its control
+SR_SCALES = (2, 3, 4)                                # the one-hot order train_sr.py trained with
+# Super Resolution tiles must start on the enlarged image's own s x s pixel blocks AND on the net's 16 px grid: the
+# net undoes the enlargement block by block, and a tile that starts off that grid (the engines' 5 px border, an odd
+# shift) gets the pattern doubled instead of removed (Frank 12-14: "the stars in ai5 look much blockier than ai4";
+# measured: steps across block edges / inside blocks on stars 0.50 with the 5 px border, 1.0-1.15 aligned, truth 1.00).
+# 48 = 16 x 3 is a multiple of 2, 3, 4 and 16; the tile step 512 - 80 = 432 = 9 x 48 as well.
+SR_PAD, SR_OVERLAP = 48, 80
 TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)",
-          "dust": "AI5 Dust and Donut Remover (debug)"}
+          "dust": "AI5 Dust and Donut Remover (debug)", "superres": "AI5 Super Resolution (debug)"}
 
 _LIVE = set()           # running workers: kept alive here until finished, whatever the dialog does
 
@@ -226,6 +239,8 @@ def newest_checkpoint(kind: str) -> str:
         files = glob.glob(os.path.join(DENOISE_RUNS, "*", "step*.pt"))
     elif kind == "dust":
         files = glob.glob(os.path.join(DUST_RUNS, "*", "step*.pt"))
+    elif kind == "superres":
+        files = glob.glob(os.path.join(SUPERRES_RUNS, "*", "step*.pt"))
     elif kind == "darkstar_mono":
         files = [f for f in glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt")) if _is_mono_run(f)]
     else:
@@ -800,7 +815,7 @@ def _fill_nodata(x):
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
-              spike_rule=False, star_colour=False):
+              spike_rule=False, star_colour=False, star_light=False):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
@@ -819,7 +834,12 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     star_colour (Sharpen, colour images): each star keeps the colour the Sharpen pass was given; the net decides only
     how much light each pixel gains or loses (ai5_star_colour.keep_colour, with the net's own star layer as the
     mask). On a faint linear image the channels of one star leave the net with very different gains (Frank 12-14:
-    peach stars came out with white cores and magenta halos). Nothing outside the star layer changes."""
+    peach stars came out with white cores and magenta halos). Nothing outside the star layer changes.
+    star_light (Sharpen, LINEAR images, mono or colour; includes the star colour rule on colour): a star may not
+    gain more light than it lost; the net's gains are only ever cut, never raised, and a star near clipping going
+    in is left to the net (keep_colour's light=True; Frank 12-14: "a version that conserves star light ... only on
+    faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame. Off by
+    default: it lowers the sharpened cores, which he has not judged yet."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -875,7 +895,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
     s_last_in = s                                       # what the last pass is given (after Correct, when it runs)
-    want_heads = bool(star_colour) and kind == "sharpen" and not mono and not modes
+    want_light = bool(star_light) and kind == "sharpen" and linear and not modes    # star light: linear images only
+    want_heads = kind == "sharpen" and not modes and ((bool(star_colour) and not mono) or want_light)
     star_heads = []                                     # per pass: the net's star layer, stitched like the image
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         if p == len(passes) - 1 and not modes:
@@ -988,10 +1009,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
         from setiastro.saspro.cosmicclarity_engines import ai5_star_colour as sc
         out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
-                                   star_heads[-2] if len(star_heads) > 1 else None, cancelled)
+                                   star_heads[-2] if len(star_heads) > 1 else None, cancelled,
+                                   light=want_light, mono=mono)
         if cancelled():
             raise Cancelled()
-        colour_note = ", star colour rule: " + note
+        colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
+    if star_light and kind == "sharpen" and not modes and not linear:
+        colour_note += ", star light rule: not applied (the image is not linear)"
     band_note = ""
     if banding and kind == "denoise":                   # in the image's own units: a band is one number per line there
         out, band_note = _dn_banding(x, out)
@@ -1215,13 +1239,208 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     return out.astype(np.float32), dmap.astype(np.float32), info
 
 
+SR_GRAIN_CLASSES = 16
+
+
+def _sr_noise_model(sm, valid=None):
+    """One channel of the image that is enlarged [h, w] -> (levels, pixel sigma per level, r1, level where the grain
+    starts to fade, level where it is none). The pixel scatter (robust, 2nd difference: blind to gradients) in 16
+    brightness classes, so shot noise on bright nebula and the quieter highlights of a stretched image both come
+    out as measured; the two brightest classes may not exceed 1.5 x the class below (stars are not noise).
+    r1 = the sky noise's pixel-to-pixel correlation (a registered stack's noise is not white)."""
+    import cv2
+    sm = np.ascontiguousarray(sm, np.float32)
+    nb = SR_GRAIN_CLASSES
+    mad = lambda a: 1.4826 * float(np.median(np.abs(a - np.median(a)))) if a.size else 0.0
+    lv = cv2.GaussianBlur(sm, (0, 0), 2.0, borderType=cv2.BORDER_REFLECT)
+    d = sm - 0.25 * (np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1))
+    lvf, df = (lv.ravel(), d.ravel()) if valid is None else (lv[valid], d[valid])
+    none = (np.zeros(nb, np.float32), np.zeros(nb, np.float32), 0.0, 1.0, 1.0)
+    if lvf.size < 2000:
+        return none
+    step = max(1, lvf.size // 400000)
+    lvf, df = lvf[::step], df[::step]
+    edges = np.quantile(lvf, np.linspace(0, 1, nb + 1))
+    idx = np.clip(np.searchsorted(edges, lvf, side="right") - 1, 0, nb - 1)
+    levels = np.zeros(nb, np.float32)
+    sd = np.full(nb, np.nan, np.float32)
+    for b in range(nb):
+        m = idx == b
+        levels[b] = float(np.median(lvf[m])) if m.any() else 0.5 * (edges[b] + edges[b + 1])
+        if int(m.sum()) >= 50:
+            sd[b] = mad(df[m])
+    ok = np.isfinite(sd)
+    if not ok.any():
+        return none
+    sd = np.interp(np.arange(nb), np.nonzero(ok)[0], sd[ok]).astype(np.float32)
+    sd[1:-1] = np.median(np.stack([sd[:-2], sd[1:-1], sd[2:]]), 0)          # one odd class does not count
+    for b in (nb - 2, nb - 1):
+        sd[b] = min(sd[b], 1.5 * sd[b - 1])
+    order = np.argsort(levels, kind="stable")
+    levels, sd = levels[order], sd[order]
+    sky = lv < float(np.quantile(lvf, 0.5))
+    if valid is not None:
+        sky &= valid
+    r = sm - cv2.GaussianBlur(sm, (0, 0), 3.0, borderType=cv2.BORDER_REFLECT)
+    s0 = mad(r[sky])
+    r1 = 0.0
+    if s0 > 0:
+        rc = np.clip(r, -3 * s0, 3 * s0)
+        mh, mv = sky[:, 1:] & sky[:, :-1], sky[1:] & sky[:-1]
+        if mh.any() and mv.any():
+            c = 0.5 * (float((rc[:, 1:] * rc[:, :-1])[mh].mean()) + float((rc[1:] * rc[:-1])[mv].mean()))
+            # + 0.03: the high-pass makes white noise read -0.03
+            r1 = float(np.clip(c / max(float((rc[sky] ** 2).mean()), 1e-20) + 0.03, 0.0, 0.8))
+    sd_sky = mad(d[sky])
+    k = float(np.clip(s0 / sd_sky, 1.0 / 1.118, 3.0)) if sd_sky > 0 else 1.0 / 1.118   # pixel sigma per 2nd-diff scatter
+    return levels, sd * k, r1, float(np.quantile(lvf, 0.995)), float(np.quantile(lvf, 0.9995))
+
+
+def _sr_grain(out, small, scale, amount, valid=None, seed=5):
+    """Grain for the enlarged image (Frank 12-14: "any way to get grain recovery? that is probably the hardest bit of
+    all"). The fine grain of a natively sampled image is NOT in the small image, so no net can recover it (a net's
+    best guess is the block's mean: s x s blocks of noise, what AI5 run s1 learned and AI4 half does). It can be
+    ADDED: new random noise, only at the scales the enlargement left empty, as strong and as soft as the small
+    image's own noise says a native image's would be. On the FINAL image, a channel at a time:
+      * how strong, by brightness: _sr_noise_model; the brightest 0.5 % of pixels (star cores) fades to none
+      * how soft: the new noise gets the small image's r1 at its own, finer scale
+      * a pixel s x smaller: its noise is the small pixel's / k, k = what s x s binning leaves of such noise (1 / s
+        if white)
+      * only what the enlargement could not carry: the new noise less its own binned-then-enlarged copy.
+    out [H s, W s, C], small [H, W, C] (same units), valid = HW mask of real pixels in small. amount 0 = nothing,
+    1 = a native image's grain as estimated. Deterministic (seeded by the size and the scale). Measured on four of
+    his masters binned 2x / 3x / 4x, amount 1: power in the three lower frequency bands 0.86-1.21 of the truth's
+    (bicubic alone: 1.0 / 0.05-0.70 / 0.00-0.15); the top band 1.1-1.5 on those tests because binning had whitened
+    the small image's noise - a real image hands on its own softness."""
+    import cv2
+    if not amount > 0:
+        return out
+    H, W = out.shape[:2]
+    h, w = small.shape[:2]
+    res = out.astype(np.float32, copy=True)
+    rng = np.random.default_rng(seed + 1009 * int(scale) + 31 * H + W)
+    for c in range(res.shape[2]):
+        sm = np.ascontiguousarray(small[..., c], np.float32)
+        levels, sig, r1, l0, l1 = _sr_noise_model(sm, valid)
+        if not float(sig.max()) > 0:
+            continue
+        wn = rng.standard_normal((H, W), dtype=np.float32)
+        if r1 > 0.05:                                                      # as soft as the image's own noise
+            wn = cv2.GaussianBlur(wn, (0, 0), float(np.sqrt(-1.0 / (4.0 * np.log(r1)))), borderType=cv2.BORDER_REFLECT)
+            wn /= float(wn.std()) + 1e-12
+        binned = wn.reshape(h, scale, w, scale).mean((1, 3))
+        kbin = float(binned.std()) + 1e-12                                 # what binning leaves of it (1 / s if white)
+        wn -= cv2.resize(binned, (W, H), interpolation=cv2.INTER_CUBIC)
+        wn /= kbin
+        lvl = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 2.0, borderType=cv2.BORDER_REFLECT), (W, H),
+                         interpolation=cv2.INTER_LINEAR)
+        sup = np.interp(lvl, levels, sig).astype(np.float32)
+        if l1 > l0:
+            sup *= np.clip((l1 - lvl) / (l1 - l0), 0.0, 1.0)               # star cores get none
+        wn *= sup
+        res[..., c] += float(amount) * wn
+        del wn, sup, lvl
+    return np.clip(res, 0.0, 1.0)
+
+
+def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, grain=0.0):
+    """AI5 Super Resolution (C:/ai5_runs/ai5_superres/scripts/train_sr.py; Frank 12-14: "round out the full suite",
+    his AI4 recipe: bin, upscale, learn to undo what the upscale left). The image as the Sharpen engine stretches
+    it (no-data filled, equal channel backgrounds on linear colour, each median -> 0.25), bicubic x scale
+    (cv2.INTER_CUBIC = the trainer's degrade), then the net with the scale as its control; un-stretched the same
+    way. ONE net for 2x / 3x / 4x and all three channels at once (AI4: a net per scale, a channel at a time).
+    The engines' tiling on the enlarged image. 0.0 = no-data stays 0.0 (the mask enlarged by pixel copy).
+    grain > 0: _sr_grain adds that share of a native image's fine grain (NEW random noise, not recovered).
+    -> (result, scale x larger than img and shaped like it, None, info)."""
+    import cv2
+    from setiastro.saspro.runtime_torch import import_torch
+    from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
+    from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (add_border, remove_border,
+                                                                         split_image_into_chunks_with_overlap,
+                                                                         stitch_chunks_soft_blend)
+    scale = int(scale)
+    if scale not in SR_SCALES:
+        raise ValueError(f"scale must be one of {SR_SCALES}")
+    t0 = time.time()
+    torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    a = np.asarray(img, np.float32)
+    mono = a.ndim == 2 or a.shape[2] == 1
+    x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
+    x = np.clip(x, 0.0, 1.0)
+    x, nodata = _fill_nodata(x)                         # 0.0 = no-data stays out of the stretch
+    linear = float(np.median(x - float(np.min(x)))) < 0.08          # the Sharpen engine's test
+    xs, eq = x, None
+    if linear and not mono:
+        xs, eq = _eq_backgrounds(x)
+    if linear:
+        s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+    else:
+        s = x
+    s = np.ascontiguousarray(s, np.float32)
+    H, W = s.shape[:2]
+    up = cv2.resize(s, (W * scale, H * scale), interpolation=cv2.INTER_CUBIC)       # not clipped, as in training
+    del s, xs
+    net, desc = load_net("sharpen", path, ema, torch, dev)          # an AI5Net with three controls
+    try:
+        c = torch.zeros(1, len(SR_SCALES), dtype=torch.float32, device=dev)
+        c[0, SR_SCALES.index(scale)] = 1.0
+        b = add_border(up, SR_PAD)                      # on the s x s block grid and the net's 16 px grid
+        del up
+        chunks = split_image_into_chunks_with_overlap(b, CHUNK, SR_OVERLAP)
+        outs = []
+        for k, (tile, i, j) in enumerate(chunks):
+            if cancelled():
+                raise Cancelled()
+            tp, h, w = _pad16(tile)
+            t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
+            amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
+            with torch.no_grad(), amp:
+                y, _ = net(t, c)
+            outs.append((y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w], i, j))
+            progress(k + 1, len(chunks))
+        out = remove_border(stitch_chunks_soft_blend(outs, b.shape, chunk_size=CHUNK, overlap=SR_OVERLAP,
+                                                     border_size=BORDER), SR_PAD)      # BORDER here = the tile-edge trim
+        del outs, b
+    finally:
+        del net
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+    if linear:
+        out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+    out = np.clip(out, 0.0, 1.0)
+    if eq is not None:                                  # back to the image's own backgrounds, exactly
+        out = np.clip(1.0 - (1.0 - out) / eq, 0.0, 1.0)
+    out = out.astype(np.float32)
+    if grain and float(grain) > 0:
+        valid = None if nodata is None else ~nodata
+        if mono:                                        # one grain for the three equal channels
+            out = np.repeat(_sr_grain(out[..., :1], x[..., :1], scale, float(grain), valid), 3, 2)
+        else:
+            out = _sr_grain(out, x, scale, float(grain), valid)
+    if nodata is not None:                              # no-data stays no-data
+        out[np.repeat(np.repeat(nodata, scale, 0), scale, 1)] = 0.0
+    if mono:
+        out = out.mean(-1)
+        if a.ndim == 3:
+            out = out[..., None]
+    info = (f"{desc}, {scale}x: {W} x {H} -> {W * scale} x {H * scale} px, "
+            f"{'linear (CC stretch)' if linear else 'stretched'}"
+            + (", channel backgrounds equalised for the net" if eq is not None else "")
+            + (f", grain {float(grain):g} added (new random noise)" if grain and float(grain) > 0 else "")
+            + f", {dev.type.upper()}, "
+            f"{len(chunks)} tiles, {time.time() - t0:.0f} s"
+            + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
+    return out, None, info
+
+
 class _Worker(QThread):
     progress = pyqtSignal(int, int)
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
 
     def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, dust=None, gate=None,
-                 dn=None, spike=False, colour=False):
+                 dn=None, spike=False, colour=False, light=False, sr=None, grain=0.0):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
@@ -1232,6 +1451,9 @@ class _Worker(QThread):
         self.dust = dust                                 # Dust: (strength, divide | subtract, agree, working width)
         self.spike = bool(spike)                         # Sharpen: the far-spike rule after the net
         self.colour = bool(colour)                       # Sharpen: the star colour rule after that
+        self.light = bool(light)                         # Sharpen: ... which then also holds each star's light
+        self.sr = sr                                     # Super Resolution: the scale (2, 3 or 4)
+        self.grain = float(grain)                        # Super Resolution: share of a native image's grain to add
         self._cancel = False
 
     def cancel(self):
@@ -1240,7 +1462,11 @@ class _Worker(QThread):
     def run(self):
         try:
             prog, canc = (lambda i, n: self.progress.emit(i, n)), (lambda: self._cancel)
-            if self.dust is not None:
+            if self.sr is not None:
+                kind, path, ema, img, ctrl, use_gpu = self.args
+                out, stars, info = run_superres(path, ema, img, self.sr, use_gpu, progress=prog, cancelled=canc,
+                                                grain=self.grain)
+            elif self.dust is not None:
                 kind, path, ema, img, ctrl, use_gpu = self.args
                 out, stars, info = run_dust(path, ema, img, self.dust, use_gpu, progress=prog, cancelled=canc)
             elif self.engine is not None:
@@ -1252,7 +1478,7 @@ class _Worker(QThread):
                 out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
                                              blend=self.blend, gate=self.gate, keep_above=self.dn[0],
                                              normal_trained=self.dn[1], banding=self.dn[2], spike_rule=self.spike,
-                                             star_colour=self.colour)
+                                             star_colour=self.colour, star_light=self.light)
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -1350,6 +1576,12 @@ class AI5DebugDialog(QDialog):
                                        "(colour images; mono is not touched)")
             self.cb_colour.setChecked(st.value("ai5debug/sharpen_star_colour", True, type=bool))
             form.addRow("", self.cb_colour)
+            # 12-14: Frank, "we can try a version that conserves star light ... only on faint stars". See
+            # run_model's star_light. Off by default until he has judged the lower cores.
+            self.cb_light = QCheckBox("Star light: a star gains no more light than it lost "
+                                      "(linear images, mono or colour; stars near clipping are left alone)")
+            self.cb_light.setChecked(st.value("ai5debug/sharpen_star_light", False, type=bool))
+            form.addRow("", self.cb_light)
         elif kind == "denoise":
             # Frank 2026-12-12: "Normal is just normal without any frequency stuff. then if you want to enable
             # frequency based denoising normal goes to 0 and we do the frequency based slider. walking would be yet
@@ -1490,6 +1722,31 @@ class AI5DebugDialog(QDialog):
             lin = QLabel("Run it on the linear image, before any stretch: the net was trained on linear masters.")
             lin.setWordWrap(True)
             form.addRow("", lin)
+        elif kind == "superres":
+            self.cmb_sr = QComboBox()
+            for s_ in SR_SCALES:
+                self.cmb_sr.addItem(f"{s_}x", s_)
+            self.cmb_sr.setCurrentIndex(max(self.cmb_sr.findData(st.value("ai5debug/superres_scale", 2, type=int)), 0))
+            self.cmb_sr.setToolTip("One net for all three scales. The image is enlarged with a bicubic first; the net\n"
+                                   "then takes out what the bicubic left (softness, ringing, stair-steps).")
+            form.addRow("Scale:", self.cmb_sr)
+            self.sp_grain = QDoubleSpinBox()
+            self.sp_grain.setRange(0.0, 1.5)
+            self.sp_grain.setSingleStep(0.25)
+            self.sp_grain.setDecimals(2)
+            self.sp_grain.setValue(st.value("ai5debug/superres_grain", 0.0, type=float))
+            self.sp_grain.setToolTip("An enlarged image has no fine grain: it is not in the small image, so nothing can\n"
+                                     "recover it. This ADDS it: new random noise, only at the fine scales the\n"
+                                     "enlargement left empty, as strong and as soft as the image's own noise.\n"
+                                     "0 = none (nothing invented). 1 = what an image taken at that sampling would show.\n"
+                                     "None is added on star cores. The same image and scale always get the same grain.")
+            form.addRow("Grain:", self.sp_grain)
+            srn = QLabel("The result is a larger image, as one undoable step. Grain adds new random fine noise "
+                         "(0 = none, 1 = as much as an image taken at that size would have); it is not "
+                         "recovered detail. For AI4 on the same image: Cosmic Clarity, mode Super Resolution. "
+                         "Large frames at 4x need a lot of memory.")
+            srn.setWordWrap(True)
+            form.addRow("", srn)
         else:
             self.cb_stars = QCheckBox("Also open the star layer (input - starless) as a new view")
             self.cb_stars.setChecked(st.value("ai5debug/darkstar_stars", True, type=bool))
@@ -1612,6 +1869,7 @@ class AI5DebugDialog(QDialog):
             st.setValue("ai5debug/sharpen_pre_on", self.cb_pre.isChecked())
             st.setValue("ai5debug/sharpen_spike_rule", self.cb_spike.isChecked())
             st.setValue("ai5debug/sharpen_star_colour", self.cb_colour.isChecked())
+            st.setValue("ai5debug/sharpen_star_light", self.cb_light.isChecked())
             if self.cb_pre.isChecked():
                 pre = self.ed_pre.text().strip().strip('"')
                 if not os.path.isfile(pre):
@@ -1691,13 +1949,23 @@ class AI5DebugDialog(QDialog):
             self._dust_name = ("AI5 Dust Remover debug (" + os.path.basename(os.path.dirname(path)) + "/"
                                + os.path.splitext(os.path.basename(path))[0] + ", " + dust[1]
                                + (", 3 sizes" if dust[2] else "") + (f", x{dust[0]:g}" if dust[0] != 1.0 else "") + ")")
+        sr, sr_grain = None, 0.0
+        if self.kind == "superres":
+            sr = int(self.cmb_sr.currentData())
+            st.setValue("ai5debug/superres_scale", sr)
+            sr_grain = float(self.sp_grain.value())
+            st.setValue("ai5debug/superres_grain", sr_grain)
+            self._sr_name = (f"AI5 Super Resolution debug {sr}x (" + os.path.basename(os.path.dirname(path)) + "/"
+                             + os.path.splitext(os.path.basename(path))[0]
+                             + (f", grain {sr_grain:g}" if sr_grain > 0 else "") + ")")
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
         w = _Worker(self.kind, path, self.cb_ema.isChecked(), doc.image, ctrl, self.cmb_dev.currentIndex() == 0, pre,
                     engine, blend, dust, gate, dn,
                     spike=(self.kind == "sharpen" and self.cb_spike.isChecked()),
-                    colour=(self.kind == "sharpen" and self.cb_colour.isChecked()))
+                    colour=(self.kind == "sharpen" and self.cb_colour.isChecked()),
+                    light=(self.kind == "sharpen" and self.cb_light.isChecked()), sr=sr, grain=sr_grain)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
@@ -1749,6 +2017,8 @@ class AI5DebugDialog(QDialog):
             name = self._dn_name + (f" ({step})" if step else "")
         elif self.kind == "dust":
             name = self._dust_name
+        elif self.kind == "superres":
+            name = self._sr_name
         elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
             name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:

@@ -16,6 +16,8 @@ dialogs, which is where every rule below was measured and judged on real masters
                             the luminance, the colour model for the colour), starless = min(starless, input), then
                             the spike-leftover clean-up (ai5_spikes).
   dust_ai5(img, ...)        The Dust and Donut Remover (ai5_dust).
+  superres_ai5(img, ...)    Super Resolution (ai5_superres): bicubic 2x / 3x / 4x, then one AI5Net with the scale
+                            as its control; grain can be added. The result is a larger image.
 
 The models are the released, licensed files (ai5_license): named "ai5:<file>" here and unlocked in memory. A plain
 path is a training checkpoint, which only the --ai5debug dialogs pass.
@@ -28,7 +30,9 @@ comes back mono.
 run_stage(stage, img, preset) runs one of them from a Cosmic Clarity preset's keys (the dialog's, a shortcut's or a
 script's), after checking that the licence and the models it needs are on this computer.
 
-Devices: CUDA, or the CPU. Other backends are not used until they have been tested with these networks.
+Devices: CUDA; on a Windows computer without it, the released nets' ONNX twins on ONNX Runtime with DirectML
+(ai5_onnx: AMD and Intel cards, as AI4 does there; the Dust net stays on the CPU); else the CPU. Apple's and
+Intel's PyTorch backends are not used until they have been tested with these networks.
 numpy at import; torch, OpenCV, the engines (and, for Dark Star, remove_stars' two padding helpers) only when
 something runs.
 """
@@ -44,13 +48,14 @@ import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
 from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, run_dust
+from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
 
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
-              "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL}
+              "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL}
 
 
 def released(kind: str) -> str:
@@ -129,7 +134,7 @@ DN_BAND_STRIPS = 16
 
 
 def _ai5net_class(torch, n_ctrl=3):
-    """AI5 Sharpen's network (G:/data/cc_sharpen_ai5/scripts/ai5_model.py), same parameter names.
+    """AI5 Sharpen's network (ai5_model.py of the training scripts), same parameter names.
     n_ctrl: 3 (Sharpen, Dark Star) or 7 (Denoise)."""
     nn = torch.nn
     F = torch.nn.functional
@@ -331,6 +336,35 @@ def load_net(kind, path, ema, torch, dev):
                  + (", one switch per mode" if (kind == "denoise" and net.dn_scheme == "plain") else ""))
 
 
+def _onnx_run(path, use_gpu, dev) -> bool:
+    """Will load_net_for hand out the ONNX twin of this model? Asked before the net is loaded (Denoise's tile)."""
+    if not (use_gpu and dev.type == "cpu" and str(path).startswith("ai5:")):
+        return False
+    from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+    return ai5_onnx.usable(str(path)[4:])
+
+
+def load_net_for(kind, path, ema, torch, dev, use_gpu, need_tile=None):
+    """load_net for a run. With CUDA, with Use GPU off, or for a training checkpoint: load_net itself. Else, when
+    the released model's ONNX twin is on this computer (a Windows computer without an NVIDIA card, ai5_onnx): the
+    twin on ONNX Runtime with DirectML, called like the PyTorch net. need_tile: the largest tile the run passes.
+    If the twin cannot be used the PyTorch net runs on the CPU and the reason is printed."""
+    if _onnx_run(path, use_gpu, dev):
+        from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+        try:
+            return ai5_onnx.load(str(path)[4:], torch, need_tile)
+        except Exception as e:
+            print(f"Cosmic Clarity 5: the ONNX model for {str(path)[4:]} could not be used "
+                  f"({type(e).__name__}: {e}). Running on the CPU.")
+    return load_net(kind, path, ema, torch, dev)
+
+
+def _ran_on(nets, dev) -> str:
+    """What the nets of a run ran on, for its info line: CUDA, CPU, DIRECTML, ..."""
+    from setiastro.saspro.cosmicclarity_engines.ai5_onnx import backend_label
+    return " / ".join(dict.fromkeys(backend_label(n, dev) for n in nets if n is not None)) or dev.type.upper()
+
+
 # ----------------------------------------------------------------------------- inference
 def _pad16(t):
     h, w = t.shape[:2]
@@ -339,6 +373,26 @@ def _pad16(t):
         return t, h, w
     mode = "reflect" if min(h, w) > max(ph, pw) else "edge"
     return np.pad(t, ((0, ph), (0, pw), (0, 0)), mode=mode), h, w
+
+
+def _onnx_tile(net):
+    """The fixed tile size of an ONNX twin (ai5_onnx.OrtNet), or None for a PyTorch net."""
+    from setiastro.saspro.cosmicclarity_engines.ai5_onnx import OrtNet
+    return int(net.tile) if isinstance(net, OrtNet) else None
+
+
+def _onnx_window(b, i, j, th, tw, T):
+    """An ONNX twin takes T x T tiles only. For a short tile at the image's far edge (th x tw at row i, column j of
+    the bordered image b): the full T px window of b that ends where the tile ends, and where the tile sits in it
+    -> (window, row, column). The tile's result is cut from the window's, so the short tile is computed with real
+    image around it, as the image's near edges are (and as AI5 Denoise's own tiling does: "a short tile is all
+    edge"). Padding a 64 px strip up to 512 px by reflection instead gave star and sky values far from any other
+    tile's (measured 2026-12-14). An axis in which the whole image is shorter than T keeps the whole axis; the net
+    pads that by reflection."""
+    H, W = b.shape[:2]
+    i0 = max(0, min(i, H - T)) if th < T else i
+    j0 = max(0, min(j, W - T)) if tw < T else j
+    return b[i0:i0 + T, j0:j0 + T], i - i0, j - j0
 
 
 # AI5 Denoise, mode nets (n6 on): the trained modes as (luma fine, luma coarse, colour fine, colour coarse, walking)
@@ -654,7 +708,7 @@ def _fill_nodata(x):
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
-              spike_rule=False, star_colour=False):
+              spike_rule=False, star_colour=False, star_light=False):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
@@ -673,7 +727,12 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     star_colour (Sharpen, colour images): each star keeps the colour the Sharpen pass was given; the net decides only
     how much light each pixel gains or loses (ai5_star_colour.keep_colour, with the net's own star layer as the
     mask). On a faint linear image the channels of one star leave the net with very different gains (Frank 12-14:
-    peach stars came out with white cores and magenta halos). Nothing outside the star layer changes."""
+    peach stars came out with white cores and magenta halos). Nothing outside the star layer changes.
+    star_light (Sharpen, LINEAR images, mono or colour; includes the star colour rule on colour): a star may not
+    gain more light than it lost; the net's gains are only ever cut, never raised, and a star near clipping going
+    in is left to the net (keep_colour's light=True; Frank 12-14: "a version that conserves star light ... only on
+    faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame. Off by
+    default: it lowers the sharpened cores, which he has not judged yet."""
     from setiastro.saspro.runtime_torch import import_torch
     from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
     from setiastro.saspro.cosmicclarity_engines import darkstar_engine as ds
@@ -722,21 +781,24 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     mode_out = {}
     chunk = CHUNK
     dn = kind == "denoise"                              # its own tiling, see DN_TILE_GPU
-    if dn:
-        chunk = DN_TILE_GPU if dev.type == "cuda" else DN_TILE_CPU
+    if dn:                                              # the ONNX twin is exported for the GPU tile
+        chunk = DN_TILE_GPU if (dev.type == "cuda" or _onnx_run(path, use_gpu, dev)) else DN_TILE_CPU
         n_tiles = len(_dn_tiles(s, chunk))
     else:
         n_tiles = len(split_image_into_chunks_with_overlap(add_border(s, BORDER), chunk, OVERLAP))
     descs = []
     s_last_in = s                                       # what the last pass is given (after Correct, when it runs)
-    want_heads = bool(star_colour) and kind == "sharpen" and not mono and not modes
+    want_light = bool(star_light) and kind == "sharpen" and linear and not modes    # star light: linear images only
+    want_heads = kind == "sharpen" and not modes and ((bool(star_colour) and not mono) or want_light)
     star_heads = []                                     # per pass: the net's star layer, stitched like the image
+    ran = []                                            # per pass: what its net ran on
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         if p == len(passes) - 1 and not modes:
             s_last_in = s
-        net, desc = load_net(pkind, ppath, ema, torch, dev)
+        net, desc = load_net_for(pkind, ppath, ema, torch, dev, use_gpu, chunk)
         descs.append(desc)
         head = getattr(net, "ds_head", None)
+        ort_T = _onnx_tile(net)                         # an ONNX twin: one tile size only, see _onnx_window
         if modes:                                       # the labels this net was trained with (n6 / 'plain')
             pctrl = _dn_mode_ctrl(modes[p], ctrl, getattr(net, "dn_scheme", None), normal_trained)
         try:
@@ -757,7 +819,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             for k, (tile, i, j) in enumerate(chunks):
                 if cancelled():
                     raise Cancelled("Cancelled.")
-                tp, h, w = _pad16(tile)
+                th, tw = tile.shape[:2]
+                src, oy, ox = _onnx_window(b, i, j, th, tw, ort_T) if ort_T else (tile, 0, 0)
+                tp, h, w = _pad16(src)
                 t = torch.from_numpy(np.ascontiguousarray(tp.transpose(2, 0, 1)))[None].to(dev)
                 amp = _amp(torch, dev)
                 with torch.no_grad(), amp:
@@ -766,10 +830,11 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     else:
                         y, st = net(t, c)
                         if hd_tiles is not None:        # the star layer, for the star colour rule
-                            hd_tiles.append((st.float().amax(1)[0].cpu().numpy()[:h, :w], i, j))
+                            hd_tiles.append((st.float().amax(1)[0].cpu().numpy()[:h, :w][oy:oy + th, ox:ox + tw],
+                                             i, j))
                         if head == "star":              # DS5: starless = input - star head
                             y = t.float() - st.float()
-                y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w]
+                y = y.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy()[:h, :w][oy:oy + th, ox:ox + tw]
                 if not np.isfinite(y).all():
                     raise RuntimeError("Cosmic Clarity 5: this device returned values that are not finite. "
                                        "Run it again with Use GPU set to No.")
@@ -788,6 +853,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if modes:
                 mode_out[modes[p]] = s
         finally:
+            ran.append(_ran_on((net,), dev))
             del net
             if dev.type == "cuda":
                 torch.cuda.empty_cache()
@@ -840,10 +906,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
         from setiastro.saspro.cosmicclarity_engines import ai5_star_colour as sc
         out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
-                                   star_heads[-2] if len(star_heads) > 1 else None, cancelled)
+                                   star_heads[-2] if len(star_heads) > 1 else None, cancelled,
+                                   light=want_light, mono=mono)
         if cancelled():
             raise Cancelled("Cancelled.")
-        colour_note = ", star colour rule: " + note
+        colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
+    if star_light and kind == "sharpen" and not modes and not linear:
+        colour_note += ", star light rule: not applied (the image is not linear)"
     band_note = ""
     if banding and kind == "denoise":                   # in the image's own units: a band is one number per line there
         out, band_note = _dn_banding(x, out)
@@ -864,7 +933,8 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if gate_map is not None:                            # Denoise: the second picture is the low-SNR mask
         stars = gate_map
     info = (f"{desc}, {'linear (CC stretch)' if linear else 'stretched'}"
-            + (", channel backgrounds equalised for the net" if eq is not None else "") + f", {dev.type.upper()}, "
+            + (", channel backgrounds equalised for the net" if eq is not None else "")
+            + f", {' / '.join(dict.fromkeys(ran))}, "
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
@@ -917,9 +987,9 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     x = np.clip(x, 0.0, 1.0).astype(np.float32)
     x, nodata = _fill_nodata(x)                           # 0.0 = no-data stays out of the engine's stretch
     mono_in = x.ndim == 2 or x.shape[2] == 1
-    mono_net, mdesc = load_net("darkstar", mono_path, ema, torch, dev)
+    mono_net, mdesc = load_net_for("darkstar", mono_path, ema, torch, dev, use_gpu, 512)
     color_net, cdesc = (None, "") if (mono_in or proc_path == "mono_per_channel") else \
-        load_net("darkstar", color_path, ema, torch, dev)
+        load_net_for("darkstar", color_path, ema, torch, dev, use_gpu, 512)
     models = dse.DarkStarModels(device=dev, is_onnx=False, mono_model=mono_net, color_model=color_net,
                                 torch=torch, chunk_size=512)
     params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, 512),
@@ -937,6 +1007,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         S, _, _ = dse._darkstar_impl(_pad_reflect(x, 64), models=models, params=params, progress_cb=pcb,
                                      status_cb=print)
     finally:
+        ran = _ran_on((mono_net, color_net), dev)
         del models, mono_net, color_net
         if dev.type == "cuda":
             torch.cuda.empty_cache()
@@ -964,7 +1035,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     else:
         short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
     info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
-            f"; {dev.type.upper()}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
+            f"; {ran}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
             + (f"; {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return S, stars, info
 
@@ -975,12 +1046,13 @@ _NOT_CANCELLED = lambda: False
 
 
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
-                use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True):
+                use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=False):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
     'correct_only' (the Correct net alone; the amounts are not used).
     spike_rule: the faint far ends of diffraction spikes keep what Sharpen was given (no spikes found = no change).
     star_colour: on a colour image each star keeps the colour Sharpen was given (see run_model). On by default.
+    star_light: on a linear image a star gains no more light than it lost (see run_model). Off by default.
     -> (result like img, info)."""
     if correct_mode not in ("correct_sharpen", "sharpen_only", "correct_only"):
         raise ValueError(f"AI5 Sharpen: unknown correction mode {correct_mode!r}")
@@ -992,7 +1064,7 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)
     out, _, info = run_model("sharpen", released("sharpen"), True, img, ctrl, use_gpu, progress=progress,
                              cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
-                             star_colour=bool(star_colour))
+                             star_colour=bool(star_colour), star_light=bool(star_light))
     return out, info
 
 
@@ -1073,12 +1145,23 @@ def dust_ai5(img, strength=1.0, correction="divide", agree=True, width=DUST_WIDT
                     use_gpu, progress=progress, cancelled=cancelled)
 
 
+def superres_ai5(img, scale=2, grain=0.0, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED):
+    """AI5 Super Resolution with the released model: the image enlarged `scale` x (2, 3 or 4).
+    grain: 0 = none, 1 = a native image's fine grain as estimated from the image (NEW random noise, not recovered).
+    -> (result, scale x larger than img and shaped like it, info)."""
+    if int(scale) not in SR_SCALES:
+        raise ValueError(f"AI5 Super Resolution: the scale must be one of {SR_SCALES}, not {scale!r}")
+    out, _, info = run_superres(released("superres"), True, img, int(scale), use_gpu, progress=progress,
+                                cancelled=cancelled, grain=min(max(float(grain), 0.0), 1.0))
+    return out, info
+
+
 # ----------------------------------------------------------------------------- one stage from a preset
 class AI5NotReady(RuntimeError):
     """No licence on this computer, or a model the run needs has not been downloaded. The text is for the user."""
 
 
-STAGES = ("sharpen", "denoise", "darkstar", "dust")
+STAGES = ("sharpen", "denoise", "darkstar", "dust", "superres")
 
 
 def needs(stage, preset=None) -> tuple:
@@ -1089,7 +1172,7 @@ def needs(stage, preset=None) -> tuple:
             str(p.get("stellar_correct_mode", "correct_sharpen")), ("correct", "sharpen"))
     elif stage == "darkstar":
         kinds = ("darkstar_mono", "darkstar_color")
-    elif stage in ("denoise", "dust"):
+    elif stage in ("denoise", "dust", "superres"):
         kinds = (stage,)
     else:
         raise ValueError(f"Cosmic Clarity 5: unknown stage {stage!r}")
@@ -1104,6 +1187,10 @@ def ready(names=()) -> tuple:
     except Exception as e:
         return False, f"Cosmic Clarity 5 could not check its licence ({type(e).__name__}: {e})."
     if not st.get("licensed"):
+        try:                              # no key reader in this install: say so, a new key would not help
+            ai5_license._crypto()
+        except Exception as e:
+            return False, str(e)
         return False, ("Cosmic Clarity 5 is locked on this computer. In Cosmic Clarity choose AI Model: AI5 and "
                        "enter your licence key.")
     if not st.get("models_ready"):
@@ -1120,14 +1207,17 @@ def ready(names=()) -> tuple:
 def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED):
     """One Cosmic Clarity stage with AI5, from the Cosmic Clarity preset's keys. The defaults are the dialog's.
       sharpen    stellar_amount 0.5, nonstellar_amount 0.5, stellar_correct_mode 'correct_sharpen', ai5_spike_rule True
-                 (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off)
+                 (ai5_star_colour True: not in the dialog, a script can turn the star colour rule off;
+                 ai5_star_light False: not in the dialog, a script can turn the star light rule on)
       denoise    ai5_denoise_mode 'normal' | 'banding' | 'freq' | 'walking'; denoise_luma 0.5, denoise_color 0.5
                  (Normal, Walking); ai5_dn_fine_luma / ai5_dn_coarse_luma / ai5_dn_fine_color / ai5_dn_coarse_color 1.0,
                  ai5_dn_scale 6.0 px, ai5_dn_snr 3.0 (Frequency)
       darkstar   processing_path 'hybrid_luma_color'
       dust       dust_strength 1.0, dust_correction 'divide'
+      superres   scale 2 (2, 3 or 4), ai5_sr_grain 0.0 (0 - 1)
     img: HW, HW1 or HWC float in 0..1 (mono as mono). -> (result like img, second picture or None, info); the second
-    picture is Dark Star's star layer (input - starless) or the dust map. Raises AI5NotReady when the licence or a
+    picture is Dark Star's star layer (input - starless) or the dust map. Super Resolution's result is `scale` x
+    larger than img. Raises AI5NotReady when the licence or a
     model is missing, EngineCancelled when cancelled() says so."""
     p = preset or {}
     ok, why = ready(needs(stage, p))
@@ -1137,7 +1227,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
         out, info = sharpen_ai5(img, float(p.get("stellar_amount", 0.5)), float(p.get("nonstellar_amount", 0.5)),
                                 str(p.get("stellar_correct_mode", "correct_sharpen")),
                                 bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
-                                star_colour=bool(p.get("ai5_star_colour", True)))
+                                star_colour=bool(p.get("ai5_star_colour", True)),
+                                star_light=bool(p.get("ai5_star_light", False)))
         return out, None, info
     if stage == "denoise":
         out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),
@@ -1150,6 +1241,10 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
     if stage == "darkstar":
         return darkstar_ai5(img, str(p.get("processing_path", "hybrid_luma_color")), True, use_gpu, progress,
                             cancelled)
+    if stage == "superres":
+        out, info = superres_ai5(img, int(p.get("scale", 2)), float(p.get("ai5_sr_grain", 0.0)), use_gpu, progress,
+                                 cancelled)
+        return out, None, info
     strength = float(p.get("dust_strength", 1.0))
     if strength <= 0:
         return np.asarray(img, np.float32), None, "AI5 Dust and Donut Remover: strength 0, nothing corrected"

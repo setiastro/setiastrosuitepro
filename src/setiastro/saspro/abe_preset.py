@@ -37,16 +37,18 @@ def _blend_with_mask_float(processed: np.ndarray, src: np.ndarray, doc) -> np.nd
 from setiastro.saspro.tool_cores.abe import parse_multiscale_preset as _parse_multiscale_preset  # noqa: E402
 
 
-# ---------- headless apply (NO EXCLUSION AREA) ----------
+# ---------- headless apply (exclusion areas only from a bundle run's stops) ----------
 def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
     """
-    Run ABE headlessly (no exclusion polygons; exclusion_mask=None) using preset params.
-    Blends with the active mask layer (m*out + (1-m)*src) before committing.
+    Run ABE headlessly using preset params. Blends with the active mask layer
+    (m*out + (1-m)*src) before committing.
 
     Optionally runs the multiscale multiplicative-gradient refinement as a
-    second stage (mirrors ABEDialog._run_abe). Headless has no exclusion
-    polygon, so there is no galaxy-protection composite: a dropped preset
-    flattens the whole frame.
+    second stage (mirrors ABEDialog._run_abe). A dropped preset has no
+    exclusion polygon, so there is no galaxy-protection composite and it
+    flattens the whole frame. A View Bundle run that stops before each image
+    adds the areas drawn there as preset["exclusion_polygons"] (image pixels),
+    which then work as the dialog's polygons do.
 
     The work is tool_cores.abe: the array core plus its thin adapter.
     """

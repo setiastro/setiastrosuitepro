@@ -37,6 +37,8 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 try:
     import pyqtgraph as pg
+    from setiastro.saspro.widgets.pg_guards import install_pg_guards
+    install_pg_guards()             # right-click Plot Options must not raise
     _HAS_PG = True
 except ImportError:
     _HAS_PG = False

@@ -31,9 +31,9 @@ import weakref
 from PyQt6.QtCore import QCoreApplication, QSettings, QSize, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListView,
-    QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit, QProgressBar,
+    QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from setiastro.saspro import quick_stack_worker as engine
@@ -203,6 +203,8 @@ class QuickStackDialog(QDialog):
         self._dark_sets: list = []          # engine.raw_sets of those: stand in the lists as masters
         self._flat_sets: list = []
         self._chosen: dict = {}             # group key -> {"dark"/"flat": path, or None}: picked by hand
+        self._said: dict = {}               # normcase(path) -> (filter, exposure) the file gave, for
+                                            # frames whose filter or exposure was set by hand
         self._cal: dict = {}                # (group key, kind) -> (group, combo, badge) in the list
         self._scan: dict = {}               # what the files being added turned out to be
         self._probe: _ProbeThread | None = None
@@ -272,7 +274,9 @@ class QuickStackDialog(QDialog):
         self.tree.setToolTip(self.tr(
             "Frames are grouped by filter, exposure, size and binning; each group becomes one image. "
             "Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select "
-            "several rows."))
+            "several rows. Right-click the selection to set its filter or exposure by hand."))
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self._tree_menu)
         root.addWidget(self.tree, 2)
 
         rrow = QHBoxLayout()
@@ -559,6 +563,8 @@ class QuickStackDialog(QDialog):
         msg = self.tr("Added {0}.").format(", ".join(got)) if got else self.tr("Nothing was added.")
         if left:
             msg += " " + self.tr("Left out {0} file(s): see below.").format(sum(len(p) for _w, p in left))
+        if self._infos:                     # own line: the status line does not wrap
+            msg += "\n" + self.tr("Right-click frames to set their filter or exposure by hand.")
         self.lbl_status.setText(msg)
         for text, paths in left:
             self.log.appendPlainText(self.tr("Left out {0}").format(text))
@@ -588,6 +594,8 @@ class QuickStackDialog(QDialog):
                 "or a group's row for all of it), then press Remove Selected."))
         if drop:
             self._infos = [i for i in self._infos if os.path.normcase(i.path) not in drop]
+            for k in drop:
+                self._said.pop(k, None)     # added again, it is read from its file again
             if os.path.normcase(self.ed_ref.text()) in drop:
                 self.ed_ref.clear()
             self._refresh()
@@ -595,6 +603,7 @@ class QuickStackDialog(QDialog):
     def _clear(self):
         self._infos = []
         self._chosen.clear()
+        self._said.clear()
         self.ed_ref.clear()
         self._refresh()
 
@@ -623,6 +632,10 @@ class QuickStackDialog(QDialog):
             f = top.font(0)
             f.setBold(True)
             top.setFont(0, f)
+            n_hand = self._n_by_hand(g)
+            if n_hand:
+                top.setToolTip(0, self.tr("Frames with a filter or exposure set by hand: {0}. "
+                                          "The files are not changed.").format(n_hand))
             self.tree.addTopLevelItem(top)
             for kind in ("dark", "flat"):
                 row = QTreeWidgetItem(top)
@@ -636,6 +649,9 @@ class QuickStackDialog(QDialog):
                 child = QTreeWidgetItem([os.path.basename(info.path), info.filter, exp, w])
                 child.setData(0, _ROLE_PATH, info.path)
                 child.setToolTip(0, info.path)
+                said = self._said.get(os.path.normcase(info.path))
+                if said:
+                    self._mark_by_hand(child, info, said)
                 node.addChild(child)
             top_open, frames_open = was.get(g.key, (True, len(groups) == 1))
             top.setExpanded(top_open)
@@ -644,8 +660,124 @@ class QuickStackDialog(QDialog):
         n = len(self._infos)
         self.lbl_count.setText(self.tr("{0} frames in {1} group(s)").format(n, len(groups)) if n else "")
         if n and not self._busy():
-            self.lbl_status.setText(self.tr("Ready."))
+            self.lbl_status.setText(self.tr("Ready. Right-click frames to set their filter or exposure by hand."))
         self._set_busy(self._busy())
+
+    # -- filter and exposure set by hand ------------------------------------
+    def _mark_by_hand(self, child, info, said):
+        """A frame row whose filter or exposure was set by hand: the value in
+        italics with a pencil, and what the file says in its tooltip."""
+        def mark(col, tip):
+            child.setText(col, "✎ " + child.text(col))
+            f = child.font(col)
+            f.setItalic(True)
+            child.setFont(col, f)
+            child.setToolTip(col, tip)
+        f_said, e_said = said
+        if info.filter != f_said:
+            mark(1, self.tr("Set by hand; the file says {0}.").format(f_said))
+        if info.exposure != e_said:
+            mark(2, self.tr("Set by hand; the file says {0}.").format(f"{e_said:g} s") if e_said
+                 else self.tr("Set by hand; the file gives no exposure."))
+
+    def _n_by_hand(self, group) -> int:
+        return sum(os.path.normcase(i.path) in self._said for i in group.frames)
+
+    def _filter_choices(self) -> list:
+        """Filter names to offer: the frames' and the flats', each once (as
+        first spelled), without "Unknown"."""
+        seen = {}
+        for i in self._infos + self._flat_pool():
+            name = (i.filter or "").strip()
+            if name and name != "Unknown":
+                seen.setdefault(name.upper(), name)
+        return sorted(seen.values(), key=str.upper)
+
+    def _exposure_choices(self) -> list:
+        return sorted({round(i.exposure, 3) for i in self._infos + self._dark_pool() if i.exposure > 0})
+
+    def _tree_menu(self, pos):
+        """Right-click on the list: set the selected frames' filter or
+        exposure by hand (a filter wheel left on "Empty" at the telescope),
+        so they group with the frames they belong with, or go back to what
+        their files say. Only this list changes, never the files."""
+        if self._busy():
+            return
+        picked = {os.path.normcase(p) for p in self._selected_paths()}
+        frames = [i for i in self._infos if os.path.normcase(i.path) in picked]
+        if not frames:
+            return
+        menu = QMenu(self)
+        fmenu = menu.addMenu(self.tr("Set Filter"))
+        now = {i.filter.upper() for i in frames}
+        for name in self._filter_choices():
+            act = fmenu.addAction(name.replace("&", "&&"))       # not a shortcut letter
+            act.setData(("filter", name))
+            act.setCheckable(True)
+            act.setChecked(now == {name.upper()})
+        if fmenu.actions():
+            fmenu.addSeparator()
+        fmenu.addAction(self.tr("Other…")).setData(("filter?", None))
+        emenu = menu.addMenu(self.tr("Set Exposure"))
+        now = {round(i.exposure, 3) for i in frames}
+        for exp in self._exposure_choices():
+            act = emenu.addAction(f"{exp:g} s")
+            act.setData(("exposure", exp))
+            act.setCheckable(True)
+            act.setChecked(now == {exp})
+        if emenu.actions():
+            emenu.addSeparator()
+        emenu.addAction(self.tr("Other…")).setData(("exposure?", None))
+        back = menu.addAction(self.tr("Use the File's Filter and Exposure"))
+        back.setData(("file", None))
+        back.setEnabled(any(os.path.normcase(i.path) in self._said for i in frames))
+        menu.addSeparator()
+        menu.addAction(self.tr("Remove Selected")).setData(("remove", None))
+        act = menu.exec(self.tree.viewport().mapToGlobal(pos))
+        what = act.data() if act is not None else None
+        menu.deleteLater()
+        if not what:
+            return
+        kind, value = what
+        if kind == "filter?":
+            first = frames[0].filter if frames[0].filter != "Unknown" else ""
+            value, ok = QInputDialog.getText(self, self.tr("Set Filter"),
+                                             self.tr("Filter for the selected frames:"), text=first)
+            value = value.strip()
+            kind = "filter" if ok and value else ""
+        elif kind == "exposure?":
+            value, ok = QInputDialog.getDouble(self, self.tr("Set Exposure"),
+                                               self.tr("Exposure for the selected frames, in seconds:"),
+                                               frames[0].exposure or 1.0, 0.001, 1e6, 3)
+            kind = "exposure" if ok else ""
+        if kind == "filter":
+            self._set_by_hand(frames, filter_name=value)
+        elif kind == "exposure":
+            self._set_by_hand(frames, exposure=value)
+        elif kind == "file":
+            for i in frames:
+                said = self._said.pop(os.path.normcase(i.path), None)
+                if said:
+                    i.filter, i.exposure = said
+            self._refresh()
+        elif kind == "remove":
+            self._remove_selected()
+
+    def _set_by_hand(self, frames, filter_name=None, exposure=None):
+        """Give frames a filter or exposure their files do not say. They move
+        to the group it puts them in, and pick their dark and flat by it."""
+        for i in frames:
+            k = os.path.normcase(i.path)
+            said = self._said.get(k, (i.filter, i.exposure))
+            if filter_name is not None:
+                i.filter = filter_name
+            if exposure is not None:
+                i.exposure = float(exposure)
+            if (i.filter, i.exposure) == said:
+                self._said.pop(k, None)             # back to what the file says
+            else:
+                self._said[k] = said
+        self._refresh()
 
     # -- a group's dark and flat --------------------------------------------
     def _cal_row(self, g, kind):
@@ -976,6 +1108,11 @@ class QuickStackDialog(QDialog):
         self.results.hide()
         for g in too_small:
             self.log.appendPlainText(self.tr("Skipping {0}: only one frame").format(g.label))
+        for g in groups:
+            n_hand = self._n_by_hand(g)
+            if n_hand:
+                self.log.appendPlainText(f"{g.label}: filter or exposure set by hand on {n_hand} of "
+                                         f"{len(g.frames)} frames (the files are not changed)")
         self._ensure_session()
         t = _StackThread(groups, self.ed_ref.text().strip() or None, session=self._session,
                          darks=self._dark_pool(), flats=self._flat_pool(), chosen=self._chosen)
@@ -1015,6 +1152,13 @@ class QuickStackDialog(QDialog):
             parts.append(info.filter)
         parts.append(f"{r.used}x{info.exposure:g}s" if info.exposure else f"{r.used}f")
         title = "_".join("".join(c if (c.isalnum() or c in "-+.") else "-" for c in p).strip("-") for p in parts)
+        n_hand = self._n_by_hand(group)
+        if n_hand:
+            # The header is the reference's: it says what that file says.
+            try:
+                engine.hand_set_cards(r.header, info.filter, info.exposure, r.used, n_hand)
+            except Exception as e:
+                self.log.appendPlainText(f"The stack's FILTER / EXPTIME cards could not be set: {e}")
         meta = {"source": "QuickStack", "frames_stacked": int(r.used),
                 "bit_depth": "32-bit floating point", "is_mono": r.image.ndim == 2,
                 "original_header": r.header}

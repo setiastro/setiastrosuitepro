@@ -7287,6 +7287,48 @@ Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 charact
       <source>On the preview: drag an ellipse around a halo. Drag the square handles to size and rotate it (Shift keeps the angle), the amber marker to move the star, and inside the ellipse to move it. Wheel zooms; hold Space and drag to pan.</source>
       <translation>プレビュー上: ハローの周りに楕円をドラッグします。四角いハンドルをドラッグしてサイズ変更と回転 (Shift で角度を保持)、琥珀色のマーカーをドラッグして星を移動、楕円の内側をドラッグして楕円を移動します。ホイールでズーム、スペースキーを押しながらドラッグでパンします。</translation>
     </message>
+    <message>
+      <source>Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.
+
+Halo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast &amp; Apply when prompted).</source>
+      <translation>編集した画像を元の画像ウィンドウに 1 つの元に戻せるステップとして書き戻し、閉じます。適用せずに閉じると編集は破棄されます。
+
+Halo Blaster: 「ライブプレビュー」は補正を重ねて表示するだけです — 先に「⚡ ハローを Blast」を使用してください (または確認が表示されたら「Blast して適用」を選択)。</translation>
+    </message>
+    <message>
+      <source>A halo blast is still running. Wait for it to finish, then Apply.</source>
+      <translation>ハローの Blast がまだ実行中です。完了するのを待ってから適用してください。</translation>
+    </message>
+    <message>
+      <source>Halo not blasted</source>
+      <translation>ハローが Blast されていません</translation>
+    </message>
+    <message>
+      <source>A halo is marked but has not been blasted into the working image.</source>
+      <translation>ハローはマークされていますが、まだ作業中の画像に Blast されていません。</translation>
+    </message>
+    <message>
+      <source>Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.
+
+Blast &amp; Apply does both. Apply without blasting keeps the working image as it is (the halo stays).</source>
+      <translation>「ライブプレビュー」は補正を重ねて表示するだけです。「⚡ ハローを Blast」で補正を画像に書き込み、その後「ドキュメントに適用」でその画像を書き戻します。
+
+「Blast して適用」はその両方を行います。「Blast せずに適用」は作業中の画像をそのままにします (ハローは残ります)。</translation>
+    </message>
+    <message>
+      <source>Blast &amp;&amp; Apply</source>
+      <translation>Blast して適用</translation>
+    </message>
+    <message>
+      <source>Apply without blasting</source>
+      <translation>Blast せずに適用</translation>
+    </message>
+    <message>
+      <source>Failed to blast the halo:
+{0}</source>
+      <translation>ハローの Blast に失敗しました:
+{0}</translation>
+    </message>
   </context>
   <context>
     <name>BlinkComparatorPro</name>
@@ -8769,6 +8811,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
     <message>
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
+    </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>フィルターのみでグループ化</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
     </message>
   </context>
   <context>
@@ -10903,6 +10953,14 @@ Changes only what you see (Export Video included): metrics, flags, moves and Sen
       <source>Aligned {0} of {1} frames to {2}. The other {3} have no star match: they are shown as captured and listed in italics.</source>
       <translation>{1} 枚中 {0} 枚のフレームを {2} に位置合わせしました。残りの {3} 枚は星が一致しません: 撮影したままの状態で表示され、リストでは斜体になります。</translation>
     </message>
+    <message>
+      <source>Group by filter only</source>
+      <translation>フィルターのみでグループ化</translation>
+    </message>
+    <message>
+      <source>Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.</source>
+      <translation>各フィルターのフレームを露出時間ごとの見出しに分けず、1 つの見出しの下に並べます。列で並べ替えると全フレームがまとめて順位付けされます。「品質で事前フラグ付け」と「グレード」列は、引き続き露出時間ごとに比較します。</translation>
+    </message>
   </context>
   <context>
     <name>CLAHEDialogPro</name>
@@ -12551,6 +12609,70 @@ Whatever is still bright after this is line emission, not continuum.</source>
       <source>No S2O3 (starless)</source>
       <translation>S2O3 なし (星なし)</translation>
     </message>
+    <message>
+      <source>NB image</source>
+      <translation>NB 画像</translation>
+    </message>
+    <message>
+      <source>Continuum image</source>
+      <translation>連続光画像</translation>
+    </message>
+    <message>
+      <source>blue Continuum image</source>
+      <translation>青の連続光画像</translation>
+    </message>
+    <message>
+      <source>it looks stretched</source>
+      <translation>ストレッチ済みに見える</translation>
+    </message>
+    <message>
+      <source>the starry image looks stretched</source>
+      <translation>星ありの画像がストレッチ済みに見える</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× brighter</source>
+      <translation>{0:.1f}× 明るい</translation>
+    </message>
+    <message>
+      <source>{0:.1f}× fainter</source>
+      <translation>{0:.1f}× 暗い</translation>
+    </message>
+    <message>
+      <source>not on the same scale</source>
+      <translation>スケールが一致しない</translation>
+    </message>
+    <message>
+      <source>{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})</source>
+      <translation>{0}、星なしの{1}: 背景 {2:.4g}、星あり {3:.4g} ({4})</translation>
+    </message>
+    <message>
+      <source>Starless Images Don't Match</source>
+      <translation>星なし画像が一致しません</translation>
+    </message>
+    <message>
+      <source>Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:</source>
+      <translation>星なしの各画像は、対応する星ありの画像のキャリブレーションで減算されます。そのため、星なしの画像は星ありの画像から星を除去したもので、スケールも同じである必要があります。次の画像は条件を満たしていません:</translation>
+    </message>
+    <message>
+      <source>As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.</source>
+      <translation>このままでは、これらの星なしの結果は真っ黒になるか、正しくなりません。リニアを保つツールでリニア画像から星を除去してから、もう一度読み込んでください。</translation>
+    </message>
+    <message>
+      <source>Run Without the Starless Images</source>
+      <translation>星なし画像を使わずに実行</translation>
+    </message>
+    <message>
+      <source>Makes the starry results as usual and skips the starless ones.</source>
+      <translation>星ありの結果を通常どおり作成し、星なしの結果はスキップします。</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>それでも実行</translation>
+    </message>
+    <message>
+      <source>Uses the starless images as they are; their results will not be right.</source>
+      <translation>星なし画像をそのまま使用します。その結果は正しくなりません。</translation>
+    </message>
   </context>
   <context>
     <name>ConvoDeconvoDialog</name>
@@ -13947,6 +14069,190 @@ Drop directly on an image to apply them headlessly.</source>
       <translation>キャンバスにドラッグすると、この設定のままの「星を削除」(DarkStar) ショートカットを作成します。
 画像に直接ドロップするとヘッドレスで適用します。</translation>
     </message>
+    <message>
+      <source>Dust and Donut Remover (AI5, beta)</source>
+      <translation>ダスト・ドーナツ除去 (AI5、ベータ版)</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、またはダスト・ドーナツ除去 (Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>回折光条の淡い先端部分をそのまま保持</translation>
+    </message>
+    <message>
+      <source>Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.</source>
+      <translation>回折光条が暗すぎてシャープ化できない部分では元の幅を保つため、長い光条も先端までまっすぐなままです。光条の明るい部分は通常どおりシャープ化されます。リニア画像向けです。光条が見つからない場合は何も変わりません。</translation>
+    </message>
+    <message>
+      <source>How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.</source>
+      <translation>星をどれだけシャープ化するか: 0 = まったくしない、1 = 完全に。この量はネットワーク自体に渡されるため、0.5 では 2 枚の画像のブレンドではなく、本当に半分だけシャープ化された星になります。</translation>
+    </message>
+    <message>
+      <source>How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.</source>
+      <translation>星雲や銀河の細部をどれだけシャープ化するか: 0 = まったくしない、1 = 完全に。この量はネットワーク自体に渡されます。</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>ノイズ除去オプション:</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>ノーマル</translation>
+    </message>
+    <message>
+      <source>Removes ordinary noise. Large-scale brightness is left exactly as it is.</source>
+      <translation>通常のノイズを除去します。大きなスケールの明るさはまったく変更されません。</translation>
+    </message>
+    <message>
+      <source>Banding</source>
+      <translation>バンディング</translation>
+    </message>
+    <message>
+      <source>Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.</source>
+      <translation>画像の行全体または列全体に沿って現れるバンディングだけを除去します。ノイズ自体は残ります。ノイズを除去するには「ノーマル」を実行してください。</translation>
+    </message>
+    <message>
+      <source>Frequency (fine / coarse)</source>
+      <translation>周波数 (細かい / 粗い)</translation>
+    </message>
+    <message>
+      <source>Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.</source>
+      <translation>細かい粒状ノイズと、粗いまだらなノイズを別々の量で除去します。粗いノイズは信号が弱い部分でのみ除去されます。</translation>
+    </message>
+    <message>
+      <source>Walking Noise</source>
+      <translation>Walking Noise</translation>
+    </message>
+    <message>
+      <source>For the streaks left by drift between frames (walking noise). It removes ordinary noise too.</source>
+      <translation>フレーム間のドリフトで残る筋 (Walking Noise) 向けです。通常のノイズも除去します。</translation>
+    </message>
+    <message>
+      <source>What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.</source>
+      <translation>Cosmic Clarity 5 のノイズ除去で除去する対象。一度に実行できるオプションは 1 つです。2 つを組み合わせるには、もう一方のオプションでもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0–1): {0:.2f}</source>
+      <translation>細かい輝度ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine brightness noise (grain): 1 = all of it.</source>
+      <translation>細かい明るさのノイズ (粒状ノイズ) を除去する割合: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0–1): {0:.2f}</source>
+      <translation>粗い輝度ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy brightness noise: 1 = all of it.</source>
+      <translation>粗いまだらな明るさのノイズを除去する割合: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Fine Color (0–1): {0:.2f}</source>
+      <translation>細かいカラーノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the fine color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>細かいカラーノイズを除去する割合: 1 = すべて。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0–1): {0:.2f}</source>
+      <translation>粗いカラーノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.</source>
+      <translation>粗いまだらなカラーノイズを除去する割合: 1 = すべて。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>細かい / 粗いの境界 (px):</translation>
+    </message>
+    <message>
+      <source>The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.</source>
+      <translation>細かいノイズが終わり、粗いノイズが始まるディテールのサイズ (ピクセル)。既定値は 6 です。</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR:</source>
+      <translation>粗いノイズ除去の SNR 上限:</translation>
+    </message>
+    <message>
+      <source>Off (everywhere)</source>
+      <translation>オフ (全域)</translation>
+    </message>
+    <message>
+      <source>Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.</source>
+      <translation>粗いノイズは信号が弱い部分でのみ除去されます: 平滑化した画像が空の背景を上回る量が、空自体のまだらさのこの倍数未満である部分です。星雲、銀河、明るい星の周囲はそのままです。高いほど画像の広い範囲が対象になります。0 = 全域。既定値は 3 です。</translation>
+    </message>
+    <message>
+      <source>How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.</source>
+      <translation>検出された明るさのノイズをどれだけ除去するか: 1 = すべて、0 = なし。</translation>
+    </message>
+    <message>
+      <source>How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.</source>
+      <translation>検出されたカラーノイズをどれだけ除去するか: 1 = すべて、0 = なし。モノクロ画像では使用されません。</translation>
+    </message>
+    <message>
+      <source>Dust and Donut Remover</source>
+      <translation>ダスト・ドーナツ除去</translation>
+    </message>
+    <message>
+      <source>Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.</source>
+      <translation>ベータ版。フラットで完全に除去しきれなかったダストの影 (暗い斑点やドーナツ) を見つけて取り除きます。ストレッチ前の、リニアでキャリブレーション済みの画像に実行してください。キャリブレーションしていない生フレーム向けではありません。</translation>
+    </message>
+    <message>
+      <source>Strength (0–2): {0:.2f}</source>
+      <translation>強度 (0–2): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.</source>
+      <translation>検出されたダストをどれだけ補正するか: 1 = すべて。淡いリングが残る場合は上げ、斑点が明るくなりすぎる場合は下げてください。</translation>
+    </message>
+    <message>
+      <source>Correction:</source>
+      <translation>補正:</translation>
+    </message>
+    <message>
+      <source>Divide (as a flat would)</source>
+      <translation>除算 (フラットと同様)</translation>
+    </message>
+    <message>
+      <source>Subtract (add the missing light back)</source>
+      <translation>減算 (失われた光を足し戻す)</translation>
+    </message>
+    <message>
+      <source>Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.</source>
+      <translation>除算: 検出結果から作ったダストフラットで画像を除算するため、ダストの斑点の下にある星や星雲も、本物のフラットと同じように空と同じ割合で持ち上げられます。減算: 失われた光を滑らかな量として足し戻します。</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>ダストマップも新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.</source>
+      <translation>検出結果を、名前の末尾が _dustmap の新しい画像として表示します: 中間のグレー = なし、暗い = ダストの影、明るい = ダストが加えた光。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.</source>
+      <translation>Cosmic Clarity 5 は画像を拡大し、拡大によって失われるシャープさを取り戻します。ディテールを作り出すことはありません。星の幅が 1～2 ピクセルしかないアンダーサンプリングの画像で最も効果を発揮します。</translation>
+    </message>
+    <message>
+      <source>Grain (0–1): {0:.2f}</source>
+      <translation>粒状ノイズ (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.</source>
+      <translation>拡大した画像には元のピクセルより細かい粒状ノイズがないため、そのスケールで撮影した画像と並べると滑らかに見えることがあります。これは画像自体のノイズに合わせた新しい細かい粒状ノイズを加えます: 0 = なし、1 = このスケールで撮影した画像と同程度。粒状ノイズは加えられるもので、復元されるものではありません。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
+      <translation>Cosmic Clarity 5 – ダスト・ドーナツ除去</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -14362,6 +14668,18 @@ O でガイドを切り替え、Shift+O で向きを切り替えます。</trans
     <message>
       <source>Crops each image to this box. Undo on an image restores it.</source>
       <translation>各画像をこのボックスで切り抜きます。画像で元に戻すを実行すると復元されます。</translation>
+    </message>
+    <message>
+      <source>Margins</source>
+      <translation>マージン</translation>
+    </message>
+    <message>
+      <source>Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.</source>
+      <translation>切り抜きボックスを描いたりドラッグしたりしている間、各マージンの大きさを画像上に表示します。琥珀色は、回転したボックスの角がその分だけ画像の外に出ていることを示します。その部分は黒くなります。</translation>
+    </message>
+    <message>
+      <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
+      <translation>画像のこの辺から削るピクセル数。各欄は切り抜きボックスを描いたりドラッグしたりすると追従します (回転したボックスでは、それを囲む回転なしの外枠の値)。マージンを入力すると、切り抜きボックスが画像に対して水平に (回転なしで) 描き直されます。</translation>
     </message>
   </context>
   <context>
@@ -19123,6 +19441,14 @@ HF 成分にのみ影響します</translation>
     <message>
       <source>{0}  ({1} views, {2} files)</source>
       <translation>{0}  ({1} ビュー、{2} ファイル)</translation>
+    </message>
+    <message>
+      <source>Applied to {0} open view(s).</source>
+      <translation>{0} 個の開いているビューに適用しました。</translation>
+    </message>
+    <message>
+      <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
+      <translation>ADBE ステップで停止しました。残りの画像は変更されていません。</translation>
     </message>
   </context>
   <context>
@@ -40980,6 +41306,46 @@ Copies saved in:
       <source>Picks open images to add to this bundle, then runs “{0}” on them.</source>
       <translation>このバンドルに追加する開いている画像を選び、それらに対して「{0}」を実行します。</translation>
     </message>
+    <message>
+      <source>ADBE on a Bundle</source>
+      <translation>バンドルに ADBE</translation>
+    </message>
+    <message>
+      <source>ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.</source>
+      <translation>ADBE は各画像の前で止まり、銀河や星雲の周りに除外領域を描けるようにできます。そこからはサンプルを取りません。ある画像で描いた領域は、同じサイズの次の画像でも再び提示されます。</translation>
+    </message>
+    <message>
+      <source>Draw Areas on Each Image</source>
+      <translation>各画像に領域を描く</translation>
+    </message>
+    <message>
+      <source>Shows each image before ADBE runs on it.</source>
+      <translation>ADBE を実行する前に各画像を表示します。</translation>
+    </message>
+    <message>
+      <source>Run Without Stopping</source>
+      <translation>止まらずに実行</translation>
+    </message>
+    <message>
+      <source>Runs on every image with no exclusion areas.</source>
+      <translation>除外領域なしですべての画像を処理します。</translation>
+    </message>
+    <message>
+      <source>waiting for exclusion areas…</source>
+      <translation>除外領域を待っています…</translation>
+    </message>
+    <message>
+      <source>Skipped {0} image(s); they were left unchanged.</source>
+      <translation>{0} 枚の画像をスキップしました。変更されていません。</translation>
+    </message>
+    <message>
+      <source>This Function Bundle has an ADBE step.</source>
+      <translation>この機能バンドルには ADBE ステップがあります。</translation>
+    </message>
+    <message>
+      <source>{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit &gt; Undo takes them back.</source>
+      <translation>{0} 枚の開いている画像には、ADBE で止まる前に実行された機能バンドルのステップが残っています。「編集 &gt; 元に戻す」で取り消せます。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMyImage</name>
@@ -48713,6 +49079,10 @@ RGGB / BGGR / GRBG / GBRG: そのパターンを強制し、各ピクセルを�
       <source>Super resolution</source>
       <translation>超解像</translation>
     </message>
+    <message>
+      <source>Dust and donut removal</source>
+      <translation>ダスト・ドーナツ除去</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -49660,6 +50030,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
       <translation>モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
     </message>
   </context>
   <context>
@@ -62918,6 +63292,46 @@ when it is finished.</source>
       <source>&lt;b&gt;Building…&lt;/b&gt;</source>
       <translation>&lt;b&gt;構築中…&lt;/b&gt;</translation>
     </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Broken plate solution: {0}. Building offers to re-solve it.</source>
+      <translation>プレートソルブ結果が壊れています: {0}。構築時に再ソルブするか確認されます。</translation>
+    </message>
+    <message>
+      <source>⚠ Broken</source>
+      <translation>⚠ 破損</translation>
+    </message>
+    <message>
+      <source>its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame</source>
+      <translation>歪み項によってピクセルが最大 {0:.0f} px (天空上で {1:.0f}′) 移動しており、どのレンズによるフレームの歪みよりもはるかに大きい</translation>
+    </message>
+    <message>
+      <source>its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back</source>
+      <translation>歪み項によってフレームが折り返されています: フレーム内の {1} 点中 {0} 点を逆写像できません</translation>
+    </message>
+    <message>
+      <source>These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:</source>
+      <translation>これらのパネルのプレートソルブ結果は壊れています。「正確」と「高速」のどちらの配置でも、正しい位置に置くことはできません:</translation>
+    </message>
+    <message>
+      <source>Broken Plate Solution</source>
+      <translation>壊れたプレートソルブ結果</translation>
+    </message>
+    <message>
+      <source>Re-solve and Build</source>
+      <translation>再ソルブして構築</translation>
+    </message>
+    <message>
+      <source>Plate-solves those panels again from their own stars, then builds.</source>
+      <translation>それらのパネルを自身の星から再度プレートソルブしてから、構築します。</translation>
+    </message>
+    <message>
+      <source>Not built: a panel's plate solution is broken.</source>
+      <translation>構築されませんでした: パネルのプレートソルブ結果が壊れています。</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -70326,6 +70740,54 @@ Masters and frames dropped on this window, or added with the lights, are sorted 
       <source>Each group needs at least two matching frames (same filter, exposure and size). Click Add Files… or Add Folder…, or drop more frames on this window.</source>
       <translation>各グループには一致するフレーム (同じフィルター、露出、サイズ) が少なくとも 2 枚必要です。「ファイルを追加…」または「フォルダを追加…」をクリックするか、このウィンドウにフレームをさらにドロップしてください。</translation>
     </message>
+    <message>
+      <source>Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.</source>
+      <translation>フレームはフィルター、露出、サイズ、ビニングでグループ化され、各グループが 1 枚の画像になります。各グループの下で、使用するダークとフラットを確認してください。複数の行を選択するには Ctrl+クリックまたは Shift+クリックします。選択範囲を右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
+    <message>
+      <source>Frames with a filter or exposure set by hand: {0}. The files are not changed.</source>
+      <translation>フィルターまたは露出を手動で設定したフレーム: {0}。ファイル自体は変更されません。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file says {0}.</source>
+      <translation>手動で設定済み。ファイルの値は {0} です。</translation>
+    </message>
+    <message>
+      <source>Set by hand; the file gives no exposure.</source>
+      <translation>手動で設定済み。ファイルに露出の記録はありません。</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>フィルターを設定</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>その他…</translation>
+    </message>
+    <message>
+      <source>Set Exposure</source>
+      <translation>露出を設定</translation>
+    </message>
+    <message>
+      <source>Use the File's Filter and Exposure</source>
+      <translation>ファイルのフィルターと露出を使用</translation>
+    </message>
+    <message>
+      <source>Filter for the selected frames:</source>
+      <translation>選択したフレームのフィルター:</translation>
+    </message>
+    <message>
+      <source>Exposure for the selected frames, in seconds:</source>
+      <translation>選択したフレームの露出（秒）:</translation>
+    </message>
+    <message>
+      <source>Ready. Right-click frames to set their filter or exposure by hand.</source>
+      <translation>準備完了。フレームを右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
+    <message>
+      <source>Right-click frames to set their filter or exposure by hand.</source>
+      <translation>フレームを右クリックすると、フィルターや露出を手動で設定できます。</translation>
+    </message>
   </context>
   <context>
     <name>RCAstro</name>
@@ -71652,6 +72114,14 @@ Run the interactive SyQon tool once to install it.</source>
     <message>
       <source>Width of the mirrored border added on each side, in pixels. Larger is slower.</source>
       <translation>各辺に追加する鏡像の境界の幅 (ピクセル)。大きいほど遅くなります。</translation>
+    </message>
+    <message>
+      <source>Use the Cosmic Clarity 5 (AI5) models</source>
+      <translation>Cosmic Clarity 5 (AI5) モデルを使用</translation>
+    </message>
+    <message>
+      <source>Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.</source>
+      <translation>Cosmic Clarity 5 モデルで Dark Star を実行します。このコンピューターに AI5 のライセンスとモデルが必要です。AI5 はタイルサイズを自分で設定するため、「ストライド」は使用されません。</translation>
     </message>
   </context>
   <context>
@@ -76582,6 +77052,262 @@ SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
       <source>Removes every saved solution for this filter and camera combination for good.</source>
       <translation>このフィルターとカメラの組み合わせで保存されたすべての解を、完全に削除します。</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia XP spectra?&lt;/h2&gt;
+&lt;p&gt;
+SASpro&amp;rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about
+155 million stars from G&amp;nbsp;4 to G&amp;nbsp;17. A library installed earlier from DR3
+holds about 34 million, to G&amp;nbsp;15; on a typical wide-field image
+(0.5&amp;ndash;2&amp;deg; FOV) that already yields 200&amp;ndash;600 calibrator stars,
+comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What does Gaia DR4 change?&lt;/h2&gt;
+&lt;p&gt;
+A DR4 library reaches two magnitudes deeper than DR3, with about
+&lt;b&gt;4.5 times as many spectra&lt;/b&gt;. In most fields this means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that reached only Stage 2 with DR3 should reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points is better constrained&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation (still to come) gets enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+
+&lt;h2&gt;SSSC とは？&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) は、SetiAstro の次世代の経験的な色キャリブレーションです。Gaia 宇宙ミッションが内部で使用している測光キャリブレーション パイプライン (Riello et al. 2021) から直接導かれています。Gaia が 10 億個の星を自己キャリブレーションするのと同じ数学的枠組みを、ここではあなたの画像のキャリブレーションに適用します &amp;mdash; 基準として Gaia 自身の XP 恒星スペクトルを使用します。
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+従来のキャリブレーション ツールは入力として&lt;b&gt;センサーの QE カーブ&lt;/b&gt;を必要とします。問題は、公開されている QE カーブの多くが販促資料であることです &amp;mdash; 室温でベアダイ上で測定され、お使いのセンサーロットについて独立に検証された応答ではなく、最良のサンプルを表していることがよくあります。AR コーティング、光学系、大気、電子回路については何も反映していません。適用するカーブが、実際のカメラの特性と一致することはまれです。
+
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC は QE カーブを完全に排除します。&lt;/b&gt;代わりに、Gaia XP 恒星スペクトルをキャリブレーション基準として、画像データから真の実効システムスループット R(&amp;lambda;) を直接求めます。仮定なし。データシートなし。視野内の星から経験的に測定した、あなたの実際のシステムだけを使います。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;仕組み&lt;/h2&gt;
+&lt;p&gt;
+各キャリブレーション星について、Gaia は ~330&amp;ndash;1050&amp;nbsp;nm の連続フラックススペクトルを ~2.5&amp;nbsp;nm の分解能で測定しています。SSSC はこれらのスペクトルをフィルター透過カーブを通して積分し、Gaia の予測とカメラの実測値の差を最もよく説明する R(&amp;lambda;) を求めます。基本式は次のとおりです:
+
+
+
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) は、データシートでは分からないすべてを吸収します: 動作温度での実際のセンサー QE、ミラーとレンズのスループット、AR コーティング、フィールドフラットナー、そして大気減光です。フィルター透過カーブは入力として残ります &amp;mdash; これについてはメーカーが信頼性の高い干渉計測定値を公開しています。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;ブートストラップ ステージ&lt;/h2&gt;
+&lt;p&gt;
+キャリブレーション星が多いほど、解の品質は自動的に向上します。SSSC は視野がサポートする最も高いステージを選択します:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 1 (星 &amp;lt;50 個):&lt;/span&gt;
+      チャネルごとのスカラーゲイン k&lt;sub&gt;R&lt;/sub&gt;、k&lt;sub&gt;G&lt;/sub&gt;、k&lt;sub&gt;B&lt;/sub&gt;。従来のスカラー SPCC と同等です &amp;mdash; チャネルごとに単一のホワイトバランス補正を行います。常にベースラインとして実行されます。
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 2 (星 50&amp;ndash;200 個):&lt;/span&gt;
+      各バンド内の色依存ゲインを、データを最もよく表すものに応じて傾き、アフィン、または二次式でフィットします。各フィルター通過帯域内の主要な波長依存性を捉えます。SASpro の多項式 SPCC フィットに匹敵し、これはほとんどの通常の星野で既に従来のスカラー SPCC の品質を上回っています &amp;mdash; しかも SSSC は QE カーブの仮定を一切使わずにこれを実現します。
+
+
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 3 (星 200 個以上、B&amp;minus;V 範囲 &amp;ge; 1.5):&lt;/span&gt;
+      区分線形の制御点上で、厳密な最小二乗フィットによりチャネルごとに R(&amp;lambda;) の完全な形状を求めます。高温の青い星が各フィルターの青側エッジを、低温の赤い星が赤側エッジを拘束します。各実行の解はセッション履歴に保存され、複数夜のステージ 4 がそれらを統合します。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;ステージ 4 (将来 &amp;mdash; 複数夜):&lt;/span&gt;
+      大気とハードウェアの分離。異なるエアマスで複数夜にわたって撮影することで、R(&amp;lambda;) は安定したハードウェア成分と変動する大気成分に分離されます。収束すると、経験的に測定された QE カーブが恒久的に固定されます &amp;mdash; キャリブレーションはステージ 2 の速度に戻りつつステージ 3 以上の精度を保ち、メーカーの推定値ではなく実際のカーブを使用します。
+
+
+
+      &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia XP スペクトルで現在 SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+SASpro の Gaia DR4 スペクトルライブラリには、G&amp;nbsp;4 から G&amp;nbsp;17 までの約 1 億 5,500 万個の星について、フラックスキャリブレーション済みの XP スペクトルが収録されています。以前に DR3 からインストールしたライブラリは G&amp;nbsp;15 までの約 3,400 万個ですが、一般的な広視野画像 (視野 0.5&amp;ndash;2&amp;deg;) ではそれだけでも 200&amp;ndash;600 個のキャリブレーション星が得られ、ほとんどの視野で余裕をもってステージ 3 の領域に入ります。
+
+
+&lt;/p&gt;
+&lt;p&gt;
+実データでのテストでは、SSSC の星の色は QE カーブを一切使わずに、完全な分光測光標準と 1&amp;ndash;2&amp;nbsp;% 以内で一致します。実行されたすべてのステージの残差 RMS は、毎回の実行で「キャリブレーション品質」ウォーターフォール パネルに表示されます。
+&lt;/p&gt;
+&lt;p class="note"&gt;
+ヒント: 同じ機材で複数の夜に撮影した画像で SSSC を実行してください。各実行の R(&amp;lambda;) はセッション履歴に保存され、複数夜のステージ 4 に備えます。「カメラ&amp;nbsp;/&amp;nbsp;機材」ラベル欄でセンサーごとに履歴が分けられるため、異なる撮影系の間で解が混ざることはありません。
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia DR4 で何が変わるか&lt;/h2&gt;
+&lt;p&gt;
+DR4 ライブラリは DR3 より 2 等級深くまで届き、&lt;b&gt;スペクトルの数は約 4.5 倍&lt;/b&gt;です。ほとんどの視野では、これにより次のようになります:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;DR3 ではステージ 2 までしか到達しなかった視野も、ステージ 3 に到達するはずです&lt;/li&gt;
+  &lt;li&gt;16 個以上の制御点を持つステージ 3 がより強く拘束されます&lt;/li&gt;
+  &lt;li&gt;ステージ 4 の大気分離 (今後実装予定) で、セッションごとに R(&amp;lambda;) のエアマス依存成分を分離できるだけの星が得られます
+      &lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+ステージ 4 の最終目標: 複数夜のデータからハードウェアの R(&amp;lambda;) が収束すると、それはセッションキャッシュに恒久的に保存されます。以降のすべてのキャリブレーション実行では、そのカーブを既知の入力として読み込みます &amp;mdash; ソルバー不要、ステージ 2 の速度で、経験的に正しい精度が得られます。カーブは自己保守もします: ミラーの酸化、センサーの経年劣化、フィルターの変更はすべて R(&amp;lambda;) のドリフトとして現れ、更新のきっかけになります。
+
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;参考文献&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; SSSC が再現しているキャリブレーション パイプライン&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -77409,6 +78135,10 @@ Already existed:
     <message>
       <source>They are in the Scripts menu, under Samples.</source>
       <translation>スクリプトメニューの Samples にあります。</translation>
+    </message>
+    <message>
+      <source>{0}: {1}</source>
+      <translation>{0}: {1}</translation>
     </message>
   </context>
   <context>
@@ -92932,6 +93662,90 @@ V1: Original correction model.</source>
       <translation>V2: 更新された重み、補正品質の向上 (推奨)。
 V1: 元の補正モデル。</translation>
     </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI Model:</source>
+      <translation>AI モデル:</translation>
+    </message>
+    <message>
+      <source>Keep the faint far ends of diffraction spikes as they are</source>
+      <translation>回折光条の淡い先端部分をそのまま保持</translation>
+    </message>
+    <message>
+      <source>Denoise Option:</source>
+      <translation>ノイズ除去オプション:</translation>
+    </message>
+    <message>
+      <source>Fine / Coarse Split (px):</source>
+      <translation>細かい / 粗いの境界 (px):</translation>
+    </message>
+    <message>
+      <source>Also open the dust map as a new image</source>
+      <translation>ダストマップも新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (シャープ化)、denoise (ノイズ除去)、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、または dust (ダスト・ドーナツ除去、Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.</source>
+      <translation>AI4 は無料の Cosmic Clarity です。AI5 は Cosmic Clarity 5 で、ショートカットを実行するコンピューターにそのライセンスとモデルが必要です。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.</source>
+      <translation>Cosmic Clarity 5: 回折光条が暗すぎてシャープ化できない部分では元の幅を保つため、長い光条も先端までまっすぐなままです。</translation>
+    </message>
+    <message>
+      <source>normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.</source>
+      <translation>normal: 通常のノイズ。banding: 行全体または列全体に沿ったバンディングのみ。freq: 細かいノイズと粗いノイズを別々の量で。walking: Walking Noise と通常のノイズ。一度に実行できるオプションは 1 つです。</translation>
+    </message>
+    <message>
+      <source>Fine Luminance (0-1):</source>
+      <translation>細かい輝度ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Luminance (0-1):</source>
+      <translation>粗い輝度ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Fine Color (0-1):</source>
+      <translation>細かいカラーノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Color (0-1):</source>
+      <translation>粗いカラーノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>Coarse Only Below SNR (0 = everywhere):</source>
+      <translation>粗いノイズ除去の SNR 上限 (0 = 全域):</translation>
+    </message>
+    <message>
+      <source>Dust Strength (0-2):</source>
+      <translation>ダスト強度 (0-2):</translation>
+    </message>
+    <message>
+      <source>How much of the dust that was found is corrected: 1 = all of it.</source>
+      <translation>検出されたダストをどれだけ補正するか: 1 = すべて。</translation>
+    </message>
+    <message>
+      <source>Dust Correction:</source>
+      <translation>ダスト補正:</translation>
+    </message>
+    <message>
+      <source>divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.</source>
+      <translation>divide: 検出結果から作ったダストフラットで、本物のフラットと同じように画像を除算します。subtract: 失われた光を滑らかな量として足し戻します。</translation>
+    </message>
+    <message>
+      <source>Super-Res Grain (0-1):</source>
+      <translation>超解像の粒状ノイズ (0-1):</translation>
+    </message>
+    <message>
+      <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
+      <translation>拡大した画像に加える、画像自体のノイズに合わせた新しい細かい粒状ノイズ: 0 = なし、1 = このスケールで撮影した画像と同程度。加えられるもので、復元されるものではありません。</translation>
+    </message>
   </context>
   <context>
     <name>_CropPresetDialog</name>
@@ -104589,6 +105403,18 @@ Mark a halo, let the radial profile settle, and move the midtones slider.</sourc
       <source>from {0:.1f}x the background</source>
       <translation>背景の {0:.1f} 倍から</translation>
     </message>
+    <message>
+      <source>No halo is marked.</source>
+      <translation>ハローがマークされていません。</translation>
+    </message>
+    <message>
+      <source>Could not measure the radial profile: {0}</source>
+      <translation>ラジアルプロファイルを測定できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>The profile mask needs a measured profile and a midtones balance other than 0.5.</source>
+      <translation>プロファイルマスクには、測定済みのプロファイルと 0.5 以外の中間調バランスが必要です。</translation>
+    </message>
   </context>
   <context>
     <name>ImageCompareWindow</name>
@@ -104997,6 +105823,294 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>; </source>
       <translation>；</translation>
+    </message>
+  </context>
+  <context>
+    <name>ExclusionAreaPrompt</name>
+    <message>
+      <source>ADBE Exclusion Areas: {0} ({1} of {2})</source>
+      <translation>ADBE 除外領域: {0} ({1} / {2})</translation>
+    </message>
+    <message>
+      <source>Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.</source>
+      <translation>銀河や星雲の周りを左ドラッグで囲むと、ADBE はそこからサンプルを取りません。領域を右クリックすると削除されます。ホイールでズーム、中ボタンドラッグまたは Ctrl+ドラッグでパン。</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>自動ストレッチ</translation>
+    </message>
+    <message>
+      <source>Display only; ADBE runs on the image as it is.</source>
+      <translation>表示のみです。ADBE は画像をそのまま処理します。</translation>
+    </message>
+    <message>
+      <source>Undo Last Area</source>
+      <translation>最後の領域を元に戻す</translation>
+    </message>
+    <message>
+      <source>Clear Areas</source>
+      <translation>領域をクリア</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>全体表示</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stops the run here. Images already done keep their ADBE; the rest are left untouched.</source>
+      <translation>ここで処理を止めます。処理済みの画像には ADBE が適用されたまま、残りは変更されません。</translation>
+    </message>
+    <message>
+      <source>Skip This Image</source>
+      <translation>この画像をスキップ</translation>
+    </message>
+    <message>
+      <source>Leaves this image unchanged and goes to the next one.</source>
+      <translation>この画像を変更せずに次へ進みます。</translation>
+    </message>
+    <message>
+      <source>Run All Remaining</source>
+      <translation>残りをすべて実行</translation>
+    </message>
+    <message>
+      <source>Runs this image and every remaining image of the same size with these areas, without stopping again.</source>
+      <translation>この画像と、同じサイズの残りの画像すべてをこれらの領域で処理し、以後は止まりません。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Runs ADBE on this image with these areas. With no areas it samples the whole frame.</source>
+      <translation>この画像にこれらの領域で ADBE を実行します。領域がなければフレーム全体からサンプルを取ります。</translation>
+    </message>
+    <message>
+      <source>The {0} area(s) from the previous image are drawn here. Change them, or press Run.</source>
+      <translation>前の画像の {0} 個の領域がここに描かれています。変更するか、[実行] を押してください。</translation>
+    </message>
+    <message>
+      <source>{0} area(s)</source>
+      <translation>{0} 個の領域</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}. The steps before it have already run on this image.</source>
+      <translation>機能バンドルのステップ {0} / {1}。これより前のステップはこの画像にすでに実行されています。</translation>
+    </message>
+    <message>
+      <source>Function Bundle step {0} of {1}.</source>
+      <translation>機能バンドルのステップ {0} / {1}。</translation>
+    </message>
+    <message>
+      <source>Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.</source>
+      <translation>この画像ではこれ以上ステップを実行せず、次へ進みます。ファイルは変更されません。開いている画像には、すでに実行されたステップが残ります。</translation>
+    </message>
+  </context>
+  <context>
+    <name>_SyncWorker</name>
+    <message>
+      <source>The AI5 models could not be downloaded.</source>
+      <translation>AI5 モデルをダウンロードできませんでした。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AI5LicenceDialog</name>
+    <message>
+      <source>Cosmic Clarity AI5</source>
+      <translation>Cosmic Clarity AI5</translation>
+    </message>
+    <message>
+      <source>Paste your licence key here. It starts with SASPRO-AI5</source>
+      <translation>ここにライセンスキーを貼り付けてください。SASPRO-AI5 で始まります</translation>
+    </message>
+    <message>
+      <source>Paste</source>
+      <translation>貼り付け</translation>
+    </message>
+    <message>
+      <source>Paste the key you copied on the member page.</source>
+      <translation>会員ページでコピーしたキーを貼り付けます。</translation>
+    </message>
+    <message>
+      <source>Open Key File…</source>
+      <translation>キーファイルを開く…</translation>
+    </message>
+    <message>
+      <source>Use the key file saved from the member page.</source>
+      <translation>会員ページから保存したキーファイルを使用します。</translation>
+    </message>
+    <message>
+      <source>Unlock AI5</source>
+      <translation>AI5 のロックを解除</translation>
+    </message>
+    <message>
+      <source>The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.</source>
+      <translation>キーはこのコンピューター上で確認されます。あなた自身、キー、画像に関する情報がどこかへ送信されることはありません。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is used under its &lt;a href="{url}"&gt;licence terms&lt;/a&gt;: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.</source>
+      <translation>Cosmic Clarity 5 は&lt;a href="{url}"&gt;ライセンス条項&lt;/a&gt;に基づいて使用されます: キーはあなた個人のものであり、モデルをコピー、共有したり、他の AI モデルの学習に使用したりすることはできません。</translation>
+    </message>
+    <message>
+      <source>Get a Licence…</source>
+      <translation>ライセンスを入手…</translation>
+    </message>
+    <message>
+      <source>Opens the Cosmic Clarity AI5 page in your browser.</source>
+      <translation>ブラウザーで Cosmic Clarity AI5 のページを開きます。</translation>
+    </message>
+    <message>
+      <source>Remove Licence…</source>
+      <translation>ライセンスを削除…</translation>
+    </message>
+    <message>
+      <source>Forget the licence key on this computer. The downloaded models stay.</source>
+      <translation>このコンピューターに保存されたライセンスキーを消去します。ダウンロード済みのモデルは残ります。</translation>
+    </message>
+    <message>
+      <source>Download the AI5 Models</source>
+      <translation>AI5 モデルをダウンロード</translation>
+    </message>
+    <message>
+      <source>Check for New Models</source>
+      <translation>新しいモデルを確認</translation>
+    </message>
+    <message>
+      <source>Looks for a newer release of the AI5 models and downloads what changed.</source>
+      <translation>AI5 モデルの新しいリリースを探し、変更された部分をダウンロードします。</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}</source>
+      <translation>ライセンス所有者: {0}</translation>
+    </message>
+    <message>
+      <source>Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.</source>
+      <translation>AI5 モデルをダウンロードしています。停止したりこのウィンドウを閉じたりしても、ダウンロード済みの部分は保持され、次回のダウンロードはそこから続行されます。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is unlocked and ready to use.</source>
+      <translation>Cosmic Clarity AI5 のロックが解除され、使用できる状態です。</translation>
+    </message>
+    <message>
+      <source>Your key is good. The AI5 models still need to be downloaded.</source>
+      <translation>キーは有効です。AI5 モデルのダウンロードがまだ必要です。</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity AI5 is locked</source>
+      <translation>Cosmic Clarity AI5 はロックされています</translation>
+    </message>
+    <message>
+      <source>Copy your licence key on the AI5 member page at setiastro.com, then paste it below.</source>
+      <translation>setiastro.com の AI5 会員ページでライセンスキーをコピーし、下に貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>The clipboard is empty. Press Copy key on the member page first.</source>
+      <translation>クリップボードが空です。先に会員ページで「Copy key」を押してください。</translation>
+    </message>
+    <message>
+      <source>Licence Key File</source>
+      <translation>ライセンスキーファイル</translation>
+    </message>
+    <message>
+      <source>Text files (*.txt *.key);;All files (*)</source>
+      <translation>テキストファイル (*.txt *.key);;すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>That file could not be read: {0}</source>
+      <translation>そのファイルを読み込めませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Remove Licence</source>
+      <translation>ライセンスを削除</translation>
+    </message>
+    <message>
+      <source>Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.</source>
+      <translation>このコンピューターから AI5 のライセンスキーを削除しますか？キーを再入力するまで、このコンピューターでは Cosmic Clarity AI5 がロックされます。同じキーは会員ページからいつでも再取得できます。</translation>
+    </message>
+    <message>
+      <source>The downloaded AI5 models stay on this computer.</source>
+      <translation>ダウンロード済みの AI5 モデルはこのコンピューターに残ります。</translation>
+    </message>
+    <message>
+      <source>Checking for the AI5 models…</source>
+      <translation>AI5 モデルを確認しています…</translation>
+    </message>
+    <message>
+      <source>{0}: {1} of {2} MB</source>
+      <translation>{0}: {1} / {2} MB</translation>
+    </message>
+    <message>
+      <source>The AI5 models are downloaded ({0} MB).</source>
+      <translation>AI5 モデルをダウンロードしました ({0} MB)。</translation>
+    </message>
+    <message>
+      <source>You have the newest AI5 models.</source>
+      <translation>AI5 モデルは最新です。</translation>
+    </message>
+    <message>
+      <source>Download stopped. What arrived so far is kept; the next download carries on from there.</source>
+      <translation>ダウンロードを停止しました。ここまでにダウンロードした部分は保持され、次回のダウンロードはそこから続行されます。</translation>
+    </message>
+    <message>
+      <source>AI5 Download Failed</source>
+      <translation>AI5 のダウンロードに失敗しました</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>再試行</translation>
+    </message>
+    <message>
+      <source>Carries on from what has already arrived.</source>
+      <translation>ダウンロード済みの部分から続行します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>AiModelPicker</name>
+    <message>
+      <source>AI4</source>
+      <translation>AI4</translation>
+    </message>
+    <message>
+      <source>AI5 (Cosmic Clarity 5)</source>
+      <translation>AI5 (Cosmic Clarity 5)</translation>
+    </message>
+    <message>
+      <source>AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.</source>
+      <translation>AI4: 無料の Cosmic Clarity モデル。AI5: 次世代の Cosmic Clarity 5。setiastro.com のライセンスキーでロックを解除します。どちらもインストールされたままなので、実行ごとに選べます。</translation>
+    </message>
+    <message>
+      <source>Enter licence key…</source>
+      <translation>ライセンスキーを入力…</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.</source>
+      <translation>このコンピューターでは Cosmic Clarity 5 がロックされています。ロックを解除するには、setiastro.com の会員ページにあるライセンスキーを貼り付けてください。</translation>
+    </message>
+    <message>
+      <source>Download AI5 models…</source>
+      <translation>AI5 モデルをダウンロード…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. The AI5 models still need to be downloaded.</source>
+      <translation>ライセンス所有者: {0}。AI5 モデルのダウンロードがまだ必要です。</translation>
+    </message>
+    <message>
+      <source>AI5 licence…</source>
+      <translation>AI5 ライセンス…</translation>
+    </message>
+    <message>
+      <source>Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.</source>
+      <translation>ライセンス所有者: {0}。ライセンスウィンドウを開きます。そこで新しい AI5 モデルの確認もできます。</translation>
     </message>
   </context>
 </TS>

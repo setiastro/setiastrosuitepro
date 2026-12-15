@@ -27058,3 +27058,327 @@ _ADDITIONS_2026_12_14_CLIPBOARD = {
 for _ctx, _msgs in _ADDITIONS_2026_12_14_CLIPBOARD.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-14: ADBE dropped on a View Bundle stops before each image for exclusion areas.
+_ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS = {
+    'ExclusionAreaPrompt': {
+        'ADBE Exclusion Areas: {0} ({1} of {2})': 'مناطق استبعاد ADBE: {0} ({1} من {2})',
+        "Left-drag around a galaxy or nebula so ADBE doesn't sample there. Right-click an area to remove it. Scroll to zoom; middle-drag or Ctrl+drag to pan.": 'اسحب بالزر الأيسر حول مجرة أو سديم كي لا يأخذ ADBE عينات من هناك. انقر بالزر الأيمن على منطقة لإزالتها. استخدم العجلة للتكبير، والسحب بالزر الأوسط أو Ctrl+السحب للتحريك.',
+        'Autostretch': 'تمدد تلقائي',
+        'Display only; ADBE runs on the image as it is.': 'للعرض فقط؛ يعمل ADBE على الصورة كما هي.',
+        'Undo Last Area': 'تراجع عن آخر منطقة',
+        'Clear Areas': 'مسح المناطق',
+        'Fit': 'ملاءمة',
+        'Stop': 'إيقاف',
+        'Stops the run here. Images already done keep their ADBE; the rest are left untouched.': 'يوقف التشغيل هنا. تحتفظ الصور التي انتهت بنتيجة ADBE؛ ويبقى الباقي دون تغيير.',
+        'Skip This Image': 'تخطي هذه الصورة',
+        'Leaves this image unchanged and goes to the next one.': 'يترك هذه الصورة دون تغيير وينتقل إلى التالية.',
+        'Run All Remaining': 'تشغيل كل المتبقي',
+        'Runs this image and every remaining image of the same size with these areas, without stopping again.': 'يعالج هذه الصورة وكل الصور المتبقية بالحجم نفسه بهذه المناطق، دون التوقف مرة أخرى.',
+        'Run': 'تشغيل',
+        'Runs ADBE on this image with these areas. With no areas it samples the whole frame.': 'يشغّل ADBE على هذه الصورة بهذه المناطق. من دون مناطق يأخذ العينات من الإطار كله.',
+        'The {0} area(s) from the previous image are drawn here. Change them, or press Run.': 'المناطق ({0}) من الصورة السابقة مرسومة هنا. غيّرها أو اضغط تشغيل.',
+        '{0} area(s)': 'المناطق: {0}',
+    },
+    'ViewBundleDialog': {
+        'ADBE on a Bundle': 'ADBE على حزمة',
+        "ADBE can stop before each image so you can draw exclusion areas around a galaxy or nebula, where it then won't sample. Areas drawn on one image are offered again on the next image of the same size.": 'يمكن أن يتوقف ADBE قبل كل صورة لترسم مناطق استبعاد حول مجرة أو سديم، فلا يأخذ منها عينات. تُعرض المناطق المرسومة على صورة مرة أخرى على الصورة التالية ذات الحجم نفسه.',
+        'Draw Areas on Each Image': 'رسم مناطق على كل صورة',
+        'Shows each image before ADBE runs on it.': 'يعرض كل صورة قبل أن يعمل ADBE عليها.',
+        'Run Without Stopping': 'تشغيل دون توقف',
+        'Runs on every image with no exclusion areas.': 'يعمل على كل الصور دون مناطق استبعاد.',
+        'waiting for exclusion areas…': 'بانتظار مناطق الاستبعاد…',
+        'Skipped {0} image(s); they were left unchanged.': 'تم تخطي {0} صورة؛ بقيت دون تغيير.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_ABE_BUNDLE_AREAS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - right-click the frame list to set the selected frames' filter or exposure by hand.
+_ADDITIONS_2026_12_14_QS_FILTER_BY_HAND = {
+    'QuickStackDialog': {
+        'Frames are grouped by filter, exposure, size and binning; each group becomes one image. Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select several rows. Right-click the selection to set its filter or exposure by hand.': 'تُجمَّع الإطارات حسب المرشح والتعرض والحجم والتجميع؛ وتصبح كل مجموعة صورة واحدة. تحت كل مجموعة، حدد Dark وFlat اللذين ستستخدمهما. استخدم Ctrl+نقر أو Shift+نقر لتحديد عدة صفوف. انقر بزر الماوس الأيمن على التحديد لتعيين مرشحه أو تعرضه يدويًا.',
+        'Frames with a filter or exposure set by hand: {0}. The files are not changed.': 'إطارات عُيِّن مرشحها أو تعرضها يدويًا: {0}. لا تُعدَّل الملفات.',
+        'Set by hand; the file says {0}.': 'عُيِّن يدويًا؛ يذكر الملف {0}.',
+        'Set by hand; the file gives no exposure.': 'عُيِّن يدويًا؛ لا يذكر الملف أي تعرض.',
+        'Set Filter': 'تعيين المرشح',
+        'Other…': 'أخرى…',
+        'Set Exposure': 'تعيين التعرض',
+        "Use the File's Filter and Exposure": 'استخدام مرشح الملف وتعرضه',
+        'Filter for the selected frames:': 'المرشح للإطارات المحددة:',
+        'Exposure for the selected frames, in seconds:': 'التعرض للإطارات المحددة، بالثواني:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_FILTER_BY_HAND.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the Ready line points at the right-click menu.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT = {
+    'QuickStackDialog': {
+        'Ready. Right-click frames to set their filter or exposure by hand.': 'جاهز. انقر بزر الماوس الأيمن على الإطارات لتعيين مرشحها أو تعرضها يدويًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Quick Stack - the scan message points at the right-click menu too.
+_ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN = {
+    'QuickStackDialog': {
+        'Right-click frames to set their filter or exposure by hand.': 'انقر بزر الماوس الأيمن على الإطارات لتعيين مرشحها أو تعرضها يدويًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_QS_RIGHT_CLICK_HINT_SCAN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: a Function Bundle's ADBE step stops on each image of a View Bundle for exclusion areas.
+_ADDITIONS_2026_12_14_FB_ABE_STOPS = {
+    'ExclusionAreaPrompt': {
+        'Function Bundle step {0} of {1}. The steps before it have already run on this image.': 'حزمة وظائف، الخطوة {0} من {1}. الخطوات التي قبلها نُفذت بالفعل على هذه الصورة.',
+        'Function Bundle step {0} of {1}.': 'حزمة وظائف، الخطوة {0} من {1}.',
+        'Runs no more steps on this image and goes to the next one. A file is left unchanged; an open image keeps the steps that already ran.': 'لا ينفذ خطوات أخرى على هذه الصورة وينتقل إلى التالية. يبقى الملف دون تغيير؛ وتحتفظ الصورة المفتوحة بالخطوات التي نُفذت.',
+    },
+    'ViewBundleDialog': {
+        'This Function Bundle has an ADBE step.': 'تحتوي حزمة الوظائف هذه على خطوة ADBE.',
+        '{0} open image(s) keep the Function Bundle steps that ran before its ADBE stop; Edit > Undo takes them back.': 'تحتفظ الصور المفتوحة ({0}) بخطوات حزمة الوظائف التي نُفذت قبل توقف ADBE؛ يتراجع عنها تحرير > تراجع.',
+    },
+    'FunctionBundleDialog': {
+        'Applied to {0} open view(s).': 'تم التطبيق على {0} عرض مفتوح.',
+        'Stopped at the ADBE step; the remaining images were left untouched.': 'توقف عند خطوة ADBE؛ بقيت الصور المتبقية دون تغيير.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_FB_ABE_STOPS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Crop dialog shows the margins live (fields follow the box, numbers on the image).
+_ADDITIONS_2026_12_14_CROP_LIVE_MARGINS = {
+    'CropDialogPro': {
+        'Margins': 'الهوامش',
+        'Show the size of each margin on the image while you draw or drag the crop box. Amber means a corner of a rotated box is off the image by that much; that part of the crop comes out black.': 'يعرض حجم كل هامش على الصورة أثناء رسم مربع القص أو سحبه. اللون الكهرماني يعني أن زاوية مربع مُدار تقع خارج الصورة بهذا المقدار؛ ويظهر ذلك الجزء من القص أسود.',
+        'Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).': 'البكسلات المراد قصها من هذه الحافة للصورة. تتبع الحقول مربع القص أثناء رسمه أو سحبه (للمربع المُدار: المستطيل المحيط به دون دوران). كتابة هامش تعيد رسم مربع القص موازيًا للصورة (دون دوران).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_CROP_LIVE_MARGINS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: translation sync: Cosmic Clarity 5 (AI5 licence window, AI Model choice, AI5 Denoise options, Super Resolution grain, Dust and Donut Remover) in Cosmic Clarity / its shortcut editor / Remove Stars; Blemish Blaster halo-not-blasted prompt; Continuum Subtraction starless check; Mosaic Master broken plate solutions; ScriptManager skip line; updated SSSC help page (Gaia DR4).
+_ADDITIONS_2026_12_14_I18N_SYNC = {
+    '_SyncWorker': {
+        'The AI5 models could not be downloaded.': 'تعذّر تنزيل نماذج AI5.',
+    },
+    'AI5LicenceDialog': {
+        'Cosmic Clarity AI5': 'Cosmic Clarity AI5',
+        'Paste your licence key here. It starts with SASPRO-AI5': 'الصق مفتاح الترخيص هنا. يبدأ بـ SASPRO-AI5',
+        'Paste': 'لصق',
+        'Paste the key you copied on the member page.': 'الصق المفتاح الذي نسخته من صفحة الأعضاء.',
+        'Open Key File…': 'فتح ملف المفتاح…',
+        'Use the key file saved from the member page.': 'استخدام ملف المفتاح المحفوظ من صفحة الأعضاء.',
+        'Unlock AI5': 'إلغاء قفل AI5',
+        'The key is checked on this computer. Nothing about you, your key or your images is sent anywhere.': 'يُتحقق من المفتاح على هذا الحاسوب. لا يُرسَل أي شيء عنك أو عن مفتاحك أو عن صورك إلى أي مكان.',
+        'Cosmic Clarity 5 is used under its <a href="{url}">licence terms</a>: the key is yours alone, and the models may not be copied, shared, or used to train other AI models.': 'يُستخدم Cosmic Clarity 5 وفق <a href="{url}">شروط ترخيصه</a>: المفتاح لك وحدك، ولا يجوز نسخ النماذج أو مشاركتها أو استخدامها لتدريب نماذج ذكاء اصطناعي أخرى.',
+        'Get a Licence…': 'الحصول على ترخيص…',
+        'Opens the Cosmic Clarity AI5 page in your browser.': 'يفتح صفحة Cosmic Clarity AI5 في متصفحك.',
+        'Remove Licence…': 'إزالة الترخيص…',
+        'Forget the licence key on this computer. The downloaded models stay.': 'نسيان مفتاح الترخيص على هذا الحاسوب. تبقى النماذج المنزّلة.',
+        'Download the AI5 Models': 'تنزيل نماذج AI5',
+        'Check for New Models': 'التحقق من وجود نماذج جديدة',
+        'Looks for a newer release of the AI5 models and downloads what changed.': 'يبحث عن إصدار أحدث من نماذج AI5 ويُنزّل ما تغيّر.',
+        'Stop': 'إيقاف',
+        'Close': 'إغلاق',
+        'Licensed to {0}': 'صاحب الترخيص: {0}',
+        'Downloading the AI5 models. If you stop or close this window, what has arrived is kept and the next download carries on from there.': 'جارٍ تنزيل نماذج AI5. إذا أوقفت التنزيل أو أغلقت هذه النافذة، يُحتفظ بما وصل، ويُكمل التنزيل التالي من حيث توقف.',
+        'Cosmic Clarity AI5 is unlocked and ready to use.': 'تم إلغاء قفل Cosmic Clarity AI5 وهو جاهز للاستخدام.',
+        'Your key is good. The AI5 models still need to be downloaded.': 'مفتاحك صالح. لا تزال نماذج AI5 بحاجة إلى التنزيل.',
+        'Cosmic Clarity AI5 is locked': 'Cosmic Clarity AI5 مقفل',
+        'Copy your licence key on the AI5 member page at setiastro.com, then paste it below.': 'انسخ مفتاح الترخيص من صفحة أعضاء AI5 على setiastro.com، ثم الصقه أدناه.',
+        'The clipboard is empty. Press Copy key on the member page first.': 'الحافظة فارغة. اضغط «Copy key» في صفحة الأعضاء أولًا.',
+        'Licence Key File': 'ملف مفتاح الترخيص',
+        'Text files (*.txt *.key);;All files (*)': 'ملفات نصية (*.txt *.key);;كل الملفات (*)',
+        'That file could not be read: {0}': 'تعذّرت قراءة ذلك الملف: {0}',
+        'Remove Licence': 'إزالة الترخيص',
+        'Remove the AI5 licence key from this computer? Cosmic Clarity AI5 will be locked here until you enter the key again. You can get the same key again on the member page at any time.': 'هل تريد إزالة مفتاح ترخيص AI5 من هذا الحاسوب؟ سيبقى Cosmic Clarity AI5 مقفلًا هنا حتى تُدخل المفتاح مرة أخرى. يمكنك الحصول على المفتاح نفسه مجددًا من صفحة الأعضاء في أي وقت.',
+        'The downloaded AI5 models stay on this computer.': 'تبقى نماذج AI5 المنزّلة على هذا الحاسوب.',
+        'Checking for the AI5 models…': 'جارٍ التحقق من نماذج AI5…',
+        '{0}: {1} of {2} MB': '{0}: {1} من {2} MB',
+        'The AI5 models are downloaded ({0} MB).': 'تم تنزيل نماذج AI5 ({0} MB).',
+        'You have the newest AI5 models.': 'لديك أحدث نماذج AI5.',
+        'Download stopped. What arrived so far is kept; the next download carries on from there.': 'توقف التنزيل. يُحتفظ بما وصل حتى الآن؛ ويُكمل التنزيل التالي من حيث توقف.',
+        'AI5 Download Failed': 'فشل تنزيل AI5',
+        'Try Again': 'إعادة المحاولة',
+        'Carries on from what has already arrived.': 'يُكمل مما وصل بالفعل.',
+    },
+    'MosaicMasterDialog': {
+        'Stop': 'إيقاف',
+        'Broken plate solution: {0}. Building offers to re-solve it.': 'حل لوحة معطوب: {0}. سيُعرض عليك إعادة حله عند البناء.',
+        '⚠ Broken': '⚠ معطوب',
+        'its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the sky), far more than any lens bends a frame': 'حدود التشوه فيه تُزيح البكسلات حتى {0:.0f} px ({1:.0f}′ على السماء)، وهذا أكثر بكثير من أي انحناء تُحدثه عدسة في الإطار',
+        "its distortion terms fold the frame: {0} of {1} points inside it can't be mapped back": 'حدود التشوه فيه تطوي الإطار: لا يمكن إرجاع {0} من أصل {1} من النقاط داخله',
+        'These panels carry a broken plate solution. Neither Exact nor Fast placement can put them in the right place:': 'تحمل هذه الألواح حل لوحة معطوبًا. لا يستطيع وضع «دقيق» ولا «سريع» وضعها في المكان الصحيح:',
+        'Broken Plate Solution': 'حل لوحة معطوب',
+        'Re-solve and Build': 'إعادة الحل والبناء',
+        'Plate-solves those panels again from their own stars, then builds.': 'يعيد حل لوحة تلك الألواح من نجومها الخاصة، ثم يبني.',
+        "Not built: a panel's plate solution is broken.": 'لم يتم البناء: حل لوحة أحد الألواح معطوب.',
+    },
+    'AiModelPicker': {
+        'AI4': 'AI4',
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI4: the free Cosmic Clarity models. AI5: Cosmic Clarity 5, the next generation, unlocked with a licence key from setiastro.com. Both stay installed; choose per run.': 'AI4: نماذج Cosmic Clarity المجانية. AI5: Cosmic Clarity 5، الجيل التالي، يُفتح قفله بمفتاح ترخيص من setiastro.com. يبقى كلاهما مثبتًا؛ اختر في كل تشغيل.',
+        'Enter licence key…': 'إدخال مفتاح الترخيص…',
+        'Cosmic Clarity 5 is locked on this computer. Paste the licence key from your member page at setiastro.com to unlock it.': 'Cosmic Clarity 5 مقفل على هذا الحاسوب. الصق مفتاح الترخيص من صفحة الأعضاء الخاصة بك على setiastro.com لإلغاء قفله.',
+        'Download AI5 models…': 'تنزيل نماذج AI5…',
+        'Licensed to {0}. The AI5 models still need to be downloaded.': 'صاحب الترخيص: {0}. لا تزال نماذج AI5 بحاجة إلى التنزيل.',
+        'AI5 licence…': 'ترخيص AI5…',
+        'Licensed to {0}. Opens the licence window, where you can also check for new AI5 models.': 'صاحب الترخيص: {0}. يفتح نافذة الترخيص، حيث يمكنك أيضًا التحقق من وجود نماذج AI5 جديدة.',
+    },
+    '_CosmicClarityPresetDialog': {
+        'AI5 (Cosmic Clarity 5)': 'AI5 (Cosmic Clarity 5)',
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+        'Keep the faint far ends of diffraction spikes as they are': 'إبقاء الأطراف البعيدة الخافتة لأشعة الحيود كما هي',
+        'Denoise Option:': 'خيار إزالة الضوضاء:',
+        'Fine / Coarse Split (px):': 'الحد بين الدقيق والخشن (px):',
+        'Also open the dust map as a new image': 'فتح خريطة الغبار أيضًا كصورة جديدة',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen (توضيح)، أو denoise (إزالة الضوضاء)، أو both (توضيح ثم إزالة الضوضاء)، أو superres (دقة فائقة: تكبير من 2x إلى 4x)، أو dust (مزيل الغبار والحلقات، Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+        'AI4 is the free Cosmic Clarity. AI5 is Cosmic Clarity 5; it needs its licence and models on the computer the shortcut runs on.': 'AI4 هو Cosmic Clarity المجاني. AI5 هو Cosmic Clarity 5؛ ويحتاج إلى ترخيصه ونماذجه على الحاسوب الذي يعمل عليه الاختصار.',
+        'Cosmic Clarity 5: where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips.': 'Cosmic Clarity 5: حيث يكون شعاع الحيود أخفت من أن يُوضَّح، يحتفظ بعرضه الأصلي، فتبقى الأشعة الطويلة مستقيمة حتى أطرافها.',
+        'normal: ordinary noise. banding: only banding along whole rows or columns. freq: fine and coarse noise by separate amounts. walking: walking noise, and ordinary noise too. One option runs at a time.': 'normal: الضوضاء العادية. banding: الأشرطة الممتدة على صفوف أو أعمدة كاملة فقط. freq: الضوضاء الدقيقة والخشنة بمقادير منفصلة. walking: Walking Noise، والضوضاء العادية أيضًا. يعمل خيار واحد في كل مرة.',
+        'Fine Luminance (0-1):': 'النصوع الدقيق (0-1):',
+        'Coarse Luminance (0-1):': 'النصوع الخشن (0-1):',
+        'Fine Color (0-1):': 'اللون الدقيق (0-1):',
+        'Coarse Color (0-1):': 'اللون الخشن (0-1):',
+        'Coarse Only Below SNR (0 = everywhere):': 'الضوضاء الخشنة فقط تحت SNR (0 = في كل مكان):',
+        'Dust Strength (0-2):': 'قوة إزالة الغبار (0-2):',
+        'How much of the dust that was found is corrected: 1 = all of it.': 'مقدار ما يُصحَّح من الغبار المكتشف: 1 = كله.',
+        'Dust Correction:': 'تصحيح الغبار:',
+        'divide: the image is divided by a dust flat made from what was found, as a real flat does. subtract: the missing light is added back as a smooth amount.': 'divide: تُقسم الصورة على Flat للغبار مصنوع مما اكتُشف، كما يفعل Flat حقيقي. subtract: يُعاد الضوء المفقود كمقدار ناعم.',
+        'Super-Res Grain (0-1):': 'حبيبات الدقة الفائقة (0-1):',
+        "New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.": 'حبيبات دقيقة جديدة للصورة المكبّرة، مطابقة لضوضاء الصورة نفسها: 0 = لا شيء، 1 = بقدر ما تحتويه صورة مُلتقطة بهذا المقياس. وهي مضافة، وليست مستعادة.',
+    },
+    'BlemishBlasterDialogPro': {
+        'Write the edited image back to its image window as one undoable step, then close. Close without applying discards the edits.\n\nHalo Blaster: Live preview only overlays the correction — use ⚡ Blast Halo first (or choose Blast & Apply when prompted).': 'كتابة الصورة المعدّلة إلى نافذة صورتها كخطوة واحدة قابلة للتراجع، ثم الإغلاق. الإغلاق دون تطبيق يتجاهل التعديلات.\n\nHalo Blaster: «معاينة حية» تعرض التصحيح فوق الصورة فقط — استخدم «⚡ إزالة الهالة» أولًا (أو اختر «إزالة وتطبيق» عند السؤال).',
+        'A halo blast is still running. Wait for it to finish, then Apply.': 'لا تزال إزالة الهالة قيد التشغيل. انتظر حتى تنتهي، ثم طبّق.',
+        'Halo not blasted': 'لم تتم إزالة الهالة',
+        'A halo is marked but has not been blasted into the working image.': 'هناك هالة محددة لكن لم تتم إزالتها من صورة العمل.',
+        'Live preview only overlays the correction. ⚡ Blast Halo writes it into the image; Apply to Document then saves that image back.\n\nBlast & Apply does both. Apply without blasting keeps the working image as it is (the halo stays).': '«معاينة حية» تعرض التصحيح فوق الصورة فقط. «⚡ إزالة الهالة» تكتبه في الصورة؛ ثم يحفظ «تطبيق على المستند» تلك الصورة في نافذتها.\n\n«إزالة وتطبيق» يقوم بالأمرين. «تطبيق دون إزالة الهالة» يُبقي صورة العمل كما هي (تبقى الهالة).',
+        'Blast && Apply': 'إزالة وتطبيق',
+        'Apply without blasting': 'تطبيق دون إزالة الهالة',
+        'Failed to blast the halo:\n{0}': 'فشلت إزالة الهالة:\n{0}',
+    },
+    'ContinuumSubtractTab': {
+        'NB image': 'صورة NB',
+        'Continuum image': 'صورة الاستمرارية',
+        'blue Continuum image': 'صورة الاستمرارية الزرقاء',
+        'it looks stretched': 'تبدو ممددة',
+        'the starry image looks stretched': 'الصورة ذات النجوم تبدو ممددة',
+        '{0:.1f}× brighter': 'أسطع بمقدار {0:.1f}×',
+        '{0:.1f}× fainter': 'أخفت بمقدار {0:.1f}×',
+        'not on the same scale': 'ليست على المقياس نفسه',
+        '{0}, starless {1}: background {2:.4g}, starry {3:.4g} ({4})': '{0}، {1} بدون نجوم: الخلفية {2:.4g}، ذات النجوم {3:.4g} ({4})',
+        "Starless Images Don't Match": 'الصور بدون نجوم لا تطابق صورها ذات النجوم',
+        "Each starless image is subtracted with its starry image's calibration, so it has to be the starry image with the stars removed, on the same scale. These are not:": 'تُطرح كل صورة بدون نجوم بمعايرة صورتها ذات النجوم، لذا يجب أن تكون هي الصورة ذات النجوم نفسها بعد إزالة النجوم منها، وعلى المقياس نفسه. وهذه ليست كذلك:',
+        'As they are, those starless results would come out black or wrong. Remove the stars from the linear image with a tool that keeps it linear, then load it again.': 'على حالها هذه، ستخرج تلك النتائج بدون نجوم سوداء أو خاطئة. أزل النجوم من الصورة الخطية بأداة تُبقيها خطية، ثم حمّلها مرة أخرى.',
+        'Run Without the Starless Images': 'التشغيل مع استبعاد الصور بدون نجوم',
+        'Makes the starry results as usual and skips the starless ones.': 'يُنتج النتائج ذات النجوم كالمعتاد ويتخطى النتائج بدون نجوم.',
+        'Run Anyway': 'التشغيل على أي حال',
+        'Uses the starless images as they are; their results will not be right.': 'يستخدم الصور بدون نجوم كما هي؛ ولن تكون نتائجها صحيحة.',
+    },
+    'CosmicClarity': {
+        'Dust and donut removal': 'إزالة الغبار والحلقات',
+    },
+    'CosmicClarityDialogPro': {
+        'Dust and Donut Remover (AI5, beta)': 'مزيل الغبار والحلقات (AI5، تجريبي)',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها)، أو مزيل الغبار والحلقات (Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+        'Keep the faint far ends of diffraction spikes as they are': 'إبقاء الأطراف البعيدة الخافتة لأشعة الحيود كما هي',
+        'Where a diffraction spike is too faint to sharpen, it keeps the width it had, so long spikes stay straight out to their tips. The bright part of a spike is sharpened as usual. For linear images; when no spikes are found, nothing changes.': 'حيث يكون شعاع الحيود أخفت من أن يُوضَّح، يحتفظ بعرضه الأصلي، فتبقى الأشعة الطويلة مستقيمة حتى أطرافها. يُوضَّح الجزء الساطع من الشعاع كالمعتاد. للصور الخطية؛ وعندما لا يُعثر على أشعة، لا يتغير شيء.',
+        'How much the stars are sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself, so 0.5 gives a star that really is half as sharpened, not a blend of two images.': 'مقدار توضيح النجوم: 0 = لا توضيح إطلاقًا، 1 = توضيح كامل. يُمرَّر المقدار إلى الشبكة نفسها، لذا تعطي 0.5 نجمًا موضَّحًا بالنصف فعلًا، لا مزيجًا من صورتين.',
+        'How much nebula and galaxy detail is sharpened: 0 = not at all, 1 = fully. The amount goes to the network itself.': 'مقدار توضيح تفاصيل السدم والمجرات: 0 = لا توضيح إطلاقًا، 1 = توضيح كامل. يُمرَّر المقدار إلى الشبكة نفسها.',
+        'Denoise Option:': 'خيار إزالة الضوضاء:',
+        'Normal': 'عادي',
+        'Removes ordinary noise. Large-scale brightness is left exactly as it is.': 'يزيل الضوضاء العادية. يبقى السطوع على النطاق الواسع كما هو تمامًا.',
+        'Banding': 'الأشرطة',
+        'Removes only banding that runs along whole rows or whole columns of the image. The noise itself is left; run Normal for that.': 'يزيل فقط الأشرطة الممتدة على صفوف كاملة أو أعمدة كاملة من الصورة. تبقى الضوضاء نفسها؛ شغّل «عادي» لإزالتها.',
+        'Frequency (fine / coarse)': 'التردد (دقيق / خشن)',
+        'Fine grain and coarse, blotchy noise are removed by separate amounts. Coarse noise is removed only where the signal is weak.': 'تُزال الحبيبات الدقيقة والضوضاء الخشنة المبقّعة بمقادير منفصلة. لا تُزال الضوضاء الخشنة إلا حيث تكون الإشارة ضعيفة.',
+        'Walking Noise': 'Walking Noise',
+        'For the streaks left by drift between frames (walking noise). It removes ordinary noise too.': 'للخطوط التي يتركها الانجراف بين الإطارات (Walking Noise). ويزيل الضوضاء العادية أيضًا.',
+        'What Cosmic Clarity 5 Denoise removes. One option runs at a time; to combine two, run it again with the other option.': 'ما تزيله «إزالة الضوضاء» في Cosmic Clarity 5. يعمل خيار واحد في كل مرة؛ للجمع بين خيارين، شغّلها مرة أخرى بالخيار الآخر.',
+        'Fine Luminance (0–1): {0:.2f}': 'النصوع الدقيق (0–1): {0:.2f}',
+        'Share removed of the fine brightness noise (grain): 1 = all of it.': 'الحصة المُزالة من ضوضاء السطوع الدقيقة (الحبيبات): 1 = كلها.',
+        'Coarse Luminance (0–1): {0:.2f}': 'النصوع الخشن (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy brightness noise: 1 = all of it.': 'الحصة المُزالة من ضوضاء السطوع الخشنة المبقّعة: 1 = كلها.',
+        'Fine Color (0–1): {0:.2f}': 'اللون الدقيق (0–1): {0:.2f}',
+        'Share removed of the fine color noise: 1 = all of it. Not used on a mono image.': 'الحصة المُزالة من ضوضاء اللون الدقيقة: 1 = كلها. لا يُستخدم على صورة أحادية اللون.',
+        'Coarse Color (0–1): {0:.2f}': 'اللون الخشن (0–1): {0:.2f}',
+        'Share removed of the coarse, blotchy color noise: 1 = all of it. Not used on a mono image.': 'الحصة المُزالة من ضوضاء اللون الخشنة المبقّعة: 1 = كلها. لا يُستخدم على صورة أحادية اللون.',
+        'Fine / Coarse Split (px):': 'الحد بين الدقيق والخشن (px):',
+        'The detail size, in pixels, where fine noise ends and coarse noise begins. 6 is the default.': 'حجم التفاصيل بالبكسل حيث تنتهي الضوضاء الدقيقة وتبدأ الخشنة. القيمة الافتراضية 6.',
+        'Coarse Only Below SNR:': 'الضوضاء الخشنة فقط تحت SNR:',
+        'Off (everywhere)': 'إيقاف (في كل مكان)',
+        "Coarse noise is removed only where the signal is weak: where the smoothed image stands less than this many times the sky's own blotchiness above the sky. Nebulae, galaxies and the surroundings of bright stars are left alone. Higher = more of the image. 0 = everywhere. 3 is the default.": 'لا تُزال الضوضاء الخشنة إلا حيث تكون الإشارة ضعيفة: حيث ترتفع الصورة المنعّمة فوق السماء بأقل من هذا العدد من أضعاف تبقّع السماء نفسها. تُترك السدم والمجرات ومحيط النجوم الساطعة دون مساس. أعلى = جزء أكبر من الصورة. 0 = في كل مكان. القيمة الافتراضية 3.',
+        'How much of the brightness noise that was found is removed: 1 = all of it, 0 = none.': 'مقدار ما يُزال من ضوضاء السطوع المكتشفة: 1 = كلها، 0 = لا شيء.',
+        'How much of the color noise that was found is removed: 1 = all of it, 0 = none. Not used on a mono image.': 'مقدار ما يُزال من ضوضاء اللون المكتشفة: 1 = كلها، 0 = لا شيء. لا يُستخدم على صورة أحادية اللون.',
+        'Dust and Donut Remover': 'مزيل الغبار والحلقات',
+        'Beta. Finds the shadows dust leaves when the flats did not fully remove it (dark spots and donuts) and takes them out. Run it on a linear, calibrated image, before any stretch. It is not for raw, uncalibrated frames.': 'تجريبي. يعثر على الظلال التي يتركها الغبار عندما لا تزيلها إطارات Flat بالكامل (بقع داكنة وحلقات) ويزيلها. شغّله على صورة خطية معايَرة، قبل أي تمديد. وهو ليس مخصصًا للإطارات الخام غير المعايَرة.',
+        'Strength (0–2): {0:.2f}': 'القوة (0–2): {0:.2f}',
+        'How much of the dust that was found is corrected: 1 = all of it. Raise it if a faint ring is left, lower it if a spot comes out too bright.': 'مقدار ما يُصحَّح من الغبار المكتشف: 1 = كله. ارفعه إذا بقيت حلقة خافتة، واخفضه إذا خرجت بقعة أسطع من اللازم.',
+        'Correction:': 'التصحيح:',
+        'Divide (as a flat would)': 'القسمة (كما يفعل Flat)',
+        'Subtract (add the missing light back)': 'الطرح (إعادة الضوء المفقود)',
+        'Divide: the image is divided by a dust flat made from what was found, so stars and nebula under a dust spot are lifted by the same share as the sky, as a real flat does. Subtract: the missing light is added back as a smooth amount.': 'القسمة: تُقسم الصورة على Flat للغبار مصنوع مما اكتُشف، فترتفع النجوم والسدم تحت بقعة الغبار بالنسبة نفسها التي ترتفع بها السماء، كما يفعل Flat حقيقي. الطرح: يُعاد الضوء المفقود كمقدار ناعم.',
+        'Also open the dust map as a new image': 'فتح خريطة الغبار أيضًا كصورة جديدة',
+        'Shows what was found, as a new image with a name ending in _dustmap: mid grey = nothing, dark = a dust shadow, bright = light the dust added.': 'يعرض ما اكتُشف كصورة جديدة ينتهي اسمها بـ _dustmap: الرمادي المتوسط = لا شيء، الداكن = ظل غبار، الساطع = ضوء أضافه الغبار.',
+        'Cosmic Clarity 5 enlarges the image and gives back the sharpness the enlargement costs. It does not invent detail. It does the most for undersampled images, where the stars are only a pixel or two wide.': 'يكبّر Cosmic Clarity 5 الصورة ويعيد الحدة التي يفقدها التكبير. ولا يختلق تفاصيل. وأكبر فائدة له في الصور ناقصة الاعتيان (undersampled)، حيث لا يتجاوز عرض النجوم بكسلًا أو اثنين.',
+        'Grain (0–1): {0:.2f}': 'الحبيبات (0–1): {0:.2f}',
+        "An enlarged image has no grain finer than the original's pixels, so it can look smooth beside an image taken at that scale. This adds new fine grain, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. The grain is added, not recovered.": 'لا تحتوي الصورة المكبّرة على حبيبات أدق من بكسلات الأصل، لذا قد تبدو ناعمة بجوار صورة مُلتقطة بهذا المقياس. يضيف هذا حبيبات دقيقة جديدة مطابقة لضوضاء الصورة نفسها: 0 = لا شيء، 1 = بقدر ما تحتويه صورة مُلتقطة بهذا المقياس. الحبيبات مضافة، وليست مستعادة.',
+        'Cosmic Clarity 5 – Dust and Donut Remover': 'Cosmic Clarity 5 – مزيل الغبار والحلقات',
+    },
+    'DarkStarConfigDialog': {
+        'AI Model:': 'نموذج الذكاء الاصطناعي:',
+    },
+    'HaloBlasterMode': {
+        'No halo is marked.': 'لا توجد هالة محددة.',
+        'Could not measure the radial profile: {0}': 'تعذّر قياس المقطع الشعاعي: {0}',
+        'The profile mask needs a measured profile and a midtones balance other than 0.5.': 'يتطلب قناع المقطع مقطعًا مقاسًا وتوازن درجات متوسطة غير 0.5.',
+    },
+    'ScriptManager': {
+        '{0}: {1}': '{0}: {1}',
+    },
+    'RemoveStarsPresetDialog': {
+        'Use the Cosmic Clarity 5 (AI5) models': 'استخدام نماذج Cosmic Clarity 5 (AI5)',
+        'Runs Dark Star with the Cosmic Clarity 5 models. Needs the AI5 licence and models on this computer. AI5 sets its own tile size, so Stride is not used.': 'يشغّل Dark Star بنماذج Cosmic Clarity 5. يتطلب ترخيص AI5 ونماذجه على هذا الحاسوب. يحدد AI5 حجم البلاطة بنفسه، لذا لا تُستخدم «الخطوة».',
+    },
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia XP spectra?</h2>\n<p>\nSASpro&rsquo;s Gaia DR4 spectral library holds flux-calibrated XP spectra for about\n155 million stars from G&nbsp;4 to G&nbsp;17. A library installed earlier from DR3\nholds about 34 million, to G&nbsp;15; on a typical wide-field image\n(0.5&ndash;2&deg; FOV) that already yields 200&ndash;600 calibrator stars,\ncomfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2>What does Gaia DR4 change?</h2>\n<p>\nA DR4 library reaches two magnitudes deeper than DR3, with about\n<b>4.5 times as many spectra</b>. In most fields this means:\n</p>\n<ul>\n  <li>Fields that reached only Stage 2 with DR3 should reach Stage 3</li>\n  <li>Stage 3 with 16+ control points is better constrained</li>\n  <li>Stage 4 atmosphere decorrelation (still to come) gets enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>ما هي SSSC؟</h2>\n<p>\nSSSC (معايرة النجوم القياسية الطيفية الضوئية) هي معايرة الألوان التجريبية من الجيل التالي\nمن SetiAstro، مشتقة مباشرة من خط معالجة المعايرة الضوئية\nالمستخدم داخليًا في مهمة Gaia الفضائية (Riello et al. 2021). يُطبَّق هنا نفس الإطار\nالرياضي الذي تستخدمه Gaia للمعايرة الذاتية لمليار نجم لمعايرة\nصورتك &mdash; باستخدام أطياف XP النجمية الخاصة بـ Gaia كمعيار مرجعي.\n</p>\n<p>\nتتطلب أدوات المعايرة التقليدية <b>منحنى QE للمستشعر</b> كمدخل. المشكلة هي\nأن معظم منحنيات QE المنشورة مواد ترويجية &mdash; مقاسة في درجة حرارة الغرفة\nعلى شريحة مكشوفة، وغالبًا ما تمثل عينة في أفضل الأحوال بدلًا من استجابة متحقق منها بشكل مستقل\nلدفعة المستشعر الخاصة بك. ولا تعرف شيئًا عن طلاء AR لديك، أو\nقطارك البصري، أو غلافك الجوي، أو سلسلتك الإلكترونية. نادرًا ما يكون المنحنى الذي تطبقه\nهو المنحنى الذي تملكه كاميرتك فعليًا في الممارسة.\n</p>\n<p>\n<b>تتخلى SSSC عن منحنى QE كليًا.</b> بدلًا من ذلك، تحل الإنتاجية الفعالة الحقيقية\nللنظام R(&lambda;) مباشرة من بيانات صورتك، باستخدام أطياف Gaia XP النجمية\nكمراجع للمعايرة. بلا افتراضات. بلا أوراق بيانات. فقط نظامك الفعلي،\nمقاسًا تجريبيًا من النجوم في مجالك.\n</p>\n \n<hr>\n \n<h2>كيف تعمل؟</h2>\n<p>\nلكل نجم معايرة، قاست Gaia طيف تدفق مستمرًا من ~330&ndash;1050&nbsp;nm\nبدقة ~2.5&nbsp;nm. تكامل SSSC تلك الأطياف عبر منحنيات نفاذية مرشحاتك\nوتحل قيمة R(&lambda;) التي تفسر على أفضل وجه الفرق بين ما تتنبأ به Gaia\nوما قاسته كاميرتك فعليًا. المعادلة الأساسية هي:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nتمتص R(&lambda;) كل ما لا تستطيع ورقة البيانات إخبارك به: QE الحقيقية للمستشعر عند\nدرجة حرارة التشغيل، وإنتاجية المرايا والعدسات، وطلاء AR، ومسطّح المجال،\nوالخمود الجوي. تبقى منحنيات نفاذية المرشحات كمدخلات &mdash;\nإذ ينشر المصنعون قياسات تداخلية موثوقة لها.\n</p>\n \n<hr>\n \n<h2>مراحل الإقلاع</h2>\n<p>\nتتحسن جودة الحل تلقائيًا كلما توفر المزيد من نجوم المعايرة.\nتختار SSSC أعلى مرحلة يدعمها مجالك:\n</p>\n<ul>\n  <li><span class="stage">المرحلة 1 (&lt;50 نجمًا):</span>\n      كسب عددي لكل قناة k<sub>R</sub>، k<sub>G</sub>، k<sub>B</sub>.\n      وهذا يعادل SPCC العددي التقليدي &mdash; تصحيح واحد لتوازن الأبيض\n      لكل قناة. يعمل دائمًا كخط أساس.</li>\n  <li><span class="stage">المرحلة 2 (50&ndash;200 نجم):</span>\n      كسب معتمد على اللون داخل كل نطاق، يُلاءم كميل أو تآلفي أو تربيعي\n      حسب ما يصف بياناتك بشكل أفضل. يلتقط الاعتماد السائد على الطول الموجي\n      داخل نطاق تمرير كل مرشح. يضاهي ملاءمة SPCC متعددة الحدود في SASpro،\n      التي تتجاوز بالفعل جودة SPCC العددي التقليدي في معظم الحقول النجمية\n      العادية &mdash; وتحقق SSSC ذلك دون أي افتراض لمنحنى QE على الإطلاق.</li>\n  <li><span class="stage">المرحلة 3 (200+ نجم، مدى B&minus;V &ge; 1.5):</span>\n      شكل R(&lambda;) الكامل محلول لكل قناة على نقاط تحكم خطية متقطعة بملاءمة دقيقة بطريقة المربعات الصغرى. النجوم الزرقاء الحارة تقيّد الحافة الزرقاء لكل مرشح؛ والنجوم الحمراء الباردة تقيّد الحافة الحمراء. يُحفظ حل كل تشغيل في سجل الجلسة، الذي ستجمعه المرحلة 4 متعددة الليالي.</li>\n  <li><span class="stage future">المرحلة 4 (مستقبلًا &mdash; ليالٍ متعددة):</span>\n      فصل الارتباط بين الغلاف الجوي والعتاد. بالتصوير عبر ليالٍ متعددة عند كتل هوائية\n      مختلفة، تنفصل R(&lambda;) إلى مكوّن عتادي ثابت ومكوّن جوي\n      متغير. بمجرد التقارب، يُثبَّت منحنى QE المقاس تجريبيًا لديك\n      بشكل دائم &mdash; فتعود المعايرة إلى سرعة المرحلة 2 بدقة المرحلة 3+\n      باستخدام منحناك الفعلي بدلًا من تخمين الشركة المصنعة.</li>\n</ul>\n \n<hr>\n \n<h2>ماذا يمكن لـ SSSC أن تفعل اليوم مع أطياف Gaia XP؟</h2>\n<p>\nتضم مكتبة Gaia DR4 الطيفية في SASpro أطياف XP معايَرة التدفق لنحو\n155 مليون نجم من G&nbsp;4 إلى G&nbsp;17. أما المكتبة المثبتة سابقًا من DR3\nفتضم نحو 34 مليون نجم حتى G&nbsp;15؛ وفي صورة نموذجية واسعة المجال\n(0.5&ndash;2&deg; FOV) ينتج ذلك وحده 200&ndash;600 نجم معايرة،\nضمن نطاق المرحلة 3 بارتياح لمعظم الحقول.\n</p>\n<p>\nفي الاختبارات على بيانات حقيقية، تطابق ألوان النجوم في SSSC معيارًا طيفيًا ضوئيًا كاملًا ضمن 1&ndash;2&nbsp;% دون أي منحنى QE. يظهر RMS المتبقي لكل مرحلة جرى تشغيلها في لوحة شلال جودة المعايرة في كل تشغيل.\n</p>\n<p class="note">\nنصيحة: شغّل SSSC على صور من نفس المعدات عبر عدة ليالٍ. يُحفظ R(&lambda;) لكل تشغيل في سجل الجلسة، جاهزًا للمرحلة 4 متعددة الليالي. يفصل حقل تسمية الكاميرا&nbsp;/&nbsp;المعدات السجل لكل مستشعر حتى لا تختلط الحلول بين قطارات تصوير مختلفة.\n</p>\n \n<hr>\n \n<h2>ما الذي يغيّره Gaia DR4؟</h2>\n<p>\nتصل مكتبة DR4 إلى عمق يزيد بقدرين على DR3، مع نحو\n<b>4.5 أضعاف عدد الأطياف</b>. وهذا يعني في معظم الحقول:\n</p>\n<ul>\n  <li>الحقول التي لم تصل إلا إلى المرحلة 2 مع DR3 يُتوقع أن تصل إلى المرحلة 3</li>\n  <li>تصبح المرحلة 3 مع 16+ نقطة تحكم مقيّدة بشكل أفضل</li>\n  <li>يحصل فصل ارتباط الغلاف الجوي في المرحلة 4 (الذي لم يأتِ بعد) على نجوم كافية في كل\n      جلسة لتحليل المكوّن المعتمد على الكتلة الهوائية في R(&lambda;)</li>\n</ul>\n<p>\nالهدف النهائي للمرحلة 4: بمجرد تقارب R(&lambda;) لعتادك من بيانات ليالٍ\nمتعددة، تُحفظ بشكل دائم في ذاكرة الجلسة المؤقتة. كل تشغيل معايرة\nلاحق يحمّل ذلك المنحنى كمدخل معروف &mdash; بلا حاجة لحلّال، بسرعة المرحلة 2،\nودقة صحيحة تجريبيًا. كما يحافظ المنحنى على نفسه ذاتيًا: أكسدة المرايا،\nوتقادم المستشعر، وتغييرات المرشحات تظهر كلها كانجراف في R(&lambda;) وتستدعي تحديثًا.\n</p>\n \n<hr>\n \n<h2>المراجع</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>،\n      A&amp;A 649, A3 &mdash; خط معالجة المعايرة الذي تحاكيه SSSC</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC جزء من SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_I18N_SYNC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-14: Blink's Group by filter only checkbox (one heading per filter, so a column sort ranks subs of different exposure lengths together).
+_ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER = {
+    'BlinkTab': {
+        'Group by filter only': 'التجميع حسب المرشح فقط',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.',
+    },
+    'BlinkComparatorPro': {
+        'Group by filter only': 'التجميع حسب المرشح فقط',
+        "Lists each filter's frames under one heading instead of one heading per exposure length, so sorting by a column ranks them all together. Pre-flag quality and the Grade column still compare each exposure length on its own.": 'يعرض إطارات كل مرشح تحت عنوان واحد بدلًا من عنوان لكل مدة تعرض، بحيث يرتّبها الفرز حسب عمود كلها معًا. أما «تعليم مسبق حسب الجودة» وعمود «التقدير» فما زالا يقارنان كل مدة تعرض على حدة.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_14_BLINK_GROUP_BY_FILTER.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

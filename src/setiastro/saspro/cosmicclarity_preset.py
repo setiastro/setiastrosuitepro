@@ -410,7 +410,7 @@ class _CosmicClarityPresetDialog(QDialog):
         self.mode.setToolTip(tip)
         f.labelForField(self.mode).setToolTip(tip)
 
-        # Cosmic Clarity generation (sharpen / denoise / both). A preset without it is AI4.
+        # Cosmic Clarity generation (sharpen / denoise / both / superres). A preset without it is AI4.
         self.ai = QComboBox()
         self.ai.addItem("AI4", "AI4")
         self.ai.addItem(self.tr("AI5 (Cosmic Clarity 5)"), "AI5")
@@ -804,6 +804,21 @@ class _CosmicClarityPresetDialog(QDialog):
                       "2x is typical; 3x and 4x take longer and invent more detail.")
         self._scale_label.setToolTip(tip)
         self.scale.setToolTip(tip)
+        # Cosmic Clarity 5 Super Resolution: fine grain added to the enlarged image
+        self.sr_grain = QDoubleSpinBox()
+        self.sr_grain.setRange(0.0, 1.0)
+        self.sr_grain.setSingleStep(0.05)
+        try:
+            self.sr_grain.setValue(float(p.get("ai5_sr_grain", 0.0)))
+        except Exception:
+            self.sr_grain.setValue(0.0)
+        self._sr_grain_label = QLabel(self.tr("Super-Res Grain (0-1):"))
+        tip = self.tr("New fine grain for the enlarged image, matched to the image's own noise: "
+                      "0 = none, 1 = as much as an image taken at this scale would have. "
+                      "It is added, not recovered.")
+        self._sr_grain_label.setToolTip(tip)
+        self.sr_grain.setToolTip(tip)
+        f.addRow(self._sr_grain_label, self.sr_grain)
 
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
@@ -816,9 +831,10 @@ class _CosmicClarityPresetDialog(QDialog):
         self._mode_changed()
 
     def _ai5(self) -> bool:
-        """This preset runs Cosmic Clarity 5: dust always, sharpen / denoise / both when AI5 is chosen."""
+        """This preset runs Cosmic Clarity 5: dust always, the other modes when AI5 is chosen."""
         m = self.mode.currentText()
-        return m == "dust" or (m in ("sharpen", "denoise", "both") and self.ai.currentData() == "AI5")
+        return m == "dust" or (m in ("sharpen", "denoise", "both", "superres")
+                               and self.ai.currentData() == "AI5")
 
     def _ai_picked(self, *_):
         # Chosen by hand: Cosmic Clarity 5's default is Correct + Sharpen and this editor's AI4
@@ -833,8 +849,8 @@ class _CosmicClarityPresetDialog(QDialog):
         show_sr = m == "superres"
         show_dust = m == "dust"
         ai5 = self._ai5()
-        self._ai_label.setVisible(m in ("sharpen", "denoise", "both"))
-        self.ai.setVisible(m in ("sharpen", "denoise", "both"))
+        self._ai_label.setVisible(m in ("sharpen", "denoise", "both", "superres"))
+        self.ai.setVisible(m in ("sharpen", "denoise", "both", "superres"))
 
         # (Cosmic Clarity 5 has its own Correct model.)
         corr_visible = show_sh and (self._correct_available or ai5)
@@ -875,6 +891,8 @@ class _CosmicClarityPresetDialog(QDialog):
 
         self._scale_label.setVisible(show_sr)
         self.scale.setVisible(show_sr)
+        self._sr_grain_label.setVisible(show_sr and ai5)
+        self.sr_grain.setVisible(show_sr and ai5)
 
     def result_dict(self) -> dict:
         m = self.mode.currentText()
@@ -946,4 +964,5 @@ class _CosmicClarityPresetDialog(QDialog):
             })
         if m == "superres":
             out["scale"] = int(self.scale.currentText())
+            out["ai5_sr_grain"] = float(self.sr_grain.value())
         return out

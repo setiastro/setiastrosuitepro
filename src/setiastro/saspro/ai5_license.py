@@ -304,7 +304,8 @@ def check_manifest(d) -> dict:
               and e["file"].endswith(".sasai5") and e["name"] not in seen
               and isinstance(e.get("enc_size"), int) and e["enc_size"] > HEAD_FIXED.size
               and isinstance(e.get("size"), int) and e["size"] >= 0
-              and isinstance(e.get("enc_sha256"), str) and bool(_HEX64.fullmatch(e["enc_sha256"])))
+              and isinstance(e.get("enc_sha256"), str) and bool(_HEX64.fullmatch(e["enc_sha256"]))
+              and ("set" not in e or (isinstance(e["set"], str) and bool(_SAFE_NAME.fullmatch(e["set"])))))
         if not ok:
             break
         seen.add(e["name"])
@@ -332,11 +333,27 @@ def read_local_manifest() -> dict | None:
         return None
 
 
-def missing_files(manifest: dict) -> list[dict]:
-    """The manifest entries whose file is not here at its full size."""
+def wanted_sets() -> tuple:
+    """The optional file sets this computer uses besides the PyTorch models. An entry of the download list may
+    carry "set": such a file is downloaded, and counted as missing, only on a computer that wants its set.
+    "onnx": the nets for ONNX Runtime with DirectML, a Windows computer without an NVIDIA card (ai5_onnx).
+    Cheap: it imports neither torch nor onnxruntime."""
+    try:
+        from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+        return (ai5_onnx.ONNX_SET,) if ai5_onnx.wanted() else ()
+    except Exception:
+        return ()
+
+
+def missing_files(manifest: dict, sets=None) -> list[dict]:
+    """The manifest entries whose file is not here at its full size. Entries of an optional set count only when
+    the set is in `sets` (None = the sets this computer wants)."""
     out = []
     folder = models_dir()
+    sets = wanted_sets() if sets is None else tuple(sets)
     for e in manifest["files"]:
+        if e.get("set") is not None and e["set"] not in sets:
+            continue
         try:
             ok = (folder / e["file"]).stat().st_size == e["enc_size"]
         except OSError:
@@ -356,6 +373,18 @@ def installed_manifest() -> dict | None:
 
 def models_ready() -> bool:
     return installed_manifest() is not None
+
+
+def has_model(name: str) -> bool:
+    """Is the file of the download-list entry `name` on this computer at its full size? (Whatever its set.)"""
+    m = read_local_manifest()
+    e = next((x for x in m["files"] if x["name"] == name), None) if m else None
+    if e is None:
+        return False
+    try:
+        return (models_dir() / e["file"]).stat().st_size == e["enc_size"]
+    except OSError:
+        return False
 
 
 def status() -> dict:
@@ -451,10 +480,11 @@ def _fetch_to_part(requests, url: str, part: Path, size: int, progress, should_c
         raise requests.exceptions.ConnectionError("the connection closed early (%d of %d bytes)" % (have, size))
 
 
-def sync_models(progress: ProgressCB = None, should_cancel=None, bases=None) -> dict:
+def sync_models(progress: ProgressCB = None, should_cancel=None, bases=None, sets=None) -> dict:
     """Bring the AI5 folder up to the current release: download what is missing, check every download
     against the list, then drop files of older releases. Needs no licence: the files are useless
     without one. Returns {"release", "downloaded" (files), "bytes", "models"}.
+    sets: the optional sets to fetch too (None = the ones this computer wants, see wanted_sets).
     Raises DownloadError, or DownloadCancelled when should_cancel() turned true."""
     requests = _requests()
     bases = DOWNLOAD_BASES if bases is None else bases
@@ -467,7 +497,7 @@ def sync_models(progress: ProgressCB = None, should_cancel=None, bases=None) -> 
     except OSError as e:
         raise DownloadError("SASpro can't write to the models folder %s. Check that its drive is attached."
                             % folder, detail=repr(e)) from None
-    need = missing_files(manifest)
+    need = missing_files(manifest, sets)
     total = sum(e["enc_size"] for e in need)
     if need:
         part_bytes = 0

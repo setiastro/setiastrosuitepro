@@ -1776,6 +1776,55 @@ class ViewBundleDialog(QDialog):
             return True, out_dir
         return True, None
 
+    @staticmethod
+    def _is_headless_abe(payload: dict) -> bool:
+        """An ADBE preset run headless (not a grip that opens the ADBE window).
+        A Function Bundle is not one; has_abe_stop() looks inside its steps."""
+        from setiastro.saspro.abe_exclusion_prompt import is_headless_abe
+        return is_headless_abe(payload)
+
+    def ask_area_stops(self, payload: dict, total: int, parent: QWidget | None = None):
+        """Before ADBE, or a Function Bundle with an ADBE step, runs over a
+        bundle: stop at ADBE on each image to draw exclusion areas (GiPa Fay's
+        request)? A dropped preset otherwise samples the whole frame, galaxy
+        and nebula included. Returns ``(go, stops)``: ``go`` False means
+        cancelled, ``stops`` is a BundleAreaStops or None (no stops). Function
+        Bundles' Apply to View Bundle… asks this too."""
+        from setiastro.saspro.abe_exclusion_prompt import BundleAreaStops, has_abe_stop
+        if not total or not has_abe_stop(payload):
+            return True, None
+        parent = parent or self
+        text = self.tr(
+            "ADBE can stop before each image so you can draw exclusion areas "
+            "around a galaxy or nebula, where it then won't sample. Areas drawn "
+            "on one image are offered again on the next image of the same size.")
+        if (payload or {}).get("command_id") in ("function_bundle", "bundle_functions"):
+            text = self.tr("This Function Bundle has an ADBE step.") + " " + text
+        choice = ask_action(parent, self.tr("ADBE on a Bundle"), text, [
+            Action("stop", self.tr("Draw Areas on Each Image"), "recommended",
+                   self.tr("Shows each image before ADBE runs on it.")),
+            Action("run", self.tr("Run Without Stopping"), "neutral",
+                   self.tr("Runs on every image with no exclusion areas.")),
+        ], icon="info")
+        if choice is None:
+            return False, None
+        if choice == "stop":
+            return True, BundleAreaStops(parent, total, payload)
+        return True, None
+
+    def area_stop_notes(self, skipped: int, partial: int) -> list:
+        """Summary lines for images skipped at ADBE's stop, and for open images
+        a Function Bundle had already run steps on when it was skipped or
+        stopped there."""
+        notes = []
+        if skipped:
+            notes.append(self.tr("Skipped {0} image(s); they were left unchanged.").format(skipped))
+        if partial:
+            notes.append(self.tr(
+                "{0} open image(s) keep the Function Bundle steps that ran before its "
+                "ADBE stop; Edit > Undo takes them back.").format(partial))
+        return notes
+
     # ---------- applying shortcuts to all views in a bundle ----------
     def _apply_payload_to_bundle(self, payload: dict, target_uuid: Optional[str] = None):
         mw = self._find_mw()
@@ -1802,6 +1851,14 @@ class ViewBundleDialog(QDialog):
             ptrs = self.current_bundle_doc_ptrs()
             file_paths = self.current_bundle_file_paths()
 
+        _total_targets = len(ptrs) + len(file_paths)
+
+        # ADBE (alone or as a Function Bundle step) can stop on each image for
+        # exclusion areas; abe_exclusion_prompt.py has the stop.
+        go, area_stops = self.ask_area_stops(payload, _total_targets)
+        if not go:
+            return
+
         out_dir = None
         if file_paths:
             go, out_dir = self.ask_file_output(file_paths, cmd)
@@ -1811,13 +1868,14 @@ class ViewBundleDialog(QDialog):
         # --- counters / errors ---
         view_applied = 0
         file_ok = 0
+        skipped = 0     # left unchanged at ADBE's stop
+        partial = 0     # open images a Function Bundle stopped or skipped part-way
         view_errors: list[str] = []
         file_errors: list[str] = []
 
         # Nothing used to be shown until the summary, so a bundle of a dozen
         # files -- each of which can plate-solve and fetch a survey -- looked
         # like a hung app for minutes and then announced it was finished.
-        _total_targets = len(ptrs) + len(file_paths)
         prog = _BundleProgress(
             self, self.tr("Applying “{0}” to {1} target(s)").format(
                 cmd, _total_targets), _total_targets)
@@ -1833,7 +1891,7 @@ class ViewBundleDialog(QDialog):
             norm_steps = [s for s in steps if isinstance(s, dict) and s.get("command_id")]
 
             if norm_steps:
-                for ptr in ptrs:
+                for _vi, ptr in enumerate(ptrs, 1):
                     if prog.cancelled:
                         break
                     _doc, sw = resolve_bundle_member(mw, b, ptr)
@@ -1842,6 +1900,7 @@ class ViewBundleDialog(QDialog):
                         continue
                     prog.begin_item(self.tr("View: {0}").format(
                         sw.windowTitle() or "view"))
+                    _halt = None    # "skip" / "stop" answered at an ADBE step
                     try:
                         if hasattr(mw, "mdi") and mw.mdi.activeSubWindow() is not sw:
                             mw.mdi.setActiveSubWindow(sw)
@@ -1851,17 +1910,36 @@ class ViewBundleDialog(QDialog):
                         QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
 
                         for _i, st in enumerate(norm_steps, 1):
+                            run_st = st
+                            if area_stops is not None and area_stops.stops_at(st):
+                                # Stop at the ADBE step: the image shown is
+                                # the one ADBE gets, after the steps before it.
+                                _img = getattr(getattr(w, "document", None), "image", None) if w else None
+                                prog.sub(self.tr("waiting for exclusion areas…"))
+                                _ch, run_st = area_stops.ask(
+                                    st, _i, _img, sw.windowTitle() or "view", _vi)
+                                if _ch != "run":
+                                    _halt = _ch
+                                    if _i > 1:
+                                        partial += 1
+                                    elif _ch == "skip":
+                                        skipped += 1
+                                    break
                             prog.sub(self.tr("step {0}/{1}: {2}").format(
                                 _i, len(norm_steps), st.get("command_id")))
-                            mw._handle_command_drop(st, target_sw=sw)
+                            mw._handle_command_drop(run_st, target_sw=sw)
                             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 0)
-                        view_applied += 1
+                        if _halt is None:
+                            view_applied += 1
                     except Exception as e:
                         view_errors.append(str(e))
                     prog.end_item(view_applied, len(view_errors))
+                    if _halt == "stop":
+                        prog.cancelled = True
+                        break
             # else: no steps → we’ll still try files below
         else:
-            for ptr in ptrs:
+            for _vi, ptr in enumerate(ptrs, 1):
                 if prog.cancelled:
                     break
                 _doc, sw = resolve_bundle_member(mw, b, ptr)
@@ -1878,7 +1956,23 @@ class ViewBundleDialog(QDialog):
                         w.setFocus(Qt.FocusReason.ActiveWindowFocusReason)
                     QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
 
-                    mw._handle_command_drop(payload, target_sw=sw)
+                    run_payload = payload
+                    # The image ADBE's drop branch runs on (view.document).
+                    _img = getattr(getattr(w, "document", None), "image", None) if w else None
+                    if area_stops is not None and _img is not None:
+                        prog.sub(self.tr("waiting for exclusion areas…"))
+                        _ch, run_payload = area_stops.ask(
+                            payload, 1, _img, sw.windowTitle() or "view", _vi)
+                        if _ch == "stop":
+                            prog.cancelled = True
+                            break
+                        if _ch == "skip":
+                            skipped += 1
+                            prog.end_item(view_applied, len(view_errors))
+                            continue
+                        prog.sub(self.tr("applying {0}…").format(cmd))
+
+                    mw._handle_command_drop(run_payload, target_sw=sw)
                     QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 0)
                     view_applied += 1
                 except Exception as e:
@@ -1896,13 +1990,27 @@ class ViewBundleDialog(QDialog):
                     break
                 prog.begin_item(self.tr("File {0}/{1}: {2}").format(
                     _n, len(file_paths), os.path.basename(p)))
+                def _ask_areas(doc, step_no, st, _name=os.path.basename(p), _i=len(ptrs) + _n):
+                    if not area_stops.stops_at(st):
+                        return st
+                    prog.sub(self.tr("waiting for exclusion areas…"))
+                    _ch, run_st = area_stops.ask(st, step_no, doc.image, _name, _i)
+                    if _ch == "stop":
+                        prog.cancelled = True
+                    return run_st if _ch == "run" else None
+                _before_step = _ask_areas if area_stops is not None else None
                 try:
-                    self._apply_payload_to_single_file(
-                        payload, p, overwrite=out_dir is None, out_dir=out_dir,
-                        status_cb=prog.sub,
-                        save_to=(self._copy_target(p, out_dir, used_targets)
-                                 if out_dir else None))
-                    file_ok += 1
+                    if self._apply_payload_to_single_file(
+                            payload, p, overwrite=out_dir is None, out_dir=out_dir,
+                            status_cb=prog.sub,
+                            save_to=(self._copy_target(p, out_dir, used_targets)
+                                     if out_dir else None),
+                            before_step=_before_step):
+                        file_ok += 1
+                    elif prog.cancelled:
+                        break
+                    else:
+                        skipped += 1
                 except Exception as e:
                     tb = traceback.format_exc(limit=6)
                     file_errors.append(f"{os.path.basename(p)}: {e.__class__.__name__}: {e}\n{tb}")
@@ -1914,15 +2022,18 @@ class ViewBundleDialog(QDialog):
         # ---------- Final summary ----------
         _was_cancelled = prog.cancelled
         prog.finish()
+        # Images skipped (or stopped part-way) at ADBE's stop.
+        _skip_note = "\n\n".join(self.area_stop_notes(skipped, partial))
+        _skip_tail = ("\n\n" + _skip_note) if _skip_note else ""
 
         if _was_cancelled:
             _QMB.information(
                 self, self.tr("Apply"),
                 self.tr("Cancelled.\n\nApplied to {0} target(s) before "
-                "stopping; the rest were left untouched.").format(total_applied))
+                "stopping; the rest were left untouched.").format(total_applied) + _skip_tail)
             return
 
-        if total_applied == 0 and not (view_errors or file_errors):
+        if total_applied == 0 and not (view_errors or file_errors or skipped or partial):
             u = target_uuid or self._current_uuid()
             choice = ask_action(self, self.tr("Apply"), self.tr(
                 "Nothing was run: none of this bundle's images are open and it holds no files. "
@@ -1942,6 +2053,8 @@ class ViewBundleDialog(QDialog):
                 msg.append(self.tr("Applied to {0} open view(s).").format(view_applied))
             if file_ok:
                 msg.append(self.tr("Applied to {0} file(s).").format(file_ok))
+            if _skip_note:
+                msg.append(_skip_note)
             if view_errors:
                 msg.append(self.tr("View errors:\n  {0}").format("\n  ".join(view_errors)))
             if file_errors:
@@ -1954,9 +2067,10 @@ class ViewBundleDialog(QDialog):
         if out_dir and file_ok:
             _QMB.information(self, self.tr("Apply"), self.tr(
                 "Finished. Applied to {0} target(s).\n\nCopies saved in:\n{1}").format(
-                    total_applied, out_dir))
+                    total_applied, out_dir) + _skip_tail)
             return
-        _QMB.information(self, self.tr("Apply"), self.tr("Finished. Applied to {0} target(s).").format(total_applied))
+        _QMB.information(self, self.tr("Apply"), self.tr("Finished. Applied to {0} target(s).").format(total_applied)
+                         + _skip_tail)
             
 
 
@@ -1993,13 +2107,19 @@ class ViewBundleDialog(QDialog):
 
     def _apply_payload_to_single_file(self, payload: dict, path: str,
                                     overwrite: bool = True, out_dir: Optional[str] = None,
-                                    status_cb=None, save_to: Optional[str] = None) -> bool:
+                                    status_cb=None, save_to: Optional[str] = None,
+                                    before_step=None) -> bool:
         """
         Headless batch that avoids DocManager completely:
         - load with legacy I/O
         - wrap in a transient ImageDocument (not added to DocManager)
         - apply shortcuts via the same dispatcher using a FakeSubWindow
         - save with legacy I/O
+
+        before_step(doc, step_no, step), when given, runs before each step (a
+        plain shortcut is step 1) and returns the step to apply, or None to
+        leave the file untouched (nothing is saved and this returns False):
+        ADBE's stop on each image uses it.
         """
         mw = self._find_mw()
         if mw is None:
@@ -2038,12 +2158,20 @@ class ViewBundleDialog(QDialog):
             steps = [s for s in (pl.get("steps") or []) if isinstance(s, dict) and s.get("command_id")]
             if not steps:
                 raise RuntimeError("Function Bundle has no usable steps")
-            for _i, st in enumerate(steps, 1):
+        elif cid == "bundle":  # ignore nested bundles
+            steps = []
+        else:
+            steps = [pl]
+        for _i, st in enumerate(steps, 1):
+            if callable(before_step):
+                st = before_step(doc, _i, st)
+                if st is None:
+                    return False
+            if cid == "function_bundle":
                 _say(self.tr("step {0}/{1}: {2}").format(_i, len(steps), st.get('command_id')))
-                _apply_one_shortcut_to_doc(mw, doc, st)
-        elif cid != "bundle":  # ignore nested bundles
-            _say(self.tr("applying {0}…").format(cid))
-            _apply_one_shortcut_to_doc(mw, doc, pl)
+            else:
+                _say(self.tr("applying {0}…").format(cid))
+            _apply_one_shortcut_to_doc(mw, doc, st)
 
         # 3) save back (still no UI)
         _say(self.tr("saving…"))

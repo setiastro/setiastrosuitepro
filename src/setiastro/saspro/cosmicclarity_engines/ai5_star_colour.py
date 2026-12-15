@@ -8,7 +8,7 @@ the same there, but they come back as 0.07 and 1.0: the channels of one star lea
 gains (Frank 2026-12-14, RGB_Combined at 1 / 1 / 1: peach stars came out with white cores and red / magenta halos;
 given 0.029 0.034 0.041 -> net 1.0 0.07 1.0 in one core; peak R / G 1.86 -> 5.9 over 112 stars).
 
-  keep_colour(given, out, head, head_given=None) -> (result, note)
+  keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False) -> (result, note)
 
 Sharpening a star moves light from its wings into its core. The net decides HOW MUCH light each pixel gains or
 loses (R + G + B of every pixel stays exactly what the net made); this rule decides its colour:
@@ -27,6 +27,20 @@ None when no Correct pass ran before Sharpen.
 
 Measured on the frame above (crop of 112 stars): peak R / G 1.86 -> 2.11 (net alone 5.86), B / G 0.70 -> 0.79
 (1.17); light out / in per channel 1.34 1.27 1.36 (net alone 1.48 0.90 1.43).
+
+light=True (Frank 2026-12-14: "we can try a version that conserves star light ... but the issue is on bright stars
+the core can easily clip, so it would have to be only on faint stars"): a star may not gain more light than it
+lost. The net's gains are then only ever CUT (by lost / gained, star by star), never raised, so this cannot push a
+core into clipping; a star whose brightest given pixel is near the ceiling (IN_LO .. IN_HI) is left to the net.
+R + G + B of a pixel that gains light is then no longer the net's. For linear images only (the caller decides): on
+a stretched image a sharpened star's summed values rightly drop. mono=True only changes the note's wording (the
+caller hands a mono image over as three equal channels; the colour part then changes nothing).
+Measured (light out / in within 14 px, median over the stars of a crop; net alone -> with light=True): Frank's
+RGB_Combined 1.32 -> 1.05, NGC 4565 RGB 1.30 -> 1.04, Sh2-132 SHO 1.16 -> 1.02; within 24 px 1.29 -> 1.00 on the
+first (the rest is light pulled inwards from 14 - 24 px, not new light). Tried and worse: one balance per mask
+patch (more outliers in blends), a floor on the cut, raising gains where a star lost more than it gained (no
+change in the medians, and it can clip), conserving against the image before Correct (over-corrects: Correct moves
+light further than the star mask reaches).
 
 Things that were tried and are wrong (do not go back to them):
   * scaling only the core's added light per channel: the halo stays magenta, it is wing light;
@@ -54,6 +68,7 @@ AGREE_LO, AGREE_HI = 0.04, 0.12  # share of the star's light that changes channe
 SIG_L = 1.5                    # px, a faint pixel's given colour is read from this neighbourhood
 LOC_LO, LOC_HI = 4.0, 10.0     # that neighbourhood's light in its own noise: below, the star's colour is used instead
 PIX_LO, PIX_HI = 6.0, 14.0     # a pixel's own light in pixel noise: above, its colour is read from the pixel alone
+IN_LO, IN_HI = 0.5, 0.8        # light=True: a star whose brightest given pixel is above IN_HI is left to the net
 SEED_K, SEED_REL = 6.0, 0.15   # a neighbour is its own star when it stands this far (noise; share of the level) above its surroundings
 BLOCK, MARGIN = 2048, 256      # a large frame is done in blocks of BLOCK px, each seen with MARGIN px around it
 MAX_WORKERS = 4
@@ -139,10 +154,20 @@ def _sums(l, v, n):
     return np.stack([np.bincount(l, weights=v[:, c].astype(np.float64), minlength=n) for c in range(v.shape[1])], 1)
 
 
-def _block(given, out, head, head_given, inner=None):
+def _maxs(l, v, n):
+    """Per-star maximum of v (N)."""
+    order = np.argsort(l, kind="stable")
+    ls = l[order]
+    starts = np.flatnonzero(np.r_[True, ls[1:] != ls[:-1]])
+    res = np.zeros(n, v.dtype)
+    res[ls[starts]] = np.maximum.reduceat(v[order], starts)
+    return res
+
+
+def _block(given, out, head, head_given, inner=None, light=False):
     """One block. inner = (y0, y1, x0, x1): the part of it that is kept (stars are counted there only).
-    -> (result, or None when nothing changes; (stars, kept, too faint, uncertain background))"""
-    none = (None, (0, 0, 0, 0))
+    -> (result, or None when nothing changes; (stars, kept, too faint, uncertain background, light held))"""
+    none = (None, (0, 0, 0, 0, 0))
     star = head > THR
     grow = GROW_ALONE
     if head_given is not None:
@@ -184,7 +209,7 @@ def _block(given, out, head, head_given, inner=None):
         mine &= (fy >= inner[0]) & (fy < inner[1]) & (fx >= inner[2]) & (fx < inner[3])
     live = a_star > 0.5
     counts = (int(mine.sum()), int((mine & live).sum()), int((mine & (bright <= 0.5)).sum()),
-              int((mine & (bright > 0.5) & ~live).sum()))
+              int((mine & (bright > 0.5) & ~live).sum()), 0)
     if not (a_star > 0).any():
         return None, counts
 
@@ -207,7 +232,13 @@ def _block(given, out, head, head_given, inner=None):
     # light a pixel gains has the colour of what its star lost, then the star's own colour for any extra
     R, G, Rc = _sums(l, lost, n), _sums(l, np.clip(dE, 0.0, None), n), _sums(l, rem, n)
     top = np.maximum(G, R)
-    k_gain = (Rc + np.clip(G - R, 0.0, None)[:, None] * cg) / np.maximum(top, 1e-30)[:, None]
+    extra = np.clip(G - R, 0.0, None)                          # light the star gained beyond what it lost
+    if light:                                                  # ... is not kept: its gains are cut to its losses
+        wl = bright * (1.0 - _smoothstep(_maxs(l, given.reshape(-1, 3)[idx].max(1), n), IN_LO, IN_HI))
+        wl[0] = 0.0
+        counts = counts[:4] + (int((mine & live & (wl > 0.5) & (extra > 0)).sum()),)
+        extra = extra * (1.0 - wl)
+    k_gain = (Rc + extra[:, None] * cg) / np.maximum(top, 1e-30)[:, None]
     k_gain[top <= 0] = cg[top <= 0]
     new = np.where((dE < 0)[:, None], -rem, k_gain.astype(np.float32)[l] * dE[:, None])   # the re-coloured change
     alpha = a_star.astype(np.float32)[lab]
@@ -219,14 +250,17 @@ def _block(given, out, head, head_given, inner=None):
     return res, counts
 
 
-def _note(c):
+def _note(c, light=False, mono=False):
     if not c[0]:
         return "no stars found"
-    return (f"{c[1]} of {c[0]} stars keep the colour they were given ({c[2]} too faint to measure, "
-            f"{c[3]} on a background that is not certain)")
+    why = f"({c[2]} too faint to measure, {c[3]} on a background that is not certain)"
+    if mono:
+        return f"{c[4]} of {c[0]} stars held to the light they lost; {c[1]} could be measured {why}"
+    note = f"{c[1]} of {c[0]} stars keep the colour they were given {why}"
+    return note + (f"; star light: {c[4]} of them held to the light they lost" if light else "")
 
 
-def keep_colour(given, out, head, head_given=None, cancelled=None):
+def keep_colour(given, out, head, head_given=None, cancelled=None, light=False, mono=False):
     """-> (result HWC float32, note). `out` itself comes back when there is nothing to do."""
     out = np.ascontiguousarray(out, np.float32)
     given = np.ascontiguousarray(given, np.float32)
@@ -238,21 +272,21 @@ def keep_colour(given, out, head, head_given=None, cancelled=None):
     H, W = head.shape
     if H <= BLOCK + 2 * MARGIN and W <= BLOCK + 2 * MARGIN:
         res, c = _block(given, out, np.ascontiguousarray(head, np.float32),
-                        None if head_given is None else np.ascontiguousarray(head_given, np.float32))
-        return (out if res is None else res), _note(c)
+                        None if head_given is None else np.ascontiguousarray(head_given, np.float32), None, light)
+        return (out if res is None else res), _note(c, light, mono)
 
     jobs = [(y, min(y + BLOCK, H), x, min(x + BLOCK, W)) for y in range(0, H, BLOCK) for x in range(0, W, BLOCK)]
     res = out.copy()
 
     def work(job):
         if cancelled is not None and cancelled():
-            return (0, 0, 0, 0)
+            return (0, 0, 0, 0, 0)
         y0, y1, x0, x1 = job
         a0, a1, b0, b1 = max(0, y0 - MARGIN), min(H, y1 + MARGIN), max(0, x0 - MARGIN), min(W, x1 + MARGIN)
         r, c = _block(np.ascontiguousarray(given[a0:a1, b0:b1]), np.ascontiguousarray(out[a0:a1, b0:b1]),
                       np.ascontiguousarray(head[a0:a1, b0:b1], np.float32),
                       None if head_given is None else np.ascontiguousarray(head_given[a0:a1, b0:b1], np.float32),
-                      (y0 - a0, y1 - a0, x0 - b0, x1 - b0))
+                      (y0 - a0, y1 - a0, x0 - b0, x1 - b0), light)
         if r is not None:
             res[y0:y1, x0:x1] = r[y0 - a0:y1 - a0, x0 - b0:x1 - b0]
         return c
@@ -267,4 +301,4 @@ def keep_colour(given, out, head, head_given=None, cancelled=None):
         cv2.setNumThreads(old)
     if cancelled is not None and cancelled():
         return out, "cancelled"
-    return res, _note(tuple(int(sum(c[i] for c in cs)) for i in range(4)))
+    return res, _note(tuple(int(sum(c[i] for c in cs)) for i in range(5)), light, mono)

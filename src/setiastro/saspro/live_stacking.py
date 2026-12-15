@@ -16,6 +16,8 @@ from PyQt6.QtWidgets import (QDialog, QWidget, QLabel, QPushButton, QVBoxLayout,
                              QGraphicsRectItem)
 
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 from astropy.io import fits
 from astropy.stats import sigma_clipped_stats
 

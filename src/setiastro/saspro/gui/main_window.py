@@ -8404,7 +8404,9 @@ class AstroSuiteProMainWindow(
             try:
                 from setiastro.saspro.abe_preset import apply_abe_via_preset
                 apply_abe_via_preset(self, doc, preset or {})
-                self._log(f"Applied ABE preset to '{target_sw.windowTitle()}' (no exclusions)")
+                _n_ex = len((preset or {}).get("exclusion_polygons") or [])
+                self._log(f"Applied ABE preset to '{target_sw.windowTitle()}' "
+                          + (f"({_n_ex} exclusion area(s))" if _n_ex else "(no exclusions)"))
             except Exception as e:
                 QMessageBox.warning(self, "ABE", self.tr("Apply failed:\n{0}").format(e))
             return
@@ -8542,7 +8544,9 @@ class AstroSuiteProMainWindow(
 
         if cid == "aberrationai":
             from setiastro.saspro.aberration_ai_preset import run_aberration_ai_via_preset
-            run_aberration_ai_via_preset(self, preset or {})
+            # The dropped-on image, not the active one: a View Bundle's file
+            # runs here on a document that has no window.
+            run_aberration_ai_via_preset(self, preset or {}, doc=doc)
             # safe, simple log
             pp = preset or {}
             auto = bool(pp.get("auto_gpu", True))
@@ -8593,7 +8597,14 @@ class AstroSuiteProMainWindow(
             return
         if cid == "linear_fit":
             try:
-                doc = self.doc_manager.get_active_document()
+                # The dropped-on image, not the active one: a View Bundle's
+                # file runs here on a document that has no window. A view's
+                # _DocProxy resolves to its current document (mono Linear
+                # Fit leaves that one out of its reference list by identity).
+                if type(doc).__name__ == "_DocProxy":
+                    doc = doc._target()
+                if doc is None:
+                    doc = self.doc_manager.get_active_document()
                 from setiastro.saspro.linear_fit import apply_linear_fit_via_preset
                 apply_linear_fit_via_preset(self, self.doc_manager, doc, preset or {})
                 self._log("Applied Linear Fit")

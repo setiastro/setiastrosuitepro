@@ -5644,13 +5644,7 @@ class WIMIDialog(QDialog):
                 p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
                 origin = view.mapFromScene(QPointF(0.0, 0.0))
                 p.translate(float(origin.x()), float(origin.y()))
-                dso_mag = float(cfg.get("dso_mag", 0.0))
-                sce.paint_wcs_overlay(
-                    p, wcs, int(self.main_image.width()), int(self.main_image.height()),
-                    float(view.transform().m11()), sce.get_data(log=lambda _m: None),
-                    layers=cfg["layers"], dso_mag=(dso_mag if dso_mag > 0 else None),
-                    text_scale=float(cfg.get("text_scale", 1.6)),
-                    graphics_scale=float(cfg.get("graphics_scale", 1.3)), log=lambda _m: None)
+                self._paint_chart_layers(p, wcs, float(view.transform().m11()), cfg)
             finally:
                 p.end()
             self._chart_pm = pm
@@ -5658,6 +5652,45 @@ class WIMIDialog(QDialog):
             vp.update()
         except Exception as e:
             print(f"[WIMI] sky chart not drawn: {type(e).__name__}: {e}")
+
+    def _paint_chart_layers(self, p, wcs, zoom, cfg):
+        """The sky chart engine's layers, image pixel x at x * zoom. The one call
+        the view and the exports share, so a saved chart is the one on screen."""
+        from setiastro.saspro import skychart_engine as sce
+        dso_mag = float(cfg.get("dso_mag", 0.0))
+        sce.paint_wcs_overlay(
+            p, wcs, int(self.main_image.width()), int(self.main_image.height()),
+            float(zoom), sce.get_data(log=lambda _m: None),
+            layers=cfg["layers"], dso_mag=(dso_mag if dso_mag > 0 else None),
+            text_scale=float(cfg.get("text_scale", 1.6)),
+            graphics_scale=float(cfg.get("graphics_scale", 1.3)), log=lambda _m: None)
+
+    def _paint_chart_for_export(self, painter, src_rect):
+        """Save Annotated Image / Push Annotated to View. The sky chart is painted
+        over the view, not into the scene, so scene.render() leaves it out. It is
+        drawn here at the view's zoom: the same labels at the same size relative
+        to the image as on screen, at the export's resolution (one scene pixel
+        per output pixel, src_rect's top-left at the output's origin)."""
+        if not getattr(self, "_chart_on", False) or getattr(self, "wcs", None) is None \
+                or self.main_image is None:
+            return
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            cfg = sce.wcs_overlay_config(QSettings())
+            if not any(cfg["layers"].values()):
+                return
+            wcs = self.wcs.celestial if hasattr(self.wcs, "celestial") else self.wcs
+            zoom = abs(float(self.main_preview.transform().m11())) or 1.0
+            painter.save()
+            try:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                painter.translate(-float(src_rect.left()), -float(src_rect.top()))
+                painter.scale(1.0 / zoom, 1.0 / zoom)
+                self._paint_chart_layers(painter, wcs, zoom, cfg)
+            finally:
+                painter.restore()
+        except Exception as e:
+            print(f"[WIMI] sky chart not saved: {type(e).__name__}: {e}")
 
     ATLAS_CATALOG_URL = "https://f005.backblazeb2.com/file/setiastro-atlas/catalog.json"
 
@@ -6728,10 +6761,12 @@ class WIMIDialog(QDialog):
         self.main_preview.circle_radius = 0
         self.main_preview.draw_query_results()
 
+        src_rect = QRectF(self.main_image.rect())   # the image 1:1; the scene can be larger
         pixmap = QPixmap(self.main_image.size())
         pixmap.fill(Qt.GlobalColor.transparent)
         painter = QPainter(pixmap)
-        self.main_scene.render(painter)
+        self.main_scene.render(painter, QRectF(pixmap.rect()), src_rect)
+        self._paint_chart_for_export(painter, src_rect)
         painter.end()
 
         self.main_preview.circle_center = original_circle_center
@@ -6814,10 +6849,11 @@ class WIMIDialog(QDialog):
         # Create a QPixmap to render the annotations
         if save_full_image:
             # Save the entire main image with annotations
+            scene_rect = QRectF(self.main_image.rect())  # the image 1:1; the scene can be larger
             pixmap = QPixmap(self.main_image.size())
             pixmap.fill(Qt.GlobalColor.transparent)
             painter = QPainter(pixmap)
-            self.main_scene.render(painter)  # Render the entire scene without the search circle
+            self.main_scene.render(painter, QRectF(pixmap.rect()), scene_rect)  # without the search circle
         else:
             # Save only the currently visible area (cropped view)
             rect = self.main_preview.viewport().rect()
@@ -6827,6 +6863,7 @@ class WIMIDialog(QDialog):
             painter = QPainter(pixmap)
             self.main_scene.render(painter, QRectF(0, 0, pixmap.width(), pixmap.height()), scene_rect)
 
+        self._paint_chart_for_export(painter, scene_rect)   # the Sky Chart is not in the scene
         painter.end()  # End QPainter to finalize drawing
 
         # Restore the search circle in the custom graphics view

@@ -1909,7 +1909,7 @@ register(CommandSpec(
                    desc="Which CC pipeline to run. dust is the Dust and Donut Remover "
                         "(Cosmic Clarity 5 only)."),
         PresetSpec("ai_version", "enum", default="AI4", enum=["AI4", "AI5"],
-                   desc="Cosmic Clarity generation for sharpen / denoise / both: AI4, or AI5 "
+                   desc="Cosmic Clarity generation for sharpen / denoise / both / superres: AI4, or AI5 "
                         "(Cosmic Clarity 5; needs its licence and models on this computer)."),
 
         PresetSpec("gpu", "bool", default=True,
@@ -1973,6 +1973,9 @@ register(CommandSpec(
                    desc="Dust and Donut Remover: divide by a dust flat, or add the missing light back."),
         PresetSpec("dust_map", "bool", default=True,
                    desc="Dust and Donut Remover: also open the dust map as a new image."),
+        PresetSpec("ai5_sr_grain", "float", default=0.0, min=0.0, max=1.0,
+                   desc="AI5 super resolution: new fine grain added to the enlarged image "
+                        "(0 = none, 1 = as much as an image taken at this scale would have)."),
     ],
     supports_mono=True,
     supports_rgb=True,

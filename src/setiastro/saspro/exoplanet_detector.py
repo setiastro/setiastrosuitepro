@@ -21,6 +21,8 @@ import numpy as np
 import pandas as pd
 import sep
 import pyqtgraph as pg
+from setiastro.saspro.widgets.pg_guards import install_pg_guards
+install_pg_guards()                 # right-click Plot Options must not raise
 import matplotlib.pyplot as plt
 from types import SimpleNamespace
 from astropy.io import fits
