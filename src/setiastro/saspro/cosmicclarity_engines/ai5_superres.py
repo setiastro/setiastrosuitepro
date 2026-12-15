@@ -29,7 +29,8 @@ import time
 
 import numpy as np
 
-from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled
+from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
+                                                                    mps_fallback, mps_verify)
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 SR_MODEL = "deep_superres_AI5.pth"                   # the released model (ai5_license)
@@ -144,6 +145,7 @@ def _sr_grain(out, small, scale, amount, valid=None, seed=5):
     return np.clip(res, 0.0, 1.0)
 
 
+@mps_fallback
 def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, grain=0.0,
                  status=None):
     """AI5 Super Resolution on an image. path: "ai5:<released model>" or a training checkpoint. The image as the
@@ -180,7 +182,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         raise ValueError(f"scale must be one of {SR_SCALES}")
     t0 = time.time()
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
-    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.asarray(img, np.float32)
     mono = a.ndim == 2 or a.shape[2] == 1
     x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
@@ -218,6 +220,8 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
             tp, h, w = E._pad16(src)
             t = np_to_torch(tp.transpose(2, 0, 1), torch=torch)[None].to(dev)         # DLPack: see runtime_torch
             amp = E._amp(torch, dev)
+            if k == 0 and dev.type == "mps":            # once per session: this tile's corner on the CPU too
+                mps_verify(torch, net, (t[..., :256, :256], c), ("superres", str(path)))
             with torch.no_grad(), amp:
                 y, _ = net(t, c)
             # H, W, C laid out on the device, not after the copy (ai5_engine's tile loop: on the CPU that
@@ -235,6 +239,7 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
         del net
         if dev.type == "cuda":
             torch.cuda.empty_cache()
+        mps_empty_cache(torch, dev)
     if linear:
         step("unstretch")
         out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)

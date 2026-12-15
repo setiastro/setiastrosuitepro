@@ -10,7 +10,9 @@
 # That is the entire reason this state lives here and not inside any one engine.
 from __future__ import annotations
 
+import functools
 import os
+import threading
 
 __all__ = [
     "DeviceLostError", "EngineCancelled", "NonFiniteOutputError",
@@ -360,3 +362,129 @@ def directml_likely() -> bool:
         except Exception:
             pass
     return bool(_DML_LIKELY)
+
+
+# ---------------------------------------------------------------------------
+# Cosmic Clarity 5 on Apple's GPU (MPS)
+# ---------------------------------------------------------------------------
+# Through 2.3.0.post1 the AI5 engines chose "CUDA, else the CPU", so an Apple Silicon Mac ran every AI5 net on the
+# CPU (a user's M5 MacBook Air, 8 megapixels: Sharpen over 10 minutes, Denoise about 90). AI4 has used MPS all along.
+# MPS could not be run where this was written (Windows), so it is fenced in:
+#   * ai5_device() gives MPS only on Apple Silicon (runtime_torch.mps_is_usable) and only while it has not failed
+#   * mps_verify() runs one small tile on MPS and on the CPU the first time a model is used in a session and
+#     compares the two (backends have given wrong pixels without an error before: DirectML, ROCm)
+#   * mps_fallback, on the engines' run functions: when a run fails on MPS it is started again on the CPU, which is
+#     what every Mac did before; if the CPU run goes through, MPS stays off for the rest of the session
+# SASPRO_AI5_NO_MPS=1 turns MPS off by hand.
+_AI5_MPS = {"off": False, "why": "", "said": False, "checked": set()}
+_AI5_MPS_RUN = threading.local()        # .depth: inside a fenced run; .used: that run was given the MPS device
+
+
+class MpsMismatch(RuntimeError):
+    """Apple's GPU and the CPU gave different results for the same tile."""
+
+
+def ai5_mps_off() -> bool:
+    return bool(_AI5_MPS["off"]) or os.environ.get("SASPRO_AI5_NO_MPS", "").strip() not in ("", "0")
+
+
+def ai5_device(torch, use_gpu):
+    """The device of a Cosmic Clarity 5 run: CUDA; else Apple's GPU on an Apple Silicon Mac; else the CPU."""
+    if use_gpu:
+        try:
+            if torch.cuda.is_available():
+                return torch.device("cuda")
+        except Exception:
+            pass
+        if not ai5_mps_off():
+            try:
+                from setiastro.saspro.runtime_torch import mps_is_usable
+                if mps_is_usable(torch):
+                    _AI5_MPS_RUN.used = True
+                    if not _AI5_MPS["said"]:
+                        _AI5_MPS["said"] = True
+                        print("Cosmic Clarity 5: using Apple's GPU (MPS).")
+                    return torch.device("mps")
+            except Exception:
+                pass
+    return torch.device("cpu")
+
+
+def mps_empty_cache(torch, dev) -> None:
+    if device_type(dev) == "mps":
+        try:
+            torch.mps.empty_cache()
+        except Exception:
+            pass
+
+
+def mps_verify(torch, net, inputs, key, *, tol_max: float = 0.02, tol_mean: float = 0.002) -> None:
+    """Once per model and session: the same small input through net on its device (MPS) and on the CPU. Raises
+    MpsMismatch when the results differ by more than rounding (values are 0 - 1 images; float32 on both)."""
+    if key in _AI5_MPS["checked"]:
+        return
+    try:
+        dev = next(net.parameters()).device
+    except Exception:
+        return
+    if dev.type == "cpu":
+        return
+    with torch.no_grad():
+        a = net(*inputs)
+        try:
+            net.to("cpu")
+            b = net(*[t.to("cpu") for t in inputs])
+        finally:
+            net.to(dev)
+    a = a if isinstance(a, (tuple, list)) else (a,)
+    b = b if isinstance(b, (tuple, list)) else (b,)
+    worst = mean = 0.0
+    for u, v in zip(a, b):
+        d = (u.detach().float().to("cpu") - v.detach().float()).abs()
+        if not bool(torch.isfinite(d).all()):
+            raise MpsMismatch("it returned values that are not finite")
+        worst, mean = max(worst, float(d.max())), max(mean, float(d.mean()))
+    if worst > tol_max or mean > tol_mean:
+        raise MpsMismatch(f"its result differs from the CPU's on the same tile (largest difference {worst:.4f}, "
+                          f"mean {mean:.5f})")
+    _AI5_MPS["checked"].add(key)
+
+
+def _not_the_device(e) -> bool:
+    """Errors a different device would not cure: a licence or model-file problem, a missing file."""
+    names = {c.__name__ for c in type(e).__mro__}
+    return bool(names & {"Ai5Error", "LicenceError", "OSError", "KeyboardInterrupt"})
+
+
+def mps_fallback(fn):
+    """For a Cosmic Clarity 5 run function: a run that fails on Apple's GPU is started again on the CPU. If that
+    run goes through, MPS stays off for the session and the reason is printed; if it fails too, the error was not
+    the GPU's and MPS is left as it was. A cancelled run is never repeated. Run functions call each other (Dark
+    Star -> run_model): only the outermost one starts again, so a run never mixes the two devices."""
+    @functools.wraps(fn)
+    def run(*args, **kwargs):
+        if getattr(_AI5_MPS_RUN, "depth", 0):
+            return fn(*args, **kwargs)
+        _AI5_MPS_RUN.depth, _AI5_MPS_RUN.used = 1, False
+        try:
+            try:
+                return fn(*args, **kwargs)
+            except EngineCancelled:
+                raise
+            except Exception as e:
+                if not _AI5_MPS_RUN.used or _AI5_MPS["off"] or _not_the_device(e):
+                    raise
+                why = safe_exception_str(e)[:300]                 # already starts with the error's type
+                print(f"Cosmic Clarity 5: the run failed on Apple's GPU (MPS): {why}. Starting it again on the CPU.")
+                _AI5_MPS["off"] = True
+                try:
+                    out = fn(*args, **kwargs)
+                except BaseException:
+                    _AI5_MPS["off"] = False             # the CPU failed as well, or the run was cancelled
+                    raise
+                _AI5_MPS["why"] = why
+                print("Cosmic Clarity 5: Apple's GPU (MPS) stays off until SASpro is restarted; AI5 runs on the CPU.")
+                return out
+        finally:
+            _AI5_MPS_RUN.depth = 0
+    return run
