@@ -358,6 +358,7 @@ def _run_cc(argv: list[str]) -> int:
     if args.cmd in _LICENCE_CMDS:
         return _run_cc_licence(args)
 
+    _numba_bootstrap()
     from setiastro.saspro.ops.tool_cli import preset_from_args
     from setiastro.saspro.tool_specs.cc import CC_BY_COMMAND
 
@@ -388,12 +389,27 @@ def _run_cc(argv: list[str]) -> int:
         return 2
 
 
+def _numba_bootstrap() -> None:
+    """Pick numba's threading layer the way gui_entry does, before a headless
+    command runs its first numba kernel. Without it these commands got numba's
+    built-in choice: omp in the Intel Mac DMG, where omp next to torch's OpenMP
+    hangs AI5, and TBB on Windows + Python 3.14, where TBB crashes. Never lets a
+    failure here stop the command."""
+    try:
+        import importlib
+        importlib.import_module("setiastro.saspro.numba_bootstrap")   # runs on import
+    except Exception:
+        pass
+
+
 def _run_process(argv: list[str]) -> int:
+    _numba_bootstrap()
     from setiastro.saspro.process_cli import main as process_main
     return int(process_main(argv))
 
 
 def _run_solve(argv: list[str]) -> int:
+    _numba_bootstrap()
     from setiastro.saspro.plate_solve_cli import main as solve_main
     return int(solve_main(argv))
 

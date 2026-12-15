@@ -153,7 +153,16 @@ def _do_warmup():
                 _nu.record_numba_threading_layer(str(_layer))
             except Exception:
                 pass
-            if _layer not in ("tbb", "omp"):
+            try:
+                from setiastro.saspro import numba_bootstrap as _nb
+                _intel_mac = _nb.is_intel_mac()
+            except Exception:
+                _intel_mac = False
+            if _layer not in ("tbb", "omp") and _intel_mac:
+                # workqueue is deliberate on Intel Macs (numba_bootstrap).
+                logging.info("Numba resolved to '%s' %s",
+                             _layer, _nb.INTEL_MAC_WORKQUEUE_NOTE)
+            elif _layer not in ("tbb", "omp"):
                 logging.warning(
                     "Numba resolved to '%s' (NOT threadsafe). "
                     "NUMBA_PARALLEL_LOCK will serialize parallel kernels to "
