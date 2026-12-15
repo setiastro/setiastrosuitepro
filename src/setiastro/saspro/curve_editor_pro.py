@@ -23,6 +23,7 @@ from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 
@@ -1906,11 +1907,17 @@ class CurvesDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Hover to see a pixel's values and where it sits on the curve. Double-click a pixel to add "
             "a curve point at its level. Drag to pan; scroll to zoom (hold Ctrl, Cmd on a Mac, for "
-            "bigger steps)."))
+            "bigger steps).")))
         self.scroll.setWidget(self.label)
+        self._before_pix = None
+        self._comparison = HoldPreview(
+            self, self.scroll, self._show_before,
+            lambda: self._show_proc and self._preview_proc is not None,
+            surfaces=(self.label,),
+        )
         right.addWidget(self.scroll, 1)
         self.zoom_bar = PreviewZoomBar(
             self, self.scroll.viewport(),
@@ -2776,6 +2783,8 @@ class CurvesDialogPro(QDialog):
         QTimer.singleShot(0, self._fit_after_load)
 
     def _load_from_doc(self):
+        self._comparison.release()
+        self._before_pix = None
         self._invalidate_full_cache()
         img = self.doc.image
         if img is None:
@@ -2810,6 +2819,8 @@ class CurvesDialogPro(QDialog):
         (new_full, float32 in 0..1) as the working image instead of re-reading
         it from the document and re-deriving everything. Skips the doc round-trip,
         the full-res normalize scan, and the full-res downsample."""
+        self._comparison.release()
+        self._before_pix = None
         self._full_img = new_full
         # The processed preview we were already showing is exactly the new image
         # previewed (identity curves after Apply), so reuse it and skip a fresh
@@ -3374,6 +3385,8 @@ class CurvesDialogPro(QDialog):
         """Drop full/preview image buffers and pixmap so RAM can be reclaimed."""
         if getattr(self, "_memory_released", False):
             return
+        self._comparison.release()
+        self._before_pix = None
         self._memory_released = True
 
         self._invalidate_full_cache()
@@ -3438,9 +3451,15 @@ class CurvesDialogPro(QDialog):
         except Exception:
             pass
 
+    def _show_before(self, before):
+        if before and self._before_pix is None:
+            self._before_pix = QPixmap.fromImage(_float_to_qimage_rgb8(self._preview_orig))
+        self._apply_zoom()
+
     def _apply_zoom(self):
         if self._pix is None: return
-        scaled = self._pix.scaled(self._pix.size()*self._zoom,
+        pix = self._before_pix if self._comparison.held else self._pix
+        scaled = pix.scaled(self._pix.size()*self._zoom,
                                    Qt.AspectRatioMode.KeepAspectRatio,
                                    Qt.TransformationMode.SmoothTransformation)
         self.label.setPixmap(scaled)

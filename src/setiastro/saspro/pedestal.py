@@ -13,6 +13,7 @@ from PyQt6.QtGui import QPixmap, QImage, QIcon
 
 # Shared utilities (same helpers Star Stretch relies on)
 from setiastro.saspro.widgets.image_utils import to_float01 as _to_float01
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -167,7 +168,7 @@ class _PedestalPreviewWorker(QThread):
             if self.mask is not None:
                 out = _blend_mask(out, src, self.mask)
             disp = _display_stretch(out) if self.autostretch else out
-            res.update(out=out, vals=vals, clipped=clipped,
+            res.update(src=src, out=out, vals=vals, clipped=clipped,
                        total=(int(src.shape[0] * src.shape[1]) if src.ndim >= 2 else int(src.size)),
                        qimg=_as_qimage_rgb8(_to_float01(disp)))
         except Exception as e:
@@ -226,6 +227,7 @@ class RemovePedestalDialog(QDialog):
                 self._connected_current_doc_changed = False
 
         self._pix: QPixmap | None = None
+        self._preview_src = None      # source array of the shown result
         self._zoom = 0.25
         self._panning = False
         self._pan_start = QPointF()
@@ -360,8 +362,12 @@ class RemovePedestalDialog(QDialog):
         self.scroll.viewport().installEventFilter(self)
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.label.setToolTip(self.tr("Preview of the result. Mouse wheel zooms, drag pans."))
+        self.label.setToolTip(compare_hint(self.tr("Preview of the result. Mouse wheel zooms, drag pans.")))
         self.scroll.setWidget(self.label)
+        self._comparison = CachedComparison(
+            self, self.scroll, self._comparison_before_image, self._apply_zoom,
+            source_key=lambda: (self._preview_src, self.chk_autostretch.isChecked()),
+            can_compare=lambda: self._preview_src is not None, surfaces=(self.label,))
 
         right.addWidget(self.scroll, 1)
         main.addLayout(right, 1)
@@ -425,6 +431,8 @@ class RemovePedestalDialog(QDialog):
             return
         self.doc = doc
         self._preview = None
+        self._preview_src = None
+        self._comparison.invalidate()
         self._schedule_preview()
 
     # --- UI change handlers ------------------------------------------------
@@ -471,6 +479,7 @@ class RemovePedestalDialog(QDialog):
             self.lbl_vals.setText(self.tr("Subtracting: (error: {0})").format(res['error']))
             return
         self._preview = res["out"]
+        self._preview_src = res["src"]
         self._preview_params = res["params"]
         self._preview_doc = res["doc"]
         self._preview_vals = list(res["vals"])
@@ -667,10 +676,18 @@ class RemovePedestalDialog(QDialog):
         self._pix = QPixmap.fromImage(qimg)
         self._apply_zoom()
 
+    def _comparison_before_image(self):
+        image = self._preview_src
+        if image is None:
+            return None
+        if self.chk_autostretch.isChecked():
+            image = self._autostretch_for_display(image)
+        return _as_qimage_rgb8(_to_float01(image))
+
     def _apply_zoom(self):
         if self._pix is None:
             return
-        scaled = self._pix.scaled(self._pix.size() * self._zoom,
+        scaled = self._comparison.image(self._pix).scaled(self._pix.size() * self._zoom,
                                   Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)
         self.label.setPixmap(scaled)

@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
     QSlider, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QScrollArea,
     QMessageBox, QProgressBar, QMainWindow
 )
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
@@ -262,9 +263,15 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; mouse wheel to zoom."))
+        self.view.setToolTip(compare_hint(self.tr("Drag to pan; mouse wheel to zoom.")))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
+        self._comparison = HoldPreview(
+            self, self.view,
+            lambda before: (self._show_original() if before or self.btn_toggle.isChecked()
+                            else self._show_preview()),
+            lambda: (self.preview is not None and self.preview is not self.original
+                     and not self.btn_toggle.isChecked()))
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True); self.scroll.setWidget(self.view)
 
         # controls
@@ -568,7 +575,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
             self._set_pix(self.original)
 
     def _show_preview(self):
-        if self.preview is self.original:
+        if self.preview is self.original or self._comparison.held:
             self._show_original()
         elif self._pm_preview is not None:
             self._show_pixmap(self._pm_preview)

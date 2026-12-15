@@ -34,6 +34,7 @@ from .curve_editor_pro import (
     _float_to_qimage_rgb8, _downsample_for_preview, ImageLabel,
     StretchCurveView,
 )
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.theme_colors import soft_text
 
@@ -857,14 +858,22 @@ class GhsDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
-        self.label.setToolTip(self.tr(
+        self.label.setToolTip(compare_hint(self.tr(
             "Double-click or Ctrl+click a pixel to set the pivot (SP) to its brightness. "
-            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram."))
+            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram.")))
         self.editor.canvas.setToolTip(self.tr(
             "Histogram before (faint) and after (bright) the stretch, with the curve drawn over it. "
             "Double-click or Ctrl+click to set the pivot (SP) there; scroll to zoom the horizontal axis."))
 
         self.scroll.setWidget(self.label)
+        self._comparison = CachedComparison(
+            self, self.scroll,
+            lambda: _float_to_qimage_rgb8(self._display_stretch_for_view(self._preview_img)),
+            self._apply_zoom,
+            source_key=lambda: (self._preview_img, self._display_autostretch),
+            can_compare=lambda: (self._preview_img is not None
+                                 and self.btn_toggle_preview.isChecked()),
+            surfaces=(self.label,))
         self.scroll.viewport().installEventFilter(self)
 
         right.addWidget(self.scroll, 1)
@@ -1582,6 +1591,7 @@ class GhsDialogPro(QDialog):
         arr = np.asarray(img).astype(np.float32)
         if arr.dtype.kind in "ui":
             arr = arr / np.iinfo(img.dtype).max
+        self._comparison.invalidate()
         self._full_img    = arr
         self._preview_img = _downsample_for_preview(arr, 1200)
         self.editor.set_reference_image(self._preview_img)
@@ -1589,7 +1599,7 @@ class GhsDialogPro(QDialog):
 
     def _apply_zoom(self):
         if self._pix is None: return
-        scaled = self._pix.scaled(
+        scaled = self._comparison.image(self._pix).scaled(
             self._pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation)

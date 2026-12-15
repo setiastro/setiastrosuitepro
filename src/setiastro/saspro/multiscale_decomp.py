@@ -20,6 +20,7 @@ from contextlib import contextmanager
 from functools import partial
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.resources import get_resources, multiscale_decomp_path
+from setiastro.saspro.widgets.hold_preview import compare_hint
 from setiastro.saspro.widgets.before_after import (
     BeforeAfterCompare, display_stretch_params, apply_display_stretch,
 )
@@ -1223,8 +1224,8 @@ class MultiscaleDecompDialog(QDialog):
 
         self.view = _ZoomPanView(self.scene, on_view_changed=self._schedule_roi_preview)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Wheel to zoom, drag to pan. With Fast ROI preview on, only the "
-                                     "part you can see is recomputed."))
+        self.view.setToolTip(compare_hint(self.tr("Wheel to zoom, drag to pan. With Fast ROI preview on, only the "
+                                     "part you can see is recomputed.")))
 
         # Base full-image item (keeps zoom/pan working)
         self.pix_base = QGraphicsPixmapItem()

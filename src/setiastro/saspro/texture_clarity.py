@@ -16,6 +16,7 @@ try:
 except Exception:
     cv2 = None
 
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc,
@@ -354,11 +355,19 @@ class TextureClarityDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        _pv_tip = self.tr("Drag to pan. Use the mouse wheel to zoom.")
+        _pv_tip = compare_hint(self.tr("Drag to pan. Use the mouse wheel to zoom."))
         self.scroll.viewport().setToolTip(_pv_tip)
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setToolTip(_pv_tip)
         self.scroll.setWidget(self.preview_lbl)
+        self._comparison = CachedComparison(
+            self, self.scroll, lambda: self._pix_original,
+            lambda: self._show_pixmap(self._comparison.result),
+            source_key=lambda: (self._pix_original,),
+            can_compare=lambda: (self._pix_processed is not None
+                                 and self._pix_original is not None
+                                 and not self._showing_original),
+            surfaces=(self.preview_lbl,))
         right.addWidget(self.scroll, 1)
 
         root.addLayout(right, 1)
@@ -471,6 +480,7 @@ class TextureClarityDialog(QDialog):
 
     def _show_pixmap(self, pix: QPixmap):
         """Display pix at current zoom without adjusting scrollbars."""
+        pix = self._comparison.image(pix)
         scaled = pix.scaled(
             pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
@@ -606,6 +616,7 @@ class TextureClarityDialog(QDialog):
             return
         if doc is self.doc:
             return
+        self._comparison.invalidate()
         self.doc = doc
         title = doc.display_name() if hasattr(doc, "display_name") else self.tr("Image")
         self.setWindowTitle(self.tr("Texture and Clarity — {0}").format(title))

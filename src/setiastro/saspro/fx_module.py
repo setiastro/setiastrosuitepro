@@ -20,6 +20,7 @@ try:
 except Exception:
     cv2 = None
 
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
     extract_mask_from_document as _active_mask_array_from_doc
@@ -839,10 +840,18 @@ class FXDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
-        self.scroll.setToolTip(self.tr(
-            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor."))
+        self.scroll.setToolTip(compare_hint(self.tr(
+            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor.")))
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.preview_lbl)
+        self._comparison = CachedComparison(
+            self, self.scroll, lambda: self._pix_original,
+            lambda: self._show_pixmap(self._comparison.result),
+            source_key=lambda: (self._pix_original,),
+            can_compare=lambda: (self._pix_processed is not None
+                                 and self._pix_original is not None
+                                 and not self._showing_original),
+            surfaces=(self.preview_lbl,))
         right.addWidget(self.scroll, 1)
 
         root.addLayout(right, 1)
@@ -1059,6 +1068,7 @@ class FXDialog(QDialog):
             QTimer.singleShot(0, self._fit)
 
     def _show_pixmap(self, pix: QPixmap):
+        pix = self._comparison.image(pix)
         scaled = pix.scaled(
             pix.size() * self._zoom,
             Qt.AspectRatioMode.KeepAspectRatio,
@@ -1177,6 +1187,7 @@ class FXDialog(QDialog):
             return
         if doc is self.doc:
             return
+        self._comparison.invalidate()
         self.doc = doc
         title = doc.display_name() if hasattr(doc, "display_name") else self.tr("Image")
         self.setWindowTitle(self.tr("FX — {0}").format(title))

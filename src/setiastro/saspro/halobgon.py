@@ -24,6 +24,7 @@ except Exception:
 
 from setiastro.saspro.tool_cores.halo_b_gon import (  # noqa: F401
     compute_halo_b_gon, _halo_prep, _halo_f32, _HALO_GAMMAS)
+from setiastro.saspro.widgets.hold_preview import CachedComparison, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
@@ -261,7 +262,12 @@ class HaloBGonDialogPro(QDialog):
         self.view  = _PreviewView(self.scene)
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
-        self.view.setToolTip(self.tr("Preview of the result. Drag to pan; Ctrl+mouse wheel zooms."))
+        self._comparison = CachedComparison(
+            self, self.view, lambda: _qimage_from_rgb01(self._pv_result[0]), item=self.pix,
+            source_key=lambda: (self._pv_result[0],),
+            can_compare=lambda: (self._pv_result is not None
+                                 and self._pv_result[0] is self.orig))
+        self.view.setToolTip(compare_hint(self.tr("Preview of the result. Drag to pan; Ctrl+mouse wheel zooms.")))
         v.addWidget(self.view, 1)
 
         # Buttons (themed)
@@ -335,7 +341,7 @@ class HaloBGonDialogPro(QDialog):
 
     def _set_pix(self, rgb):
         q = _qimage_from_rgb01(rgb)
-        self.pix.setPixmap(QPixmap.fromImage(q))
+        self._comparison.show(QPixmap.fromImage(q))
         self.view.setSceneRect(self.pix.boundingRect())
 
     def _params(self):
@@ -400,7 +406,7 @@ class HaloBGonDialogPro(QDialog):
             return
         self._pv_prep = (res["orig"], res["linear"], res["prep"])
         self._pv_result = (res["orig"], res["level"], res["linear"], res["u8"])
-        self.pix.setPixmap(QPixmap.fromImage(res["qimg"]))
+        self._comparison.show(QPixmap.fromImage(res["qimg"]))
         self.view.setSceneRect(self.pix.boundingRect())
 
     def _on_preview_finished(self):
@@ -548,6 +554,7 @@ class HaloBGonDialogPro(QDialog):
                 new_doc = main._active_doc()
                 if new_doc is not None and new_doc is not self.doc:
                     self.doc = new_doc
+                    self._comparison.invalidate()
                     # Refresh preview for new document
                     self.orig = np.clip(np.asarray(new_doc.image, dtype=np.float32), 0.0, 1.0)
                     self._pv_prep = None

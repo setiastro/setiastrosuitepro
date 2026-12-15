@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 
 # Import centralized widget
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 # Import shared wavelet utilities
@@ -393,9 +394,15 @@ class WaveScaleHDRDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.view.setToolTip(self.tr("Drag to pan; mouse wheel to zoom."))
+        self.view.setToolTip(compare_hint(self.tr("Drag to pan; mouse wheel to zoom.")))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
+        self._comparison = HoldPreview(
+            self, self.view,
+            lambda before: (self._show_original() if before or self.btn_toggle.isChecked()
+                            else self._show_preview()),
+            lambda: (self.preview_rgb is not None and self.preview_rgb is not self.original_rgb
+                     and not self.btn_toggle.isChecked()))
 
         # optional: keep your scroll area wrapper
         self.scroll = QScrollArea(self)
@@ -795,7 +802,7 @@ class WaveScaleHDRDialogPro(QDialog):
             self._set_pix(self.original_rgb)
 
     def _show_preview(self):
-        if self.preview_rgb is self.original_rgb:
+        if self.preview_rgb is self.original_rgb or self._comparison.held:
             self._show_original()
         elif self._pm_preview is not None:
             self._show_pixmap(self._pm_preview)

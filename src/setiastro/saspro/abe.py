@@ -47,6 +47,7 @@ from scipy.interpolate import RBFInterpolator
 from .doc_manager import ImageDocument
 from setiastro.saspro.legacy.numba_utils import build_poly_terms, evaluate_polynomial
 from .autostretch import autostretch as hard_autostretch
+from .widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_space
 from setiastro.saspro.abe_multiscale_gradient import multiscale_gradient_correct
 from setiastro.saspro.thread_keeper import start_owned_thread
@@ -160,6 +161,15 @@ def _render_display_u8(src: np.ndarray, stretch: bool):
     return buf, qimg
 
 
+def _render_comparison(result, original, stretch):
+    """(After, Before) display renders. Before is the original with its own
+    display stretch, exactly as the preview showed it before processing."""
+    after = _render_display_u8(result, stretch)
+    if original is None:
+        return after, None
+    return after, _render_display_u8(np.clip(original, 0.0, 1.0), stretch)
+
+
 def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
                         log=None, cancelled=None):
     """
@@ -228,9 +238,9 @@ def _abe_dialog_job(job: dict, progress, status, log, cancelled) -> dict:
         if job.get("clip_source"):
             # First render of a document: the old _populate_initial_preview.
             src = np.clip(_asfloat32(_source_float(src)), 0.0, 1.0)
-        buf, qimg = _render_display_u8(src, job["stretch"])
+        (buf, qimg), before = _render_comparison(src, job.get("original"), job["stretch"])
         return {"kind": kind, "job": job, "src": src, "buf": buf, "qimg": qimg,
-                "pre": _prescale_qimage(qimg, job.get("view_scale"))}
+                "before": before, "pre": _prescale_qimage(qimg, job.get("view_scale"))}
 
     imgf = _source_float(job["src"])
     res = {"kind": kind, "job": job, "corrected": None, "bg": None,
@@ -258,7 +268,10 @@ def _abe_dialog_job(job: dict, progress, status, log, cancelled) -> dict:
             show = _blend_mask_float(show, imgf, job["mask"])
         progress(_tr("Rendering preview…"))
         res["show"] = show
-        res["buf"], res["qimg"] = _render_display_u8(show, job["stretch"])
+        # The background model is a diagnostic view, not a result to compare.
+        res["original"] = None if job["preview_bg"] else imgf
+        (res["buf"], res["qimg"]), res["before"] = _render_comparison(
+            show, res["original"], job["stretch"])
         res["pre"] = _prescale_qimage(res["qimg"], job.get("view_scale"))
     else:
         out = corrected
@@ -685,6 +698,8 @@ class ABEDialog(QDialog):
         self._disp_pending = False      # stretch requested while one ran
         self._src_gen = 0               # bumps whenever the preview source changes
         self._initial_src = None        # document image awaiting its first render
+        self._comparison_source = None  # source of the most recent processed preview
+        self._before_preview = None
         self._fitted_once = False
         self._preview_source_f01 = None 
 
@@ -1130,6 +1145,7 @@ class ABEDialog(QDialog):
         self.preview_label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setMinimumSize(QSize(480, 360))
         self.preview_label.setScaledContents(False)
+        self.preview_label.setToolTip(compare_hint())
         self.preview_scroll = QScrollArea()
         self.preview_scroll.setWidgetResizable(False)
         self.preview_scroll.setWidget(self.preview_label)
@@ -1362,6 +1378,11 @@ class ABEDialog(QDialog):
 
         self._base_pixmap = None  # clean, scaled image with no overlays
         self._install_zoom_filters()
+        self._comparison = HoldPreview(
+            self, self.preview_scroll, self._show_before,
+            lambda: self._before_preview is not None,
+            surfaces=(self.preview_label,),
+        )
         self._populate_initial_preview()
         self.sp_degree.valueChanged.connect(self._degree_changed) 
         self.sp_degree.valueChanged.connect(self._save_settings)
@@ -2043,6 +2064,7 @@ class ABEDialog(QDialog):
         self._dbg(f"_on_active_doc_changed: NEW document — clearing "
                   f"{len(self._polygons)} exclusion polygon(s) and "
                   f"{len(self._manual_points)} sample point(s).")
+        self._reset_comparison()
         self.doc = doc
         self._polygons.clear()
         self._drawing_poly = None
@@ -2318,10 +2340,11 @@ class ABEDialog(QDialog):
             "info": res.get("info"),
         }
         self._preview_source_f01 = res["show"]
+        self._comparison_source = res["original"]
         self._src_gen += 1
         self._initial_src = None
         if job["stretch"] == bool(getattr(self, "_autostretch_on", False)):
-            self._install_display(res["buf"], res["qimg"], res.get("pre"))
+            self._install_display(res["buf"], res["qimg"], res.get("pre"), before=res["before"])
         else:
             self._request_display()     # stretch was toggled during the run
         if not self._pending_preview and self._pending_apply is None:
@@ -2356,7 +2379,8 @@ class ABEDialog(QDialog):
             return
         self._disp_pending = False
         if self._preview_source_f01 is not None:
-            job = {"kind": "display", "src": self._preview_source_f01, "clip_source": False}
+            job = {"kind": "display", "src": self._preview_source_f01, "clip_source": False,
+                   "original": self._comparison_source}
         elif self._initial_src is not None:
             job = {"kind": "display", "src": self._initial_src, "clip_source": True}
         else:
@@ -2381,7 +2405,7 @@ class ABEDialog(QDialog):
         if job["stretch"] != bool(getattr(self, "_autostretch_on", False)):
             self._disp_pending = True   # toggled meanwhile: render again
             return
-        self._install_display(res["buf"], res["qimg"], res.get("pre"))
+        self._install_display(res["buf"], res["qimg"], res.get("pre"), before=res["before"])
 
     def _on_display_failed(self, seq: int, msg: str, tb: str) -> None:
         self._on_job_log("log", f"[ABE] preview render failed: {msg}\n{tb}")
@@ -2410,7 +2434,7 @@ class ABEDialog(QDialog):
         except Exception:
             return None
 
-    def _install_display(self, buf: np.ndarray, qimg: QImage, pre=None) -> None:
+    def _install_display(self, buf: np.ndarray, qimg: QImage, pre=None, *, before=None) -> None:
         """Show a rendered preview (GUI thread: only the QPixmap is made here).
         `pre` is the worker's pre-scaled copy, used if the scale still matches."""
         try:
@@ -2418,6 +2442,7 @@ class ABEDialog(QDialog):
                 return
         except Exception:
             return
+        self._before_preview = before
         self._last_preview = buf        # backing ndarray for QImage lifetime
         self._preview_qimg = qimg
         if not self._fitted_once:
@@ -3016,6 +3041,7 @@ class ABEDialog(QDialog):
         """Drop preview source / QImage backing buffers on close."""
         if getattr(self, "_memory_released", False):
             return
+        self._reset_comparison()
         self._memory_released = True
 
         self._preview_source_f01 = None
@@ -3235,6 +3261,16 @@ class ABEDialog(QDialog):
 
 
 
+    def _reset_comparison(self):
+        self._comparison.release()
+        self._comparison_source = None
+        self._before_preview = None
+
+    def _show_before(self, before):
+        self._update_preview_scaled()
+        if not before:
+            self._redraw_overlay()
+
     def _update_preview_scaled(self, *, _prescaled=None):
         try:
             if sip.isdeleted(self) or sip.isdeleted(self.preview_label):
@@ -3267,12 +3303,19 @@ class ABEDialog(QDialog):
 
         try:
             if not sip.isdeleted(self.preview_label):
-                self.preview_label.setPixmap(self._base_pixmap)
+                shown = self._base_pixmap
+                if self._comparison.held and self._before_preview is not None:
+                    before = _prescale_qimage(self._before_preview[1], self._preview_scale)
+                    if before is not None:
+                        shown = QPixmap.fromImage(before[1])
+                self.preview_label.setPixmap(shown)
                 self.preview_label.resize(self._base_pixmap.size())
         except Exception:
             pass
 
     def _redraw_overlay(self):
+        if self._comparison.held:
+            return
         # Guard against being called during/after close
         try:
             if sip.isdeleted(self) or sip.isdeleted(self.preview_label):

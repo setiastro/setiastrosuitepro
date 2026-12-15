@@ -11,6 +11,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot, Qt, QSize, QEvent, QTimer, QSettings, QByteArray, QMimeData, QPoint
 from PyQt6.QtWidgets import QProgressDialog, QApplication
 from .doc_manager import ImageDocument
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 # use your existing stretch code
 from setiastro.saspro.imageops.stretch import (
     stretch_mono_image,
@@ -170,6 +171,8 @@ class StatisticalStretchDialog(QDialog):
 
         self._last_preview = None
         self._preview_qimg = None
+        self._before_preview = None
+        self._preview_source = None
         self._preview_scale = 1.0
         self._fit_mode = True
 
@@ -445,10 +448,13 @@ class StatisticalStretchDialog(QDialog):
         self.preview_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.viewport().installEventFilter(self)
-        self.preview_scroll.viewport().setToolTip(self.tr(
+        self._comparison = HoldPreview(
+            self, self.preview_scroll, self._show_before, self._can_compare
+        )
+        self.preview_scroll.viewport().setToolTip(compare_hint(self.tr(
             "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
             "drag with the left or middle button to pan."
-        ))
+        )))
 
         # ── Buttons ───────────────────────────────────────────────────────
         self.btn_preview = QPushButton(self.tr("Preview"))
@@ -1437,6 +1443,10 @@ class StatisticalStretchDialog(QDialog):
         # bundle sweep after this point can't retarget the read below or the
         # write in _apply_out_to_doc — both go through _target_doc()/_job_doc.
         self._job_doc = self.doc
+        if mode == "preview":
+            self._job_image = self.doc.image
+            if self._job_image is not self._preview_source:
+                self._populate_initial_preview()
 
         self._set_controls_enabled(False)
         self._show_busy(
@@ -1571,9 +1581,19 @@ class StatisticalStretchDialog(QDialog):
     # ── Slots ─────────────────────────────────────────────────────────────────
 
     def _populate_initial_preview(self):
-        src = self._get_source_float()
-        if src is not None:
-            self._set_preview_pixmap(np.clip(src, 0, 1))
+        self._comparison.release()
+        self._preview_source = self.doc.image
+        src = _source_float(self._preview_source)
+        self._before_preview = self._render_preview_image(src)
+        if self._before_preview is not None:
+            self._keep_zoom_for(self._before_preview[1])
+            self._last_preview, self._preview_qimg = self._before_preview
+        else:
+            self._last_preview = self._preview_qimg = None
+        if self._preview_qimg is None:
+            self.preview_label.clear()
+        else:
+            self._apply_current_zoom()
         try:
             self.lbl_clipstats.setText(self.tr("Calculating clip stats…"))
         except Exception:
@@ -1599,6 +1619,8 @@ class StatisticalStretchDialog(QDialog):
             return
         if doc is None or getattr(doc, "image", None) is None:
             return
+        if doc is self.doc and doc.image is self._preview_source:
+            return
         self.doc = doc
         self._populate_initial_preview()
         try:
@@ -1607,10 +1629,19 @@ class StatisticalStretchDialog(QDialog):
             pass
 
     def _set_preview_pixmap(self, arr: np.ndarray):
-        vis = arr
-        if vis is None or vis.size == 0:
+        rendered = self._render_preview_image(arr)
+        if rendered is None:
+            self._last_preview = self._preview_qimg = None
             self.preview_label.clear()
             return
+        self._keep_zoom_for(rendered[1])
+        self._last_preview, self._preview_qimg = rendered
+        self._apply_current_zoom()
+
+    @staticmethod
+    def _render_preview_image(vis):
+        if vis is None or vis.size == 0:
+            return None
 
         # Mono is converted to 8-bit first and its bytes replicated to RGB:
         # same bytes as stacking the floats, without a 3x float copy of the
@@ -1634,14 +1665,14 @@ class StatisticalStretchDialog(QDialog):
         h, w, _ = buf8.shape
         bytes_per_line = buf8.strides[0]
 
-        self._last_preview = buf8
-        ptr = sip.voidptr(self._last_preview.ctypes.data)
+        ptr = sip.voidptr(buf8.ctypes.data)
         qimg = QImage(ptr, w, h, bytes_per_line, QImage.Format.Format_RGB888)
+        return buf8, qimg
 
-        if self._preview_qimg is not None and not self._fit_mode:
+    def _keep_zoom_for(self, qimg):
+        """A preview of another resolution keeps the same on-screen zoom."""
+        if self._preview_qimg is not None and not self._fit_mode and qimg.width() > 0:
             self._preview_scale *= self._preview_qimg.width() / qimg.width()
-        self._preview_qimg = qimg
-        self._apply_current_zoom()
 
     def _apply_out_to_doc(self, out: np.ndarray):
         """Commit an already-masked result through the shared apply step."""
@@ -1676,6 +1707,13 @@ class StatisticalStretchDialog(QDialog):
         self._clip_pending = False
 
         try:
+            if self._job_mode == "preview":
+                if self._job_doc is not self.doc:
+                    return
+                if self._job_image is not self.doc.image:
+                    if self._preview_source is not self.doc.image:
+                        self._populate_initial_preview()
+                    return
             if err:
                 QMessageBox.warning(self, self.tr("Stretch failed"), err)
                 return
@@ -1696,7 +1734,7 @@ class StatisticalStretchDialog(QDialog):
                 self.close()
         finally:
             # Release the pin so later interactive edits use the live document.
-            self._job_doc = None
+            self._job_doc = self._job_image = None
             # Changes made while the job ran (queued above, never dropped).
             if (not sip.isdeleted(self) and self.isVisible()
                     and not getattr(self, "_pending_close", False)):
@@ -1737,13 +1775,23 @@ class StatisticalStretchDialog(QDialog):
             self._save_window_geometry()
         super().closeEvent(ev)
 
+    def _can_compare(self):
+        return (self._before_preview is not None and self._preview_qimg is not None
+                and self._preview_qimg is not self._before_preview[1]
+                and self._preview_qimg.size() == self._before_preview[1].size())
+
+    def _show_before(self, _before):
+        self._update_preview_scaled()
+
     def _update_preview_scaled(self):
         if self._preview_qimg is None:
             self.preview_label.clear()
             return
         sw = max(1, int(self._preview_qimg.width()  * self._preview_scale))
         sh = max(1, int(self._preview_qimg.height() * self._preview_scale))
-        scaled = self._preview_qimg.scaled(
+        qimg = (self._before_preview[1]
+                if self._comparison.held and self._can_compare() else self._preview_qimg)
+        scaled = qimg.scaled(
             sw, sh,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation

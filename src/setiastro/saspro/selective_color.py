@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QTabWidget, QSplitter
 )
 from PyQt6.QtWidgets import QSizePolicy
+from setiastro.saspro.widgets.hold_preview import HoldPreview, compare_hint
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1092,17 +1093,22 @@ class SelectiveColorCorrection(QDialog):
         self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.lbl_preview.setMinimumSize(10, 10)
         self.scroll.setWidget(self.lbl_preview)
+        self._comparison = HoldPreview(
+            self, self.scroll, lambda _before: self._update_preview_pixmap(),
+            lambda: getattr(self, "_last_base", None) is not None
+                    and self.cb_live.isChecked(),
+            surfaces=(self.lbl_preview,))
         right.addWidget(self.scroll, 1)
 
         vp = self.scroll.viewport()
         vp.setMouseTracking(True)
         vp.installEventFilter(self)
 
-        self.lbl_preview.setToolTip(self.tr(
+        self.lbl_preview.setToolTip(compare_hint(self.tr(
             "Click to read the hue under the cursor; Shift+click selects that hue "
             "±15°. Alt+drag draws a region that limits the mask. Ctrl+drag pans; "
             "the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are Cmd/Option on a Mac."
-        ))
+        )))
 
         # Hue readout
         self.lbl_hue_readout = QLabel(self.tr("Picked hue: —"))
@@ -2101,8 +2107,12 @@ class SelectiveColorCorrection(QDialog):
 
         base = self._last_base
         mask = getattr(self, "_mask", np.zeros(base.shape[:2], np.float32))
+        before = self._comparison.held
 
-        if self.cb_live.isChecked():
+        if before:
+            # Hold-Space comparison: the untouched preview base, no overlays.
+            out = _ensure_rgb01(base)
+        elif self.cb_live.isChecked():
             out = _apply_selective_adjustments(
                 base, mask,
                 cyan=float(self.ds_c.value()),
@@ -2123,7 +2133,7 @@ class SelectiveColorCorrection(QDialog):
         else:
             out = _ensure_rgb01(base)
 
-        if self.cb_show_mask.isChecked():
+        if self.cb_show_mask.isChecked() and not before:
             # fade overlay by intensity too
             mask_vis = mask * float(self.ds_int.value())
             show = self._overlay_mask(out, mask_vis)
@@ -2138,7 +2148,8 @@ class SelectiveColorCorrection(QDialog):
         zw, zh = max(1, int(round(w * self._zoom))), max(1, int(round(h * self._zoom)))
         pm_scaled = pm.scaled(zw, zh, Qt.AspectRatioMode.IgnoreAspectRatio,
                             Qt.TransformationMode.SmoothTransformation)
-        pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
+        if not before:
+            pm_scaled = self._draw_region_outline_on_pixmap(pm_scaled)
         self.lbl_preview.setPixmap(pm_scaled)
         self.lbl_preview.resize(zw, zh)
 

@@ -55,6 +55,7 @@ from setiastro.saspro.widgets.image_utils import (
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.hold_preview import compare_hint
 
 
 def _tr(text: str) -> str:
@@ -245,9 +246,9 @@ class BandingBlasterDialog(QDialog):
         self.view = _PreviewView(self.scene, self)
         self._pix_item = QGraphicsPixmapItem()
         # the view shows item tooltips only, so the hint sits on the image
-        self._pix_item.setToolTip(self.tr(
+        self._pix_item.setToolTip(compare_hint(self.tr(
             "Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, "
-            "drag the divider line."))
+            "drag the divider line.")))
         self.scene.addItem(self._pix_item)
         self._cmp = BeforeAfterCompare(self.view, self.scene, [self._pix_item],
                                        settings_key="banding_blaster/compare", host=self)
@@ -500,6 +501,7 @@ class BandingBlasterDialog(QDialog):
             return
         if getattr(doc, "image", None) is None:
             return
+        self._cmp.set_before(None)
         self.doc = doc
         self._offsets = None
         self._stretch = None
