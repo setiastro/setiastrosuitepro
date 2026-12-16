@@ -1,10 +1,10 @@
 {
-  "version": "2.3.0.post2",
+  "version": "2.3.1",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.0/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.1/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.1/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.1/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.1/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.3.0\nPOST2 fixes a bug where MPS on macs was not running duirng CC5.  Introduces Cosmic Clarity 5, the next generation of SetiAstro's AI models: Sharpen, Denoise, Dark Star, Super Resolution and a new Dust and Donut Remover, sold separately at setiastro.com. The AI4 models stay free, and you pick AI4 or AI5 on each run. Blemish Blaster gains Halo Blaster for star halos and reflection ghosts, and Image Compare wipes between any two open images. Blink can line up every frame's stars with one frame and group subs by filter alone. The Stacking Suite shows what a run will make before it starts. Surface Mosaic can place lunar tiles with the Lunar Solver. Tool previews share one zoom bar and show the original while you hold Space. Help > Check for Updates also lists AI models and data libraries with something new. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.1\nImproves the Cosmic Clarity 5 engines: Sharpen's diffraction spike option is much faster and its spikes reach the star again, and Dark Star no longer leaves boxes around big stars. AI5 models now download from a new site first, so downloads keep working when the old one reaches its daily limit. AI5 runs on the GPU of Apple Silicon Macs and no longer hangs on Intel Macs. The Planetary Stacker uses every CPU core for Analyze, Re-align and Stack, about three times faster, and Blink's Aggressive Stretch no longer slows down stepping through frames. Also fixes mouse wheel zoom on some Linux desktops. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
