@@ -34,6 +34,20 @@ def _device_is_touchpad(device):
     return True
 
 
+def wheel_pixel_delta(event):
+    """The wheel event's pixel delta, or a null QPoint where Qt's is not real.
+
+    X11: Qt fills pixelDelta for any scroll device whose XInput scroll
+    increment is over 15, and the libinput X driver uses 120 for mouse wheels
+    as well as touchpads. Every wheel tick then carries a pixel delta that is
+    just the wheel step, so it can't mark a touchpad or set a zoom speed.
+    angleDelta is the reliable value there.
+    """
+    if QGuiApplication.platformName() == 'xcb':
+        return QPoint()
+    return event.pixelDelta()
+
+
 def is_image_zoom_wheel(event):
     """Match bare vertical wheel and the existing Primary-wheel gesture."""
     modifiers = event.modifiers()
@@ -137,7 +151,7 @@ def pan_touchpad(widget, event):
     """Handle two-finger scrolling without invoking any zoom handlers."""
     device = event.pointingDevice()
     phased = event.phase() != Qt.ScrollPhase.NoScrollPhase
-    pixels = not event.pixelDelta().isNull()
+    pixels = not wheel_pixel_delta(event).isNull()
     if sys.platform == 'darwin' and pixels:
         # Cocoa also supplies pixel deltas for discrete wheels. Use scroll
         # phases to distinguish a continuous gesture from those wheel ticks.

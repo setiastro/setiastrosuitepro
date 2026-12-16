@@ -2,6 +2,9 @@
 from __future__ import annotations
 import functools
 import os
+import pickle
+import shutil
+import tempfile
 import threading
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -426,9 +429,14 @@ def _refine_shift_ssd(
     crop: float = 0.80,
     bruteforce: bool = False,
     max_steps: int | None = None,
+    prepared=None,
 ) -> tuple[float, float, float]:
     """
     Returns (dx_refine, dy_refine, conf) where you ADD refine to (dx0,dy0).
+
+    ``prepared`` is _ssd_prepare_ref(ref_m, crop) made once by a caller that
+    refines many frames against the same reference (the same numbers, made
+    once per pass instead of once per frame).
 
     CPU-optimized:
       - precompute ref gradient crop once
@@ -451,7 +459,10 @@ def _refine_shift_ssd(
         return 0.0, 0.0, float(c)
 
     # Prepare ref grad crop ONCE
-    _, rgc, sl = _ssd_prepare_ref(ref_m, crop=crop)
+    if prepared is not None:
+        _, rgc, sl = prepared
+    else:
+        _, rgc, sl = _ssd_prepare_ref(ref_m, crop=crop)
     y0, y1, x0, x1 = sl
 
     # Shift cur by the current estimate ONCE, then gradient ONCE
@@ -829,6 +840,56 @@ def _surface_choose_path(
     return choice
 
 
+def _job_surface_coarse(ctx, chunk: np.ndarray):
+    """Surface coarse tracking: the K best anchor matches in each frame."""
+    c = _job_ctx(ctx)
+    K = c["K"]
+    down = c["down"]
+    W, H, tw, th = c["W"], c["H"], c["tw"], c["th"]
+    off_x, off_y, margin = c["off_x"], c["off_y"], c["margin"]
+    tmpl_c, tmpl_f, nms = c["tmpl_c"], c["tmpl_f"], c["nms"]
+    pos = np.zeros((chunk.size, K, 2), dtype=np.float32)
+    score = np.full((chunk.size, K), -1.0, dtype=np.float32)
+    valid = np.zeros((chunk.size, K), dtype=bool)
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for j, i in enumerate(chunk.tolist()):
+            img = _get_frame(src, int(i), roi=c["roi_track"], debayer=c["debayer"], to_float01=True,
+                             force_rgb=bool(c["to_rgb"]), bayer_pattern=c["bpat"])
+            img = _conform_to_ref_shape(img, c["shape0"])
+            m = _to_mono01(img).astype(np.float32, copy=False)
+            cimg, fimg = _surface_track_prep(m, down)
+            R = cv2.matchTemplate(cimg, tmpl_c, cv2.TM_CCOEFF_NORMED)
+            R = np.nan_to_num(R, nan=-1.0, posinf=-1.0, neginf=-1.0)
+            for k, (px, py, v) in enumerate(_ncc_top_peaks(R, K, nms)):
+                if down == 1:
+                    sx, sy = _ncc_subpixel(R, px, py)
+                    pos[j, k] = (px + sx, py + sy)
+                    score[j, k] = v
+                    valid[j, k] = True
+                    continue
+                X, Y = px * down + off_x, py * down + off_y
+                x0, y0 = max(0, X - margin), max(0, Y - margin)
+                x1, y1 = min(W, X + margin + tw), min(H, Y + margin + th)
+                win = fimg[y0:y1, x0:x1]
+                if win.shape[0] < th or win.shape[1] < tw:
+                    continue
+                Rf = cv2.matchTemplate(win, tmpl_f, cv2.TM_CCOEFF_NORMED)
+                Rf = np.nan_to_num(Rf, nan=-1.0, posinf=-1.0, neginf=-1.0)
+                _, vf, _, lf = cv2.minMaxLoc(Rf)
+                sx, sy = _ncc_subpixel(Rf, int(lf[0]), int(lf[1]))
+                pos[j, k] = (x0 + lf[0] + sx, y0 + lf[1] + sy)
+                score[j, k] = float(vf)
+                valid[j, k] = True
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+    return chunk, pos, score, valid
+
+
 def _coarse_surface_anchor_track(
     source_obj,
     *,
@@ -843,6 +904,7 @@ def _coarse_surface_anchor_track(
     workers: int | None = None,
     flat=None,
     log_cb=None,
+    pool=None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Surface coarse tracking that survives jumps.
@@ -915,57 +977,32 @@ def _coarse_surface_anchor_track(
     score = np.full((n, K), -1.0, dtype=np.float32)
     valid = np.zeros((n, K), dtype=bool)
 
-    def _run(chunk: np.ndarray) -> int:
-        src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-        try:
-            for i in chunk.tolist():
-                img = _get_frame(src, int(i), roi=roi_track, debayer=debayer, to_float01=True,
-                                 force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern)
-                img = _conform_to_ref_shape(img, shape0)
-                m = _to_mono01(img).astype(np.float32, copy=False)
-                cimg, fimg = _surface_track_prep(m, down)
-                R = cv2.matchTemplate(cimg, tmpl_c, cv2.TM_CCOEFF_NORMED)
-                R = np.nan_to_num(R, nan=-1.0, posinf=-1.0, neginf=-1.0)
-                for k, (px, py, v) in enumerate(_ncc_top_peaks(R, K, nms)):
-                    if down == 1:
-                        sx, sy = _ncc_subpixel(R, px, py)
-                        pos[i, k] = (px + sx, py + sy)
-                        score[i, k] = v
-                        valid[i, k] = True
-                        continue
-                    X, Y = px * down + off_x, py * down + off_y
-                    x0, y0 = max(0, X - margin), max(0, Y - margin)
-                    x1, y1 = min(W, X + margin + tw), min(H, Y + margin + th)
-                    win = fimg[y0:y1, x0:x1]
-                    if win.shape[0] < th or win.shape[1] < tw:
-                        continue
-                    Rf = cv2.matchTemplate(win, tmpl_f, cv2.TM_CCOEFF_NORMED)
-                    Rf = np.nan_to_num(Rf, nan=-1.0, posinf=-1.0, neginf=-1.0)
-                    _, vf, _, lf = cv2.minMaxLoc(Rf)
-                    sx, sy = _ncc_subpixel(Rf, int(lf[0]), int(lf[1]))
-                    pos[i, k] = (x0 + lf[0] + sx, y0 + lf[1] + sy)
-                    score[i, k] = float(vf)
-                    valid[i, k] = True
-        finally:
-            if owns:
-                try:
-                    src.close()
-                except Exception:
-                    pass
-        return int(chunk.size)
-
-    if workers is None:
-        workers = max(1, min(os.cpu_count() or 4, 16))
-    workers = int(max(1, workers))
+    if pool is None:
+        if workers is None:
+            workers = max(1, min(os.cpu_count() or 4, 16))
+        pool = _FramePool(threads=int(max(1, workers)), use_procs=False)
+    workers = int(max(1, pool.workers))
     chunks = [c for c in np.array_split(np.arange(n, dtype=np.int32), max(1, min(n, workers * 4))) if c.size]
+    ctx = {"source": source_obj, "flat": flat, "roi_track": roi_track, "debayer": debayer,
+           "to_rgb": bool(to_rgb), "bpat": bayer_pattern, "shape0": tuple(shape0),
+           "down": int(down), "tmpl_c": tmpl_c, "tmpl_f": tmpl_f, "off_x": int(off_x),
+           "off_y": int(off_y), "nms": int(nms), "margin": int(margin), "K": int(K),
+           "W": int(W), "H": int(H), "tw": int(tw), "th": int(th)}
     if progress_cb:
         progress_cb(0, n, "Surface: tracking anchor…")
     done = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        for fut in as_completed([ex.submit(_run, c) for c in chunks]):
-            done += int(fut.result())
-            if progress_cb:
-                progress_cb(done, n, "Surface: tracking anchor…")
+
+    def _done(res):
+        nonlocal done
+        ii, p_, s_, v_ = res
+        pos[ii] = p_
+        score[ii] = s_
+        valid[ii] = v_
+        done += int(ii.size)
+        if progress_cb:
+            progress_cb(done, n, "Surface: tracking anchor…")
+
+    pool.run(_job_surface_coarse, ctx, chunks, _done)
 
     choice = _surface_choose_path(pos, score, valid, jump_cost=_SURF_TRACK_JUMP_COST,
                                   d0=max(8.0, 0.05 * max(W, H)))
@@ -2046,6 +2083,80 @@ def stack_ser(
     AP warp; see plan_derotation for the disk and the frame times. The plan's
     log lines come back in ``diag["derotation_notes"]``.
     """
+    pools: list = []
+    try:
+        return _stack_ser_impl(
+            source,
+            roi=roi,
+            debayer=debayer,
+            keep_percent=keep_percent,
+            track_mode=track_mode,
+            surface_anchor=surface_anchor,
+            to_rgb=to_rgb,
+            bayer_pattern=bayer_pattern,
+            analysis=analysis,
+            max_dim=max_dim,
+            progress_cb=progress_cb,
+            cache_items=cache_items,
+            workers=workers,
+            chunk_size=chunk_size,
+            drizzle_scale=drizzle_scale,
+            drizzle_pixfrac=drizzle_pixfrac,
+            drizzle_kernel=drizzle_kernel,
+            drizzle_sigma=drizzle_sigma,
+            keep_mask=keep_mask,
+            planet_cx=planet_cx,
+            planet_cy=planet_cy,
+            center_planet=center_planet,
+            auto_crop=auto_crop,
+            derotate=derotate,
+            derotate_deg_per_min=derotate_deg_per_min,
+            derotate_center=derotate_center,
+            derotate_radius=derotate_radius,
+            derotate_axis_pa_deg=derotate_axis_pa_deg,
+            derotate_axis_tilt=derotate_axis_tilt,
+            derotate_fps=derotate_fps,
+            derotate_planet=derotate_planet,
+            _pools=pools)
+    finally:
+        _close_pools(pools)
+
+
+def _stack_ser_impl(
+    source: str | list[str] | PlanetaryFrameSource,
+    *,
+    roi=None,
+    debayer: bool = True,
+    keep_percent: float = 20.0,
+    track_mode: str = "planetary",
+    surface_anchor=None,
+    to_rgb: bool = False,
+    bayer_pattern: Optional[str] = None,
+    analysis: AnalyzeResult | None = None,
+    max_dim: int = 512,
+    progress_cb=None,
+    cache_items: int = 10,
+    workers: int | None = None,
+    chunk_size: int | None = None,
+    drizzle_scale: float = 1.0,
+    drizzle_pixfrac: float = 0.80,
+    drizzle_kernel: str = "gaussian",
+    drizzle_sigma: float = 0.0,
+    keep_mask=None,
+    planet_cx: float | None = None,
+    planet_cy: float | None = None,
+    center_planet: bool = False,
+    auto_crop: bool = False,
+    derotate: bool = False,
+    derotate_deg_per_min: float = 0.0,
+    derotate_center=None,
+    derotate_radius: float | None = None,
+    derotate_axis_pa_deg: float | None = None,
+    derotate_axis_tilt: float | None = None,
+    derotate_fps: float = 0.0,
+    derotate_planet: str = "",
+    _pools: list,
+) -> tuple[np.ndarray, dict]:
     source_obj = source
 
     # ---- Worker count ----
@@ -2170,24 +2281,27 @@ def stack_ser(
             except Exception:
                 pass
 
-    # ---- Progress (thread-safe) ----
-    done_lock = threading.Lock()
-    done_ct = 0
     total_ct = int(len(keep_idx))
 
-    def _bump_progress(delta: int, phase: str = "Stack"):
-        nonlocal done_ct
-        if progress_cb is None:
-            return
-        with done_lock:
-            done_ct += int(delta)
-            d = done_ct
-        progress_cb(d, total_ct, phase)
+    # ---- Worker processes for the warp (see _FramePool) ----
+    _sH, _sW = int(acc_shape[0]), int(acc_shape[1])
+    _sC = int(acc_shape[2]) if len(acc_shape) == 3 else 1
+    _per_worker = _sH * _sW * _sC * 4 * 16
+    if drizzle_on:
+        _per_worker += 2 * int(round(_sH * drizzle_scale)) * int(round(_sW * drizzle_scale)) * _sC * 4
+    pool = _FramePool(source_obj, threads=workers, frames=total_ct, frame_px=_sH * _sW,
+                      per_worker_bytes=_per_worker)
+    _pools.append(pool)
+    workers = pool.workers
 
     # ---- Chunking ----
     idx_list = keep_idx.tolist()
     if chunk_size is None:
-        chunk_size = max(8, int(np.ceil(len(idx_list) / float(workers * 2))))
+        # About two runs per worker, so every worker has work even when few
+        # frames are kept (a floor of 8 frames per run left most of the pool
+        # idle below ~150 kept frames). At most 2 x workers runs, which also
+        # bounds how many drizzle canvases come back.
+        chunk_size = max(1, int(np.ceil(len(idx_list) / float(workers * 2))))
     chunks: list[list[int]] = [idx_list[i:i + chunk_size] for i in range(0, len(idx_list), chunk_size)]
 
     if progress_cb:
@@ -2196,8 +2310,6 @@ def stack_ser(
     # ---- Drizzle setup ----
     if drizzle_on:
         from setiastro.saspro.legacy.numba_utils import (
-            drizzle_deposit_kernel_mono_fast,
-            drizzle_deposit_kernel_color_fast,
             finalize_drizzle_2d,
             finalize_drizzle_3d,
         )
@@ -2213,7 +2325,7 @@ def stack_ser(
         outH = int(round(H * drizzle_scale))
         outW = int(round(W * drizzle_scale))
 
-        # Shared drizzle buffers — written serially on main thread, no locking needed
+        # The stack's drizzle buffers: each job deposits into its own, added in here in order
         if len(acc_shape) == 2:
             dbuf_total = np.zeros((outH, outW), dtype=np.float32)
             cbuf_total = np.zeros((outH, outW), dtype=np.float32)
@@ -2221,12 +2333,12 @@ def stack_ser(
             dbuf_total = np.zeros((outH, outW, acc_shape[2]), dtype=np.float32)
             cbuf_total = np.zeros((outH, outW, acc_shape[2]), dtype=np.float32)
 
-        # Pre-allocate scratch tile ONCE — reused every frame, zero GC pressure.
-        # Gaussian r = ceil(3 * sigma_out), sigma_out = sigma_eff * drizzle_scale
+        # Scratch tile side for the deposit kernel (each job allocates one and
+        # reuses it for every frame). Gaussian r = ceil(3 * sigma_out),
+        # sigma_out = sigma_eff * drizzle_scale
         _sigma_out_est = max(drizzle_sigma_eff * drizzle_scale, 1e-6)
         _r_est = int(np.ceil(3.0 * _sigma_out_est)) + 2  # +2 safety margin
         _tile_side = max(16, 2 * _r_est + 1)
-        scratch = np.zeros((_tile_side, _tile_side), dtype=np.float32)
     # Surface rotation center for field rotation correction
     _surface_rot_cx: float | None = None
     _surface_rot_cy: float | None = None
@@ -2282,231 +2394,70 @@ def stack_ser(
         except Exception as e:
             derot_notes.append(f"Reference not re-averaged with derotation: {e}")
 
-    # ---- Worker: aligns + warps, returns list of (warped, frac_dx, frac_dy) ----
+    # ---- Warp + add, in worker processes or threads (_job_warp_stack) ----
     # Drizzle: the global shift is applied in whole pixels only and its
     # sub-pixel part (frac) goes into the drop position, so each frame's real
     # sampling phase is kept instead of being interpolated away. The local AP
     # field then corrects only what is left beyond that frac. Without drizzle
     # the full shift is resampled and frac is unused.
-    def _warp_chunk(chunk: list[int]) -> list[tuple[np.ndarray, float, float]]:
-        src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-        results: list[tuple[np.ndarray, float, float]] = []
-        try:
-            for i in chunk:
-                img = _get_frame(
-                    src, int(i), roi=roi, debayer=debayer,
-                    to_float01=True, force_rgb=bool(to_rgb),
-                    bayer_pattern=bayer_pattern
-                ).astype(np.float32, copy=False)
-                img = _conform_to_ref_shape(img, ref_img.shape)
-                cov = _Coverage(img.shape[0], img.shape[1])
-
-                gdx = float(analysis.dx[int(i)]) if analysis.dx is not None else 0.0
-                gdy = float(analysis.dy[int(i)]) if analysis.dy is not None else 0.0
-
-                # Global translation first (whole pixels when drizzling, see above)
-                if drizzle_on:
-                    idx_ = float(round(gdx))
-                    idy_ = float(round(gdy))
-                    frac_dx = gdx - idx_
-                    frac_dy = gdy - idy_
-                    warped_g = _shift_image(img, idx_, idy_)
-                    cov.shift(idx_, idy_)
-                else:
-                    frac_dx = frac_dy = 0.0
-                    warped_g = _shift_image(img, gdx, gdy)
-                    cov.shift(gdx, gdy)
-                # Field rotation correction (about centroid for planetary,
-                # surface anchor center for surface)
-                ang_i = float(analysis.ang[int(i)]) if (
-                    getattr(analysis, "ang", None) is not None
-                    and analysis.ang is not None
-                ) else 0.0
-
-                if abs(ang_i) > 1e-6:
-                    if track_mode == "planetary":
-                        rot_cx = float(planet_cx)
-                        rot_cy = float(planet_cy)
-                    else:
-                        rot_cx = float(ref_img.shape[1] * 0.5)
-                        rot_cy = float(ref_img.shape[0] * 0.5)
-                        # try to use surface anchor center
-                        sa = getattr(analysis, "roi_used", None)
-                        # surface_anchor is passed via stack_ser kwarg — add it
-                        if _surface_rot_cx is not None:
-                            rot_cx = _surface_rot_cx
-                            rot_cy = _surface_rot_cy
-                    warped_g = _rotate_about(warped_g, rot_cx, rot_cy, ang_i)
-                    cov.rotate(rot_cx, rot_cy, ang_i)
-                # Planet rotation: turn the frame back to the reference instant
-                # (before the local warp, which then sees only seeing). When
-                # drizzling the frame is still frac off; at most 0.5 px of
-                # centre error moves the turn by ~dlon * 0.5 px: nothing.
-                if derot_plan is not None:
-                    warped_g = derot_plan.apply(warped_g, int(i), derot_pre)
-                    cov.derotate(derot_plan, int(i), derot_pre)
-
-                # ── Atmospheric dispersion correction ─────────────────────
-                # Apply per-channel (R/G/B) prismatic shift so all channels
-                # are aligned to the G-channel centroid before the local warp.
-                _disp_dx = getattr(analysis, "disp_dx", None)
-                _disp_dy = getattr(analysis, "disp_dy", None)
-                if (_disp_dx is not None
-                        and warped_g.ndim == 3
-                        and warped_g.shape[2] >= 3):
-                    cdx = _disp_dx[int(i)]   # shape (3,)
-                    cdy = _disp_dy[int(i)]
-                    # Only correct R and B; G is the reference (shift = 0)
-                    corrected = warped_g.copy()
-                    for c_idx in (0, 2):
-                        if abs(cdx[c_idx]) > 1e-6 or abs(cdy[c_idx]) > 1e-6:
-                            corrected[:, :, c_idx] = _shift_image(
-                                warped_g[:, :, c_idx],
-                                float(cdx[c_idx]),
-                                float(cdy[c_idx]),
-                            )
-                    warped_g = corrected
-                    cov.disperse(cdx, cdy)
-
-                # ---- Local AP warp — always, for both planetary and surface ----
-                # After global translation (and derotation if planetary), compute
-                # per-AP residual shifts and build a dense displacement field.
-                # This corrects differential seeing across the disc/surface.
-                if cv2 is not None and ap_centers_all is not None and len(ap_centers_all) > 0:
-                    cur_m_g = _to_mono01(warped_g).astype(np.float32, copy=False)
-                    if drizzle_on and (frac_dx or frac_dy):
-                        # Measure the local residuals on a copy moved by the frac
-                        # (measuring only): the field must hold seeing alone, the
-                        # drop position adds the frac.
-                        cur_m_g = _shift_image(cur_m_g, frac_dx, frac_dy)
-
-                    if use_multiscale:
-                        # Compute per-AP shifts at multiple scales and combine
-                        s2, s1, s05 = _scaled_ap_sizes(ap_size)
-
-                        def _per_ap_one_scale(s_ap: int):
-                            rdx, rdy, resp = _ap_phase_shifts_per_ap(
-                                ref_m, cur_m_g,
-                                ap_centers=ap_centers_all,
-                                ap_size=s_ap,
-                                max_dim=max_dim,
-                            )
-                            return rdx, rdy, np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
-
-                        rdx2, rdy2, cf2 = _per_ap_one_scale(s2)
-                        rdx1, rdy1, cf1 = _per_ap_one_scale(s1)
-                        rdx0, rdy0, cf0 = _per_ap_one_scale(s05)
-
-                        # Weighted combination per AP
-                        w2 = np.maximum(cf2, 1e-3) * 1.25
-                        w1 = np.maximum(cf1, 1e-3) * 1.00
-                        w0 = np.maximum(cf0, 1e-3) * 0.85
-                        wsum = w2 + w1 + w0
-
-                        ap_rdx = (w2 * rdx2 + w1 * rdx1 + w0 * rdx0) / wsum
-                        ap_rdy = (w2 * rdy2 + w1 * rdy1 + w0 * rdy0) / wsum
-                        ap_cf  = np.clip((w2 * cf2 + w1 * cf1 + w0 * cf0) / wsum, 0.0, 1.0)
-                    else:
-                        ap_rdx, ap_rdy, ap_resp = _ap_phase_shifts_per_ap(
-                            ref_m, cur_m_g,
-                            ap_centers=ap_centers_all,
-                            ap_size=ap_size,
-                            max_dim=max_dim,
-                        )
-                        ap_cf = np.clip(ap_resp.astype(np.float32, copy=False), 0.0, 1.0)
-
-                    keep = _reject_ap_outliers(ap_rdx, ap_rdy, ap_cf, z=3.5)
-                    if np.any(keep):
-                        dx_field, dy_field = _dense_field_from_ap_shifts(
-                            warped_g.shape[0], warped_g.shape[1],
-                            ap_centers_all[keep], ap_rdx[keep], ap_rdy[keep], ap_cf[keep],
-                            grid=32, power=2.0, conf_floor=0.15,
-                            radius=float(ap_size) * 3.0,
-                        )
-                        maps = _dense_field_maps(dx_field, dy_field)
-                        warped = _warp_by_dense_field(warped_g, dx_field, dy_field, maps=maps)
-                        cov.remap(*maps)
-                        if _crop_pre is not None:
-                            # How far inward each side samples (left, right, top, bottom)
-                            ex0, ey0, ex1, ey1 = _crop_pre
-                            _crop_edges[int(i)] = (
-                                max(0.0, float(dx_field[ey0:ey1, ex0].max())),
-                                max(0.0, -float(dx_field[ey0:ey1, ex1 - 1].min())),
-                                max(0.0, float(dy_field[ey0, ex0:ex1].max())),
-                                max(0.0, -float(dy_field[ey1 - 1, ex0:ex1].min())),
-                            )
-                    else:
-                        warped = warped_g
-                else:
-                    warped = warped_g
-
-                valid = cov.valid()
-                if track_mode == "off":
-                    nz = _nonzero_mask(img)
-                    if nz is not None:
-                        valid = nz if valid is None else (valid & nz)
-                results.append((warped, float(frac_dx), float(frac_dy), int(i), valid))
-
-        finally:
-            if owns:
-                try:
-                    src.close()
-                except Exception:
-                    pass
-
-        _bump_progress(len(chunk), "Warp" if not drizzle_on else "Align")
-        return results
-
-    # ---- Parallel warp → serial drizzle (avoids numba GIL contention + allocation storm) ----
+    # Each run of frames is added into its own partial sums. Without drizzle
+    # the parts are added here in a fixed order, so a stack is the same run to
+    # run. A drizzle part is the whole output canvas (hundreds of MB for big
+    # frames at 2-3x), so each is added as it arrives instead of being held.
+    stack_ctx = {
+        "source": source_obj, "flat": flat, "roi": roi, "debayer": debayer,
+        "to_rgb": bool(to_rgb), "bpat": bayer_pattern, "ref_shape": tuple(ref_img.shape),
+        "gdx": analysis.dx, "gdy": analysis.dy, "ang": analysis.ang,
+        "drizzle_on": drizzle_on, "track_mode": track_mode,
+        "planet_cx": planet_cx, "planet_cy": planet_cy,
+        "surf_rot_cx": _surface_rot_cx, "surf_rot_cy": _surface_rot_cy,
+        "derot_plan": derot_plan, "_derot_pre": derot_pre,
+        "disp_dx": getattr(analysis, "disp_dx", None), "disp_dy": getattr(analysis, "disp_dy", None),
+        "ap_centers": ap_centers_all, "ref_m": ref_m, "use_multiscale": use_multiscale,
+        "ap_size": ap_size, "max_dim": max_dim, "crop_pre": _crop_pre,
+        "weights": _weight_for, "acc_shape": tuple(acc_shape),
+    }
     if drizzle_on:
-        drizzle_done = 0
-        drizzle_total = int(len(keep_idx))
+        stack_ctx.update(
+            drizzle_shape=tuple(dbuf_total.shape), tile_side=int(_tile_side),
+            drizzle_scale=drizzle_scale, drizzle_pixfrac=drizzle_pixfrac,
+            kernel_code=kernel_code, drizzle_sigma_eff=drizzle_sigma_eff)
+        total_a, total_b = dbuf_total, cbuf_total
+        stack_phase = "Drizzle"
+    else:
+        total_a = np.zeros(acc_shape, dtype=np.float32)
+        total_b = np.zeros(tuple(acc_shape[:2]), dtype=np.float32)
+        stack_phase = "Warp"
+
+    tasks = [(k, c) for k, c in enumerate(chunk for chunk in chunks if chunk)]
+    pending: dict = {}
+    next_k = 0
+    done_frames = 0
+
+    def _stack_done(res):
+        nonlocal next_k, done_frames
+        k, part_a, part_b, edges = res
+        _crop_edges.update(edges)
+        if drizzle_on:
+            np.add(total_a, part_a, out=total_a)
+            np.add(total_b, part_b, out=total_b)
+            del part_a, part_b
+        else:
+            pending[int(k)] = (part_a, part_b)
+        while next_k in pending:
+            pa_, pb_ = pending.pop(next_k)
+            np.add(total_a, pa_, out=total_a)
+            np.add(total_b, pb_, out=total_b)
+            next_k += 1
+        done_frames += len(tasks[int(k)][1])
         if progress_cb:
-            progress_cb(0, drizzle_total, "Drizzle")
+            progress_cb(done_frames, total_ct, stack_phase)
 
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(_warp_chunk, c) for c in chunks if c]
-            for fut in as_completed(futs):
-                for warped, frac_dx, frac_dy, frame_idx, valid in fut.result():
-                    w = _weight_for.get(int(frame_idx), 1.0)
-                    if valid is not None:
-                        # 0.0 = no data: the deposit skips it, so the
-                        # uncovered edge gets no drops and stays black
-                        warped = np.where(valid if warped.ndim == 2 else valid[..., None],
-                                          warped, np.float32(0.0))
- 
-                    T_frame = np.zeros((2, 3), dtype=np.float32)
-                    T_frame[0, 0] = 1.0
-                    T_frame[1, 1] = 1.0
-                    T_frame[0, 2] = frac_dx
-                    T_frame[1, 2] = frac_dy
- 
-                    if warped.ndim == 2:
-                        drizzle_deposit_kernel_mono_fast(
-                            warped, T_frame, dbuf_total, cbuf_total,
-                            drizzle_factor=drizzle_scale,
-                            drop_shrink=drizzle_pixfrac,
-                            frame_weight=w,
-                            kernel_code=kernel_code,
-                            gaussian_sigma_or_radius=drizzle_sigma_eff,
-                            scratch=scratch,
-                        )
-                    else:
-                        drizzle_deposit_kernel_color_fast(
-                            warped, T_frame, dbuf_total, cbuf_total,
-                            drizzle_factor=drizzle_scale,
-                            drop_shrink=drizzle_pixfrac,
-                            frame_weight=w,
-                            kernel_code=kernel_code,
-                            gaussian_sigma_or_radius=drizzle_sigma_eff,
-                            scratch=scratch,
-                        )
- 
-                    drizzle_done += 1
-                    if progress_cb:
-                        progress_cb(drizzle_done, drizzle_total, "Drizzle")
+    if progress_cb and drizzle_on:
+        progress_cb(0, total_ct, stack_phase)
+    pool.run(_job_warp_stack, stack_ctx, tasks, _stack_done)
 
-
+    if drizzle_on:
         if len(acc_shape) == 2:
             out = np.zeros((outH, outW), dtype=np.float32)
             finalize_drizzle_2d(dbuf_total, cbuf_total, out)
@@ -2517,25 +2468,9 @@ def stack_ser(
         out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
     else:
-        # Non-drizzle: parallel warp + quality-weighted serial accumulate.
         # Each pixel is divided by the weight of the frames that cover it
         # (_Coverage); a pixel no frame covers stays 0.0, black.
-        acc_total  = np.zeros(acc_shape, dtype=np.float32)
-        wpix_total = np.zeros(tuple(acc_shape[:2]), dtype=np.float32)
-
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(_warp_chunk, c) for c in chunks if c]
-            for fut in as_completed(futs):
-                for warped, _fdx, _fdy, frame_idx, valid in fut.result():
-                    w = float(_weight_for.get(int(frame_idx), 1.0))
-                    if valid is None:
-                        acc_total  += warped * w
-                        wpix_total += w
-                    else:
-                        wv = valid.astype(np.float32) * np.float32(w)
-                        acc_total  += warped * (wv if warped.ndim == 2 else wv[..., None])
-                        wpix_total += wv
-
+        acc_total, wpix_total = total_a, total_b
         den = wpix_total if len(acc_shape) == 2 else wpix_total[..., None]
         out = np.divide(acc_total, den, out=np.zeros_like(acc_total), where=den > 1e-12)
         out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
@@ -2593,6 +2528,268 @@ def stack_ser(
         "derotation_notes": list(derot_notes),
     }
     return out, diag
+
+def _warp_frame(c: dict, src, i: int, derot_pre, _crop_edges: dict):
+    """One kept frame, aligned to the reference for the stack.
+
+    Returns (warped, frac_dx, frac_dy, valid). With Auto-crop on, the local
+    warp's inward reach along the first crop rectangle goes into _crop_edges.
+    """
+    roi = c["roi"]
+    debayer = c["debayer"]
+    to_rgb = c["to_rgb"]
+    bayer_pattern = c["bpat"]
+    ref_shape = c["ref_shape"]
+    drizzle_on = c["drizzle_on"]
+    track_mode = c["track_mode"]
+    planet_cx = c["planet_cx"]
+    planet_cy = c["planet_cy"]
+    _surface_rot_cx = c["surf_rot_cx"]
+    _surface_rot_cy = c["surf_rot_cy"]
+    derot_plan = c["derot_plan"]
+    ap_centers_all = c["ap_centers"]
+    ref_m = c["ref_m"]
+    use_multiscale = c["use_multiscale"]
+    ap_size = c["ap_size"]
+    max_dim = c["max_dim"]
+    _crop_pre = c["crop_pre"]
+
+    img = _get_frame(
+        src, int(i), roi=roi, debayer=debayer,
+        to_float01=True, force_rgb=bool(to_rgb),
+        bayer_pattern=bayer_pattern
+    ).astype(np.float32, copy=False)
+    img = _conform_to_ref_shape(img, ref_shape)
+    cov = _Coverage(img.shape[0], img.shape[1])
+
+    gdx = float(c["gdx"][int(i)]) if c["gdx"] is not None else 0.0
+    gdy = float(c["gdy"][int(i)]) if c["gdy"] is not None else 0.0
+
+    # Global translation first (whole pixels when drizzling: see stack_ser)
+    if drizzle_on:
+        idx_ = float(round(gdx))
+        idy_ = float(round(gdy))
+        frac_dx = gdx - idx_
+        frac_dy = gdy - idy_
+        warped_g = _shift_image(img, idx_, idy_)
+        cov.shift(idx_, idy_)
+    else:
+        frac_dx = frac_dy = 0.0
+        warped_g = _shift_image(img, gdx, gdy)
+        cov.shift(gdx, gdy)
+    # Field rotation correction (about centroid for planetary,
+    # surface anchor center for surface)
+    ang_i = float(c["ang"][int(i)]) if c["ang"] is not None else 0.0
+
+    if abs(ang_i) > 1e-6:
+        if track_mode == "planetary":
+            rot_cx = float(planet_cx)
+            rot_cy = float(planet_cy)
+        else:
+            rot_cx = float(ref_shape[1] * 0.5)
+            rot_cy = float(ref_shape[0] * 0.5)
+            # try to use surface anchor center
+            if _surface_rot_cx is not None:
+                rot_cx = _surface_rot_cx
+                rot_cy = _surface_rot_cy
+        warped_g = _rotate_about(warped_g, rot_cx, rot_cy, ang_i)
+        cov.rotate(rot_cx, rot_cy, ang_i)
+    # Planet rotation: turn the frame back to the reference instant
+    # (before the local warp, which then sees only seeing). When
+    # drizzling the frame is still frac off; at most 0.5 px of
+    # centre error moves the turn by ~dlon * 0.5 px: nothing.
+    if derot_plan is not None:
+        warped_g = derot_plan.apply(warped_g, int(i), derot_pre)
+        cov.derotate(derot_plan, int(i), derot_pre)
+
+    # ── Atmospheric dispersion correction ─────────────────────
+    # Apply per-channel (R/G/B) prismatic shift so all channels
+    # are aligned to the G-channel centroid before the local warp.
+    _disp_dx = c["disp_dx"]
+    _disp_dy = c["disp_dy"]
+    if (_disp_dx is not None
+            and warped_g.ndim == 3
+            and warped_g.shape[2] >= 3):
+        cdx = _disp_dx[int(i)]   # shape (3,)
+        cdy = _disp_dy[int(i)]
+        # Only correct R and B; G is the reference (shift = 0)
+        corrected = warped_g.copy()
+        for c_idx in (0, 2):
+            if abs(cdx[c_idx]) > 1e-6 or abs(cdy[c_idx]) > 1e-6:
+                corrected[:, :, c_idx] = _shift_image(
+                    warped_g[:, :, c_idx],
+                    float(cdx[c_idx]),
+                    float(cdy[c_idx]),
+                )
+        warped_g = corrected
+        cov.disperse(cdx, cdy)
+
+    # ---- Local AP warp — always, for both planetary and surface ----
+    # After global translation (and derotation if planetary), compute
+    # per-AP residual shifts and build a dense displacement field.
+    # This corrects differential seeing across the disc/surface.
+    if cv2 is not None and ap_centers_all is not None and len(ap_centers_all) > 0:
+        cur_m_g = _to_mono01(warped_g).astype(np.float32, copy=False)
+        if drizzle_on and (frac_dx or frac_dy):
+            # Measure the local residuals on a copy moved by the frac
+            # (measuring only): the field must hold seeing alone, the
+            # drop position adds the frac.
+            cur_m_g = _shift_image(cur_m_g, frac_dx, frac_dy)
+
+        if use_multiscale:
+            # Compute per-AP shifts at multiple scales and combine
+            s2, s1, s05 = _scaled_ap_sizes(ap_size)
+
+            def _per_ap_one_scale(s_ap: int):
+                rdx, rdy, resp = _ap_phase_shifts_per_ap(
+                    ref_m, cur_m_g,
+                    ap_centers=ap_centers_all,
+                    ap_size=s_ap,
+                    max_dim=max_dim,
+                )
+                return rdx, rdy, np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
+
+            rdx2, rdy2, cf2 = _per_ap_one_scale(s2)
+            rdx1, rdy1, cf1 = _per_ap_one_scale(s1)
+            rdx0, rdy0, cf0 = _per_ap_one_scale(s05)
+
+            # Weighted combination per AP
+            w2 = np.maximum(cf2, 1e-3) * 1.25
+            w1 = np.maximum(cf1, 1e-3) * 1.00
+            w0 = np.maximum(cf0, 1e-3) * 0.85
+            wsum = w2 + w1 + w0
+
+            ap_rdx = (w2 * rdx2 + w1 * rdx1 + w0 * rdx0) / wsum
+            ap_rdy = (w2 * rdy2 + w1 * rdy1 + w0 * rdy0) / wsum
+            ap_cf  = np.clip((w2 * cf2 + w1 * cf1 + w0 * cf0) / wsum, 0.0, 1.0)
+        else:
+            ap_rdx, ap_rdy, ap_resp = _ap_phase_shifts_per_ap(
+                ref_m, cur_m_g,
+                ap_centers=ap_centers_all,
+                ap_size=ap_size,
+                max_dim=max_dim,
+            )
+            ap_cf = np.clip(ap_resp.astype(np.float32, copy=False), 0.0, 1.0)
+
+        keep = _reject_ap_outliers(ap_rdx, ap_rdy, ap_cf, z=3.5)
+        if np.any(keep):
+            dx_field, dy_field = _dense_field_from_ap_shifts(
+                warped_g.shape[0], warped_g.shape[1],
+                ap_centers_all[keep], ap_rdx[keep], ap_rdy[keep], ap_cf[keep],
+                grid=32, power=2.0, conf_floor=0.15,
+                radius=float(ap_size) * 3.0,
+            )
+            maps = _dense_field_maps(dx_field, dy_field)
+            warped = _warp_by_dense_field(warped_g, dx_field, dy_field, maps=maps)
+            cov.remap(*maps)
+            if _crop_pre is not None:
+                # How far inward each side samples (left, right, top, bottom)
+                ex0, ey0, ex1, ey1 = _crop_pre
+                _crop_edges[int(i)] = (
+                    max(0.0, float(dx_field[ey0:ey1, ex0].max())),
+                    max(0.0, -float(dx_field[ey0:ey1, ex1 - 1].min())),
+                    max(0.0, float(dy_field[ey0, ex0:ex1].max())),
+                    max(0.0, -float(dy_field[ey1 - 1, ex0:ex1].min())),
+                )
+        else:
+            warped = warped_g
+    else:
+        warped = warped_g
+
+    valid = cov.valid()
+    if track_mode == "off":
+        nz = _nonzero_mask(img)
+        if nz is not None:
+            valid = nz if valid is None else (valid & nz)
+    return warped, float(frac_dx), float(frac_dy), valid
+
+
+def _job_warp_stack(ctx, task):
+    """Stack job: warps a run of kept frames and adds them into partial sums.
+
+    task = (k, frame indices). Returns (k, sums, crop edges) where sums is
+    (acc, wpix) without drizzle and (drizzle, coverage) with it. Without
+    drizzle the caller adds the parts in k order, so a stack is the same run
+    to run; drizzle parts are added as they arrive (see _stack_ser_impl).
+    """
+    k, chunk = task
+    c = _job_ctx(ctx)
+    derot_pre = c.get("_derot_pre")
+    if derot_pre is None and c["derot_plan"] is not None:
+        derot_pre = c["derot_plan"].precompute(int(c["ref_shape"][0]), int(c["ref_shape"][1]))
+        c["_derot_pre"] = derot_pre
+    weights = c["weights"]
+    edges: dict = {}
+    if c["drizzle_on"]:
+        from setiastro.saspro.legacy.numba_utils import (
+            drizzle_deposit_kernel_mono_fast,
+            drizzle_deposit_kernel_color_fast,
+        )
+        dshape = tuple(c["drizzle_shape"])
+        sum_a = np.zeros(dshape, dtype=np.float32)
+        sum_b = np.zeros(dshape, dtype=np.float32)
+        scratch = np.zeros((c["tile_side"], c["tile_side"]), dtype=np.float32)
+    else:
+        sum_a = np.zeros(tuple(c["acc_shape"]), dtype=np.float32)
+        sum_b = np.zeros(tuple(c["acc_shape"][:2]), dtype=np.float32)
+
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for i in chunk:
+            warped, frac_dx, frac_dy, valid = _warp_frame(c, src, int(i), derot_pre, edges)
+            if c["drizzle_on"]:
+                w = weights.get(int(i), 1.0)
+                if valid is not None:
+                    # 0.0 = no data: the deposit skips it, so the
+                    # uncovered edge gets no drops and stays black
+                    warped = np.where(valid if warped.ndim == 2 else valid[..., None],
+                                      warped, np.float32(0.0))
+
+                T_frame = np.zeros((2, 3), dtype=np.float32)
+                T_frame[0, 0] = 1.0
+                T_frame[1, 1] = 1.0
+                T_frame[0, 2] = frac_dx
+                T_frame[1, 2] = frac_dy
+
+                if warped.ndim == 2:
+                    drizzle_deposit_kernel_mono_fast(
+                        warped, T_frame, sum_a, sum_b,
+                        drizzle_factor=c["drizzle_scale"],
+                        drop_shrink=c["drizzle_pixfrac"],
+                        frame_weight=w,
+                        kernel_code=c["kernel_code"],
+                        gaussian_sigma_or_radius=c["drizzle_sigma_eff"],
+                        scratch=scratch,
+                    )
+                else:
+                    drizzle_deposit_kernel_color_fast(
+                        warped, T_frame, sum_a, sum_b,
+                        drizzle_factor=c["drizzle_scale"],
+                        drop_shrink=c["drizzle_pixfrac"],
+                        frame_weight=w,
+                        kernel_code=c["kernel_code"],
+                        gaussian_sigma_or_radius=c["drizzle_sigma_eff"],
+                        scratch=scratch,
+                    )
+            else:
+                # Quality-weighted sum; each pixel is later divided by the
+                # weight of the frames that cover it (_Coverage).
+                w = float(weights.get(int(i), 1.0))
+                if valid is None:
+                    sum_a += warped * w
+                    sum_b += w
+                else:
+                    wv = valid.astype(np.float32) * np.float32(w)
+                    sum_a += warped * (wv if warped.ndim == 2 else wv[..., None])
+                    sum_b += wv
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+    return k, sum_a, sum_b, edges
+
 
 def _build_reference(
     src: PlanetaryFrameSource,
@@ -2784,8 +2981,524 @@ def _quality_score(m: np.ndarray) -> float:
  
     # richness is already in [0, 1]
     q = 0.70 * sharpness_log + 0.30 * richness
- 
+
     return float(q)
+
+
+# ---------------------------------------------------------------------------
+# Frame pool: the per-frame passes on worker processes
+# ---------------------------------------------------------------------------
+# Every per-frame pass (quality, the shift passes, the stack's warp) is short
+# numpy / OpenCV calls glued together by Python, and the glue holds the GIL.
+# Measured on a 36-thread PC (2026-12-16): a thread pool used about 3.5 cores
+# whatever its size, and got slower past 4 threads. Worker processes each have
+# their own GIL. The jobs are module functions so a spawned child can run
+# them, and the thread fallback runs the same functions, so both give the same
+# numbers.
+
+# Below this much work (frames x megapixels) starting the workers (~1 s for
+# 36) costs more than it saves, and threads do the pass.
+_POOL_MIN_WORK_MPX = 40.0
+# Context arrays at least this big reach the workers as memory-mapped .npy
+# files (one copy in the OS cache) instead of one pickled copy per worker.
+_POOL_MMAP_BYTES = 16 << 20
+# A worker process's own footprint: Python, numpy, OpenCV.
+_POOL_WORKER_BASE_BYTES = 200 << 20
+
+_JOB_CTX_CACHE: dict = {}
+
+
+class _NpyRef:
+    __slots__ = ("path",)
+
+    def __init__(self, path: str):
+        self.path = path
+
+
+def _pool_child_init():
+    """Runs once in each worker process."""
+    # Drizzle's deposit kernels are serial; no numba pool inside a pool.
+    os.environ["NUMBA_NUM_THREADS"] = "1"
+    try:
+        cv2.setNumThreads(1)
+    except Exception:
+        pass
+
+
+def _job_ctx(ctx):
+    """A job's context: the dict itself (threads), or a saved one (workers).
+
+    A worker loads each pass's context once and keeps only the latest.
+    """
+    if isinstance(ctx, dict):
+        return ctx
+    got = _JOB_CTX_CACHE.get(ctx)
+    if got is None:
+        with open(ctx, "rb") as f:
+            got = pickle.load(f)
+        for k, v in list(got.items()):
+            if isinstance(v, _NpyRef):
+                got[k] = np.asarray(np.load(v.path, mmap_mode="r"))
+        _JOB_CTX_CACHE.clear()
+        _JOB_CTX_CACHE[ctx] = got
+    return got
+
+
+def _path_like_source(source) -> bool:
+    """A source a worker can open itself: a path, or a list of paths."""
+    if isinstance(source, (str, os.PathLike)):
+        return True
+    if isinstance(source, (list, tuple)) and source:
+        return all(isinstance(p, (str, os.PathLike)) for p in source)
+    return False
+
+
+def _frame_channels(meta, to_rgb: bool) -> int:
+    name = str(getattr(meta, "color_name", "") or "").upper()
+    return 1 if (name in ("", "MONO") and not to_rgb) else 3
+
+
+class _FramePool:
+    """Runs a pass's frame jobs on worker processes when that pays, else on threads.
+
+    One pool serves every pass of a run (Analyze: quality, then the shifts),
+    so the workers start once. ``run(job, ctx, tasks, on_result)`` calls
+    ``job(ctx, task)`` for every task and ``on_result`` with each result, in
+    the calling thread, as they finish. Context keys starting with "_" stay
+    in this process (thread path only); a worker rebuilds what it needs.
+    """
+
+    def __init__(self, source=None, *, threads: int, frames: int = 0, frame_px: int = 0,
+                 per_worker_bytes: int = 0, log_cb=None, use_procs: bool = True):
+        self.threads = max(1, int(threads))
+        self.procs = 0
+        self._ex = None
+        self._dir = None
+        self._seq = 0
+        self._log = log_cb
+        if use_procs and self._procs_pay(source, frames, frame_px):
+            self.procs = self._size(per_worker_bytes)
+
+    @property
+    def workers(self) -> int:
+        return self.procs or self.threads
+
+    def _say(self, msg: str):
+        if self._log is not None:
+            try:
+                self._log(msg)
+            except Exception:
+                pass
+        else:
+            print(f"[Planetary] {msg}")
+
+    def _procs_pay(self, source, frames: int, frame_px: int) -> bool:
+        if not _path_like_source(source):
+            return False
+        if (os.cpu_count() or 1) < 4:
+            return False
+        if float(frames) * float(frame_px) / 1e6 < _POOL_MIN_WORK_MPX:
+            return False
+        try:
+            from setiastro.saspro.worker_env import check_process_pools, process_pools_ok
+            check_process_pools(log_fn=self._say)
+            return bool(process_pools_ok())
+        except Exception:
+            return True  # no preflight available: try, and fall back in run()
+
+    @staticmethod
+    def _size(per_worker_bytes: int) -> int:
+        # One process per physical core: a second process on a core's other
+        # hardware thread made the passes slower (18 cores / 36 threads:
+        # 4.8 s with 18 processes, 5.5 s with 24, 6.8 s with 36).
+        procs = os.cpu_count() or 4
+        try:
+            import psutil
+            procs = psutil.cpu_count(logical=False) or procs
+        except Exception:
+            pass
+        procs = max(1, min(procs, 48))
+        try:
+            import psutil
+            avail = int(psutil.virtual_memory().available)
+            need = _POOL_WORKER_BASE_BYTES + max(0, int(per_worker_bytes))
+            procs = min(procs, int(avail * 0.6) // max(1, need))
+        except Exception:
+            pass
+        return procs if procs >= 2 else 0
+
+    def _executor(self):
+        if self._ex is None:
+            import multiprocessing as _mp
+            from concurrent.futures import ProcessPoolExecutor
+            self._ex = ProcessPoolExecutor(
+                max_workers=self.procs, mp_context=_mp.get_context("spawn"),  # Qt-safe everywhere
+                initializer=_pool_child_init)
+        return self._ex
+
+    def _save(self, ctx: dict) -> str:
+        if self._dir is None:
+            self._dir = tempfile.mkdtemp(prefix="saspro_planetary_")
+        self._seq += 1
+        base = os.path.join(self._dir, f"ctx{self._seq}")
+        out = {}
+        for k, v in ctx.items():
+            if k.startswith("_"):
+                continue
+            if isinstance(v, np.ndarray) and v.nbytes >= _POOL_MMAP_BYTES:
+                p = f"{base}_{k}.npy"
+                np.save(p, v)
+                out[k] = _NpyRef(p)
+            else:
+                out[k] = v
+        path = base + ".pkl"
+        with open(path, "wb") as f:
+            pickle.dump(out, f, protocol=pickle.HIGHEST_PROTOCOL)
+        return path
+
+    def run(self, job, ctx: dict, tasks, on_result) -> None:
+        tasks = list(tasks)
+        if not tasks:
+            return
+        todo = list(range(len(tasks)))
+        if self.procs:
+            from concurrent.futures.process import BrokenProcessPool
+            try:
+                ref = self._save(ctx)
+                ex = self._executor()
+                futs = {ex.submit(job, ref, tasks[j]): j for j in todo}
+            except Exception as e:
+                self._say(f"Worker processes unavailable ({type(e).__name__}: {e}); using threads.")
+                self.procs = 0
+            else:
+                done = set()
+                try:
+                    for fut in as_completed(futs):
+                        res = fut.result()
+                        done.add(futs[fut])
+                        on_result(res)
+                    return
+                except BrokenProcessPool as e:
+                    # A worker died (out of memory, killed). Its tasks run
+                    # again on threads; the finished ones are kept.
+                    self._say(f"A worker process stopped ({e}); finishing on threads.")
+                    self.procs = 0
+                    try:
+                        self._ex.shutdown(wait=False, cancel_futures=True)
+                    except Exception:
+                        pass
+                    self._ex = None
+                    todo = [j for j in todo if j not in done]
+        with ThreadPoolExecutor(max_workers=self.threads) as ex:
+            futs = [ex.submit(job, ctx, tasks[j]) for j in todo]
+            for fut in as_completed(futs):
+                on_result(fut.result())
+
+    def close(self) -> None:
+        if self._ex is not None:
+            try:
+                self._ex.shutdown(wait=True, cancel_futures=True)
+            except Exception:
+                pass
+            self._ex = None
+        if self._dir is not None:
+            shutil.rmtree(self._dir, ignore_errors=True)
+            self._dir = None
+        _JOB_CTX_CACHE.clear()
+
+
+def _close_pools(pools: list) -> None:
+    for p in pools:
+        try:
+            p.close()
+        except Exception:
+            pass
+
+
+def _ctx_ssd_ref(c: dict, key: str):
+    """The SSD polish's reference gradient, made once per pass (not per frame)."""
+    got = c.get("_ssd_ref")
+    if got is None:
+        got = _ssd_prepare_ref(c[key], crop=0.80)
+        c["_ssd_ref"] = got
+    return got
+
+
+def _job_quality(ctx, chunk: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    c = _job_ctx(ctx)
+    out_i: list[int] = []
+    out_q: list[float] = []
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for i in chunk.tolist():
+            img = _get_frame(src, int(i), roi=c["roi"], debayer=c["debayer"],
+                             to_float01=True, force_rgb=bool(c["to_rgb"]), bayer_pattern=c["bpat"])
+            m = _downsample_mono01(img, max_dim=c["max_dim"])
+            q = _quality_score(m)
+            out_i.append(int(i))
+            out_q.append(q)
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+    return np.asarray(out_i, np.int32), np.asarray(out_q, np.float32)
+
+
+def _ap_residual_shift(ref_m, cur_m_g, *, ap_centers, ap_size, max_dim, use_multiscale):
+    """AP-level residual shift and its confidence (surface passes)."""
+    if use_multiscale:
+        s2, s1, s05 = _scaled_ap_sizes(ap_size)
+
+        def _one_scale(s_ap: int):
+            rdx, rdy, resp = _ap_phase_shifts_per_ap(
+                ref_m, cur_m_g, ap_centers=ap_centers,
+                ap_size=s_ap, max_dim=max_dim)
+            cf = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
+            keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
+            if not np.any(keep):
+                return 0.0, 0.0, 0.25
+            return (float(np.median(rdx[keep])),
+                    float(np.median(rdy[keep])),
+                    float(np.median(cf[keep])))
+
+        dx2, dy2, cf2 = _one_scale(s2)
+        dx1, dy1, cf1 = _one_scale(s1)
+        dx0, dy0, cf0 = _one_scale(s05)
+        w2 = max(1e-3, float(cf2)) * 1.25
+        w1 = max(1e-3, float(cf1)) * 1.00
+        w0 = max(1e-3, float(cf0)) * 0.85
+        wsum = w2 + w1 + w0
+        dx_res = (w2 * dx2 + w1 * dx1 + w0 * dx0) / wsum
+        dy_res = (w2 * dy2 + w1 * dy1 + w0 * dy0) / wsum
+        cf_ap = float(np.clip((w2 * cf2 + w1 * cf1 + w0 * cf0) / wsum, 0.0, 1.0))
+    else:
+        rdx, rdy, resp = _ap_phase_shifts_per_ap(
+            ref_m, cur_m_g, ap_centers=ap_centers,
+            ap_size=ap_size, max_dim=max_dim)
+        cf = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
+        keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
+        if np.any(keep):
+            dx_res = float(np.median(rdx[keep]))
+            dy_res = float(np.median(rdy[keep]))
+            cf_ap = float(np.median(cf[keep]))
+        else:
+            dx_res, dy_res, cf_ap = 0.0, 0.0, 0.25
+    return dx_res, dy_res, cf_ap
+
+
+def _job_shift_surface(ctx, chunk: np.ndarray):
+    """Surface shift pass (Analyze and Re-align): AP residual + SSD polish on
+    top of the coarse drift, and the field rotation when asked for."""
+    c = _job_ctx(ctx)
+    ref_m = c["ref_m"]
+    ssd_ref = _ctx_ssd_ref(c, "ref_m")
+    coarse_conf = c["coarse_conf"]
+    logs: Optional[list] = [] if c["log"] else None
+    log_fn = logs.append if logs is not None else None
+    out_i: list[int] = []
+    out_dx: list[float] = []
+    out_dy: list[float] = []
+    out_cf: list[float] = []
+    out_ang: list[float] = []
+    out_acf: list[float] = []
+
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for i in chunk.tolist():
+            img = _get_frame(src, int(i), roi=c["roi"], debayer=c["debayer"],
+                             to_float01=True, force_rgb=bool(c["to_rgb"]), bayer_pattern=c["bpat"])
+            img = _conform_to_ref_shape(img, c["ref_shape"])
+            cur_m = _to_mono01(img).astype(np.float32, copy=False)
+
+            coarse_dx = float(c["coarse_dx"][int(i)])
+            coarse_dy = float(c["coarse_dy"][int(i)])
+            cc_i = float(coarse_conf[int(i)]) if coarse_conf is not None else 0.5
+
+            cur_m_g = _shift_image(cur_m, coarse_dx, coarse_dy)
+            dx_res, dy_res, cf_ap = _ap_residual_shift(
+                ref_m, cur_m_g, ap_centers=c["ap_centers"], ap_size=c["ap_size"],
+                max_dim=c["max_dim"], use_multiscale=c["use_multiscale"])
+
+            dx_i = float(coarse_dx + dx_res)
+            dy_i = float(coarse_dy + dy_res)
+
+            dxr, dyr, c_ssd = _refine_shift_ssd(
+                ref_m, cur_m, dx_i, dy_i, radius=5, crop=0.80,
+                bruteforce=c["bruteforce"], prepared=ssd_ref)
+            dx_i += float(dxr)
+            dy_i += float(dyr)
+
+            cf_i = float(np.clip(0.60 * cc_i + 0.40 * float(cf_ap), 0.0, 1.0))
+            cf_i = float(np.clip(0.85 * cf_i + 0.15 * float(c_ssd), 0.05, 1.0))
+
+            # Field rotation — always runs when checkbox checked, no conf gate
+            ang_i = 0.0
+            ang_cf_i = 0.0
+            if c["correct_rot"]:
+                ang_i, ang_cf_i = _find_best_rotation_ssd(
+                    ref_m, cur_m, dx_i, dy_i,
+                    cx=c["rot_cx"], cy=c["rot_cy"],
+                    max_deg=c["rot_max"], step_deg=c["rot_step"], crop=0.80,
+                    frame_idx=int(i),
+                    log_cb=log_fn,)
+
+            out_i.append(int(i))
+            out_dx.append(dx_i)
+            out_dy.append(dy_i)
+            out_cf.append(cf_i)
+            out_ang.append(ang_i)
+            out_acf.append(ang_cf_i)
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+
+    return (np.asarray(out_i, np.int32), np.asarray(out_dx, np.float32),
+            np.asarray(out_dy, np.float32), np.asarray(out_cf, np.float32),
+            np.asarray(out_ang, np.float32), np.asarray(out_acf, np.float32), logs or [])
+
+
+def _job_shift_planetary(ctx, chunk: np.ndarray):
+    """Planetary shift pass (Analyze): centroid, SSD polish, dispersion and
+    the field rotation when asked for."""
+    c = _job_ctx(ctx)
+    tracker = PlanetaryTracker(smooth_sigma=c["smooth_sigma"], simple_thresh=c["simple_thresh"])
+    ref_m_full = c["ref_m"]
+    ssd_ref = _ctx_ssd_ref(c, "ref_m")
+    ref_center = c["ref_center"]
+    ref_cx, ref_cy = float(ref_center[0]), float(ref_center[1])
+    logs: Optional[list] = [] if c["log"] else None
+    log_fn = logs.append if logs is not None else None
+    out_i = []
+    out_dx = []
+    out_dy = []
+    out_cf = []
+    out_ang = []
+    out_acf = []
+    out_cdx: list[np.ndarray] = []
+    out_cdy: list[np.ndarray] = []
+
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for i in chunk.tolist():
+            img = _get_frame(src, int(i), roi=c["roi"], debayer=c["debayer"],
+                             to_float01=True, force_rgb=bool(c["to_rgb"]), bayer_pattern=c["bpat"])
+            img = _conform_to_ref_shape(img, c["ref_shape"])
+
+            dx_i, dy_i, cf_i = tracker.shift_to_ref(img, ref_center)
+            ang_i = 0.0
+            ang_cf_i = 0.0
+
+            # Always compute cur_m — needed for both SSD refine and rotation search
+            cur_m = _to_mono01(img).astype(np.float32, copy=False)
+
+            # SSD polish on every frame. The tracker's cf is the
+            # FRACTION of the ROI above the threshold, not a confidence:
+            # gating the polish on cf >= 0.25 (until 2026-12-06)
+            # skipped it whenever the planet filled less than a quarter
+            # of the ROI, which on a full frame is nearly always.
+            dxr, dyr, c_ssd = _refine_shift_ssd(
+                ref_m_full, cur_m, dx_i, dy_i, radius=5, crop=0.80,
+                bruteforce=c["bruteforce"], prepared=ssd_ref)
+            dx_i += dxr
+            dy_i += dyr
+            cf_i = float(np.clip(0.85 * float(cf_i) + 0.15 * c_ssd, 0.05, 1.0))
+
+            # ── Atmospheric dispersion correction ─────────────────
+            # Split into R/G/B, find each channel's centroid relative
+            # to G, store the per-channel shift for use in the warp.
+            cdx_i = np.zeros(3, dtype=np.float32)
+            cdy_i = np.zeros(3, dtype=np.float32)
+            if c["correct_disp"] and img.ndim == 3 and img.shape[2] >= 3:
+                # Apply global shift first so centroid is on-disc
+                img_shifted = _shift_image(img, float(dx_i), float(dy_i))
+                cdx_i, cdy_i = _channel_centroid_shifts(img_shifted, tracker, ref_cx, ref_cy)
+
+            # Field rotation — gated only on the checkbox, NOT on centroid confidence.
+            # Has its own internal hysteresis quality gate.
+            if c["correct_rot"]:
+                ang_i, ang_cf_i = _find_best_rotation_ssd(
+                    ref_m_full, cur_m, dx_i, dy_i,
+                    cx=ref_cx, cy=ref_cy,
+                    max_deg=c["rot_max"], step_deg=c["rot_step"], crop=0.80,
+                    frame_idx=int(i),
+                    log_cb=log_fn,)
+
+            out_i.append(int(i))
+            out_dx.append(float(dx_i))
+            out_dy.append(float(dy_i))
+            out_cf.append(float(cf_i))
+            out_ang.append(float(ang_i))
+            out_acf.append(float(ang_cf_i))
+            out_cdx.append(cdx_i)
+            out_cdy.append(cdy_i)
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+
+    return (np.asarray(out_i, np.int32),
+            np.asarray(out_dx, np.float32),
+            np.asarray(out_dy, np.float32),
+            np.asarray(out_cf, np.float32),
+            np.asarray(out_ang, np.float32),
+            np.asarray(out_acf, np.float32),
+            np.stack(out_cdx, axis=0).astype(np.float32),   # (chunk, 3)
+            np.stack(out_cdy, axis=0).astype(np.float32),
+            logs or [])
+
+
+def _job_realign_planetary(ctx, chunk: np.ndarray):
+    """Planetary Re-align: the SSD polish again from the stored shifts."""
+    c = _job_ctx(ctx)
+    ref_m_full = c["ref_m"]
+    ssd_ref = _ctx_ssd_ref(c, "ref_m")
+    out_i: list[int] = []
+    out_dx: list[float] = []
+    out_dy: list[float] = []
+    out_cf: list[float] = []
+
+    src, owns = _ensure_source(c["source"], cache_items=0, flat=c["flat"])
+    try:
+        for i in chunk.tolist():
+            img = _get_frame(src, int(i), roi=c["roi"], debayer=c["debayer"],
+                             to_float01=True, force_rgb=bool(c["to_rgb"]), bayer_pattern=c["bpat"])
+            img = _conform_to_ref_shape(img, c["ref_shape"])
+            cur_m = _to_mono01(img).astype(np.float32, copy=False)
+
+            # Warm-start from the centroid shifts already in analysis
+            dx_i = float(c["prev_dx"][int(i)])
+            dy_i = float(c["prev_dy"][int(i)])
+
+            # Re-run SSD refine from the existing warm start
+            dxr, dyr, c_ssd = _refine_shift_ssd(
+                ref_m_full, cur_m, dx_i, dy_i,
+                radius=5, crop=0.80, bruteforce=c["bruteforce"], prepared=ssd_ref)
+            dx_i += float(dxr)
+            dy_i += float(dyr)
+            cf_i = float(np.clip(c_ssd, 0.05, 1.0))
+
+            out_i.append(int(i))
+            out_dx.append(dx_i)
+            out_dy.append(dy_i)
+            out_cf.append(cf_i)
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+
+    return (np.asarray(out_i, np.int32),
+            np.asarray(out_dx, np.float32),
+            np.asarray(out_dy, np.float32),
+            np.asarray(out_cf, np.float32))
 
 
 @_restores_cv2_threads
@@ -2803,6 +3516,33 @@ def analyze_ser(
     progress_cb=None,
     workers: Optional[int] = None,
     log_cb=None, 
+) -> AnalyzeResult:
+    pools: list = []
+    try:
+        return _analyze_ser_impl(
+            cfg, debayer=debayer, to_rgb=to_rgb, smooth_sigma=smooth_sigma,
+            thresh_pct=thresh_pct, ref_mode=ref_mode, bayer_pattern=bayer_pattern,
+            ref_count=ref_count, max_dim=max_dim, progress_cb=progress_cb,
+            workers=workers, log_cb=log_cb, _pools=pools)
+    finally:
+        _close_pools(pools)
+
+
+def _analyze_ser_impl(
+    cfg: SERStackConfig,
+    *,
+    debayer: bool,
+    to_rgb: bool,
+    smooth_sigma: float,
+    thresh_pct: float,
+    ref_mode: str,
+    bayer_pattern: Optional[str],
+    ref_count: int,
+    max_dim: int,
+    progress_cb,
+    workers: Optional[int],
+    log_cb,
+    _pools: list,
 ) -> AnalyzeResult:
 
     source_obj = _cfg_get_source(cfg)
@@ -2856,6 +3596,15 @@ def analyze_ser(
         except Exception:
             pass
 
+    # The per-frame passes run on worker processes when the clip is big
+    # enough to pay for starting them (see _FramePool).
+    _px = (int(base_roi[2]) * int(base_roi[3])) if base_roi is not None else (src_w * src_h)
+    pool = _FramePool(source_obj, threads=workers, frames=n, frame_px=_px,
+                      per_worker_bytes=_px * _frame_channels(meta, to_rgb) * 4 * 12,
+                      log_cb=log_cb)
+    _pools.append(pool)
+    workers = pool.workers
+
     def _surface_tracking_roi() -> Optional[Tuple[int, int, int, int]]:
         if base_roi is None:
             return None
@@ -2880,35 +3629,19 @@ def analyze_ser(
     if progress_cb:
         progress_cb(0, n, "Quality")
 
-    def _q_chunk(chunk: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        out_i: list[int] = []
-        out_q: list[float] = []
-        src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-        try:
-            for i in chunk.tolist():
-                img = _get_frame(src, int(i), roi=roi_used, debayer=debayer,
-                                 to_float01=True, force_rgb=bool(to_rgb), bayer_pattern=bpat)
-                m = _downsample_mono01(img, max_dim=max_dim)
-                q = _quality_score(m)
-                out_i.append(int(i))
-                out_q.append(q)
-        finally:
-            if owns:
-                try:
-                    src.close()
-                except Exception:
-                    pass
-        return np.asarray(out_i, np.int32), np.asarray(out_q, np.float32)
-
+    qctx = {"source": source_obj, "flat": flat, "roi": roi_used, "debayer": debayer,
+            "to_rgb": bool(to_rgb), "bpat": bpat, "max_dim": max_dim}
     done_ct = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_q_chunk, c) for c in chunks if c.size > 0]
-        for fut in as_completed(futs):
-            ii, qq = fut.result()
-            quality[ii] = qq
-            done_ct += int(ii.size)
-            if progress_cb:
-                progress_cb(done_ct, n, "Quality")
+
+    def _q_done(res):
+        nonlocal done_ct
+        ii, qq = res
+        quality[ii] = qq
+        done_ct += int(ii.size)
+        if progress_cb:
+            progress_cb(done_ct, n, "Quality")
+
+    pool.run(_job_quality, qctx, [c for c in chunks if c.size > 0], _q_done)
 
     # ── Half-pedestal subtraction ─────────────────────────────────────
     # Subtract half the minimum score from all frames.
@@ -3045,7 +3778,7 @@ def analyze_ser(
             anchor=getattr(cfg, "surface_anchor", None),
             debayer=debayer, to_rgb=to_rgb, bayer_pattern=bpat,
             progress_cb=progress_cb, workers=min(workers, 16),
-            flat=flat, log_cb=log_cb,
+            flat=flat, log_cb=log_cb, pool=pool,
         )
         dx[:] = dx_chain
         dy[:] = dy_chain
@@ -3077,110 +3810,21 @@ def analyze_ser(
     if progress_cb:
         progress_cb(0, n, "SSD Refine")
 
+    shift_ctx = {"source": source_obj, "flat": flat, "roi": roi_used, "debayer": debayer,
+                 "to_rgb": bool(to_rgb), "bpat": bpat, "ref_shape": tuple(ref_img.shape),
+                 "bruteforce": bool(getattr(cfg, "ssd_refine_bruteforce", False)),
+                 "correct_rot": correct_rot, "rot_max": rot_max, "rot_step": rot_step,
+                 "log": log_cb is not None}
     if cfg.track_mode == "surface":
-        def _shift_chunk(chunk: np.ndarray):
-            out_i: list[int] = []
-            out_dx: list[float] = []
-            out_dy: list[float] = []
-            out_cf: list[float] = []
-            out_ang: list[float] = []
-            out_acf: list[float] = []
-
-            src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-            try:
-                for i in chunk.tolist():
-                    img = _get_frame(src, int(i), roi=roi_used, debayer=debayer,
-                                     to_float01=True, force_rgb=bool(to_rgb), bayer_pattern=bpat)
-                    img = _conform_to_ref_shape(img, ref_img.shape)
-                    cur_m = _to_mono01(img).astype(np.float32, copy=False)
-
-                    coarse_dx = float(dx[int(i)])
-                    coarse_dy = float(dy[int(i)])
-                    cc_i = float(coarse_conf[int(i)]) if coarse_conf is not None else 0.5
-
-                    cur_m_g = _shift_image(cur_m, coarse_dx, coarse_dy)
-
-                    if use_multiscale:
-                        s2, s1, s05 = _scaled_ap_sizes(ap_size)
-
-                        def _one_scale(s_ap: int):
-                            rdx, rdy, resp = _ap_phase_shifts_per_ap(
-                                ref_m_full, cur_m_g, ap_centers=ap_centers,
-                                ap_size=s_ap, max_dim=max_dim)
-                            cf = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
-                            keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
-                            if not np.any(keep):
-                                return 0.0, 0.0, 0.25
-                            return (float(np.median(rdx[keep])),
-                                    float(np.median(rdy[keep])),
-                                    float(np.median(cf[keep])))
-
-                        dx2, dy2, cf2 = _one_scale(s2)
-                        dx1, dy1, cf1 = _one_scale(s1)
-                        dx0, dy0, cf0 = _one_scale(s05)
-                        w2 = max(1e-3, float(cf2)) * 1.25
-                        w1 = max(1e-3, float(cf1)) * 1.00
-                        w0 = max(1e-3, float(cf0)) * 0.85
-                        wsum = w2 + w1 + w0
-                        dx_res = (w2 * dx2 + w1 * dx1 + w0 * dx0) / wsum
-                        dy_res = (w2 * dy2 + w1 * dy1 + w0 * dy0) / wsum
-                        cf_ap = float(np.clip((w2 * cf2 + w1 * cf1 + w0 * cf0) / wsum, 0.0, 1.0))
-                    else:
-                        rdx, rdy, resp = _ap_phase_shifts_per_ap(
-                            ref_m_full, cur_m_g, ap_centers=ap_centers,
-                            ap_size=ap_size, max_dim=max_dim)
-                        cf = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
-                        keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
-                        if np.any(keep):
-                            dx_res = float(np.median(rdx[keep]))
-                            dy_res = float(np.median(rdy[keep]))
-                            cf_ap = float(np.median(cf[keep]))
-                        else:
-                            dx_res, dy_res, cf_ap = 0.0, 0.0, 0.25
-
-                    dx_i = float(coarse_dx + dx_res)
-                    dy_i = float(coarse_dy + dy_res)
-
-                    dxr, dyr, c_ssd = _refine_shift_ssd(
-                        ref_m_full, cur_m, dx_i, dy_i, radius=5, crop=0.80,
-                        bruteforce=bool(getattr(cfg, "ssd_refine_bruteforce", False)))
-                    dx_i += float(dxr)
-                    dy_i += float(dyr)
-
-                    cf_i = float(np.clip(0.60 * cc_i + 0.40 * float(cf_ap), 0.0, 1.0))
-                    cf_i = float(np.clip(0.85 * cf_i + 0.15 * float(c_ssd), 0.05, 1.0))
-
-                    # Field rotation — always runs when checkbox checked, no conf gate
-                    ang_i = 0.0
-                    ang_cf_i = 0.0
-                    if correct_rot:
-                        rot_cx = float(surface_anchor_rot_cx) if surface_anchor_rot_cx is not None else float(ref_m_full.shape[1] * 0.5)
-                        rot_cy = float(surface_anchor_rot_cy) if surface_anchor_rot_cy is not None else float(ref_m_full.shape[0] * 0.5)
-                        ang_i, ang_cf_i = _find_best_rotation_ssd(
-                            ref_m_full, cur_m, dx_i, dy_i,
-                            cx=rot_cx, cy=rot_cy,
-                            max_deg=rot_max, step_deg=rot_step, crop=0.80,
-                            frame_idx=int(i),
-                            log_cb=log_cb,)
-
-                    out_i.append(int(i))
-                    out_dx.append(dx_i)
-                    out_dy.append(dy_i)
-                    out_cf.append(cf_i)
-                    out_ang.append(ang_i)
-                    out_acf.append(ang_cf_i)
-
-            finally:
-                if owns:
-                    try:
-                        src.close()
-                    except Exception:
-                        pass
-
-            return (np.asarray(out_i, np.int32), np.asarray(out_dx, np.float32),
-                    np.asarray(out_dy, np.float32), np.asarray(out_cf, np.float32),
-                    np.asarray(out_ang, np.float32), np.asarray(out_acf, np.float32))
-
+        shift_job = _job_shift_surface
+        shift_ctx.update(
+            ref_m=ref_m_full, coarse_dx=dx.copy(), coarse_dy=dy.copy(), coarse_conf=coarse_conf,
+            ap_centers=ap_centers, ap_size=ap_size, max_dim=max_dim, use_multiscale=use_multiscale,
+            rot_cx=(float(surface_anchor_rot_cx) if surface_anchor_rot_cx is not None
+                    else float(ref_m_full.shape[1] * 0.5)),
+            rot_cy=(float(surface_anchor_rot_cy) if surface_anchor_rot_cy is not None
+                    else float(ref_m_full.shape[0] * 0.5)),
+        )
     else:
         # planetary tracking (tracker, ref_cx/ref_cy: set up with the
         # reference above; already at the image centre in centre mode)
@@ -3198,109 +3842,36 @@ def analyze_ser(
         # (plan_derotation), never measured here as a flat image rotation.
         planet_derotate = False
 
-        def _shift_chunk(chunk: np.ndarray):
-            out_i = []
-            out_dx = []
-            out_dy = []
-            out_cf = []
-            out_ang = []
-            out_acf = []
-            out_cdx: list[np.ndarray] = []
-            out_cdy: list[np.ndarray] = []
-
-            src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-            try:
-                for i in chunk.tolist():
-                    img = _get_frame(src, int(i), roi=roi_used, debayer=debayer,
-                                     to_float01=True, force_rgb=bool(to_rgb), bayer_pattern=bpat)
-                    img = _conform_to_ref_shape(img, ref_img.shape)
-
-                    dx_i, dy_i, cf_i = tracker.shift_to_ref(img, ref_center)
-                    ang_i = 0.0
-                    ang_cf_i = 0.0
-
-                    # Always compute cur_m — needed for both SSD refine and rotation search
-                    cur_m = _to_mono01(img).astype(np.float32, copy=False)
-
-                    # SSD polish on every frame. The tracker's cf is the
-                    # FRACTION of the ROI above the threshold, not a confidence:
-                    # gating the polish on cf >= 0.25 (until 2026-12-06)
-                    # skipped it whenever the planet filled less than a quarter
-                    # of the ROI, which on a full frame is nearly always.
-                    dxr, dyr, c_ssd = _refine_shift_ssd(
-                        ref_m_full, cur_m, dx_i, dy_i, radius=5, crop=0.80,
-                        bruteforce=bool(getattr(cfg, "ssd_refine_bruteforce", False)))
-                    dx_i += dxr
-                    dy_i += dyr
-                    cf_i = float(np.clip(0.85 * float(cf_i) + 0.15 * c_ssd, 0.05, 1.0))
-
-                    # ── Atmospheric dispersion correction ─────────────────
-                    # Split into R/G/B, find each channel's centroid relative
-                    # to G, store the per-channel shift for use in _warp_chunk.
-                    cdx_i = np.zeros(3, dtype=np.float32)
-                    cdy_i = np.zeros(3, dtype=np.float32)
-                    if correct_disp and img.ndim == 3 and img.shape[2] >= 3:
-                        # Apply global shift first so centroid is on-disc
-                        img_shifted = _shift_image(img, float(dx_i), float(dy_i))
-                        cdx_i, cdy_i = _channel_centroid_shifts(
-                            img_shifted, tracker, float(ref_cx), float(ref_cy))
-
-
-                    # Field rotation — gated only on the checkbox, NOT on centroid confidence.
-                    # Has its own internal hysteresis quality gate.
-                    if correct_rot:
-                        ang_i, ang_cf_i = _find_best_rotation_ssd(
-                            ref_m_full, cur_m, dx_i, dy_i,
-                            cx=float(ref_cx), cy=float(ref_cy),
-                            max_deg=rot_max, step_deg=rot_step, crop=0.80,
-                            frame_idx=int(i),
-                            log_cb=log_cb,)
-
-                    out_i.append(int(i))
-                    out_dx.append(float(dx_i))
-                    out_dy.append(float(dy_i))
-                    out_cf.append(float(cf_i))
-                    out_ang.append(float(ang_i))
-                    out_acf.append(float(ang_cf_i))
-                    out_cdx.append(cdx_i)
-                    out_cdy.append(cdy_i)
-
-
-            finally:
-                if owns:
-                    try:
-                        src.close()
-                    except Exception:
-                        pass
-
-            return (np.asarray(out_i, np.int32),
-                    np.asarray(out_dx,  np.float32),
-                    np.asarray(out_dy,  np.float32),
-                    np.asarray(out_cf,  np.float32),
-                    np.asarray(out_ang, np.float32),
-                    np.asarray(out_acf, np.float32),
-                    np.stack(out_cdx, axis=0).astype(np.float32),   # (chunk, 3)
-                    np.stack(out_cdy, axis=0).astype(np.float32))
+        shift_job = _job_shift_planetary
+        shift_ctx.update(
+            ref_m=ref_m_full, ref_center=ref_center, correct_disp=correct_disp,
+            smooth_sigma=tracker.smooth_sigma, simple_thresh=tracker.simple_thresh,
+        )
 
     done_ct = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_shift_chunk, c) for c in chunks2 if c.size > 0]
-        for fut in as_completed(futs):
-            if cfg.track_mode == "surface":
-                ii, ddx, ddy, ccf, aang, acf = fut.result()
-            else:
-                ii, ddx, ddy, ccf, aang, acf, ccdx, ccdy = fut.result()
-                if correct_disp:
-                    disp_dx[ii] = ccdx
-                    disp_dy[ii] = ccdy
-            dx[ii]       = ddx
-            dy[ii]       = ddy
-            conf[ii]     = np.clip(ccf, 0.05, 1.0)
-            ang[ii]      = aang
-            ang_conf[ii] = acf
-            done_ct += int(ii.size)
-            if progress_cb:
-                progress_cb(done_ct, n, "SSD Refine")
+
+    def _shift_done(res):
+        nonlocal done_ct
+        if cfg.track_mode == "surface":
+            ii, ddx, ddy, ccf, aang, acf, logs = res
+        else:
+            ii, ddx, ddy, ccf, aang, acf, ccdx, ccdy, logs = res
+            if correct_disp:
+                disp_dx[ii] = ccdx
+                disp_dy[ii] = ccdy
+        dx[ii]       = ddx
+        dy[ii]       = ddy
+        conf[ii]     = np.clip(ccf, 0.05, 1.0)
+        ang[ii]      = aang
+        ang_conf[ii] = acf
+        if log_cb is not None:
+            for line in logs:
+                log_cb(line)
+        done_ct += int(ii.size)
+        if progress_cb:
+            progress_cb(done_ct, n, "SSD Refine")
+
+    pool.run(shift_job, shift_ctx, [c for c in chunks2 if c.size > 0], _shift_done)
 
     # ---- Penalize rotation-rejected frames ----
     # ang_cf == 0.0 means hysteresis failed (rejected) — NOT a genuine measurement.
@@ -3388,6 +3959,29 @@ def realign_ser(
     on top of those, exactly as before but without repeating the expensive
     coarse pass.
     """
+    pools: list = []
+    try:
+        return _realign_ser_impl(
+            cfg, analysis, debayer=debayer, to_rgb=to_rgb, max_dim=max_dim,
+            progress_cb=progress_cb, bayer_pattern=bayer_pattern, workers=workers,
+            log_cb=log_cb, _pools=pools)
+    finally:
+        _close_pools(pools)
+
+
+def _realign_ser_impl(
+    cfg: SERStackConfig,
+    analysis: AnalyzeResult,
+    *,
+    debayer: bool,
+    to_rgb: bool,
+    max_dim: int,
+    progress_cb,
+    bayer_pattern: Optional[str],
+    workers: Optional[int],
+    log_cb,
+    _pools: list,
+) -> AnalyzeResult:
     bpat = bayer_pattern or _cfg_bayer_pattern(cfg)
 
     if analysis is None:
@@ -3434,6 +4028,16 @@ def realign_ser(
         except Exception:
             pass
 
+    # The per-frame pass runs on worker processes when the clip is big enough
+    # to pay for starting them (see _FramePool).
+    _rs = tuple(np.asarray(ref_img).shape)
+    _px = int(_rs[0]) * int(_rs[1])
+    pool = _FramePool(source_obj, threads=workers, frames=n, frame_px=_px,
+                      per_worker_bytes=_px * (int(_rs[2]) if len(_rs) == 3 else 1) * 4 * 12,
+                      log_cb=log_cb)
+    _pools.append(pool)
+    workers = pool.workers
+
     # ── Shared state read from existing analysis ──────────────────────────────
     ref_m        = _to_mono01(ref_img).astype(np.float32, copy=False)
     use_multiscale = bool(getattr(cfg, "ap_multiscale", False))
@@ -3467,109 +4071,26 @@ def realign_ser(
         surface_anchor_rot_cy = getattr(analysis, "surface_anchor_rot_cy", None)
         coarse_conf = getattr(analysis, "coarse_conf", None)
 
-        def _shift_chunk_surface(chunk: np.ndarray):
-            out_i:  list[int]   = []
-            out_dx: list[float] = []
-            out_dy: list[float] = []
-            out_cf: list[float] = []
-
-            src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-            try:
-                for i in chunk.tolist():
-                    img   = _get_frame(src, int(i), roi=roi_used, debayer=debayer,
-                                       to_float01=True, force_rgb=bool(to_rgb),
-                                       bayer_pattern=bpat)
-                    img   = _conform_to_ref_shape(img, ref_img.shape)
-                    cur_m = _to_mono01(img).astype(np.float32, copy=False)
-
-                    # Warm-start from the coarse drift already stored in analysis
-                    coarse_dx = float(prev_dx[int(i)])
-                    coarse_dy = float(prev_dy[int(i)])
-                    cc_i = (float(coarse_conf[int(i)])
-                            if coarse_conf is not None else 0.5)
-
-                    cur_m_g = _shift_image(cur_m, coarse_dx, coarse_dy)
-
-                    # AP-level residual shift
-                    if use_multiscale:
-                        s2, s1, s05 = _scaled_ap_sizes(ap_size)
-
-                        def _one_scale(s_ap: int):
-                            rdx, rdy, resp = _ap_phase_shifts_per_ap(
-                                ref_m, cur_m_g, ap_centers=ap_centers,
-                                ap_size=s_ap, max_dim=max_dim)
-                            cf = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
-                            keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
-                            if not np.any(keep):
-                                return 0.0, 0.0, 0.25
-                            return (float(np.median(rdx[keep])),
-                                    float(np.median(rdy[keep])),
-                                    float(np.median(cf[keep])))
-
-                        dx2, dy2, cf2 = _one_scale(s2)
-                        dx1, dy1, cf1 = _one_scale(s1)
-                        dx0, dy0, cf0 = _one_scale(s05)
-                        w2   = max(1e-3, float(cf2)) * 1.25
-                        w1   = max(1e-3, float(cf1)) * 1.00
-                        w0   = max(1e-3, float(cf0)) * 0.85
-                        wsum = w2 + w1 + w0
-                        dx_res = (w2 * dx2 + w1 * dx1 + w0 * dx0) / wsum
-                        dy_res = (w2 * dy2 + w1 * dy1 + w0 * dy0) / wsum
-                        cf_ap  = float(np.clip(
-                            (w2 * cf2 + w1 * cf1 + w0 * cf0) / wsum, 0.0, 1.0))
-                    else:
-                        rdx, rdy, resp = _ap_phase_shifts_per_ap(
-                            ref_m, cur_m_g, ap_centers=ap_centers,
-                            ap_size=ap_size, max_dim=max_dim)
-                        cf   = np.clip(resp.astype(np.float32, copy=False), 0.0, 1.0)
-                        keep = _reject_ap_outliers(rdx, rdy, cf, z=3.5)
-                        if np.any(keep):
-                            dx_res = float(np.median(rdx[keep]))
-                            dy_res = float(np.median(rdy[keep]))
-                            cf_ap  = float(np.median(cf[keep]))
-                        else:
-                            dx_res, dy_res, cf_ap = 0.0, 0.0, 0.25
-
-                    dx_i = float(coarse_dx + dx_res)
-                    dy_i = float(coarse_dy + dy_res)
-
-                    dxr, dyr, c_ssd = _refine_shift_ssd(
-                        ref_m, cur_m, dx_i, dy_i,
-                        radius=5, crop=0.80, bruteforce=bruteforce)
-                    dx_i += float(dxr)
-                    dy_i += float(dyr)
-
-                    cf_i = float(np.clip(0.60 * cc_i + 0.40 * cf_ap, 0.0, 1.0))
-                    cf_i = float(np.clip(0.85 * cf_i + 0.15 * c_ssd, 0.05, 1.0))
-
-                    out_i.append(int(i))
-                    out_dx.append(dx_i)
-                    out_dy.append(dy_i)
-                    out_cf.append(cf_i)
-
-            finally:
-                if owns:
-                    try:
-                        src.close()
-                    except Exception:
-                        pass
-
-            return (np.asarray(out_i,  np.int32),
-                    np.asarray(out_dx,  np.float32),
-                    np.asarray(out_dy,  np.float32),
-                    np.asarray(out_cf,  np.float32))
-
+        surf_ctx = {"source": source_obj, "flat": flat, "roi": roi_used, "debayer": debayer,
+                    "to_rgb": bool(to_rgb), "bpat": bpat, "ref_shape": tuple(ref_img.shape),
+                    "bruteforce": bruteforce, "correct_rot": False, "rot_max": rot_max,
+                    "rot_step": rot_step, "rot_cx": 0.0, "rot_cy": 0.0, "log": False,
+                    "ref_m": ref_m, "coarse_dx": prev_dx, "coarse_dy": prev_dy,
+                    "coarse_conf": coarse_conf, "ap_centers": ap_centers, "ap_size": ap_size,
+                    "max_dim": max_dim, "use_multiscale": use_multiscale}
         done_ct = 0
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(_shift_chunk_surface, c) for c in chunks if c.size > 0]
-            for fut in as_completed(futs):
-                ii, ddx, ddy, ccf = fut.result()
-                dx[ii]   = ddx
-                dy[ii]   = ddy
-                conf[ii] = np.clip(ccf, 0.05, 1.0).astype(np.float32)
-                done_ct += int(ii.size)
-                if progress_cb:
-                    progress_cb(done_ct, n, "SSD Refine")
+
+        def _surf_done(res):
+            nonlocal done_ct
+            ii, ddx, ddy, ccf = res[:4]
+            dx[ii]   = ddx
+            dy[ii]   = ddy
+            conf[ii] = np.clip(ccf, 0.05, 1.0).astype(np.float32)
+            done_ct += int(ii.size)
+            if progress_cb:
+                progress_cb(done_ct, n, "SSD Refine")
+
+        pool.run(_job_shift_surface, surf_ctx, [c for c in chunks if c.size > 0], _surf_done)
 
     # ── Planetary branch ──────────────────────────────────────────────────────
     else:
@@ -3577,61 +4098,23 @@ def realign_ser(
         ref_cy = float(getattr(analysis, "ref_cy", ref_img.shape[0] * 0.5))
         ref_m_full = _to_mono01(ref_img).astype(np.float32, copy=False)
 
-        def _shift_chunk_planetary(chunk: np.ndarray):
-            out_i:  list[int]   = []
-            out_dx: list[float] = []
-            out_dy: list[float] = []
-            out_cf: list[float] = []
-
-            src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
-            try:
-                for i in chunk.tolist():
-                    img   = _get_frame(src, int(i), roi=roi_used, debayer=debayer,
-                                       to_float01=True, force_rgb=bool(to_rgb),
-                                       bayer_pattern=bpat)
-                    img   = _conform_to_ref_shape(img, ref_img.shape)
-                    cur_m = _to_mono01(img).astype(np.float32, copy=False)
-
-                    # Warm-start from the centroid shifts already in analysis
-                    dx_i = float(prev_dx[int(i)])
-                    dy_i = float(prev_dy[int(i)])
-
-                    # Re-run SSD refine from the existing warm start
-                    dxr, dyr, c_ssd = _refine_shift_ssd(
-                        ref_m_full, cur_m, dx_i, dy_i,
-                        radius=5, crop=0.80, bruteforce=bruteforce)
-                    dx_i += float(dxr)
-                    dy_i += float(dyr)
-                    cf_i  = float(np.clip(c_ssd, 0.05, 1.0))
-
-                    out_i.append(int(i))
-                    out_dx.append(dx_i)
-                    out_dy.append(dy_i)
-                    out_cf.append(cf_i)
-
-            finally:
-                if owns:
-                    try:
-                        src.close()
-                    except Exception:
-                        pass
-
-            return (np.asarray(out_i,  np.int32),
-                    np.asarray(out_dx,  np.float32),
-                    np.asarray(out_dy,  np.float32),
-                    np.asarray(out_cf,  np.float32))
-
+        pl_ctx = {"source": source_obj, "flat": flat, "roi": roi_used, "debayer": debayer,
+                  "to_rgb": bool(to_rgb), "bpat": bpat, "ref_shape": tuple(ref_img.shape),
+                  "bruteforce": bruteforce, "ref_m": ref_m_full,
+                  "prev_dx": prev_dx, "prev_dy": prev_dy}
         done_ct = 0
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(_shift_chunk_planetary, c) for c in chunks if c.size > 0]
-            for fut in as_completed(futs):
-                ii, ddx, ddy, ccf = fut.result()
-                dx[ii]   = ddx
-                dy[ii]   = ddy
-                conf[ii] = np.clip(ccf, 0.05, 1.0).astype(np.float32)
-                done_ct += int(ii.size)
-                if progress_cb:
-                    progress_cb(done_ct, n, "SSD Refine")
+
+        def _pl_done(res):
+            nonlocal done_ct
+            ii, ddx, ddy, ccf = res
+            dx[ii]   = ddx
+            dy[ii]   = ddy
+            conf[ii] = np.clip(ccf, 0.05, 1.0).astype(np.float32)
+            done_ct += int(ii.size)
+            if progress_cb:
+                progress_cb(done_ct, n, "SSD Refine")
+
+        pool.run(_job_realign_planetary, pl_ctx, [c for c in chunks if c.size > 0], _pl_done)
 
     # ── Write back only what changed ─────────────────────────────────────────
     # ang, ang_conf, disp_dx, disp_dy, quality, order, ref_image, ref_cx/cy,

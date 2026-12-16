@@ -189,6 +189,21 @@ def _do_warmup():
         except Exception:
             pass
 
+        # Blink's display kernels (blink_display). Uncached they compile in
+        # 1-2 s each, which the first frame Blink shows after an install or
+        # update would otherwise wait for. Through the public functions, so
+        # the same specializations get compiled (the RGB32 one writes into a
+        # real QImage's memory).
+        try:
+            from setiastro.saspro import blink_display as _bd
+            for _shape in ((16, 16), (16, 16, 3)):
+                _s = np.zeros(_shape, np.uint16)
+                _s.flat[0] = 65535
+                _bd.qimage_rgb32(_bd.plain_u8(_s))
+                _bd.aggressive_u8(_s, 3.7)
+        except Exception:
+            pass
+
     except Exception as e:
         import traceback
         traceback.print_exc()

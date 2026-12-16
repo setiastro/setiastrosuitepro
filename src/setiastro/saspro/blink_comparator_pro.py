@@ -68,6 +68,7 @@ from setiastro.saspro.blink_fast_read import (
     read_downsampled, probe_header, MIN_STEP as _FAST_MIN_STEP,
 )
 from setiastro.saspro.blink_stream import FrameCache, prefetch_window
+from setiastro.saspro import blink_display
 
 # macOS starts apps at 256 open files; gui_entry raises it at start-up, this
 # covers a headless import (see fd_limit.py).
@@ -4403,11 +4404,16 @@ class BlinkTab(QWidget):
             if stored.dtype == np.uint8:
                 frame = stored
             elif stored.dtype == np.uint16:
-                frame = (stored >> 8).astype(np.uint8)
+                frame = blink_display.plain_u8(stored)
             else:
                 # ✅ display-only normalization for float / weird ranges
                 f01 = self._ensure_float01(stored)
                 frame = (f01 * 255.0).astype(np.uint8)
+            return self._align_display(self._paint_sat_overlay(frame, entry), entry)
+
+        if stored.dtype in (np.uint8, np.uint16):
+            # Blink's own frames are always uint16 (blink_display: same bytes, fast).
+            frame = blink_display.aggressive_u8(stored, self.current_sigma)
             return self._align_display(self._paint_sat_overlay(frame, entry), entry)
 
         base01 = self._as_float01(stored)
@@ -7225,7 +7231,11 @@ class BlinkTab(QWidget):
         if self._align_active():
             self._align_status(entry)
 
-        qimage = self.convert_to_qimage(disp8)
+        # RGB32 written into Qt's own image: QPixmap.fromImage shares it
+        # instead of copying and converting (~55 ms on a 26 MP colour frame).
+        qimage = blink_display.qimage_rgb32(disp8)
+        if qimage is None:
+            qimage = self.convert_to_qimage(disp8)
         self.current_pixmap = QPixmap.fromImage(qimage)
         # If the user asked for Fit (persisted) we recompute fit for this
         # image — zoom levels don't carry sensibly between images of
@@ -7238,14 +7248,23 @@ class BlinkTab(QWidget):
         # to the wrong ratio. We fit immediately (right ratio in the
         # steady state) AND again on the next event-loop tick (fixes
         # the first-open case where the viewport only settles after
-        # this call returns). The second fit is a no-op when the
-        # viewport didn't change.
+        # this call returns). The second fit is skipped when the viewport
+        # and the frame are unchanged (it used to rescale the frame and
+        # redo the zoom panel on every frame change for nothing).
         if getattr(self, "_auto_fit", False):
             self.fit_to_preview(_from_auto=True)
-            QTimer.singleShot(0, lambda: self.fit_to_preview(_from_auto=True)
-                              if self.current_pixmap else None)
+            QTimer.singleShot(0, self._refit_if_viewport_moved)
         else:
             self.apply_zoom()
+
+    def _refit_if_viewport_moved(self):
+        """The deferred second fit, only when it would change something."""
+        if not self.current_pixmap:
+            return
+        if (getattr(self, "_fit_done_for", None)
+                == (self.current_pixmap.cacheKey(), self.scroll_area.viewport().size())):
+            return
+        self.fit_to_preview(_from_auto=True)
 
 
     def _capture_view_center_norm(self):
@@ -7399,6 +7418,7 @@ class BlinkTab(QWidget):
 
             # Apply the zoom level
             self.apply_zoom()
+            self._fit_done_for = (self.current_pixmap.cacheKey(), viewport_size)
             # User click on Fit means "keep fitting new images too" —
             # persist it so it sticks across sessions.
             if not _from_auto:

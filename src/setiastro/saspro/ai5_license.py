@@ -54,9 +54,12 @@ from typing import Callable, Optional
 # The public half of the signing key. The private half never leaves the key server.
 PUBLIC_KEY = "-NlIh14u8eFlUCzQEyqqSXPBZ-hX66tIR2xlA_kbMDE"
 
-# Where the encrypted files are. Two addresses for the same bucket: some DNS filters (Pi-hole lists,
-# VPN "malware" blocking) refuse the first host while the second one works, and the other way round.
+# Where the encrypted files are, tried in this order (each file is checked against the list's SHA-256, so a
+# mirror can never hand over a wrong file). First a GitHub release: free to serve, no download charge. Then the
+# Backblaze bucket, under a daily spending cap (a capped bucket answers 403 until the cap resets), at two
+# addresses: some DNS filters (Pi-hole lists, VPN "malware" blocking) refuse one host while the other works.
 DOWNLOAD_BASES = (
+    "https://github.com/setiastro/cosmic-clarity-models/releases/download/cc5/",
     "https://f005.backblazeb2.com/file/setiastro-cosmicclarity/ai5/",
     "https://s3.us-east-005.backblazeb2.com/setiastro-cosmicclarity/ai5/",
 )

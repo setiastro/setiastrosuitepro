@@ -135,6 +135,16 @@ def _summarize_path_var(raw: str, runtime_python: Path | None) -> dict[str, Any]
     }
 
 
+def _qt_platform_name() -> str | None:
+    """The running app's Qt platform plugin (xcb, wayland, windows, cocoa)."""
+    try:
+        from PyQt6.QtGui import QGuiApplication
+        app = QGuiApplication.instance()
+        return app.platformName() if app is not None else None
+    except Exception:
+        return None
+
+
 def _collect_environment_info() -> dict[str, Any]:
     runtime_python = _venv_paths(_user_runtime_dir(status_cb=lambda *_: None))["python"]
     env = os.environ
@@ -142,8 +152,20 @@ def _collect_environment_info() -> dict[str, Any]:
         "SASPRO_RUNTIME_DIR": env.get("SASPRO_RUNTIME_DIR"),
         "PYTHONPATH_set": bool(env.get("PYTHONPATH")),
         "QT_QPA_PLATFORM": env.get("QT_QPA_PLATFORM"),
+        "XDG_SESSION_TYPE": env.get("XDG_SESSION_TYPE"),
+        "XDG_CURRENT_DESKTOP": env.get("XDG_CURRENT_DESKTOP"),
+        "qt_platform": _qt_platform_name(),
         "PATH_summary": _summarize_path_var(env.get("PATH", ""), runtime_python),
     }
+
+
+def _session_line(system: dict[str, Any], env: dict[str, Any]) -> str:
+    qt = env.get("qt_platform") or "Qt not started"
+    if system.get("system") != "Linux":
+        return f"- Qt platform: `{qt}`"
+    session = env.get("XDG_SESSION_TYPE") or "not set"
+    desktop = env.get("XDG_CURRENT_DESKTOP") or "not set"
+    return f"- Display session: `{session}`, desktop `{desktop}`, Qt platform `{qt}`"
 
 
 def _collect_runtime_info() -> dict[str, Any]:
@@ -428,6 +450,7 @@ def _render_markdown(generated_at: str, data: dict[str, Any], hints: list[str]) 
         f"- `SASPRO_RUNTIME_DIR`: `{env['SASPRO_RUNTIME_DIR'] or 'not set'}`",
         f"- `PYTHONPATH` set: `{_fmt_bool(env['PYTHONPATH_set'])}`",
         f"- `QT_QPA_PLATFORM`: `{env['QT_QPA_PLATFORM'] or 'not set'}`",
+        _session_line(system, env),
         f"- `PATH` entries: `{env['PATH_summary']['entry_count']}`",
         f"- Runtime Python dir present in `PATH`: `{_fmt_bool(env['PATH_summary']['runtime_python_dir_in_path'])}`",
         f"- `PATH` sample: `{', '.join(env['PATH_summary']['sample_entries']) or 'n/a'}`",
