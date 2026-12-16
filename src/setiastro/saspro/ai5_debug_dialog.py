@@ -195,6 +195,7 @@ SHARPEN_SCRIPTS = r"G:\data\cc_sharpen_ai5\scripts"   # the far-spike rule is im
 DUST_RUNS = r"G:\data\ai5_dust\runs"                 # AI5 Dust and Donut Remover (d1, d2, ...)
 DUST_SCRIPTS = r"G:\data\ai5_dust\scripts"           # its apply code is imported from here (dust_apply_v2.py)
 DUST_WIDTH = 1152                                    # working width its checks ran at (trained on 640 - 1536 px frames)
+PLANETARY_RUNS = r"C:\ai5_runs\ai5_planetary\runs"    # AI5 Planetary Sharpening (p1, ...): see run_planetary
 SUPERRES_RUNS = r"C:\ai5_runs\ai5_superres\runs"      # AI5 Super Resolution (s1, ...): one net, the scale is its control
 SR_SCALES = (2, 3, 4)                                # the one-hot order train_sr.py trained with
 # Super Resolution tiles must start on the enlarged image's own s x s pixel blocks AND on the net's 16 px grid: the
@@ -204,7 +205,8 @@ SR_SCALES = (2, 3, 4)                                # the one-hot order train_s
 # 48 = 16 x 3 is a multiple of 2, 3, 4 and 16; the tile step 512 - 80 = 432 = 9 x 48 as well.
 SR_PAD, SR_OVERLAP = 48, 80
 TITLES = {"sharpen": "AI5 Sharpen (debug)", "darkstar": "AI5 Dark Star (debug)", "denoise": "AI5 Denoise (debug)",
-          "dust": "AI5 Dust and Donut Remover (debug)", "superres": "AI5 Super Resolution (debug)"}
+          "dust": "AI5 Dust and Donut Remover (debug)", "superres": "AI5 Super Resolution (debug)",
+          "planetary": "AI5 Planetary Sharpening (debug)"}
 
 _LIVE = set()           # running workers: kept alive here until finished, whatever the dialog does
 
@@ -241,6 +243,8 @@ def newest_checkpoint(kind: str) -> str:
         files = glob.glob(os.path.join(DUST_RUNS, "*", "step*.pt"))
     elif kind == "superres":
         files = glob.glob(os.path.join(SUPERRES_RUNS, "*", "step*.pt"))
+    elif kind == "planetary":
+        files = glob.glob(os.path.join(PLANETARY_RUNS, "*", "step*.pt"))
     elif kind == "darkstar_mono":
         files = [f for f in glob.glob(os.path.join(DARKSTAR_RUNS, "*", "step*.pt")) if _is_mono_run(f)]
     else:
@@ -815,7 +819,7 @@ def _fill_nodata(x):
 
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
-              spike_rule=False, star_colour=False, star_light=False):
+              spike_rule=False, star_colour=False, star_light=False, status=lambda text: None):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
@@ -941,6 +945,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                     y = np.minimum(y, tile)             # the AI5 rule: the star layer is never below 0
                 outs.append((y, i, j))
                 progress(p * n_tiles + k + 1, len(passes) * n_tiles)
+            status("joining the tiles")                  # status: what runs while the bar stands still
             if dn:
                 s = _dn_stitch(outs, b.shape)
             else:
@@ -971,6 +976,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     desc = descs[-1] + (f"; after Correct {descs[0]}" if (len(descs) > 1 and not modes) else "")
 
     if linear:                                          # the engine's unstretch: median back, + min, clip
+        status("restoring the image's levels")
         if kind == "sharpen":
             out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
         elif kind == "denoise":
@@ -1003,11 +1009,13 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         if SHARPEN_SCRIPTS not in sys.path:
             sys.path.append(SHARPEN_SCRIPTS)
         import spike_guard as sg
-        out, _, notes = sg.guard(sharpen_given(), np.ascontiguousarray(out, np.float32))
+        status("checking diffraction spikes")
+        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear)
         spike_note = ", far-spike rule: " + "; ".join(notes)
     colour_note = ""
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'
         from setiastro.saspro.cosmicclarity_engines import ai5_star_colour as sc
+        status("keeping star light" if mono else "keeping star colors")
         out, note = sc.keep_colour(sharpen_given(), np.ascontiguousarray(out, np.float32), star_heads[-1],
                                    star_heads[-2] if len(star_heads) > 1 else None, cancelled,
                                    light=want_light, mono=mono)
@@ -1434,13 +1442,139 @@ def run_superres(path, ema, img, scale, use_gpu, progress=lambda i, n: None, can
     return out, None, info
 
 
+PL_TILE, PL_OVERLAP = 768, 128           # AI5 Planetary Sharpening's tiles (pl_apply.py); TLC 256 as every AI5 net
+PL_AUTO_MARGIN = 1.1                     # Auto tells the net a little more blur than it estimated: too much is capped
+#                                          by training at what is there, too little leaves blur
+PL_BLIND = (0.0, 1.0, 0.0)               # the controls of a pair the net was told nothing about
+
+
+def _pl_window(n, over):
+    w = np.ones(n, np.float32)
+    if over > 0:
+        r = 0.5 - 0.5 * np.cos(np.pi * (np.arange(over, dtype=np.float32) + 0.5) / over)
+        w[:over], w[-over:] = r, r[::-1]
+    return w
+
+
+def _pl_blur_code(fwhm, div=4.0):
+    return float(min(max(math.log2(max(float(fwhm), 1e-3)) / div, -0.25), 1.35))
+
+
+def _pl_estimate_blur(torch, net, xp, dev, code_div, size=384, most=16):
+    """The net's own estimate of the blur size (FWHM px) of the padded, gain-scaled image: its second head on a
+    spread of tiles run blind, every pixel weighted by the certainty the head gives it. -> px."""
+    Hp, Wp = xp.shape[:2]
+    th, tw = min(size, Hp) // 16 * 16, min(size, Wp) // 16 * 16
+    ny, nx = max(1, min(4, Hp // th)), max(1, min(4, Wp // tw))
+    ys = [int(round(v)) for v in np.linspace(0, Hp - th, ny)]
+    xs = [int(round(v)) for v in np.linspace(0, Wp - tw, nx)]
+    top = max(float(np.percentile(xp, 99.9)), 1e-6)
+    cand = [(float(xp[y:y + th, x:x + tw].std()), y, x) for y in ys for x in xs
+            if float(xp[y:y + th, x:x + tw].mean()) > 0.02 * top]
+    cand = sorted(cand, reverse=True)[:most] or [(0.0, ys[0], xs[0])]
+    ctrl = torch.tensor([PL_BLIND], device=dev)
+    num = den = 0.0
+    for _, y, x in cand:
+        t = torch.from_numpy(np.ascontiguousarray(xp[y:y + th, x:x + tw].transpose(2, 0, 1)))[None].to(dev)
+        amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
+        with torch.no_grad(), amp:
+            _, st = net(t, ctrl)
+        st = st.float()
+        mu, w = st[0, 0], torch.exp(-st[0, 1].clamp(-9.0, 3.0))
+        num += float((mu * w).sum())
+        den += float(w.sum())
+    return 2.0 ** (code_div * num / max(den, 1e-9))
+
+
+def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: None, cancelled=lambda: False):
+    """AI5 Planetary Sharpening (C:/ai5_runs/ai5_planetary/scripts/pl_apply.py run(), the same steps; Frank 12-15:
+    "we need to start working on planetary sharpening fo cc5"). Its own net: Sharpen's network trained on the Sun,
+    the Moon and planets under blur of many kinds, no stars.
+      * no stretch. The level is only scaled, and only when the stack's 99.9th percentile is outside 0.2 - 1.0
+        (a gain, never an offset: g * 0 = 0, the sky stays black); the result is scaled back.
+      * 768 px tiles, 128 px overlap, cosine feather, TLC 256; a mono image goes in as three equal channels.
+      * blur: "auto" = the net's second head estimates the blur size (FWHM px, one number for the whole image,
+        x 1.1); a number = told that many px; "blind" = told nothing. A checkpoint without the blur control
+        (p1 - p3) always runs blind. Trained with "remove this much blur, never more than there is", so a size
+        that is too large is safe.
+      * amount: a plain blend of input and result (on a surface that IS a weaker deconvolution).
+    -> (result like img in 0 - 1, None, info)."""
+    import torch
+    t0 = time.time()
+    dev = torch.device("cuda" if use_gpu and torch.cuda.is_available() else "cpu")
+    net, desc = load_net("sharpen", path, ema, torch, dev)
+    ck = torch.load(path, map_location="cpu", weights_only=False)    # Frank's own training file: its control scheme
+    ck = ck if isinstance(ck, dict) else {}
+    has_ctrl = bool(ck.get("blur_ctrl"))
+    code_div, ctrl_gain = float(ck.get("code_div", 4.0)), float(ck.get("ctrl_gain", 1.0))
+    del ck
+    a = np.asarray(img, np.float32)
+    mono = a.ndim == 2 or (a.ndim == 3 and a.shape[2] == 1)
+    x3 = (np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, axis=2) if mono
+          else np.ascontiguousarray(a[..., :3]))
+    top = float(np.percentile(x3, 99.9))
+    gain = 1.0 if 0.2 <= top <= 1.0 else 0.7 / max(top, 1e-9)
+    H, W = x3.shape[:2]
+    pad = PL_OVERLAP // 2
+    ph, pw = (-(H + 2 * pad)) % 16, (-(W + 2 * pad)) % 16
+    xp = np.pad(x3 * np.float32(gain), ((pad, pad + ph), (pad, pad + pw), (0, 0)),
+                mode="reflect" if min(H, W) > pad + 16 else "edge")
+    Hp, Wp = xp.shape[:2]
+    th, tw = min(PL_TILE, Hp), min(PL_TILE, Wp)
+    ys = sorted(set(list(range(0, max(Hp - th, 0), max(th - PL_OVERLAP, 16))) + [Hp - th]))
+    xs = sorted(set(list(range(0, max(Wp - tw, 0), max(tw - PL_OVERLAP, 16))) + [Wp - tw]))
+    w2 = (_pl_window(th, min(PL_OVERLAP, th // 4))[:, None] * _pl_window(tw, min(PL_OVERLAP, tw // 4))[None, :])[..., None]
+    ctrl, used = torch.tensor([PL_BLIND], device=dev), "blind (told nothing)"
+    if has_ctrl and blur != "blind":
+        if blur is None or blur == "auto":
+            est = _pl_estimate_blur(torch, net, xp, dev, code_div)
+            told = est * PL_AUTO_MARGIN
+            used = f"blur Auto: estimated {est:.2f} px, told {told:.2f} px"
+        else:
+            told = float(blur)
+            used = f"blur told {told:.2f} px"
+        ctrl = torch.tensor([[ctrl_gain, 1.0, ctrl_gain * _pl_blur_code(told, code_div)]], device=dev)
+    elif not has_ctrl:
+        used = "blind (this checkpoint has no blur control)"
+    acc = np.zeros((Hp, Wp, 3), np.float32)
+    wsum = np.zeros((Hp, Wp, 1), np.float32)
+    n, k = len(ys) * len(xs), 0
+    try:
+        for y in ys:
+            for x0 in xs:
+                if cancelled():
+                    raise Cancelled()
+                t = torch.from_numpy(np.ascontiguousarray(xp[y:y + th, x0:x0 + tw].transpose(2, 0, 1)))[None].to(dev)
+                amp = torch.autocast("cuda", dtype=torch.bfloat16) if dev.type == "cuda" else contextlib.nullcontext()
+                with torch.no_grad(), amp:
+                    o, _ = net(t, ctrl)
+                acc[y:y + th, x0:x0 + tw] += o.float()[0].permute(1, 2, 0).cpu().numpy() * w2
+                wsum[y:y + th, x0:x0 + tw] += w2
+                k += 1
+                progress(k, n)
+    finally:
+        del net
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+    out = np.clip((acc / np.maximum(wsum, 1e-6))[pad:pad + H, pad:pad + W] / np.float32(gain), 0.0, None)
+    if float(amount) != 1.0:
+        out = x3 + np.float32(amount) * (out - x3)
+    out = np.clip(out.mean(-1) if mono else out, 0.0, 1.0).astype(np.float32)
+    out = np.ascontiguousarray(out.reshape(a.shape) if mono else out)
+    info = (f"{desc}, {used}, amount {float(amount):g}"
+            + (f", level x{gain:.3g} for the net" if gain != 1.0 else "")
+            + f", no stretch, {dev.type.upper()}, {n} tile{'' if n == 1 else 's'} of {min(th, tw)} px, {time.time() - t0:.0f} s")
+    return out, None, info
+
+
 class _Worker(QThread):
     progress = pyqtSignal(int, int)
     done = pyqtSignal(object, object, str)
     failed = pyqtSignal(str)
+    step = pyqtSignal(str)                               # what the run is doing while the bar stands still
 
     def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, dust=None, gate=None,
-                 dn=None, spike=False, colour=False, light=False, sr=None, grain=0.0):
+                 dn=None, spike=False, colour=False, light=False, sr=None, grain=0.0, pl=None):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
@@ -1454,6 +1588,7 @@ class _Worker(QThread):
         self.light = bool(light)                         # Sharpen: ... which then also holds each star's light
         self.sr = sr                                     # Super Resolution: the scale (2, 3 or 4)
         self.grain = float(grain)                        # Super Resolution: share of a native image's grain to add
+        self.pl = pl                                     # Planetary: (auto | blind | blur px, amount)
         self._cancel = False
 
     def cancel(self):
@@ -1462,7 +1597,11 @@ class _Worker(QThread):
     def run(self):
         try:
             prog, canc = (lambda i, n: self.progress.emit(i, n)), (lambda: self._cancel)
-            if self.sr is not None:
+            if self.pl is not None:
+                kind, path, ema, img, ctrl, use_gpu = self.args
+                out, stars, info = run_planetary(path, ema, img, self.pl[0], self.pl[1], use_gpu,
+                                                 progress=prog, cancelled=canc)
+            elif self.sr is not None:
                 kind, path, ema, img, ctrl, use_gpu = self.args
                 out, stars, info = run_superres(path, ema, img, self.sr, use_gpu, progress=prog, cancelled=canc,
                                                 grain=self.grain)
@@ -1478,7 +1617,8 @@ class _Worker(QThread):
                 out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
                                              blend=self.blend, gate=self.gate, keep_above=self.dn[0],
                                              normal_trained=self.dn[1], banding=self.dn[2], spike_rule=self.spike,
-                                             star_colour=self.colour, star_light=self.light)
+                                             star_colour=self.colour, star_light=self.light,
+                                             status=lambda t: self.step.emit(t))
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -1722,6 +1862,42 @@ class AI5DebugDialog(QDialog):
             lin = QLabel("Run it on the linear image, before any stretch: the net was trained on linear masters.")
             lin.setWordWrap(True)
             form.addRow("", lin)
+        elif kind == "planetary":
+            # Its own net (C:/ai5_runs/ai5_planetary, p4 on): it is told a blur size, or estimates one itself.
+            self.cmb_pl = QComboBox()
+            for lab, key in (("Auto (the net estimates the blur)", "auto"), ("Told (the size below)", "told"),
+                             ("Blind (told nothing)", "blind")):
+                self.cmb_pl.addItem(lab, key)
+            self.cmb_pl.setCurrentIndex(max(self.cmb_pl.findData(
+                st.value("ai5debug/planetary_blur_mode", "auto", type=str)), 0))
+            self.cmb_pl.setToolTip("Auto: the net's second output estimates the blur size, one number for the whole\n"
+                                   "image, and is told 1.1x that. Told: the size below. Blind: no size at all.")
+            form.addRow("Blur size:", self.cmb_pl)
+            self.sp_pl_px = QDoubleSpinBox()
+            self.sp_pl_px.setRange(0.5, 40.0)
+            self.sp_pl_px.setSingleStep(0.5)
+            self.sp_pl_px.setDecimals(1)
+            self.sp_pl_px.setSuffix(" px")
+            self.sp_pl_px.setValue(st.value("ai5debug/planetary_blur_px", 4.0, type=float))
+            self.sp_pl_px.setToolTip("The blur to remove, as a FWHM in pixels. Trained with \"remove this much blur,\n"
+                                     "never more than there is\": a size that is too large is capped, one that is\n"
+                                     "too small leaves blur. So it works as a strength control.")
+            form.addRow("Blur (FWHM):", self.sp_pl_px)
+            self.cmb_pl.currentIndexChanged.connect(
+                lambda *_: self.sp_pl_px.setEnabled(self.cmb_pl.currentData() == "told"))
+            self.sp_pl_px.setEnabled(self.cmb_pl.currentData() == "told")
+            self.sp_pl_amount = QDoubleSpinBox()
+            self.sp_pl_amount.setRange(0.0, 1.0)
+            self.sp_pl_amount.setSingleStep(0.05)
+            self.sp_pl_amount.setDecimals(2)
+            self.sp_pl_amount.setValue(st.value("ai5debug/planetary_amount", 1.0, type=float))
+            self.sp_pl_amount.setToolTip("A plain blend of the image and the result.")
+            form.addRow("Amount:", self.sp_pl_amount)
+            pln = QLabel("For the Sun, the Moon and planets. Run it on the stack itself, before wavelets or any "
+                         "other sharpening. There is no stretch: the level is only scaled, so a black sky stays "
+                         "black. Look at solar results with the off-limb lifted as well.")
+            pln.setWordWrap(True)
+            form.addRow("", pln)
         elif kind == "superres":
             self.cmb_sr = QComboBox()
             for s_ in SR_SCALES:
@@ -1798,7 +1974,8 @@ class AI5DebugDialog(QDialog):
 
     def _browse(self, ed):
         start = os.path.dirname(ed.text()) or {"sharpen": SHARPEN_RUNS, "denoise": DENOISE_RUNS,
-                                               "dust": DUST_RUNS}.get(self.kind, DARKSTAR_RUNS)
+                                               "dust": DUST_RUNS, "superres": SUPERRES_RUNS,
+                                               "planetary": PLANETARY_RUNS}.get(self.kind, DARKSTAR_RUNS)
         fn, _ = QFileDialog.getOpenFileName(self, "AI5 checkpoint", start, "Checkpoints (*.pt *.pth);;All files (*)")
         if fn:
             ed.setText(fn)
@@ -1958,6 +2135,20 @@ class AI5DebugDialog(QDialog):
             self._sr_name = (f"AI5 Super Resolution debug {sr}x (" + os.path.basename(os.path.dirname(path)) + "/"
                              + os.path.splitext(os.path.basename(path))[0]
                              + (f", grain {sr_grain:g}" if sr_grain > 0 else "") + ")")
+        pl = None
+        if self.kind == "planetary":
+            mode = self.cmb_pl.currentData()
+            pl = (round(self.sp_pl_px.value(), 2) if mode == "told" else mode, round(self.sp_pl_amount.value(), 4))
+            st.setValue("ai5debug/planetary_blur_mode", mode)
+            st.setValue("ai5debug/planetary_blur_px", float(self.sp_pl_px.value()))
+            st.setValue("ai5debug/planetary_amount", pl[1])
+            if pl[1] <= 0:
+                QMessageBox.information(self, TITLES[self.kind], "Amount is 0: nothing to sharpen.")
+                return
+            self._pl_name = ("AI5 Planetary Sharpening debug (" + os.path.basename(os.path.dirname(path)) + "/"
+                             + os.path.splitext(os.path.basename(path))[0] + ", blur "
+                             + (f"{pl[0]:g} px" if mode == "told" else mode)
+                             + (f", amount {pl[1]:g}" if pl[1] != 1.0 else "") + ")")
         self._doc = doc
         self._ctrl = ctrl
         self._pre = pre
@@ -1965,10 +2156,11 @@ class AI5DebugDialog(QDialog):
                     engine, blend, dust, gate, dn,
                     spike=(self.kind == "sharpen" and self.cb_spike.isChecked()),
                     colour=(self.kind == "sharpen" and self.cb_colour.isChecked()),
-                    light=(self.kind == "sharpen" and self.cb_light.isChecked()), sr=sr, grain=sr_grain)
+                    light=(self.kind == "sharpen" and self.cb_light.isChecked()), sr=sr, grain=sr_grain, pl=pl)
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)
+        w.step.connect(self._on_step)
         _LIVE.add(w)
         w.finished.connect(lambda w=w: _LIVE.discard(w))
         self._worker = w
@@ -1997,6 +2189,12 @@ class AI5DebugDialog(QDialog):
         self.bar.setValue(i)
         self.lbl_status.setText(f"{'Channel' if self.kind == 'dust' else 'Tile'} {i} / {n}")
 
+    def _on_step(self, text):                            # after the last tile: say what is running (Frank 12-16)
+        if self._closed:
+            return
+        self.bar.setRange(0, 0)                          # a busy bar: these steps have no count
+        self.lbl_status.setText(text[:1].upper() + text[1:] + " ...")
+
     def _on_failed(self, msg):
         if self._closed:
             return
@@ -2019,6 +2217,8 @@ class AI5DebugDialog(QDialog):
             name = self._dust_name
         elif self.kind == "superres":
             name = self._sr_name
+        elif self.kind == "planetary":
+            name = self._pl_name
         elif " | " in info:                     # the engine path: 'hybrid: mono d3m/step... + colour d3c/step...'
             name = "AI5 Dark Star debug, " + info.split(" | ")[0]
         else:

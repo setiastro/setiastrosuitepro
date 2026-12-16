@@ -963,7 +963,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if spike_rule and kind == "sharpen":                # in the image's own units, where a spike's SNR is what it is
         from setiastro.saspro.cosmicclarity_engines import ai5_spikes as sg
         step("spikes")
-        out, _, notes = sg.guard(sharpen_given(), np.ascontiguousarray(out, np.float32))
+        out, _, notes = sg.guard_any(sharpen_given(), np.ascontiguousarray(out, np.float32), linear=linear)
         spike_note = ", far-spike rule: " + "; ".join(notes)
     colour_note = ""
     if want_heads and star_heads:                       # after the far-spike rule: what that put back is 'unchanged'

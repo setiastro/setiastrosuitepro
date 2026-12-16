@@ -464,6 +464,18 @@ def _blend_weights(chunk_size: int, overlap: int):
     return w
 
 
+def _edge_fade_1d(length: int, lo: bool, hi: bool, n: int) -> np.ndarray:
+    """Tile weights along one axis for edge_fade: rising from ~0 at a kept edge that has a neighbour tile over the
+    n pixels both tiles keep, flat 1 where the image itself ends."""
+    w = np.ones(int(length), np.float32)
+    k = (np.arange(int(length), dtype=np.float32) + 0.5) / float(max(1, n))
+    if lo:
+        w = np.minimum(w, k)
+    if hi:
+        w = np.minimum(w, k[::-1])
+    return w
+
+
 def stitch_chunks_soft_blend(
     chunks,
     out_shape,
@@ -471,7 +483,14 @@ def stitch_chunks_soft_blend(
     chunk_size: int,
     overlap: int,
     border_size: int = 5,
+    edge_fade: bool = False,
 ):
+    """edge_fade (Dark Star, Frank 12-16 M45): the default weights ramp from 0 on a tile's outermost pixel, but the
+    stitch drops border_size px at every inner edge, so the first kept pixel already carries 5/63 of the weight and
+    the tile ends in an ~8 % step. Where neighbouring tiles agree (Sharpen, Denoise) that step is lost in the noise;
+    where a Dark Star tile sees a big star cut by its own edge and leaves light, it shows as a straight-edged box.
+    With edge_fade the weight falls to ~0 at the kept edge instead (the two tiles' weights still sum to 1 across the
+    band both keep). Off by default, so the AI5 Sharpen / Denoise / Super Resolution stitches are unchanged."""
     if len(out_shape) == 2:
         H, W = out_shape
         C = 1
@@ -483,6 +502,7 @@ def stitch_chunks_soft_blend(
     out = np.zeros((H, W, C), np.float32)
     wsum = np.zeros((H, W, 1), np.float32)
     bw_full = _blend_weights(chunk_size, overlap)
+    n_fade = max(1, int(overlap) - 2 * int(border_size))
 
     for tile, i, j in chunks:
         if tile.ndim == 2:
@@ -507,7 +527,11 @@ def stitch_chunks_soft_blend(
 
         # IMPORTANT: crop weights to match the same inner region. A view: the
         # .reshape(ih, iw, 1) this replaced copied the window for every tile.
-        bw = bw_full[top:th-bottom, left:tw-right, None]
+        if edge_fade:
+            bw = (_edge_fade_1d(ih, i > 0, (i + th) < H, n_fade)[:, None]
+                  * _edge_fade_1d(iw, j > 0, (j + tw) < W, n_fade)[None, :])[..., None]
+        else:
+            bw = bw_full[top:th-bottom, left:tw-right, None]
 
         out[rr0:rr1, cc0:cc1, :] += inner * bw
         wsum[rr0:rr1, cc0:cc1, :] += bw
@@ -517,6 +541,91 @@ def stitch_chunks_soft_blend(
     if is_mono:
         return out[..., 0]
     return out
+
+
+# -----------------------------------------------------------------------------
+# Big bright stars get a tile of their own (Frank 12-16, M45 after Sharpen: "one tiling artifact").
+# A tile that sees a big star cut by its own edge cannot tell it is a star and leaves its halo: with the
+# brightest M45 star 6 px inside a tile's edge, that tile left a half-glow, which the stitch then cut off
+# straight. After the normal tiles, each big star runs once more in a tile centred on it, and where that tile
+# left LESS light inside the star's disc than the normal tiles did, its result replaces the stitched one inside a
+# soft disc around the star. Only that way round: a centred tile can also fail (a huge round clipped star seen
+# whole reads as a galaxy core; on a second M45 frame it kept stars the normal tiles had removed). Nothing changes
+# away from the discs, nor where the normal tiles did better.
+# -----------------------------------------------------------------------------
+_BIG_STAR_LEVEL = 0.9       # a big star's core in the image the tiles see (stretched: sky 0.25)
+_BIG_STAR_MIN_AREA = 150    # px at or above that level: a core of about 7 px radius
+_BIG_STAR_MAX = 16          # the biggest ones only; each costs one more tile per pass
+_BIG_STAR_FEATHER = 40      # px: the soft edge of a star's disc
+
+
+def _big_stars(lum: np.ndarray, chunk_size: int) -> list[tuple[int, int, float]]:
+    """(row, column, disc radius) of the biggest round bright cores, biggest first."""
+    import cv2
+    r_max = min(190, int(chunk_size) // 2 - _BIG_STAR_FEATHER - 8)
+    if r_max < 32:
+        return []
+    core = (np.asarray(lum, np.float32) >= _BIG_STAR_LEVEL).astype(np.uint8)
+    n, _lab, stats, cen = cv2.connectedComponentsWithStats(core, connectivity=8)
+    if n <= 1:
+        return []
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    out = []
+    for k in np.argsort(-areas):
+        a = int(areas[k])
+        if a < _BIG_STAR_MIN_AREA or len(out) >= _BIG_STAR_MAX:
+            break
+        bw, bh = int(stats[k + 1, cv2.CC_STAT_WIDTH]), int(stats[k + 1, cv2.CC_STAT_HEIGHT])
+        if a < 0.6 * bw * bh or max(bw, bh) > 1.6 * min(bw, bh):
+            continue                                    # not a round core (bright nebula, a pair of stars)
+        cx, cy = cen[k + 1]
+        r = float(np.clip(6.0 * np.sqrt(a / np.pi), 32.0, r_max))
+        out.append((int(round(cy)), int(round(cx)), r))
+    return out
+
+
+def _redo_big_stars(starless: np.ndarray, src: np.ndarray, lum: np.ndarray, *, infer, chunk_size: int) -> np.ndarray:
+    """src: the image the tiles saw (no border); starless: the stitched result, same shape. infer(list of tiles)
+    -> list of results the same shapes."""
+    stars = _big_stars(lum, chunk_size)
+    if not stars:
+        return starless
+    H, W = src.shape[:2]
+    cs = int(chunk_size)
+    tiles, where = [], []
+    for cy, cx, r in stars:
+        i0 = int(np.clip(cy - cs // 2, 0, max(0, H - cs)))
+        j0 = int(np.clip(cx - cs // 2, 0, max(0, W - cs)))
+        tiles.append(np.asarray(src[i0:i0 + cs, j0:j0 + cs], np.float32))
+        where.append((i0, j0, cy, cx, r))
+    preds = infer(tiles)
+    out = np.array(starless, dtype=np.float32, copy=True)
+    for p, (i0, j0, cy, cx, r) in zip(preds, where):
+        h, w = p.shape[:2]
+        p = p.astype(np.float32)
+        yy, xx = np.ogrid[i0:i0 + h, j0:j0 + w]
+        rr = np.hypot(yy - cy, xx - cx)
+        reg = out[i0:i0 + h, j0:j0 + w]
+        disc = rr < r
+        if float(p[disc].mean()) >= float(reg[disc].mean()):
+            continue                                    # the normal tiles took more of this star: keep theirs
+        m = np.clip((r + _BIG_STAR_FEATHER - rr) / _BIG_STAR_FEATHER, 0.0, 1.0)
+        m = (0.5 - 0.5 * np.cos(np.pi * m)).astype(np.float32)
+        if p.ndim == 3:
+            m = m[..., None]
+        out[i0:i0 + h, j0:j0 + w] = reg + (p - reg) * m
+    return out
+
+
+def _hold_progress(progress_cb, done: int, total: int, stage: str):
+    """The big-star tiles' progress: the count stays where the normal tiles left it (the total never had them),
+    and a cancel still stops them."""
+    if progress_cb is None:
+        return None
+
+    def cb(_done, _total, _stage=None):
+        _tick(progress_cb, done, total, stage)
+    return cb
 
 
 # -----------------------------------------------------------------------------
@@ -832,9 +941,22 @@ def _run_rgb_chunked_with_model(
         chunk_size=chunk_size,
         overlap=overlap,
         border_size=5,
+        edge_fade=True,
     )
 
     starless = remove_border(starless_b, border_size=5)
+    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+
+    def _infer_big(tiles):                              # big stars: a tile of their own (see _redo_big_stars)
+        preds, _ = _infer_tiles_rgb_batched(
+            tiles_rgb=tiles, model=model, models=models, padded_h=chunk_size, padded_w=chunk_size,
+            batch_size=infer_bs, progress_cb=_hold_progress(progress_cb, done, progress_total, stage_name),
+            progress_start=done, progress_total=progress_total, stage_name=stage_name)
+        return preds
+
+    src = np.asarray(img_rgb, np.float32)
+    starless = _redo_big_stars(starless, src, _compute_luminance_rec709(src), infer=_infer_big,
+                               chunk_size=chunk_size)
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
     return starless, done
 
@@ -913,9 +1035,21 @@ def _run_channel_chunked(
         chunk_size=chunk_size,
         overlap=overlap,
         border_size=5,
+        edge_fade=True,
     )
 
     starless = remove_border(starless_b, border_size=5)
+    starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
+
+    def _infer_big(tiles):                              # big stars: a tile of their own (see _redo_big_stars)
+        preds, _ = _infer_tiles_rgb_batched(
+            tiles_rgb=[np.stack([t, t, t], axis=-1) for t in tiles], model=models.mono_model, models=models,
+            padded_h=chunk_size, padded_w=chunk_size, batch_size=infer_bs,
+            progress_cb=_hold_progress(progress_cb, done, progress_total, stage_name),
+            progress_start=done, progress_total=progress_total, stage_name=stage_name)
+        return [p[..., 0] for p in preds]
+
+    starless = _redo_big_stars(starless, ch, ch, infer=_infer_big, chunk_size=chunk_size)
     starless = np.clip(starless, 0.0, 1.0).astype(np.float32, copy=False)
     return starless, done
 

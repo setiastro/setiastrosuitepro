@@ -5427,10 +5427,10 @@ class ImageSubWindow(QWidget):
             # don’t swallow unrelated events
 
         if ev.type() == QEvent.Type.Wheel:
-            from setiastro.saspro.widgets.preview_gestures import pan_touchpad
+            from setiastro.saspro.widgets.preview_gestures import pan_touchpad, wheel_pixel_delta
             if pan_touchpad(self.scroll.viewport(), ev):
                 return True
-            dy = ev.pixelDelta().y()
+            dy = wheel_pixel_delta(ev).y()
 
             if dy != 0:
                 abs_dy = abs(dy)
@@ -5458,7 +5458,10 @@ class ImageSubWindow(QWidget):
 
                 # Keep old-ish Ctrl behavior, but let normal wheel zoom too
                 step = 1.15 if ctrl_down else 1.12
-                factor = step if dy > 0 else 1 / step
+                # One step per 120-unit notch. High-resolution wheels send
+                # fractions of a notch, so scale by the size of the event.
+                notches = max(-3.0, min(3.0, dy / 120.0))
+                factor = step ** notches
 
             self._zoom_at_anchor(factor)
             ev.accept()
