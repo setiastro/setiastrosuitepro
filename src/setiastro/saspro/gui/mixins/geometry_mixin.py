@@ -34,7 +34,7 @@ from setiastro.saspro.legacy.numba_utils import (
 )
 
 
-from setiastro.saspro.wcs_update import update_wcs_after_crop
+from setiastro.saspro.wcs_update import update_wcs_after_crop, geometry_keywords_after_transform
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -1070,6 +1070,16 @@ class GeometryMixin:
             except Exception as e:
                 print(f"[LUNAR-GEOM] placement update failed for {step_name}: {e}")
 
+        # Pixel size, binning, pixel scale and the Bayer pattern follow the
+        # pixels, plate-solved or not (the WCS refit above needs a solution).
+        if M_src_to_dst is not None:
+            try:
+                meta = geometry_keywords_after_transform(
+                    meta, M_src_to_dst, in_shape=np.asarray(doc.image).shape,
+                    out_shape=np.asarray(out_image).shape, step_name=step_name)
+            except Exception as e:
+                print(f"[GEOM-KEYS] card update failed for {step_name}: {e}")
+
         # Push the image + updated metadata back into the document
         if hasattr(doc, "apply_edit"):
             _md = {**meta, "step_name": step_name}
@@ -1528,34 +1538,47 @@ class GeometryMixin:
         arr = np.asarray(doc.image, dtype=np.float32)
         h, w = arr.shape[:2]
 
+        # `shift`: where source pixel 0's centre lands in the output. Bilinear
+        # samples output x at source x / factor, so 0 -> 0. An N x N bin
+        # averages source pixels N*i .. N*i+N-1, centred at N*i + (N-1)/2; a
+        # pixel-repeat upsample spreads source pixel i over N output pixels
+        # centred at N*i + (N-1)/2. Without the shift a solved image's WCS came
+        # out up to 1.5 output pixels off after these.
+        shift = 0.0
         if method == "bilinear":
             factor = max(0.1, min(10.0, factor))
             out = rescale_image_numba(arr, factor)
         elif method == "bin2x2":
             out = bin2x2_numba(arr)
             factor = 0.5
+            shift = -0.25
         elif method == "bin3x3":
             out = _bin_NxN_numba(arr, 3)
             factor = 1/3
+            shift = -1.0 / 3.0
         elif method == "bin4x4":
             out = _bin_NxN_numba(arr, 4)
             factor = 0.25
+            shift = -0.375
         elif method == "up2x":
             out = _upsample_NxN(arr, 2)
             factor = 2.0
+            shift = 0.5
         elif method == "up3x":
             out = _upsample_NxN(arr, 3)
             factor = 3.0
+            shift = 1.0
         elif method == "up4x":
             out = _upsample_NxN(arr, 4)
             factor = 4.0
+            shift = 1.5
         else:
             factor = max(0.1, min(10.0, factor))
             out = rescale_image_numba(arr, factor)
 
         M = np.array([
-            [factor, 0.0,    0.0],
-            [0.0,    factor, 0.0],
+            [factor, 0.0,    shift],
+            [0.0,    factor, shift],
             [0.0,    0.0,    1.0],
         ], dtype=float)
 
@@ -1669,9 +1692,11 @@ class GeometryMixin:
         Falls back to 1.0 if unparsable.
         """
         factor = None
+        method = "bilinear"
         try:
             if isinstance(preset, dict):
                 factor = preset.get("factor", preset.get("scale", None))
+                method = str(preset.get("method") or "bilinear")
             elif isinstance(preset, (float, int)):
                 factor = float(preset)
             elif isinstance(preset, str):
@@ -1687,7 +1712,7 @@ class GeometryMixin:
         if factor is None:
             factor = getattr(self, "_last_rescale_factor", 1.0) or 1.0
 
-        self._apply_geom_rescale_to_doc(doc, factor=factor)
+        self._apply_geom_rescale_to_doc(doc, factor=factor, method=method)
 
     def _apply_rescale_preset_to_doc(self, doc, preset: dict):
         """
@@ -1701,10 +1726,8 @@ class GeometryMixin:
         if getattr(doc, "image", None) is None:
             raise RuntimeError("Target document has no image")
 
-        src = np.asarray(doc.image, dtype=np.float32, order="C")
-        out = rescale_image_numba(src, factor)
-
-        if hasattr(doc, "set_image"):
-            doc.set_image(out, step_name=f"Rescale ×{factor:.2f}")
-        else:
-            doc.image = out
+        # Same path as the menu: it used to call set_image directly, which
+        # skipped the WCS refit, the Lunar Solver placement and the header
+        # cards (binning, pixel size, scale).
+        self._apply_geom_rescale_to_doc(doc, factor=factor,
+                                        method=str(preset.get("method") or "bilinear"))

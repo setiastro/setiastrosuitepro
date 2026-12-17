@@ -24,23 +24,29 @@ def _strip_wcs_keys(hdr):
     Covers CD matrix, PC matrix, CDELT, SIP forward (A/B) and inverse (AP/BP),
     and assorted projection keywords.
     """
-    wcs_prefixes = (
-        "CTYPE", "CUNIT", "CDELT", "CRPIX", "CRVAL", "PC", "CD",
-        "PV", "PS", "LONPOLE", "LATPOLE", "PROJP", "RADESYS", "EQUINOX",
-        "A_", "B_", "AP_", "BP_",
-        "WCSAXES", "MJDREF",
+    # Matched as whole WCS keyword shapes. Bare prefixes ("PS", "PC", "CD")
+    # also deleted ordinary cards on every refit -- PixInsight's PSF* signal
+    # estimates (PSFFLX00, PSFSGTYP, ...) among them. CROTA is old-style WCS:
+    # left beside a new CD matrix it kept the pre-rotation angle.
+    import re
+    wcs_patterns = (
+        r"(CTYPE|CUNIT|CDELT|CRPIX|CRVAL|CROTA)\d+[A-Z]?",
+        r"(PC|CD|PV|PS)\d+_\d+[A-Z]?",
+        r"(A|B|AP|BP)_(\d+_\d+|ORDER|DMAX)",
+        r"PROJP\d+",
     )
+    wcs_rx = re.compile("^(?:" + "|".join(wcs_patterns) + ")$")
     # Also strip these exact keys that astropy adds
     exact_strip = {"LONPOLE", "LATPOLE", "MJDREF", "WCSAXES", "RADESYS", "EQUINOX"}
 
     keys = list(hdr.keys())
     for k in keys:
         up = str(k).upper()
-        if up in exact_strip:
-            del hdr[k]
-            continue
-        if any(up.startswith(p) for p in wcs_prefixes):
-            del hdr[k]
+        if up in exact_strip or wcs_rx.match(up):
+            try:
+                del hdr[k]
+            except KeyError:
+                pass        # a duplicate card already went with the first delete
 
 
 def _pixscale_rot_from_wcs(w):
@@ -648,3 +654,447 @@ def update_wcs_after_crop(metadata: dict, M_src_to_dst: np.ndarray, out_w: int, 
     out_meta["__wcs_debug__"] = debug_summary
 
     return out_meta
+
+
+# ---------------------------------------------------------------------------
+# Pixel size, pixel scale, binning and Bayer pattern after a geometry change
+# ---------------------------------------------------------------------------
+# The WCS refit above runs only on plate-solved images, but these cards
+# describe the pixels whether or not the image is solved. A bin-2 frame
+# upscaled 2x used to keep XBINNING = 2 and the bin-2 XPIXSZ, so every later
+# scale estimate (plate-solve hint, FOCALLEN write-back, Image Peeker) was off
+# by the factor. Conventions, from real capture-software headers:
+#   XPIXSZ / YPIXSZ, Instrument:Sensor:X/YPixelSize: one pixel of the image
+#       as it is, binning included -> scaled with the pixel.
+#   PIXSIZE1 / PIXSIZE2 (INDI): the native pixel; the effective one is
+#       PIXSIZE x binning, and that product follows the pixel.
+#   XBINNING / YBINNING, CCDXBIN, XBIN, Instrument:Camera:XBinning: whole
+#       numbers, rounded and never below 1 (the stacking suite's rule).
+#   PIXSCALE / SCALE / SECPIX (arcsec per pixel) scale with the pixel;
+#       SECPIX1 / SECPIX2 per axis. FOCALLEN is the optics: never changed.
+#   A 90-degree turn swaps every X / Y pair.
+#   Bayer pattern, single-channel images only (stacked colour images keep
+#       the camera's BAYERPAT as history): a flip, 90-degree turn or
+#       whole-pixel crop moves which colour sits at pixel (0, 0), so the
+#       pattern is recomputed; a resample leaves no mosaic, so the pattern
+#       cards are removed and nothing tries to debayer the result.
+
+_GEOM_BINNED_UM_PAIRS = (
+    ("XPIXSZ", "YPIXSZ"),
+    ("Instrument:Sensor:XPixelSize", "Instrument:Sensor:YPixelSize"),
+)
+_GEOM_BIN_PAIRS = (
+    ("XBINNING", "YBINNING"),
+    ("CCDXBIN", "CCDYBIN"),
+    ("XBIN", "YBIN"),
+    ("Instrument:Camera:XBinning", "Instrument:Camera:YBinning"),
+)
+_GEOM_NATIVE_UM_PAIR = ("PIXSIZE1", "PIXSIZE2")
+_GEOM_SCALE_PAIRS = (("SECPIX1", "SECPIX2"),)
+_GEOM_SCALE_SINGLES = ("PIXSCALE", "SCALE", "SECPIX")
+_GEOM_BAYER_OFFSETS = ("XBAYROFF", "YBAYROFF")
+_GEOM_DELETE = object()
+
+
+def _geom_num(v):
+    """A header value as a finite float, or None."""
+    try:
+        if isinstance(v, str):
+            v = v.strip().strip("'").split()[0]
+        f = float(v)
+        return f if np.isfinite(f) else None
+    except Exception:
+        return None
+
+
+def _geom_round(v: float) -> float:
+    return float(f"{float(v):.10g}")
+
+
+def _geom_differs(old, new) -> bool:
+    # 1e-6: the arbitrary-rotation matrix is float32, so a pure rotation
+    # measures its scale as 1 +- 1e-7 and would rewrite 4.63 as 4.6300005.
+    o = _geom_num(old)
+    return o is None or abs(o - float(new)) > 1e-6 * max(1.0, abs(o))
+
+
+def _geom_jacobian(M_src_to_dst, out_w: int, out_h: int):
+    """(J, Minv): J maps a one-pixel step in the output to the source-pixel
+    step it covers (column 0 = output x, column 1 = output y), taken at the
+    output centre so a perspective crop is measured where it matters."""
+    M = np.asarray(M_src_to_dst, dtype=np.float64).reshape(3, 3)
+    Minv = np.linalg.inv(M)
+    x, y = (out_w - 1) / 2.0, (out_h - 1) / 2.0
+    p = Minv @ np.array([x, y, 1.0])
+    w = p[2]
+    J = np.empty((2, 2))
+    for r in range(2):
+        for c in range(2):
+            J[r, c] = (Minv[r, c] * w - p[r] * Minv[2, c]) / (w * w)
+    return J, Minv
+
+
+def _geom_whole_pixel_map(Minv):
+    """(L, t) when the edit only moves whole pixels -- a flip, a 90-degree
+    turn, a whole-pixel crop or shift -- so output (x, y) shows source
+    L @ (x, y) + t exactly. None for anything that resamples."""
+    if not np.allclose(Minv[2], (0.0, 0.0, 1.0), atol=1e-9):
+        return None
+    L, t = Minv[:2, :2], Minv[:2, 2]
+    Lr, tr = np.rint(L), np.rint(t)
+    if np.abs(L - Lr).max() > 1e-6 or np.abs(t - tr).max() > 1e-3:
+        return None
+    if np.abs(Lr).max() > 1 or abs(abs(np.linalg.det(Lr)) - 1.0) > 1e-9:
+        return None
+    return Lr.astype(int), tr.astype(int)
+
+
+def _geom_card_changes(get, J, whole_map, single_channel: bool) -> dict:
+    """{key: new value, or _GEOM_DELETE} for one header, read through
+    get(key) -> value or None."""
+    changes = {}
+
+    def axes(vx, vy):
+        # size of one output pixel along output x and y, in the units of vx / vy
+        return (float(np.hypot(J[0, 0] * vx, J[1, 0] * vy)),
+                float(np.hypot(J[0, 1] * vx, J[1, 1] * vy)))
+
+    def pair_values(kx, ky):
+        vx, vy = _geom_num(get(kx)), _geom_num(get(ky))
+        if vx is None and vy is None:
+            return None
+        if vx is None:
+            vx = vy
+        if vy is None:
+            vy = vx
+        return vx, vy
+
+    def put(key, new):
+        old = get(key)
+        if old is not None and _geom_differs(old, new):
+            changes[key] = new
+
+    new_bins = {}
+    for kx, ky in _GEOM_BIN_PAIRS:
+        v = pair_values(kx, ky)
+        if v is None:
+            continue
+        nx, ny = axes(*v)
+        bx, by = max(1, int(round(nx))), max(1, int(round(ny)))
+        new_bins[kx], new_bins[ky] = (v[0], bx), (v[1], by)
+        put(kx, bx)
+        put(ky, by)
+
+    for kx, ky in _GEOM_BINNED_UM_PAIRS + _GEOM_SCALE_PAIRS:
+        v = pair_values(kx, ky)
+        if v is None:
+            continue
+        nx, ny = axes(*v)
+        put(kx, _geom_round(nx))
+        put(ky, _geom_round(ny))
+
+    # Native pixel x binning is the effective pixel; rescale the native size
+    # so the product follows the pixel with the binning just written.
+    v = pair_values(*_GEOM_NATIVE_UM_PAIR)
+    if v is not None:
+        def bin_of(axis):
+            for pair in _GEOM_BIN_PAIRS[:3]:
+                if pair[axis] in new_bins:
+                    return new_bins[pair[axis]]
+            return (1.0, 1)
+        (obx, nbx), (oby, nby) = bin_of(0), bin_of(1)
+        ex, ey = axes(v[0] * obx, v[1] * oby)
+        put(_GEOM_NATIVE_UM_PAIR[0], _geom_round(ex / nbx))
+        put(_GEOM_NATIVE_UM_PAIR[1], _geom_round(ey / nby))
+
+    area = float(np.sqrt(abs(np.linalg.det(J))))
+    for k in _GEOM_SCALE_SINGLES:
+        old = _geom_num(get(k))
+        if old is not None:
+            put(k, _geom_round(old * area))
+
+    if single_channel:
+        try:
+            from setiastro.saspro.bayer_utils import (
+                _BAYER_KEYS, _PAT2MAT, _MAT2PAT, VALID_BAYER_PATTERNS,
+                bayer_apply_xy_offset)
+        except Exception:
+            _BAYER_KEYS = ()
+        pats = {}
+        for k in _BAYER_KEYS:
+            raw = get(k)
+            if raw is not None and str(raw).strip().strip("'").upper() in VALID_BAYER_PATTERNS:
+                pats[k] = str(raw).strip().strip("'").upper()
+        if pats:
+            offs = [int(_geom_num(get(k)) or 0) for k in _GEOM_BAYER_OFFSETS]
+            present_offs = [k for k in _GEOM_BAYER_OFFSETS if get(k) is not None]
+            if whole_map is None:
+                for k in list(pats) + present_offs:
+                    changes[k] = _GEOM_DELETE
+            else:
+                L, t = whole_map
+                for k, pat in pats.items():
+                    mat = _PAT2MAT[bayer_apply_xy_offset(pat, offs[0], offs[1])]
+                    new = []
+                    for yo in (0, 1):
+                        row = []
+                        for xo in (0, 1):
+                            xs = L[0, 0] * xo + L[0, 1] * yo + t[0]
+                            ys = L[1, 0] * xo + L[1, 1] * yo + t[1]
+                            row.append(mat[ys & 1][xs & 1])
+                        new.append(tuple(row))
+                    new_pat = _MAT2PAT.get(tuple(new))
+                    if new_pat is None:
+                        continue
+                    if new_pat != pat:
+                        changes[k] = new_pat
+                    for ko in present_offs:
+                        if _geom_differs(get(ko), 0):
+                            changes[ko] = 0
+    return changes
+
+
+def _geom_history_text(step_name: str, changes: dict) -> str:
+    set_keys = sorted(k for k, v in changes.items() if v is not _GEOM_DELETE and ":" not in k)
+    gone = sorted(k for k, v in changes.items() if v is _GEOM_DELETE)
+    step = (str(step_name or "geometry change")
+            .replace("×", "x").replace("°", " deg").replace("→", "->"))
+    step = step.encode("ascii", "ignore").decode("ascii").strip() or "geometry change"
+    parts = []
+    if set_keys:
+        parts.append("updated " + ", ".join(set_keys))
+    if gone:
+        parts.append("removed " + ", ".join(gone) + " (no Bayer mosaic left)")
+    return f"SASpro {step}: " + "; ".join(parts)
+
+
+def _geom_new_value(old, new):
+    """`new` in the form the card had: a string stays a string."""
+    if isinstance(old, str):
+        return str(new) if isinstance(new, (int, str)) else f"{new:.10g}"
+    return new
+
+
+def _geom_fits_header(hdr, J, whole_map, single_channel, step_name):
+    from astropy.io import fits
+
+    def get(k):
+        try:
+            return hdr[k] if k in hdr else None
+        except Exception:
+            return None
+
+    changes = _geom_card_changes(get, J, whole_map, single_channel)
+    if not changes:
+        return None
+    out = hdr.copy()
+    for k, v in changes.items():
+        try:
+            if v is _GEOM_DELETE:
+                while k in out:
+                    del out[k]
+            else:
+                out[k] = _geom_new_value(out[k], v)
+        except Exception:
+            pass
+    try:
+        # wrapped at spaces: astropy splits a long HISTORY mid-word
+        line = ""
+        for word in _geom_history_text(step_name, changes).split(" "):
+            if line and len(line) + 1 + len(word) > 70:
+                out.add_history(line)
+                line = word
+            else:
+                line = f"{line} {word}" if line else word
+        if line:
+            out.add_history(line)
+    except Exception:
+        pass
+    return out if isinstance(out, fits.Header) else None
+
+
+def _geom_xisf_dict(d, J, whole_map, single_channel):
+    """An XISF image dict ({FITSKeywords: {key: [{value, comment}]},
+    XISFProperties: {id: {id, type, value}}}) or a plain {key: value} dict."""
+    fk = d.get("FITSKeywords") if isinstance(d.get("FITSKeywords"), dict) else None
+    pr = d.get("XISFProperties") if isinstance(d.get("XISFProperties"), dict) else None
+    plain = fk is None and pr is None
+
+    def get(k):
+        if ":" in k:
+            p = (pr or {}).get(k)
+            return p.get("value") if isinstance(p, dict) else None
+        if plain:
+            return d.get(k)
+        try:
+            e = (fk or {}).get(k)
+            return e[0].get("value") if e else None
+        except Exception:
+            return None
+
+    changes = _geom_card_changes(get, J, whole_map, single_channel)
+    if not changes:
+        return None
+    out = dict(d)
+    if plain:
+        for k, v in changes.items():
+            if v is _GEOM_DELETE:
+                out.pop(k, None)
+            else:
+                out[k] = _geom_new_value(out.get(k), v)
+        return out
+    new_fk = dict(fk) if fk is not None else None
+    new_pr = dict(pr) if pr is not None else None
+    for k, v in changes.items():
+        if ":" in k:
+            if new_pr is not None and isinstance(new_pr.get(k), dict) and v is not _GEOM_DELETE:
+                new_pr[k] = dict(new_pr[k], value=v)
+            continue
+        if new_fk is None or k not in new_fk:
+            continue
+        if v is _GEOM_DELETE:
+            new_fk.pop(k, None)
+            continue
+        entries = list(new_fk.get(k) or [{}])
+        first = dict(entries[0]) if isinstance(entries[0], dict) else {}
+        first["value"] = _geom_new_value(first.get("value", ""), v)
+        new_fk[k] = [first] + entries[1:]
+    if new_fk is not None:
+        out["FITSKeywords"] = new_fk
+    if new_pr is not None:
+        out["XISFProperties"] = new_pr
+    return out
+
+
+def _geom_snapshot(snap, J, whole_map, single_channel):
+    """The JSON header snapshot (__header_snapshot__); the Header panel shows
+    it in preference to the live header."""
+    fmt = snap.get("format")
+    if fmt == "dict" and isinstance(snap.get("items"), dict):
+        items = _geom_xisf_dict(snap["items"], J, whole_map, single_channel)
+        return None if items is None else dict(snap, items=items)
+    if fmt != "fits-cards" or not isinstance(snap.get("cards"), list):
+        return None
+    rows = snap["cards"]
+    idx = {}
+    for i, row in enumerate(rows):
+        try:
+            idx.setdefault(str(row[0]).upper(), i)
+        except Exception:
+            pass
+    get = lambda k: rows[idx[k.upper()]][1] if k.upper() in idx else None
+    changes = _geom_card_changes(get, J, whole_map, single_channel)
+    if not changes:
+        return None
+    gone = {k.upper() for k, v in changes.items() if v is _GEOM_DELETE}
+    out = []
+    for row in rows:
+        try:
+            key = str(row[0]).upper()
+        except Exception:
+            out.append(row)
+            continue
+        if key in gone:
+            continue
+        hit = next((v for k, v in changes.items() if k.upper() == key), None)
+        if hit is not None and idx.get(key) is not None and rows[idx[key]] is row:
+            row = list(row)
+            row[1] = _geom_new_value(row[1], hit)
+        out.append(row)
+    return dict(snap, cards=out)
+
+
+_GEOM_HEADER_KEYS = ("original_header", "fits_header", "header", "wcs_header")
+
+
+def geometry_keywords_after_transform(metadata: dict, M_src_to_dst, in_shape, out_shape,
+                                      *, step_name: str = "") -> dict:
+    """`metadata` with its pixel-size, pixel-scale, binning and Bayer-pattern
+    cards following a pixel move (crop, flip, rotation, rescale, bin,
+    upsample, Super Resolution). M_src_to_dst is the 3x3 map from source to
+    output pixel coordinates; shapes are numpy image shapes.
+
+    Covers every header a document may keep (original_header, fits_header,
+    header, wcs_header, the JSON __header_snapshot__) and the XISF FITSKeywords
+    and XISFProperties dicts. Returns a new dict holding edited COPIES -- undo
+    snapshots share these header objects -- or `metadata` itself when nothing
+    needed to change. WCS cards are left to update_wcs_after_crop; image size
+    cards to doc_manager's size sync."""
+    if not isinstance(metadata, dict) or M_src_to_dst is None:
+        return metadata
+    try:
+        out_h, out_w = int(out_shape[0]), int(out_shape[1])
+        J, Minv = _geom_jacobian(M_src_to_dst, out_w, out_h)
+    except Exception as e:
+        print(f"[GEOM-KEYS] bad transform, cards left alone: {e}")
+        return metadata
+    whole_map = _geom_whole_pixel_map(Minv)
+    shape = tuple(in_shape or out_shape)
+    single_channel = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
+
+    from astropy.io import fits
+    updates, copies = {}, {}
+
+    def edited(obj):
+        if id(obj) in copies:
+            return copies[id(obj)]
+        new = None
+        try:
+            if isinstance(obj, fits.Header):
+                new = _geom_fits_header(obj, J, whole_map, single_channel, step_name)
+            elif isinstance(obj, dict):
+                new = _geom_xisf_dict(obj, J, whole_map, single_channel)
+            elif isinstance(obj, (list, tuple)) and obj and isinstance(obj[0], dict):
+                # XISF image metadata list, the document's image first
+                parts = [_geom_xisf_dict(x, J, whole_map, single_channel)
+                         if isinstance(x, dict) else None for x in obj]
+                if any(p is not None for p in parts):
+                    new = [p if p is not None else x for p, x in zip(parts, obj)]
+        except Exception as e:
+            print(f"[GEOM-KEYS] {type(obj).__name__}: {e}")
+        copies[id(obj)] = new
+        return new
+
+    for key in _GEOM_HEADER_KEYS + ("xisf_meta", "image_meta"):
+        obj = metadata.get(key)
+        if obj is None:
+            continue
+        new = edited(obj)
+        if new is not None:
+            updates[key] = new
+    snap = metadata.get("__header_snapshot__")
+    if isinstance(snap, dict):
+        try:
+            new = _geom_snapshot(snap, J, whole_map, single_channel)
+            if new is not None:
+                updates["__header_snapshot__"] = new
+        except Exception as e:
+            print(f"[GEOM-KEYS] header snapshot: {e}")
+    if not updates:
+        return metadata
+    return {**metadata, **updates}
+
+
+def metadata_after_geometry(metadata: dict, M_src_to_dst, in_shape, out_shape,
+                            *, step_name: str = "") -> dict:
+    """Everything a pixel-moving edit has to carry, for tools outside the
+    Geometry menu: the WCS refit (plate-solved images only), the Lunar Solver
+    placement, and the pixel-size / scale / binning / Bayer cards."""
+    meta = dict(metadata or {})
+    out_h, out_w = int(out_shape[0]), int(out_shape[1])
+    try:
+        meta = update_wcs_after_crop(meta, M_src_to_dst=M_src_to_dst, out_w=out_w, out_h=out_h)
+    except Exception as e:
+        print(f"[WCS-GEOM] WCS update failed for {step_name}: {e}")
+    try:
+        from setiastro.saspro.lunar_solver import lunar_solution_after_geometry
+        meta = lunar_solution_after_geometry(meta, M_src_to_dst, (out_h, out_w),
+                                             in_shape=tuple(in_shape)[:2])
+    except Exception as e:
+        print(f"[LUNAR-GEOM] placement update failed for {step_name}: {e}")
+    try:
+        meta = geometry_keywords_after_transform(meta, M_src_to_dst, in_shape, out_shape,
+                                                 step_name=step_name)
+    except Exception as e:
+        print(f"[GEOM-KEYS] card update failed for {step_name}: {e}")
+    return meta

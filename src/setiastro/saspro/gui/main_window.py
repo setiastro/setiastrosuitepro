@@ -9062,14 +9062,11 @@ class AstroSuiteProMainWindow(
         if cid == "geom_rescale":
             try:
                 factor = float(preset.get("factor", 1.0))
-                # support both names you've used
-                called = _call_any(
-                    ["_apply_rescale_preset_to_doc", "_apply_geom_rescale_to_doc"],
-                    doc, {"factor": factor} if "_apply_rescale_preset_to_doc" in dir(self) else factor
-                )
+                method = str(preset.get("method") or "bilinear")   # bin / upsample kept
+                called = _call_any(["_apply_rescale_preset_to_doc"], doc,
+                                   {"factor": factor, "method": method})
                 if not called:
-                    # last resort: try signature (doc, preset)
-                    _call_any(["_apply_rescale_preset_to_doc"], doc, {"factor": factor})
+                    _call_any(["_apply_geom_rescale_to_doc"], doc, factor=factor, method=method)
                 self._log(f"Rescale ×{factor:g} applied to '{target_sw.windowTitle()}'")
             except Exception as e:
                 QMessageBox.warning(self, self.tr("Rescale"), str(e))

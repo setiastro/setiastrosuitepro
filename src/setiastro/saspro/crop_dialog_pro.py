@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QGroupBox, QCheckBox, QScrollArea, QWidget, QSizePolicy, QFrame,
 )
 
-from setiastro.saspro.wcs_update import update_wcs_after_crop
+from setiastro.saspro.wcs_update import update_wcs_after_crop, geometry_keywords_after_transform
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcuts import PresetDragHandle
 from setiastro.saspro.resources import get_icon_path
@@ -3141,6 +3141,11 @@ class CropDialogPro(QDialog):
                                                      in_shape=np.asarray(self.doc.image).shape[:2])
         except Exception:
             pass
+        try:    # binning, pixel size, scale and Bayer cards, solved or not
+            new_meta = geometry_keywords_after_transform(
+                new_meta, M, np.asarray(self.doc.image).shape, np.asarray(out).shape, step_name="Crop")
+        except Exception as e:
+            print(f"[GEOM-KEYS] crop: {e}")
 
         CropDialogPro._prev_rect  = QRectF(self._rect_item.rect())
         CropDialogPro._prev_angle = float(self._rect_item.rotation())
@@ -3295,6 +3300,12 @@ class CropDialogPro(QDialog):
                                                           in_shape=np.asarray(d.image).shape[:2])
             except Exception:
                 pass
+            try:    # binning, pixel size, scale and Bayer cards, solved or not
+                meta_this = geometry_keywords_after_transform(
+                    meta_this, M, np.asarray(d.image).shape, np.asarray(cropped).shape,
+                    step_name="Crop")
+            except Exception as e:
+                print(f"[GEOM-KEYS] crop: {e}")
             try:
                 _preset = {
                     "mode": "quad_norm",

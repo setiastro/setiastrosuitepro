@@ -818,11 +818,49 @@ def _fill_nodata(x):
     return fill_nodata(x)
 
 
+# The bright-star pass: a TEST option of this dialog (2026-12-17), not in the engine and not judged by Frank yet.
+# At the engine's stretch (sky at 0.25) a bright star sits at 0.98 - 1.0. The nets are good to about 0.001 there
+# and the unstretch multiplies that by up to 1000: a saturated core comes back as speckle, and Sharpen takes 60 %
+# of a bright star's light (measured on a user's NGC 6819 frame and on Frank's NGC 660 L and Soul crops; the
+# released nets do the same). Run with the sky at BRIGHT_SKY the same nets treat those stars properly, but faint
+# halos worse. So: both runs, and the pixels that are near white at the engine's stretch (BRIGHT_LO .. BRIGHT_HI,
+# the largest of the channels) are taken from the dark run. Under 1 % of a frame.
+BRIGHT_SKY = 0.02
+BRIGHT_LO, BRIGHT_HI = 0.96, 0.99
+
+
+def bright_weight(img):
+    """HW float32, 1 where the dark run's result is used, or None when there is nothing to do (the image is not
+    linear by the run's own test, or it holds no pixel near white)."""
+    import cv2
+    from setiastro.saspro.cosmicclarity_engines import sharpen_engine as se
+    a = np.asarray(img, np.float32)
+    mono = a.ndim == 2 or a.shape[2] == 1
+    x = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, 2) if mono else np.ascontiguousarray(a[..., :3])
+    x, _ = _fill_nodata(np.clip(x, 0.0, 1.0))
+    if not float(np.median(x - float(np.min(x)))) < 0.08:
+        return None
+    s = se.stretch_image_unlinked_rgb(x, 0.25)[0].max(2)
+    r = np.clip((s - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO), 0.0, 1.0)
+    if not r.any():
+        return None
+    return cv2.GaussianBlur((r * r * (3.0 - 2.0 * r)).astype(np.float32), (0, 0), 1.5)
+
+
+def bright_merge(out, dark, w):
+    """out and dark: two results like the image (HW, HW1 or HWC); w from bright_weight."""
+    o, d = np.asarray(out, np.float32), np.asarray(dark, np.float32)
+    ww = w if o.ndim == 2 else w[..., None]
+    return np.ascontiguousarray(o + ww * (d - o), np.float32)
+
+
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
               spike_rule=False, star_colour=False, star_light=False, status=lambda text: None, round_stars=False,
-              round_final=False):
+              round_final=False, sky=0.25):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
+    sky (Sharpen, linear images): the level the stretch brings the sky to. 0.25 is the engine's. The bright-star
+    pass (a TEST option of this dialog, see bright_weight) runs the same nets a second time at BRIGHT_SKY.
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
     run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results.
@@ -872,7 +910,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         xs, eq = _eq_backgrounds(x)
     if linear:
         if kind == "sharpen":
-            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, sky)
         elif kind == "denoise":                         # denoise_rgb01: < 0.05, one global min
             s, mn, meds = de.stretch_image_unlinked(xs, 0.25)
         else:
@@ -912,7 +950,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             if len(passes) > 1:                         # after Correct: its result, brought back like the output
                 g = np.array(s_last_in, np.float32)
                 if linear:
-                    g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25)
+                    g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=sky)
                 g = np.clip(g, 0.0, 1.0)
                 if eq is not None:
                     g = np.clip(1.0 - (1.0 - g) / eq, 0.0, 1.0)
@@ -922,7 +960,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     def given_windows(wins):                            # the same, for a few equal windows of a large frame only
         g = np.concatenate([np.array(s_last_in[y0:y1, x0:x1], np.float32) for (y0, y1, x0, x1) in wins], 0)
         if linear:
-            g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25)
+            g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=sky)
         g = np.clip(g, 0.0, 1.0)
         if eq is not None:
             g = np.clip(1.0 - (1.0 - g) / eq, 0.0, 1.0)
@@ -960,7 +998,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
                         if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
                             xs, eq = _eq_backgrounds(x)
                         if linear:
-                            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+                            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, sky)
                         else:
                             s = x
                         s = np.ascontiguousarray(s, np.float32)
@@ -1043,7 +1081,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     if linear:                                          # the engine's unstretch: median back, + min, clip
         status("restoring the image's levels")
         if kind == "sharpen":
-            out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=0.25)
+            out = se.unstretch_image_unlinked_rgb(out, meds, mn, False, used_meds=used, target_median=sky)
         elif kind == "denoise":
             out = de.unstretch_image_unlinked(out, meds, mn, 0.25)
         else:
@@ -1693,7 +1731,8 @@ class _Worker(QThread):
     step = pyqtSignal(str)                               # what the run is doing while the bar stands still
 
     def __init__(self, kind, path, ema, img, ctrl, use_gpu, pre=None, engine=None, blend=None, dust=None, gate=None,
-                 dn=None, spike=False, colour=False, light=False, sr=None, grain=0.0, pl=None, rnd=False):
+                 dn=None, spike=False, colour=False, light=False, sr=None, grain=0.0, pl=None, rnd=False,
+                 bright=False):
         super().__init__(None)                           # Qt lifetime rule: workers have no parent
         self.args = (kind, path, ema, img, ctrl, use_gpu)
         self.pre = pre
@@ -1707,6 +1746,7 @@ class _Worker(QThread):
         self.colour = bool(colour)                       # Sharpen: the star colour rule after that
         self.light = bool(light)                         # Sharpen: ... which then also holds each star's light
         self.rnd = bool(rnd)                             # Sharpen: three-pointed stars made round after Correct
+        self.bright = bool(bright)                       # Sharpen: the bright-star pass (TEST), see bright_weight
         self.sr = sr                                     # Super Resolution: the scale (2, 3 or 4)
         self.grain = float(grain)                        # Super Resolution: share of a native image's grain to add
         self.pl = pl                                     # Planetary: (auto | blind | blur px, amount)
@@ -1736,14 +1776,26 @@ class _Worker(QThread):
                                                        spike_clean=bool(self.engine[2]),
                                                        grain=bool(self.engine[3]))
             else:
-                out, stars, info = run_model(*self.args, progress=prog, cancelled=canc, pre=self.pre,
-                                             blend=self.blend, gate=self.gate, keep_above=self.dn[0],
-                                             normal_trained=self.dn[1], banding=self.dn[2], spike_rule=self.spike,
-                                             star_colour=self.colour, star_light=self.light,
-                                             status=lambda t: self.step.emit(t), round_stars=self.rnd,
-                                             round_final=(self.rnd and self.pre is None
-                                                          and self.args[0] == "sharpen"
-                                                          and tuple(self.args[4][:3]) == (0.0, 0.0, 1.0)))
+                kw = dict(progress=prog, cancelled=canc, pre=self.pre,
+                          blend=self.blend, gate=self.gate, keep_above=self.dn[0],
+                          normal_trained=self.dn[1], banding=self.dn[2], spike_rule=self.spike,
+                          star_colour=self.colour, star_light=self.light,
+                          status=lambda t: self.step.emit(t), round_stars=self.rnd,
+                          round_final=(self.rnd and self.pre is None
+                                       and self.args[0] == "sharpen"
+                                       and tuple(self.args[4][:3]) == (0.0, 0.0, 1.0)))
+                out, stars, info = run_model(*self.args, **kw)
+                if self.bright and self.args[0] == "sharpen":
+                    w = bright_weight(self.args[3])
+                    if w is None:
+                        info += " | bright-star pass: not run (no pixel near white, or not a linear image)"
+                    else:
+                        kw["status"] = lambda t: self.step.emit("bright-star pass: " + t)
+                        self.step.emit("bright-star pass")
+                        dark = run_model(*self.args, sky=BRIGHT_SKY, **kw)[0]
+                        out = bright_merge(out, dark, w)
+                        info += (f" | bright-star pass (sky at {BRIGHT_SKY:g}): "
+                                 f"{100.0 * float((w > 0.5).mean()):.2f} % of the pixels from it")
             self.done.emit(out, stars, info)
         except Cancelled:
             self.failed.emit("cancelled")
@@ -1852,6 +1904,11 @@ class AI5DebugDialog(QDialog):
                                       "(decided for the whole image; an ordinary image is not changed)")
             self.cb_round.setChecked(st.value("ai5debug/sharpen_round_stars", True, type=bool))
             form.addRow("", self.cb_round)
+            # 12-17: a TEST option, not in the engine. See bright_weight.
+            self.cb_bright = QCheckBox("Bright-star pass (TEST, doubles the run time): bright and saturated stars "
+                                       "come from a second run at a much darker stretch (linear images)")
+            self.cb_bright.setChecked(st.value("ai5debug/sharpen_bright_pass", False, type=bool))
+            form.addRow("", self.cb_bright)
         elif kind == "denoise":
             # Frank 2026-12-12: "Normal is just normal without any frequency stuff. then if you want to enable
             # frequency based denoising normal goes to 0 and we do the frequency based slider. walking would be yet
@@ -2190,6 +2247,7 @@ class AI5DebugDialog(QDialog):
             st.setValue("ai5debug/sharpen_star_colour", self.cb_colour.isChecked())
             st.setValue("ai5debug/sharpen_star_light", self.cb_light.isChecked())
             st.setValue("ai5debug/sharpen_round_stars", self.cb_round.isChecked())
+            st.setValue("ai5debug/sharpen_bright_pass", self.cb_bright.isChecked())
             if self.cb_pre.isChecked():
                 pre = self.ed_pre.text().strip().strip('"')
                 if not os.path.isfile(pre):
@@ -2302,7 +2360,8 @@ class AI5DebugDialog(QDialog):
                     spike=(self.kind == "sharpen" and self.cb_spike.isChecked()),
                     colour=(self.kind == "sharpen" and self.cb_colour.isChecked()),
                     light=(self.kind == "sharpen" and self.cb_light.isChecked()), sr=sr, grain=sr_grain, pl=pl,
-                    rnd=(self.kind == "sharpen" and self.cb_round.isChecked()))
+                    rnd=(self.kind == "sharpen" and self.cb_round.isChecked()),
+                    bright=(self.kind == "sharpen" and self.cb_bright.isChecked()))
         w.progress.connect(self._on_progress)
         w.done.connect(self._on_done)
         w.failed.connect(self._on_failed)

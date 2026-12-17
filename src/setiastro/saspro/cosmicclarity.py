@@ -2905,6 +2905,7 @@ class CosmicClarityDialogPro(QDialog):
             preset = {}
 
         meta = {
+            **self._super_res_metadata(arr, step_title),
             "step_name": step_title,
             "command_id": "cosmic_clarity",
             "preset": preset,
@@ -2918,6 +2919,36 @@ class CosmicClarityDialogPro(QDialog):
             self.doc.set_image(arr, step_name=step_title)
         else:
             self.doc.image = arr
+
+    def _super_res_metadata(self, arr: np.ndarray, step_title: str) -> dict:
+        """Super Resolution hands back the image N times larger. Its WCS,
+        Lunar Solver placement and header cards (binning, pixel size, scale)
+        then describe the old pixels, so carry them over; {} for every other
+        mode, which keeps the size."""
+        try:
+            src_shape = np.asarray(self.doc.image).shape
+            ih, iw = src_shape[:2]
+            oh, ow = np.asarray(arr).shape[:2]
+            if (ih, iw) == (oh, ow) or ih <= 0 or iw <= 0:
+                return {}
+            s = ow / iw
+            if abs(oh / ih - s) > 1e-9 or abs(s - round(s)) > 1e-9:
+                return {}
+            # Both engines start from cv2.resize, whose pixel centres sit at
+            # out = s * src + (s - 1) / 2.
+            M = np.array([[s, 0.0, (s - 1.0) / 2.0],
+                          [0.0, s, (s - 1.0) / 2.0],
+                          [0.0, 0.0, 1.0]])
+            from setiastro.saspro.wcs_update import metadata_after_geometry
+            meta = metadata_after_geometry(dict(getattr(self.doc, "metadata", None) or {}),
+                                           M, src_shape, np.asarray(arr).shape,
+                                           step_name=step_title)
+            for k in ("command_id", "cid", "preset", "preset_dict"):
+                meta.pop(k, None)
+            return meta
+        except Exception as e:
+            print(f"[CC] Super Resolution metadata update failed: {e}")
+            return {}
 
     def _spawn_new_doc_from_numpy(self, arr: np.ndarray, step_title: str) -> bool:
         """Create a brand-new document + view from a numpy array. Returns True on success."""

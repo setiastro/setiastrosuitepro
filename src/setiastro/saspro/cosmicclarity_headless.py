@@ -339,6 +339,29 @@ def _infer_format_from_path(p: str, fallback: str = "tif") -> str:
     return fallback
 
 
+def _header_after_super_res(hdr, in_shape, out_shape):
+    """`hdr` carried over to an image N times larger (WCS refit when solved,
+    binning / pixel size / scale cards). Unchanged for any other size."""
+    try:
+        ih, iw = in_shape[:2]
+        oh, ow = out_shape[:2]
+        if hdr is None or (ih, iw) == (oh, ow) or ih <= 0 or iw <= 0:
+            return hdr
+        s = ow / iw
+        if abs(oh / ih - s) > 1e-9 or abs(s - round(s)) > 1e-9:
+            return hdr
+        M = np.array([[s, 0.0, (s - 1.0) / 2.0],      # cv2.resize's pixel centres
+                      [0.0, s, (s - 1.0) / 2.0],
+                      [0.0, 0.0, 1.0]])
+        from setiastro.saspro.wcs_update import metadata_after_geometry
+        meta = metadata_after_geometry({"original_header": hdr}, M, in_shape, out_shape,
+                                       step_name="Super Resolution")
+        return meta.get("original_header", hdr)
+    except Exception as e:
+        print(f"[CC] Super Resolution header update failed: {e}", flush=True)
+        return hdr
+
+
 def run_cosmicclarity_on_file(
     input_path: str,
     output_path: str,
@@ -363,6 +386,9 @@ def run_cosmicclarity_on_file(
 
     # Preserve bit depth when reasonable (TIFF honors it; FITS honors too in your save_image)
     bit_depth = bd  # e.g. "8-bit", "16-bit", "32-bit floating point", etc.
+
+    # Super Resolution: the header's WCS and pixel cards describe the old pixels.
+    hdr = _header_after_super_res(hdr, np.asarray(img).shape, np.asarray(out).shape)
 
     save_image(
         out,
