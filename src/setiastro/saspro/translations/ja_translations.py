@@ -27206,3 +27206,14 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'オリジナル',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

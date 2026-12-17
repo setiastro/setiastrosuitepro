@@ -14,21 +14,27 @@ buttons, check boxes, lists and combo boxes reached with Tab.
   changes during the hold keep the original, and call release() before
   replacing the source image.
 
+While Space is held, a translated "Original" badge marks the preview.
 Wrap the preview's tooltip in compare_hint() so users can discover it, and
 pass windows that the tool detaches from itself to watch_controls().
 """
 
 from PyQt6 import sip
-from PyQt6.QtCore import QCoreApplication, QEvent, QObject, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt
 from PyQt6.QtGui import QDoubleValidator, QImage, QIntValidator, QPixmap
-from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QAbstractSpinBox,
-                             QApplication, QComboBox, QLineEdit, QPlainTextEdit, QTextEdit)
+from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView, QAbstractScrollArea,
+                             QAbstractSpinBox, QApplication, QComboBox, QLabel, QLineEdit,
+                             QPlainTextEdit, QScrollArea, QTextEdit)
 
 _KEY_EVENTS = (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress, QEvent.Type.KeyRelease)
 _END_EVENTS = (QEvent.Type.WindowDeactivate, QEvent.Type.Hide, QEvent.Type.Close)
 # Every event type eventFilter acts on; the app-wide filter skips the rest.
 _FILTERED = frozenset(_KEY_EVENTS + _END_EVENTS + (
-    QEvent.Type.Show, QEvent.Type.MouseButtonPress))
+    QEvent.Type.Show, QEvent.Type.Move, QEvent.Type.MouseButtonPress))
+# Readable over any image and in both themes, like the Layers split labels.
+_BADGE_STYLE = ("background-color: rgba(0, 0, 0, 160); color: white; font-weight: bold;"
+                " padding: 3px 8px; border-radius: 4px;")
+_BADGE_POS = QPoint(8, 8)
 
 
 def compare_hint(tooltip=""):
@@ -99,6 +105,7 @@ class HoldPreview(QObject):
         self._can_compare = can_compare
         self._space_down = False
         self._app_filter = False
+        self._badge = None
         self.held = False
         preview.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         for surface in self._surfaces:
@@ -118,7 +125,51 @@ class HoldPreview(QObject):
     def release(self):
         if self.held:
             self.held = False
+            self._mark(False)
             self._show_before(False)
+
+    def _hold(self):
+        self.held = True
+        self._mark(True)
+        self._show_before(True)
+
+    def _badge_host(self):
+        # The visible area of the preview: its viewport, or the viewport of a
+        # scroll area the preview sits in (WaveScale wraps its view in one).
+        host = self._preview
+        if isinstance(host, QAbstractScrollArea):
+            host = host.viewport()
+        parent = self._preview.parentWidget()
+        while parent is not None and parent is not self._tool:
+            inner = parent.widget() if isinstance(parent, QScrollArea) else None
+            if inner is not None and (inner is self._preview or inner.isAncestorOf(self._preview)):
+                host = parent.viewport()
+            parent = parent.parentWidget()
+        return host
+
+    def _mark(self, on):
+        """Show or hide the "Original" badge in the preview's top-left corner."""
+        badge = self._badge
+        if badge is not None and sip.isdeleted(badge):
+            badge = self._badge = None
+        if not on:
+            if badge is not None:
+                badge.hide()
+            return
+        if badge is None:
+            badge = self._badge = QLabel(
+                QCoreApplication.translate("HoldPreview", "Original"), self._badge_host())
+            badge.setObjectName("holdPreviewBadge")
+            badge.setStyleSheet(_BADGE_STYLE)
+            badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            badge.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            badge.adjustSize()
+            # A QGraphicsView pans with QWidget.scroll(), which moves the
+            # viewport's children too; the Move event puts it back.
+            badge.installEventFilter(self)
+        badge.move(_BADGE_POS)
+        badge.raise_()
+        badge.show()
 
     def _end(self):
         self._space_down = False
@@ -144,6 +195,9 @@ class HoldPreview(QObject):
         kind = event.type()
         if kind not in _FILTERED:
             return False  # most events in the app: paint, timers, mouse moves
+        if kind == QEvent.Type.Move and obj is self._badge and obj.pos() != _BADGE_POS:
+            obj.move(_BADGE_POS)
+            return False
         if kind in _KEY_EVENTS:
             return event.key() == Qt.Key.Key_Space and self._space(kind, event)
         if kind in _END_EVENTS and (obj in self._scopes or obj in self._surfaces):
@@ -179,8 +233,7 @@ class HoldPreview(QObject):
             if kind == QEvent.Type.KeyPress and not event.isAutoRepeat():
                 self._space_down = True
                 if compare and not self.held:
-                    self.held = True
-                    self._show_before(True)
+                    self._hold()
         event.accept()
         return True
 
