@@ -274,6 +274,22 @@ class SettingsDialog(QDialog):
         ))
         self._initial_native_menu_bar = True
 
+        # macOS only (the row is added only there): the macOS (Finder) file
+        # panel instead of Qt's own dialog. Read once at start-up
+        # (widgets/file_dialogs.py).
+        self.chk_native_file_dialog = QCheckBox(self.tr("Use the macOS Finder file panel"))
+        self.chk_native_file_dialog.setToolTip(self.tr(
+            "Checked, SASpro's open, save and folder dialogs use the macOS\n"
+            "Finder panel, which can browse network servers (NAS) and mount\n"
+            "shares from its Network section.\n"
+            "Unchecked, SASpro uses its own file dialog. It shows drives and\n"
+            "shares that are already mounted (mount a NAS share in Finder with\n"
+            "Go > Connect to Server first), but it never drops files when you\n"
+            "select hundreds at once, which the Finder panel can do.\n\n"
+            "Takes effect after a restart."
+        ))
+        self._initial_native_file_dialog = False
+
         self.chk_save_shortcuts = QCheckBox(self.tr("Save desktop shortcuts on exit"))
         self.chk_save_shortcuts.setToolTip(self.tr(
             "Save the tool shortcuts placed on the workspace when SASpro closes, so they are there "
@@ -576,6 +592,7 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.tr("Language:"), self.cb_language)
         if sys.platform == "darwin":
             left_col.addRow(self.chk_native_menu_bar)
+            left_col.addRow(self.chk_native_file_dialog)
 
         # ---- Display ----
         left_col.addRow(QLabel(self.tr("<b>Display</b>")))
@@ -2843,6 +2860,17 @@ class SettingsDialog(QDialog):
         self._initial_native_menu_bar = use_native_menu_bar(self.settings)
         self.chk_native_menu_bar.setChecked(self._initial_native_menu_bar)
 
+        from setiastro.saspro.widgets.file_dialogs import (
+            native_file_dialog_preferred, qt_own_dialogs_supported)
+        self._initial_native_file_dialog = native_file_dialog_preferred(self.settings)
+        self.chk_native_file_dialog.setChecked(self._initial_native_file_dialog)
+        if sys.platform == "darwin" and not qt_own_dialogs_supported():
+            # Older Qt (the Intel build) always uses the Finder panel.
+            self.chk_native_file_dialog.setChecked(True)
+            self.chk_native_file_dialog.setEnabled(False)
+            self.chk_native_file_dialog.setToolTip(self.tr(
+                "This build of SASpro always uses the macOS Finder file panel."))
+
         # Path fields
         self.le_graxpert.setText(self.settings.value("paths/graxpert", "", type=str))
 
@@ -3243,6 +3271,12 @@ class SettingsDialog(QDialog):
                 from setiastro.saspro.gui.macos_help import NATIVE_MENU_BAR_KEY
                 self.settings.setValue(NATIVE_MENU_BAR_KEY, native_menus)
                 restart_reasons.append(self.tr("The menus move when SASpro restarts."))
+            if self.chk_native_file_dialog.isEnabled():
+                native_files = self.chk_native_file_dialog.isChecked()
+                if native_files != self._initial_native_file_dialog:
+                    from setiastro.saspro.widgets.file_dialogs import NATIVE_FILE_DIALOG_KEY
+                    self.settings.setValue(NATIVE_FILE_DIALOG_KEY, native_files)
+                    restart_reasons.append(self.tr("The file dialogs change when SASpro restarts."))
 
         self.settings.sync()
 

@@ -321,17 +321,19 @@ def _init_splash():
 
     # Keep these exactly (QSettings/defaults depend on org/app names)
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
+    QCoreApplication.setOrganizationName("SetiAstro")
+    QCoreApplication.setOrganizationDomain("setiastrosuite.pro")
+    QCoreApplication.setApplicationName("Seti Astro Suite Pro")
     # macOS: Qt's native file dialog drops files from large selections, so on a
     # Mac with Qt 6.10+ every dialog is Qt's own (widgets/file_dialogs.py; older
-    # Qt keeps the native panel). Windows and Linux keep their native dialogs.
+    # Qt keeps the native panel), unless Preferences ask for the macOS panel.
+    # After the names above: that choice is read from QSettings(). Before
+    # QApplication. Windows and Linux keep their native dialogs.
     try:
         from setiastro.saspro.widgets.file_dialogs import use_qt_file_dialogs_on_macos
         use_qt_file_dialogs_on_macos()
     except Exception:
         pass
-    QCoreApplication.setOrganizationName("SetiAstro")
-    QCoreApplication.setOrganizationDomain("setiastrosuite.pro")
-    QCoreApplication.setApplicationName("Seti Astro Suite Pro")
     class _SASProApplication(QApplication):
         def event(self, e):
             # macOS: Finder "Open With" / dock-dropped files arrive as

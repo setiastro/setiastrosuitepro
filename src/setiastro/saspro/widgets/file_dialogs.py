@@ -32,9 +32,15 @@ is added to an open dialog's sidebar when the dialog gets focus, and one that
 is ejected is dropped (user report, 2.2.3, M5 Max: NAS shares mounted after
 launch were missing until a restart). Qt can't browse a network server or
 mount a share, so a share must still be mounted in Finder first.
+Qt's dialog can't show Finder's Network section either, so a user who
+browses to NAS shares that aren't mounted can tick "Use the macOS Finder
+file panel" in Preferences (NATIVE_FILE_DIALOG_KEY, read at start-up, so it
+takes effect after a restart). That brings the native panel back, with its
+large-selection problem.
 SASPRO_NATIVE_FILE_DIALOG=1 keeps the native panel on any Qt, and
 SASPRO_QT_FILE_DIALOG=1 uses Qt's own dialogs on any Qt. Both are for
-testing; the native setting wins if both are set.
+testing and win over the Preferences setting; the native one wins if both
+are set.
 
 offer_whole_folder() is a safety net for when the native panel is in use.
 If the list is short of the folder, it asks whether to load the whole folder.
@@ -302,14 +308,41 @@ def _qt_version() -> tuple:
         return (0, 0)
 
 
-def use_qt_file_dialogs_on_macos() -> None:
-    """Call once at start-up, before any dialog exists (before QApplication is
-    fine). On macOS with Qt 6.10 or later, every file dialog becomes Qt's
-    own, unless SASPRO_NATIVE_FILE_DIALOG=1. SASPRO_QT_FILE_DIALOG=1 forces
-    Qt's own on older Qt too, to test a candidate Qt for the Intel build.
-    The version checked is the Qt the app runs with (qVersion()), not
-    PyQt's QT_VERSION_STR, which is the Qt it was compiled against. Does
-    nothing on Windows and Linux."""
+# Preferences checkbox, macOS only: True puts the macOS (Finder) panel back
+# for every file dialog. Read once at start-up.
+NATIVE_FILE_DIALOG_KEY = "ui/macos_native_file_dialog"
+
+
+def native_file_dialog_preferred(settings=None) -> bool:
+    """The Preferences choice: True when the user asked for the macOS panel.
+    ``settings`` None reads QSettings(), so the application and organisation
+    names must be set first. False off macOS."""
+    if not _is_mac():
+        return False
+    try:
+        s = settings if settings is not None else QSettings()
+        return bool(s.value(NATIVE_FILE_DIALOG_KEY, False, type=bool))
+    except Exception:
+        return False
+
+
+def qt_own_dialogs_supported() -> bool:
+    """True when this Qt is new enough for Qt's own dialogs on macOS. On
+    older Qt the native panel is used whatever Preferences say."""
+    return _qt_version() >= _QT_OWN_DIALOGS_FROM
+
+
+def use_qt_file_dialogs_on_macos(settings=None) -> None:
+    """Call once at start-up, before any dialog exists, once the application
+    and organisation names are set (the Preferences choice is read from
+    QSettings; pass ``settings`` to read another store). On macOS with Qt
+    6.10 or later, every file dialog becomes Qt's own, unless the user
+    ticked "Use the macOS Finder file panel" in Preferences or set
+    SASPRO_NATIVE_FILE_DIALOG=1. SASPRO_QT_FILE_DIALOG=1 forces Qt's own on
+    older Qt too, and over the Preferences choice, to test a candidate Qt
+    for the Intel build. The version checked is the Qt the app runs with
+    (qVersion()), not PyQt's QT_VERSION_STR, which is the Qt it was compiled
+    against. Does nothing on Windows and Linux."""
     global _state
     if not _is_mac():
         return
@@ -317,6 +350,9 @@ def use_qt_file_dialogs_on_macos() -> None:
         _state = "macOS native panel (SASPRO_NATIVE_FILE_DIALOG=1)"
         return
     forced = os.environ.get("SASPRO_QT_FILE_DIALOG", "") == "1"
+    if not forced and native_file_dialog_preferred(settings):
+        _state = "macOS native panel (chosen in Preferences)"
+        return
     if _qt_version() < _QT_OWN_DIALOGS_FROM and not forced:
         _state = (f"macOS native panel (Qt {qVersion()}; Qt's own dialogs need "
                   f"{_QT_OWN_DIALOGS_FROM[0]}.{_QT_OWN_DIALOGS_FROM[1]} or later)")
