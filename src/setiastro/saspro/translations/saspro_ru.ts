@@ -17589,6 +17589,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Остановлено на шаге ADBE; остальные изображения не изменены.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Переместить выбранный пакет выше в списке.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Переместить выбранный пакет ниже в списке.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -52405,6 +52413,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Сравнение изображений показывает два любых открытых изображения с перетаскиваемым разделителем между ними — удобно, чтобы оценить изменения после обработки.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Совет дня</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Следующий совет</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Показать другой совет.</translation>
     </message>
   </context>
   <context>
@@ -105666,6 +105686,17 @@ nvidia-smi сообщает: {1}
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Отсутствует файлов: {0} из {1}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Закрыть эту панель. Снова открыть её можно через Вид &gt; Панели видов.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Открепить эту панель в отдельное окно или снова закрепить её.</translation>
     </message>
   </context>
 </TS>

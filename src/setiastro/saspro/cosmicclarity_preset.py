@@ -323,7 +323,8 @@ def run_cosmicclarity_via_preset(main, preset: dict | None = None, *, doc=None, 
             dlg.apply_preset(p)
         except Exception:
             mode = str(p.get("mode","sharpen")).lower()
-            dlg.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3,"dust":5}.get(mode,0))
+            dlg.cmb_mode.setCurrentIndex({"sharpen": 0, "denoise": 1, "both": 2, "superres": 3, "dust": 5,
+                                          "planetary": 6}.get(mode, 0))
             dlg.cmb_gpu.setCurrentIndex(0 if p.get("gpu", True) else 1)
             dlg.cmb_target.setCurrentIndex(1 if p.get("create_new_view", False) else 0)
 
@@ -400,12 +401,13 @@ class _CosmicClarityPresetDialog(QDialog):
         f = QFormLayout(self)
 
         self.mode = QComboBox()
-        self.mode.addItems(["sharpen", "denoise", "both", "superres", "dust"])
+        self.mode.addItems(["sharpen", "denoise", "both", "superres", "dust", "planetary"])
         self.mode.setCurrentText(str(p.get("mode", "sharpen")))
         self.mode.currentTextChanged.connect(self._mode_changed)
         f.addRow(self.tr("Mode:"), self.mode)
         tip = self.tr("sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: "
-                      "upscale 2x to 4x), or dust (the Dust and Donut Remover, Cosmic Clarity 5 only). "
+                      "upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary "
+                      "Sharpening; both Cosmic Clarity 5 only). "
                       "Only the settings for the chosen mode are shown.")
         self.mode.setToolTip(tip)
         f.labelForField(self.mode).setToolTip(tip)
@@ -786,6 +788,37 @@ class _CosmicClarityPresetDialog(QDialog):
         self._dust_widgets = [self._dust_strength_label, self.dust_strength,
                               self._dust_corr_label, self.dust_corr, self.dust_map]
 
+        # --- Planetary Sharpening (Cosmic Clarity 5) ---
+        _blur = p.get("ai5_pl_blur", "auto")
+        self.pl_blur = QComboBox()
+        self.pl_blur.addItems(["auto", "px"])
+        self.pl_blur.setCurrentText("auto" if str(_blur).lower() == "auto" else "px")
+        self._pl_blur_label = QLabel(self.tr("Blur Size:"))
+        tip = self.tr("auto: measured from the image. px: the blur width set below.")
+        self._pl_blur_label.setToolTip(tip)
+        self.pl_blur.setToolTip(tip)
+        f.addRow(self._pl_blur_label, self.pl_blur)
+        self.pl_px = QDoubleSpinBox()
+        self.pl_px.setRange(0.5, 24.0)
+        self.pl_px.setSingleStep(0.25)
+        try:
+            self.pl_px.setValue(4.0 if str(_blur).lower() == "auto" else float(_blur))
+        except Exception:
+            self.pl_px.setValue(4.0)
+        self._pl_px_label = QLabel(self.tr("Blur Width (px):"))
+        f.addRow(self._pl_px_label, self.pl_px)
+        self.pl_amount = QDoubleSpinBox()
+        self.pl_amount.setRange(0.0, 1.0)
+        self.pl_amount.setSingleStep(0.05)
+        try:
+            self.pl_amount.setValue(float(p.get("ai5_pl_amount", 1.0)))
+        except Exception:
+            self.pl_amount.setValue(1.0)
+        self._pl_amount_label = QLabel(self.tr("Amount (0-1):"))
+        f.addRow(self._pl_amount_label, self.pl_amount)
+        self.pl_blur.currentTextChanged.connect(self._mode_changed)
+        self._pl_widgets = [self._pl_blur_label, self.pl_blur, self._pl_amount_label, self.pl_amount]
+
         self._denoise_sub_widgets = [
             self._dn_lum_label, self.dn_lum,
             self._dn_col_label, self.dn_col,
@@ -831,9 +864,9 @@ class _CosmicClarityPresetDialog(QDialog):
         self._mode_changed()
 
     def _ai5(self) -> bool:
-        """This preset runs Cosmic Clarity 5: dust always, the other modes when AI5 is chosen."""
+        """This preset runs Cosmic Clarity 5: dust and planetary always, the other modes when AI5 is chosen."""
         m = self.mode.currentText()
-        return m == "dust" or (m in ("sharpen", "denoise", "both", "superres")
+        return m in ("dust", "planetary") or (m in ("sharpen", "denoise", "both", "superres")
                                and self.ai.currentData() == "AI5")
 
     def _ai_picked(self, *_):
@@ -882,6 +915,11 @@ class _CosmicClarityPresetDialog(QDialog):
             w.setVisible(ai5_dn and opt == "freq")
         for w in self._dust_widgets:
             w.setVisible(show_dust)
+        show_pl = m == "planetary"
+        for w in self._pl_widgets:
+            w.setVisible(show_pl)
+        for w in (self._pl_px_label, self.pl_px):
+            w.setVisible(show_pl and self.pl_blur.currentText() == "px")
 
         # temp-stretch / target-median / compat apply to AI4 sharpen+denoise, not superres or AI5
         globals_active = not show_sr and not ai5
@@ -961,6 +999,11 @@ class _CosmicClarityPresetDialog(QDialog):
                 "dust_strength": float(self.dust_strength.value()),
                 "dust_correction": self.dust_corr.currentText(),
                 "dust_map": bool(self.dust_map.isChecked()),
+            })
+        if m == "planetary":
+            out.update({
+                "ai5_pl_blur": "auto" if self.pl_blur.currentText() == "auto" else float(self.pl_px.value()),
+                "ai5_pl_amount": float(self.pl_amount.value()),
             })
         if m == "superres":
             out["scale"] = int(self.scale.currentText())

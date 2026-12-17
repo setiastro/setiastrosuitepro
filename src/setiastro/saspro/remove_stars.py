@@ -3450,6 +3450,7 @@ _AI5_DS_STEP_LABELS = {
     "darkstar_color": QT_TRANSLATE_NOOP("RemoveStars", "removing stars, color pass"),
     "stitch": QT_TRANSLATE_NOOP("RemoveStars", "joining the tiles"),
     "spike_clean": QT_TRANSLATE_NOOP("RemoveStars", "cleaning up spike leftovers"),
+    "grain": QT_TRANSLATE_NOOP("RemoveStars", "matching the sky's grain"),
     "finish": QT_TRANSLATE_NOOP("RemoveStars", "finishing"),
 }
 

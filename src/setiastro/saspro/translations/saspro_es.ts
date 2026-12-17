@@ -20919,6 +20919,14 @@ Solo afecta al componente AF</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Detenido en el paso de ADBE; las imágenes restantes quedaron sin cambios.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Mueve el paquete seleccionado hacia arriba en la lista.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Mueve el paquete seleccionado hacia abajo en la lista.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -54523,6 +54531,18 @@ Carta dibujada: una carta estelar vectorial (SVG / PDF / PNG / imagen nueva).</t
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Comparar imágenes muestra dos imágenes abiertas cualesquiera con un divisor arrastrable entre ellas — ideal para juzgar los cambios de procesado.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Consejo del día</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Siguiente consejo</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Muestra otro consejo.</translation>
     </message>
   </context>
   <context>
@@ -107788,6 +107808,17 @@ Para usar la CPU en su lugar, abra Configuración &gt; Preferencias, ponga Prefe
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Faltan {0} de {1} archivos.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Cierra este panel. Ver &gt; Paneles de vista lo vuelve a abrir.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Separa este panel en su propia ventana, o vuelve a acoplarlo.</translation>
     </message>
   </context>
 </TS>

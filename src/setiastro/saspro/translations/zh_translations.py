@@ -27249,3 +27249,32 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': '将所选捆绑包在列表中上移。',
+        'Move the selected bundle down the list.': '将所选捆绑包在列表中下移。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': '每日提示',
+        'Next tip': '下一条提示',
+        'Show another tip.': '显示另一条提示。',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': '关闭此面板。可通过 视图 > 视图面板 重新打开。',
+        'Float this panel in its own window, or dock it again.': '将此面板浮动为独立窗口，或重新停靠。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -27145,3 +27145,32 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': 'चयनित बंडल को सूची में ऊपर ले जाएँ।',
+        'Move the selected bundle down the list.': 'चयनित बंडल को सूची में नीचे ले जाएँ।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': 'आज का सुझाव',
+        'Next tip': 'अगला सुझाव',
+        'Show another tip.': 'दूसरा सुझाव दिखाएँ।',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'यह पैनल बंद करें। दृश्य > पैनल देखें से इसे फिर से खोलें।',
+        'Float this panel in its own window, or dock it again.': 'इस पैनल को अपनी अलग विंडो में अलग करें, या फिर से डॉक करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

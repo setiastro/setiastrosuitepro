@@ -27177,3 +27177,32 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': '選択したバンドルをリストの上へ移動します。',
+        'Move the selected bundle down the list.': '選択したバンドルをリストの下へ移動します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': '今日のヒント',
+        'Next tip': '次のヒント',
+        'Show another tip.': '別のヒントを表示します。',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'このパネルを閉じます。表示 > ビューパネル でもう一度開けます。',
+        'Float this panel in its own window, or dock it again.': 'このパネルを独立したウィンドウに切り離すか、元に戻してドッキングします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

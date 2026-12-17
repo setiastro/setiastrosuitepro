@@ -50,8 +50,9 @@ import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
                                                                     mps_fallback, mps_verify)
-from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, run_dust
+from setiastro.saspro.cosmicclarity_engines.ai5_dust import DUST_MODEL, DUST_WIDTH, DUST_WIDTH_WIDE, run_dust
 from setiastro.saspro.cosmicclarity_engines.ai5_superres import SR_MODEL, SR_SCALES, run_superres
+from setiastro.saspro.cosmicclarity_engines.ai5_planetary import PL_MODEL, run_planetary
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
@@ -59,7 +60,8 @@ Cancelled = EngineCancelled            # raised when the cancelled() callback sa
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
-              "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL}
+              "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
+              "planetary": PL_MODEL}
 
 
 def released(kind: str) -> str:
@@ -337,6 +339,9 @@ def load_net(kind, path, ema, torch, dev):
     net.ds_head = head
     # AI5 Denoise: which mode labels the net was trained with (train_dn.py writes it; None = n6 and earlier)
     net.dn_scheme = ck.get("scheme") if isinstance(ck, dict) else None
+    # AI5 Planetary Sharpening: its control scheme (blur control, code divisor, control gain; ai5_planetary)
+    net.pl_meta = ({k: ck[k] for k in ("blur_ctrl", "code_div", "ctrl_gain") if k in ck}
+                   if isinstance(ck, dict) else {})
     step = None
     if isinstance(ck, dict):
         step = ck.get("step") or (ck.get("ai5_darkstar") or {}).get("step") or (ck.get("poc") or {}).get("iter")
@@ -724,13 +729,14 @@ def _fill_nodata(x):
 @mps_fallback
 def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, pre=None,
               blend=None, gate=None, keep_above=DN_KEEP_ABOVE, normal_trained=False, banding=False, equalize=None,
-              spike_rule=False, star_colour=False, star_light=False, status=None):
+              spike_rule=False, star_colour=False, star_light=False, status=None, round_stars=False,
+              round_final=False):
     """img: the view's image (HW, HW1 or HWC float). -> (result like img, star layer or None, info).
     status: called as status(key, done, total) when the run starts a step, so a progress window can say what the
     run is doing (Frank 12-15: after the last Sharpen tile of a 62-megapixel colour frame the bar stood full for
     50 s while the star rules ran). Keys: prepare; correct / sharpen / denoise / darkstar = a pass over the tiles
     (done, total = which pass of how many); stitch; mix; unstretch; spikes; star_colour / star_light (done, total
-    = blocks, when the frame is worked in blocks); banding; finish. It changes no pixel.
+    = blocks, when the frame is worked in blocks); banding; round; finish. It changes no pixel.
     pre (Sharpen only): a correct-only checkpoint, run over the whole image at 0 / 0 / 1 first (same stretch).
     blend (Denoise mode nets only): {mode: (luminance share, colour share)}; every mode in it is
     run on the input (ctrl gives the scale and banding values) and _dn_mix combines the results.
@@ -753,7 +759,12 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     gain more light than it lost; the net's gains are only ever cut, never raised, and a star near clipping going
     in is left to the net (keep_colour's light=True; Frank 12-14: "a version that conserves star light ... only on
     faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame. Off by
-    default: it lowers the sharpened cores, which he has not judged yet."""
+    default: it lowers the sharpened cores, which he has not judged yet.
+    round_stars (Sharpen after a Correct pass): ai5_round on what Sharpen is about to be given. A frame whose
+    typical star is three-pointed (a phone lens) has its single stars made round; the Sharpen pass then runs on that
+    image as a run of its own would (its own stretch), and at the end the pits beside those stars are lifted
+    (ai5_round.hole_floor against the image as it came in). Any other frame: nothing changes, bit for bit.
+    round_final (a single pass = Correct only): the same rounding on the finished result."""
     def say(key, done=None, total=None):                # what the run is doing now, for a progress window
         if status is not None:
             try:
@@ -847,6 +858,19 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         except Exception:
             pass
 
+    def given_windows(wins):                            # the same, for a few equal windows of a large frame only
+        g = np.concatenate([np.array(s_last_in[y0:y1, x0:x1], np.float32) for (y0, y1, x0, x1) in wins], 0)
+        if linear:
+            g = se.unstretch_image_unlinked_rgb(g, meds, mn, False, used_meds=used, target_median=0.25)
+        g = np.clip(g, 0.0, 1.0)
+        if eq is not None:
+            g = np.clip(1.0 - (1.0 - g) / eq, 0.0, 1.0)
+        hh = wins[0][1] - wins[0][0]
+        return [np.ascontiguousarray(g[q * hh:(q + 1) * hh], np.float32) for q in range(len(wins))]
+
+    round_note = ""
+    round_k, round_x = 0, None                          # stars rounded; the image as it was before the Correct pass
+
     # The two star rules need what Sharpen was given. After a Correct pass that is a whole-frame unstretch (5.6 s
     # of the wait after the last tile on a 62-megapixel frame, Frank 12-15): it is worked out on the CPU while
     # the GPU runs the Sharpen pass.
@@ -854,6 +878,37 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     for p, (pkind, ppath, pctrl) in enumerate(passes):
         if p == len(passes) - 1 and not modes:
             s_last_in = s
+            if round_stars and kind == "sharpen" and len(passes) > 1:       # see ai5_round
+                from setiastro.saspro.cosmicclarity_engines import ai5_round as ar
+                step("round")
+                wins = ar.gate_windows(s.shape)
+                gw = [sharpen_given()] if len(wins) == 1 else given_windows(wins)
+                fire, r_med, r_n = ar.gate([w[..., 0] for w in gw] if mono else gw)
+                del gw
+                if fire:
+                    g = sharpen_given()
+                    r, round_k, _, _ = ar.round_stars(g[..., 0] if mono else g, cancelled=cancelled)
+                    if cancelled():
+                        raise Cancelled("Cancelled.")
+                    if round_k:                         # from here the run is a Sharpen run on the rounded image
+                        round_x = x
+                        x = np.ascontiguousarray(np.clip(np.repeat(r[..., None], 3, 2) if mono else r, 0.0, 1.0),
+                                                 np.float32)
+                        linear = float(np.median(x - float(np.min(x)))) < 0.08
+                        xs, eq = x, None
+                        if linear and not mono and (kind in EQ_BG_KINDS if equalize is None else equalize):
+                            xs, eq = _eq_backgrounds(x)
+                        if linear:
+                            s, mn, meds, used = se.stretch_image_unlinked_rgb(xs, 0.25)
+                        else:
+                            s = x
+                        s = np.ascontiguousarray(s, np.float32)
+                        s_last_in = s
+                        given_cache[:] = [x]            # ... and that image is what Sharpen was given
+                        want_light = bool(star_light) and linear
+                        want_heads = (bool(star_colour) and not mono) or want_light
+                    del r, g
+                round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med)
             if kind == "sharpen" and len(passes) > 1 and (spike_rule or want_heads):
                 given_job = threading.Thread(target=given_early, name="ai5-given", daemon=True)
                 given_job.start()
@@ -978,6 +1033,28 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         colour_note = (", star light rule: " if mono else ", star colour rule: ") + note
     if star_light and kind == "sharpen" and not modes and not linear:
         colour_note += ", star light rule: not applied (the image is not linear)"
+    if round_k and round_x is not None:                 # ai5_round: the pits Sharpen dug beside the rounded stars
+        from setiastro.saspro.cosmicclarity_engines import ai5_round as ar
+        step("round")
+        out = np.ascontiguousarray(out, np.float32)
+        if mono:
+            o1, lifted, _ = ar.hole_floor(round_x[..., 0], out[..., 0])
+            out = np.repeat(o1[..., None], 3, 2)
+        else:
+            out, lifted, _ = ar.hole_floor(round_x, out)
+        round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med, lifted)
+    elif round_final and kind == "sharpen" and len(passes) == 1 and not modes:
+        from setiastro.saspro.cosmicclarity_engines import ai5_round as ar
+        step("round")
+        out = np.ascontiguousarray(out, np.float32)
+        o1, round_k, r_n, r_med = ar.round_auto(out[..., 0] if mono else out, cancelled)
+        if cancelled():
+            raise Cancelled("Cancelled.")
+        lifted = None
+        if round_k:
+            o1, lifted, _ = ar.hole_floor(x[..., 0] if mono else x, o1)
+            out = np.repeat(o1[..., None], 3, 2) if mono else o1
+        round_note = ", round-stars step: " + ar.note(round_k, r_n, r_med, lifted).replace(" before Sharpen", "")
     band_note = ""
     if banding and kind == "denoise":                   # in the image's own units: a band is one number per line there
         step("banding")
@@ -1005,7 +1082,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
             f"{len(chunks)} tiles" + (f" of {chunk} px at half-tile steps" if dn and len(chunks) > 1 else "")
             + f", {time.time() - t0:.0f} s"
             + (", modes (luma / colour share): " + " + ".join(f"{m} {blend[m][0]:.2f} / {blend[m][1]:.2f}" for m in modes)
-               if modes else "") + (gate_note or "") + band_note + spike_note + colour_note
+               if modes else "") + (gate_note or "") + band_note + spike_note + colour_note + round_note
             + (f", {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return out, stars, info
 
@@ -1020,7 +1097,7 @@ def _is_ai5net_ckpt(torch, path) -> bool:
 
 @mps_fallback
 def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, progress=lambda i, n: None,
-                        cancelled=lambda: False, spike_clean=False, status=None):
+                        cancelled=lambda: False, spike_clean=False, status=None, grain=False):
     """Two AI4-layout Dark Star checkpoints through SASpro's own Dark Star code: remove_stars' preparation (NaN -> 0,
     / max when > 1, clip, 64 px reflect pad), darkstar_engine._darkstar_impl with these nets as its mono / colour
     models (its linear test and stretch, its Hybrid / Colour only / Mono per channel, tiling, unstretch), unpad,
@@ -1086,24 +1163,28 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         if cancelled():
             raise Cancelled("Cancelled.")
         seen["n"] = int(total)
-        if stage != seen["stage"]:                      # a new pass, or its stitch: say so
+        if stage != seen["stage"] and not seen.get("quiet"):   # a new pass, or its stitch: say so
             seen["stage"] = stage
             key, part = next(((k, n) for word, k, n in pass_keys if word in str(stage)), ("darkstar", None))
             say(key, part, 3 if part else None)
         progress(int(done), int(total))
 
+    def ds_run(img_):                                   # Dark Star on img_, exactly as the normal pass runs it
+        hh, ww = img_.shape[:2]
+        out, _, _ = dse._darkstar_impl(_pad_reflect(img_, 64), models=models, params=params, progress_cb=pcb,
+                                       status_cb=print)
+        out = _crop_unpad(np.asarray(out, np.float32), 64, hh, ww)
+        return out.reshape(img_.shape) if out.size == img_.size else (out[..., 0] if img_.ndim == 2 else out)
+
     say("darkstar")                                     # the pass's own name comes with its first tiles
     try:
-        S, _, _ = dse._darkstar_impl(_pad_reflect(x, 64), models=models, params=params, progress_cb=pcb,
-                                     status_cb=print)
+        S = ds_run(x)
     finally:
         ran = _ran_on((mono_net, color_net), dev)
-        del models, mono_net, color_net
+        models = mono_net = color_net = None            # (ds_run above still names them: not del)
         if dev.type == "cuda":
             torch.cuda.empty_cache()
         mps_empty_cache(torch, dev)
-    S = _crop_unpad(np.asarray(S, np.float32), 64, h, w)
-    S = S.reshape(x.shape) if S.size == x.size else (S[..., 0] if x.ndim == 2 else S)
     clean_note = ""
     if spike_clean:                                     # in the engine's own 0 - 1 units, after the AI5 rule below
         from setiastro.saspro.cosmicclarity_engines import ai5_spikes
@@ -1113,6 +1194,18 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
         S = np.minimum(S, x).astype(np.float32)
         S, _, notes = ai5_spikes.clean_darkstar(np.ascontiguousarray(x, np.float32), np.ascontiguousarray(S, np.float32))
         clean_note = "; spike leftovers: " + "; ".join(notes)
+    grain_note = ""
+    if grain:                                           # 12-16: the filled patches get the sky's grain (ai5_grain)
+        from setiastro.saspro.cosmicclarity_engines import ai5_grain
+        if cancelled():
+            raise Cancelled("Cancelled.")
+        say("grain")
+        S = np.minimum(S, x).astype(np.float32)
+        S, gnote = ai5_grain.fill_grain(np.ascontiguousarray(x, np.float32), np.ascontiguousarray(S, np.float32),
+                                        cancelled=cancelled)
+        if cancelled():
+            raise Cancelled("Cancelled.")
+        grain_note = "; " + gnote
     say("finish")
     if sc > 1.0:
         S, x = S * sc, x * sc
@@ -1130,7 +1223,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     else:
         short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
     info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
-            f"; {ran}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
+            f"; {ran}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note + grain_note
             + (f"; {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return S, stars, info
 
@@ -1142,7 +1235,7 @@ _NOT_CANCELLED = lambda: False
 
 def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="correct_sharpen", spike_rule=True,
                 use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, star_colour=True, star_light=False,
-                status=None):
+                status=None, round_stars=True):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
     'correct_only' (the Correct net alone; the amounts are not used).
@@ -1150,19 +1243,24 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     star_colour: on a colour image each star keeps the colour Sharpen was given (see run_model). On by default.
     star_light: on a linear image a star gains no more light than it lost (see run_model). Off by default.
     status: run_model's (what the run is doing, for a progress window).
+    round_stars: after the Correct net, three-pointed stars (a phone lens) are made round (see run_model and
+    ai5_round). Decided for the whole image; an ordinary image is not changed by it. On by default; not used by
+    'sharpen_only'.
     -> (result like img, info)."""
     if correct_mode not in ("correct_sharpen", "sharpen_only", "correct_only"):
         raise ValueError(f"AI5 Sharpen: unknown correction mode {correct_mode!r}")
     if correct_mode == "correct_only":
         only = None if status is None else (lambda k, d=None, t=None: status("correct" if k == "sharpen" else k, d, t))
         out, _, info = run_model("sharpen", released("correct"), True, img, (0.0, 0.0, 1.0), use_gpu,
-                                 progress=progress, cancelled=cancelled, status=only)
+                                 progress=progress, cancelled=cancelled, status=only,
+                                 round_final=bool(round_stars))
         return out, info
     pre = released("correct") if correct_mode == "correct_sharpen" else None
     ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)
     out, _, info = run_model("sharpen", released("sharpen"), True, img, ctrl, use_gpu, progress=progress,
                              cancelled=cancelled, pre=pre, spike_rule=bool(spike_rule),
-                             star_colour=bool(star_colour), star_light=bool(star_light), status=status)
+                             star_colour=bool(star_colour), star_light=bool(star_light), status=status,
+                             round_stars=bool(round_stars))
     return out, info
 
 
@@ -1224,22 +1322,26 @@ def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_l
 
 
 def darkstar_ai5(img, processing_path="hybrid_luma_color", spike_clean=True, use_gpu=True, progress=_NO_PROGRESS,
-                 cancelled=_NOT_CANCELLED, status=None):
+                 cancelled=_NOT_CANCELLED, status=None, grain=True):
     """AI5 Dark Star with the released mono and colour models. processing_path: 'hybrid_luma_color', 'color_only'
-    or 'mono_per_channel' (darkstar_engine's own). -> (starless like img, star layer = input - starless, info)."""
+    or 'mono_per_channel' (darkstar_engine's own). grain: the filled patches get the sky's own grain (ai5_grain;
+    on by default, Frank 12-16). -> (starless like img, star layer = input - starless, info)."""
     return run_darkstar_engine(released("darkstar_color"), released("darkstar_mono"), True, img,
                                str(processing_path), use_gpu, progress=progress, cancelled=cancelled,
-                               spike_clean=bool(spike_clean), status=status)
+                               spike_clean=bool(spike_clean), status=status, grain=bool(grain))
 
 
 def dust_ai5(img, strength=1.0, correction="divide", agree=True, width=DUST_WIDTH, use_gpu=True,
-             progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, status=None):
+             progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED, status=None, two_widths=False):
     """AI5 Dust and Donut Remover with the released model, on a LINEAR image.
     correction: 'divide' (as a flat would) or 'subtract' (the missing light added back).
+    two_widths (off by default, about twice the time): the run is made again at DUST_WIDTH_WIDE and each pixel
+    takes the stronger of the two corrections (ai5_dust.union_pick): large faint rings that the normal width misses.
     -> (result like img, the dust map as a 0 - 1 picture like img (0.5 = nothing found), info)."""
     if correction not in ("divide", "subtract"):
         raise ValueError(f"AI5 Dust and Donut Remover: unknown correction {correction!r}")
-    return run_dust(released("dust"), True, img, (float(strength), str(correction), bool(agree), int(width)),
+    return run_dust(released("dust"), True, img,
+                    (float(strength), str(correction), bool(agree), int(width), DUST_WIDTH_WIDE if two_widths else 0),
                     use_gpu, progress=progress, cancelled=cancelled, status=status)
 
 
@@ -1255,12 +1357,24 @@ def superres_ai5(img, scale=2, grain=0.0, use_gpu=True, progress=_NO_PROGRESS, c
     return out, info
 
 
+def planetary_ai5(img, blur="auto", amount=1.0, use_gpu=True, progress=_NO_PROGRESS, cancelled=_NOT_CANCELLED,
+                  status=None):
+    """AI5 Planetary Sharpening with the released model, for stacks of the Sun, the Moon and the planets (no
+    stretch, no stars). blur: "auto" (the net estimates the blur size), "blind", or a FWHM in px; amount 0 - 1.
+    -> (result like img, info)."""
+    if not (blur in ("auto", "blind") or (isinstance(blur, (int, float)) and float(blur) > 0)):
+        raise ValueError(f"AI5 Planetary Sharpening: blur must be 'auto', 'blind' or a size in px, not {blur!r}")
+    out, _, info = run_planetary(released("planetary"), True, img, blur, min(max(float(amount), 0.0), 1.0), use_gpu,
+                                 progress=progress, cancelled=cancelled, status=status)
+    return out, info
+
+
 # ----------------------------------------------------------------------------- one stage from a preset
 class AI5NotReady(RuntimeError):
     """No licence on this computer, or a model the run needs has not been downloaded. The text is for the user."""
 
 
-STAGES = ("sharpen", "denoise", "darkstar", "dust", "superres")
+STAGES = ("sharpen", "denoise", "darkstar", "dust", "superres", "planetary")
 
 
 def needs(stage, preset=None) -> tuple:
@@ -1271,7 +1385,7 @@ def needs(stage, preset=None) -> tuple:
             str(p.get("stellar_correct_mode", "correct_sharpen")), ("correct", "sharpen"))
     elif stage == "darkstar":
         kinds = ("darkstar_mono", "darkstar_color")
-    elif stage in ("denoise", "dust", "superres"):
+    elif stage in ("denoise", "dust", "superres", "planetary"):
         kinds = (stage,)
     else:
         raise ValueError(f"Cosmic Clarity 5: unknown stage {stage!r}")
@@ -1314,6 +1428,7 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
       darkstar   processing_path 'hybrid_luma_color'
       dust       dust_strength 1.0, dust_correction 'divide'
       superres   scale 2 (2, 3 or 4), ai5_sr_grain 0.0 (0 - 1)
+      planetary  ai5_pl_blur 'auto' ('auto', 'blind' or a FWHM in px), ai5_pl_amount 1.0 (0 - 1)
     img: HW, HW1 or HWC float in 0..1 (mono as mono). -> (result like img, second picture or None, info); the second
     picture is Dark Star's star layer (input - starless) or the dust map. Super Resolution's result is `scale` x
     larger than img. Raises AI5NotReady when the licence or a
@@ -1321,7 +1436,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
     status: called as status(key, done, total) at each step of the run, so a progress window can say what the
     run is doing. Keys: run_model's for Sharpen and Denoise; Dark Star: prepare, load, darkstar / darkstar_luma /
     darkstar_color, stitch, spike_clean, finish; Super Resolution: prepare, enlarge, superres, stitch, unstretch,
-    grain, finish; Dust: prepare, dust_find, dust_correct (done, total = channels), finish."""
+    grain, finish; Dust: prepare, dust_find, dust_correct (done, total = channels), finish; Planetary: prepare,
+    estimate, planetary, finish."""
     p = preset or {}
     ok, why = ready(needs(stage, p))
     if not ok:
@@ -1331,7 +1447,8 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
                                 str(p.get("stellar_correct_mode", "correct_sharpen")),
                                 bool(p.get("ai5_spike_rule", True)), use_gpu, progress, cancelled,
                                 star_colour=bool(p.get("ai5_star_colour", True)),
-                                star_light=bool(p.get("ai5_star_light", False)), status=status)
+                                star_light=bool(p.get("ai5_star_light", False)), status=status,
+                                round_stars=bool(p.get("ai5_round_stars", True)))
         return out, None, info
     if stage == "denoise":
         out, _, info = denoise_ai5(img, str(p.get("ai5_denoise_mode", "normal")), float(p.get("denoise_luma", 0.5)),
@@ -1347,6 +1464,12 @@ def run_stage(stage, img, preset=None, use_gpu=True, progress=_NO_PROGRESS, canc
     if stage == "superres":
         out, info = superres_ai5(img, int(p.get("scale", 2)), float(p.get("ai5_sr_grain", 0.0)), use_gpu, progress,
                                  cancelled, status=status)
+        return out, None, info
+    if stage == "planetary":
+        blur = p.get("ai5_pl_blur", "auto")
+        blur = blur if blur in ("auto", "blind") else float(blur)
+        out, info = planetary_ai5(img, blur, float(p.get("ai5_pl_amount", 1.0)), use_gpu, progress, cancelled,
+                                  status=status)
         return out, None, info
     strength = float(p.get("dust_strength", 1.0))
     if strength <= 0:

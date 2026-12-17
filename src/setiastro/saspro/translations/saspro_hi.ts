@@ -19642,6 +19642,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>ADBE चरण पर रोका गया; बाकी छवियाँ अपरिवर्तित रहीं।</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>चयनित बंडल को सूची में ऊपर ले जाएँ।</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>चयनित बंडल को सूची में नीचे ले जाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53326,6 +53334,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 छवि तुलना किन्हीं भी दो खुली छवियों को खिसकाए जा सकने वाले विभाजक के साथ दिखाती है — प्रोसेसिंग के बदलावों को परखने के लिए बढ़िया।</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>आज का सुझाव</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>अगला सुझाव</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>दूसरा सुझाव दिखाएँ।</translation>
     </message>
   </context>
   <context>
@@ -106298,6 +106318,17 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>यह पैनल बंद करें। दृश्य &gt; पैनल देखें से इसे फिर से खोलें।</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>इस पैनल को अपनी अलग विंडो में अलग करें, या फिर से डॉक करें।</translation>
     </message>
   </context>
 </TS>

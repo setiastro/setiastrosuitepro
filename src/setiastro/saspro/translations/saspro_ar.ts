@@ -19578,6 +19578,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>توقف عند خطوة ADBE؛ بقيت الصور المتبقية دون تغيير.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>نقل الحزمة المحددة لأعلى في القائمة.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>نقل الحزمة المحددة لأسفل في القائمة.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -54498,6 +54506,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 تعرض لك مقارنة الصور أي صورتين مفتوحتين على جانبي فاصل يمكنك سحبه — رائعة للحكم على تغييرات المعالجة.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>نصيحة اليوم</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>النصيحة التالية</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>إظهار نصيحة أخرى.</translation>
     </message>
   </context>
   <context>
@@ -107416,6 +107436,17 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{0} من {1} ملفات مفقودة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>إغلاق هذه اللوحة. يمكنك فتحها مرة أخرى من عرض &gt; لوحات العرض.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>فصل هذه اللوحة في نافذة مستقلة، أو إعادة تثبيتها.</translation>
     </message>
   </context>
 </TS>

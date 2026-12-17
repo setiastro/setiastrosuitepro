@@ -1189,6 +1189,7 @@ class AstroSuiteProMainWindow(
         for setter, key, cast in (
             ("set_autostretch_profile", "autostretch_profile", str),
             ("set_autostretch_linked",  "autostretch_linked",  bool),
+            ("set_no_black_clip",       "autostretch_no_black_clip", bool),
             ("set_autostretch_target",  "autostretch_target",  float),
             ("set_autostretch_sigma",   "autostretch_sigma",   float),
         ):
@@ -11301,6 +11302,12 @@ class AstroSuiteProMainWindow(
                                 self.act_stretch_linked.setChecked(bool(new_view.is_autostretch_linked()))
                             except Exception:
                                 self.act_stretch_linked.setChecked(False)
+        except Exception:
+            pass
+
+        # Hard / No Black Clip / Continuous: each view keeps its own
+        try:
+            self._sync_display_stretch_actions(new_view if _is_alive(new_view) else None)
         except Exception:
             pass
 

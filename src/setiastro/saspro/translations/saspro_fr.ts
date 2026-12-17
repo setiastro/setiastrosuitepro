@@ -21101,6 +21101,14 @@ N'affecte que la composante HF</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Arrêté à l'étape ADBE ; les images restantes sont restées inchangées.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Monte le groupe sélectionné dans la liste.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Descend le groupe sélectionné dans la liste.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -54215,6 +54223,18 @@ Carte dessinée: une carte stellaire vectorielle (SVG / PDF / PNG / nouvelle ima
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 La Comparaison d'images affiche deux images ouvertes quelconques de part et d'autre d'un séparateur déplaçable — idéal pour juger les changements de traitement.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Astuce du jour</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Astuce suivante</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Affiche une autre astuce.</translation>
     </message>
   </context>
   <context>
@@ -107480,6 +107500,17 @@ Pour utiliser le CPU à la place, ouvrez Paramètres &gt; Préférences, réglez
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{0} fichiers sur {1} sont manquants.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Ferme ce panneau. Vue &gt; Panneaux de vue le rouvre.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Détache ce panneau dans sa propre fenêtre, ou le rattache.</translation>
     </message>
   </context>
 </TS>

@@ -3,7 +3,7 @@
 """
 The start panel: what an empty workspace offers. Open, process, blink, plan, a
 stacker for each kind of imaging (deep sky, smart telescope, planetary), and the
-last twelve images as thumbnails in a row that scrolls sideways (or, with none
+recent images (all of File > Open Recent Images) as thumbnails in a row that scrolls sideways (or, with none
 yet, a way in for someone new). It goes when an image opens and comes back when
 the last one closes.
 
@@ -56,7 +56,8 @@ STARTUP_KEY = "ui/start_panel"                   # show on startup
 RELEASES_URL = "https://github.com/setiastro/setiastrosuitepro/releases/latest"
 TUTORIAL_URL = "https://youtu.be/zBUOZl2OgaY"     # the welcome window's beginner video
 
-RECENTS = 12                     # shown, in a row that scrolls sideways
+RECENTS = 20                     # shown, in a row that scrolls sideways; really the main
+                                 # window's _recent_max, so it matches File > Open Recent Images
 PROJECTS = 10                    # in the popup; File > Open Recent Projects has the rest
 THUMB = QSize(184, 112)          # logical size; the files hold twice that
 WIDTH = 1020                     # four tiles across, the English text whole
@@ -1328,9 +1329,16 @@ class StartPanel(QFrame):
     def _recent_paths(self) -> list:
         return list(getattr(self._mw, "_recent_image_paths", []) or [])
 
+    def _recent_limit(self) -> int:
+        """As many as File > Open Recent Images lists: the main window keeps that many."""
+        try:
+            return max(1, int(getattr(self._mw, "_recent_max", RECENTS)))
+        except (TypeError, ValueError):
+            return RECENTS
+
     def _fill_more(self):
         """Recent images; without any, where to start."""
-        paths = self._recent_paths()[:RECENTS]
+        paths = self._recent_paths()[:self._recent_limit()]
         if self._shown_recents == paths:
             return
         self._shown_recents = paths
@@ -1405,7 +1413,7 @@ class StartPanel(QFrame):
     def _capture_open_images(self):
         paths = self._recent_paths()
         self.thumbs.keep_only(paths)
-        wanted = {os.path.normcase(p): p for p in paths[:2 * RECENTS]}
+        wanted = {os.path.normcase(p): p for p in paths[:2 * self._recent_limit()]}
         for doc in list(getattr(self._mw.docman, "_docs", []) or []):
             try:
                 meta = getattr(doc, "metadata", None) or {}

@@ -54,7 +54,7 @@ def _cc_subcommands() -> list[str]:
     except Exception:
         pass
     return ["both", "correct", "darkstar", "denoise", "dust", "licence", "license",
-            "satellite", "sharpen", "superres"]
+            "planetary", "satellite", "sharpen", "superres"]
 
 
 def _process_tools() -> list[str]:
@@ -293,7 +293,7 @@ def _run_cc_licence(args) -> int:
             print("  Download the models:  setiastrosuitepro cc licence --download")
         else:
             print("  Use it with --ai-version AI5 (sharpen, correct, denoise, both, superres, darkstar) "
-                  "or the dust command.")
+                  "or the dust and planetary commands.")
         sys.stdout.flush()
 
     acted = False

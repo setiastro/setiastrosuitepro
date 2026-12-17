@@ -28067,3 +28067,32 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': "Sposta il pacchetto selezionato più in alto nell'elenco.",
+        'Move the selected bundle down the list.': "Sposta il pacchetto selezionato più in basso nell'elenco.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': 'Suggerimento del giorno',
+        'Next tip': 'Suggerimento successivo',
+        'Show another tip.': 'Mostra un altro suggerimento.',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'Chiude questo pannello. Vista > Pannelli vista lo riapre.',
+        'Float this panel in its own window, or dock it again.': 'Sgancia questo pannello in una finestra a sé, o lo riaggancia.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

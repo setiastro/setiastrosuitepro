@@ -20234,6 +20234,14 @@ Influisce solo sulla componente HF</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Fermato al passaggio ADBE; le immagini rimanenti sono rimaste invariate.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Sposta il pacchetto selezionato più in alto nell'elenco.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Sposta il pacchetto selezionato più in basso nell'elenco.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -57329,6 +57337,18 @@ Carta disegnata: una carta stellare vettoriale (SVG / PDF / PNG / nuova immagine
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Confronto immagini mostra due immagini aperte qualsiasi ai lati di un divisore trascinabile — ottimo per valutare le modifiche di elaborazione.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Suggerimento del giorno</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Suggerimento successivo</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Mostra un altro suggerimento.</translation>
     </message>
   </context>
   <context>
@@ -110583,6 +110603,17 @@ Per usare invece la CPU, apri Impostazioni &gt; Preferenze, imposta Preferenza s
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Mancano {0} file su {1}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Chiude questo pannello. Vista &gt; Pannelli vista lo riapre.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Sgancia questo pannello in una finestra a sé, o lo riaggancia.</translation>
     </message>
   </context>
 </TS>

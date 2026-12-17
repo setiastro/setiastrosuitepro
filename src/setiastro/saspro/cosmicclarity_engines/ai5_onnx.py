@@ -180,6 +180,11 @@ class OrtNet:
         self.meta = meta
         self.ds_head = None                    # the released Dark Star nets are the engine's own layout
         self.dn_scheme = meta.get("ai5_scheme") or None
+        # AI5 Planetary Sharpening's control scheme (export_onnx writes it from the released model)
+        self.pl_meta = ({"blur_ctrl": meta.get("ai5_pl_blur_ctrl") == "1",
+                         "code_div": float(meta.get("ai5_pl_code_div") or 4.0),
+                         "ctrl_gain": float(meta.get("ai5_pl_ctrl_gain") or 1.0)}
+                        if "ai5_pl_blur_ctrl" in meta else {})
         step = meta.get("ai5_step") or ""
         self.desc = (f"AI5 {meta.get('ai5_kind', '?')} {meta.get('ai5_release', '')}".strip()
                      + (f", step {step}" if step else "") + ", ONNX")

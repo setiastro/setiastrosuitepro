@@ -19,8 +19,11 @@ The rules the map goes through (all measured on Frank's masters, 12-13 / 12-14):
                              missed is fitted to that channel's own pixels (predict_shared)
   bright patches             kept only when they are discs, the twin of a moved mote (BRIGHT_GUARD): the vignetting
                              rim of an uncalibrated sub is not dust. Shadows are never touched by this rule.
+  a second working width     an OPTION, off by default: the whole thing again at DUST_WIDTH_WIDE and each pixel
+                             takes the stronger of the two corrections (union_pick). Small sharp motes show at
+                             1152, large faint rings at 2048, and no single width shows both.
 
-  run_dust(model, ema, img, (strength, 'divide' | 'subtract', agree, working width), use_gpu, ...)
+  run_dust(model, ema, img, (strength, 'divide' | 'subtract', agree, working width[, second width]), use_gpu, ...)
       -> (result like img, the map as a 0 - 1 picture, info)
 
 numpy and OpenCV at import; torch only when a net is built or run.
@@ -41,6 +44,7 @@ from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 DUST_MODEL = "dust_AI5.pth"                          # the released model (ai5_license)
 DUST_WIDTH = 1152                                    # working width its checks ran at (trained on 640 - 1536 px frames)
+DUST_WIDTH_WIDE = 2048                               # the optional second working width (run_dust, union_pick)
 CFG = dict(width=16, enc=(1, 1, 2, 2, 4), mid=4, dec=(1, 1, 1, 1, 1))
 
 
@@ -452,6 +456,23 @@ def correct(L, p, mode="divide"):
     return out.astype(np.float32), (1.0 / g).astype(np.float32)
 
 
+def union_pick(L, o1, o2, m1=None, m2=None):
+    """One channel corrected at two working widths -> each pixel takes the stronger correction, the larger
+    |log(out / in)|; a pixel with no light (<= 0) keeps the first. 12-17, on full masters: 1152 px alone fixes the
+    small dust of Frank's Monkey Head Ha master (7.4 sigma; 2048 px: 0.8) and misses the large faint rings of a
+    user's LDN 1622 stack, 2048 px finds three of those rings; the union keeps both, and clean masters stay
+    untouched (0.0 - 0.1 sigma). It can only add corrections, so a false patch of either width comes in too.
+    -> (result, the map picked the same way or None, share of the pixels taken from the second)."""
+    ok = L > 0
+    den = np.maximum(L, 1e-12)
+    l1 = np.where(ok, np.log(np.maximum(o1, 1e-12) / den), 0.0)
+    l2 = np.where(ok, np.log(np.maximum(o2, 1e-12) / den), 0.0)
+    pick2 = np.abs(l2) > np.abs(l1)
+    out = np.where(pick2, o2, o1).astype(np.float32)
+    m = None if m1 is None else np.where(pick2, m2, m1).astype(np.float32)
+    return out, m, float(pick2.mean())
+
+
 # ----------------------------------------------------------------------------- the whole run
 @mps_fallback
 def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelled=lambda: False, status=None):
@@ -459,7 +480,7 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     the net's map averaged over four flips and kept only where all four see the patch, and only where three working
     widths agree when asked, 0.0 = no data masked; correct: divide by the dust flat made from the map, or add the
     map back). path: "ai5:<released model>" or a training checkpoint. opts: (strength, 'divide' | 'subtract', agree,
-    working width).
+    working width[, second working width: 0 = none; the whole run again at that width, union_pick]).
     No stretch and no tiling: the net was trained on whole linear masters. The values are kept inside the input's own
     range (or 0 - 1), so a star under a donut cannot push the view into its HDR display.
     status: called as status(key, done, total) when the run starts a step, so a progress window can say what it
@@ -475,7 +496,8 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     say("prepare")
     from setiastro.saspro.runtime_torch import import_torch
     t0 = time.time()
-    strength, mode, agree, width = opts
+    strength, mode, agree, width = opts[:4]
+    also = int(opts[4]) if len(opts) > 4 and opts[4] else 0
     torch = import_torch(prefer_cuda=bool(use_gpu), prefer_xpu=False, prefer_dml=False, status_cb=print)
     dev = ai5_device(torch, use_gpu)                    # CUDA, Apple's GPU (MPS) or the CPU
     a = np.nan_to_num(np.asarray(img, np.float32), nan=0.0, posinf=0.0, neginf=0.0)
@@ -484,13 +506,20 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
     lo, hi = min(0.0, float(a.min())), max(1.0, float(a.max()))
     linear = float(np.median(a - float(a.min()))) < 0.125
     net, desc = load_net(path, bool(ema), torch, dev)
-    outs, maps, notes, shared = [], [], [], []
+    # a second working width only when it is another frame: an image no wider than the first is not shrunk at all
+    also = also if also and also != int(width) and min(int(width), also) < a.shape[1] else 0
+    n_w = 2 if also else 1
     # the three sizes that have to agree are 2/3, 3/4 and the full working width ("sensitive"; the old 1/2 width threw
     # away the faint left mote of Frank's Andromeda, which d4 sees at 2/3 and up). On all 236 masters d4 with this
     # rule marks 8 frames, all of them with real dust.
     kw = dict(agree=bool(agree), widths="sensitive")
     n_dropped = 0
-    try:
+
+    def at_width(width, k=0):
+        """The whole run at one working width -> (results, maps, what it found, patches filled from the mean of the
+        channels). k: which of the n_w widths this is, for the progress bar."""
+        nonlocal n_dropped
+        outs, maps, notes, shared = [], [], [], []
         preds = None
         if len(chans) == 3:
             # colour: each channel keeps its own map; a mote that the mean of the channels shows and a channel
@@ -521,9 +550,22 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
             notes.append(f"deepest shadow {100 * max(float(r.max()), 0.0):.2f} %, brightest patch "
                          f"{100 * max(float(-r.min()), 0.0):.2f} %, "
                          f"{100 * float((np.abs(p['D']) > 0.3 * p['sig']).mean()):.1f} % of the frame touched")
-            progress(c + 1, len(chans))
+            progress(k * len(chans) + c + 1, n_w * len(chans))
+        return outs, maps, notes, shared
+
+    notes2, wide_share = None, 0.0
+    try:
+        outs, maps, notes, shared = at_width(int(width))
+        if also:
+            outs2, maps2, notes2, shared2 = at_width(also, 1)
+            shared = shared + shared2
+            for c, L in enumerate(chans):
+                outs[c], maps[c], f2 = union_pick(np.ascontiguousarray(L, np.float32), outs[c], outs2[c],
+                                                  maps[c], maps2[c])
+                wide_share = max(wide_share, f2)
+            del outs2, maps2
     finally:
-        del net
+        net = None                                       # (not del: at_width closes over it)
         if dev.type == "cuda":
             torch.cuda.empty_cache()
         mps_empty_cache(torch, dev)
@@ -534,9 +576,16 @@ def run_dust(path, ema, img, opts, use_gpu, progress=lambda i, n: None, cancelle
         out, dmap = np.stack(outs, -1), np.stack(maps, -1)
         if a.shape[2] > 3:                               # (never seen: a 4th channel passes through)
             out = np.concatenate([out, a[..., 3:]], 2)
-    found = notes[0] if len(notes) == 1 else "; ".join(f"{n}: {t}" for n, t in zip("RGB", notes))
+    def found_text(ns):
+        return ns[0] if len(ns) == 1 else "; ".join(f"{n}: {t}" for n, t in zip("RGB", ns))
+
+    found = found_text(notes)
+    if notes2 is not None:
+        found = (f"at {int(width)} px: {found} | at {also} px: {found_text(notes2)} | "
+                 f"{100 * wide_share:.2f} % of the pixels took the {also} px correction")
     info = (f"{desc}, {mode}, strength {strength:g}, working width "
-            f"{int(width)} px" + (", three sizes agree" if agree else "") + f", {dev.type.upper()}, "
+            f"{int(width)} px" + (f" and {also} px (each pixel takes the stronger correction)" if also else "")
+            + (", three sizes agree" if agree else "") + f", {dev.type.upper()}, "
             f"{time.time() - t0:.0f} s. Found: {found}."
             + (f" Filled from the mean of the channels: {len(shared)} patch(es)." if shared else "")
             + (f" Left alone: {n_dropped} bright patch(es) that are not discs (vignetting on an uncalibrated frame?)."

@@ -19622,6 +19622,14 @@ Huathiri sehemu ya HF pekee</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Imesimama kwenye hatua ya ADBE; picha zilizobaki hazikubadilishwa.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Sogeza kifurushi kilichochaguliwa juu kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Sogeza kifurushi kilichochaguliwa chini kwenye orodha.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53700,6 +53708,18 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Kulinganisha Picha hukuonyesha picha zozote mbili zilizofunguliwa kwa kigawanyaji unachoweza kuburuta — bora kwa kutathmini mabadiliko ya uchakataji.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Kidokezo cha Siku</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Kidokezo kinachofuata</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Onyesha kidokezo kingine.</translation>
     </message>
   </context>
   <context>
@@ -106965,6 +106985,17 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Faili {0} kati ya {1} zinakosekana.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Funga paneli hii. Angalia &gt; Paneli za Mwonekano huifungua tena.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Tenganisha paneli hii kwenye dirisha lake, au uiunganishe tena.</translation>
     </message>
   </context>
 </TS>

@@ -19478,6 +19478,14 @@ Afeta apenas o componente HF</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Parado no passo do ADBE; as imagens restantes ficaram inalteradas.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Move o pacote selecionado para cima na lista.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Move o pacote selecionado para baixo na lista.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53537,6 +53545,18 @@ Carta desenhada: uma carta estelar vetorial (SVG / PDF / PNG / nova imagem).</tr
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Comparar Imagens mostra duas imagens abertas quaisquer separadas por um divisor arrastável — ótimo para avaliar mudanças de processamento.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Dica do dia</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Próxima dica</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Mostra outra dica.</translation>
     </message>
   </context>
   <context>
@@ -106802,6 +106822,17 @@ Para usar a CPU em vez disso, abra Configurações &gt; Preferências, defina Pr
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Faltam {0} de {1} arquivos.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Fecha este painel. Exibir &gt; Painéis de visualização o abre novamente.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Destaca este painel em uma janela própria, ou o acopla de novo.</translation>
     </message>
   </context>
 </TS>

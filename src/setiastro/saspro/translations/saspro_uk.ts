@@ -20919,6 +20919,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Зупинено на кроці ADBE; решта зображень лишилася без змін.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Перемістити вибраний набір вище в списку.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Перемістити вибраний набір нижче в списку.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -54432,6 +54440,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Порівняння зображень показує будь-які два відкриті зображення з перетягуваним роздільником між ними — зручно, щоб оцінити зміни після обробки.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Порада дня</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Наступна порада</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Показати іншу пораду.</translation>
     </message>
   </context>
   <context>
@@ -107732,6 +107752,17 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Відсутні файли: {0} з {1}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Закрити цю панель. Знову відкрити її можна через Вигляд &gt; Панелі видів.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Відкріпити цю панель в окреме вікно або знову закріпити її.</translation>
     </message>
   </context>
 </TS>

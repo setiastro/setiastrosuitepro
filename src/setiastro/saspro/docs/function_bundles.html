@@ -82,7 +82,7 @@ bundle = {
     "name":  "Linear &rarr; Stretched",
     "steps": [ step_1, step_2, &hellip; ],
 }</div>
-<p>The two panes of the dialog mirror this: the left pane lists bundles, the right pane shows the steps of the currently selected bundle. Everything you can do to a bundle (new, duplicate, delete, rename) is on the left; everything you can do to its steps (reorder, remove, clear, edit preset) is on the right.</p>
+<p>The two panes of the dialog mirror this: the left pane lists bundles, the right pane shows the steps of the currently selected bundle. Everything you can do to a bundle (new, duplicate, delete, rename, move up or down) is on the left; everything you can do to its steps (reorder, remove, clear, edit preset) is on the right.</p>
 
 <h2 id="s2">2. Building a bundle</h2>
 <p>Three ways to add steps to the currently selected bundle:</p>
@@ -92,13 +92,13 @@ bundle = {
 <li><b>Internal reorder</b>: once steps are in the list, drag within the list to reorder them. The list is set to <code>InternalMove</code> mode so you can't drop arbitrary items from outside Qt, only reorder existing ones.</li>
 </ul>
 <div class="tip">Dragging a shortcut tile captures the preset <b>at the moment of the drop</b>. If you later change that tile's preset on the canvas, the bundle still runs with the preset you dropped. Rebuild the step (remove and redrop) if you want the new preset, or edit the step's preset in place with the preset editor.</div>
-<p>A newly created bundle gets a placeholder name like &ldquo;Function Bundle 3&rdquo;; rename it with F2 or by double-clicking the entry. Duplicates get a &ldquo;&nbsp;(copy)&rdquo; suffix. The badge on the chip (if any) updates automatically to reflect the current step count.</p>
+<p>A newly created bundle gets a placeholder name like &ldquo;Function Bundle 3&rdquo;; rename it with F2 or by double-clicking the entry. Duplicates get a &ldquo;&nbsp;(copy)&rdquo; suffix. <b>Move Up</b> and <b>Move Down</b> under the bundle list change the order of your bundles; the moved bundle stays selected, so you can click again, and its chip on the canvas stays linked to it. The badge on the chip (if any) updates automatically to reflect the current step count.</p>
 
 <h2 id="s3">3. Editing steps</h2>
 <p>Each step shows as a row <code>command_id &mdash; preset_label</code>. The preset label is derived automatically: if the preset has a <code>name</code> or <code>label</code> field, that string is shown; otherwise a compact summary of its first three keys (<code>{k1, k2, k3&hellip;}</code>) is used. Hover a row to see the full line as a tooltip (useful when the row elides).</p>
 <p>Available step actions:</p>
 <ul>
-<li><b>Move Up / Move Down</b> buttons &mdash; reorder the selected rows (works with multi-select).</li>
+<li><b>Move Up / Move Down</b> buttons &mdash; reorder the selected rows (works with multi-select). The moved rows stay selected, so you can click again.</li>
 <li><b>Remove Selected</b> &mdash; deletes the selected rows.</li>
 <li><b>Clear Steps</b> &mdash; empties the whole bundle (keeps the bundle, drops all its steps).</li>
 <li><b>Edit Preset&hellip;</b> &mdash; opens the preset editor for the currently selected single row (enabled only when exactly one row is selected).</li>
@@ -134,7 +134,7 @@ Right-click a bundle &rarr; <b>Rename&hellip;</b>
 <p><b>Compress to Chip</b> spawns a small purple widget &mdash; the <b>function-bundle chip</b> &mdash; on SASpro's shortcut canvas. The chip stays live for the whole session (and re-appears next launch); the dialog itself can be closed without destroying the chip.</p>
 <p>Chip behaviours:</p>
 <ul>
-<li><b>Drop a shortcut tile on the chip</b> &rarr; append that step to the bundle (same semantics as dropping into the dialog). A function bundle dropped onto a chip is expanded step-by-step into the bundle, same as in the dialog.</li>
+<li><b>Drop a shortcut tile on the chip</b> &rarr; append that step to the chip's own bundle, whichever bundle the dialog is showing (same semantics as dropping into the dialog). A function bundle dropped onto a chip is expanded step-by-step into the bundle, same as in the dialog.</li>
 <li><b>Alt+drag</b> the chip &rarr; starts an external drag with the bundle as a <code>function_bundle</code> payload (<code>{"command_id": "function_bundle", "steps": [&hellip;], "inherit_target": true}</code>). Drop it on a view, a view bundle chip, or any other drop target that handles bundle payloads.</li>
 <li><b>Left-drag</b> the chip &rarr; move it within the canvas; position is clamped to the canvas bounds and saved on release.</li>
 <li><b>Double-click</b> the chip &rarr; reopen the Function Bundles dialog and focus this bundle.</li>

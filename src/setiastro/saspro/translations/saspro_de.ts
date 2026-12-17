@@ -19462,6 +19462,14 @@ Wirkt nur auf die HF-Komponente</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Beim ADBE-Schritt angehalten; die übrigen Bilder blieben unverändert.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Das ausgewählte Paket in der Liste nach oben verschieben.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Das ausgewählte Paket in der Liste nach unten verschieben.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53519,6 +53527,18 @@ Gezeichnete Karte: eine Vektor-Sternkarte (SVG / PDF / PNG / neues Bild).</trans
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Der Bildvergleich zeigt zwei beliebige geöffnete Bilder mit einer verschiebbaren Trennlinie — ideal, um Bearbeitungsänderungen zu beurteilen.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Tipp des Tages</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Nächster Tipp</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Einen anderen Tipp anzeigen.</translation>
     </message>
   </context>
   <context>
@@ -106784,6 +106804,17 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{0} von {1} Dateien fehlen.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Dieses Panel schließen. Ansicht &gt; Panels anzeigen öffnet es wieder.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Dieses Panel in einem eigenen Fenster lösen oder wieder andocken.</translation>
     </message>
   </context>
 </TS>

@@ -147,14 +147,14 @@ def run_cosmicclarity_on_array(
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
 
     Cosmic Clarity 5: "ai_version": "AI5" runs Sharpen / Denoise / Both / Super Resolution with
-    the AI5 models (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover (AI5
-    only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
+    the AI5 models (preset keys: see ai5_engine.run_stage); mode "dust" is the Dust and Donut Remover and
+    mode "planetary" is Planetary Sharpening (both AI5 only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
     These need the Cosmic Clarity 5 licence and models on this computer; without them the
     run raises a RuntimeError that says what is missing.
     """
     mode = str(preset.get("mode", "sharpen")).lower()
     use_gpu = bool(preset.get("gpu", True))
-    ai5 = (mode == "dust"
+    ai5 = (mode in ("dust", "planetary")
            or str(preset.get("ai_version", "AI4") or "AI4").strip().upper() == "AI5"
            or (mode == "darkstar" and bool(preset.get("ai5", False))))
 
@@ -184,6 +184,8 @@ def run_cosmicclarity_on_array(
         stages.append("darkstar")
     elif mode == "dust":
         stages.append("dust")
+    elif mode == "planetary":
+        stages.append("planetary")
     else:
         raise RuntimeError(f"Unknown mode: {mode}")
 
@@ -206,7 +208,7 @@ def run_cosmicclarity_on_array(
     for i, stage in enumerate(stages):
         prog = stage_progress_adapter(i)
 
-        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres"):
+        if ai5 and stage in ("sharpen", "denoise", "dust", "darkstar", "superres", "planetary"):
             # Cosmic Clarity 5: the run path the Cosmic Clarity dialog uses (ai5_engine.run_stage).
             # A mono image goes in as mono, as the models were tested.
             if stage == "darkstar":

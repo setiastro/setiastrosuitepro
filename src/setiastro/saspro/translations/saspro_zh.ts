@@ -19654,6 +19654,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>已在 ADBE 步骤停止；其余图像保持不变。</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>将所选捆绑包在列表中上移。</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>将所选捆绑包在列表中下移。</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53596,6 +53604,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 图像比较用一条可拖动的分隔线对比任意两张已打开的图像——非常适合判断处理带来的变化。</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>每日提示</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>下一条提示</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>显示另一条提示。</translation>
     </message>
   </context>
   <context>
@@ -106567,6 +106587,17 @@ nvidia-smi 显示：{1}
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>缺少 {0} 个文件（共 {1} 个）。</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>关闭此面板。可通过 视图 &gt; 视图面板 重新打开。</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>将此面板浮动为独立窗口，或重新停靠。</translation>
     </message>
   </context>
 </TS>

@@ -19474,6 +19474,14 @@ HF 成分にのみ影響します</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>ADBE ステップで停止しました。残りの画像は変更されていません。</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>選択したバンドルをリストの上へ移動します。</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>選択したバンドルをリストの下へ移動します。</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -53411,6 +53419,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 画像比較では、開いている任意の 2 枚の画像をドラッグできる分割線でワイプ比較できます — 処理による変化の確認に最適です。</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>今日のヒント</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>次のヒント</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>別のヒントを表示します。</translation>
     </message>
   </context>
   <context>
@@ -106381,6 +106401,17 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{1} 個中 {0} 個のファイルがありません。</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>このパネルを閉じます。表示 &gt; ビューパネル でもう一度開けます。</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>このパネルを独立したウィンドウに切り離すか、元に戻してドッキングします。</translation>
     </message>
   </context>
 </TS>
