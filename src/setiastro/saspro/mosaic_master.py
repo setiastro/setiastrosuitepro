@@ -607,12 +607,8 @@ class MosaicPreviewWindow(QDialog):
         self.stretch_toggle.stateChanged.connect(self.update_display)
         layout.addWidget(self.stretch_toggle)
 
-        # 4) Button row (Zoom, Fit, etc.)
+        # 4) Button row
         button_layout = QHBoxLayout()
-
-        zoom_position = button_layout, button_layout.count()
-
-
 
         self.autostretch_button = QPushButton(self.tr("Reapply Stretch"))
         self.autostretch_button.setToolTip(self.tr(
@@ -640,10 +636,9 @@ class MosaicPreviewWindow(QDialog):
         # Finally, display the initial image
         self.display_image(self.image_array)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             actual=lambda: (
                 setattr(self, 'zoom_factor', 1.0),
                 self.display_image(self.image_array),

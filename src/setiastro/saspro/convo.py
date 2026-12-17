@@ -515,9 +515,8 @@ class ConvoDeconvoDialog(QDialog):
         if drag_row is not None:
             left_layout.addLayout(drag_row)     # grip + help: the last row of the controls
 
-        # Zoom & Preview
+        # Preview (the compare toolbar goes in zrow)
         zrow = QHBoxLayout(); zrow.addStretch()
-        zoom_position = zrow, zrow.count()
         preview_layout.addLayout(zrow)
 
         self.scene = QGraphicsScene()
@@ -563,10 +562,9 @@ class ConvoDeconvoDialog(QDialog):
         self._snapshot_reset_defaults()
         self._update_psf_preview()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=self.view.resetTransform,
             zoom_out=self.zoom_out,
             zoom_in=self.zoom_in,

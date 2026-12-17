@@ -405,15 +405,6 @@ class NBtoRGBStars(QWidget):
         # -------- right: preview (zoom/pan like PPP)
         right = QVBoxLayout()
 
-        tools = QHBoxLayout()
-
-
-
-        zoom_position = tools, tools.count()
-        tools.addStretch(1)
-        right.addLayout(tools)
-
-
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
@@ -444,10 +435,9 @@ class NBtoRGBStars(QWidget):
         self.setLayout(root)
         self.setMinimumSize(980, 640)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
             zoom_out=lambda: self._zoom_at(0.8),
             zoom_in=lambda: self._zoom_at(1.25),

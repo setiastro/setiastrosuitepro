@@ -1301,8 +1301,9 @@ class ABEDialog(QDialog):
         right_container = QWidget()
         right = QVBoxLayout(right_container)
         right.setContentsMargins(0, 0, 0, 0)
-        right.addLayout(self._build_toolbar())      # Zoom In / Out / Fit / Autostretch
+        right.addLayout(self._build_toolbar())      # Autostretch
         right.addWidget(self.preview_scroll, 1)     # Preview below the buttons
+        right.addWidget(self.zoom_bar)              # Zoom under the preview, as in every tool
         # How to use the mouse on the preview; the text follows the sample
         # mode (set in _sample_mode_changed).
         self.lbl_preview_hint = QLabel()
@@ -2004,7 +2005,7 @@ class ABEDialog(QDialog):
 
     def _build_toolbar(self):
         """
-        Toolbar row: Zoom In, Zoom Out, Fit, Autostretch.
+        Toolbar row: Autostretch. The zoom bar goes under the preview.
         """
         bar = QHBoxLayout()
         bar.setContentsMargins(0, 0, 0, 0)
@@ -2016,7 +2017,7 @@ class ABEDialog(QDialog):
             fit=self.fit_to_preview, scale=lambda: self._preview_scale,
             native_middle=True,
         )
-        bar.addWidget(self.zoom_bar, 1)
+        bar.addStretch(1)
 
         # Use a plain QToolButton so it is always visible even if the theme icon is missing.
         self.btn_autostr = QToolButton(self)

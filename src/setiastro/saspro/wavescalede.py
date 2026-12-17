@@ -397,11 +397,6 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         main = QVBoxLayout(self)
         main.addWidget(self.scroll)
 
-        zoom_box = QGroupBox(self.tr("Zoom Controls"))
-        zr = QHBoxLayout(zoom_box)
-        zoom_position = zr, zr.count()
-        main.addWidget(zoom_box)
-
         h = QHBoxLayout()
         h.addWidget(self.grp, 3)
         h.addWidget(self.prog_grp, 1)
@@ -466,10 +461,9 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # opens without waiting for it)
         self._update_mask_only()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

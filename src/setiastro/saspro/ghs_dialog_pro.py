@@ -843,12 +843,6 @@ class GhsDialogPro(QDialog):
         self._right_panel = QWidget(self)
         right = QVBoxLayout(self._right_panel)
         right.setContentsMargins(6, 6, 6, 6)
-        zoombar = QHBoxLayout()
-        zoombar.addStretch(1)
-
-
-        zoom_position = zoombar, zoombar.count()
-        right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -954,10 +948,9 @@ class GhsDialogPro(QDialog):
                 getattr(self.doc, 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_zoom(1.0 / ratio()),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

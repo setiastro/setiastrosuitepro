@@ -838,25 +838,13 @@ class BlemishBlasterDialogPro(QDialog):
         left = QVBoxLayout()
         left.setSpacing(10)
 
-        zoom_box = QGroupBox(self.tr("Zoom"))
-        zoom_lay = QVBoxLayout(zoom_box)
-        zoom_lay.setSpacing(6)
-
-        _zoom_btn_row = QHBoxLayout()
-        _zoom_btn_row.addStretch(1)
-        zoom_position = _zoom_btn_row, _zoom_btn_row.count()
-        _zoom_btn_row.addStretch(1)
-        zoom_lay.addLayout(_zoom_btn_row)
-
         # setText here rather than at construction so this block is the single
         # source of truth for the hint wording.
         self.lbl_bracket_help.setText(self._preview_hint())
         soft_text(self.lbl_bracket_help)
         self.lbl_bracket_help.setWordWrap(True)
         self.lbl_bracket_help.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        zoom_lay.addWidget(self.lbl_bracket_help)
-
-        left.addWidget(zoom_box)
+        left.addWidget(self.lbl_bracket_help)
         left.addWidget(ctrls, 0)
 
         # Halo Blaster mode: its controls sit under Controls, shown in that mode
@@ -969,10 +957,9 @@ class BlemishBlasterDialogPro(QDialog):
             self._halo.panel))
         self.finished.connect(lambda _r=0: self._halo.shutdown())
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_zoom(1.0),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

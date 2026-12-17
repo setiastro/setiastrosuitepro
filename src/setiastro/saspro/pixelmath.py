@@ -1442,7 +1442,6 @@ class PixelMathDialogPro(QDialog):
         tb.addWidget(self.btn_preview)
         tb.addWidget(self.btn_autostretch)          # ← NEW
         tb.addSpacing(12)
-        zoom_position = tb, tb.count()
         tb.addStretch(1)
         pv_lay.addLayout(tb)
 
@@ -1554,10 +1553,9 @@ class PixelMathDialogPro(QDialog):
         self.resize(940, 700)
         QTimer.singleShot(0, lambda: self._splitter.setSizes([320, max(620, self.width() - 320)]))
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.preview_view.viewport(),
-            position=zoom_position,
             actual=self._zoom_reset_1_1,
             zoom_out=lambda: self._zoom_by(1 / 1.25),
             zoom_in=lambda: self._zoom_by(1.25),

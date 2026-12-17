@@ -5068,8 +5068,6 @@ class SurveyGradientDialog(QDialog):
             pinch_zoom=self.pane_target.zoom_by,
             native_middle=True,
         )
-        _bar.addWidget(self.zoom_bar)
-        _bar.addSpacing(12)
         _bar.addWidget(self.cmb_stretch)
         _bar.addSpacing(12)
         _bar.addWidget(self.chk_before)
@@ -5100,6 +5098,7 @@ class SurveyGradientDialog(QDialog):
         _tgt.setContentsMargins(0, 0, 0, 0)
         _tgt.addLayout(_bar)
         _tgt.addWidget(self.pane_target, 1)
+        _tgt.addWidget(self.zoom_bar)
         _tgtw = QWidget(); _tgtw.setLayout(_tgt)
 
         def _scale_page(pane):

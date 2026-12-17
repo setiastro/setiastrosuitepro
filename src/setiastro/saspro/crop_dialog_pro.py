@@ -2021,12 +2021,6 @@ class CropDialogPro(QDialog):
         self.view.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
 
-        zoom_row = QHBoxLayout()
-        zoom_row.addStretch(1)
-        zoom_position = zoom_row, zoom_row.count()
-        zoom_row.addStretch(1)
-        main.addLayout(zoom_row)
-
         dim_row = QHBoxLayout()
         dim_row.addStretch(1)
         self.lbl_dims = QLabel(self.tr("Selection: —"))
@@ -2143,10 +2137,9 @@ class CropDialogPro(QDialog):
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
         self._load_guide_settings()                 # after the snapshot
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             zoom_out=lambda: self._zoom_by(1 / 1.25),
             zoom_in=lambda: self._zoom_by(1.25),
             actual=self._zoom_reset_100,

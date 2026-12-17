@@ -1148,17 +1148,6 @@ class SignatureInsertDialogPro(QDialog):
         sg.addWidget(s("bottom_center", self.tr("Bottom Center")), 3, 1)
         sg.addWidget(s("bottom_right", self.tr("Bottom Right")), 3, 2)
 
-        # ---- Zoom ----------------------------------------------------------
-        zoom_grp = QGroupBox(self.tr("Zoom"))
-        self.grp_zoom = zoom_grp
-        zg = QHBoxLayout(zoom_grp)
-
-
-        zg.addWidget(QLabel(self.tr("Zoom (Mouse Wheel):")))
-        zoom_position = zg, zg.count()
-        zg.addStretch(1)
-
-
         # ---- Apply / Clear -------------------------------------------------
         apply_grp = QGroupBox(self.tr("Apply / Clear"))
         self.grp_apply = apply_grp
@@ -1203,7 +1192,6 @@ class SignatureInsertDialogPro(QDialog):
         add_sec("bbox", self.tr("Bounding Box Style"), self.grp_bbox, False)
         add_sec("callout", self.tr("Inset Callout"), self.grp_callout, True)
         add_sec("position", self.tr("Send to Position"), self.grp_position, False)
-        add_sec("zoom", self.tr("Zoom"), self.grp_zoom, False)
         add_sec("apply", self.tr("Apply / Clear"), self.grp_apply, True)
         col.addStretch(1)
         # Grip + help: their own row at the bottom of the controls column
@@ -1257,10 +1245,9 @@ class SignatureInsertDialogPro(QDialog):
             "Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. "
             "Right-click an overlay: snap to a position. Mouse wheel: zoom."))
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=lambda: self.view.set_zoom(1.0),
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,
