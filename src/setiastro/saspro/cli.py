@@ -371,7 +371,8 @@ def _run_cc(argv: list[str]) -> int:
     preset = preset_from_args(spec, args)
 
     try:
-        spec.cli.engine(inp, out, preset, progress_cb=_progress_print)
+        spec.cli.engine(inp, out, preset, progress_cb=_progress_print,
+                        row_order=getattr(args, "row_order", "source"))
         return 0
     except RuntimeError as e:
         msg = str(e)

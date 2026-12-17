@@ -194,8 +194,10 @@ def load_document(path: str):
     return _document_class()(_normalize_image_01(img), meta)
 
 
-def _save_document(doc, path: str, bit_depth: str | None) -> str:
-    """File > Save As's own writer: header choice, WCS merge, integer clipping."""
+def _save_document(doc, path: str, bit_depth: str | None, row_order: str | None = None) -> str:
+    """File > Save As's own writer: header choice, WCS merge, integer clipping.
+    `row_order` "top-down" / "bottom-up" is Save As's FITS row order; None is
+    its "Same as source"."""
     from setiastro.saspro.doc_manager import DocManager, _ALLOWED_DEPTHS, _normalize_ext
     ext = _normalize_ext(os.path.splitext(path)[1].lower().lstrip("."))
     allowed = list(_ALLOWED_DEPTHS.get(ext, []))
@@ -209,7 +211,8 @@ def _save_document(doc, path: str, bit_depth: str | None) -> str:
     dm = _RunContext.doc_manager()
     # save_document returns False for "wrote a lower-depth copy" (8/16-bit),
     # which is not a failure; a failed write raises.
-    dm.save_document(doc, path, bit_depth_override=bit_depth)
+    opts = {"fits_row_order": row_order} if row_order in ("top-down", "bottom-up") else None
+    dm.save_document(doc, path, bit_depth_override=bit_depth, export_opts=opts)
     if not os.path.isfile(path):
         raise IOError(f"could not write {path}")
     return bit_depth
@@ -408,19 +411,20 @@ def _normalise_steps(raw) -> list[tuple[Tool, dict]]:
     return out
 
 
-def _save_mask(mask, path: Path) -> None:
+def _save_mask(mask, path: Path, row_order: str | None = None) -> None:
     """A --save-mask file: the mask as computed, 32-bit float mono, written by
-    the same saver as the output."""
+    the same saver as the output, in the output's row order."""
     import numpy as np
     path.parent.mkdir(parents=True, exist_ok=True)
     m = np.ascontiguousarray(mask, dtype=np.float32)
     doc = _document_class()(m, {"is_mono": True, "bit_depth": "32-bit floating point"})
-    _save_document(doc, str(path), "32-bit floating point")
+    _save_document(doc, str(path), "32-bit floating point", row_order)
 
 
 def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
                   bit_depth: str | None, quiet: bool, extra_dir: Path | None,
-                  seed: int = 0, mask_path: Path | None = None) -> dict:
+                  seed: int = 0, mask_path: Path | None = None,
+                  row_order: str = "source") -> dict:
     import numpy as np
     rec: dict = {"input": str(src), "output": str(dst), "ok": False,
                  "steps": [{"command_id": t.id, "preset": p} for t, p in steps]}
@@ -432,6 +436,14 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
         rec["io_error"] = True
         return rec
     rec["shape"] = list(doc.image.shape)
+    # --row-order, else the input's own order, decided now: a tool that rebuilds
+    # the header can drop the ROWORDER card that records it. The mask and extra
+    # outputs follow the output so they line up with it.
+    if row_order in ("top-down", "bottom-up"):
+        save_ro = row_order
+    else:
+        from setiastro.saspro.doc_manager import document_source_bottom_up
+        save_ro = "bottom-up" if document_source_bottom_up(doc.metadata) else None
     ctx = _RunContext(doc, quiet=quiet, want_masks=mask_path is not None)
     try:
         for tool, preset in steps:
@@ -452,7 +464,7 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
         rec["warnings"] = ctx.warnings
     try:
         dst.parent.mkdir(parents=True, exist_ok=True)
-        rec["bit_depth"] = _save_document(doc, str(dst), bit_depth)
+        rec["bit_depth"] = _save_document(doc, str(dst), bit_depth, save_ro)
     except Exception as e:
         rec["error"] = f"could not write {dst}: {e}"
         rec["io_error"] = True
@@ -461,7 +473,7 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
         try:
             if not ctx.masks:
                 raise RuntimeError("the tool returned no mask")
-            _save_mask(ctx.masks[-1], mask_path)
+            _save_mask(ctx.masks[-1], mask_path, save_ro)
             ctx.masks = None
             rec["mask_output"] = str(mask_path)
         except Exception as e:
@@ -483,7 +495,7 @@ def _process_file(src: Path, dst: Path, steps: list[tuple[Tool, dict]],
                     break
             safe = "".join(c if (c.isalnum() or c in "-_") else "_" for c in name).strip("_") or f"extra{i}"
             xp = (extra_dir or dst.parent) / f"{dst.stem}_{safe}{dst.suffix}"
-            _save_document(xd, str(xp), bit_depth)
+            _save_document(xd, str(xp), bit_depth, save_ro)
             extras.append(str(xp))
         except Exception as e:
             print(f"[process] could not write an extra output: {e}", file=sys.stderr)
@@ -512,6 +524,9 @@ def _common_options(ap: argparse.ArgumentParser, with_preset: bool = True, mask:
     io.add_argument("--bit-depth", choices=list(BIT_DEPTHS), metavar="DEPTH",
                     help="Output sample format: 8, 16, 32u or 32f. Default: 32f wherever "
                          "the format holds it (FITS, XISF, TIFF); 8 for PNG and JPEG.")
+    from setiastro.saspro.ops.tool_cli import ROW_ORDERS, ROW_ORDER_HELP
+    io.add_argument("--row-order", choices=list(ROW_ORDERS), default="source", metavar="ORDER",
+                    help=ROW_ORDER_HELP + " The mask and extra outputs follow the output.")
     if mask:
         io.add_argument("--save-mask", nargs="?", const="", default=None, metavar="PATH",
                         help=f"Also write {mask}, from the same run, as a 32-bit float mono "
@@ -690,7 +705,8 @@ def _run_jobs(args, steps: list[tuple[Tool, dict]]) -> int:
             print(f"=> {path.name}", file=sys.stderr, flush=True)
         with contextlib.redirect_stdout(chatter):
             rec = _process_file(path, out, steps, bit_depth, quiet, None, seed=args.seed,
-                                mask_path=mask_path)
+                                mask_path=mask_path,
+                                row_order=getattr(args, "row_order", "source"))
         results.append(rec)
         if rec["ok"]:
             if not quiet:

@@ -1397,6 +1397,22 @@ def header_loaded_bottom_up(hdr) -> bool:
         return False
 
 
+def fits_row_order_for_save(row_order, *, source_bottom_up: bool, is_fits: bool, header=None):
+    """(write FITS rows bottom-up?, header to save) for the command line's
+    --row-order choice (source, top-down or bottom-up; ops/tool_cli.ROW_ORDERS),
+    decided as DocManager.save_document decides it for Save As. An explicit
+    top-down also says so in the header when it has no ROWORDER card."""
+    ro = str(row_order or "source").strip().lower()
+    if ro in ("top-down", "bottom-up"):
+        bottom_up = bool(is_fits) and ro == "bottom-up"
+    else:
+        bottom_up = bool(is_fits) and bool(source_bottom_up)
+    if is_fits and ro == "top-down" and isinstance(header, fits.Header) and "ROWORDER" not in header:
+        header = header.copy()
+        header["ROWORDER"] = ("TOP-DOWN", "Order of the rows in image array")
+    return bottom_up, header
+
+
 def _apply_roworder_flip(image, header):
     """
     SASpro works internally top-down (row 0 = top of frame). FITS tagged

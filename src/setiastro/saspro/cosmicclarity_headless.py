@@ -5,7 +5,8 @@ import sys
 import numpy as np
 from typing import Callable, Optional
 from pathlib import Path
-from setiastro.saspro.legacy.image_manager import load_image, save_image
+from setiastro.saspro.legacy.image_manager import (
+    load_image, save_image, header_loaded_bottom_up, fits_row_order_for_save)
 
 from setiastro.saspro.cosmicclarity_engines.sharpen_engine import sharpen_rgb01
 from setiastro.saspro.cosmicclarity_engines.denoise_engine import denoise_rgb01
@@ -142,6 +143,7 @@ def run_cosmicclarity_on_array(
     preset: dict,
     *,
     progress_cb: ProgressCB = None,
+    extras: Optional[dict] = None,
 ) -> np.ndarray:
     """
     In-process Cosmic Clarity runner using the SAME preset keys your dialog produces.
@@ -151,6 +153,10 @@ def run_cosmicclarity_on_array(
     mode "planetary" is Planetary Sharpening (both AI5 only); a Dark Star preset asks for AI5 with "ai5": True, as Remove Stars' presets do.
     These need the Cosmic Clarity 5 licence and models on this computer; without them the
     run raises a RuntimeError that says what is missing.
+
+    Dark Star with "show_extracted_stars": True: pass a dict as `extras` and the stars-only image
+    comes back in extras["stars_only"] (mono stays mono), made the way Remove Stars makes it for
+    the preset's "darkstar_mode" (unscreen or additive). The return value stays the starless image.
     """
     mode = str(preset.get("mode", "sharpen")).lower()
     use_gpu = bool(preset.get("gpu", True))
@@ -224,6 +230,12 @@ def run_cosmicclarity_on_array(
                 stage, out[..., 0] if was_mono else out, preset, use_gpu=use_gpu,
                 progress=_prog5, cancelled=lambda _stop=stop5: _stop[0])
             res5 = np.asarray(res5, dtype=np.float32)
+            if stage == "darkstar" and extras is not None and bool(preset.get("show_extracted_stars", False)):
+                # The stars-only image as Remove Stars makes it: Dark Star's own math for the mode.
+                from setiastro.saspro.cosmicclarity_engines.darkstar_engine import _compute_stars_only
+                src5 = np.asarray(out[..., 0] if was_mono else out, dtype=np.float32)
+                extras["stars_only"] = _compute_stars_only(
+                    src5.reshape(res5.shape), res5, str(preset.get("darkstar_mode", "unscreen")))
             out = np.repeat(res5[..., None], 3, axis=2) if res5.ndim == 2 else res5
 
         elif stage == "sharpen":
@@ -319,10 +331,17 @@ def run_cosmicclarity_on_array(
                 status_cb=lambda _msg: None,
             )
             out = starless
+            if extras is not None and _stars_only is not None:
+                extras["stars_only"] = _stars_only
 
     out = np.asarray(out, dtype=np.float32)
     out = np.clip(out, 0.0, 1.0)
     out = _back_to_mono_if_needed(out, was_mono)
+    if extras is not None and extras.get("stars_only") is not None:
+        st = np.clip(np.asarray(extras["stars_only"], dtype=np.float32), 0.0, 1.0)
+        if st.ndim == 3 and (st.shape[2] == 1 or was_mono):
+            st = np.ascontiguousarray(st[..., 0])
+        extras["stars_only"] = st
     return out
 
 
@@ -368,13 +387,18 @@ def run_cosmicclarity_on_file(
     preset: dict,
     *,
     progress_cb: ProgressCB = None,
+    row_order: str = "source",
 ) -> None:
+    """`row_order`: the FITS output's row order, "source" (the input's own, as
+    Save As's "Same as source"), "top-down" or "bottom-up"."""
     img, hdr, bd, mono = load_image(input_path)
     if img is None:
         raise RuntimeError(f"Failed to load: {input_path}")
+    src_bottom_up = header_loaded_bottom_up(hdr)
 
+    extras: dict = {}
     try:
-        out = run_cosmicclarity_on_array(img, preset, progress_cb=progress_cb)
+        out = run_cosmicclarity_on_array(img, preset, progress_cb=progress_cb, extras=extras)
     except _SkipSaveSignal as e:
         print(f"[Satellite] {e} Output not written.", flush=True)
         return
@@ -390,6 +414,9 @@ def run_cosmicclarity_on_file(
     # Super Resolution: the header's WCS and pixel cards describe the old pixels.
     hdr = _header_after_super_res(hdr, np.asarray(img).shape, np.asarray(out).shape)
 
+    bottom_up, hdr = fits_row_order_for_save(
+        row_order, source_bottom_up=src_bottom_up, is_fits=(fmt == "fits"), header=hdr)
+
     save_image(
         out,
         output_path,
@@ -397,4 +424,22 @@ def run_cosmicclarity_on_file(
         bit_depth=bit_depth,
         original_header=hdr,
         is_mono=out_mono,
+        fits_bottom_up=bottom_up,
     )
+
+    # Dark Star with --show-extracted-stars: the stars-only image goes beside the output, named as
+    # Remove Stars names its stars document ("<output name>_stars"), same format and bit depth.
+    stars = extras.get("stars_only")
+    if stars is not None:
+        op = Path(output_path)
+        stars_path = str(op.with_name(op.stem + "_stars" + op.suffix))
+        save_image(
+            stars,
+            stars_path,
+            fmt,
+            bit_depth=bit_depth,
+            original_header=hdr,
+            is_mono=mono or (stars.ndim == 2),
+            fits_bottom_up=bottom_up,
+        )
+        print(f"[Dark Star] Stars-only image written to: {stars_path}", flush=True)

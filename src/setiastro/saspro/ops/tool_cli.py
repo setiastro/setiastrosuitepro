@@ -13,6 +13,20 @@ from typing import Any, Iterable
 
 from setiastro.saspro.ops.tool_registry import Param, ToolSpec
 
+# --row-order, on every command that writes an image (process, pipeline, cc, solve).
+# "source" is Save As's "Same as source"; legacy/image_manager.fits_row_order_for_save
+# turns the choice into the save.
+ROW_ORDERS = ("source", "top-down", "bottom-up")
+ROW_ORDER_HELP = ("FITS row order: source (the input's own: a bottom-up FITS, such as Siril's, "
+                  "stays bottom-up), top-down or bottom-up. Other formats are always top-down. "
+                  "Default: source.")
+
+
+def row_order_param(**kw) -> Param:
+    """The --row-order option for a ToolSpec's command line (not part of any preset)."""
+    return Param("row_order", "choice", "source", ROW_ORDER_HELP, choices=list(ROW_ORDERS),
+                 in_preset=False, **kw)
+
 
 def dest_of(p: Param) -> str:
     """The argparse attribute an option lands in."""

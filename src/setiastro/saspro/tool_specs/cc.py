@@ -11,20 +11,22 @@ from __future__ import annotations
 from dataclasses import replace
 
 from setiastro.saspro.ops.tool_registry import CliSpec, Param, ToolSpec, register
+from setiastro.saspro.ops.tool_cli import row_order_param
 
 # Present in every preset, even for a sub-command that has no option for them.
 _BASE = {"chunk_size": 256, "overlap": 64, "temp_stretch": False, "target_median": 0.25}
 
 
-def _engine(inp, out, preset, progress_cb=None):
+def _engine(inp, out, preset, progress_cb=None, row_order="source"):
     # Imported here, never at module level: `cc --help` must not load torch.
     from setiastro.saspro.cosmicclarity_headless import run_cosmicclarity_on_file
-    return run_cosmicclarity_on_file(inp, out, preset, progress_cb=progress_cb)
+    return run_cosmicclarity_on_file(inp, out, preset, progress_cb=progress_cb, row_order=row_order)
 
 
 _IO = [
     Param("input", "str", None, "Input image path", short="-i", required=True, in_preset=False),
     Param("output", "str", None, "Output image path", short="-o", required=True, in_preset=False),
+    row_order_param(),
     Param("gpu", "bool", True, "Enable GPU if available", negatable=True),
 ]
 _CHUNK = [
@@ -169,13 +171,17 @@ _satellite = _cmd("satellite", "Satellite trail removal", [
 _darkstar = _cmd("darkstar", "DarkStar star removal", [
     Param("chunk_size", "int", 512, "DarkStar chunk size."),
     Param("overlap_frac", "float", 0.125, "DarkStar chunk overlap fraction."),
-    Param("darkstar_mode", "choice", "unscreen", "DarkStar extraction mode.",
+    Param("darkstar_mode", "choice", "unscreen",
+          "How the stars-only image is made (see --show-extracted-stars); the starless image is the "
+          "same either way. unscreen: stars = (original - starless) / (1 - starless), to put back with "
+          "a screen blend. additive: stars = original - starless, to put back by adding.",
           choices=["unscreen", "additive"], flag="--star-removal-mode", dest="darkstar_mode"),
     Param("processing_path", "choice", "hybrid_luma_color", "DarkStar processing path.",
           choices=["mono_per_channel", "hybrid_luma_color", "color_only"],
           flag="--processing-path", dest="darkstar_processing_path"),
     Param("show_extracted_stars", "bool", False,
-          "Also produce/preserve the extracted-stars result when supported.", negatable=True),
+          "Also save the stars-only image, beside the output as <output name>_stars (same format).",
+          negatable=True),
     Param("edge_padding", "int", 64,
           "Reflect-padding applied before DarkStar to reduce edge artifacts."),
     Param("compatibility_mode", "bool", False, "Enable DarkStar GPU compatibility mode.",
