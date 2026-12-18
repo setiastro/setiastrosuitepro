@@ -59,7 +59,7 @@ Pick <b>Source A</b> and <b>Source B</b> &rarr; choose a <b>Mode</b> &rarr; drag
 <p>A and B <b>must have the same width and height</b>. If they don't match, the preview area says so and Apply refuses with a warning. Channel count may differ: a mono B blended into an RGB A uses the same mono value in all three channels of A. The other way round, a mono A blended with an RGB B uses A's value in each of B's channels, so the result is colour and <b>A becomes an RGB image</b> (Undo restores the mono original).</p>
 
 <h2>2. Blend mode &amp; opacity</h2>
-<p>Nine blend modes are available in the <b>Mode</b> dropdown. The <b>Opacity</b> slider (0&ndash;100%) controls how strongly the mode's result replaces A. The exact mapping differs by mode:</p>
+<p>Ten blend modes are available in the <b>Mode</b> dropdown. The <b>Opacity</b> slider (0&ndash;100%) controls how strongly the mode's result replaces A. The exact mapping differs by mode:</p>
 <table>
   <tr><th>Mode</th><th>What it does</th><th>Opacity meaning</th></tr>
   <tr><td><b>Average</b></td><td>Equal-weight mix of A and B.</td><td><i>Ignored.</i> Always 50/50.</td></tr>
@@ -69,6 +69,7 @@ Pick <b>Source A</b> and <b>Source B</b> &rarr; choose a <b>Mode</b> &rarr; drag
   <tr><td><b>Multiply</b></td><td>A &times; B &mdash; always darkens.</td><td>Fades toward A.</td></tr>
   <tr><td><b>Divide</b></td><td>A &divide; (B&nbsp;+&nbsp;&epsilon;), clipped &mdash; often used for flat-fielding style corrections.</td><td>Fades toward A.</td></tr>
   <tr><td><b>Screen</b></td><td>Standard screen compositing &mdash; always brightens.</td><td>Fades toward A.</td></tr>
+  <tr><td><b>Star Screen</b></td><td>Screen with B (the stars) first brightened or dimmed by the <b>Star brightness</b> slider, which appears when this mode is picked. It works like the midtones slider reversed: 0.5 is plain Screen, right brightens the stars, left dims them. Black stays black and white stays white, so A's background is not lifted and clipped cores stay white.</td><td>Fades toward A.</td></tr>
   <tr><td><b>Overlay</b></td><td>Combines multiply (shadows) and screen (highlights) at A's midpoint &mdash; classical contrast-enhancing blend.</td><td>Fades toward A.</td></tr>
   <tr><td><b>Difference</b></td><td>Absolute difference <code>|A &minus; B|</code> &mdash; useful for change-detection or aligning subs.</td><td>Fades toward A.</td></tr>
 </table>
@@ -115,7 +116,7 @@ Zoom range is 5% to 1600%.
 <p>and <b>Blend</b> uses &alpha; as the direct interpolation parameter between A and B themselves:</p>
 <div class="matheq">R = A\,(1-\alpha) + B\,\alpha</div>
 
-<h3>7.2 The seven arithmetic modes</h3>
+<h3>7.2 The eight arithmetic modes</h3>
 <p>Each produces the <code>f(A,&nbsp;B)</code> used in the mix formula above. All operate per-channel in float32 with inputs clipped to <code>[0,&nbsp;1]</code>. When one image is mono and the other RGB, the mono image's single value enters the formula for each of the three channels, so the output has three channels.</p>
 
 <p><b>Add</b> and <b>Subtract</b> &mdash; linear combination, clipped:</p>
@@ -130,6 +131,9 @@ Zoom range is 5% to 1600%.
 
 <p><b>Screen</b> &mdash; classical screen compositing (complement of multiplicative darkening):</p>
 <div class="matheq">f(A,B) = 1 - (1 - A)(1 - B)</div>
+
+<p><b>Star Screen</b> &mdash; Screen with B through a midtones transfer set by Star brightness <code>b</code> (0.5 = plain Screen):</p>
+<div class="matheq">f(A,B) = 1 - (1 - A)(1 - M(B)),\qquad M(x) = \dfrac{(m-1)\,x}{(2m-1)\,x - m},\quad m = 1 - b</div>
 
 <p><b>Difference</b> &mdash; absolute per-pixel residual:</p>
 <div class="matheq">f(A,B) = |A - B|</div>

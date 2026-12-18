@@ -10,7 +10,7 @@ from PyQt6.QtGui import QImage, QPixmap, QWheelEvent
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QScrollArea, QSizePolicy,
-    QComboBox, QSlider, QMessageBox, QFileDialog, QFormLayout
+    QComboBox, QSlider, QMessageBox, QFileDialog, QFormLayout, QWidget
 )
 
 # I/O (use your legacy functions)
@@ -22,6 +22,9 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.view_drop import install_combo_view_drop
+from setiastro.saspro.layers import star_screen, STAR_BRIGHTNESS_DEFAULT
+from setiastro.saspro.widgets.star_brightness import (
+    StarBrightnessSlider, star_brightness_label, star_brightness_tip)
 
 try:
     import cv2
@@ -276,11 +279,14 @@ def _resize_mask_nearest(m: np.ndarray, h: int, w: int) -> np.ndarray:
 
 
 def _blend_add_stars(starless: np.ndarray, stars_only: np.ndarray, mode: str, r: float,
-                     m: np.ndarray | None) -> np.ndarray:
-    """Starless + stars-only (RGB, [0,1], same shape) by Screen or Add at
-    ratio r; where the (H,W) mask m is given, only it gets the stars."""
+                     m: np.ndarray | None, b: float = STAR_BRIGHTNESS_DEFAULT) -> np.ndarray:
+    """Starless + stars-only (RGB, [0,1], same shape) by Screen, Star Screen
+    (Star brightness b, layers.star_screen) or Add at ratio r; where the (H,W)
+    mask m is given, only it gets the stars."""
     if mode == "Screen":
         base = starless + stars_only - (starless * stars_only)
+    elif mode == "Star Screen":
+        base = star_screen(starless, stars_only, b)
     else:
         base = starless + stars_only
 
@@ -330,7 +336,8 @@ def _proxy_rgb(img: np.ndarray, w: int, h: int) -> np.ndarray:
     return img[yi][:, xi]
 
 
-def _add_stars_preview_job(starless, stars_only, ps, pt, w, h, scale, mode, r, mask):
+def _add_stars_preview_job(starless, stars_only, ps, pt, w, h, scale, mode, r, mask,
+                           b=STAR_BRIGHTNESS_DEFAULT):
     """The preview: the Apply blend on proxies at the displayed size (w, h),
     i.e. full size x scale (full size when scale >= 1, then scaled up as
     before). Returns the proxies (for reuse), the blend and the QImage."""
@@ -344,7 +351,7 @@ def _add_stars_preview_job(starless, stars_only, ps, pt, w, h, scale, mode, r, m
             m = cv2.resize(np.ascontiguousarray(mask), (w, h), interpolation=cv2.INTER_AREA)
         else:
             m = _resize_mask_nearest(mask, h, w)
-    out = _blend_add_stars(ps, pt, mode, r, m)
+    out = _blend_add_stars(ps, pt, mode, r, m, b)
     u8 = (np.clip(out, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
     q = QImage(u8.data, w, h, u8.strides[0], QImage.Format.Format_RGB888).copy()
     if scale > 1.0:
@@ -354,13 +361,13 @@ def _add_stars_preview_job(starless, stars_only, ps, pt, w, h, scale, mode, r, m
             "w": w, "h": h, "scale": scale, "out": out, "qimg": q}
 
 
-def _add_stars_full_job(starless, stars_only, mode, r, mask):
+def _add_stars_full_job(starless, stars_only, mode, r, mask, b=STAR_BRIGHTNESS_DEFAULT):
     """Apply's full-resolution blend (the old preview math, off the GUI thread)."""
     m = None
     if mask is not None:
         h, w = starless.shape[:2]
         m = _resize_mask_nearest(mask, h, w)
-    return {"result": _blend_add_stars(starless, stars_only, mode, r, m)}
+    return {"result": _blend_add_stars(starless, stars_only, mode, r, m, b)}
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -413,6 +420,10 @@ class AddStarsDialog(QDialog):
     def _k(self, key: str) -> str:
         return f"{self._persist_prefix}/{key}"
 
+    def _sync_star_row(self, *_):
+        """Star brightness shows only while Star Screen is the blend type."""
+        self.star_row.setVisible(self.cmb_blend.currentText() == "Star Screen")
+
     def _reset_to_factory(self):
         """Blend type and ratio back to their defaults (saved on change, as
         any edit is). Not while Apply computes."""
@@ -452,7 +463,7 @@ class AddStarsDialog(QDialog):
 
         # Blend type
         grid.addWidget(QLabel(self.tr("Blend Type:")), 0, 0)
-        self.cmb_blend = QComboBox(); self.cmb_blend.addItems(["Screen", "Add"])
+        self.cmb_blend = QComboBox(); self.cmb_blend.addItems(["Screen", "Star Screen", "Add"])
         self.cmb_blend.currentIndexChanged.connect(self.update_preview)
         grid.addWidget(self.cmb_blend, 0, 1)
 
@@ -471,6 +482,9 @@ class AddStarsDialog(QDialog):
         tip = self.tr("How the stars combine with the background. Screen keeps bright stars from "
                       "clipping and reverses Remove Stars' unscreen mode; Add is a straight sum and "
                       "reverses its additive mode.")
+        tip += "\n\n" + self.tr("Star Screen is Screen with a Star brightness slider: it brightens "
+                                "or dims the stars before they go back, without lifting the "
+                                "background or greying the star cores.")
         self.cmb_blend.setToolTip(tip); grid.itemAtPosition(0, 0).widget().setToolTip(tip)
         tip = self.tr("The starless background. Apply writes the result into this image (into the "
                       "active image if it came from a file). Its active mask, if any, limits where "
@@ -520,6 +534,20 @@ class AddStarsDialog(QDialog):
         row.addWidget(self.slider_ratio)
         layout.addLayout(row)
 
+        # Star Screen: Star brightness (the midtones slider reversed), shown for that mode only
+        self.star_row = QWidget()
+        srow = QHBoxLayout(self.star_row)
+        srow.setContentsMargins(0, 0, 0, 0)
+        lbl_star = QLabel(star_brightness_label() + ":")
+        lbl_star.setToolTip(star_brightness_tip())
+        self.slider_star = StarBrightnessSlider()
+        self.slider_star.valueChanged.connect(self.update_preview)
+        srow.addWidget(lbl_star)
+        srow.addWidget(self.slider_star, 1)
+        layout.addWidget(self.star_row)
+        self.cmb_blend.currentIndexChanged.connect(self._sync_star_row)
+        self._sync_star_row()
+
         # Buttons
         brow = QHBoxLayout()
         brow.addStretch(1)
@@ -558,6 +586,7 @@ class AddStarsDialog(QDialog):
 
         self.cmb_blend.currentIndexChanged.connect(lambda *_: _save())
         self.slider_ratio.valueChanged.connect(lambda *_: _save())
+        self.slider_star.valueChanged.connect(lambda *_: _save())
         self.cmb_starless.currentIndexChanged.connect(lambda *_: _save())
         self.cmb_stars.currentIndexChanged.connect(lambda *_: _save())
 
@@ -748,7 +777,8 @@ class AddStarsDialog(QDialog):
             return None
 
         mode, r, m = self._blend_inputs()
-        return _add_stars_full_job(self.starless, self.stars_only, mode, r, m)["result"]
+        return _add_stars_full_job(self.starless, self.stars_only, mode, r, m,
+                                   self.slider_star.value())["result"]
 
     # Preview ------------------------------------------------------------------
     def update_preview(self):
@@ -787,7 +817,7 @@ class AddStarsDialog(QDialog):
         thr = _AddStarsJob(_add_stars_preview_job, dict(
             starless=self.starless, stars_only=self.stars_only,
             ps=self._proxy_for(self.starless, w, h), pt=self._proxy_for(self.stars_only, w, h),
-            w=w, h=h, scale=scale, mode=mode, r=r, mask=m))
+            w=w, h=h, scale=scale, mode=mode, r=r, mask=m, b=self.slider_star.value()))
         thr.ready.connect(self._on_preview_ready)
         thr.finished.connect(self._on_preview_finished)
         self._pv_thread = thr
@@ -930,7 +960,8 @@ class AddStarsDialog(QDialog):
 
         mode, r, m = self._blend_inputs()
         thr = _AddStarsJob(_add_stars_full_job, dict(
-            starless=self.starless, stars_only=self.stars_only, mode=mode, r=r, mask=m))
+            starless=self.starless, stars_only=self.stars_only, mode=mode, r=r, mask=m,
+            b=self.slider_star.value()))
         self._apply_target = target_doc
         thr.ready.connect(self._on_apply_ready)
         self._apply_thread = thr
@@ -984,6 +1015,7 @@ class AddStarsDialog(QDialog):
 
             s.setValue(self._k("blend_type"), str(self.cmb_blend.currentText()))
             s.setValue(self._k("ratio"), int(self.slider_ratio.value()))
+            s.setValue(self._k("star_brightness"), float(self.slider_star.value()))
 
             # Save selections as document LABELS (stable), not doc pointers. The
             # "Select View" / "Load from File" entries save as "" (their labels
@@ -1036,6 +1068,16 @@ class AddStarsDialog(QDialog):
             self.slider_ratio.blockSignals(True)
             self.slider_ratio.setValue(max(0, min(100, r)))
             self.slider_ratio.blockSignals(False)
+
+            # Star Screen's Star brightness
+            try:
+                sb = float(s.value(self._k("star_brightness"), STAR_BRIGHTNESS_DEFAULT))
+            except (TypeError, ValueError):
+                sb = STAR_BRIGHTNESS_DEFAULT
+            self.slider_star.blockSignals(True)
+            self.slider_star.setValue(sb)
+            self.slider_star.blockSignals(False)
+            self._sync_star_row()
 
             # selections by document label ("" or an old "Select View" /
             # "Load from File" finds no document and stays on Select View)

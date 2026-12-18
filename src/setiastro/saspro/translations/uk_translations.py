@@ -27520,3 +27520,253 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': 'Перемістити вибраний набір вище в списку.',
+        'Move the selected bundle down the list.': 'Перемістити вибраний набір нижче в списку.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': 'Порада дня',
+        'Next tip': 'Наступна порада',
+        'Show another tip.': 'Показати іншу пораду.',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'Закрити цю панель. Знову відкрити її можна через Вигляд > Панелі видів.',
+        'Float this panel in its own window, or dock it again.': 'Відкріпити цю панель в окреме вікно або знову закріпити її.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Яскравість зірок',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Наскільки яскравими повертаються зірки. 0.5 повертає їх як є; праворуч — яскравіше, ліворуч — тьмяніше. Працює як повзунок півтонів навпаки: зсув цього повзунка праворуч дорівнює зсуву півтонів ліворуч. Чорне лишається чорним, а біле — білим, тож фон не піднімається, а обрізані ядра зірок лишаються білими; зменшення непрозорості так не вміє.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen — це Screen з повзунком яскравості зірок: він робить зірки яскравішими або тьмянішими перед поверненням, не піднімаючи фон і не роблячи ядра зірок сірими.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen для повернення зірок, з яскравістю зірок замість непрозорості: працює як повзунок півтонів навпаки, тож праворуч зірки яскравіші, ліворуч — тьмяніші. Чорне в шарі нічого не змінює, а біле лишається білим, тож фон не піднімається, а обрізані ядра лишаються білими.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = крива півтонів при m = 1 − b,  b = яскравість зірок',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': "Зображення з'явиться тут, коли почнеться вирішення.",
+        'Watch it solve': 'Дивитися вирішення',
+        'N': 'Пн',
+        'E': 'Сх',
+        'Waiting for a solve': 'Очікування вирішення',
+        'Getting ready…': 'Підготовка…',
+        'Solved': 'Вирішено',
+        'Checking every catalogue star in the field…': 'Перевірка кожної зорі каталогу в полі…',
+        'Retrying blind: the header position and scale are set aside': 'Повтор наосліп: положення і масштаб із заголовка не використовуються',
+        'Solving with {0}': 'Вирішення за допомогою {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} працює як окрема програма, тому можна показати лише її повідомлення про стан.',
+        'Blind search: finding stars': 'Сліпий пошук: пошук зір',
+        'Finding stars': 'Пошук зір',
+        'Blind search: looking up star patterns': 'Сліпий пошук: пошук зоряних візерунків в індексі',
+        'Stopped': 'Зупинено',
+        'Not solved': 'Не вирішено',
+        'The solve was stopped.': 'Вирішення було зупинено.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Центр RA {0}, Dec {1} · {2}″/px · поле {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'Знайдено {0} з {1} зір каталогу: {2} у межах 3 px, {3} у межах 8 px, {4} не знайдено',
+        'Stars found': 'Знайдені зорі',
+        'Star patterns': 'Зоряні візерунки',
+        'Catalogue stars': 'Зорі каталогу',
+        'Matched': 'Зіставлені',
+        'Within 3 px': 'У межах 3 px',
+        'Within 8 px': 'У межах 8 px',
+        'Not found': 'Не знайдені',
+        'RA/Dec grid': 'Сітка RA/Dec',
+        'Working on a {0}×{0} binned copy': 'Робота з копією з бінінгом {0}×{0}',
+        '{0} stars found': 'Знайдено зір: {0}',
+        'Could not check the catalogue stars: {0}': 'Не вдалося перевірити зорі каталогу: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'Шар індексу {0} з {1}, для полів шириною {2}: {3} зоряних візерунків цього зображення проти {4} в індексі',
+        'Field found': 'Поле знайдено',
+        'Blind search: checking candidate fields': 'Сліпий пошук: перевірка полів-кандидатів',
+        'Matching the catalogue': 'Зіставлення з каталогом',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Кандидат {0} з {1}: RA {2}, Dec {3}, {4}″/px, дзеркально — збігаються {5} з {6} зір',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Кандидат {0} з {1}: RA {2}, Dec {3}, {4}″/px — збігаються {5} з {6} зір',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'Уточнення положення, знайденого наосліп: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Пошук навколо RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Точка пошуку {0} з {1}, {2}″/px, дзеркально: зір каталогу — {3}',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Точка пошуку {0} з {1}, {2}″/px: зір каталогу — {3}',
+        'Refining the fit': 'Уточнення підгонки',
+        '{0} stars paired with the catalogue': 'Зір, зіставлених із каталогом: {0}',
+        'Fitting the solution to {0} star pairs': "Підгонка розв'язку за парами зір: {0}",
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Дивитися вирішення',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'Відкриває поруч вікно, де вирішення показано по ходу роботи:\nзнайдені зорі, зоряні візерунки, які шукаються в індексі, кожне\nполе-кандидат, перевірене за каталогом, а наприкінці — координатна сітка\nз кожною перевіреною зорею каталогу.\n\nВікно лише показує вирішення; результат однаковий в обох випадках.\nКожен крок на мить затримується на екрані, тому вирішення\nз переглядом триває на кілька секунд довше.\n\nРежими «Активне вікно» і «Файл».',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Ніч {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'Усі ночі (ансамбль відбору) — запустіть апроксимацію для оптимізації',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": 'Для «Усі ночі» потрібні період планети й опорний час транзиту, щоб знайти транзит кожної ночі. Знайдіть тут планету або введіть «Період» і «Опорний Tc» в «Апріорні дані».',
+        'All nights — fit together ({0} nights)': 'Усі ночі — спільна апроксимація (ночей: {0})',
+        'All nights, folded': 'Усі ночі, згорнуті',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': '«Усі ночі, згорнуті»: кожну ніч поділено на її власні дрейфи й вирівняно за її власним часом середини транзиту, зі спільною моделлю. Або одна ніч: її крива блиску, Tc і O–C зі спільною формою транзиту.',
+        'Ephemeris from these nights alone ({0} transits):': 'Ефемериди лише з цих ночей (транзитів: {0}):',
+        'Epoch': 'Епоха',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'Спільно апроксимувати всі ночі, що охоплюють прогнозований транзит. Натисніть ще раз під час роботи, щоб скасувати.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Згортка: кількість точок {0}; залишковий RMS {1:.2f} ppt/точку',
+        'Folder for the AAVSO reports (one per night)': 'Папка для звітів AAVSO (по одному на ніч)',
+        "Hours from each night's predicted mid-transit": 'Години від прогнозованої середини транзиту кожної ночі',
+        "Hours since each night's first frame": 'Години від першого кадру кожної ночі',
+        'Next transits ({0}):': 'Наступні транзити ({0}):',
+        'Night': 'Ніч',
+        'Night {0}': 'Ніч {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Ночей, що охоплюють прогнозований транзит: {0} з {1}.',
+        'Not in the fit:': 'Не увійшли в апроксимацію:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'Лише одна епоха транзиту: ефемериди лише з цих ночей отримати неможливо.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'Прогнозований транзит охоплює лише одна ніч: форму і Tc визначено лише з неї.',
+        'O–C new': 'O–C нов.',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C нов.  = {0:+.2f} хв   (відносно ефемерид, апроксимованих за цими ночами; їхній прогноз ± {1:.2f} хв)',
+        'O–C ref': 'O–C опор',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C опор: відносно опорних ефемерид («Апріорні дані»). O–C нов.: відносно ефемерид нижче. RMS у ppt на точку.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (епоха {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Квадратичні коефіцієнти для цієї зірки та фільтра з\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, Luminance, ExoPlanet-BB і z-short: усереднено за\nвідгуком фільтра × камери зі смуг Sloan і J таблиць Claret.',
+        'Reference ephemeris + these nights:': 'Опорні ефемериди + ці ночі:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Спільна форма, семплована разом із Tc і дрейфами кожної ночі (MCMC — параметрів: {0}, блукачі × кроки: {1} × {2}, прийняття {3:.2f}):',
+        'Show:': 'Показати:',
+        'Systematics': 'Систематика',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'Фільтр, через який знято кадри, визначений за ключовим словом заголовка FILTER. Він вибирає смугу для потемніння до краю й записується у звіт AAVSO.\nClear, Luminance, ExoPlanet-BB і z-short не мають стандартної смуги: їхнє потемніння до краю обчислюється для фільтра на вашому типі камери. Luminance передається до AAVSO як CV.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'Ніч для апроксимації. Пошук планети перемикає на ніч, що охоплює її прогнозований транзит, якщо ви не вибрали ніч самі.\n«Усі ночі» спільно апроксимує всі ночі, що охоплюють прогнозований транзит: одна спільна форма транзиту, власні час середини транзиту й дрейфи кожної ночі та нові ефемериди з цих моментів.',
+        'Wrote {0} reports:\n{1}': 'Записано звіти ({0}):\n{1}',
+        'all nights': 'усі ночі',
+        'no predicted transit in this night': 'цієї ночі немає прогнозованого транзиту',
+        'one night': 'одна ніч',
+        'reference + these nights': 'опорні ефемериди + ці ночі',
+        'these nights': 'ці ночі',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': 'Спільно апроксимовано ночей: {0}. Одна форма транзиту; кожна ніч зберігає власні Tc, дрейфи й похибки.',
+        '{0} nights, each on its own mid-transit': 'Ночей: {0}, кожна за своєю серединою транзиту',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — апроксимація транзиту SASpro за всіма ночами ({1}, середина експозиції)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — апроксимація транзиту SASpro за всіма ночами, {1} ({2}, середина експозиції)',
+        '{0} — one night': '{0} — одна ніч',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — згортка ночей ({1}), кожна за своєю серединою транзиту',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red більше 2: розкид моментів більший за їхні похибки — похибки збільшено відповідно. Перевірте апроксимацію кожної ночі, або ж моменти транзитів планети змінюються.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ Час JD_UTC відносно ефемерид BJD_TDB: O–C і ефемериди можуть відхилятися до 9.5 хв.',
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'інші ночі',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': "Кожна плитка огляду, яку завантажує SASpro, зберігається на цьому комп'ютері.\nЦіль, яку ви вже завантажували, потім збирається з цих плиток за будь-якого\nкадрування, без завантаження і навіть без мережі.\n\nНе більше 1 ГБ; першими видаляються плитки, які найдовше не використовувалися.",
+        'Clear': 'Очистити',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'Видаляє збережені плитки оглядів. Їх буде завантажено знову, коли\nвони знадобляться під час наступного завантаження.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Збережені плитки оглядів: {0} МБ (плиток: {1})',
+        'Saved survey tiles: none yet': 'Збережені плитки оглядів: поки немає',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Різкість планет',
+        'preparing the image': 'підготовка зображення',
+        'correcting star shapes': 'виправлення форми зірок',
+        'sharpening stars and detail': 'підвищення різкості зірок і деталей',
+        'removing noise': 'видалення шуму',
+        'joining the tiles': 'зшивання плиток',
+        'blending the result': 'змішування результату',
+        "restoring the image's levels": 'відновлення рівнів зображення',
+        'checking diffraction spikes': 'перевірка дифракційних променів',
+        'keeping star colors': 'збереження кольору зірок',
+        'keeping star light': 'збереження світла зірок',
+        'removing banding': 'видалення смуг',
+        'checking star shapes': 'перевірка форми зірок',
+        'enlarging the image': 'збільшення зображення',
+        'rebuilding fine detail': 'відновлення дрібних деталей',
+        'adding grain': 'додавання зерна',
+        'looking for dust': 'пошук пилу',
+        'correcting the image': 'виправлення зображення',
+        'measuring the blur': 'вимірювання розмиття',
+        'sharpening the surface': 'підвищення різкості поверхні',
+        'finishing': 'завершення',
+        '{0}, pass {1} of {2}': '{0}, прохід {1} з {2}',
+        '{0}, part {1} of {2}': '{0}, частина {1} з {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Сила (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'Авто (вимірюється за зображенням)',
+        'Blur size:': 'Розмір розмиття:',
+        'Blur width (px):': 'Ширина розмиття (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – різкість для планет',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'Для стеків Сонця, Місяця та планет. Застосовуйте до складеного зображення, до вейвлетів чи будь-якого іншого підвищення різкості. Зображення не розтягується.',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'Скільки розмиття прибрати. «Авто» вимірює його за зображенням. Задайте вручну, якщо «Авто» робить замало або забагато: більший розмір дає більше різкості, але ніколи не прибирає більше розмиття, ніж є в зображенні.',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'Яка частка результату використовується: 1 = весь, 0.5 = посередині між зображенням і результатом.',
+        'Planetary Sharpening': 'Різкість для планет',
+        'Planetary Sharpening (AI5)': 'Різкість для планет (AI5)',
+        'Set by hand': 'Вручну',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': '«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x), Dark Star (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями), «Видалення пилу та бубликів» або «Різкість для планет» (обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'Ширина розмиття, яке треба прибрати, у пікселях (повна ширина на половині висоти точки, розмитої так само, як це зображення).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: вимірюється за зображенням. px: ширина розмиття, задана нижче.',
+        'Amount (0-1):': 'Сила (0-1):',
+        'Blur Width (px):': 'Ширина розмиття (px):',
+        'Blur Size:': 'Розмір розмиття:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x), dust (видалення пилу та бубликів) або planetary (різкість для планет; обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'видалення зірок, прохід яскравості',
+        'preparing the image': 'підготовка зображення',
+        '{0}, channel {1} of {2}': '{0}, канал {1} з {2}',
+        "matching the sky's grain": 'підбір зерна неба',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'завантаження моделей',
+        'removing stars, color pass': 'видалення зірок, кольоровий прохід',
+        'joining the tiles': 'зшивання плиток',
+        'cleaning up spike leftovers': 'очищення залишків променів',
+        'finishing': 'завершення',
+        'removing stars': 'видалення зірок',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

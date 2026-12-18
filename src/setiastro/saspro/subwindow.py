@@ -3312,6 +3312,7 @@ class ImageSubWindow(QWidget):
             "autostretch_sigma": float(getattr(self, "autostretch_sigma", 3.0)),
             "autostretch_profile": str(getattr(self, "autostretch_profile", "normal")),
             "autostretch_linked": bool(getattr(self, "_autostretch_linked", False)),
+            "autostretch_no_black_clip": bool(getattr(self, "_no_black_clip", False)),
             "source_view_id": id(self),   # ← ADD THIS
         }
         # The window size too, so a duplicate opens the same size as its

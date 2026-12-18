@@ -75,6 +75,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
 <a href="#s6">6. Solver preference</a><br>
 <a href="#s7">7. The four-pass fallback chain</a><br>
 <a href="#s8">8. Active View mode</a><br>
+<a href="#s8_1">8.1 Watch it solve</a><br>
 <a href="#s9">9. File mode</a><br>
 <a href="#s10">10. Batch mode</a><br>
 <a href="#s11">11. Apply to View Bundle</a><br>
@@ -207,6 +208,18 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
   <li>Fit RMS and matched star count (Gaia solver only &mdash; ASTAP and Astrometry.net don't report residuals).</li>
   <li>A <b>seed-grade</b> warning, in amber, if the solve came back as a quad-index placement rather than a refined fit (&sect;15.7). Such a solution carries no RMS at all, so without this line it would look like an ordinary solve.</li>
 </ul>
+
+<h3 id="s8_1">8.1 Watch it solve</h3>
+<p>Tick <b>Watch it solve</b>, next to <b>Show a match map after solving</b>, and each Active View or File solve opens a second window beside the dialog. It shows the in-house Gaia solver at work on an auto-stretched copy of your image:</p>
+<ul>
+  <li><b>Stars found</b>: the detected stars appear as blue circles, brightest first.</li>
+  <li><b>Star patterns</b>: on a blind solve, the four-star patterns being looked up in the quad index (&sect;15) are drawn as yellow outlines. The caption names the index layer and the band of field widths it covers.</li>
+  <li><b>Candidate fields</b>: each placement the index suggests draws the Gaia catalogue stars where it says they belong, as pink crosses. A wrong candidate scatters them over empty sky; the right one lands them on your stars and they turn green.</li>
+  <li><b>Search positions</b>: on a seeded solve, the catalogue overlay moves as each position around the header coordinates is tried (&sect;14.14). Then the stars paired with the catalogue are circled in green and the fit is refined.</li>
+  <li><b>Solved</b>: an RA/Dec grid with labels, a north/east compass, and the centre, pixel scale and field size. Every catalogue star in the field is then checked against the image: green within 3&nbsp;px, amber within 8&nbsp;px, red not found.</li>
+</ul>
+<p>The window only shows the solve; the solution is the same with it on or off. Each step stays on screen for a moment so you can see it (about 15 seconds at most per solve), so a watched solve takes a few seconds longer. Closing the window during a solve lets the solve finish at full speed. The window stays open after the Plate Solver closes, and the next solve reuses it.</p>
+<p>ASTAP and Astrometry.net run as separate programs, so with those the window shows your image and their status lines only. Batch mode has no watch window.</p>
 
 <h2 id="s9">9. File mode</h2>
 <p>Click <b>Browse&hellip;</b> to pick a file, then <b>Start</b>. SASpro loads the image via its shared image-I/O layer (<code>legacy.load_image</code>), extracts whatever header exists as the seed, runs the fallback chain, merges the WCS, and asks where to save a plate-solved FITS copy. The original file is never modified. On successful save, the solve-summary popup appears as in Active View mode.</p>

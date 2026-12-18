@@ -455,14 +455,28 @@ your WCS. It does not depend on a reprojection service.</p>
 non-CDS host wherever one exists. A failed route is treated by <i>kind</i>: an
 HTTP 404 retires that one path, because a mirror may carry one band and not
 another; a connection timeout retires the whole <b>host</b>, because every
-further route on it would time out too. A TCP pre-flight settles an unreachable
-host in a couple of seconds rather than waiting out the operating system's
-connect timeout.</p>
+further route on it would time out too. A quick pre-flight check settles an
+unreachable host in a few seconds rather than waiting out the operating system's
+connect timeout. It also completes the secure handshake, because a server can
+accept the connection and then stall: in December 2026 one CDS server did exactly
+that, and each fetch that reached it waited about 20 seconds before moving on.</p>
 
 <p>A fetched reference is <b>cached for the session</b>, keyed on the survey, the
 work resolution and your image's pointing and scale. Changing degree, samples,
 patch size, exclusion, protect k or strength and re-running therefore costs no
 download at all &mdash; those are exactly the knobs worth re-running.</p>
+
+<p>The survey tiles themselves are also <b>saved on this computer</b>, in a
+<code>survey_cache</code> folder in SASpro's app data. Before contacting any
+server, SRGC checks whether every tile the field needs is already saved; if so,
+the reference is built from disk with no download, and it works offline. Because
+tiles cover fixed patches of sky, this serves any framing of a target you have
+fetched before, not only the same image. A field that is partly saved downloads
+only the missing tiles. The <b>Saved survey tiles</b> line under the survey note
+shows how much is kept, and <b>Clear</b> deletes it. The folder is capped at
+1&nbsp;GB, and the least recently used tiles are removed first. Survey releases
+do not change, so saved tiles never expire. A cutout from the hips2fits service
+is not saved, because it is cut to one exact frame.</p>
 
 <h3>3.3 One set of sample points, for both models</h3>
 <p>This is the difference between a reference-based correction that works and one

@@ -613,11 +613,46 @@ class ViewMixin:
             block = QSignalBlocker(self.act_autostretch)
             self.act_autostretch.setChecked(bool(on))
 
+    def _sync_display_stretch_actions(self, view):
+        """Show the view's own Hard / No Black Clip / Continuous choices.
+
+        Each view keeps its own, so the Display-Stretch menu has to follow the
+        active view; otherwise a tick left over from the last view has to be
+        toggled twice to reach this one. With no image view, the menu shows
+        the defaults a newly opened view starts with.
+        """
+        from PyQt6.QtCore import QSignalBlocker
+
+        if view is not None and hasattr(view, "autostretch_profile"):
+            hard = getattr(view, "autostretch_profile", "normal") == "hard"
+            no_clip = bool(getattr(view, "_no_black_clip", False))
+            continuous = bool(getattr(view, "_autostretch_continuous", True))
+        else:
+            hard = False
+            no_clip = self.settings.value("display/no_black_clip", False, type=bool)
+            continuous = self.settings.value("display/autostretch_continuous", True, type=bool)
+        for name, on in (("act_hardstretch", hard),
+                         ("act_no_black_clip", no_clip),
+                         ("act_autostretch_continuous", continuous)):
+            act = getattr(self, name, None)
+            if act is not None:
+                with QSignalBlocker(act):
+                    act.setChecked(bool(on))
+
+    def _active_stretch_value(self, attr: str, key: str, default: float) -> float:
+        """The active view's target or sigma, else the default for new views."""
+        sw = self.mdi.activeSubWindow()
+        view = sw.widget() if sw else None
+        try:
+            return float(getattr(view, attr))
+        except Exception:
+            return float(self.settings.value(key, default, type=float))
+
     def _edit_display_target(self):
         """Open dialog to edit display stretch target median."""
         from PyQt6.QtWidgets import QInputDialog
         
-        cur = float(self.settings.value("display/target", 0.30, type=float))
+        cur = self._active_stretch_value("autostretch_target", "display/target", 0.30)
         val, ok = QInputDialog.getDouble(
             self, self.tr("Target Median"), self.tr("Target (0.01 - 0.90):"), cur, 0.01, 0.90, 3
         )
@@ -639,7 +674,7 @@ class ViewMixin:
         """Open dialog to edit display stretch sigma."""
         from PyQt6.QtWidgets import QInputDialog
         
-        cur = float(self.settings.value("display/sigma", 5.0, type=float))
+        cur = self._active_stretch_value("autostretch_sigma", "display/sigma", 5.0)
         val, ok = QInputDialog.getDouble(
             self, self.tr("Sigma"), self.tr("Sigma (0.5 - 20.0):"), cur, 0.5, 20.0, 2
         )

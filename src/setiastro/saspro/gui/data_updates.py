@@ -173,6 +173,29 @@ def start_check(on_done) -> _Relay:
     return relay
 
 
+def start_ai5_check(on_done) -> _Relay:
+    """The Cosmic Clarity AI5 check alone, for the startup check: calls
+    on_done(item or None) on the GUI thread, the item as check() lists it. On a
+    computer without a licence it asks no server. Keep the returned relay
+    referenced until then."""
+    relay = _Relay()
+    relay.done.connect(on_done, Qt.ConnectionType.QueuedConnection)
+
+    def _run():
+        try:
+            it = _check_ai5()
+        except Exception as e:
+            print(f"[updates] ai5 check failed: {type(e).__name__}: {e}")
+            it = None
+        try:
+            relay.done.emit(it)
+        except RuntimeError:
+            pass                                    # SASpro closed meanwhile
+
+    threading.Thread(target=_run, name="saspro-ai5-update-check", daemon=True).start()
+    return relay
+
+
 # ------------------------------------------------------------------ the words
 def _size_text(n_bytes: float) -> str:
     mb = n_bytes / 1048576.0

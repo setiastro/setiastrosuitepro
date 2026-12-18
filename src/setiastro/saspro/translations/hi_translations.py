@@ -27145,3 +27145,247 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': 'चयनित बंडल को सूची में ऊपर ले जाएँ।',
+        'Move the selected bundle down the list.': 'चयनित बंडल को सूची में नीचे ले जाएँ।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': 'आज का सुझाव',
+        'Next tip': 'अगला सुझाव',
+        'Show another tip.': 'दूसरा सुझाव दिखाएँ।',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'यह पैनल बंद करें। दृश्य > पैनल देखें से इसे फिर से खोलें।',
+        'Float this panel in its own window, or dock it again.': 'इस पैनल को अपनी अलग विंडो में अलग करें, या फिर से डॉक करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'तारों की चमक',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'तारे कितनी चमक के साथ वापस आते हैं। 0.5 उन्हें जैसे हैं वैसे वापस रखता है; दाईं ओर उन्हें चमकीला करता है, बाईं ओर मंद। यह उलटे मिडटोन स्लाइडर की तरह काम करता है: इसे दाईं ओर ले जाना मिडटोन को बाईं ओर ले जाने जैसा है। काला काला रहता है और सफ़ेद सफ़ेद, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए तारों के केंद्र सफ़ेद रहते हैं, जो अपारदर्शिता घटाने से नहीं हो पाता।',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen, तारों की चमक के स्लाइडर वाला Screen है: यह तारों को वापस रखने से पहले उन्हें चमकीला या मंद करता है, पृष्ठभूमि उठाए बिना और तारों के केंद्रों को धूसर किए बिना।',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'तारे वापस रखने के लिए Screen, जिसमें अपारदर्शिता की जगह तारों की चमक है: यह उलटे मिडटोन स्लाइडर की तरह काम करता है, इसलिए दाईं ओर तारों को चमकीला करता है और बाईं ओर मंद। लेयर में काला कुछ नहीं बदलता और सफ़ेद सफ़ेद रहता है, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए केंद्र सफ़ेद रहते हैं।',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'सॉल्व शुरू होने पर आपकी इमेज यहाँ दिखेगी।',
+        'Watch it solve': 'सॉल्व होते हुए देखें',
+        'N': 'उत्तर',
+        'E': 'पूर्व',
+        'Waiting for a solve': 'सॉल्व की प्रतीक्षा',
+        'Getting ready…': 'तैयारी हो रही है…',
+        'Solved': 'सॉल्व हुआ',
+        'Checking every catalogue star in the field…': 'फ़ील्ड का हर कैटलॉग तारा जाँचा जा रहा है…',
+        'Retrying blind: the header position and scale are set aside': 'ब्लाइंड दोबारा कोशिश: हेडर की स्थिति और स्केल अलग रखे गए हैं',
+        'Solving with {0}': '{0} से सॉल्व हो रहा है',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} अलग प्रोग्राम के रूप में चलता है, इसलिए केवल उसके स्टेटस संदेश दिखाए जा सकते हैं।',
+        'Blind search: finding stars': 'ब्लाइंड खोज: तारे ढूँढे जा रहे हैं',
+        'Finding stars': 'तारे ढूँढे जा रहे हैं',
+        'Blind search: looking up star patterns': 'ब्लाइंड खोज: तारों के पैटर्न इंडेक्स में खोजे जा रहे हैं',
+        'Stopped': 'रोका गया',
+        'Not solved': 'सॉल्व नहीं हुआ',
+        'The solve was stopped.': 'सॉल्व रोक दिया गया।',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'केंद्र RA {0}, Dec {1} · {2}″/px · फ़ील्ड {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{1} में से {0} कैटलॉग तारे मिले: {2} 3 px के भीतर, {3} 8 px के भीतर, {4} नहीं मिले',
+        'Stars found': 'मिले तारे',
+        'Star patterns': 'तारों के पैटर्न',
+        'Catalogue stars': 'कैटलॉग तारे',
+        'Matched': 'मिलान हुआ',
+        'Within 3 px': '3 px के भीतर',
+        'Within 8 px': '8 px के भीतर',
+        'Not found': 'नहीं मिले',
+        'RA/Dec grid': 'RA/Dec ग्रिड',
+        'Working on a {0}×{0} binned copy': '{0}×{0} बिन की गई कॉपी पर काम हो रहा है',
+        '{0} stars found': '{0} तारे मिले',
+        'Could not check the catalogue stars: {0}': 'कैटलॉग तारे जाँचे नहीं जा सके: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'इंडेक्स लेयर {1} में से {0}, {2} चौड़े फ़ील्ड के लिए: इस इमेज के {3} तारा पैटर्न बनाम इंडेक्स में {4}',
+        'Field found': 'फ़ील्ड मिल गया',
+        'Blind search: checking candidate fields': 'ब्लाइंड खोज: संभावित फ़ील्ड जाँचे जा रहे हैं',
+        'Matching the catalogue': 'कैटलॉग से मिलान हो रहा है',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px, मिरर — {6} में से {5} तारे मेल खाते हैं',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px — {6} में से {5} तारे मेल खाते हैं',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'ब्लाइंड स्थिति को परिष्कृत किया जा रहा है: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'RA {0}, Dec {1} के आसपास खोज, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'खोज स्थिति {1} में से {0}, {2}″/px, मिरर: {3} कैटलॉग तारे',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'खोज स्थिति {1} में से {0}, {2}″/px: {3} कैटलॉग तारे',
+        'Refining the fit': 'फ़िट परिष्कृत किया जा रहा है',
+        '{0} stars paired with the catalogue': '{0} तारे कैटलॉग से जोड़े गए',
+        'Fitting the solution to {0} star pairs': 'समाधान को {0} तारा जोड़ों पर फ़िट किया जा रहा है',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'सॉल्व होते हुए देखें',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'इसके बगल में एक विंडो खोलता है जो सॉल्व को होते हुए दिखाती है:\nमिले तारे, इंडेक्स में खोजे जा रहे तारों के पैटर्न, कैटलॉग से जाँचा\nगया हर संभावित फ़ील्ड, और अंत में निर्देशांक ग्रिड के साथ जाँचा गया\nहर कैटलॉग तारा।\n\nयह केवल सॉल्व दिखाता है; परिणाम दोनों तरह एक जैसा रहता है। हर चरण\nस्क्रीन पर एक पल रुकता है, इसलिए देखते हुए सॉल्व करने में कुछ\nसेकंड ज़्यादा लगते हैं।\n\nसक्रिय दृश्य और फ़ाइल मोड।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'रात {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'सभी रातें (स्क्रीनिंग एन्सेम्बल) — अनुकूलित करने के लिए फ़िट चलाएँ',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '"सभी रातें" को हर रात का ट्रांज़िट ढूँढने के लिए ग्रह का आवर्तकाल और एक संदर्भ ट्रांज़िट समय चाहिए। यहाँ ग्रह खोजें, या प्रायर में आवर्तकाल और Tc संदर्भ दर्ज करें।',
+        'All nights — fit together ({0} nights)': 'सभी रातें — एक साथ फ़िट ({0} रातें)',
+        'All nights, folded': 'सभी रातें, फ़ोल्ड की गईं',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'सभी रातें, फ़ोल्ड की गईं: हर रात उसके अपने ड्रिफ़्ट से भाग देकर और उसके अपने मध्य-ट्रांज़िट समय पर संरेखित, साझा मॉडल के साथ। या एक रात: साझा आकार के अंतर्गत उसका प्रकाश वक्र, Tc और O–C।',
+        'Ephemeris from these nights alone ({0} transits):': 'केवल इन रातों से एफ़ेमेरिस ({0} ट्रांज़िट):',
+        'Epoch': 'Epoch',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करें। चलते समय रद्द करने के लिए फिर से क्लिक करें।',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'फ़ोल्ड: {0} बिंदु; अवशिष्ट RMS {1:.2f} ppt/बिंदु',
+        'Folder for the AAVSO reports (one per night)': 'AAVSO रिपोर्टों के लिए फ़ोल्डर (प्रति रात एक)',
+        "Hours from each night's predicted mid-transit": 'हर रात के अनुमानित मध्य-ट्रांज़िट से घंटे',
+        "Hours since each night's first frame": 'हर रात के पहले फ़्रेम से घंटे',
+        'Next transits ({0}):': 'अगले ट्रांज़िट ({0}):',
+        'Night': 'रात',
+        'Night {0}': 'रात {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'अनुमानित ट्रांज़िट को कवर करने वाली रातें: {1} में से {0}।',
+        'Not in the fit:': 'फ़िट में शामिल नहीं:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'केवल एक ट्रांज़िट epoch: सिर्फ़ इन रातों से कोई एफ़ेमेरिस नहीं निकलता।',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'केवल एक रात अनुमानित ट्रांज़िट को कवर करती है: आकार और Tc केवल उसी से आते हैं।',
+        'O–C new': 'O–C नया',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C नया   = {0:+.2f} मिनट   (इन रातों पर फ़िट किए गए एफ़ेमेरिस के सापेक्ष; उसका अनुमान ± {1:.2f} मिनट)',
+        'O–C ref': 'O–C संद.',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C संद.: संदर्भ एफ़ेमेरिस (प्रायर) के सापेक्ष। O–C नया: नीचे दिए एफ़ेमेरिस के सापेक्ष। RMS प्रति बिंदु ppt में।',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'इस तारे और फ़िल्टर के लिए द्विघात गुणांक, स्रोत\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75)।\nClear, luminance, ExoPlanet-BB और z-short: Claret के Sloan और J बैंड से\nफ़िल्टर × कैमरा प्रतिक्रिया पर औसत।',
+        'Reference ephemeris + these nights:': 'संदर्भ एफ़ेमेरिस + ये रातें:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'साझा आकार, जिसे हर रात के Tc और ड्रिफ़्ट के साथ मिलकर सैंपल किया गया (MCMC: {0} पैरामीटर, {1} walkers × {2} चरण, स्वीकृति {3:.2f}):',
+        'Show:': 'दिखाएँ:',
+        'Systematics': 'सिस्टमैटिक्स',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'वह फ़िल्टर जिससे फ़्रेम लिए गए, FILTER हेडर कीवर्ड से अनुमानित। यह limb-darkening बैंड चुनता है और AAVSO रिपोर्ट में लिखा जाता है।\nClear, luminance, ExoPlanet-BB और z-short का कोई मानक बैंड नहीं है: उनका limb darkening आपके प्रकार के कैमरे पर उस फ़िल्टर के लिए निकाला जाता है। Luminance AAVSO को CV के रूप में जाता है।',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'फ़िट करने की रात। ग्रह खोजने पर उस रात पर स्विच हो जाता है जिसमें उसका अनुमानित ट्रांज़िट आता है, जब तक आपने स्वयं कोई रात न चुनी हो।\n"सभी रातें" अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करता है: एक साझा ट्रांज़िट आकार, हर रात का अपना मध्य-ट्रांज़िट समय और ड्रिफ़्ट, और उन समयों से एक नया एफ़ेमेरिस।',
+        'Wrote {0} reports:\n{1}': '{0} रिपोर्ट लिखी गईं:\n{1}',
+        'no predicted transit in this night': 'इस रात में कोई अनुमानित ट्रांज़िट नहीं',
+        'reference + these nights': 'संदर्भ + ये रातें',
+        'these nights': 'ये रातें',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} रातें एक साथ फ़िट की गईं: एक ट्रांज़िट आकार; हर रात अपना Tc, अपने ड्रिफ़्ट और अपनी त्रुटियाँ रखती है।',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — SASpro सभी रातों का ट्रांज़िट फ़िट ({1}, मध्य-एक्सपोज़र)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — SASpro सभी रातों का ट्रांज़िट फ़िट, {1} ({2}, मध्य-एक्सपोज़र)',
+        '{0} — one night': '{0} — एक रात',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} रातें फ़ोल्ड की गईं, हर रात अपने मध्य-ट्रांज़िट पर',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red 2 से अधिक: समय अपनी त्रुटियों से अधिक बिखरे हैं — मेल बैठाने के लिए त्रुटियाँ बढ़ा दी गई हैं। हर रात का फ़िट जाँचें, या फिर ग्रह की टाइमिंग में भिन्नता है।',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ BJD_TDB एफ़ेमेरिस के सापेक्ष JD_UTC समय: O–C और एफ़ेमेरिस 9.5 मिनट तक गलत हो सकते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'SASpro जो भी सर्वे टाइल डाउनलोड करता है, वह इसी कंप्यूटर पर रखी जाती है।\nजो लक्ष्य आप पहले ला चुके हैं, वह फिर किसी भी फ़्रेमिंग में इन्हीं टाइलों से\nबनता है, बिना डाउनलोड के, ऑफ़लाइन भी।\n\nअधिकतम 1 GB; सबसे लंबे समय से इस्तेमाल न हुई टाइलें पहले हटाई जाती हैं।',
+        'Clear': 'साफ़ करें',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'सहेजी गई सर्वे टाइलें हटाता है। अगली बार किसी फ़ेच को उनकी ज़रूरत होने पर\nवे फिर से डाउनलोड होंगी।',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'सहेजी गई सर्वे टाइलें: {0} MB ({1} टाइलें)',
+        'Saved survey tiles: none yet': 'सहेजी गई सर्वे टाइलें: अभी कोई नहीं',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'प्लैनेटरी शार्पनिंग',
+        'preparing the image': 'इमेज तैयार की जा रही है',
+        'correcting star shapes': 'तारों का आकार सुधारा जा रहा है',
+        'sharpening stars and detail': 'तारे और विवरण शार्प किए जा रहे हैं',
+        'removing noise': 'नॉइज़ हटाया जा रहा है',
+        'joining the tiles': 'टाइलें जोड़ी जा रही हैं',
+        'blending the result': 'परिणाम मिलाया जा रहा है',
+        "restoring the image's levels": 'इमेज के लेवल वापस लाए जा रहे हैं',
+        'checking diffraction spikes': 'डिफ़्रैक्शन स्पाइक जाँचे जा रहे हैं',
+        'keeping star colors': 'तारों के रंग बचाए जा रहे हैं',
+        'keeping star light': 'तारों की रोशनी बचाई जा रही है',
+        'removing banding': 'बैंडिंग हटाई जा रही है',
+        'checking star shapes': 'तारों का आकार जाँचा जा रहा है',
+        'enlarging the image': 'इमेज बड़ी की जा रही है',
+        'rebuilding fine detail': 'बारीक विवरण फिर से बनाया जा रहा है',
+        'adding grain': 'ग्रेन जोड़ा जा रहा है',
+        'looking for dust': 'धूल खोजी जा रही है',
+        'correcting the image': 'इमेज सुधारी जा रही है',
+        'measuring the blur': 'धुंधलापन मापा जा रहा है',
+        'sharpening the surface': 'सतह शार्प की जा रही है',
+        'finishing': 'पूरा किया जा रहा है',
+        '{0}, pass {1} of {2}': '{0}, पास {1} / {2}',
+        '{0}, part {1} of {2}': '{0}, भाग {1} / {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'मात्रा (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'ऑटो (इमेज से मापा गया)',
+        'Blur size:': 'ब्लर का आकार:',
+        'Blur width (px):': 'ब्लर की चौड़ाई (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – प्लैनेटरी शार्पनिंग',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'सूर्य, चंद्रमा और ग्रहों के स्टैक के लिए। इसे स्टैक की गई इमेज पर, वेवलेट या किसी भी अन्य शार्पनिंग से पहले चलाएँ। इमेज स्ट्रेच नहीं की जाती।',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'कितना ब्लर हटाना है। ऑटो इसे इमेज से मापता है। अगर ऑटो बहुत कम या बहुत ज़्यादा करे तो हाथ से सेट करें: बड़ा आकार ज़्यादा शार्प करता है, लेकिन इमेज में जितना ब्लर है उससे ज़्यादा कभी नहीं हटाता।',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'परिणाम का कितना हिस्सा इस्तेमाल होता है: 1 = पूरा, 0.5 = इमेज और परिणाम के ठीक बीच।',
+        'Planetary Sharpening': 'प्लैनेटरी शार्पनिंग',
+        'Planetary Sharpening (AI5)': 'प्लैनेटरी शार्पनिंग (AI5)',
+        'Set by hand': 'हाथ से सेट करें',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध), धूल और डोनट रिमूवर, या प्लैनेटरी शार्पनिंग (ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: इमेज से मापा गया। px: नीचे सेट की गई ब्लर की चौड़ाई।',
+        'Amount (0-1):': 'मात्रा (0-1):',
+        'Blur Width (px):': 'ब्लर की चौड़ाई (px):',
+        'Blur Size:': 'ब्लर का आकार:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), dust (धूल और डोनट रिमूवर) या planetary (प्लैनेटरी शार्पनिंग; ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'तारे हटाए जा रहे हैं, ल्यूमिनेंस पास',
+        'preparing the image': 'इमेज तैयार की जा रही है',
+        '{0}, channel {1} of {2}': '{0}, चैनल {1} / {2}',
+        "matching the sky's grain": 'आकाश के ग्रेन से मिलाया जा रहा है',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'मॉडल लोड किए जा रहे हैं',
+        'removing stars, color pass': 'तारे हटाए जा रहे हैं, कलर पास',
+        'joining the tiles': 'टाइलें जोड़ी जा रही हैं',
+        'cleaning up spike leftovers': 'स्पाइक के बचे हिस्से साफ़ किए जा रहे हैं',
+        'finishing': 'पूरा किया जा रहा है',
+        'removing stars': 'तारे हटाए जा रहे हैं',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

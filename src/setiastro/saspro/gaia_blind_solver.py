@@ -40,6 +40,8 @@ from setiastro.saspro.quad_core import (
     make_quads, quad_codes, mirror_codes, log_odds,
 )
 from setiastro.saspro.gaia_quad_index import BIN_TOL
+# "Watch it solve": display-only stage hooks, inert unless a window watches.
+from setiastro.saspro import plate_solve_live as _live
 
 ARCSEC = 206264.806247
 LOG_ODDS_ACCEPT = math.log(1e9)        # astrometry.net's default odds-to-solve
@@ -266,6 +268,17 @@ def solve_blind_core(det_xy: np.ndarray,
         tol = _candidate_tolerance(ab, sigma_px)
         mcode, midx = mirror_codes(code, idx)
 
+        if _live.active():
+            # A spread of the quads being hashed, as (k, 4, 2) A, B, C, D.
+            _sel = np.unique(np.linspace(0, len(idx) - 1,
+                                         min(len(idx), 60)).astype(np.int64))
+            _q = layer.q_lo_arcmin / 0.70              # as _layer_label
+            _live.emit("quads", quads=pts[idx[_sel]],
+                       fields=f"{_fmt_ang(2.5 * _q)}–{_fmt_ang(8.0 * _q)}",
+                       li=li, n_layers=len(layers), n_quads=int(len(code)),
+                       n_index=int(layer.n_quads))
+            _live.pause(0.6)
+
         say(f"Blind: {_layer_label(layer)} [{li}/{len(layers)}] — hashing "
             f"{len(code)} quads × 2 parities against "
             f"{int(layer.n_quads):,} index quads "
@@ -371,6 +384,21 @@ def solve_blind_core(det_xy: np.ndarray,
             # came back with only a sliver of the field can clear the
             # threshold on a handful of coincidences. Require real matches too.
             best_lo = max(best_lo, lo_)
+            if _live.active():
+                _ok = bool(lo_ > LOG_ODDS_ACCEPT and nm >= min_match)
+                _cxy = proj[inb]
+                try:
+                    _cm = np.asarray(cmag, np.float64)[inb]
+                    if len(_cm) == len(_cxy):
+                        _cxy = _cxy[np.argsort(_cm, kind="stable")]
+                except Exception:
+                    pass
+                _live.emit("candidate", cat_xy=_cxy[:500], vi=vi, n_ver=n_ver,
+                           ra=float(c["ra"]), dec=float(c["dec"]),
+                           scale=float(c["scale"]), flipped=bool(c["flipped"]),
+                           n_match=int(nm), n_stars=int(n), log_odds=float(lo_),
+                           need=float(LOG_ODDS_ACCEPT), ok=_ok)
+                _live.pause(1.0 if _ok else 0.12)
             if lo_ > LOG_ODDS_ACCEPT and nm >= min_match:
                 roll = math.degrees(math.atan2(c["m"].imag, c["m"].real)) % 360.0
                 say(f"Blind: SOLVED on {_layer_label(layer)} — "
@@ -529,6 +557,10 @@ def blind_seed(image: np.ndarray,
     h, w = gray.shape[:2]
     say(f"Blind: detecting stars in the {w}×{h} frame…")
     det = detect_stars_by_brightness(gray, max_stars=120)
+    if _live.active():
+        _live.emit("stars", xy=det[:, :2], flux=np.array(det[:, 2]),
+                   n=int(len(det)), blind=True)
+        _live.pause(0.8)
     if len(det) < 8:
         say(f"Blind: only {len(det)} stars detected — too few to form quads")
         return False, f"blind solve: only {len(det)} stars detected"

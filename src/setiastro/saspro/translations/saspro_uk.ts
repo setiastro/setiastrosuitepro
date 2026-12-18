@@ -1628,6 +1628,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Виберіть, куди піде результат: відкрите зображення без зірок у цьому списку або клацніть вікно зображення, яке має його отримати, потім натисніть «Застосувати».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen — це Screen з повзунком яскравості зірок: він робить зірки яскравішими або тьмянішими перед поверненням, не піднімаючи фон і не роблячи ядра зірок сірими.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -15045,6 +15049,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – видалення пилу та бубликів</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Сила (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Авто (вимірюється за зображенням)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Розмір розмиття:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Ширина розмиття (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – різкість для планет</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Для стеків Сонця, Місяця та планет. Застосовуйте до складеного зображення, до вейвлетів чи будь-якого іншого підвищення різкості. Зображення не розтягується.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Скільки розмиття прибрати. «Авто» вимірює його за зображенням. Задайте вручну, якщо «Авто» робить замало або забагато: більший розмір дає більше різкості, але ніколи не прибирає більше розмиття, ніж є в зображенні.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Яка частка результату використовується: 1 = весь, 0.5 = посередині між зображенням і результатом.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Різкість для планет</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Різкість для планет (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Вручну</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x), Dark Star (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями), «Видалення пилу та бубликів» або «Різкість для планет» (обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Ширина розмиття, яке треба прибрати, у пікселях (повна ширина на половині висоти точки, розмитої так само, як це зображення).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -20919,6 +20975,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Зупинено на кроці ADBE; решта зображень лишилася без змін.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Перемістити вибраний набір вище в списку.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Перемістити вибраний набір нижче в списку.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -25841,6 +25905,32 @@ Active View and File modes.</source>
     <message>
       <source>Show a match map after solving</source>
       <translation>Показати карту збігів після вирішення</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Дивитися вирішення</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>Відкриває поруч вікно, де вирішення показано по ходу роботи:
+знайдені зорі, зоряні візерунки, які шукаються в індексі, кожне
+поле-кандидат, перевірене за каталогом, а наприкінці — координатна сітка
+з кожною перевіреною зорею каталогу.
+
+Вікно лише показує вирішення; результат однаковий в обох випадках.
+Кожен крок на мить затримується на екрані, тому вирішення
+з переглядом триває на кілька секунд довше.
+
+Режими «Активне вікно» і «Файл».</translation>
     </message>
   </context>
   <context>
@@ -50119,6 +50209,102 @@ RGGB / BGGR / GRBG / GBRG: примусово цей шаблон, щоб кож
       <source>Dust and donut removal</source>
       <translation>Видалення пилу та бубликів</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Різкість планет</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>підготовка зображення</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>виправлення форми зірок</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>підвищення різкості зірок і деталей</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>видалення шуму</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>зшивання плиток</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>змішування результату</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>відновлення рівнів зображення</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>перевірка дифракційних променів</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>збереження кольору зірок</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>збереження світла зірок</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>видалення смуг</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>перевірка форми зірок</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>збільшення зображення</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>відновлення дрібних деталей</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>додавання зерна</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>пошук пилу</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>виправлення зображення</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>вимірювання розмиття</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>підвищення різкості поверхні</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>завершення</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, прохід {1} з {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, частина {1} з {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -52241,6 +52427,10 @@ Max: {3:.6g}</source>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>Вибір апертури/зірок порівняння {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>Ніч {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -52311,6 +52501,10 @@ Max: {3:.6g}</source>
     <message>
       <source>{0} points off scale</source>
       <translation>точок за межами шкали: {0}</translation>
+    </message>
+    <message>
+      <source>other nights</source>
+      <translation>інші ночі</translation>
     </message>
   </context>
   <context>
@@ -54432,6 +54626,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Порівняння зображень показує будь-які два відкриті зображення з перетягуваним роздільником між ними — зручно, щоб оцінити зміни після обробки.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Порада дня</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Наступна порада</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Показати іншу пораду.</translation>
     </message>
   </context>
   <context>
@@ -59395,6 +59601,16 @@ Their source views stay open.</source>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Додає подвоєну відстань шару від середньо-сірого: значення шару вище 0.5 освітлюють, нижче 0.5 затемнюють, а 0.5 нічого не змінює. Сильний ефект; обрізається з обох кінців.</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen для повернення зірок, з яскравістю зірок замість непрозорості: працює як повзунок півтонів навпаки, тож праворуч зірки яскравіші, ліворуч — тьмяніші. Чорне в шарі нічого не змінює, а біле лишається білим, тож фон не піднімається, а обрізані ядра лишаються білими.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = крива півтонів при m = 1 − b,  b = яскравість зірок</translation>
     </message>
   </context>
   <context>
@@ -73004,6 +73220,50 @@ No: the image goes to StarNet as it is.</source>
 • StarNet потребує окремої програми StarNet.
 • CosmicClarity Dark Star використовує власні AI-моделі SASpro. Це також режим Cosmic Clarity.
 • StarXTerminator потребує програми rc-astro від RC-Astro і відкриває «Інструменти RC-Astro» на вкладці StarXTerminator.</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>видалення зірок, прохід яскравості</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>підготовка зображення</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, канал {1} з {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>підбір зерна неба</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>завантаження моделей</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>видалення зірок, кольоровий прохід</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>зшивання плиток</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>очищення залишків променів</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>завершення</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>видалення зірок</translation>
     </message>
   </context>
   <context>
@@ -89347,6 +89607,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>Видалення пилинок</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Кожна плитка огляду, яку завантажує SASpro, зберігається на цьому комп'ютері.
+Ціль, яку ви вже завантажували, потім збирається з цих плиток за будь-якого
+кадрування, без завантаження і навіть без мережі.
+
+Не більше 1 ГБ; першими видаляються плитки, які найдовше не використовувалися.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Видаляє збережені плитки оглядів. Їх буде завантажено знову, коли
+вони знадобляться під час наступного завантаження.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Збережені плитки оглядів: {0} МБ (плиток: {1})</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Збережені плитки оглядів: поки немає</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -91217,6 +91507,198 @@ binned points and the model, residuals underneath.</source>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>Записує звіт із часом JD_UTC, позначеним відповідно. База даних може відхилити його або визначити час транзиту з похибкою в хвилини.</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>Усі ночі (ансамбль відбору) — запустіть апроксимацію для оптимізації</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>Для «Усі ночі» потрібні період планети й опорний час транзиту, щоб знайти транзит кожної ночі. Знайдіть тут планету або введіть «Період» і «Опорний Tc» в «Апріорні дані».</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>Усі ночі — спільна апроксимація (ночей: {0})</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>Усі ночі, згорнуті</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>«Усі ночі, згорнуті»: кожну ніч поділено на її власні дрейфи й вирівняно за її власним часом середини транзиту, зі спільною моделлю. Або одна ніч: її крива блиску, Tc і O–C зі спільною формою транзиту.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>Ефемериди лише з цих ночей (транзитів: {0}):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Епоха</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>Спільно апроксимувати всі ночі, що охоплюють прогнозований транзит. Натисніть ще раз під час роботи, щоб скасувати.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>Згортка: кількість точок {0}; залишковий RMS {1:.2f} ppt/точку</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>Папка для звітів AAVSO (по одному на ніч)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>Години від прогнозованої середини транзиту кожної ночі</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>Години від першого кадру кожної ночі</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>Наступні транзити ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Ніч</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>Ніч {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>Ночей, що охоплюють прогнозований транзит: {0} з {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>Не увійшли в апроксимацію:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>Лише одна епоха транзиту: ефемериди лише з цих ночей отримати неможливо.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>Прогнозований транзит охоплює лише одна ніч: форму і Tc визначено лише з неї.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C нов.</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C нов.  = {0:+.2f} хв   (відносно ефемерид, апроксимованих за цими ночами; їхній прогноз ± {1:.2f} хв)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C опор</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C опор: відносно опорних ефемерид («Апріорні дані»). O–C нов.: відносно ефемерид нижче. RMS у ppt на точку.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (епоха {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Квадратичні коефіцієнти для цієї зірки та фільтра з
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, Luminance, ExoPlanet-BB і z-short: усереднено за
+відгуком фільтра × камери зі смуг Sloan і J таблиць Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>Опорні ефемериди + ці ночі:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>Спільна форма, семплована разом із Tc і дрейфами кожної ночі (MCMC — параметрів: {0}, блукачі × кроки: {1} × {2}, прийняття {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>Показати:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>Систематика</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>Фільтр, через який знято кадри, визначений за ключовим словом заголовка FILTER. Він вибирає смугу для потемніння до краю й записується у звіт AAVSO.
+Clear, Luminance, ExoPlanet-BB і z-short не мають стандартної смуги: їхнє потемніння до краю обчислюється для фільтра на вашому типі камери. Luminance передається до AAVSO як CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>Ніч для апроксимації. Пошук планети перемикає на ніч, що охоплює її прогнозований транзит, якщо ви не вибрали ніч самі.
+«Усі ночі» спільно апроксимує всі ночі, що охоплюють прогнозований транзит: одна спільна форма транзиту, власні час середини транзиту й дрейфи кожної ночі та нові ефемериди з цих моментів.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>Записано звіти ({0}):
+{1}</translation>
+    </message>
+    <message>
+      <source>all nights</source>
+      <translation>усі ночі</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>цієї ночі немає прогнозованого транзиту</translation>
+    </message>
+    <message>
+      <source>one night</source>
+      <translation>одна ніч</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>опорні ефемериди + ці ночі</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>ці ночі</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>Спільно апроксимовано ночей: {0}. Одна форма транзиту; кожна ніч зберігає власні Tc, дрейфи й похибки.</translation>
+    </message>
+    <message>
+      <source>{0} nights, each on its own mid-transit</source>
+      <translation>Ночей: {0}, кожна за своєю серединою транзиту</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — апроксимація транзиту SASpro за всіма ночами ({1}, середина експозиції)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — апроксимація транзиту SASpro за всіма ночами, {1} ({2}, середина експозиції)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — одна ніч</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — згортка ночей ({1}), кожна за своєю серединою транзиту</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red більше 2: розкид моментів більший за їхні похибки — похибки збільшено відповідно. Перевірте апроксимацію кожної ночі, або ж моменти транзитів планети змінюються.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ Час JD_UTC відносно ефемерид BJD_TDB: O–C і ефемериди можуть відхилятися до 9.5 хв.</translation>
     </message>
   </context>
   <context>
@@ -95046,6 +95528,26 @@ V1: оригінальна модель корекції.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Нове дрібне зерно для збільшеного зображення, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: вимірюється за зображенням. px: ширина розмиття, задана нижче.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Сила (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Ширина розмиття (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Розмір розмиття:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x), dust (видалення пилу та бубликів) або planetary (різкість для планет; обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
     </message>
   </context>
   <context>
@@ -107732,6 +108234,203 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Відсутні файли: {0} з {1}.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Закрити цю панель. Знову відкрити її можна через Вигляд &gt; Панелі видів.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Відкріпити цю панель в окреме вікно або знову закріпити її.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Яскравість зірок</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Наскільки яскравими повертаються зірки. 0.5 повертає їх як є; праворуч — яскравіше, ліворуч — тьмяніше. Працює як повзунок півтонів навпаки: зсув цього повзунка праворуч дорівнює зсуву півтонів ліворуч. Чорне лишається чорним, а біле — білим, тож фон не піднімається, а обрізані ядра зірок лишаються білими; зменшення непрозорості так не вміє.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>Зображення з'явиться тут, коли почнеться вирішення.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Дивитися вирішення</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>Пн</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>Сх</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>Очікування вирішення</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>Підготовка…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>Вирішено</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>Перевірка кожної зорі каталогу в полі…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>Повтор наосліп: положення і масштаб із заголовка не використовуються</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>Вирішення за допомогою {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} працює як окрема програма, тому можна показати лише її повідомлення про стан.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>Сліпий пошук: пошук зір</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>Пошук зір</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>Сліпий пошук: пошук зоряних візерунків в індексі</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Зупинено</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>Не вирішено</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>Вирішення було зупинено.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>Центр RA {0}, Dec {1} · {2}″/px · поле {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>Знайдено {0} з {1} зір каталогу: {2} у межах 3 px, {3} у межах 8 px, {4} не знайдено</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>Знайдені зорі</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>Зоряні візерунки</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>Зорі каталогу</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>Зіставлені</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>У межах 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>У межах 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>Не знайдені</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>Сітка RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>Робота з копією з бінінгом {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>Знайдено зір: {0}</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>Не вдалося перевірити зорі каталогу: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>Шар індексу {0} з {1}, для полів шириною {2}: {3} зоряних візерунків цього зображення проти {4} в індексі</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>Поле знайдено</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>Сліпий пошук: перевірка полів-кандидатів</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>Зіставлення з каталогом</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>Кандидат {0} з {1}: RA {2}, Dec {3}, {4}″/px, дзеркально — збігаються {5} з {6} зір</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>Кандидат {0} з {1}: RA {2}, Dec {3}, {4}″/px — збігаються {5} з {6} зір</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Уточнення положення, знайденого наосліп: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Пошук навколо RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>Точка пошуку {0} з {1}, {2}″/px, дзеркально: зір каталогу — {3}</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>Точка пошуку {0} з {1}, {2}″/px: зір каталогу — {3}</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>Уточнення підгонки</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>Зір, зіставлених із каталогом: {0}</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>Підгонка розв'язку за парами зір: {0}</translation>
     </message>
   </context>
 </TS>

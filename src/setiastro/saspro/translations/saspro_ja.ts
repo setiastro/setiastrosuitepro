@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>結果の出力先を選んでください: このリストで開いている星なし画像を選択するか、結果を受け取る画像ウィンドウをクリックしてから、「適用」をクリックします。</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen は星の明るさスライダー付きの Screen です: 星を戻す前に明るくしたり暗くしたりし、背景を持ち上げたり星の中心を灰色にしたりしません。</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -14277,6 +14281,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – ダスト・ドーナツ除去</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>量 (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>自動 (画像から測定)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>ぼけのサイズ:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>ぼけの幅 (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – 惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>太陽、月、惑星のスタック用です。スタック済みの画像に、ウェーブレットやその他のシャープ化の前に実行してください。画像はストレッチされません。</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>取り除くぼけの量。自動では画像から測定します。自動の効果が弱すぎる、または強すぎる場合は手動で設定してください: サイズを大きくするとよりシャープになりますが、画像にあるぼけ以上を取り除くことはありません。</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>結果をどれだけ使うか: 1 = すべて、0.5 = 画像と結果の中間。</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>惑星シャープ化 (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>手動で設定</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、ダスト・ドーナツ除去、または惑星シャープ化 (この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -19474,6 +19530,14 @@ HF 成分にのみ影響します</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>ADBE ステップで停止しました。残りの画像は変更されていません。</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>選択したバンドルをリストの上へ移動します。</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>選択したバンドルをリストの下へ移動します。</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -23475,6 +23539,32 @@ Active View and File modes.</source>
     <message>
       <source>Show a match map after solving</source>
       <translation>解決後にマッチマップを表示</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>解決の様子を表示</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>このウィンドウの横に、解決の様子をその場で表示するウィンドウを開きます:
+検出した星、照合中の星のパターン、カタログと比べた各候補の視野、
+そして最後に座標グリッドと、確認したすべてのカタログ星を
+表示します。
+
+表示するだけで、結果はどちらでも同じです。各ステップを
+少しの間画面に残すため、表示しながらの解決は
+数秒長くかかります。
+
+アクティブ ビュー モードとファイル モード。</translation>
     </message>
   </context>
   <context>
@@ -49168,6 +49258,102 @@ RGGB / BGGR / GRBG / GBRG: そのパターンを強制し、各ピクセルを�
       <source>Dust and donut removal</source>
       <translation>ダスト・ドーナツ除去</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>画像を準備中</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>星の形を補正中</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>星と細部をシャープ化中</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>ノイズを除去中</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>タイルを結合中</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>結果をブレンド中</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>画像のレベルを復元中</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>回折スパイクを確認中</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>星の色を保持中</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>星の光を保持中</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>バンディングを除去中</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>星の形を確認中</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>画像を拡大中</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>細部を再構築中</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>粒状感を追加中</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>ダストを検出中</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>画像を補正中</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>ぼけを測定中</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>表面をシャープ化中</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>仕上げ中</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0} (パス {1}/{2})</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0} (パート {1}/{2})</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -51290,6 +51476,10 @@ Max: {3:.6g}</source>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>開口/比較星を選択中 {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>夜 {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -53411,6 +53601,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 画像比較では、開いている任意の 2 枚の画像をドラッグできる分割線でワイプ比較できます — 処理による変化の確認に最適です。</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>今日のヒント</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>次のヒント</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>別のヒントを表示します。</translation>
     </message>
   </context>
   <context>
@@ -58374,6 +58576,16 @@ Their source views stay open.</source>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>中間グレーからのレイヤーの差の 2 倍を加えます: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。効果が強く、両端でクリップされます。</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>星を戻すための Screen で、不透明度の代わりに星の明るさを使います: 中間調スライダーを逆にしたように働くので、右で星が明るく、左で暗くなります。レイヤーの黒は何も変えず、白は白のままなので、背景は持ち上がらず、クリップした中心は白いままです。</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b での中間調カーブ,  b = 星の明るさ</translation>
     </message>
   </context>
   <context>
@@ -71941,6 +72153,50 @@ No: the image goes to StarNet as it is.</source>
 • StarNet には別途 StarNet プログラムが必要です。
 • CosmicClarity Dark Star は SASpro 独自の AI モデルを使用します。Cosmic Clarity のモードとしても使えます。
 • StarXTerminator には RC-Astro の rc-astro プログラムが必要です。RC-Astro ツールを StarXTerminator タブで開きます。</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>星を除去中 (輝度パス)</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>画像を準備中</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0} (チャンネル {1}/{2})</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>空の粒状感を調整中</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>モデルを読み込み中</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>星を除去中 (カラーパス)</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>タイルを結合中</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>スパイクの残りを除去中</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>仕上げ中</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>星を除去中</translation>
     </message>
   </context>
   <context>
@@ -88171,6 +88427,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>ゴミの影の除去</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro がダウンロードしたサーベイのタイルはすべてこのコンピューターに保存されます。
+一度取得したターゲットは、どの構図でも、これらのタイルから
+ダウンロードなしで、オフラインでも作成されます。
+
+上限は 1 GB で、最も長く使われていないタイルから削除されます。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>保存したサーベイのタイルを削除します。次に取得で必要になったときに
+再度ダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>保存したサーベイのタイル: {0} MB ({1} 枚)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>保存したサーベイのタイル: まだありません</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -90041,6 +90327,186 @@ binned points and the model, residuals underneath.</source>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>JD_UTC の時刻であることを明記してレポートを書き出します。データベースで拒否されるか、トランジット時刻が数分ずれる可能性があります。</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>全夜 (スクリーニング アンサンブル) — 最適化するにはフィットを実行してください</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>「全夜」で各夜のトランジットを見つけるには、惑星の周期と基準トランジット時刻が必要です。ここで惑星を検索するか、事前分布の周期と基準 Tc を入力してください。</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>全夜 — まとめてフィット ({0} 夜)</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>全夜 (折りたたみ)</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>全夜 (折りたたみ): 各夜をそれぞれのドリフトで割り、それぞれのトランジット中央時刻にそろえて、共通のモデルと重ねて表示します。または 1 夜: その光度曲線、Tc、共通の形状での O–C。</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>これらの夜のみから求めた暦 ({0} 回のトランジット):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>エポック</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>予測トランジットを含むすべての夜をまとめてフィットします。実行中にもう一度クリックするとキャンセルします。</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>折りたたみ: {0} 点、残差 RMS {1:.2f} ppt/点</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>AAVSO レポートの保存先フォルダー (1 夜につき 1 件)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>各夜の予測トランジット中心からの時間</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>各夜の最初のフレームからの時間</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>次のトランジット ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>夜 {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>予測トランジットを含む夜: {1} 夜中 {0} 夜。</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>フィット対象外:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>トランジットのエポックが 1 つだけです: これらの夜のみから暦は求められません。</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>予測トランジットを含む夜は 1 夜だけです: 形状と Tc はその夜のみから求めます。</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C 新</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C 新    = {0:+.2f} 分   (これらの夜にフィットした暦に対する値。その予測 ± {1:.2f} 分)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C 基準</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C 基準: 基準の暦 (事前分布) に対する値。O–C 新: 下の暦に対する値。RMS は 1 点あたりの ppt。</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d、T0 = {2:.6f} ± {3:.6f} (エポック {4})、χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75) による
+この星とフィルターの二次係数。
+クリア、ルミナンス、ExoPlanet-BB、z-short: Claret の Sloan および
+J バンドから、フィルター × カメラ応答で平均した値。</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>基準の暦 + これらの夜:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>共通の形状。各夜の Tc とドリフトと同時にサンプリング (MCMC: {0} パラメーター、{1} ウォーカー × {2} ステップ、採択率 {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>表示:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>系統誤差</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>フレームの撮影に使ったフィルター (FILTER ヘッダーキーワードから推定)。周辺減光のバンドを選ぶのに使われ、AAVSO レポートに書き込まれます。
+クリア、ルミナンス、ExoPlanet-BB、z-short には標準バンドがないため、お使いの種類のカメラでのそのフィルターに対して周辺減光を算出します。ルミナンスは AAVSO には CV として報告されます。</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>フィットする夜。惑星を検索すると、自分で夜を選んでいない限り、予測トランジットを含む夜に切り替わります。
+「全夜」では予測トランジットを含むすべての夜をまとめてフィットします: 共通のトランジット形状を 1 つ使い、各夜はそれぞれのトランジット中央時刻とドリフトを持ち、それらの時刻から新しい暦を求めます。</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>{0} 件のレポートを書き出しました:
+{1}</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>この夜には予測トランジットがありません</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>基準 + これらの夜</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>これらの夜</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} 夜をまとめてフィット: トランジット形状は 1 つで、各夜はそれぞれの Tc、ドリフト、誤差を持ちます。</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — SASpro 全夜トランジットフィット ({1}、露出中間時刻)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — SASpro 全夜トランジットフィット、{1} ({2}、露出中間時刻)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — 1 夜</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — {1} 夜を折りたたみ、各夜をそれぞれのトランジット中心に合わせて表示</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red が 2 を超えています: 時刻のばらつきが誤差より大きいため、誤差をそれに合わせて拡大しました。各夜のフィットを確認してください。問題がなければ、惑星のトランジット時刻が変動している可能性があります。</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ BJD_TDB の暦に対して JD_UTC の時刻を使用: O–C と暦は最大 9.5 分ずれる可能性があります。</translation>
     </message>
   </context>
   <context>
@@ -93854,6 +94320,26 @@ V1: 元の補正モデル。</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>拡大した画像に加える、画像自体のノイズに合わせた新しい細かい粒状ノイズ: 0 = なし、1 = このスケールで撮影した画像と同程度。加えられるもので、復元されるものではありません。</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: 画像から測定。px: 下で設定したぼけの幅。</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>量 (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>ぼけの幅 (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>ぼけのサイズ:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen、denoise、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、dust (ダスト・ドーナツ除去)、または planetary (惑星シャープ化。この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
     </message>
   </context>
   <context>
@@ -106381,6 +106867,203 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{1} 個中 {0} 個のファイルがありません。</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>このパネルを閉じます。表示 &gt; ビューパネル でもう一度開けます。</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>このパネルを独立したウィンドウに切り離すか、元に戻してドッキングします。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>星の明るさ</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>星を戻すときの明るさ。0.5 ではそのまま戻し、右で明るく、左で暗くなります。中間調スライダーを逆にしたように働きます: これを右へ動かすことは中間調を左へ動かすことと同じです。黒は黒のまま、白は白のままなので、背景は持ち上がらず、クリップした星の中心は白いままです。不透明度を下げてもこうはなりません。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>解決を始めると、ここに画像が表示されます。</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>解決の様子を表示</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>北</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>東</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>解決を待っています</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>準備中…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>解決しました</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>視野内のすべてのカタログ星を確認しています…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>ブラインドで再試行: ヘッダーの位置とスケールは使いません</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>{0} で解決中</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} は別のプログラムとして動作するため、表示できるのはその状態メッセージだけです。</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>ブラインド検索: 星を検出中</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>星を検出中</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>ブラインド検索: 星のパターンを照合中</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>停止しました</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>解決できませんでした</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>解決は停止されました。</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>中心 RA {0}, Dec {1} · {2}″/px · 視野 {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>カタログ星 {1} 個中 {0} 個を検出: 3 px 以内 {2} 個、8 px 以内 {3} 個、未検出 {4} 個</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>検出した星</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>星のパターン</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>カタログ星</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>一致</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>3 px 以内</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>8 px 以内</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>見つからない</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>RA/Dec グリッド</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>{0}×{0} ビニングしたコピーで処理中</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>{0} 個の星を検出</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>カタログ星を確認できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>インデックス層 {0}/{1}（視野幅 {2} 用）: この画像の星のパターン {3} 個をインデックスの {4} 個と照合</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>視野が見つかりました</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>ブラインド検索: 候補の視野を確認中</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>カタログと照合中</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px, 鏡像 — {6} 個中 {5} 個の星が一致</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px — {6} 個中 {5} 個の星が一致</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>ブラインドで見つけた位置を精密化中: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>RA {0}, Dec {1} の周辺を検索中, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>検索位置 {0}/{1}, {2}″/px, 鏡像: カタログ星 {3} 個</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>検索位置 {0}/{1}, {2}″/px: カタログ星 {3} 個</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>フィットを精密化中</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} 個の星をカタログと対応付けました</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>{0} 組の星のペアに解をフィット中</translation>
     </message>
   </context>
 </TS>

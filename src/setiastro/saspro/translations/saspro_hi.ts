@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>चुनें कि परिणाम कहाँ जाए: इस सूची में कोई खुली तारारहित छवि चुनें, या उस छवि विंडो पर क्लिक करें जिसे यह मिलना चाहिए, फिर "लागू करें" पर क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen, तारों की चमक के स्लाइडर वाला Screen है: यह तारों को वापस रखने से पहले उन्हें चमकीला या मंद करता है, पृष्ठभूमि उठाए बिना और तारों के केंद्रों को धूसर किए बिना।</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -14445,6 +14449,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – धूल और डोनट रिमूवर</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>मात्रा (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>ऑटो (इमेज से मापा गया)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>ब्लर का आकार:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>ब्लर की चौड़ाई (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>सूर्य, चंद्रमा और ग्रहों के स्टैक के लिए। इसे स्टैक की गई इमेज पर, वेवलेट या किसी भी अन्य शार्पनिंग से पहले चलाएँ। इमेज स्ट्रेच नहीं की जाती।</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>कितना ब्लर हटाना है। ऑटो इसे इमेज से मापता है। अगर ऑटो बहुत कम या बहुत ज़्यादा करे तो हाथ से सेट करें: बड़ा आकार ज़्यादा शार्प करता है, लेकिन इमेज में जितना ब्लर है उससे ज़्यादा कभी नहीं हटाता।</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>परिणाम का कितना हिस्सा इस्तेमाल होता है: 1 = पूरा, 0.5 = इमेज और परिणाम के ठीक बीच।</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>प्लैनेटरी शार्पनिंग (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>हाथ से सेट करें</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध), धूल और डोनट रिमूवर, या प्लैनेटरी शार्पनिंग (ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -19642,6 +19698,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>ADBE चरण पर रोका गया; बाकी छवियाँ अपरिवर्तित रहीं।</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>चयनित बंडल को सूची में ऊपर ले जाएँ।</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>चयनित बंडल को सूची में नीचे ले जाएँ।</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -23643,6 +23707,32 @@ Active View and File modes.</source>
     <message>
       <source>Show a match map after solving</source>
       <translation>सॉल्व करने के बाद मैच मैप दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>सॉल्व होते हुए देखें</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>इसके बगल में एक विंडो खोलता है जो सॉल्व को होते हुए दिखाती है:
+मिले तारे, इंडेक्स में खोजे जा रहे तारों के पैटर्न, कैटलॉग से जाँचा
+गया हर संभावित फ़ील्ड, और अंत में निर्देशांक ग्रिड के साथ जाँचा गया
+हर कैटलॉग तारा।
+
+यह केवल सॉल्व दिखाता है; परिणाम दोनों तरह एक जैसा रहता है। हर चरण
+स्क्रीन पर एक पल रुकता है, इसलिए देखते हुए सॉल्व करने में कुछ
+सेकंड ज़्यादा लगते हैं।
+
+सक्रिय दृश्य और फ़ाइल मोड।</translation>
     </message>
   </context>
   <context>
@@ -49083,6 +49173,102 @@ RGGB / BGGR / GRBG / GBRG: वह पैटर्न लागू करें, 
       <source>Dust and donut removal</source>
       <translation>धूल और डोनट हटाना</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>इमेज तैयार की जा रही है</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>तारों का आकार सुधारा जा रहा है</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>तारे और विवरण शार्प किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>नॉइज़ हटाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>टाइलें जोड़ी जा रही हैं</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>परिणाम मिलाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>इमेज के लेवल वापस लाए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>डिफ़्रैक्शन स्पाइक जाँचे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>तारों के रंग बचाए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>तारों की रोशनी बचाई जा रही है</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>बैंडिंग हटाई जा रही है</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>तारों का आकार जाँचा जा रहा है</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>इमेज बड़ी की जा रही है</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>बारीक विवरण फिर से बनाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>ग्रेन जोड़ा जा रहा है</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>धूल खोजी जा रही है</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>इमेज सुधारी जा रही है</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>धुंधलापन मापा जा रहा है</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>सतह शार्प की जा रही है</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>पूरा किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, पास {1} / {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, भाग {1} / {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -51205,6 +51391,10 @@ Max: {3:.6g}</source>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>अपर्चर/तुलनाएँ चुनी जा रही हैं {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>रात {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -53326,6 +53516,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 छवि तुलना किन्हीं भी दो खुली छवियों को खिसकाए जा सकने वाले विभाजक के साथ दिखाती है — प्रोसेसिंग के बदलावों को परखने के लिए बढ़िया।</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>आज का सुझाव</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>अगला सुझाव</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>दूसरा सुझाव दिखाएँ।</translation>
     </message>
   </context>
   <context>
@@ -58289,6 +58491,16 @@ Their source views stay open.</source>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>मध्य-ग्रे से लेयर की दूरी का दोगुना जोड़ता है: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। प्रबल प्रभाव; दोनों सिरों पर क्लिप होता है।</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>तारे वापस रखने के लिए Screen, जिसमें अपारदर्शिता की जगह तारों की चमक है: यह उलटे मिडटोन स्लाइडर की तरह काम करता है, इसलिए दाईं ओर तारों को चमकीला करता है और बाईं ओर मंद। लेयर में काला कुछ नहीं बदलता और सफ़ेद सफ़ेद रहता है, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए केंद्र सफ़ेद रहते हैं।</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक</translation>
     </message>
   </context>
   <context>
@@ -71856,6 +72068,50 @@ No: the image goes to StarNet as it is.</source>
 • StarNet को अलग StarNet प्रोग्राम चाहिए।
 • CosmicClarity Dark Star SASpro के अपने AI मॉडल का उपयोग करता है। यह Cosmic Clarity का एक मोड भी है।
 • StarXTerminator को RC-Astro का rc-astro प्रोग्राम चाहिए, और यह RC-Astro टूल्स को StarXTerminator टैब पर खोलता है।</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>तारे हटाए जा रहे हैं, ल्यूमिनेंस पास</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>इमेज तैयार की जा रही है</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, चैनल {1} / {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>आकाश के ग्रेन से मिलाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>मॉडल लोड किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>तारे हटाए जा रहे हैं, कलर पास</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>टाइलें जोड़ी जा रही हैं</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>स्पाइक के बचे हिस्से साफ़ किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>पूरा किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>तारे हटाए जा रहे हैं</translation>
     </message>
   </context>
   <context>
@@ -88088,6 +88344,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>धूल कण हटाना</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro जो भी सर्वे टाइल डाउनलोड करता है, वह इसी कंप्यूटर पर रखी जाती है।
+जो लक्ष्य आप पहले ला चुके हैं, वह फिर किसी भी फ़्रेमिंग में इन्हीं टाइलों से
+बनता है, बिना डाउनलोड के, ऑफ़लाइन भी।
+
+अधिकतम 1 GB; सबसे लंबे समय से इस्तेमाल न हुई टाइलें पहले हटाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>सहेजी गई सर्वे टाइलें हटाता है। अगली बार किसी फ़ेच को उनकी ज़रूरत होने पर
+वे फिर से डाउनलोड होंगी।</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>सहेजी गई सर्वे टाइलें: {0} MB ({1} टाइलें)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>सहेजी गई सर्वे टाइलें: अभी कोई नहीं</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -89958,6 +90244,186 @@ binned points and the model, residuals underneath.</source>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>रिपोर्ट को JD_UTC समय के साथ लिखता है, उसी रूप में चिह्नित। डेटाबेस इसे अस्वीकार कर सकता है, या ट्रांज़िट का समय कुछ मिनट गलत आँक सकता है।</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>सभी रातें (स्क्रीनिंग एन्सेम्बल) — अनुकूलित करने के लिए फ़िट चलाएँ</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>"सभी रातें" को हर रात का ट्रांज़िट ढूँढने के लिए ग्रह का आवर्तकाल और एक संदर्भ ट्रांज़िट समय चाहिए। यहाँ ग्रह खोजें, या प्रायर में आवर्तकाल और Tc संदर्भ दर्ज करें।</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>सभी रातें — एक साथ फ़िट ({0} रातें)</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>सभी रातें, फ़ोल्ड की गईं</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>सभी रातें, फ़ोल्ड की गईं: हर रात उसके अपने ड्रिफ़्ट से भाग देकर और उसके अपने मध्य-ट्रांज़िट समय पर संरेखित, साझा मॉडल के साथ। या एक रात: साझा आकार के अंतर्गत उसका प्रकाश वक्र, Tc और O–C।</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>केवल इन रातों से एफ़ेमेरिस ({0} ट्रांज़िट):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Epoch</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करें। चलते समय रद्द करने के लिए फिर से क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>फ़ोल्ड: {0} बिंदु; अवशिष्ट RMS {1:.2f} ppt/बिंदु</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>AAVSO रिपोर्टों के लिए फ़ोल्डर (प्रति रात एक)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>हर रात के अनुमानित मध्य-ट्रांज़िट से घंटे</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>हर रात के पहले फ़्रेम से घंटे</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>अगले ट्रांज़िट ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>रात</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>रात {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>अनुमानित ट्रांज़िट को कवर करने वाली रातें: {1} में से {0}।</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>फ़िट में शामिल नहीं:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>केवल एक ट्रांज़िट epoch: सिर्फ़ इन रातों से कोई एफ़ेमेरिस नहीं निकलता।</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>केवल एक रात अनुमानित ट्रांज़िट को कवर करती है: आकार और Tc केवल उसी से आते हैं।</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C नया</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C नया   = {0:+.2f} मिनट   (इन रातों पर फ़िट किए गए एफ़ेमेरिस के सापेक्ष; उसका अनुमान ± {1:.2f} मिनट)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C संद.</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C संद.: संदर्भ एफ़ेमेरिस (प्रायर) के सापेक्ष। O–C नया: नीचे दिए एफ़ेमेरिस के सापेक्ष। RMS प्रति बिंदु ppt में।</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>इस तारे और फ़िल्टर के लिए द्विघात गुणांक, स्रोत
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75)।
+Clear, luminance, ExoPlanet-BB और z-short: Claret के Sloan और J बैंड से
+फ़िल्टर × कैमरा प्रतिक्रिया पर औसत।</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>संदर्भ एफ़ेमेरिस + ये रातें:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>साझा आकार, जिसे हर रात के Tc और ड्रिफ़्ट के साथ मिलकर सैंपल किया गया (MCMC: {0} पैरामीटर, {1} walkers × {2} चरण, स्वीकृति {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>दिखाएँ:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>सिस्टमैटिक्स</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>वह फ़िल्टर जिससे फ़्रेम लिए गए, FILTER हेडर कीवर्ड से अनुमानित। यह limb-darkening बैंड चुनता है और AAVSO रिपोर्ट में लिखा जाता है।
+Clear, luminance, ExoPlanet-BB और z-short का कोई मानक बैंड नहीं है: उनका limb darkening आपके प्रकार के कैमरे पर उस फ़िल्टर के लिए निकाला जाता है। Luminance AAVSO को CV के रूप में जाता है।</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>फ़िट करने की रात। ग्रह खोजने पर उस रात पर स्विच हो जाता है जिसमें उसका अनुमानित ट्रांज़िट आता है, जब तक आपने स्वयं कोई रात न चुनी हो।
+"सभी रातें" अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करता है: एक साझा ट्रांज़िट आकार, हर रात का अपना मध्य-ट्रांज़िट समय और ड्रिफ़्ट, और उन समयों से एक नया एफ़ेमेरिस।</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>{0} रिपोर्ट लिखी गईं:
+{1}</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>इस रात में कोई अनुमानित ट्रांज़िट नहीं</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>संदर्भ + ये रातें</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>ये रातें</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} रातें एक साथ फ़िट की गईं: एक ट्रांज़िट आकार; हर रात अपना Tc, अपने ड्रिफ़्ट और अपनी त्रुटियाँ रखती है।</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — SASpro सभी रातों का ट्रांज़िट फ़िट ({1}, मध्य-एक्सपोज़र)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — SASpro सभी रातों का ट्रांज़िट फ़िट, {1} ({2}, मध्य-एक्सपोज़र)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — एक रात</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — {1} रातें फ़ोल्ड की गईं, हर रात अपने मध्य-ट्रांज़िट पर</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red 2 से अधिक: समय अपनी त्रुटियों से अधिक बिखरे हैं — मेल बैठाने के लिए त्रुटियाँ बढ़ा दी गई हैं। हर रात का फ़िट जाँचें, या फिर ग्रह की टाइमिंग में भिन्नता है।</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ BJD_TDB एफ़ेमेरिस के सापेक्ष JD_UTC समय: O–C और एफ़ेमेरिस 9.5 मिनट तक गलत हो सकते हैं।</translation>
     </message>
   </context>
   <context>
@@ -93771,6 +94237,26 @@ V1: मूल सुधार मॉडल।</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>बड़ी की गई छवि के लिए नए सूक्ष्म दाने, छवि के अपने शोर से मेल खाते: 0 = कुछ नहीं, 1 = उतने जितने इस स्केल पर ली गई छवि में होते। ये जोड़े जाते हैं, पुनर्प्राप्त नहीं किए जाते।</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: इमेज से मापा गया। px: नीचे सेट की गई ब्लर की चौड़ाई।</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>मात्रा (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>ब्लर की चौड़ाई (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>ब्लर का आकार:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), dust (धूल और डोनट रिमूवर) या planetary (प्लैनेटरी शार्पनिंग; ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
     </message>
   </context>
   <context>
@@ -106298,6 +106784,203 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{1} में से {0} फ़ाइलें अनुपलब्ध हैं।</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>यह पैनल बंद करें। दृश्य &gt; पैनल देखें से इसे फिर से खोलें।</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>इस पैनल को अपनी अलग विंडो में अलग करें, या फिर से डॉक करें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>तारों की चमक</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>तारे कितनी चमक के साथ वापस आते हैं। 0.5 उन्हें जैसे हैं वैसे वापस रखता है; दाईं ओर उन्हें चमकीला करता है, बाईं ओर मंद। यह उलटे मिडटोन स्लाइडर की तरह काम करता है: इसे दाईं ओर ले जाना मिडटोन को बाईं ओर ले जाने जैसा है। काला काला रहता है और सफ़ेद सफ़ेद, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए तारों के केंद्र सफ़ेद रहते हैं, जो अपारदर्शिता घटाने से नहीं हो पाता।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>सॉल्व शुरू होने पर आपकी इमेज यहाँ दिखेगी।</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>सॉल्व होते हुए देखें</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>उत्तर</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>पूर्व</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>सॉल्व की प्रतीक्षा</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>तैयारी हो रही है…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>सॉल्व हुआ</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>फ़ील्ड का हर कैटलॉग तारा जाँचा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>ब्लाइंड दोबारा कोशिश: हेडर की स्थिति और स्केल अलग रखे गए हैं</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>{0} से सॉल्व हो रहा है</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} अलग प्रोग्राम के रूप में चलता है, इसलिए केवल उसके स्टेटस संदेश दिखाए जा सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>ब्लाइंड खोज: तारे ढूँढे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>तारे ढूँढे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>ब्लाइंड खोज: तारों के पैटर्न इंडेक्स में खोजे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>रोका गया</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>सॉल्व नहीं हुआ</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>सॉल्व रोक दिया गया।</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>केंद्र RA {0}, Dec {1} · {2}″/px · फ़ील्ड {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>{1} में से {0} कैटलॉग तारे मिले: {2} 3 px के भीतर, {3} 8 px के भीतर, {4} नहीं मिले</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>मिले तारे</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>तारों के पैटर्न</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>कैटलॉग तारे</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>मिलान हुआ</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>3 px के भीतर</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>8 px के भीतर</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>नहीं मिले</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>RA/Dec ग्रिड</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>{0}×{0} बिन की गई कॉपी पर काम हो रहा है</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>{0} तारे मिले</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>कैटलॉग तारे जाँचे नहीं जा सके: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>इंडेक्स लेयर {1} में से {0}, {2} चौड़े फ़ील्ड के लिए: इस इमेज के {3} तारा पैटर्न बनाम इंडेक्स में {4}</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>फ़ील्ड मिल गया</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>ब्लाइंड खोज: संभावित फ़ील्ड जाँचे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>कैटलॉग से मिलान हो रहा है</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px, मिरर — {6} में से {5} तारे मेल खाते हैं</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px — {6} में से {5} तारे मेल खाते हैं</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>ब्लाइंड स्थिति को परिष्कृत किया जा रहा है: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>RA {0}, Dec {1} के आसपास खोज, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>खोज स्थिति {1} में से {0}, {2}″/px, मिरर: {3} कैटलॉग तारे</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>खोज स्थिति {1} में से {0}, {2}″/px: {3} कैटलॉग तारे</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>फ़िट परिष्कृत किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} तारे कैटलॉग से जोड़े गए</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>समाधान को {0} तारा जोड़ों पर फ़िट किया जा रहा है</translation>
     </message>
   </context>
 </TS>

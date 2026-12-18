@@ -23,7 +23,9 @@ this program.  If not, see <http://www.gnu.org/licenses/>.
 from importlib.metadata import version
 
 
+import os
 import platform
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 import numpy as np
 import lz4.block  # https://python-lz4.readthedocs.io/en/stable/lz4.block.html
@@ -1185,19 +1187,99 @@ class XISF:
         # (codec, uncompressed-size, item-size); item-size is None if not using byte shuffling
         codec, uncompressed_size, item_size = elem["compression"]
 
-        if codec.startswith("lz4"):
-            data = lz4.block.decompress(data, uncompressed_size=uncompressed_size)
-        elif codec.startswith("zstd"):
-            data = zstandard.decompress(data, max_output_size=uncompressed_size)
-        elif codec.startswith("zlib"):
-            data = zlib.decompress(data)
+        subblocks = XISF._parse_subblocks(elem.get("subblocks"))
+        if subblocks:
+            data = XISF._decompress_subblocks(data, codec, uncompressed_size, subblocks)
         else:
-            raise NotImplementedError(f"Unimplemented compression codec {codec}")
+            data = XISF._decompress_one(data, codec, uncompressed_size)
 
         if item_size:  # using byte-shuffling
             data = XISF._unshuffle(data, item_size)
 
         return data
+
+    @staticmethod
+    def _decompress_one(data, codec, uncompressed_size):
+        if codec.startswith("lz4"):
+            return lz4.block.decompress(data, uncompressed_size=uncompressed_size)
+        elif codec.startswith("zstd"):
+            return zstandard.decompress(data, max_output_size=uncompressed_size)
+        elif codec.startswith("zlib"):
+            return zlib.decompress(data)
+        raise NotImplementedError(f"Unimplemented compression codec {codec}")
+
+    @staticmethod
+    def _parse_subblocks(s):
+        """The 'subblocks' attribute as [(compressed_size, uncompressed_size), ...].
+
+        XISF 1.0 lets a compressed block be stored as a run of pieces that were
+        compressed one by one: "cs,us:cs,us:...". PixInsight 1.9.6 writes
+        compressed images this way (4 MiB pieces). [] when there are none.
+        """
+        if not s:
+            return []
+        if not isinstance(s, str):
+            return [(int(c), int(u)) for c, u in s]
+        out = []
+        for item in s.strip().split(":"):
+            c, u = item.split(",")
+            out.append((int(c), int(u)))
+        return out
+
+    @staticmethod
+    def _decompress_subblocks(data, codec, uncompressed_size, subblocks):
+        """Join a block that was compressed as separate pieces.
+
+        Same rules as PixInsight's own reader (PCL Compression::Uncompress):
+        a piece whose stored size is not smaller than its uncompressed size
+        did not compress and was stored as-is; every other piece is
+        decompressed on its own. Byte shuffling covers the whole block, so
+        the caller undoes it once on the joined result, never per piece.
+        The pieces are independent, so they decompress in parallel (the
+        codecs release the GIL).
+        """
+        total_c = sum(c for c, _ in subblocks)
+        total_u = sum(u for _, u in subblocks)
+        if total_c > len(data):
+            raise ValueError(f"XISF subblocks need {total_c} bytes, the data block has {len(data)}")
+        if total_u != uncompressed_size:
+            raise ValueError(f"XISF subblocks add up to {total_u} bytes, compression says {uncompressed_size}")
+
+        jobs = []
+        ci = ui = 0
+        for c, u in subblocks:
+            jobs.append((ci, c, ui, u))
+            ci += c
+            ui += u
+
+        out = bytearray(total_u)
+        src = memoryview(data)
+        dst = memoryview(out)
+
+        def _one(job):
+            ci, c, ui, u = job
+            piece = src[ci:ci + c]
+            if c >= u:
+                dst[ui:ui + u] = piece[:u]  # stored uncompressed
+                return
+            got = XISF._decompress_one(piece, codec, u)
+            if len(got) != u:
+                raise ValueError(f"XISF subblock at byte {ui} gave {len(got)} bytes, expected {u}")
+            dst[ui:ui + u] = got
+
+        try:
+            workers = min(len(jobs), os.cpu_count() or 1, 8)
+            if workers > 1:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    for _ in pool.map(_one, jobs):
+                        pass
+            else:
+                for job in jobs:
+                    _one(job)
+        finally:
+            dst.release()
+            src.release()
+        return out
 
     @staticmethod
     def _compress_data_block(data, codec, shuffle=False, itemsize=1):

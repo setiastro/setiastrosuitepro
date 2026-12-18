@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>选择结果的去向：在此列表中选取一张已打开的无星图像，或单击应接收结果的图像窗口，然后单击“应用”。</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen 是带星点亮度滑块的 Screen：在放回星点之前将其调亮或调暗，不会抬高背景，也不会让星核发灰。</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -14457,6 +14461,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – 灰尘与甜甜圈去除</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>强度 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>自动（从图像测量）</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>模糊大小：</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>模糊宽度 (px)：</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – 行星锐化</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>用于太阳、月球和行星的叠加图像。请在叠加后的图像上运行，并在小波或任何其他锐化之前运行。图像不会被拉伸。</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>要去除多少模糊。“自动”会从图像中测量。如果“自动”去除得太少或太多，请手动设置：尺寸越大锐化越强，但去除的模糊永远不会超过图像本身的模糊。</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>使用多少结果：1 = 全部，0.5 = 图像与结果各占一半。</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>行星锐化</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>行星锐化 (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>手动设置</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）、Dark Star（移除星点；“移除星点”中也有，设置相同）、灰尘与甜甜圈去除，或行星锐化（后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>要去除的模糊宽度，单位为像素（与本图像同样模糊的一个点的半高全宽）。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -19654,6 +19710,14 @@ Only affects the HF component</source>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>已在 ADBE 步骤停止；其余图像保持不变。</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>将所选捆绑包在列表中上移。</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>将所选捆绑包在列表中下移。</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -23655,6 +23719,32 @@ Active View and File modes.</source>
     <message>
       <source>Show a match map after solving</source>
       <translation>解析后显示匹配图</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>观看解析过程</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>在本窗口旁打开一个窗口，实时显示解析过程：
+找到的恒星、正在查找的星形图案、
+每个与星表比对的候选视场，以及最后的坐标网格
+和每颗经过检查的星表恒星。
+
+它只是显示解析过程；两种情况下结果相同。
+每一步都会在屏幕上停留片刻，
+因此观看时解析会多花几秒钟。
+
+适用于“活动视图”和“文件”模式。</translation>
     </message>
   </context>
   <context>
@@ -49353,6 +49443,102 @@ RGGB / BGGR / GRBG / GBRG：强制使用该模式，使每个像素与同色的�
       <source>Dust and donut removal</source>
       <translation>灰尘与甜甜圈去除</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>行星锐化</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>正在准备图像</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>正在校正星点形状</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>正在锐化星点和细节</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>正在去除噪声</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>正在拼接分块</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>正在混合结果</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>正在恢复图像的色阶</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>正在检查衍射芒</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>正在保留星点颜色</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>正在保留星光</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>正在去除条带</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>正在检查星点形状</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>正在放大图像</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>正在重建细微细节</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>正在添加颗粒</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>正在查找灰尘</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>正在校正图像</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>正在测量模糊</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>正在锐化表面</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>正在完成</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 遍</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 部分</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}：{1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -51475,6 +51661,10 @@ Max: {3:.6g}</source>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>正在选择孔径/比较星 {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>夜晚 {0}/{1}：{2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -53596,6 +53786,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 图像比较用一条可拖动的分隔线对比任意两张已打开的图像——非常适合判断处理带来的变化。</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>每日提示</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>下一条提示</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>显示另一条提示。</translation>
     </message>
   </context>
   <context>
@@ -58559,6 +58761,16 @@ Their source views stay open.</source>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>加上图层与中灰之差的两倍：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。效果强烈；两端都会裁剪。</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>用于放回星点的 Screen，以星点亮度代替不透明度：它相当于反向的中间调滑块，向右星点变亮，向左变暗。图层中的黑色不产生任何变化，白色保持白色，因此背景不会被抬高，溢出的星核保持白色。</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b 时的中间调曲线,  b = 星点亮度</translation>
     </message>
   </context>
   <context>
@@ -72126,6 +72338,50 @@ No: the image goes to StarNet as it is.</source>
 • StarNet 需要单独的 StarNet 程序。
 • CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。
 • StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>正在移除星点，亮度处理</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>正在准备图像</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 个通道</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>正在匹配天空的颗粒</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}：{1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>正在加载模型</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>正在移除星点，颜色处理</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>正在拼接分块</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>正在清理衍射芒残留</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>正在完成</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>正在移除星点</translation>
     </message>
   </context>
   <context>
@@ -88357,6 +88613,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>去除灰尘斑</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro 下载的每个巡天图块都会保存在这台计算机上。
+以后再处理已获取过的目标时，无论构图如何，都会直接用这些
+图块生成参考，无需下载，离线也可以。
+
+上限 1 GB；最久未使用的图块会最先删除。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>删除已保存的巡天图块。下次获取需要它们时
+会重新下载。</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>已保存的巡天图块：{0} MB（{1} 个图块）</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>已保存的巡天图块：暂无</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -90227,6 +90513,186 @@ binned points and the model, residuals underneath.</source>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>以 JD_UTC 时间写入报告，并作相应标记。数据库可能会拒绝它，或使凌日时间偏差数分钟。</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>所有夜晚（筛查集合）——运行拟合以优化</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>“所有夜晚”需要行星的周期和参考凌日时间来找到每晚的凌日。请在此查询该行星，或在“先验”下输入周期和 Tc 参考。</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>所有夜晚——联合拟合（{0} 晚）</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>所有夜晚（折叠）</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>所有夜晚（折叠）：每晚除以其自身的漂移，并以其自身的凌日中点时间对齐，叠加共享模型。或单个夜晚：其光变曲线、Tc，以及共享形状下的 O–C。</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>仅由这些夜晚得出的星历（{0} 次凌日）：</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>历元</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>将所有覆盖预测凌日的夜晚一起拟合。运行期间再次单击可取消。</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>折叠：{0} 个点；残差 RMS {1:.2f} ppt/点</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>AAVSO 报告文件夹（每晚一份）</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>距各晚预测凌日中点的小时数</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>自各晚第一帧起的小时数</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>接下来的凌日（{0}）：</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜晚</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>第 {0} 晚</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>覆盖预测凌日的夜晚：{0} 晚（共 {1} 晚）。</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>未纳入拟合：</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>只有一个凌日历元：无法仅由这些夜晚得出星历。</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>只有一个夜晚覆盖预测凌日：形状和 Tc 仅来自该晚。</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C 新</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C 新    = {0:+.2f} min   （相对于由这些夜晚拟合的星历；其预测 ± {1:.2f} min）</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C 参考</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C 参考：相对于参考星历（先验）。O–C 新：相对于下方的星历。RMS 单位为每点 ppt。</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d，T0 = {2:.6f} ± {3:.6f}（历元 {4}），χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>此恒星和滤镜的二次系数，来自
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75)。
+Clear、亮度、ExoPlanet-BB 和 z-short：由 Claret 的 Sloan 和 J 波段
+按滤镜 × 相机响应取平均。</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>参考星历 + 这些夜晚：</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>共享形状，与每晚的 Tc 和漂移一起采样（MCMC：{0} 个参数，{1} 个游走者 × {2} 步，接受率 {3:.2f}）：</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>显示：</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>系统误差</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>拍摄帧所用的滤镜，根据 FILTER 头关键字推测。它决定临边昏暗波段，并写入 AAVSO 报告。
+Clear、亮度、ExoPlanet-BB 和 z-short 没有标准波段：它们的临边昏暗会针对您这类相机上的该滤镜计算得出。亮度滤镜在 AAVSO 报告中记为 CV。</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>要拟合的夜晚。查询行星时会切换到覆盖其预测凌日的夜晚，除非您已自行选择了夜晚。
+“所有夜晚”会将所有覆盖预测凌日的夜晚一起拟合：共享一个凌日形状，每晚保留各自的凌日中点时间和漂移，并由这些时间得出新的星历。</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>已写入 {0} 份报告：
+{1}</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>当晚没有预测凌日</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>参考 + 这些夜晚</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>这些夜晚</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} 晚一起拟合：共享一个凌日形状；每晚保留各自的 Tc、漂移和误差。</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0}——SASpro 所有夜晚凌日拟合（{1}，曝光中点）</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0}——SASpro 所有夜晚凌日拟合，{1}（{2}，曝光中点）</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0}——单个夜晚</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0}——{1} 晚折叠，各自以其凌日中点对齐</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red 大于 2：时间的离散超出其误差——误差已相应放大。请检查每晚的拟合；若拟合无误，则该行星的凌日时间可能存在变化。</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ JD_UTC 时间对比 BJD_TDB 星历：O–C 和星历可能偏差多达 9.5 min。</translation>
     </message>
   </context>
   <context>
@@ -94040,6 +94506,26 @@ V1：原始校正模型。</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>为放大后的图像添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto：从图像测量。px：使用下方设置的模糊宽度。</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>强度 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>模糊宽度 (px)：</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>模糊大小：</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍）、dust（灰尘与甜甜圈去除）或 planetary（行星锐化；后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
     </message>
   </context>
   <context>
@@ -106567,6 +107053,203 @@ nvidia-smi 显示：{1}
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>缺少 {0} 个文件（共 {1} 个）。</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>关闭此面板。可通过 视图 &gt; 视图面板 重新打开。</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>将此面板浮动为独立窗口，或重新停靠。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>星点亮度</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>星点放回时的亮度。0.5 按原样放回；向右变亮，向左变暗。它相当于反向的中间调滑块：此滑块向右等于中间调向左。黑色保持黑色，白色保持白色，因此背景不会被抬高，溢出的星核保持白色，这是降低不透明度做不到的。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>开始解析后，图像会显示在这里。</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>观看解析过程</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>北</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>东</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>等待解析</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>正在准备…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>已解析</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>正在检查视场中的每颗星表恒星…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>盲解重试：不使用文件头中的位置和比例尺</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>正在使用 {0} 解析</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} 作为独立程序运行，因此只能显示它的状态信息。</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>盲解：正在寻找恒星</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>正在寻找恒星</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>盲解：正在查找星形图案</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>已停止</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>未解析</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>解析已停止。</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>中心 RA {0}，Dec {1} · {2}″/px · 视场 {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>{1} 颗星表恒星中找到 {0} 颗：{2} 颗在 3 px 内，{3} 颗在 8 px 内，{4} 颗未找到</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>找到的恒星</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>星形图案</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>星表恒星</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>已匹配</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>3 px 内</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>8 px 内</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>未找到</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>RA/Dec 网格</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>正在处理 {0}×{0} 合并像素的副本</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>找到 {0} 颗恒星</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>无法检查星表恒星：{0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>索引层 {0}/{1}，适用于 {2} 宽的视场：本图像的 {3} 个星形图案对比索引中的 {4} 个</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>已找到视场</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>盲解：正在检查候选视场</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>正在与星表匹配</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px，镜像 — {6} 颗恒星中有 {5} 颗对上</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px — {6} 颗恒星中有 {5} 颗对上</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>正在细化盲解位置：RA {0}，Dec {1}，{2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>正在 RA {0}，Dec {1} 附近搜索，{2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>搜索位置 {0}/{1}，{2}″/px，镜像：{3} 颗星表恒星</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>搜索位置 {0}/{1}，{2}″/px：{3} 颗星表恒星</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>正在细化拟合</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} 颗恒星已与星表配对</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>正在用 {0} 对恒星拟合解</translation>
     </message>
   </context>
 </TS>

@@ -10,6 +10,7 @@ settings it hands the solver from this.
 from __future__ import annotations
 
 from setiastro.saspro.ops.tool_registry import CliSpec, Param, ToolSpec, register
+from setiastro.saspro.ops.tool_cli import row_order_param
 
 SOLVER_PREF = {
     "all": "both",
@@ -72,6 +73,7 @@ SOLVE = register(ToolSpec(
         Param("batch", "bool", False, "Treat --input as a directory and solve every image in it.", **_P),
         Param("in_place", "bool", False, "Write the solved header back over the input file "
               "instead of to a new one.", **_P),
+        row_order_param(),
 
         Param("solver", "choice", "all", "Which backends to try (default: all, in the usual "
               "fallback order).", choices=sorted(SOLVER_PREF), group="solver",

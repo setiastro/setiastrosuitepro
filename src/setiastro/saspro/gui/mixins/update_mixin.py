@@ -186,6 +186,60 @@ class UpdateMixin:
     def check_for_updates_startup(self):
         """Check for updates silently at startup."""
         self._kick_update_check(interactive=False)
+        self._start_ai5_startup_check()
+
+    # ---- Cosmic Clarity 5 models, at startup ----------------------------------
+    # The startup check never looked at the AI5 models: a buyer learned of a new
+    # release only from Help > Check for Updates or the licence window, and went
+    # on running the old models (the Planetary mode even stays hidden until its
+    # model is here). So on a computer that holds a licence the download list is
+    # read at startup, and when it names files this computer lacks, the list
+    # window of the interactive check opens with that one row. Once per release
+    # (updates/ai5_notified_release): "not now" is not asked again until the
+    # next release, and Help > Check for Updates still lists it. Nothing
+    # downloads without a click.
+    def _start_ai5_startup_check(self):
+        if getattr(self, "_ai5_startup_relay", None) is not None:
+            return                                  # one already running
+        try:
+            from setiastro.saspro.gui import data_updates
+            self._ai5_startup_relay = data_updates.start_ai5_check(self._on_ai5_startup_check)
+        except Exception as e:
+            print(f"[updates] AI5 models check not started: {type(e).__name__}: {e}")
+            self._ai5_startup_relay = None
+
+    def _on_ai5_startup_check(self, it):
+        self._ai5_startup_relay = None
+        try:
+            if not it or it.get("unchecked"):
+                return
+            mark = "%s|%s" % (it.get("release") or "", it.get("local") or "")
+            if self.settings.value("updates/ai5_notified_release", "", type=str) == mark:
+                return
+            self._show_ai5_startup_notice(it, mark)
+        except Exception as e:
+            print(f"[updates] AI5 models notice failed: {type(e).__name__}: {e}")
+
+    def _show_ai5_startup_notice(self, it: dict, mark: str, tries: int = 0):
+        from PyQt6.QtCore import QTimer
+        if QApplication.activeModalWidget() is not None:
+            # another startup window is open (a new SASpro version, the tip of
+            # the day): wait for it to close, so that two prompts never stack.
+            # Still open after three minutes: say nothing now, the next start asks.
+            if tries < 60:
+                QTimer.singleShot(3000, lambda: self._show_ai5_startup_notice(it, mark, tries + 1))
+            return
+        from setiastro.saspro.gui.data_updates import DataUpdatesDialog
+        self.settings.setValue("updates/ai5_notified_release", mark)
+        dlg = DataUpdatesDialog({"items": [it], "unchecked": []}, parent=self)
+        dlg.exec()
+        choice = dlg.choice
+        dlg.deleteLater()
+        if choice is not None:
+            try:
+                self._run_data_update(choice)
+            except Exception as e:
+                print(f"[updates] ai5 download failed to start: {type(e).__name__}: {e}")
 
     def _parse_version_tuple(self, v: str):
         """

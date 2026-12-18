@@ -13,6 +13,7 @@ BLEND_MODES = [
     "Normal",
     "Multiply",
     "Screen",
+    "Star Screen",
     "Overlay",
     "Soft Light",
     "Hard Light",
@@ -59,6 +60,7 @@ class ImageLayer:
     selected: bool = False
     sigmoid_center: float = 0.5
     sigmoid_strength: float = 10.0
+    star_brightness: float = 0.5    # Star Screen (star_screen): 0.5 = plain Screen
 
     # NEW: per-layer levels
     black_point: float = 0.0
@@ -102,6 +104,51 @@ def _mtf_vect(x: np.ndarray, m: float) -> np.ndarray:
     out[x >= 1.0] = 1.0        # exactly 1, which the formula can miss by an ulp
 
     return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
+
+
+# ---- Star Screen ---------------------------------------------------------
+# Screen, with the stars put through a midtones transfer first. The one copy:
+# Layers, Image Combine and Add Stars all call it. Star brightness b is the
+# midtones slider mirrored (midtones m = 1 - b): 0.5 changes nothing (plain
+# Screen), higher brightens the stars as moving midtones left does, lower dims
+# them. Black stays black and 1.0 stays 1.0, so the background is not lifted
+# and a clipped core stays white, unlike lowering the opacity.
+STAR_BRIGHTNESS_DEFAULT = 0.5
+
+
+def star_screen_stars(stars: np.ndarray, brightness: float = STAR_BRIGHTNESS_DEFAULT) -> np.ndarray:
+    """The stars as Star Screen puts them back: [0, 1] float32 through the
+    midtones transfer at m = 1 - brightness (brightness held to 0.001..0.999)."""
+    s = np.clip(np.asarray(stars, dtype=np.float32), 0.0, 1.0)   # a new array: safe to work in
+    b = float(np.clip(float(brightness), 0.001, 0.999))
+    if abs(b - 0.5) < 1e-9:
+        return s
+    # _mtf_vect's formula, worked in place (it costs 3x Screen on a big frame
+    # otherwise). For s in [0, 1] the denominator is negative, never zero.
+    m = 1.0 - b
+    ones = s >= 1.0
+    den = s * np.float32(2.0 * m - 1.0)
+    den -= np.float32(m)
+    s *= np.float32(m - 1.0)
+    s /= den
+    s[ones] = 1.0              # exactly 1, which the formula can miss by an ulp
+    np.clip(s, 0.0, 1.0, out=s)
+    return s
+
+
+def star_screen(base: np.ndarray, stars: np.ndarray,
+                brightness: float = STAR_BRIGHTNESS_DEFAULT) -> np.ndarray:
+    """Star Screen of `stars` onto `base` (both [0, 1], same or broadcastable shape)."""
+    s = star_screen_stars(stars, brightness)
+    a = np.asarray(base, dtype=np.float32)
+    if a.shape != s.shape:
+        return 1.0 - (1.0 - a) * (1.0 - s)
+    # 1 - (1 - a)(1 - s) = 1 - (a - 1)(s - 1), with one new array
+    out = a - np.float32(1.0)
+    s -= np.float32(1.0)
+    out *= s
+    np.subtract(np.float32(1.0), out, out=out)
+    return out
 
 def _apply_levels(img: np.ndarray, black_point: float, white_point: float, midtones: float) -> np.ndarray:
     """
@@ -371,6 +418,10 @@ def _apply_mode(base: np.ndarray, src: np.ndarray, layer: ImageLayer) -> np.ndar
 
     if mode == "Screen":
         return 1.0 - (1.0 - base) * (1.0 - src)
+
+    if mode == "Star Screen":
+        b = getattr(layer, "star_brightness", None)
+        return star_screen(base, src, STAR_BRIGHTNESS_DEFAULT if b is None else float(b))
 
     if mode == "Overlay":
         return np.where(

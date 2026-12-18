@@ -161,16 +161,15 @@ def _stretch(g):
     return np.clip(x, 0.0, 1.0)
 
 
-def build_match_map(image: np.ndarray, header, max_side: int = 2400,
-                    status_cb: Optional[Callable[[str], None]] = None
-                    ) -> Tuple[np.ndarray, Dict]:
+def match_catalogue(image: np.ndarray, header,
+                    status_cb: Optional[Callable[[str], None]] = None):
     """
-    The match map of a solved image: an RGB float32 [0, 1] picture no longer
-    than `max_side` and a summary dict (n, near, far, miss, catalogue,
-    mag_limit, median_offset_px, text). Raises ValueError when the header has
-    no usable WCS or no catalogue star falls in the frame.
+    The catalogue stars of a solved image, judged, brightest first:
+    (img, xy, cls, off, mag, catalogue_name). xy is where the WCS puts each
+    star in pixels, cls 0 near / 1 far / 2 not found, off the offset of the
+    peak found. Shared by build_match_map and the Plate Solver's "Watch it
+    solve" window. Raises ValueError as build_match_map does.
     """
-    import cv2
     from astropy.wcs import WCS
 
     def status(m):
@@ -223,6 +222,22 @@ def build_match_map(image: np.ndarray, header, max_side: int = 2400,
     if n_used == 0:
         n_used = min(len(xy), BATCH)
     xy, cls, off, mag = xy[:n_used], cls[:n_used], off[:n_used], mag[:n_used]
+    return img, xy, cls, off, mag, cat
+
+
+def build_match_map(image: np.ndarray, header, max_side: int = 2400,
+                    status_cb: Optional[Callable[[str], None]] = None
+                    ) -> Tuple[np.ndarray, Dict]:
+    """
+    The match map of a solved image: an RGB float32 [0, 1] picture no longer
+    than `max_side` and a summary dict (n, near, far, miss, catalogue,
+    mag_limit, median_offset_px, text). Raises ValueError when the header has
+    no usable WCS or no catalogue star falls in the frame.
+    """
+    import cv2
+
+    img, xy, cls, off, mag, cat = match_catalogue(image, header, status_cb)
+    h, w = img.shape[:2]
     near, far = int((cls == 0).sum()), int((cls == 1).sum())
     miss = int((cls == 2).sum())
     n = len(cls)

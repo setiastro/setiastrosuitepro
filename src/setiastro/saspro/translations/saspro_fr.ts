@@ -1628,6 +1628,10 @@ Essayez d'installer une version antérieure (par exemple 1.19.x) puis réessayez
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Choisissez la destination du résultat: sélectionnez une image sans étoiles ouverte dans cette liste, ou cliquez sur la fenêtre d'image qui doit le recevoir, puis cliquez sur « Appliquer ».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen est Screen avec un curseur de luminosité des étoiles: il éclaircit ou assombrit les étoiles avant de les remettre, sans relever le fond ni griser les cœurs d'étoiles.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -15045,6 +15049,58 @@ Déposer directement sur une image pour les appliquer sans ouvrir l'outil.</tran
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – Suppression des poussières et des donuts</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Quantité (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Auto (mesuré sur l'image)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Taille du flou:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Largeur du flou (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – Netteté planétaire</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Pour les empilements du Soleil, de la Lune et des planètes. Appliquez-le à l'image empilée, avant les ondelettes ou toute autre accentuation. L'image n'est pas étirée.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Quantité de flou à supprimer. Auto la mesure sur l'image. Réglez-la à la main si Auto en fait trop peu ou trop: une taille plus grande accentue davantage, mais ne supprime jamais plus de flou que l'image n'en contient.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Part du résultat utilisée: 1 = la totalité, 0.5 = à mi-chemin entre l'image et le résultat.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Netteté planétaire</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Netteté planétaire (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Réglé à la main</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>« Netteté », « Débruitage », « Les deux » (accentuation puis débruitage), « Super Résolution » (agrandissement 2x à 4x), « Dark Star » (supprime les étoiles; aussi dans « Supprimer les étoiles », avec les mêmes réglages), « Suppression des poussières et des donuts » ou « Netteté planétaire » (ces deux-là Cosmic Clarity 5 uniquement). Seuls les réglages du mode choisi sont affichés.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Largeur du flou à supprimer, en pixels (la largeur à mi-hauteur d'un point flouté comme l'est cette image).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -21101,6 +21157,14 @@ N'affecte que la composante HF</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Arrêté à l'étape ADBE ; les images restantes sont restées inchangées.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Monte le groupe sélectionné dans la liste.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Descend le groupe sélectionné dans la liste.</translation>
+    </message>
   </context>
   <context>
     <name>GHSDialog</name>
@@ -26072,6 +26136,32 @@ Modes Vue Active et Fichier.</translation>
     <message>
       <source>Show a match map after solving</source>
       <translation>Afficher une carte de correspondance après la résolution</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Regarder la résolution</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>Ouvre à côté de celle-ci une fenêtre qui montre la résolution en direct:
+les étoiles trouvées, les motifs d'étoiles recherchés, chaque champ
+candidat comparé au catalogue et, à la fin, la grille de coordonnées
+avec chaque étoile du catalogue vérifiée.
+
+Elle ne fait que montrer la résolution; le résultat est le même dans les
+deux cas. Chaque étape reste affichée un instant, donc une résolution
+observée prend quelques secondes de plus.
+
+Modes Vue Active et Fichier.</translation>
     </message>
   </context>
   <context>
@@ -49902,6 +49992,102 @@ RGGB / BGGR / GRBG / GBRG: force ce motif, pour que chaque pixel soit comparé a
       <source>Dust and donut removal</source>
       <translation>Suppression des poussières et des donuts</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Accentuation planétaire</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>préparation de l'image</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>correction de la forme des étoiles</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>accentuation des étoiles et des détails</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>suppression du bruit</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>assemblage des tuiles</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>mélange du résultat</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>restauration des niveaux de l'image</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>vérification des aigrettes de diffraction</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>préservation des couleurs des étoiles</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>préservation de la lumière des étoiles</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>suppression du banding</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>vérification de la forme des étoiles</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>agrandissement de l'image</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>reconstruction des détails fins</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>ajout de grain</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>recherche des poussières</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>correction de l'image</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>mesure du flou</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>accentuation de la surface</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>finalisation</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, passe {1} sur {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, partie {1} sur {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -52024,6 +52210,10 @@ Max: {3:.6g}</translation>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>Sélection ouverture/comparaisons {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>Nuit {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -52094,6 +52284,10 @@ Max: {3:.6g}</translation>
     <message>
       <source>{0} points off scale</source>
       <translation>{0} points hors échelle</translation>
+    </message>
+    <message>
+      <source>other nights</source>
+      <translation>autres nuits</translation>
     </message>
   </context>
   <context>
@@ -54215,6 +54409,18 @@ Carte dessinée: une carte stellaire vectorielle (SVG / PDF / PNG / nouvelle ima
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 La Comparaison d'images affiche deux images ouvertes quelconques de part et d'autre d'un séparateur déplaçable — idéal pour juger les changements de traitement.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Astuce du jour</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Astuce suivante</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Affiche une autre astuce.</translation>
     </message>
   </context>
   <context>
@@ -59178,6 +59384,16 @@ Leurs vues sources restent ouvertes.</translation>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Ajoute deux fois l'écart du calque par rapport au gris moyen: les valeurs du calque au-dessus de 0.5 éclaircissent, en dessous de 0.5 assombrissent, et 0.5 ne change rien. Effet fort; écrête aux deux extrémités.</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen pour remettre les étoiles, avec la luminosité des étoiles à la place de l'opacité: fonctionne comme le curseur des tons moyens inversé, donc la droite éclaircit les étoiles et la gauche les assombrit. Le noir dans le calque ne change rien et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs écrêtés restent blancs.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = courbe des tons moyens à m = 1 − b,  b = luminosité des étoiles</translation>
     </message>
   </context>
   <context>
@@ -72787,6 +73003,50 @@ Non: l'image est envoyée à StarNet telle quelle.</translation>
 • StarNet nécessite le programme StarNet séparé.
 • CosmicClarity Dark Star utilise les propres modèles IA de SASpro. C'est aussi un mode de Cosmic Clarity.
 • StarXTerminator nécessite le programme rc-astro de RC-Astro et ouvre Outils RC-Astro sur l'onglet StarXTerminator.</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>suppression des étoiles, passe de luminance</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>préparation de l'image</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, canal {1} sur {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>adaptation au grain du ciel</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>chargement des modèles</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>suppression des étoiles, passe couleur</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>assemblage des tuiles</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>nettoyage des restes d'aigrettes</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>finalisation</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>suppression des étoiles</translation>
     </message>
   </context>
   <context>
@@ -89095,6 +89355,36 @@ Repliée, l'en-tête liste ceux qui diffèrent des valeurs par défaut.</transla
       <source>Dust mote removal</source>
       <translation>Suppression des poussières</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Chaque tuile de relevé que SASpro télécharge est conservée sur cet ordinateur.
+Une cible déjà récupérée, quel que soit le cadrage, est ensuite construite à partir
+de ces tuiles sans téléchargement, même hors ligne.
+
+Limité à 1 Go; les tuiles utilisées le moins récemment sont supprimées en premier.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Vider</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Supprime les tuiles de relevé enregistrées. Elles seront téléchargées à nouveau
+la prochaine fois qu'une récupération en aura besoin.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Tuiles de relevé enregistrées: {0} Mo ({1} tuiles)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Tuiles de relevé enregistrées: aucune pour l'instant</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -90965,6 +91255,198 @@ points regroupés et modèle, résidus en dessous.</translation>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>Écrit le rapport avec des temps JD_UTC, indiqués comme tels. La base peut le rejeter, ou dater le transit avec quelques minutes d'écart.</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>Toutes les nuits (ensemble de filtrage) — lancez l'ajustement pour optimiser</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>« Toutes les nuits » nécessite la période de la planète et un instant de transit de référence pour trouver le transit de chaque nuit. Recherchez la planète ici, ou saisissez « Période » et « Tc réf. » sous « A priori ».</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>Toutes les nuits — ajustement conjoint ({0} nuits)</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>Toutes les nuits, repliées</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>Toutes les nuits, repliées: chaque nuit divisée par ses propres dérives et alignée sur son propre instant de mi-transit, avec le modèle commun. Ou une nuit: sa courbe de lumière, Tc et O–C sous la forme commune.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>Éphéméride à partir de ces seules nuits ({0} transits):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Époque</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>Ajuste ensemble toutes les nuits qui couvrent un transit prédit. Cliquez à nouveau pendant l'exécution pour annuler.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>Repliement: {0} points; RMS résiduel {1:.2f} ppt/point</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>Dossier des rapports AAVSO (un par nuit)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>Heures depuis le milieu de transit prédit de chaque nuit</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>Heures depuis la première image de chaque nuit</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>Prochains transits ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Nuit</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>Nuit {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>Nuits couvrant un transit prédit: {0} sur {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>Hors de l'ajustement:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>Une seule époque de transit: pas d'éphéméride à partir de ces seules nuits.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>Une seule nuit couvre un transit prédit: la forme et Tc proviennent d'elle seule.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C nouv</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C nouv  = {0:+.2f} min   (par rapport à l'éphéméride ajustée sur ces nuits; sa prédiction ± {1:.2f} min)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C réf.</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C réf.: par rapport à l'éphéméride de référence (A priori). O–C nouv: par rapport à la nouvelle éphéméride ci-dessous. RMS en ppt par point.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (époque {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Coefficients quadratiques pour cette étoile et ce filtre d'après
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB et z-short: moyennés sur
+la réponse filtre × caméra à partir des bandes Sloan et J de Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>Éphéméride de référence + ces nuits:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>Forme commune, échantillonnée avec le Tc et les dérives de chaque nuit (MCMC: {0} paramètres, {1} marcheurs × {2} pas, acceptation {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>Afficher:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>Systématiques</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>Le filtre utilisé pour les images, déduit du mot-clé d'en-tête FILTER. Il détermine la bande d'assombrissement centre-bord et est écrit dans le rapport AAVSO.
+Clear, luminance, ExoPlanet-BB et z-short n'ont pas de bande standard: leur assombrissement centre-bord est calculé pour le filtre sur votre type de caméra. La luminance est envoyée à l'AAVSO comme CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>La nuit à ajuster. Rechercher une planète bascule sur la nuit qui couvre son transit prédit, sauf si vous avez choisi une nuit vous-même.
+« Toutes les nuits » ajuste ensemble chaque nuit qui couvre un transit prédit: une forme de transit commune, pour chaque nuit son propre instant de mi-transit et ses propres dérives, et une nouvelle éphéméride à partir de ces instants.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>{0} rapports écrits:
+{1}</translation>
+    </message>
+    <message>
+      <source>all nights</source>
+      <translation>toutes les nuits</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>aucun transit prédit pendant cette nuit</translation>
+    </message>
+    <message>
+      <source>one night</source>
+      <translation>une nuit</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>référence + ces nuits</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>ces nuits</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} nuits ajustées ensemble: une seule forme de transit; chaque nuit garde son propre Tc, ses dérives et ses erreurs.</translation>
+    </message>
+    <message>
+      <source>{0} nights, each on its own mid-transit</source>
+      <translation>{0} nuits, chacune sur son propre milieu de transit</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — ajustement de transit SASpro sur toutes les nuits ({1}, mi-exposition)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — ajustement de transit SASpro sur toutes les nuits, {1} ({2}, mi-exposition)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — une nuit</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — {1} nuits repliées, chacune sur son propre milieu de transit</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red supérieur à 2: les temps sont plus dispersés que leurs erreurs — les erreurs sont augmentées en conséquence. Vérifiez l'ajustement de chaque nuit, ou bien les instants de transit de la planète varient.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ Temps JD_UTC comparés à une éphéméride BJD_TDB: l'O–C et l'éphéméride peuvent être décalés jusqu'à 9.5 min.</translation>
     </message>
   </context>
   <context>
@@ -94794,6 +95276,26 @@ V1: modèle de correction d'origine.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Nouveau grain fin pour l'image agrandie, adapté au bruit propre de l'image: 0 = aucun, 1 = autant qu'en aurait une image prise à cette échelle. Il est ajouté, pas récupéré.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: mesuré sur l'image. px: la largeur du flou réglée ci-dessous.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Quantité (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Largeur du flou (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Taille du flou:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (accentuation puis débruitage), superres (super-résolution: agrandissement 2x à 4x), dust (Suppression des poussières et des donuts) ou planetary (Netteté planétaire; ces deux-là Cosmic Clarity 5 uniquement). Seuls les réglages du mode choisi sont affichés.</translation>
     </message>
   </context>
   <context>
@@ -107480,6 +107982,203 @@ Pour utiliser le CPU à la place, ouvrez Paramètres &gt; Préférences, réglez
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>{0} fichiers sur {1} sont manquants.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Ferme ce panneau. Vue &gt; Panneaux de vue le rouvre.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Détache ce panneau dans sa propre fenêtre, ou le rattache.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Luminosité des étoiles</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Luminosité avec laquelle les étoiles sont remises. 0.5 les remet telles quelles; vers la droite les éclaircit, vers la gauche les assombrit. Fonctionne comme le curseur des tons moyens inversé: déplacer celui-ci vers la droite revient à déplacer les tons moyens vers la gauche. Le noir reste noir et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs d'étoiles écrêtés restent blancs, ce que baisser l'opacité ne permet pas.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>Votre image s'affiche ici au début d'une résolution.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Regarder la résolution</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>N</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>E</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>En attente d'une résolution</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>Préparation…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>Résolu</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>Vérification de chaque étoile du catalogue dans le champ…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>Nouvel essai à l'aveugle: la position et l'échelle de l'en-tête sont mises de côté</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>Résolution avec {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} s'exécute comme un programme séparé, seuls ses messages d'état peuvent donc être affichés.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>Recherche à l'aveugle: détection des étoiles</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>Détection des étoiles</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>Recherche à l'aveugle: recherche des motifs d'étoiles</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Arrêté</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>Non résolu</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>La résolution a été arrêtée.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>Centre RA {0}, Dec {1} · {2}″/px · champ {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>{0} étoiles du catalogue sur {1} trouvées: {2} à moins de 3 px, {3} à moins de 8 px, {4} non trouvées</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>Étoiles trouvées</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>Motifs d'étoiles</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>Étoiles du catalogue</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>Appariées</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>À moins de 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>À moins de 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>Non trouvées</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>Grille RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>Travail sur une copie binnée {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>{0} étoiles trouvées</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>Impossible de vérifier les étoiles du catalogue: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>Couche d'index {0} sur {1}, pour des champs de {2} de large: {3} motifs d'étoiles de cette image contre {4} dans l'index</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>Champ trouvé</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>Recherche à l'aveugle: vérification des champs candidats</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>Correspondance avec le catalogue</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>Candidat {0} sur {1}: RA {2}, Dec {3}, {4}″/px, en miroir — {5} étoiles sur {6} concordent</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>Candidat {0} sur {1}: RA {2}, Dec {3}, {4}″/px — {5} étoiles sur {6} concordent</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Affinage de la position trouvée à l'aveugle: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Recherche autour de RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>Position de recherche {0} sur {1}, {2}″/px, en miroir: {3} étoiles du catalogue</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>Position de recherche {0} sur {1}, {2}″/px: {3} étoiles du catalogue</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>Affinage de l'ajustement</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} étoiles appariées avec le catalogue</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>Ajustement de la solution sur {0} paires d'étoiles</translation>
     </message>
   </context>
 </TS>

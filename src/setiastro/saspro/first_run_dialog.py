@@ -1,7 +1,7 @@
 # ============================================================================
 # setiastro/saspro/first_run_dialog.py
 #
-# When the welcome is due, and the tip of the day. The welcome itself is the
+# When the welcome is due, and the tip of the day (TipConsole). The welcome itself is the
 # setup window, setup_center.py.
 #
 # Wiring (gui_entry.py _kick_updates_after_splash):
@@ -11,7 +11,8 @@
 #
 # ============================================================================
 
-from PyQt6.QtCore import Qt, QSettings, QCoreApplication, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import Qt, QSettings, QCoreApplication, QEvent, QRect, QTimer, QT_TRANSLATE_NOOP
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QToolButton, QVBoxLayout
 
 
 def _tr(text: str) -> str:
@@ -136,7 +137,7 @@ def maybe_show_first_run_dialog(main_window) -> None:
 
 
 def maybe_show_tip_of_day(main_window) -> None:
-    """Show a rotating tip bar at the bottom of the main window, once per session."""
+    """Show the tip console over the image area, once per session."""
     from PyQt6.QtCore import QSettings
     s = QSettings()
     if s.value("tips/disabled", False, type=bool):
@@ -145,12 +146,25 @@ def maybe_show_tip_of_day(main_window) -> None:
     if welcome_due(main_window):
         return
     from PyQt6.QtCore import QTimer
-    QTimer.singleShot(1500, lambda: _show_tip_bar(main_window))
+    QTimer.singleShot(1500, lambda: _show_tip_console(main_window))
 
 
-def _show_tip_bar(main_window) -> None:
+def _pick_tip(s) -> str:
+    """A tip not seen recently; it joins the recently seen list."""
     import random
-    from PyQt6.QtWidgets import QWidget, QHBoxLayout, QLabel, QPushButton
+    seen = list(s.value("tips/recently_seen", [], type=list) or [])
+    available = [t for t in SASPRO_TIPS if t not in seen]
+    if not available:
+        seen = []
+        available = SASPRO_TIPS[:]
+    tip = random.choice(available)
+    seen.append(tip)
+    s.setValue("tips/recently_seen", seen[-10:])
+    s.sync()
+    return tip
+
+
+def _show_tip_console(main_window) -> None:
     from PyQt6.QtCore import QSettings, QTimer
 
     s = QSettings()
@@ -159,7 +173,7 @@ def _show_tip_bar(main_window) -> None:
 
     # Check if update dialog is showing
     if getattr(main_window, "_update_dialog_shown", False):
-        QTimer.singleShot(2000, lambda: _show_tip_bar(main_window))
+        QTimer.singleShot(2000, lambda: _show_tip_console(main_window))
         return
 
     # One thing at a time: no tip while the First Steps tour is on screen.
@@ -170,134 +184,200 @@ def _show_tip_bar(main_window) -> None:
     except Exception:
         pass
 
-    # Pick a tip not seen recently
-    seen = list(s.value("tips/recently_seen", [], type=list) or [])
-    available = [t for t in SASPRO_TIPS if t not in seen]
-    if not available:
-        seen = []
-        available = SASPRO_TIPS[:]
+    try:
+        old = getattr(main_window, "_tip_console", None)
+        if old is not None:
+            old.close_tip()
+    except RuntimeError:
+        pass
+    try:
+        main_window._tip_console = TipConsole(main_window, _pick_tip(s))
+        main_window._tip_console.show_tip()
+    except Exception as e:
+        print(f"[tips] could not show the tip of the day: {e!r}")
 
-    tip = random.choice(available)
-    seen.append(tip)
-    s.setValue("tips/recently_seen", seen[-10:])
-    s.sync()
 
-    # Build the bar, in the theme's colours like SASpro's other panels.
-    from setiastro.saspro.widgets.theme_colors import theme_colors
-    c = theme_colors()
-    bar = QWidget(main_window)
-    bar.setObjectName("tip_bar")
-    bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-    bar.setStyleSheet(f"""
-        QWidget#tip_bar {{
-            background-color: {c.window.name()};
-            border-top: 1px solid {c.border.name()};
-        }}
-        QLabel#tip_text {{
-            color: {c.text.name()}; font-size: 13px; font-weight: 500; background: transparent; border: none;
-        }}
-        QPushButton#tip_off {{
-            background: transparent; color: {c.muted.name()}; border: none; font-size: 10px;
-            text-decoration: underline;
-        }}
-        QPushButton#tip_off:hover {{ color: {c.text.name()}; }}
-        QPushButton#tip_x {{ background: transparent; color: {c.muted.name()}; border: none; font-size: 11px; }}
-        QPushButton#tip_x:hover {{ color: {c.text.name()}; }}
-    """)
+# ---------------------------------------------------------------------------
+# The tip console
+# ---------------------------------------------------------------------------
 
-    h = QHBoxLayout(bar)
-    h.setContentsMargins(12, 5, 8, 5)
-    h.setSpacing(10)
+TIP_SHOW_MS = 20000       # then it hides, unless the mouse is over it
 
-    lbl = QLabel(_tr(tip))
-    lbl.setObjectName("tip_text")
-    lbl.setWordWrap(False)
-    lbl.setToolTip(_tr(tip))     # the whole tip, when the bar is too narrow for it
-    h.addWidget(lbl, 1)
+# The Process Console's look (process_console._POPUP_CSS), with the tip in a
+# reading font rather than the console's monospace.
+_TIP_CSS = """
+QFrame#TipConsolePopup { background: #1e1e1e; border: 1px solid #3c3c3c; }
+QLabel#tcTitle { color: #d4d4d4; font-weight: 600; padding-left: 2px; }
+QLabel#tcText { color: #e2e2e2; font-size: 12px; padding: 2px 6px 0px 4px; }
+QToolButton { color: #bdbdbd; background: transparent; border: none; padding: 1px 6px; }
+QToolButton:hover { color: #ffffff; background: #333333; }
+"""
 
-    btn_dontshow = QPushButton(_tr("Don't show tips"))
-    btn_dontshow.setToolTip(_tr(
-        "Stop showing a tip when SASpro starts. Help > Enable / Disable Tip of the Day turns them back on."))
-    btn_dontshow.setObjectName("tip_off")
-    btn_dontshow.setFixedHeight(20)
-    btn_dontshow.setCursor(Qt.CursorShape.PointingHandCursor)
 
-    btn_dismiss = QPushButton("✕")
-    btn_dismiss.setToolTip(_tr("Hide this tip. Another one shows the next time SASpro starts."))
-    btn_dismiss.setObjectName("tip_x")
-    btn_dismiss.setFixedSize(20, 20)
-    btn_dismiss.setCursor(Qt.CursorShape.PointingHandCursor)
+class TipConsole(QFrame):
+    """The tip of the day, in a small console over the lower right of the
+    image area, in the Process Console's look. Like that console it is a
+    child overlay of the main window: it never takes focus, and it stays
+    inside the image area, so it never covers a panel. It hides after
+    TIP_SHOW_MS (waiting while the mouse is over it), when the Process
+    Console opens there, or when it is closed."""
 
-    h.addWidget(btn_dontshow)
-    h.addWidget(btn_dismiss)
+    W = 460
 
-    def _dismiss():
+    def __init__(self, main, tip: str):
+        super().__init__(main)
+        self.setObjectName("TipConsolePopup")
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.hide()
+        self._main = main
+        self._closed = False
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(6, 3, 4, 8)
+        lay.setSpacing(3)
+        head = QHBoxLayout()
+        head.setSpacing(2)
+        title = QLabel("💡 " + _tr("Tip of the Day"), self)
+        title.setObjectName("tcTitle")
+        head.addWidget(title)
+        head.addStretch(1)
+        self._btn_next = self._button(head, _tr("Next tip"), _tr("Show another tip."), self.next_tip)
+        self._btn_off = self._button(head, _tr("Don't show tips"), _tr(
+            "Stop showing a tip when SASpro starts. Help > Enable / Disable Tip of the Day turns them back on."),
+            self.dont_show)
+        self._btn_close = self._button(head, "✕", _tr(
+            "Hide this tip. Another one shows the next time SASpro starts."), self.close_tip)
+        lay.addLayout(head)
+
+        self.text = QLabel(self)
+        self.text.setObjectName("tcText")
+        self.text.setWordWrap(True)
+        self.text.setTextFormat(Qt.TextFormat.PlainText)
+        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.text.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        lay.addWidget(self.text)
+        self.setStyleSheet(_TIP_CSS)
+
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self._time_up)
+        self._watch = QTimer(self)                  # gives way to the Process Console
+        self._watch.setInterval(400)
+        self._watch.timeout.connect(self._watch_console)
+
+        main.installEventFilter(self)
+        self._area = None
         try:
-            bar.setVisible(False)
-            bar.deleteLater()
-        except RuntimeError:
-            pass
+            mdi = getattr(main, "mdi", None)
+            self._area = mdi.viewport() if mdi is not None else None
+            if self._area is not None:
+                self._area.installEventFilter(self)  # resized when panels open or close
+        except Exception:
+            self._area = None
+        self.set_tip(tip)
 
-    def _dont_show():
+    def _button(self, row, text, tip, slot):
+        b = QToolButton(self)
+        b.setText(text)
+        b.setToolTip(tip)
+        b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
+        b.clicked.connect(lambda *_: slot())
+        row.addWidget(b)
+        return b
+
+    # -- content -----------------------------------------------------------------
+    def set_tip(self, tip: str):
+        text = _tr(tip).strip()
+        if text.startswith("💡"):
+            text = text[len("💡"):].strip()      # the bulb is in the title
+        self.text.setText(text)
+        self.text.setToolTip("")
+        if self.isVisible():
+            self.place()
+        self._timer.start(TIP_SHOW_MS)
+
+    def show_tip(self):
+        self.place()
+        self.show()
+        self.raise_()
+        self._timer.start(TIP_SHOW_MS)
+        self._watch.start()
+
+    def next_tip(self):
+        from PyQt6.QtCore import QSettings
+        self.set_tip(_pick_tip(QSettings()))
+
+    def dont_show(self):
+        from PyQt6.QtCore import QSettings
+        s = QSettings()
         s.setValue("tips/disabled", True)
         s.sync()
-        _dismiss()
+        self.close_tip()
 
-    btn_dismiss.clicked.connect(_dismiss)
-    btn_dontshow.clicked.connect(_dont_show)
+    # -- placement ---------------------------------------------------------------
+    def place(self):
+        """The lower right of the image area, where the Process Console opens,
+        in the main window's coordinates; as tall as the tip needs."""
+        main = self._main
+        area = self._area if self._area is not None and self._area.isVisible() else main.centralWidget()
+        if area is None or not area.isVisible():
+            area = main
+        r = area.rect()
+        tl = area.mapTo(main, r.topLeft())
+        A = QRect(tl, r.size())
+        m = 14
+        lay = self.layout()
+        need = lay.minimumSize().width() if lay is not None else 0    # the title row, in a long language
+        w = max(300, min(max(self.W, need), A.width() - 2 * m))
+        h = lay.totalHeightForWidth(w) if lay is not None and lay.hasHeightForWidth() else -1
+        if h <= 0:
+            h = self.sizeHint().height()
+        h = max(60, min(h, max(60, A.height() - 2 * m)))
+        self.setGeometry(QRect(A.right() - w - m, A.bottom() - h - m, w, h))
+        self.raise_()
 
-    # Position it at the bottom of the window, above the status bar
-    try:
-        bar.setFixedHeight(36)
+    def eventFilter(self, obj, ev):
+        try:
+            if (not self._closed and self.isVisible() and (obj is self._main or obj is self._area)
+                    and ev.type() in (QEvent.Type.Resize, QEvent.Type.Move)):
+                self.place()
+        except Exception:
+            pass
+        return False
 
-        def _place_bottom():
-            from PyQt6.QtWidgets import QDockWidget
-            r = main_window.rect()
+    # -- hiding ------------------------------------------------------------------
+    def _time_up(self):
+        if self.underMouse():
+            self._timer.start(1500)                # reading it: wait
+            return
+        self.close_tip()
 
-            sb = main_window.statusBar()
-            sb_h = sb.height() if (sb is not None and sb.isVisible()) else 0
+    def _watch_console(self):
+        try:
+            from setiastro.saspro import process_console
+            pop = getattr(process_console._follower, "_popup", None)
+            if pop is not None and pop.isVisible():
+                self.close_tip()                   # a tool is running: its console takes the spot
+        except Exception:
+            pass
 
-            # Sum heights of dock widgets currently docked in the BOTTOM area
-            # (skip floating ones and hidden ones — they take no bottom space).
-            dock_h = 0
-            try:
-                for dock in main_window.findChildren(QDockWidget):
-                    if not dock.isVisible() or dock.isFloating():
-                        continue
-                    if main_window.dockWidgetArea(dock) == Qt.DockWidgetArea.BottomDockWidgetArea:
-                        dock_h = max(dock_h, dock.height())
-            except Exception:
-                dock_h = 0
-
-            bar.setFixedWidth(r.width())
-            bar.move(0, r.height() - sb_h - dock_h - bar.height())
-
-        _place_bottom()
-        bar.raise_()
-        bar.show()
-        main_window._tip_bar = bar
-
-        # Auto-dismiss after 20 seconds
-        QTimer.singleShot(20000, lambda: _safe_dismiss())
-
-        def _safe_dismiss():
-            try:
-                if bar.isVisible():
-                    _dismiss()
-            except RuntimeError:
-                pass  # already deleted, no problem
-
-        # Keep it pinned to the bottom on resize
-        original_resize = main_window.resizeEvent
-        def _patched_resize(event):
-            try:
-                original_resize(event)
-                if bar.isVisible():
-                    _place_bottom()
-                    bar.raise_()
-            except Exception:
-                pass
-        main_window.resizeEvent = _patched_resize
-
-    except Exception:
-        pass
+    def close_tip(self):
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._timer.stop()
+            self._watch.stop()
+            self._main.removeEventFilter(self)
+            if self._area is not None:
+                self._area.removeEventFilter(self)
+        except RuntimeError:
+            pass
+        try:
+            if getattr(self._main, "_tip_console", None) is self:
+                self._main._tip_console = None
+        except RuntimeError:
+            pass
+        self.hide()
+        self.deleteLater()

@@ -27539,3 +27539,253 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': 'Mueve el paquete seleccionado hacia arriba en la lista.',
+        'Move the selected bundle down the list.': 'Mueve el paquete seleccionado hacia abajo en la lista.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': 'Consejo del día',
+        'Next tip': 'Siguiente consejo',
+        'Show another tip.': 'Muestra otro consejo.',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'Cierra este panel. Ver > Paneles de vista lo vuelve a abrir.',
+        'Float this panel in its own window, or dock it again.': 'Separa este panel en su propia ventana, o vuelve a acoplarlo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Brillo de las estrellas',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Con qué brillo vuelven las estrellas. 0.5 las devuelve tal como están; a la derecha las aclara, a la izquierda las atenúa. Funciona como el control de medios tonos invertido: mover este a la derecha equivale a mover los medios tonos a la izquierda. El negro sigue negro y el blanco sigue blanco, así que el fondo no se eleva y los núcleos saturados de las estrellas siguen blancos, algo que bajar la opacidad no consigue.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen es Screen con un control de brillo de las estrellas: aclara o atenúa las estrellas antes de devolverlas, sin elevar el fondo ni volver grises sus núcleos.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen para devolver las estrellas, con el brillo de las estrellas en lugar de la opacidad: funciona como el control de medios tonos invertido, así que a la derecha aclara las estrellas y a la izquierda las atenúa. El negro de la capa no cambia nada y el blanco sigue blanco, así que el fondo no se eleva y los núcleos saturados siguen blancos.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = curva de medios tonos con m = 1 − b,  b = brillo de las estrellas',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'Su imagen aparece aquí cuando empieza una resolución.',
+        'Watch it solve': 'Ver cómo se resuelve',
+        'N': 'N',
+        'E': 'E',
+        'Waiting for a solve': 'Esperando una resolución',
+        'Getting ready…': 'Preparando…',
+        'Solved': 'Resuelto',
+        'Checking every catalogue star in the field…': 'Comprobando cada estrella del catálogo en el campo…',
+        'Retrying blind: the header position and scale are set aside': 'Reintentando a ciegas: se dejan de lado la posición y la escala del encabezado',
+        'Solving with {0}': 'Resolviendo con {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} se ejecuta como un programa aparte, así que solo se pueden mostrar sus mensajes de estado.',
+        'Blind search: finding stars': 'Búsqueda a ciegas: buscando estrellas',
+        'Finding stars': 'Buscando estrellas',
+        'Blind search: looking up star patterns': 'Búsqueda a ciegas: consultando patrones de estrellas',
+        'Stopped': 'Detenido',
+        'Not solved': 'No resuelto',
+        'The solve was stopped.': 'Se detuvo la resolución.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Centro RA {0}, Dec {1} · {2}″/px · campo {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{0} de {1} estrellas del catálogo encontradas: {2} a menos de 3 px, {3} a menos de 8 px, {4} no encontradas',
+        'Stars found': 'Estrellas encontradas',
+        'Star patterns': 'Patrones de estrellas',
+        'Catalogue stars': 'Estrellas del catálogo',
+        'Matched': 'Emparejadas',
+        'Within 3 px': 'A menos de 3 px',
+        'Within 8 px': 'A menos de 8 px',
+        'Not found': 'No encontradas',
+        'RA/Dec grid': 'Cuadrícula RA/Dec',
+        'Working on a {0}×{0} binned copy': 'Trabajando con una copia con binning {0}×{0}',
+        '{0} stars found': '{0} estrellas encontradas',
+        'Could not check the catalogue stars: {0}': 'No se pudieron comprobar las estrellas del catálogo: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'Capa del índice {0} de {1}, para campos de {2} de ancho: {3} patrones de estrellas de esta imagen frente a {4} en el índice',
+        'Field found': 'Campo encontrado',
+        'Blind search: checking candidate fields': 'Búsqueda a ciegas: comprobando campos candidatos',
+        'Matching the catalogue': 'Cotejando con el catálogo',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Candidato {0} de {1}: RA {2}, Dec {3}, {4}″/px, reflejado — {5} de {6} estrellas coinciden',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Candidato {0} de {1}: RA {2}, Dec {3}, {4}″/px — {5} de {6} estrellas coinciden',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'Refinando la posición hallada a ciegas: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Buscando alrededor de RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Posición de búsqueda {0} de {1}, {2}″/px, reflejada: {3} estrellas del catálogo',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Posición de búsqueda {0} de {1}, {2}″/px: {3} estrellas del catálogo',
+        'Refining the fit': 'Refinando el ajuste',
+        '{0} stars paired with the catalogue': '{0} estrellas emparejadas con el catálogo',
+        'Fitting the solution to {0} star pairs': 'Ajustando la solución a {0} pares de estrellas',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Ver cómo se resuelve',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'Abre junto a esta una ventana que muestra la resolución mientras ocurre:\nlas estrellas encontradas, los patrones de estrellas consultados, cada\ncampo candidato comparado con el catálogo y, al final, la cuadrícula de\ncoordenadas con cada estrella del catálogo comprobada.\n\nSolo muestra la resolución; el resultado es el mismo en ambos casos.\nMantiene cada paso en pantalla un momento, así que una resolución\nobservada tarda unos segundos más.\n\nModos Vista Activa y Archivo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Noche {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'Todas las noches (conjunto del cribado) — ejecute el ajuste para optimizar',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": 'Todas las noches necesita el periodo del planeta y una hora de tránsito de referencia para encontrar el tránsito de cada noche. Busque aquí el planeta o introduzca Periodo y Tc ref. en Priors.',
+        'All nights — fit together ({0} nights)': 'Todas las noches — ajuste conjunto ({0} noches)',
+        'All nights, folded': 'Todas las noches, plegadas',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'Todas las noches, plegadas: cada noche dividida por sus propias derivas y alineada en su propia hora de mitad de tránsito, con el modelo compartido. O una noche: su curva de luz, Tc y O–C con la forma compartida.',
+        'Ephemeris from these nights alone ({0} transits):': 'Efeméride solo a partir de estas noches ({0} tránsitos):',
+        'Epoch': 'Época',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'Ajusta conjuntamente todas las noches que cubren un tránsito previsto. Haga clic de nuevo mientras se ejecuta para cancelar.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Plegado: {0} puntos; RMS residual {1:.2f} ppt/punto',
+        'Folder for the AAVSO reports (one per night)': 'Carpeta para los informes AAVSO (uno por noche)',
+        "Hours from each night's predicted mid-transit": 'Horas desde la mitad del tránsito prevista de cada noche',
+        "Hours since each night's first frame": 'Horas desde el primer cuadro de cada noche',
+        'Next transits ({0}):': 'Próximos tránsitos ({0}):',
+        'Night': 'Noche',
+        'Night {0}': 'Noche {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Noches que cubren un tránsito previsto: {0} de {1}.',
+        'Not in the fit:': 'Fuera del ajuste:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'Solo una época de tránsito: estas noches por sí solas no dan una efeméride.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'Solo una noche cubre un tránsito previsto: la forma y la Tc provienen solo de ella.',
+        'O–C new': 'O–C nva.',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C nva.  = {0:+.2f} min   (frente a la efeméride ajustada a estas noches; su predicción ± {1:.2f} min)',
+        'O–C ref': 'O–C ref.',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C ref.: frente a la efeméride de referencia (Priors). O–C nva.: frente a la efeméride de abajo. RMS en ppt por punto.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (época {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Coeficientes cuadráticos para esta estrella y filtro de\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminancia, ExoPlanet-BB y z-short: promediados sobre\nla respuesta filtro × cámara a partir de las bandas Sloan y J de Claret.',
+        'Reference ephemeris + these nights:': 'Efeméride de referencia + estas noches:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Forma compartida, muestreada junto con la Tc y las derivas de cada noche (MCMC: {0} parámetros, {1} walkers × {2} pasos, aceptación {3:.2f}):',
+        'Show:': 'Mostrar:',
+        'Systematics': 'Sistemáticos',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'El filtro con el que se tomaron los cuadros, deducido de la palabra clave FILTER de la cabecera. Elige la banda de oscurecimiento al limbo y se escribe en el informe AAVSO.\nClear, luminancia, ExoPlanet-BB y z-short no tienen banda estándar: su oscurecimiento al limbo se calcula para el filtro en su tipo de cámara. La luminancia se envía a AAVSO como CV.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'La noche que se ajusta. Buscar un planeta cambia a la noche que cubre su tránsito previsto, salvo que usted haya elegido una noche.\nTodas las noches ajusta conjuntamente cada noche que cubre un tránsito previsto: una forma de tránsito compartida, la hora de mitad de tránsito y las derivas propias de cada noche, y una nueva efeméride a partir de esas horas.',
+        'Wrote {0} reports:\n{1}': '{0} informes escritos:\n{1}',
+        'all nights': 'todas las noches',
+        'no predicted transit in this night': 'sin tránsito previsto en esta noche',
+        'one night': 'una noche',
+        'reference + these nights': 'referencia + estas noches',
+        'these nights': 'estas noches',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} noches ajustadas conjuntamente: una sola forma de tránsito; cada noche conserva su propia Tc, sus derivas y sus errores.',
+        '{0} nights, each on its own mid-transit': '{0} noches, cada una centrada en su mitad de tránsito',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — ajuste de tránsito de SASpro, todas las noches ({1}, mitad de exposición)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — ajuste de tránsito de SASpro, todas las noches, {1} ({2}, mitad de exposición)',
+        '{0} — one night': '{0} — una noche',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} noches plegadas, cada una centrada en su mitad de tránsito',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red mayor que 2: los tiempos se dispersan más que sus errores — los errores se amplían para compensarlo. Revise el ajuste de cada noche, o bien los tiempos de tránsito del planeta varían.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ Tiempos JD_UTC frente a una efeméride BJD_TDB: el O–C y la efeméride pueden desviarse hasta 9.5 min.',
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'otras noches',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'Cada tesela de sondeo que SASpro descarga se guarda en este equipo. Un objetivo\nque ya haya descargado antes, con cualquier encuadre, se construye entonces con\nestas teselas sin descargar nada, incluso sin conexión.\n\nLímite de 1 GB; las teselas usadas hace más tiempo se eliminan primero.',
+        'Clear': 'Vaciar',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'Elimina las teselas de sondeo guardadas. Se volverán a descargar la próxima\nvez que una descarga las necesite.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Teselas de sondeo guardadas: {0} MB ({1} teselas)',
+        'Saved survey tiles: none yet': 'Teselas de sondeo guardadas: ninguna todavía',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Enfoque planetario',
+        'preparing the image': 'preparando la imagen',
+        'correcting star shapes': 'corrigiendo la forma de las estrellas',
+        'sharpening stars and detail': 'enfocando estrellas y detalle',
+        'removing noise': 'eliminando ruido',
+        'joining the tiles': 'uniendo las teselas',
+        'blending the result': 'mezclando el resultado',
+        "restoring the image's levels": 'restaurando los niveles de la imagen',
+        'checking diffraction spikes': 'revisando las espigas de difracción',
+        'keeping star colors': 'conservando el color de las estrellas',
+        'keeping star light': 'conservando la luz de las estrellas',
+        'removing banding': 'eliminando el bandeado',
+        'checking star shapes': 'revisando la forma de las estrellas',
+        'enlarging the image': 'ampliando la imagen',
+        'rebuilding fine detail': 'reconstruyendo el detalle fino',
+        'adding grain': 'añadiendo grano',
+        'looking for dust': 'buscando polvo',
+        'correcting the image': 'corrigiendo la imagen',
+        'measuring the blur': 'midiendo el desenfoque',
+        'sharpening the surface': 'enfocando la superficie',
+        'finishing': 'terminando',
+        '{0}, pass {1} of {2}': '{0}, pasada {1} de {2}',
+        '{0}, part {1} of {2}': '{0}, parte {1} de {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Cantidad (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'Auto (medido en la imagen)',
+        'Blur size:': 'Tamaño del desenfoque:',
+        'Blur width (px):': 'Ancho del desenfoque (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – Enfoque planetario',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'Para apilados del Sol, la Luna y los planetas. Aplíquelo a la imagen apilada, antes de las wavelets o de cualquier otro enfoque. La imagen no se estira.',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'Cuánto desenfoque se elimina. Auto lo mide en la imagen. Ajústelo a mano si Auto hace demasiado poco o demasiado: un tamaño mayor enfoca más, pero nunca elimina más desenfoque del que tiene la imagen.',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'Cuánto del resultado se usa: 1 = todo, 0.5 = a medio camino entre la imagen y el resultado.',
+        'Planetary Sharpening': 'Enfoque planetario',
+        'Planetary Sharpening (AI5)': 'Enfoque planetario (AI5)',
+        'Set by hand': 'A mano',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'Enfocar, Reducir ruido, Ambos (enfocar y luego reducir ruido), Super Resolución (ampliar de 2x a 4x), Dark Star (elimina las estrellas; también está en Eliminar estrellas, con los mismos ajustes), el Eliminador de polvo y donuts o el Enfoque planetario (ambos solo Cosmic Clarity 5). Solo se muestran los ajustes del modo elegido.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'El ancho del desenfoque que se elimina, en píxeles (la anchura a media altura de un punto desenfocado como lo está esta imagen).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: medido en la imagen. px: el ancho de desenfoque indicado abajo.',
+        'Amount (0-1):': 'Cantidad (0-1):',
+        'Blur Width (px):': 'Ancho del desenfoque (px):',
+        'Blur Size:': 'Tamaño del desenfoque:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (enfocar y luego reducir ruido), superres (Super Resolución: ampliar de 2x a 4x), dust (el Eliminador de polvo y donuts) o planetary (Enfoque planetario; ambos solo Cosmic Clarity 5). Solo se muestran los ajustes del modo elegido.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'eliminando estrellas, pasada de luminancia',
+        'preparing the image': 'preparando la imagen',
+        '{0}, channel {1} of {2}': '{0}, canal {1} de {2}',
+        "matching the sky's grain": 'igualando el grano del cielo',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'cargando los modelos',
+        'removing stars, color pass': 'eliminando estrellas, pasada de color',
+        'joining the tiles': 'uniendo las teselas',
+        'cleaning up spike leftovers': 'limpiando restos de espigas',
+        'finishing': 'terminando',
+        'removing stars': 'eliminando estrellas',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

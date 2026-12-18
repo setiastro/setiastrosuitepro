@@ -580,7 +580,8 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
                     ini_path: "Path | None" = None) -> dict:
     """Solve a single image. Returns a result dict; never raises."""
     from astropy.io.fits import Header
-    from setiastro.saspro.legacy.image_manager import load_image, save_image
+    from setiastro.saspro.legacy.image_manager import (
+        load_image, save_image, header_loaded_bottom_up, fits_row_order_for_save)
     from setiastro.saspro.plate_solver import (
         _solve_numpy_with_fallback, _as_header, _strip_wcs_keys,
         _merge_wcs_into_base_header, _sanitized_header_for_wcs,
@@ -596,6 +597,8 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
     if image_data is None:
         rec["error"] = "unsupported or unreadable image"
         return rec
+    # Read before the solve: its header rebuild may drop the ROWORDER card that records it.
+    src_bottom_up = header_loaded_bottom_up(original_header)
 
     seed_h = (_as_header(original_header)
               if isinstance(original_header, (dict, Header)) else None)
@@ -671,6 +674,9 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
                     except Exception:
                         pass
             out_path.parent.mkdir(parents=True, exist_ok=True)
+            bottom_up, clean = fits_row_order_for_save(
+                getattr(args, "row_order", "source"), source_bottom_up=src_bottom_up,
+                is_fits=True, header=clean)
             save_image(
                 img_array=image_data,
                 filename=str(out_path),
@@ -678,6 +684,7 @@ def _solve_one_impl(path: Path, out_path: "Path | None",
                 bit_depth="32-bit floating point",
                 original_header=clean,
                 is_mono=is_mono,
+                fits_bottom_up=bottom_up,
             )
             rec["output"] = str(out_path)
         except Exception as e:

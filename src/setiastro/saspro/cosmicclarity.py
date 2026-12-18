@@ -422,6 +422,15 @@ from setiastro.saspro.thread_keeper import (  # noqa: E402
 )
 
 
+def _ai5_model_here(kind: str) -> bool:
+    """Is this Cosmic Clarity 5 model downloaded on this computer? (False when the licence module cannot say.)"""
+    try:
+        from setiastro.saspro import ai5_license
+        from setiastro.saspro.cosmicclarity_engines.ai5_engine import AI5_MODELS
+        return bool(ai5_license.has_model(AI5_MODELS[kind]))
+    except Exception:
+        return False
+
 def _blend_cc_mask(processed: np.ndarray, src: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """out = m*processed + (1-m)*src, with the dialog's historical mask handling.
 
@@ -474,6 +483,7 @@ class CosmicClarityEngineWorker(QThread):
         "superres": QT_TRANSLATE_NOOP("CosmicClarity", "Super resolution"),
         "aberration": QT_TRANSLATE_NOOP("CosmicClarity", "Aberration correction"),
         "dust": QT_TRANSLATE_NOOP("CosmicClarity", "Dust and donut removal"),
+        "planetary": QT_TRANSLATE_NOOP("CosmicClarity", "Planetary sharpening"),
     }
 
     # What a Cosmic Clarity 5 run is doing, shown after the stage's label (ai5_engine's status keys).
@@ -491,11 +501,14 @@ class CosmicClarityEngineWorker(QThread):
         "star_colour": QT_TRANSLATE_NOOP("CosmicClarity", "keeping star colors"),
         "star_light": QT_TRANSLATE_NOOP("CosmicClarity", "keeping star light"),
         "banding": QT_TRANSLATE_NOOP("CosmicClarity", "removing banding"),
+        "round": QT_TRANSLATE_NOOP("CosmicClarity", "checking star shapes"),
         "enlarge": QT_TRANSLATE_NOOP("CosmicClarity", "enlarging the image"),
         "superres": QT_TRANSLATE_NOOP("CosmicClarity", "rebuilding fine detail"),
         "grain": QT_TRANSLATE_NOOP("CosmicClarity", "adding grain"),
         "dust_find": QT_TRANSLATE_NOOP("CosmicClarity", "looking for dust"),
         "dust_correct": QT_TRANSLATE_NOOP("CosmicClarity", "correcting the image"),
+        "estimate": QT_TRANSLATE_NOOP("CosmicClarity", "measuring the blur"),
+        "planetary": QT_TRANSLATE_NOOP("CosmicClarity", "sharpening the surface"),
         "finish": QT_TRANSLATE_NOOP("CosmicClarity", "finishing"),
     }
     _AI5_PASS_KEYS = ("correct", "sharpen", "denoise")
@@ -586,8 +599,8 @@ class CosmicClarityEngineWorker(QThread):
             img = np.clip(self._img, 0.0, 1.0).astype(np.float32, copy=False)
             apply_aberration = bool(p.get("aberration_first", False))
             # Cosmic Clarity 5 (AI5): Sharpen, Denoise, Super Resolution, and the Dust and Donut
-            # Remover, which is AI5 only.
-            ai5 = mode == "dust" or str(p.get("ai_version", "AI4")).strip().upper() == "AI5"
+            # Remover and Planetary Sharpening, which are AI5 only.
+            ai5 = mode in ("dust", "planetary") or str(p.get("ai_version", "AI4")).strip().upper() == "AI5"
             ab_patch = int(p.get("aberration_patch", 512))
             ab_overlap = int(p.get("aberration_overlap", 64))
             ab_border = int(p.get("aberration_border_px", 10))
@@ -608,6 +621,8 @@ class CosmicClarityEngineWorker(QThread):
                 stages.append("superres")
             elif mode == "dust":
                 stages.append("dust")
+            elif mode == "planetary":
+                stages.append("planetary")
             else:
                 stages = ["sharpen"]
 
@@ -627,7 +642,7 @@ class CosmicClarityEngineWorker(QThread):
                 _stage_text = QCoreApplication.translate("CosmicClarity", _lbl) if _lbl else st.title()
                 self.stage.emit(_stage_text + "…")
 
-                if ai5 and st in ("sharpen", "denoise", "dust", "superres"):
+                if ai5 and st in ("sharpen", "denoise", "dust", "superres", "planetary"):
                     # One run path for this dialog, shortcuts and scripts (ai5_engine.run_stage).
                     # A mono image goes in as mono, as the models were tested.
                     from setiastro.saspro.cosmicclarity_engines import ai5_engine
@@ -740,6 +755,8 @@ class CosmicClarityEngineWorker(QThread):
                 step_title = "Cosmic Clarity – Super Resolution"
             elif mode == "dust":
                 step_title = "Cosmic Clarity 5 – Dust and Donut Remover"
+            elif mode == "planetary":
+                step_title = "Cosmic Clarity 5 – Planetary Sharpening"
             else:
                 step_title = f"Cosmic Clarity – {mode.title()}"
             if ai5 and mode in ("sharpen", "denoise", "both", "superres"):
@@ -787,6 +804,7 @@ class CosmicClarityDialogPro(QDialog):
     """
     MODE_DARKSTAR = 4     # cmb_mode index
     MODE_DUST = 5         # cmb_mode index: the Dust and Donut Remover (Cosmic Clarity 5 only)
+    MODE_PLANETARY = 6    # cmb_mode index: Planetary Sharpening (Cosmic Clarity 5 only)
 
     def __init__(self, parent, doc, icon: QIcon | None = None, *, headless: bool=False, bypass_guard: bool=False):
         super().__init__(parent)
@@ -919,14 +937,19 @@ class CosmicClarityDialogPro(QDialog):
         # Index order is stored (cc/mode) and used by every mode map: append only.
         self.cmb_mode.addItems([self.tr("Sharpen"), self.tr("Denoise"), self.tr("Both"), self.tr("Super Resolution"),
                                 self.tr("Dark Star (Star Removal)"),
-                                self.tr("Dust and Donut Remover (AI5, beta)")])
+                                self.tr("Dust and Donut Remover (AI5, beta)"),
+                                self.tr("Planetary Sharpening (AI5)")])
         gen.addWidget(self.cmb_mode, 0, 1)
         tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution "
                       "(upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, "
-                      "with the same settings), or the Dust and Donut Remover (Cosmic Clarity 5 "
-                      "only). Only the settings for the chosen mode are shown.")
+                      "with the same settings), the Dust and Donut Remover, or Planetary Sharpening "
+                      "(both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.")
         lbl_mode.setToolTip(tip)
         self.cmb_mode.setToolTip(tip)
+        # Planetary Sharpening is listed once its model is on this computer (a model release after
+        # the first Cosmic Clarity 5 one: until then the entry would only say "download it").
+        self._planetary_here = _ai5_model_here("planetary")
+        self.cmb_mode.view().setRowHidden(self.MODE_PLANETARY, not self._planetary_here)
 
         self.lbl_gpu = QLabel(self.tr("Use GPU:"))
         gen.addWidget(self.lbl_gpu, 0, 2)
@@ -1355,6 +1378,57 @@ class CosmicClarityDialogPro(QDialog):
         du.addWidget(self.chk_dust_map, 3, 0, 1, 2)
         du.setColumnStretch(1, 1)
         left_col.addWidget(grp_dust)
+
+        # ---------------- Planetary Sharpening group (Cosmic Clarity 5 only) ----------------
+        grp_pl = QGroupBox(self.tr("Planetary Sharpening"))
+        pl = QGridLayout(grp_pl)
+        pl.setContentsMargins(8, 8, 8, 8)
+        pl.setHorizontalSpacing(8)
+        pl.setVerticalSpacing(6)
+        self.lbl_pl_note = QLabel(self.tr(
+            "For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before "
+            "wavelets or any other sharpening. The image is not stretched."))
+        self.lbl_pl_note.setWordWrap(True)
+        pl.addWidget(self.lbl_pl_note, 0, 0, 1, 2)
+        self.lbl_pl_blur = QLabel(self.tr("Blur size:"))
+        self.cmb_pl_blur = QComboBox()
+        self.cmb_pl_blur.addItem(self.tr("Auto (measured from the image)"), "auto")
+        self.cmb_pl_blur.addItem(self.tr("Set by hand"), "px")
+        tip = self.tr("How much blur to take out. Auto measures it from the image. Set by hand if Auto "
+                      "does too little or too much: a larger size sharpens more, but never removes "
+                      "more blur than the image has.")
+        self.lbl_pl_blur.setToolTip(tip)
+        self.cmb_pl_blur.setToolTip(tip)
+        pl.addWidget(self.lbl_pl_blur, 1, 0)
+        pl.addWidget(self.cmb_pl_blur, 1, 1)
+        self.lbl_pl_px = QLabel(self.tr("Blur width (px):"))
+        self.sp_pl_px = QDoubleSpinBox()
+        self.sp_pl_px.setRange(0.5, 24.0)
+        self.sp_pl_px.setSingleStep(0.25)
+        self.sp_pl_px.setDecimals(2)
+        self.sp_pl_px.setValue(4.0)
+        tip = self.tr("The width of the blur to take out, in pixels (the full width at half "
+                      "maximum of a point blurred as this image is).")
+        self.lbl_pl_px.setToolTip(tip)
+        self.sp_pl_px.setToolTip(tip)
+        pl.addWidget(self.lbl_pl_px, 2, 0)
+        pl.addWidget(self.sp_pl_px, 2, 1)
+        self._pl_amount_text = self.tr("Amount (0–1): {0:.2f}")
+        self.lbl_pl_amount = QLabel(self._pl_amount_text.format(1.0))
+        self.sld_pl_amount = QSlider(Qt.Orientation.Horizontal)
+        self.sld_pl_amount.setRange(0, 100)
+        self.sld_pl_amount.setValue(100)
+        _add_inline_slider(pl, 3, self.lbl_pl_amount, self.sld_pl_amount)
+        self.sld_pl_amount.valueChanged.connect(
+            lambda v: self.lbl_pl_amount.setText(self._pl_amount_text.format(v / 100)))
+        tip = self.tr("How much of the result is used: 1 = all of it, 0.5 = halfway between the "
+                      "image and the result.")
+        self.lbl_pl_amount.setToolTip(tip)
+        self.sld_pl_amount.setToolTip(tip)
+        self.cmb_pl_blur.currentIndexChanged.connect(
+            lambda *_: self._apply_ai5_visibility(self.cmb_mode.currentIndex()))
+        pl.setColumnStretch(1, 1)
+        left_col.addWidget(grp_pl)
         left_col.addStretch(1)
  
         # ---------------- Super Resolution group ----------------
@@ -1498,6 +1572,7 @@ class CosmicClarityDialogPro(QDialog):
 
         self.grp_sh, self.grp_dn, self.grp_sr, self.grp_ds = grp_sh, grp_dn, grp_sr, grp_ds
         self.grp_adv, self.grp_dust, self._right_col = grp_adv, grp_dust, right_col
+        self.grp_pl = grp_pl
  
         body.addLayout(left_col, 1)
         body.addLayout(right_col, 1)
@@ -1721,7 +1796,9 @@ class CosmicClarityDialogPro(QDialog):
         for _sig in ((self.chk_ai5_spike.toggled, self.cmb_ai5_dn.currentIndexChanged,
                       self.sp_ai5_scale.valueChanged, self.sp_ai5_snr.valueChanged,
                       self.sld_dust_strength.valueChanged, self.cmb_dust_corr.currentIndexChanged,
-                      self.chk_dust_map.toggled, self.sld_sr_grain.valueChanged)
+                      self.chk_dust_map.toggled, self.sld_sr_grain.valueChanged,
+                      self.cmb_pl_blur.currentIndexChanged, self.sp_pl_px.valueChanged,
+                      self.sld_pl_amount.valueChanged)
                      + tuple(_s.valueChanged for _s in self._ai5_freq.values())):
             _sig.connect(self._save_ai5_settings)
         for _sig in (self.cmb_ds_mode.currentIndexChanged, self.cmb_ds_path.currentIndexChanged,
@@ -1945,6 +2022,8 @@ class CosmicClarityDialogPro(QDialog):
                 self.cmb_mode.setCurrentIndex(int(s.value("cc/mode", 0)))
             except Exception:
                 self.cmb_mode.setCurrentIndex(0)
+            if self.cmb_mode.currentIndex() == self.MODE_PLANETARY and not self._planetary_here:
+                self.cmb_mode.setCurrentIndex(0)       # its model is not on this computer (any more)
             try:
                 self.cmb_gpu.setCurrentIndex(int(s.value("cc/gpu", 0)))
             except Exception:
@@ -2092,9 +2171,9 @@ class CosmicClarityDialogPro(QDialog):
     # ----- Cosmic Clarity 5 (AI5) -----
     def _ai5_active(self) -> bool:
         """This mode runs Cosmic Clarity 5: AI5 is chosen (every other mode has AI4 and AI5
-        models), or the mode is AI5 only (the Dust and Donut Remover)."""
+        models), or the mode is AI5 only (the Dust and Donut Remover, Planetary Sharpening)."""
         idx = self.cmb_mode.currentIndex()
-        if idx == self.MODE_DUST:
+        if idx in (self.MODE_DUST, self.MODE_PLANETARY):
             return True
         picker = getattr(self, "ai_picker", None)
         return bool(picker is not None and picker.is_ai5() and idx in (0, 1, 2, 3, self.MODE_DARKSTAR))
@@ -2109,7 +2188,8 @@ class CosmicClarityDialogPro(QDialog):
         """The saved Cosmic Clarity 5 settings (signals blocked: nothing saves while loading)."""
         s = QSettings()
         widgets = [self.chk_ai5_spike, self.cmb_ai5_dn, self.sp_ai5_scale, self.sp_ai5_snr,
-                   self.sld_dust_strength, self.cmb_dust_corr, self.chk_dust_map, self.sld_sr_grain]
+                   self.sld_dust_strength, self.cmb_dust_corr, self.chk_dust_map, self.sld_sr_grain,
+                   self.cmb_pl_blur, self.sp_pl_px, self.sld_pl_amount]
         for w in widgets:
             w.blockSignals(True)
         try:
@@ -2133,11 +2213,16 @@ class CosmicClarityDialogPro(QDialog):
                 str(s.value("cc/dust_correction", "divide")))))
             self.chk_dust_map.setChecked(s.value("cc/dust_map", True, type=bool))
             self.sld_sr_grain.setValue(int(round(_f("cc/ai5_sr_grain", 0.0, 0.0, 1.0) * 100)))
+            self.cmb_pl_blur.setCurrentIndex(max(0, self.cmb_pl_blur.findData(
+                str(s.value("cc/ai5_pl_blur", "auto")))))
+            self.sp_pl_px.setValue(_f("cc/ai5_pl_px", 4.0, 0.5, 24.0))
+            self.sld_pl_amount.setValue(int(round(_f("cc/ai5_pl_amount", 1.0, 0.0, 1.0) * 100)))
         finally:
             for w in widgets:
                 w.blockSignals(False)
         self.lbl_dust_strength.setText(self._dust_strength_text.format(self.sld_dust_strength.value() / 100))
         self.lbl_sr_grain.setText(self._sr_grain_text.format(self.sld_sr_grain.value() / 100))
+        self.lbl_pl_amount.setText(self._pl_amount_text.format(self.sld_pl_amount.value() / 100))
 
     def _save_ai5_settings(self, *_):
         if getattr(self, "_headless", False):
@@ -2153,6 +2238,9 @@ class CosmicClarityDialogPro(QDialog):
         s.setValue("cc/dust_correction", str(self.cmb_dust_corr.currentData()))
         s.setValue("cc/dust_map", self.chk_dust_map.isChecked())
         s.setValue("cc/ai5_sr_grain", self.sld_sr_grain.value() / 100.0)
+        s.setValue("cc/ai5_pl_blur", str(self.cmb_pl_blur.currentData()))
+        s.setValue("cc/ai5_pl_px", float(self.sp_pl_px.value()))
+        s.setValue("cc/ai5_pl_amount", self.sld_pl_amount.value() / 100.0)
 
     def _apply_ai5_visibility(self, idx: int):
         """After _mode_changed's AI4 layout: what Cosmic Clarity 5 shows in its place. AI5 takes
@@ -2204,6 +2292,10 @@ class CosmicClarityDialogPro(QDialog):
             self.grp_dn.setVisible(ai5_dn)
         self.chk_ds_compat.setVisible(not ai5_ds)
         self.grp_dust.setVisible(is_dust)
+        is_pl = idx == self.MODE_PLANETARY
+        self.grp_pl.setVisible(is_pl)
+        for w in (self.lbl_pl_px, self.sp_pl_px):
+            w.setVisible(is_pl and self.cmb_pl_blur.currentData() == "px")
         # Super Resolution: AI5 has a grain amount, and runs on the GPU or the CPU as chosen
         # (AI4's always takes the GPU, so _mode_changed hides the choice).
         for w in (self.lbl_sr_note, self.lbl_sr_grain, self.sld_sr_grain):
@@ -2215,7 +2307,8 @@ class CosmicClarityDialogPro(QDialog):
         self.grp_adv.setVisible(not ai5)
         # (Super Resolution's group is in the right column, which then keeps the width.)
         self._body.setStretchFactor(self._right_col, 0 if (ai5 and not ai5_sr) else 1)
-        # The AI Model choice does nothing in the single-generation mode (the Dust and Donut Remover).
+        # The AI Model choice does nothing in the single-generation modes (Dust and Donut Remover,
+        # Planetary Sharpening).
         self.ai_picker.cmb.setEnabled(idx in (0, 1, 2, 3, self.MODE_DARKSTAR))
 
     def _open_extra_view(self, arr: np.ndarray, suffix: str):
@@ -2641,6 +2734,7 @@ class CosmicClarityDialogPro(QDialog):
         }.get(mode) or ("Cosmic Clarity – " + mode.title())
         if ai5_run:
             title = (self.tr("Cosmic Clarity 5 – Dust and Donut Remover") if mode == "dust"
+                     else self.tr("Cosmic Clarity 5 – Planetary Sharpening") if mode == "planetary"
                      else title.replace("Cosmic Clarity –", "Cosmic Clarity 5 –", 1))
         self._wait = WaitDialog(title, self)
         self._wait.append_output("Starting…")
@@ -2811,6 +2905,7 @@ class CosmicClarityDialogPro(QDialog):
             preset = {}
 
         meta = {
+            **self._super_res_metadata(arr, step_title),
             "step_name": step_title,
             "command_id": "cosmic_clarity",
             "preset": preset,
@@ -2824,6 +2919,36 @@ class CosmicClarityDialogPro(QDialog):
             self.doc.set_image(arr, step_name=step_title)
         else:
             self.doc.image = arr
+
+    def _super_res_metadata(self, arr: np.ndarray, step_title: str) -> dict:
+        """Super Resolution hands back the image N times larger. Its WCS,
+        Lunar Solver placement and header cards (binning, pixel size, scale)
+        then describe the old pixels, so carry them over; {} for every other
+        mode, which keeps the size."""
+        try:
+            src_shape = np.asarray(self.doc.image).shape
+            ih, iw = src_shape[:2]
+            oh, ow = np.asarray(arr).shape[:2]
+            if (ih, iw) == (oh, ow) or ih <= 0 or iw <= 0:
+                return {}
+            s = ow / iw
+            if abs(oh / ih - s) > 1e-9 or abs(s - round(s)) > 1e-9:
+                return {}
+            # Both engines start from cv2.resize, whose pixel centres sit at
+            # out = s * src + (s - 1) / 2.
+            M = np.array([[s, 0.0, (s - 1.0) / 2.0],
+                          [0.0, s, (s - 1.0) / 2.0],
+                          [0.0, 0.0, 1.0]])
+            from setiastro.saspro.wcs_update import metadata_after_geometry
+            meta = metadata_after_geometry(dict(getattr(self.doc, "metadata", None) or {}),
+                                           M, src_shape, np.asarray(arr).shape,
+                                           step_name=step_title)
+            for k in ("command_id", "cid", "preset", "preset_dict"):
+                meta.pop(k, None)
+            return meta
+        except Exception as e:
+            print(f"[CC] Super Resolution metadata update failed: {e}")
+            return {}
 
     def _spawn_new_doc_from_numpy(self, arr: np.ndarray, step_title: str) -> bool:
         """Create a brand-new document + view from a numpy array. Returns True on success."""
@@ -2859,7 +2984,8 @@ class CosmicClarityDialogPro(QDialog):
     def apply_preset(self, p: dict):
         # Mode
         mode = str(p.get("mode","sharpen")).lower()
-        self.cmb_mode.setCurrentIndex({"sharpen":0,"denoise":1,"both":2,"superres":3,"dust":5}.get(mode,0))
+        self.cmb_mode.setCurrentIndex({"sharpen": 0, "denoise": 1, "both": 2, "superres": 3, "dust": 5,
+                                       "planetary": self.MODE_PLANETARY}.get(mode, 0))
         # GPU
         self.cmb_gpu.setCurrentIndex(0 if p.get("gpu", True) else 1)
 
@@ -2894,6 +3020,15 @@ class CosmicClarityDialogPro(QDialog):
             self.chk_dust_map.setChecked(bool(p.get("dust_map", True)))
         if _has("ai5_sr_grain"):
             self.sld_sr_grain.setValue(int(max(0, min(100, round(float(p.get("ai5_sr_grain", 0.0)) * 100)))))
+        if _has("ai5_pl_blur"):
+            _blur = p.get("ai5_pl_blur", "auto")
+            if str(_blur).lower() == "auto":
+                self.cmb_pl_blur.setCurrentIndex(max(0, self.cmb_pl_blur.findData("auto")))
+            else:
+                self.cmb_pl_blur.setCurrentIndex(max(0, self.cmb_pl_blur.findData("px")))
+                self.sp_pl_px.setValue(float(_blur))
+        if _has("ai5_pl_amount"):
+            self.sld_pl_amount.setValue(int(max(0, min(100, round(float(p.get("ai5_pl_amount", 1.0)) * 100)))))
         # Target
         self.cmb_target.setCurrentIndex(1 if p.get("create_new_view", False) else 0)
         # Sharpen
@@ -2965,8 +3100,9 @@ class CosmicClarityDialogPro(QDialog):
     def build_preset_from_ui(self) -> dict:
         """Snapshot current UI state into a preset dict usable by headless runner / replay."""
         idx = self.cmb_mode.currentIndex()  # 0 Sharpen, 1 Denoise, 2 Both, 3 Super-Res
-        mode = {0: "sharpen", 1: "denoise", 2: "both", 3: "superres", 5: "dust"}.get(idx, "sharpen")
-        ai5 = mode == "dust" or self.ai_picker.is_ai5()
+        mode = {0: "sharpen", 1: "denoise", 2: "both", 3: "superres", 5: "dust",
+                self.MODE_PLANETARY: "planetary"}.get(idx, "sharpen")
+        ai5 = mode in ("dust", "planetary") or self.ai_picker.is_ai5()
 
         compat = self.chk_dn_compat.isChecked()
 
@@ -2976,7 +3112,7 @@ class CosmicClarityDialogPro(QDialog):
             "create_new_view": (self.cmb_target.currentIndex() == 1),
             "aberration_first": False,
             # Cosmic Clarity generation: "AI4" or "AI5" (Sharpen, Denoise, Both, Super Resolution;
-            # the Dust and Donut Remover is AI5 only).
+            # the Dust and Donut Remover and Planetary Sharpening are AI5 only).
             "ai_version": "AI5" if ai5 else "AI4",
 
             # global compatibility controls
@@ -3052,6 +3188,14 @@ class CosmicClarityDialogPro(QDialog):
                 "dust_map": self.chk_dust_map.isChecked(),
             })
 
+        # Planetary Sharpening (Cosmic Clarity 5)
+        if mode == "planetary":
+            preset.update({
+                "ai5_pl_blur": ("auto" if self.cmb_pl_blur.currentData() == "auto"
+                                else float(self.sp_pl_px.value())),
+                "ai5_pl_amount": self.sld_pl_amount.value() / 100.0,
+            })
+
         # Super-res
         if mode == "superres":
             try:
@@ -3093,7 +3237,8 @@ class CosmicClarityDialogPro(QDialog):
         if set(p) == {"mode"}:
             mode = str(p["mode"]).lower()
             self.cmb_mode.setCurrentIndex(
-                {"sharpen": 0, "denoise": 1, "both": 2, "superres": 3, "dust": 5}.get(mode, 0))
+                {"sharpen": 0, "denoise": 1, "both": 2, "superres": 3, "dust": 5,
+                 "planetary": self.MODE_PLANETARY}.get(mode, 0))
             self._mode_changed()
             return
         self.apply_preset(p)

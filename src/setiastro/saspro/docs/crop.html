@@ -167,10 +167,14 @@ pixel&harr;sky round-trips stay accurate in both directions.</p>
 
 <h3>2.2.6 &mdash; Clean header rewrite</h3>
 <p>The new cards are written into a copy of the original header only after
-<b>every</b> old WCS keyword is stripped &mdash; <code>CTYPE, CUNIT, CDELT, CRPIX,
-CRVAL, PC, CD, PV, PS, LONPOLE, LATPOLE, RADESYS, EQUINOX, A_*, B_*, AP_*, BP_*,
-WCSAXES, MJDREF</code>. This guarantees no stale distortion term from the
-pre-crop solution can survive alongside the new one. <code>NAXIS1/2</code> are set
+<b>every</b> old WCS keyword is stripped &mdash; <code>CTYPEn, CUNITn, CDELTn,
+CRPIXn, CRVALn, CROTAn, PCi_j, CDi_j, PVi_m, PSi_m, A_p_q, B_p_q, AP_p_q, BP_p_q</code>
+with their <code>_ORDER</code> / <code>_DMAX</code> cards, and <code>LONPOLE, LATPOLE,
+RADESYS, EQUINOX, WCSAXES, MJDREF</code>. This guarantees no stale distortion term
+or old rotation angle from the pre-crop solution can survive alongside the new
+one. Keywords are matched by their whole shape, so other cards that only start
+with the same letters, such as PixInsight's <code>PSF*</code> signal estimates,
+are kept. <code>NAXIS1/2</code> are set
 to the output size, and the live <code>wcs</code> object plus
 <code>wcs_header</code> in the document metadata are replaced so downstream RA/Dec
 read-outs use the new solution immediately.</p>
@@ -188,9 +192,42 @@ read back from the CD matrix as:</p>
 pixel scale; large residuals indicate the source solution was marginal or the
 header could not be coerced to 2-D.</p>
 
-<h3>2.4 Limitations</h3>
+<h3>2.4 Pixel size, binning and Bayer cards</h3>
+<p>These cards describe the pixels, so they are updated after every crop, flip,
+rotation, rescale, bin, upsample and Cosmic Clarity Super Resolution, whether or
+not the image is plate-solved (<code>wcs_update.py &rarr;
+geometry_keywords_after_transform</code>). The size of one output pixel is read
+from the same matrix <code>M</code>:</p>
 <ul>
-  <li>No source WCS &rarr; nothing to preserve; the crop is purely geometric.</li>
+  <li><code>XPIXSZ</code> / <code>YPIXSZ</code> (and the XISF
+      <code>Instrument:Sensor:XPixelSize</code>) are the pixel as it is, binning
+      included, and scale with it: a bin-2 frame upscaled 2&times; goes from
+      4.63&nbsp;&micro;m to 2.315&nbsp;&micro;m.</li>
+  <li><code>XBINNING</code> / <code>YBINNING</code> (also <code>CCDXBIN</code>,
+      <code>XBIN</code>, <code>Instrument:Camera:XBinning</code>) are divided by
+      the same factor and rounded to a whole number, never below 1.</li>
+  <li><code>PIXSIZE1</code> / <code>PIXSIZE2</code> are the camera's native
+      pixel; they change only as needed to keep native size &times; binning equal
+      to the new pixel.</li>
+  <li><code>PIXSCALE</code>, <code>SCALE</code>, <code>SECPIX</code>,
+      <code>SECPIX1</code>, <code>SECPIX2</code> (arc-seconds per pixel) scale
+      with the pixel. <code>FOCALLEN</code> describes the optics and never
+      changes.</li>
+  <li>A 90&deg; rotation swaps each X / Y pair.</li>
+  <li>On a single-channel image, a flip, 90&deg; rotation or crop moves which
+      colour sits at pixel (0,&nbsp;0), so <code>BAYERPAT</code> is recomputed
+      (any <code>XBAYROFF</code> / <code>YBAYROFF</code> are folded in and set to
+      0). A rescale or a rotation by any other angle leaves no colour mosaic, so
+      the Bayer cards are removed. Colour images keep <code>BAYERPAT</code>
+      unchanged.</li>
+</ul>
+<p>When any of these change, a <code>HISTORY</code> line names the step and the
+cards it updated.</p>
+
+<h3>2.5 Limitations</h3>
+<ul>
+  <li>No source WCS &rarr; no WCS to refit; the pixel cards in 2.4 are still
+      updated.</li>
   <li>The new solution is a fit, accurate to the residual in 2.3 &mdash; not a
       symbolic copy of the old coefficients. For normal plate scales this is
       sub-pixel.</li>

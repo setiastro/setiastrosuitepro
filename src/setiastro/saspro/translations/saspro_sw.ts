@@ -1337,6 +1337,10 @@ Tafadhali jaribu kusakinisha toleo la awali (kwa mfano 1.19.x) kisha ujaribu ten
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Chagua mahali matokeo yanapoenda: chagua picha iliyo wazi isiyo na nyota katika orodha hii, au bofya dirisha la picha linalopaswa kuyapokea, kisha bofya Tumia.</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen ni Screen yenye kitelezi cha Mwangaza wa nyota: huongeza au hupunguza mwangaza wa nyota kabla hazijarudishwa, bila kuinua mandharinyuma wala kufanya viini vya nyota kuwa kijivu.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -14421,6 +14425,58 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – Kiondoa Vumbi na Donati</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Kiasi (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Otomatiki (hupimwa kutoka kwenye picha)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Ukubwa wa ukungu:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Upana wa ukungu (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – Sharpening ya Sayari</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Kwa stacks za Jua, Mwezi na sayari. Iendeshe kwenye picha iliyostack, kabla ya wavelets au sharpening nyingine yoyote. Picha haifanyiwi stretch.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Kiasi cha ukungu cha kuondoa. Otomatiki hukipima kutoka kwenye picha. Kiweke kwa mkono ikiwa Otomatiki inafanya kidogo mno au kupita kiasi: ukubwa mkubwa zaidi hunoa zaidi, lakini kamwe hauondoi ukungu zaidi ya ule ulio kwenye picha.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Kiasi cha matokeo kinachotumika: 1 = yote, 0.5 = katikati ya picha na matokeo.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Sharpening ya Sayari</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Sharpening ya Sayari (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Weka kwa mkono</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile), Kiondoa Vumbi na Donati, au Sharpening ya Sayari (zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Upana wa ukungu wa kuondoa, kwa pikseli (upana kamili katika nusu ya kilele wa nukta iliyofifishwa kama picha hii).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -19622,6 +19678,14 @@ Huathiri sehemu ya HF pekee</translation>
       <source>Stopped at the ADBE step; the remaining images were left untouched.</source>
       <translation>Imesimama kwenye hatua ya ADBE; picha zilizobaki hazikubadilishwa.</translation>
     </message>
+    <message>
+      <source>Move the selected bundle up the list.</source>
+      <translation>Sogeza kifurushi kilichochaguliwa juu kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Move the selected bundle down the list.</source>
+      <translation>Sogeza kifurushi kilichochaguliwa chini kwenye orodha.</translation>
+    </message>
   </context>
   <context>
     <name>GeometryMixin</name>
@@ -23624,6 +23688,32 @@ Hali za Mwonekano Unaotumika na Faili.</translation>
     <message>
       <source>Show a match map after solving</source>
       <translation>Onyesha ramani ya ulinganifu baada ya kusolve</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Tazama ikisolviwa</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>Hufungua dirisha kando ya hili linaloonyesha kusolve kunapotokea:
+nyota zilizopatikana, mifumo ya nyota inayotafutwa, kila uwanja
+unaowezekana uliolinganishwa na katalogi, na mwishoni gridi ya
+kuratibu pamoja na kila nyota ya katalogi iliyokaguliwa.
+
+Huonyesha tu kusolve; matokeo ni yaleyale kwa njia zote mbili. Kila
+hatua hukaa kwenye skrini kwa muda mfupi, kwa hivyo kusolve
+kunakotazamwa huchukua sekunde chache zaidi.
+
+Hali za Mwonekano Unaotumika na Faili.</translation>
     </message>
   </context>
   <context>
@@ -49387,6 +49477,102 @@ RGGB / BGGR / GRBG / GBRG: lazimisha mpangilio huo, ili kila pixel ilinganishwe 
       <source>Dust and donut removal</source>
       <translation>Inaondoa vumbi na donati</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Inafanya sharpening ya sayari</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>inaandaa picha</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>inarekebisha maumbo ya nyota</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>inafanya sharpening ya nyota na maelezo</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>inaondoa kelele</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>inaunganisha vigae</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>inachanganya matokeo</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>inarejesha viwango vya picha</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>inakagua miale ya diffraction</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>inahifadhi rangi za nyota</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>inahifadhi mwanga wa nyota</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>inaondoa banding</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>inakagua maumbo ya nyota</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>inakuza picha</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>inajenga upya maelezo madogo</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>inaongeza chembechembe</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>inatafuta vumbi</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>inarekebisha picha</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>inapima ukungu</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>inafanya sharpening ya uso</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>inamalizia</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, mzunguko {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, sehemu {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -51509,6 +51695,10 @@ Max: {3:.6g}</translation>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>Inachagua aperture/ulinganisho {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>Usiku {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -51579,6 +51769,10 @@ Max: {3:.6g}</translation>
     <message>
       <source>{0} points off scale</source>
       <translation>pointi {0} nje ya kipimo</translation>
+    </message>
+    <message>
+      <source>other nights</source>
+      <translation>usiku mingine</translation>
     </message>
   </context>
   <context>
@@ -53700,6 +53894,18 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
     <message>
       <source>💡 Image Compare wipes between any two open images with a draggable divider — great for judging processing changes.</source>
       <translation>💡 Kulinganisha Picha hukuonyesha picha zozote mbili zilizofunguliwa kwa kigawanyaji unachoweza kuburuta — bora kwa kutathmini mabadiliko ya uchakataji.</translation>
+    </message>
+    <message>
+      <source>Tip of the Day</source>
+      <translation>Kidokezo cha Siku</translation>
+    </message>
+    <message>
+      <source>Next tip</source>
+      <translation>Kidokezo kinachofuata</translation>
+    </message>
+    <message>
+      <source>Show another tip.</source>
+      <translation>Onyesha kidokezo kingine.</translation>
     </message>
   </context>
   <context>
@@ -58663,6 +58869,16 @@ Mionekano yao ya chanzo hubaki wazi.</translation>
     <message>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Huongeza mara mbili ya umbali wa tabaka kutoka kijivu cha kati: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Ina nguvu; hukatwa pande zote mbili.</translation>
+    </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen ya kurudisha nyota, ikiwa na Mwangaza wa nyota badala ya opacity: hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa, hivyo kulia huongeza mwangaza wa nyota na kushoto huzififisha. Nyeusi katika tabaka haibadilishi chochote na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vilivyoklipiwa hubaki vyeupe.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = mkunjo wa toni za kati kwa m = 1 − b,  b = Mwangaza wa nyota</translation>
     </message>
   </context>
   <context>
@@ -72272,6 +72488,50 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
 • StarNet inahitaji programu tofauti ya StarNet.
 • CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.
 • StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.</translation>
+    </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>inaondoa nyota, mzunguko wa luminance</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>inaandaa picha</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, chaneli {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>inalinganisha chembechembe za anga</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>inapakia modeli</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>inaondoa nyota, mzunguko wa rangi</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>inaunganisha vigae</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>inasafisha mabaki ya spikes</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>inamalizia</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>inaondoa nyota</translation>
     </message>
   </context>
   <context>
@@ -88580,6 +88840,36 @@ Ikiwa imefungwa, kichwa kinaorodhesha yoyote inayotofautiana na chaguo-msingi.</
       <source>Dust mote removal</source>
       <translation>Kuondoa madoa ya vumbi</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Kila tile ya survey ambayo SASpro hupakua huhifadhiwa kwenye kompyuta hii. Lengo
+ulilowahi kupakua, kwa fremu yoyote, hujengwa kutoka kwa tiles hizi bila
+kupakua, hata nje ya mtandao.
+
+Kikomo ni GB 1; tiles zilizotumika zamani zaidi huondolewa kwanza.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Hufuta tiles za survey zilizohifadhiwa. Zitapakuliwa tena wakati ujao
+upakuaji utakapozihitaji.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Tiles za survey zilizohifadhiwa: MB {0} (tiles {1})</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Tiles za survey zilizohifadhiwa: bado hakuna</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -90450,6 +90740,198 @@ pointi za bins na modeli, mabaki chini yake.</translation>
     <message>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>Huandika ripoti kwa nyakati za JD_UTC, zikiwa zimewekwa alama hivyo. Database inaweza kuikataa, au kuweka muda wa transit dakika kadhaa mbali.</translation>
+    </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>Usiku wote (ensemble ya uchujaji) — endesha ufaaji kuboresha</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>Chaguo la Usiku wote linahitaji kipindi cha sayari na muda wa transit wa marejeo ili kupata transit ya kila usiku. Tafuta sayari hapa, au weka Kipindi na Tc ref chini ya Priors.</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>Usiku wote — ufaaji wa pamoja (usiku {0})</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>Usiku wote, imekunjwa</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>Usiku wote, imekunjwa: kila usiku umegawanywa kwa mabadiliko yake ya polepole na kupangwa kwenye muda wake wa katikati ya transit, pamoja na modeli ya pamoja. Au usiku mmoja: light curve yake, Tc na O–C chini ya umbo la pamoja.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>Ephemeris kutoka usiku hizi pekee (transits {0}):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Epoch</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>Faisha pamoja kila usiku unaofunika transit iliyotabiriwa. Bofya tena inapoendeshwa ili kughairi.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>Mkunjo: pointi {0}; RMS ya mabaki {1:.2f} ppt/pointi</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>Folda ya ripoti za AAVSO (moja kwa kila usiku)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>Saa kutoka katikati ya transit iliyotabiriwa ya kila usiku</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>Saa tangu fremu ya kwanza ya kila usiku</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>Transits zinazofuata ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Usiku</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>Usiku {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>Idadi ya usiku unaofunika transit iliyotabiriwa: {0} kati ya {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>Nje ya ufaaji:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>Epoch moja tu ya transit: hakuna ephemeris kutoka usiku hizi pekee.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>Usiku mmoja tu unafunika transit iliyotabiriwa: umbo na Tc vinatoka kwake pekee.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C mpya</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C mpya  = {0:+.2f} min   (dhidi ya ephemeris iliyofaishwa kwa usiku hizi; utabiri wake ± {1:.2f} min)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C ref</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C ref: dhidi ya ephemeris ya marejeo (Priors). O–C mpya: dhidi ya ephemeris iliyo hapa chini. RMS kwa ppt kwa kila pointi.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Quadratic coefficients kwa nyota hii na kichujio kutoka
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB na z-short: wastani juu ya
+mwitikio wa kichujio × kamera kutoka bendi za Sloan na J za Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>Ephemeris ya marejeo + usiku hizi:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>Umbo la pamoja, lililochukuliwa sampuli pamoja na Tc na mabadiliko ya polepole ya kila usiku (MCMC: vigezo {0}, walkers {1} × hatua {2}, acceptance {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>Onyesha:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>Systematics</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>Kichujio ambacho fremu zilipigwa kupitia, kinachokisiwa kutoka kwa neno FILTER la kichwa. Huchagua bendi ya limb-darkening na huandikwa kwenye ripoti ya AAVSO.
+Clear, luminance, ExoPlanet-BB na z-short hazina bendi sanifu: limb darkening yao hukokotolewa kwa kichujio kwenye aina yako ya kamera. Luminance hupelekwa AAVSO kama CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>Usiku wa kufaa. Kutafuta sayari hubadilisha hadi usiku unaofunika transit yake iliyotabiriwa, isipokuwa umechagua usiku mwenyewe.
+Chaguo la Usiku wote hufaisha pamoja kila usiku unaofunika transit iliyotabiriwa: umbo moja la pamoja la transit, kila usiku ukiwa na muda wake wa katikati ya transit na mabadiliko yake ya polepole, na ephemeris mpya kutoka nyakati hizo.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>Imeandika ripoti {0}:
+{1}</translation>
+    </message>
+    <message>
+      <source>all nights</source>
+      <translation>usiku wote</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>hakuna transit iliyotabiriwa usiku huu</translation>
+    </message>
+    <message>
+      <source>one night</source>
+      <translation>usiku mmoja</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>marejeo + usiku hizi</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>usiku hizi</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>Usiku {0} zimefaishwa pamoja: umbo moja la transit; kila usiku hubaki na Tc yake, mabadiliko yake ya polepole na hitilafu zake.</translation>
+    </message>
+    <message>
+      <source>{0} nights, each on its own mid-transit</source>
+      <translation>Usiku {0}, kila mmoja kwenye katikati yake ya transit</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — ufaaji wa transit wa SASpro kwa usiku wote ({1}, katikati ya mfiduo)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — ufaaji wa transit wa SASpro kwa usiku wote, {1} ({2}, katikati ya mfiduo)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — usiku mmoja</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — usiku {1} zimekunjwa, kila mmoja kwenye katikati yake ya transit</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red juu ya 2: nyakati zinatawanyika zaidi ya hitilafu zake — hitilafu zinaongezwa ili zilingane. Kagua ufaaji wa kila usiku, au muda wa transits za sayari unabadilika kweli.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ Muda wa JD_UTC dhidi ya ephemeris ya BJD_TDB: O–C na ephemeris zinaweza kukosea hadi dakika 9.5.</translation>
     </message>
   </context>
   <context>
@@ -94279,6 +94761,26 @@ V1: Modeli asili ya marekebisho.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Chembe mpya ndogo kwa picha iliyokuzwa, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Huongezwa, hazirejeshwi.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: hupimwa kutoka kwenye picha. px: upana wa ukungu uliowekwa hapa chini.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Kiasi (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Upana wa ukungu (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Ukubwa wa ukungu:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), dust (Kiondoa Vumbi na Donati) au planetary (Sharpening ya Sayari; zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
     </message>
   </context>
   <context>
@@ -106965,6 +107467,203 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>{0} of {1} files are missing.</source>
       <translation>Faili {0} kati ya {1} zinakosekana.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DockTitleButtons</name>
+    <message>
+      <source>Close this panel. View &gt; View Panels opens it again.</source>
+      <translation>Funga paneli hii. Angalia &gt; Paneli za Mwonekano huifungua tena.</translation>
+    </message>
+    <message>
+      <source>Float this panel in its own window, or dock it again.</source>
+      <translation>Tenganisha paneli hii kwenye dirisha lake, au uiunganishe tena.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Mwangaza wa nyota</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Jinsi nyota zinavyorudi zikiwa angavu. 0.5 huzirudisha kama zilivyo; kulia huziongezea mwangaza, kushoto huzififisha. Hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa: kusogeza hiki kulia ni sawa na kusogeza toni za kati kushoto. Nyeusi hubaki nyeusi na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vya nyota vilivyoklipiwa hubaki vyeupe, jambo ambalo kupunguza opacity hakuwezi kufanya.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>Picha yako itaonekana hapa kusolve kunapoanza.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Tazama ikisolviwa</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>Kaskazini</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>Mashariki</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>Inasubiri kusolve</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>Inajiandaa…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>Imesolviwa</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>Inakagua kila nyota ya katalogi katika uwanja…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>Inajaribu tena kipofu: nafasi na kipimo kutoka kwenye kichwa vimewekwa kando</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>Inasolve kwa {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} huendeshwa kama programu tofauti, kwa hivyo ni ujumbe wake wa hali pekee unaoweza kuonyeshwa.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>Utafutaji kipofu: inatafuta nyota</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>Inatafuta nyota</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>Utafutaji kipofu: inatafuta mifumo ya nyota kwenye faharasa</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Imesimamishwa</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>Haijasolviwa</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>Kusolve kulisimamishwa.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>Kitovu RA {0}, Dec {1} · {2}″/px · uwanja {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>Nyota {0} kati ya {1} za katalogi zimepatikana: {2} ndani ya 3 px, {3} ndani ya 8 px, {4} hazikupatikana</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>Nyota zilizopatikana</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>Mifumo ya nyota</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>Nyota za katalogi</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>Zimelinganishwa</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>Ndani ya 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>Ndani ya 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>Hazikupatikana</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>Gridi ya RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>Inafanya kazi kwenye nakala iliyobiniwa {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>Nyota {0} zimepatikana</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>Haikuweza kukagua nyota za katalogi: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>Tabaka la faharasa {0} kati ya {1}, kwa viwanja vya upana wa {2}: mifumo {3} ya nyota kutoka picha hii dhidi ya {4} kwenye faharasa</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>Uwanja umepatikana</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>Utafutaji kipofu: inakagua viwanja vinavyowezekana</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>Inalinganisha na katalogi</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>Uwezekano {0} kati ya {1}: RA {2}, Dec {3}, {4}″/px, kioo — nyota {5} kati ya {6} zinalingana</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>Uwezekano {0} kati ya {1}: RA {2}, Dec {3}, {4}″/px — nyota {5} kati ya {6} zinalingana</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Inaboresha nafasi iliyopatikana kipofu: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Inatafuta karibu na RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>Nafasi ya utafutaji {0} kati ya {1}, {2}″/px, kioo: nyota {3} za katalogi</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>Nafasi ya utafutaji {0} kati ya {1}, {2}″/px: nyota {3} za katalogi</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>Inaboresha ulinganishaji</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>Nyota {0} zimeunganishwa na katalogi</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>Inalinganisha suluhisho na jozi {0} za nyota</translation>
     </message>
   </context>
 </TS>

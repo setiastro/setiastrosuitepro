@@ -171,8 +171,16 @@ one of two ways. <b>Subtract</b> is the straight difference:</p>
 sit <i>over</i> the background rather than adding to it:</p>
 <div class="matheq">\mathrm{screen}(A,B)=1-(1-A)(1-B)\;\Rightarrow\;\mathrm{stars}=1-\frac{1-\mathrm{orig}}{1-\mathrm{starless}}</div>
 <p>Unscreen is usually cleaner around bright cores (it doesn't leave dark halos
-where a star saturated), which is why it's the default for SyQon and an option
-for Dark Star.</p>
+where a star saturated), which is why it's the default for both SyQon and
+Dark Star.</p>
+<p>It also returns each star at its own brightness. Subtract takes away whatever
+the starless image holds under a star, so the same star comes back dimmer, and
+tinted, wherever the nebula behind it is bright:</p>
+<p style="line-height:100%; margin:8px 0;"><img src="darkstar_unscreen_vs_subtract.png" width="720" height="470"
+alt="Stars-only image by Subtract and by Unscreen, on a test scene of identical stars over a nebula that gets brighter to the right"></p>
+<p class="cap">Every star in this test scene is identical (peak 0.80). Subtract
+returns them at 0.78 on the dark side down to 0.43 on the bright side; unscreen
+returns all of them at 0.80. The starless image is the same either way.</p>
 
 <h3>2.3 Tiling, padding &amp; masking</h3>
 <ul>

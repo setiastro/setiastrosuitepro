@@ -1061,7 +1061,8 @@ class SelectiveLuminanceCorrection(QDialog):
             g = QGuiApplication.primaryScreen().availableGeometry()
             max_h = int(g.height() * 0.9)
             self.resize(min(1280, int(g.width() * 0.9)), min(780, max_h))
-            self.setMaximumHeight(max_h)
+            # No setMaximumHeight: Windows greys out Maximize on any window
+            # with a maximum size. max_h only sets how tall it opens.
         except Exception:
             self.resize(1280, 780)
         self._fit_left_pane()

@@ -9,9 +9,10 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QEvent, QPoint, QPointF, QTimer, QRect, QRectF
-from PyQt6.QtGui import QBrush, QColor, QFont, QPalette, QPainter, QPen, QPixmap, QIcon, QTextOption
-from PyQt6.QtWidgets import QApplication, QMdiSubWindow, QMenu, QProxyStyle, QStyle, QStyleOptionTitleBar
+from PyQt6.QtCore import Qt, QCoreApplication, QEvent, QPoint, QPointF, QTimer, QRect, QRectF
+from PyQt6.QtGui import QBrush, QColor, QFont, QFontMetrics, QPalette, QPainter, QPen, QPixmap, QIcon, QTextOption
+from PyQt6.QtWidgets import (QApplication, QDockWidget, QMdiSubWindow, QMenu, QProxyStyle, QStyle,
+                             QStyleOptionDockWidget, QStyleOptionTitleBar)
 
 from setiastro.saspro.widgets.theme_colors import MASK_ACTIVE, mix
 
@@ -40,6 +41,87 @@ _MAC_TITLE_BUTTONS = (
     QStyle.SubControl.SC_TitleBarUnshadeButton,
     QStyle.SubControl.SC_TitleBarContextHelpButton,
 )
+
+
+# Panel (dock) title bar buttons: Fusion draws a 10 px glyph in dim grey with
+# nothing behind it, at the far end of the bar, which on a wide panel (the
+# System Log across a large monitor) is a long way from the panel's name.
+# SASpro draws them as filled chips, just after the title.
+_DOCK_TITLE_GAP = 10        # between the title and the first button
+_DOCK_BUTTON_GAP = 4        # between the two buttons
+_DOCK_ICON_PX = 16          # icon size: Fusion reserves this + 2 px for each button
+_DOCK_CLOSE_HOT = "#c42b1c"
+
+
+def _is_dock_title_button(widget) -> bool:
+    try:
+        return widget is not None and widget.metaObject().className() == "QDockWidgetTitleButton"
+    except (AttributeError, RuntimeError):
+        return False
+
+
+def _paint_dock_glyph(painter, rect: QRectF, close: bool, color: QColor) -> None:
+    """The close cross, or the float glyph (two overlapping windows), centred in rect."""
+    g = max(6.0, float(round(min(rect.width(), rect.height()) * 0.57)))
+    cx, cy = rect.center().x(), rect.center().y()
+    painter.save()
+    try:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if close:
+            pen = QPen(color, 1.5)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            h = g / 2 - 0.5
+            painter.drawLine(QPointF(cx - h, cy - h), QPointF(cx + h, cy + h))
+            painter.drawLine(QPointF(cx - h, cy + h), QPointF(cx + h, cy - h))
+        else:
+            pen = QPen(color, 1.2)
+            pen.setJoinStyle(Qt.PenJoinStyle.MiterJoin)
+            painter.setPen(pen)
+            o = max(2.0, float(round(g * 0.3)))          # how far the back window sits up and right
+            side = g - o
+            x0 = round(cx - g / 2) + 0.5
+            y0 = round(cy - g / 2) + 0.5
+            painter.drawPolyline([QPointF(x0 + o, y0 + o), QPointF(x0 + o, y0), QPointF(x0 + g, y0),
+                                  QPointF(x0 + g, y0 + side), QPointF(x0 + side, y0 + side)])
+            painter.drawRect(QRectF(x0, y0 + o, side, side))
+    finally:
+        painter.restore()
+
+
+_dock_icon_cache: dict = {}
+
+
+def _dock_glyph_icon(close: bool, color: QColor) -> QIcon:
+    """The button icons Qt asks the style for. Their size sets the room Fusion
+    keeps for each button; the buttons themselves are painted by
+    _SinglePassTitleStyle._draw_dock_title_button."""
+    key = (close, color.rgba())
+    icon = _dock_icon_cache.get(key)
+    if icon is None:
+        icon = QIcon()
+        for dpr in (1, 2):
+            pm = QPixmap(_DOCK_ICON_PX * dpr, _DOCK_ICON_PX * dpr)
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.GlobalColor.transparent)
+            p = QPainter(pm)
+            try:
+                _paint_dock_glyph(p, QRectF(0, 0, _DOCK_ICON_PX, _DOCK_ICON_PX), close, color)
+            finally:
+                p.end()
+            icon.addPixmap(pm)
+        _dock_icon_cache[key] = icon
+    return icon
+
+
+def _dock_button_tooltip(button) -> None:
+    if button.objectName() == "qt_dockwidget_closebutton":
+        button.setToolTip(QCoreApplication.translate(
+            "DockTitleButtons", "Close this panel. View > View Panels opens it again."))
+    elif button.objectName() == "qt_dockwidget_floatbutton":
+        button.setToolTip(QCoreApplication.translate(
+            "DockTitleButtons", "Float this panel in its own window, or dock it again."))
 
 
 class _SinglePassTitleStyle(QProxyStyle):
@@ -82,9 +164,111 @@ class _SinglePassTitleStyle(QProxyStyle):
         if (self.title_buttons_leading and isinstance(arg, QMenu)
                 and isinstance(arg.parent(), QMdiSubWindow)):
             arg.installEventFilter(self)         # the subwindow's system menu
+        elif isinstance(arg, QDockWidget):
+            arg.installEventFilter(self)         # its buttons follow the title's length
+        elif _is_dock_title_button(arg):
+            _dock_button_tooltip(arg)
         return result
 
+    # -- panel (dock) title bar buttons ------------------------------------------
+    def standardIcon(self, standardIcon, option=None, widget=None):
+        if (isinstance(widget, QDockWidget) and standardIcon in
+                (QStyle.StandardPixmap.SP_TitleBarCloseButton, QStyle.StandardPixmap.SP_TitleBarNormalButton)):
+            pal = option.palette if option is not None else widget.palette()
+            return _dock_glyph_icon(standardIcon == QStyle.StandardPixmap.SP_TitleBarCloseButton,
+                                    pal.color(QPalette.ColorRole.ButtonText))
+        return super().standardIcon(standardIcon, option, widget)
+
+    def subElementRect(self, element, option, widget=None):
+        rect = super().subElementRect(element, option, widget)
+        if element in (QStyle.SubElement.SE_DockWidgetFloatButton, QStyle.SubElement.SE_DockWidgetCloseButton):
+            try:
+                return self._dock_button_rect(element, option, widget, rect)
+            except Exception:
+                pass
+        return rect
+
+    def _dock_button_rect(self, element, option, widget, rect):
+        """Put a panel's float and close buttons just after its title, where
+        they read as belonging to it. They keep the width Fusion reserves for
+        them, so a title long enough to need that room still never runs under
+        a button: Fusion's own places at the end of the bar are used then.
+        Vertical and right-to-left title bars keep Fusion's layout."""
+        if (not rect.isValid() or not isinstance(option, QStyleOptionDockWidget)
+                or option.verticalTitleBar or option.direction != Qt.LayoutDirection.LeftToRight):
+            return rect
+        SE = QStyle.SubElement
+        slots = []                               # left to right, as Fusion orders them
+        for e, shown in ((SE.SE_DockWidgetFloatButton, option.floatable),
+                         (SE.SE_DockWidgetCloseButton, option.closable)):
+            if shown:
+                r = rect if e == element else super().subElementRect(e, option, widget)
+                if r.isValid():
+                    slots.append((e, r))
+        if not slots:
+            return rect
+        bar = option.rect
+        top = max(bar.top(), min(r.top() for _, r in slots))
+        bottom = min(bar.bottom(), max(r.bottom() for _, r in slots))
+        height = bottom - top + 1
+        text = super().subElementRect(SE.SE_DockWidgetTitleBarText, option, widget)
+        fm = widget.fontMetrics() if widget is not None else QFontMetrics(QApplication.font())
+        x = text.left() + (fm.horizontalAdvance(option.title) if option.title else 0) + _DOCK_TITLE_GAP
+        total = sum(r.width() for _, r in slots) + _DOCK_BUTTON_GAP * (len(slots) - 1)
+        if x + total - 1 > slots[-1][1].right():
+            return QRect(rect.left(), top, rect.width(), height)
+        for e, r in slots:
+            if e == element:
+                return QRect(x, top, r.width(), height)
+            x += r.width() + _DOCK_BUTTON_GAP
+        return rect
+
+    def _draw_dock_title_button(self, option, painter, widget):
+        """A filled chip with the glyph in the text colour; on hover the close
+        button turns red and the float button takes the highlight colour.
+        Fusion's own hover panel, drawn just before this, is covered."""
+        close = widget.objectName() == "qt_dockwidget_closebutton"
+        pal = option.palette
+        # Button colours, not the title's: the strip behind a docked panel's
+        # title is the main window's fixed #0F0F19 on every theme, so a chip
+        # tinted from the text colour vanished on the Light theme.
+        fg = pal.color(QPalette.ColorRole.ButtonText)
+        st = option.state
+        enabled = bool(st & QStyle.StateFlag.State_Enabled)
+        down = bool(st & QStyle.StateFlag.State_Sunken) and enabled
+        hot = enabled and bool(st & (QStyle.StateFlag.State_MouseOver | QStyle.StateFlag.State_Raised))
+        if close and (hot or down):
+            fill = QColor(_DOCK_CLOSE_HOT)
+            glyph = QColor("#ffffff")
+        elif hot or down:
+            fill = QColor(pal.color(QPalette.ColorRole.Highlight))
+            glyph = pal.color(QPalette.ColorRole.HighlightedText)
+        else:
+            fill = mix(pal.color(QPalette.ColorRole.Button), fg, 0.18)
+            glyph = QColor(fg)
+        if down:
+            fill = fill.darker(125)
+        if not enabled:
+            glyph.setAlpha(110)
+        painter.save()
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(fill)
+            # Opaque, over the whole button: it also covers the bevelled
+            # panel Fusion paints under a hovered dock button.
+            painter.drawRoundedRect(QRectF(option.rect), 2.5, 2.5)
+        finally:
+            painter.restore()
+        _paint_dock_glyph(painter, QRectF(option.rect), close, glyph)
+
     def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.WindowTitleChange and isinstance(obj, QDockWidget):
+            # The buttons sit after the title: lay the bar out again for the new one.
+            lay = obj.layout()
+            if lay is not None:
+                lay.invalidate()
+            return False
         # The window icon is on the right, but QMdiSubWindow opens its menu
         # under the left end of the title bar: move it under the icon. A menu
         # opened by right-clicking the title appears at the cursor and stays.
@@ -134,10 +318,14 @@ class _SinglePassTitleStyle(QProxyStyle):
             painter.restore()
 
     def drawComplexControl(self, control, option, painter, widget=None):
-        if (control == QStyle.ComplexControl.CC_ToolButton and widget is not None
-                and widget.objectName() == "qt_toolbar_ext_button"):
-            self._draw_overflow_arrow(option, painter)
-            return
+        if control == QStyle.ComplexControl.CC_ToolButton and widget is not None:
+            name = widget.objectName()
+            if name == "qt_toolbar_ext_button":
+                self._draw_overflow_arrow(option, painter)
+                return
+            if name in ("qt_dockwidget_closebutton", "qt_dockwidget_floatbutton") and _is_dock_title_button(widget):
+                self._draw_dock_title_button(option, painter, widget)
+                return
         if control != QStyle.ComplexControl.CC_TitleBar or not isinstance(option, QStyleOptionTitleBar):
             super().drawComplexControl(control, option, painter, widget)
             return
@@ -297,6 +485,8 @@ class ThemeMixin:
         elif getattr(self, "_font_before_custom", None) is not None:
             app.setFont(self._font_before_custom)      # leaving the custom theme
 
+        self._apply_main_window_background()
+
         # Nudge widgets to pick up role changes
         self._repolish_top_levels()
         self._apply_workspace_theme()
@@ -315,6 +505,21 @@ class ThemeMixin:
             vp.update()
         except Exception:
             pass
+
+    def _apply_main_window_background(self):
+        """The main window's own background shows behind every docked panel:
+        its title strip, the gaps between panels, and panel contents that
+        don't paint their own. __init__ sets it to #0F0F19 so the window never
+        flashes white while it starts, and the dark themes keep that. On a
+        light palette it put the panels' dark text (their names, Layers'
+        "View:") on a dark strip, so light palettes (Light, a light Custom,
+        System in light mode) use their own Window colour instead."""
+        try:
+            window = QApplication.palette().color(QPalette.ColorRole.Window)
+            bg = window.name() if window.lightness() >= 128 else "#0F0F19"
+            self.setStyleSheet(f"QMainWindow {{ background-color: {bg}; }}")
+        except Exception as e:
+            print(f"[theme] main window background: {e}")
 
     def _sync_title_bars(self, mode: str):
         """Title bars (and the native menus on macOS) follow SASpro's theme.

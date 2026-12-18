@@ -1189,6 +1189,7 @@ class AstroSuiteProMainWindow(
         for setter, key, cast in (
             ("set_autostretch_profile", "autostretch_profile", str),
             ("set_autostretch_linked",  "autostretch_linked",  bool),
+            ("set_no_black_clip",       "autostretch_no_black_clip", bool),
             ("set_autostretch_target",  "autostretch_target",  float),
             ("set_autostretch_sigma",   "autostretch_sigma",   float),
         ):
@@ -5387,6 +5388,10 @@ class AstroSuiteProMainWindow(
 
         mode   = preset.get("mode", "Blend")
         alpha  = float(preset.get("opacity", 1.0))
+        try:
+            star_b = float(preset.get("star_brightness", 0.5))   # Star Screen only
+        except (TypeError, ValueError):
+            star_b = 0.5
         lonly  = bool(preset.get("luma_only", False))
         output = preset.get("output", "replace")
 
@@ -5430,7 +5435,8 @@ class AstroSuiteProMainWindow(
                     "result is color and can't go back into the Preview. Drop the preset "
                     "on the full image instead."))
                 return
-            res = _combine_full_job(imgA, imgB, mode, alpha, lonly, None, False)
+            res = _combine_full_job(imgA, imgB, mode, alpha, lonly, None, False,
+                                    star_brightness=star_b)
             result, step = res["result"], res["step"]
 
             if output == "replace":
@@ -9061,14 +9067,11 @@ class AstroSuiteProMainWindow(
         if cid == "geom_rescale":
             try:
                 factor = float(preset.get("factor", 1.0))
-                # support both names you've used
-                called = _call_any(
-                    ["_apply_rescale_preset_to_doc", "_apply_geom_rescale_to_doc"],
-                    doc, {"factor": factor} if "_apply_rescale_preset_to_doc" in dir(self) else factor
-                )
+                method = str(preset.get("method") or "bilinear")   # bin / upsample kept
+                called = _call_any(["_apply_rescale_preset_to_doc"], doc,
+                                   {"factor": factor, "method": method})
                 if not called:
-                    # last resort: try signature (doc, preset)
-                    _call_any(["_apply_rescale_preset_to_doc"], doc, {"factor": factor})
+                    _call_any(["_apply_geom_rescale_to_doc"], doc, factor=factor, method=method)
                 self._log(f"Rescale ×{factor:g} applied to '{target_sw.windowTitle()}'")
             except Exception as e:
                 QMessageBox.warning(self, self.tr("Rescale"), str(e))
@@ -11301,6 +11304,12 @@ class AstroSuiteProMainWindow(
                                 self.act_stretch_linked.setChecked(bool(new_view.is_autostretch_linked()))
                             except Exception:
                                 self.act_stretch_linked.setChecked(False)
+        except Exception:
+            pass
+
+        # Hard / No Black Clip / Continuous: each view keeps its own
+        try:
+            self._sync_display_stretch_actions(new_view if _is_alive(new_view) else None)
         except Exception:
             pass
 

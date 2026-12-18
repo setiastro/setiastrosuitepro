@@ -12,6 +12,11 @@ Transit fit dialog for the exoplanet tool -- the EXOTIC-style workflow:
   3. MCMC on the winner, errors scaled by reduced chi^2 and red-noise beta;
   4. AAVSO Exoplanet Database report, CSV, plot.
 
+"All nights" runs the selection on every night that covers a predicted
+transit, then xfit.fit_all_nights: one shared transit shape from the fold,
+each night's own Tc and systematics, and a new ephemeris (TransitFit's
+folded mode, Hayes et al. 2024).
+
 All the numerics live in exoplanet_transit / exoplanet_photometry; this file
 is the Qt shell plus `run_fit_job`, which is Qt-free so it can be tested.
 """
@@ -26,7 +31,7 @@ import numpy as np
 import pyqtgraph as pg
 from setiastro.saspro.widgets.pg_guards import install_pg_guards
 install_pg_guards()                 # right-click Plot Options must not raise
-from PyQt6.QtCore import Qt, QThread, QTimer, QSettings, pyqtSignal, QCoreApplication
+from PyQt6.QtCore import Qt, QByteArray, QThread, QTimer, QSettings, pyqtSignal, QCoreApplication
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog,
@@ -54,6 +59,99 @@ def run_fit_job(job: dict, progress=None, cancelled=None) -> dict:
     job keys: flux, err (n_ap, n_s, n_f); valid (n_ap, n_s, n_f) bool;
     radii; target; t (n_f); airmass (n_f); priors; options; ap_mode
     ('auto' or int); comp_mode ('auto' | 'ensemble'); max_comps; exclude.
+    """
+    say = progress or (lambda p, m: None)
+    stop = cancelled or (lambda: False)
+    sel = select_lightcurve(job, progress=lambda p, m: say(int(0.3 * p), m), cancelled=stop)
+    ok, t, X, P = sel["ok"], sel["t"], sel["airmass"], sel["side"]
+
+    def _p(p, m):
+        say(30 + int(0.7 * p), m)
+
+    res = xfit.fit_transit(t[ok], sel["rel"][ok], sel["err"][ok], X[ok], job["priors"],
+                           job["options"], progress=_p, cancelled=stop,
+                           side=(P[ok] if P is not None else None))
+    return {"result": res, "best": sel["best"], "scores": sel["scores"],
+            "rel": sel["rel"], "err": sel["err"], "ok": ok, "t": t, "airmass": X}
+
+
+def run_all_nights_job(job: dict, progress=None, cancelled=None) -> dict:
+    """
+    The all-nights fit: run_fit_job's aperture x comparison selection on
+    every night that covers a predicted transit (each night picks its own:
+    the seeing differs), then xfit.fit_all_nights on the chosen curves.
+
+    job: run_fit_job's keys over ALL frames, plus session_idx (n_f) and
+    sessions (dicts with index, label, date).
+    """
+    say = progress or (lambda p, m: None)
+    stop = cancelled or (lambda: False)
+    S = np.asarray(job["session_idx"], dtype=int)
+    t_all = np.asarray(job["t"], dtype=np.float64)
+    X_all = np.asarray(job["airmass"], dtype=np.float64)
+    side_all = job.get("side")
+    pr: xfit.TransitPriors = job["priors"]
+    sessions = list(job["sessions"])
+    covered = []
+    for s in sessions:
+        m = S == int(s["index"])
+        cov = xfit.night_transit_coverage(t_all[m], pr) if np.any(m) else {"covered": False}
+        covered.append(bool(cov["covered"]))
+    n_cov = max(1, sum(covered))
+    curves, nights = [], []
+    j = 0
+    for s, cov in zip(sessions, covered):
+        m = S == int(s["index"])
+        base = {"session": int(s["index"]), "label": str(s.get("label", "")),
+                "date": str(s.get("date", "") or "")}
+        if not cov:
+            curves.append(dict(base, t=t_all[m], y=np.ones(int(m.sum())), yerr=None))
+            nights.append(None)
+            continue
+        if stop():
+            raise RuntimeError("Cancelled.")
+        sub = dict(job, flux=job["flux"][:, :, m], err=job["err"][:, :, m],
+                   valid=job["valid"][:, :, m], t=t_all[m], airmass=X_all[m],
+                   side=(np.asarray(side_all)[m] if side_all is not None
+                         and len(side_all) == m.size else None))
+        lo = 30.0 * j / n_cov
+        try:
+            sel = select_lightcurve(
+                sub, progress=lambda p, msg, lo=lo, j=j: say(
+                    int(lo + 0.3 * p / n_cov),
+                    _tr("Night {0}/{1}: {2}").format(j + 1, n_cov, msg)),
+                cancelled=stop)
+        except RuntimeError as e:
+            if stop():
+                raise
+            curves.append(dict(base, t=t_all[m], y=np.ones(int(m.sum())), yerr=None,
+                               status="failed", reason=str(e)))
+            nights.append(None)
+            j += 1
+            continue
+        ok = sel["ok"]
+        P = sel["side"]
+        curves.append(dict(base, t=sel["t"][ok], y=sel["rel"][ok], yerr=sel["err"][ok],
+                           airmass=sel["airmass"][ok], side=(P[ok] if P is not None else None),
+                           extra={"best": sel["best"]}))
+        nights.append(dict(sel, mask=m))
+        j += 1
+
+    def _p(p, msg):
+        say(30 + int(0.7 * p), msg)
+
+    an = xfit.fit_all_nights(curves, pr, job["options"], progress=_p, cancelled=stop)
+    if stop():
+        raise RuntimeError("Cancelled.")
+    return {"all_nights": True, "result": an, "nights": nights}
+
+
+def select_lightcurve(job: dict, progress=None, cancelled=None) -> dict:
+    """
+    run_fit_job's selection step alone (progress 0..100): every aperture x
+    comparison set scored by EXOTIC's std(residuals)/median from a quick
+    fit; the winner's light curve.  Returns best, scores, rel, err, ok, t,
+    airmass, side.
     """
     say = progress or (lambda p, m: None)
     stop = cancelled or (lambda: False)
@@ -117,7 +215,7 @@ def run_fit_job(job: dict, progress=None, cancelled=None) -> dict:
                                "comps": [int(c) for c in cs], "weights": [float(x) for x in ws],
                                "score": float(sc), "n": int(np.count_nonzero(ok))})
             done += 1
-            say(int(30 * done / n_trials), _tr("Selecting aperture/comparisons {0}/{1}").format(done, n_trials))
+            say(int(100 * done / n_trials), _tr("Selecting aperture/comparisons {0}/{1}").format(done, n_trials))
     good = [s for s in scores if np.isfinite(s["score"])]
     if not good:
         raise RuntimeError("Every aperture/comparison combination failed to fit.")
@@ -129,15 +227,8 @@ def run_fit_job(job: dict, progress=None, cancelled=None) -> dict:
                                             frame_noise=fn)
     best["frame_noise_ppt"] = (float(np.median(fn[ok]) * 1e3)
                                if fn is not None and np.any(ok) else 0.0)
-
-    def _p(p, m):
-        say(30 + int(0.7 * p), m)
-
-    res = xfit.fit_transit(t[ok], rel[ok], rerr[ok], X[ok], pr, opt,
-                           progress=_p, cancelled=stop,
-                           side=(P[ok] if P is not None else None))
-    return {"result": res, "best": best, "scores": scores,
-            "rel": rel, "err": rerr, "ok": ok, "t": t, "airmass": X}
+    return {"best": best, "scores": scores, "rel": rel, "err": rerr, "ok": ok, "t": t,
+            "airmass": X, "side": P}
 
 
 # ═══════════════════════════════ workers ══════════════════════════════════
@@ -178,8 +269,9 @@ class _FitWorker(QThread):
 
     def run(self):
         try:
-            out = run_fit_job(self.job, progress=lambda p, m: self.progress_msg.emit(int(p), str(m)),
-                              cancelled=lambda: self._cancel)
+            fn = run_all_nights_job if self.job.get("all_nights") else run_fit_job
+            out = fn(self.job, progress=lambda p, m: self.progress_msg.emit(int(p), str(m)),
+                     cancelled=lambda: self._cancel)
             self.result_ready.emit(out)
         except Exception as e:
             if self._cancel:
@@ -206,6 +298,18 @@ class _CallWorker(QThread):
 
 
 # ════════════════════════════════ dialog ══════════════════════════════════
+
+_ALL_NIGHTS = -1          # night_combo data of the "All nights" entry
+# One colour per night on the folded plot (the Scientific figure's set).
+_NIGHT_COLORS = ("#5b9cf0", "#f08a5b", "#3fd29c", "#f2be3a", "#f19ac0", "#38b838",
+                 "#9a8cf2", "#ef6b6a")
+
+
+def _safe_name(text: str) -> str:
+    """A night label / date as a file-name part."""
+    import re
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(text)).strip("_") or "night"
+
 
 def _dspin(lo, hi, dec, val=0.0, step=None):
     s = QDoubleSpinBox()
@@ -290,7 +394,9 @@ class TransitFitDialog(QDialog):
         ft.addRow(self.dip_btn)
 
         # One night per fit -- EXOTIC's model too: one light curve, one Tc,
-        # one AAVSO report.  Each night has its own systematics.
+        # one AAVSO report.  Each night has its own systematics.  With two
+        # nights or more, "All nights" fits them together: one shared
+        # transit shape, each night's own Tc (xfit.fit_all_nights).
         n_f = len(ctx["jd_utc"])
         S = ctx.get("session_idx")
         self._S = (np.asarray(S, dtype=int) if S is not None and len(S) == n_f
@@ -300,6 +406,9 @@ class TransitFitDialog(QDialog):
         self.night_combo = QComboBox()
         for s in self._sessions:
             self.night_combo.addItem(s["label"], int(s["index"]))
+        if len(self._sessions) > 1:
+            self.night_combo.addItem(self.tr("All nights — fit together ({0} nights)").format(
+                len(self._sessions)), _ALL_NIGHTS)
         self._night_from_user = ctx.get("active_session") is not None
         start = ctx.get("active_session")
         if start is None:
@@ -312,9 +421,12 @@ class TransitFitDialog(QDialog):
         self.night_combo.setCurrentIndex(i0 if i0 >= 0 else 0)
         self.night_combo.currentIndexChanged.connect(self._on_night_changed)
         self.night_lbl = QLabel(self.tr("Night:"))
-        tip = self.tr("The night to fit; each fit uses one night. Looking up a "
-                      "planet switches to the night that covers its predicted "
-                      "transit, unless you picked a night yourself.")
+        tip = self.tr("The night to fit. Looking up a planet switches to the night "
+                      "that covers its predicted transit, unless you picked a night "
+                      "yourself.\nAll nights fits every night that covers a "
+                      "predicted transit together: one shared transit shape, each "
+                      "night's own mid-transit time and drifts, and a new "
+                      "ephemeris from those times.")
         self.night_lbl.setToolTip(tip)
         self.night_combo.setToolTip(tip)
         ft.addRow(self.night_lbl, self.night_combo)
@@ -381,15 +493,17 @@ class TransitFitDialog(QDialog):
         fl = QFormLayout(g_l)
         self.filter_combo = QComboBox()
         for code, (desc, lo, hi, band) in xfit.FILTERS.items():
-            approx = " (LD ≈ " + band + ")" if code in xfit.APPROXIMATE_LD_BANDS else ""
-            self.filter_combo.addItem(f"{code} — {desc}{approx}", code)
-        guess = xfit.guess_filter_code(ctx.get("filter_kw", "") or "")
+            self.filter_combo.addItem(f"{code} — {desc}", code)
+        guess = xfit.guess_transit_filter_code(ctx.get("filter_kw", "") or "")
         fi = self.filter_combo.findData(guess) if guess else -1
         self.filter_combo.setCurrentIndex(fi if fi >= 0 else 0)
         fl.addRow(self.tr("Filter (header: {0}):").format(ctx.get('filter_kw') or '—'), self.filter_combo)
         tip = self.tr("The filter the frames were taken through, guessed from the "
                       "FILTER header keyword. It picks the limb-darkening band and "
-                      "is written to the AAVSO report.")
+                      "is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB "
+                      "and z-short have no standard band: their limb darkening is "
+                      "worked out for the filter on your kind of camera. Luminance "
+                      "goes to AAVSO as CV.")
         for w in (self.filter_combo, fl.labelForField(self.filter_combo)):
             if w is not None:
                 w.setToolTip(tip)
@@ -420,7 +534,9 @@ class TransitFitDialog(QDialog):
         h.addWidget(self.u2)
         self.ld_btn = QPushButton("Claret 2011")
         self.ld_btn.setToolTip(self.tr("Quadratic coefficients for this star and filter from\n"
-                               "Claret & Bloemen 2011 (VizieR J/A+A/529/A75)."))
+                               "Claret & Bloemen 2011 (VizieR J/A+A/529/A75).\n"
+                               "Clear, luminance, ExoPlanet-BB and z-short: averaged over\n"
+                               "the filter × camera response from Claret's Sloan and J bands."))
         self.ld_btn.clicked.connect(self._lookup_ld)
         h.addWidget(self.ld_btn)
         fl.addRow(self.tr("Coefficients:"), h)
@@ -430,6 +546,7 @@ class TransitFitDialog(QDialog):
         for w in (self.u1, self.u2, fl.labelForField(h)):
             if w is not None:
                 w.setToolTip(tip)
+        self.filter_combo.currentIndexChanged.connect(self._on_filter_changed)
         self.ld_src = QLabel(self.tr("Default: solar-type V band (Claret 2011, Teff 5750, log g 4.5)."))
         self.ld_src.setWordWrap(True)
         self.ld_src.setStyleSheet("color: #8fb8de;")
@@ -522,9 +639,7 @@ class TransitFitDialog(QDialog):
         brow = QHBoxLayout()
         self.run_btn = QPushButton(self.tr("Run Fit"))
         self.run_btn.setStyleSheet("font-weight: bold;")
-        self.run_btn.setToolTip(self.tr(
-            "Fit the transit on the selected night. Click again while it runs "
-            "to cancel."))
+        self.run_btn.setToolTip(self._run_tip())
         self.run_btn.clicked.connect(self._run_or_cancel)
         brow.addWidget(self.run_btn)
         # Reset covers the Fit options; priors, limb darkening and the
@@ -617,6 +732,19 @@ class TransitFitDialog(QDialog):
         srow.addWidget(self.plot_style_combo)
         srow.addSpacing(8)
         srow.addWidget(self.plot_bin_combo)
+        srow.addSpacing(8)
+        self.view_lbl = QLabel(self.tr("Show:"))
+        self.view_combo = QComboBox()
+        tip = self.tr("All nights, folded: every night divided by its own drifts and "
+                      "lined up on its own mid-transit time, with the shared model. "
+                      "Or one night: its light curve, Tc and O–C under the shared shape.")
+        self.view_combo.setToolTip(tip)
+        self.view_lbl.setToolTip(tip)
+        self.view_combo.currentIndexChanged.connect(self._on_view_changed)
+        srow.addWidget(self.view_lbl)
+        srow.addWidget(self.view_combo)
+        self.view_lbl.setVisible(False)
+        self.view_combo.setVisible(False)
         srow.addStretch(1)
         plot_area = QWidget()
         pa = QVBoxLayout(plot_area)
@@ -630,8 +758,23 @@ class TransitFitDialog(QDialog):
         self.plot_style_combo.currentIndexChanged.connect(self._on_plot_options_changed)
         self.plot_bin_combo.currentIndexChanged.connect(self._on_plot_options_changed)
 
-        root.addWidget(scroll, 0)
-        root.addWidget(right, 1)
+        # Settings | plots: a splitter, so the settings column can be dragged
+        # wide enough to lose its horizontal scroll bar.  The drag is remembered.
+        split = QSplitter(Qt.Orientation.Horizontal)
+        split.setChildrenCollapsible(False)
+        split.addWidget(scroll)
+        split.addWidget(right)
+        split.setStretchFactor(0, 0)          # window resizes go to the plots
+        split.setStretchFactor(1, 1)
+        root.addWidget(split)
+        self._split, self._settings_scroll = split, scroll
+        st = QSettings().value("Exoplanet/fit_settings_split")
+        if isinstance(st, QByteArray) and not st.isEmpty():
+            split.restoreState(st)
+        else:
+            QTimer.singleShot(0, self._fit_settings_width)
+        split.splitterMoved.connect(
+            lambda *_: QSettings().setValue("Exoplanet/fit_settings_split", split.saveState()))
 
         self._setup_times()
         self._sync_plot_style()
@@ -685,8 +828,16 @@ class TransitFitDialog(QDialog):
     def _apply_night(self):
         """Frames of the selected night -> self._mask, self._t."""
         k = self.night_combo.currentData()
-        self._mask = (self._S == int(k)) if k is not None else np.ones(self._S.size, bool)
+        self._mask = ((self._S == int(k)) if k is not None and int(k) != _ALL_NIGHTS
+                      else np.ones(self._S.size, bool))
         self._t = self._t_all[self._mask]
+
+    def _all_nights(self) -> bool:
+        k = self.night_combo.currentData()
+        return k is not None and int(k) == _ALL_NIGHTS
+
+    def _is_all_out(self) -> bool:
+        return bool(self._out and self._out.get("all_nights"))
 
     def _select_night(self, k: int):
         """Switch night programmatically (doesn't count as the user's choice)."""
@@ -704,8 +855,17 @@ class TransitFitDialog(QDialog):
             self._out = None
             for b in (self.aavso_btn, self.csv_btn, self.png_btn):
                 b.setEnabled(False)
+            self._fill_view_combo()
             self.summary.setPlainText(self.tr("Night changed — run the fit for this night."))
+        self.run_btn.setToolTip(self._run_tip())
         self._plot_preview()
+
+    def _run_tip(self) -> str:
+        if self._all_nights():
+            return self.tr("Fit every night that covers a predicted transit together. "
+                           "Click again while it runs to cancel.")
+        return self.tr("Fit the transit on the selected night. Click again while it runs "
+                       "to cancel.")
 
     def _night_with_transit(self, pr: xfit.TransitPriors):
         """Index of the night whose frames cover the predicted transit, or None."""
@@ -810,7 +970,12 @@ class TransitFitDialog(QDialog):
                 moved = self.tr("\nSwitched to {0} — it covers the transit.").format(self.night_combo.currentText())
         pred, sig, epoch = p.predicted_tc(float(np.nanmedian(self._t)))
         msg = f"{p.name}: P = {p.per:.6f} d, Rp/R* = {p.rp:.4f}, a/R* = {p.ars:.3f}, i = {p.inc:.2f}°"
-        if np.isfinite(pred):
+        if self._all_nights():
+            n_cov = sum(1 for s in self._sessions
+                        if xfit.night_transit_coverage(self._t_all[self._S == int(s["index"])], p)["covered"])
+            msg += "\n" + self.tr("Nights covering a predicted transit: {0} of {1}.").format(
+                n_cov, len(self._sessions))
+        elif np.isfinite(pred):
             msg += self.tr("\nPredicted Tc this night: {0:.5f} ± {1:.1f} min "
                            "(epoch {2}).").format(pred, sig * 1440, epoch)
             if not (self._t.min() - 0.1 <= pred <= self._t.max() + 0.1):
@@ -851,8 +1016,13 @@ class TransitFitDialog(QDialog):
                     "look up the planet, then click Claret 2011 again."))
             return
         self._set_busy_lookup(True)
-        self.ld_src.setText(self.tr("Querying Claret 2011 ({0}) on VizieR…").format(band))
-        w = _CallWorker(xfit.claret_quadratic_ld, teff, self.logg.value(), self.feh.value(), band)
+        self.ld_src.setText(self.tr("Querying Claret 2011 ({0}) on VizieR…").format(
+            code if code in xfit.PASSBAND_SHAPES else band))
+        if code in xfit.PASSBAND_SHAPES:
+            w = _CallWorker(xfit.passband_quadratic_ld, teff, self.logg.value(), self.feh.value(),
+                            code, self._camera_kind())
+        else:
+            w = _CallWorker(xfit.claret_quadratic_ld, teff, self.logg.value(), self.feh.value(), band)
         w.result_ready.connect(self._ld_arrived)
         w.failed.connect(lambda m: (self._set_busy_lookup(False),
                                     self.ld_src.setText(self.tr("LD lookup failed ({0}); "
@@ -864,10 +1034,22 @@ class TransitFitDialog(QDialog):
         u1, u2, desc = res
         self.u1.setValue(u1)
         self.u2.setValue(u2)
-        code = self.filter_combo.currentData()
-        approx = (self.tr(" — approximate: no Claret passband for this filter")
-                  if code in xfit.APPROXIMATE_LD_BANDS else "")
-        self.ld_src.setText(desc + approx)
+        self.ld_src.setText(desc)
+
+    def _on_filter_changed(self, _i: int = 0):
+        # The coefficients belong to the filter: fetch them again when the
+        # star is known (without a Teff there's nothing to look up yet).
+        if self.teff.value() > 0:
+            self._lookup_ld()
+
+    def _camera_kind(self) -> str:
+        """CMOS / CCD / DSLR for the passband limb darkening: the header's
+        CMOS match, else the camera type last chosen for an AAVSO report
+        ("CCD" is only the hint's fallback)."""
+        cam = self.ctx.get("camera_hint", "CCD")
+        if cam != "CMOS":
+            cam = QSettings().value("AAVSO/camera_type", cam, type=str)
+        return cam if cam in ("CCD", "CMOS", "DSLR") else "CMOS"
 
     def _fill_from_dip(self):
         sc = self.ctx.get("screen") or {}
@@ -932,6 +1114,13 @@ class TransitFitDialog(QDialog):
             self.prog_lbl.setText(self.tr("Cancelling…"))
             return
         pr = self._priors()
+        if self._all_nights() and not np.isfinite(pr.tc_ref):
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.planet_edit, self.tr(
+                "All nights needs the planet's period and a reference transit "
+                "time to find each night's transit. Look the planet up here, or "
+                "enter Period and Tc ref under Priors."))
+            return
         if not np.isfinite(pr.tc_ref):
             pr.tc_ref = float("nan")
             sc = self.ctx.get("screen") or {}
@@ -956,7 +1145,9 @@ class TransitFitDialog(QDialog):
                      and len(ctx["side_idx"]) == m.size else None),
             "time_kind": self._time_kind,       # what `t` is; labels the result
         }
-        if not np.isfinite(pr.tc_ref):
+        if self._all_nights():
+            job.update(all_nights=True, session_idx=self._S, sessions=self._sessions)
+        elif not np.isfinite(pr.tc_ref):
             # unknown ephemeris: centre the Tc window on the observed night
             job["options"].tc_window = (float(self._t.min()), float(self._t.max()))
         self._worker = _FitWorker(job)
@@ -982,7 +1173,7 @@ class TransitFitDialog(QDialog):
     def _on_result(self, out: dict):
         self.run_btn.setText(self.tr("Run Fit"))
         self.prog.setVisible(False)
-        res: xfit.FitResult = out["result"]
+        res = out["result"]
         if not res.ok:
             self.prog_lbl.setText(res.message)
             QMessageBox.warning(self, self.tr("Transit Fit"), res.message)
@@ -990,6 +1181,7 @@ class TransitFitDialog(QDialog):
         job = getattr(self._worker, "job", None) or {}
         out["time_kind"] = job.get("time_kind", self._time_kind)
         self._out = out
+        self._fill_view_combo()
         self.prog_lbl.setText(self.tr("Fit complete."))
         if out["time_kind"] != self._time_kind:
             self.prog_lbl.setText(self.tr(
@@ -1009,6 +1201,49 @@ class TransitFitDialog(QDialog):
     def _fit_kind(self) -> str:
         """Time kind of the fitted data (the current one when nothing is fitted)."""
         return (self._out or {}).get("time_kind") or self._time_kind
+
+    # ------------------------------------------------------------- all-nights views
+
+    def _fill_view_combo(self):
+        """View: the fold, or one fitted night of an all-nights result."""
+        cb = self.view_combo
+        cb.blockSignals(True)
+        cb.clear()
+        if self._is_all_out():
+            an = self._out["result"]
+            cb.addItem(self.tr("All nights, folded"), -1)
+            for i, nf in enumerate(an.nights):
+                if nf.status == "fitted":
+                    cb.addItem(nf.label or self.tr("Night {0}").format(i + 1), i)
+        cb.blockSignals(False)
+        vis = cb.count() > 0
+        cb.setVisible(vis)
+        self.view_lbl.setVisible(vis)
+
+    def _view_night(self) -> Optional[int]:
+        """Index into the all-nights result's nights, or None for the fold."""
+        if not self._is_all_out():
+            return None
+        k = self.view_combo.currentData()
+        return None if k is None or int(k) < 0 else int(k)
+
+    def _on_view_changed(self, _i: int = 0):
+        if not self._out:
+            return
+        self._plot_result()
+        self.summary.setPlainText(self._summary_text())
+
+    def _shown(self):
+        """(FitResult, selection 'best' dict or None, night label) on screen."""
+        out = self._out
+        if not self._is_all_out():
+            return out["result"], out["best"], self._night_title()
+        an = out["result"]
+        i = self._view_night()
+        if i is None:
+            return an.fold, None, ""
+        nf = an.nights[i]
+        return nf.result, nf.extra.get("best"), (nf.date or nf.label)
 
     # ------------------------------------------------------------- plotting
 
@@ -1079,7 +1314,7 @@ class TransitFitDialog(QDialog):
         sub = r"$_\mathrm{TDB}$" if self._fit_kind() == "BJD_TDB" else r"$_\mathrm{UTC}$"
         tk = "BJD" if self._fit_kind() == "BJD_TDB" else "JD"
         if self._out:
-            res: xfit.FitResult = self._out["result"]
+            res, _best, night = self._shown()
             pr = res.priors
             tc = res.best["tc"]
             sysm = res.systematics
@@ -1087,27 +1322,44 @@ class TransitFitDialog(QDialog):
             det = res.y / sysm
             derr = res.yerr / sysm
             tf, mf = self._model_curve(res)
+            fold = self._is_all_out() and self._view_night() is None
             info = []
             if "rp" in res.median:
                 info.append(rf"$R_p/R_\star$ = {res.median['rp']:.4f} ± "
                             f"{0.5 * (res.err_lo['rp'] + res.err_hi['rp']):.4f}")
-            tce = 0.5 * (res.err_lo["tc"] + res.err_hi["tc"])
-            info.append(rf"$T_c$ = {res.median['tc']:.5f} ± {tce:.5f} {tk}{sub}")
             d = res.derived
-            if "oc_min" in d:
-                m, lo, hi = d["oc_min"]
-                info.append(f"O − C = {m:+.2f} ± {0.5 * (lo + hi):.2f} min")
+            groups = group_labels = None
+            if fold:
+                an = self._out["result"]
+                info.append(self.tr("{0} nights, each on its own mid-transit").format(len(an.fitted))
+                            if len(an.fitted) > 1 else self.tr("one night"))
+                tm, tl, th = d["t14_h"]
+                info.append(f"T14 = {tm:.3f} ± {0.5 * (tl + th):.3f} h")
+                groups = an.fold_night
+                group_labels = {i: (nf.date or nf.label) for i, nf in enumerate(an.nights)}
+                pred_x = None
+                title_pr = (self._out["result"].priors.name or self.ctx.get("label", self.tr("Transit")))
+            else:
+                tce = 0.5 * (res.err_lo["tc"] + res.err_hi["tc"])
+                info.append(rf"$T_c$ = {res.median['tc']:.5f} ± {tce:.5f} {tk}{sub}")
+                if "oc_min" in d:
+                    m, lo, hi = d["oc_min"]
+                    info.append(f"O − C = {m:+.2f} ± {0.5 * (lo + hi):.2f} min")
+                pred = d.get("tc_pred")
+                pred_x = (pred - tc) * 24.0 if pred is not None and np.isfinite(pred) else None
+                title_pr = pr.name or self.ctx.get("label", self.tr("Transit"))
             st = res.stats
-            info.append(self.tr("σ = {0:.2f} ppt per {1:.1f}-min point").format(st['rms_ppt'], st['cadence_min']))
-            pred = d.get("tc_pred")
-            pred_x = (pred - tc) * 24.0 if pred is not None and np.isfinite(pred) else None
-            parts = [pr.name or self.ctx.get("label", self.tr("Transit")), self._night_title(),
+            if not fold:
+                info.append(self.tr("σ = {0:.2f} ppt per {1:.1f}-min point").format(
+                    st['rms_ppt'], st['cadence_min']))
+            parts = [title_pr, self.tr("all nights") if fold else night,
                      str(self.filter_combo.currentData() or "")]
             sciplot.draw_transit_fit(
                 fig, x=x, y=det, err=derr, used=res.used, model_x=(tf - tc) * 24.0,
                 model_y=mf, resid=(res.y - res.model) / sysm * 1e3, resid_err=derr * 1e3,
                 bin_w=bmin / 60.0, bin_label=bin_label, xlabel=self.tr("Time from mid-transit (h)"),
-                title="  ·  ".join(p for p in parts if p), info=info, pred_x=pred_x)
+                title="  ·  ".join(p for p in parts if p), info=info, pred_x=pred_x,
+                groups=groups, group_labels=group_labels)
         else:
             rel = self.ctx.get("rel")
             if rel is None or self._t is None or self._t.size == 0:
@@ -1142,6 +1394,10 @@ class TransitFitDialog(QDialog):
         m = ok & np.isfinite(rel)
         self.p_lc.clear()
         self.p_res.clear()
+        if self._all_nights():
+            self._plot_preview_folded(t, rel, m)
+            self._draw_sci()
+            return
         self.p_lc.plot(h[m], rel[m], pen=None, symbol="o", symbolSize=4,
                        symbolBrush=pg.mkBrush(150, 190, 255, 140), symbolPen=None)
         bw = self._bin_minutes() / 60.0
@@ -1158,9 +1414,46 @@ class TransitFitDialog(QDialog):
         self.p_lc.setTitle(self.tr("Light curve (screening ensemble) — run the fit to optimise"))
         self._draw_sci()
 
+    def _plot_preview_folded(self, t, rel, m):
+        """All nights before a fit: each night on hours from its predicted
+        transit (on hours from its own start without an ephemeris).  Only the
+        nights that cover a predicted transit, the ones the fit will use: a
+        night without one sits a day or more from its nearest prediction and
+        squeezes the others to a sliver."""
+        pr = self._priors()
+        S = self._S[self._mask]
+        have_eph = np.isfinite(pr.tc_ref) and np.isfinite(pr.per) and pr.per > 0
+        covered = set()
+        if have_eph:
+            for s in self._sessions:
+                k = S == int(s["index"])
+                if np.any(k) and xfit.night_transit_coverage(t[k], pr)["covered"]:
+                    covered.add(int(s["index"]))
+        self.p_lc.addLegend(offset=(10, 10))
+        for j, s in enumerate(self._sessions):
+            k = S == int(s["index"])
+            if not np.any(k & m):
+                continue
+            if covered and int(s["index"]) not in covered:
+                continue
+            tt = t[k]
+            if have_eph:
+                pred, _sig, _ep = pr.predicted_tc(float(np.median(tt)))
+                x = (tt - pred) * 24.0
+            else:
+                x = (tt - tt.min()) * 24.0
+            c = QColor(_NIGHT_COLORS[j % len(_NIGHT_COLORS)])
+            c.setAlpha(150)
+            self.p_lc.plot(x[m[k]], rel[k][m[k]], pen=None, symbol="o", symbolSize=4,
+                           symbolBrush=pg.mkBrush(c), symbolPen=None,
+                           name=s.get("date") or s.get("label"))
+        self.p_lc.setLabel("bottom", self.tr("Hours from each night's predicted mid-transit")
+                           if have_eph else self.tr("Hours since each night's first frame"))
+        self.p_lc.setTitle(self.tr("All nights (screening ensemble) — run the fit to optimise"))
+
     def _plot_result(self):
-        out = self._out
-        res: xfit.FitResult = out["result"]
+        res, _best, _night = self._shown()
+        fold = self._is_all_out() and self._view_night() is None
         tc = res.best["tc"]
         h = (res.t - tc) * 24.0
         det = res.y / res.systematics
@@ -1168,9 +1461,21 @@ class TransitFitDialog(QDialog):
         self.p_lc.clear()
         self.p_res.clear()
         self.p_lc.addLegend(offset=(10, 10))
-        self.p_lc.plot(h[used], det[used], pen=None, symbol="o", symbolSize=4,
-                       symbolBrush=pg.mkBrush(150, 190, 255, 130), symbolPen=None,
-                       name=self.tr("detrended"))
+        groups = self._out["result"].fold_night if fold else None
+        if groups is not None and len(groups) == h.size:
+            an = self._out["result"]
+            for j, gid in enumerate(np.unique(groups[used])):
+                m = used & (groups == gid)
+                c = QColor(_NIGHT_COLORS[j % len(_NIGHT_COLORS)])
+                c.setAlpha(150)
+                nf = an.nights[int(gid)]
+                self.p_lc.plot(h[m], det[m], pen=None, symbol="o", symbolSize=4,
+                               symbolBrush=pg.mkBrush(c), symbolPen=None,
+                               name=nf.date or nf.label)
+        else:
+            self.p_lc.plot(h[used], det[used], pen=None, symbol="o", symbolSize=4,
+                           symbolBrush=pg.mkBrush(150, 190, 255, 130), symbolPen=None,
+                           name=self.tr("detrended"))
         if np.any(~used):
             self.p_lc.plot(h[~used], det[~used], pen=None, symbol="x", symbolSize=8,
                            symbolPen=pg.mkPen((255, 80, 80)), name=self.tr("clipped"))
@@ -1194,7 +1499,14 @@ class TransitFitDialog(QDialog):
             self.p_lc.addLine(x=(pred - tc) * 24.0,
                               pen=pg.mkPen((180, 180, 180), style=Qt.PenStyle.DashLine))
         self.p_lc.setLabel("bottom", self.tr("Hours from fitted mid-transit"))
-        self.p_lc.setTitle(self.tr("{0} — detrended ({1})").format(pr.name or self.tr("Transit"), self._fit_kind()))
+        if fold:
+            name = self._out["result"].priors.name or self.tr("Transit")
+            n_fit = len(self._out["result"].fitted)
+            self.p_lc.setTitle(self.tr("{0} — {1} nights folded, each on its own mid-transit").format(
+                name, n_fit) if n_fit > 1 else self.tr("{0} — one night").format(name))
+        else:
+            self.p_lc.setTitle(self.tr("{0} — detrended ({1})").format(pr.name or self.tr("Transit"),
+                                                                     self._fit_kind()))
         r = (res.y - res.model) * 1e3
         self.p_res.plot(h[used], r[used], pen=None, symbol="o", symbolSize=4,
                         symbolBrush=pg.mkBrush(150, 190, 255, 130), symbolPen=None)
@@ -1210,9 +1522,16 @@ class TransitFitDialog(QDialog):
     # -------------------------------------------------------------- summary
 
     def _summary_text(self) -> str:
+        if self._is_all_out() and self._view_night() is None:
+            return self._summary_all()
         out = self._out
-        res: xfit.FitResult = out["result"]
-        best = out["best"]
+        res, best, _night = self._shown()
+        if not self._is_all_out():
+            best = out["best"]
+        best = best or {}
+        # out["nights"] runs parallel to the result's nights (selection per night)
+        scores = (out.get("scores") if not self._is_all_out()
+                  else (out["nights"][self._view_night()] or {}).get("scores")) or []
         pr = res.priors
         d = res.derived
         st = res.stats
@@ -1226,7 +1545,11 @@ class TransitFitDialog(QDialog):
             v = res.fixed.get(name)
             return (fmt.format(v * scale) + self.tr(" (fixed)")) if v is not None else "—"
 
-        L.append(self.tr("{0} — SASpro transit fit ({1}, mid-exposure)").format(pr.name or self.tr("Transit"), self._fit_kind()))
+        if self._is_all_out():
+            L.append(self.tr("{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)").format(
+                pr.name or self.tr("Transit"), _night, self._fit_kind()))
+        else:
+            L.append(self.tr("{0} — SASpro transit fit ({1}, mid-exposure)").format(pr.name or self.tr("Transit"), self._fit_kind()))
         L.append("")
         tce = 0.5 * (res.err_lo["tc"] + res.err_hi["tc"])
         L.append(f"Tc        = {res.median['tc']:.6f} ± {tce:.6f}  (± {tce * 1440:.2f} min)")
@@ -1240,6 +1563,12 @@ class TransitFitDialog(QDialog):
                 # +-8.3 min, plus TDB - UTC = 69.2 s).
                 L.append(self.tr("            ⚠ JD_UTC times against a BJD_TDB ephemeris: "
                                  "this O–C can be off by up to 9.5 min"))
+        if self._is_all_out():
+            ex = self._out["result"].nights[self._view_night()].extra
+            if np.isfinite(ex.get("oc_new_min", np.nan)):
+                L.append(self.tr("O–C new   = {0:+.2f} min   (against the ephemeris fitted to "
+                                 "these nights; its prediction ± {1:.2f} min)").format(
+                    ex["oc_new_min"], ex["oc_new_sigma_min"]))
         L.append(f"Rp/R*     = {pm('rp')}")
         dm, dl, dh = d["depth_rp2"]
         L.append(self.tr("(Rp/R*)²  = {0:.2f} ± {1:.2f} ppt    "
@@ -1290,7 +1619,7 @@ class TransitFitDialog(QDialog):
                          "→ stars {3}{4}").format(best['radius'], _sb, best['label'], best['comps'][:12],
                                                   ' …' if len(best['comps']) > 12 else ''))
         L.append(self.tr("Selection: {0} aperture/comparison combinations scored, "
-                         "best std/median = {1:.5f}").format(len(out['scores']), best['score']))
+                         "best std/median = {1:.5f}").format(len(scores), best['score']))
         sys_lab = xfit.SYSTEMATICS_LABELS.get(res.options.systematics)
         sa = st.get("sys_auto")
         if sa:
@@ -1312,11 +1641,162 @@ class TransitFitDialog(QDialog):
             L.append(self.tr("Note: {0}").format(n))
         return "\n".join(L)
 
+    def _summary_all(self) -> str:
+        """The all-nights result: shared shape, per-night table, ephemerides."""
+        an: xfit.AllNightsResult = self._out["result"]
+        res = an.fold
+        pr = an.priors
+        d = res.derived
+        st = res.stats
+        kind = self._fit_kind()
+        fitted = an.fitted
+        L = []
+
+        def pm(name, fmt="{:.5f}"):
+            if name in res.median:
+                return (f"{fmt.format(res.median[name])} -{fmt.format(res.err_lo[name])} "
+                        f"+{fmt.format(res.err_hi[name])}")
+            v = res.fixed.get(name)
+            return (fmt.format(v) + self.tr(" (fixed)")) if v is not None else "—"
+
+        L.append(self.tr("{0} — SASpro all-nights transit fit ({1}, mid-exposure)").format(
+            pr.name or self.tr("Transit"), kind))
+        if len(fitted) > 1:
+            L.append(self.tr("{0} nights fitted together: one transit shape; each night keeps its "
+                             "own Tc, drifts and errors.").format(len(fitted)))
+        else:
+            L.append(self.tr("Only one night covers a predicted transit: the shape and Tc come "
+                             "from it alone."))
+        L.append("")
+        L.append(self.tr("Shared shape, sampled together with every night's Tc and drifts "
+                         "(MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):").format(
+            st.get('n_params', len(res.names)), st['walkers'], st['steps'], st['acceptance']))
+        L.append(f"Rp/R*     = {pm('rp')}")
+        dm, dl, dh = d["depth_rp2"]
+        L.append(self.tr("(Rp/R*)²  = {0:.2f} ± {1:.2f} ppt    "
+                         "model depth (with LD) = {2:.2f} ppt").format(
+            dm * 1e3, 0.5 * (dl + dh) * 1e3, d['depth_model'] * 1e3))
+        L.append(f"inc       = {pm('inc', '{:.2f}')} °")
+        L.append(f"a/R*      = {pm('ars', '{:.3f}')}")
+        bm, bl, bh = d["b"]
+        tm, tl, th = d["t14_h"]
+        L.append(f"b         = {bm:.3f} ± {0.5 * (bl + bh):.3f}      T14 = {tm:.3f} ± {0.5 * (tl + th):.3f} h")
+        if "u1" in res.median:
+            L.append(f"u1, u2    = {pm('u1', '{:.3f}')}, {pm('u2', '{:.3f}')}")
+        else:
+            L.append(self.tr("u1, u2    = {0:.3f}, {1:.3f} (fixed)").format(pr.u1, pr.u2))
+        L.append(self.tr("Fold: {0} points; residual RMS {1:.2f} ppt/point").format(
+            st['n_used'], st['rms_ppt']))
+        L.append("")
+
+        hdr = (f"{self.tr('Night'):<16} {self.tr('Epoch'):>6}  {'Tc':<15} {'± min':>6}  "
+               f"{self.tr('O–C ref'):>8}  {self.tr('O–C new'):>8}  {self.tr('Systematics'):<18} "
+               f"{'RMS':>5}  {'β':>4}")
+        L.append(hdr)
+        for nf in an.nights:
+            if nf.status != "fitted":
+                continue
+            r = nf.result
+            tce = 0.5 * (r.err_lo["tc"] + r.err_hi["tc"]) * 1440.0
+            oc = r.derived.get("oc_min")
+            oc_s = f"{oc[0]:+8.2f}" if oc else f"{'—':>8}"
+            ocn = nf.extra.get("oc_new_min", float("nan"))
+            ocn_s = f"{ocn:+8.2f}" if np.isfinite(ocn) else f"{'—':>8}"
+            sys_s = xfit.SYSTEMATICS_SHORT.get(r.options.systematics, r.options.systematics)
+            name = (nf.date or nf.label)[:16]
+            L.append(f"{name:<16} {nf.epoch:>6}  {r.median['tc']:<15.6f} {tce:>6.2f}  {oc_s}  {ocn_s}  "
+                     f"{sys_s:<18} {r.stats['rms_ppt']:>5.2f}  {r.stats['beta']:>4.2f}")
+        skipped = [nf for nf in an.nights if nf.status != "fitted"]
+        if skipped:
+            L.append(self.tr("Not in the fit:"))
+            for nf in skipped:
+                why = (self.tr("no predicted transit in this night") if nf.status == "no transit"
+                       else nf.reason or nf.status)
+                L.append(f"  {nf.date or nf.label}: {why}")
+        L.append(self.tr("O–C ref: against the reference ephemeris (Priors). O–C new: against "
+                         "the ephemeris below. RMS in ppt per point."))
+        L.append("")
+
+        eph = an.ephem or {}
+        own, comb = eph.get("own"), eph.get("combined")
+
+        def eph_line(e):
+            t0, t0e = e["t0"], e["t0_err"]
+            return self.tr("P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), "
+                           "χ²_red = {5}").format(
+                e["per"], e["per_err"], t0, t0e, e["epoch_ref"],
+                f"{e['chi2_red']:.2f}" if np.isfinite(e["chi2_red"]) else "—")
+
+        if own:
+            L.append(self.tr("Ephemeris from these nights alone ({0} transits):").format(own["n_tc"]))
+            L.append("  " + eph_line(own))
+        elif len(eph.get("epochs", [])) < 2:
+            L.append(self.tr("One transit epoch only: no ephemeris from these nights alone."))
+        if comb:
+            L.append(self.tr("Reference ephemeris + these nights:"))
+            L.append("  " + eph_line(comb))
+        best = comb or own
+        if best and np.isfinite(best["chi2_red"]) and best["chi2_red"] > 2.0:
+            L.append("  " + self.tr("χ²_red above 2: the times scatter more than their errors — "
+                                    "errors are scaled up to match. Check each night's fit, or "
+                                    "the planet's timing varies."))
+        if best:
+            nxt = self._next_transits(best, 3)
+            if nxt:
+                L.append(self.tr("Next transits ({0}):").format(
+                    self.tr("reference + these nights") if comb else self.tr("these nights")))
+                for tc, sig_min, utc in nxt:
+                    L.append(f"  {kind} {tc:.5f} ± {sig_min:.1f} min" + (f"   ≈ {utc} UTC" if utc else ""))
+        L.append("")
+        L.append(self.tr("Limb darkening: u1={0:.4f}, u2={1:.4f} — {2}").format(pr.u1, pr.u2, pr.ld_source))
+        L.append(self.tr("Priors: {0}").format(getattr(self, '_prior_source', 'manual')))
+        if kind != "BJD_TDB":
+            L.append(self.tr("⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the "
+                             "ephemeris can be off by up to 9.5 min."))
+        return "\n".join(L)
+
+    def _next_transits(self, eph: dict, n: int = 3):
+        """The next n transits after now under `eph`: (Tc, 1-sigma min, UTC
+        text or "").  BJD_TDB is turned back into UTC with the target's
+        barycentric correction (two iterations; good to a second)."""
+        now = _dt.datetime.now(_dt.timezone.utc)
+        jd_now = now.timestamp() / 86400.0 + 2440587.5
+        ra, dec, site = self.ctx.get("ra"), self.ctx.get("dec"), self.ctx.get("site")
+        bjd = self._fit_kind() == "BJD_TDB" and ra is not None and dec is not None
+
+        def to_bjd(jd):
+            return float(xfit.bjd_tdb(np.array([jd]), ra, dec, site)[0]) if bjd else jd
+
+        try:
+            t_now = to_bjd(jd_now)
+        except Exception:
+            bjd, t_now = False, jd_now
+        e0 = int(math.ceil((t_now - eph["tc_ref"]) / eph["per"]))
+        out = []
+        for ep in range(e0, e0 + n):
+            tc, sig = xfit.ephemeris_at(eph, ep)
+            if tc <= t_now:
+                continue
+            utc = ""
+            try:
+                jd = tc
+                if bjd:
+                    for _ in range(2):
+                        jd = jd - (to_bjd(jd) - tc)
+                elif self._fit_kind() == "BJD_TDB":
+                    jd = None             # no coordinates to undo the correction with
+                if jd is not None:
+                    utc = (_dt.datetime(1970, 1, 1, tzinfo=_dt.timezone.utc)
+                           + _dt.timedelta(days=jd - 2440587.5)).strftime("%Y-%m-%d %H:%M")
+            except Exception:
+                utc = ""
+            out.append((tc, sig * 1440.0, utc))
+        return out
+
     # -------------------------------------------------------------- exports
 
-    def _comp_star_xc(self):
-        out = self._out
-        comps = out["best"]["comps"]
+    def _comp_star_xc(self, best):
+        comps = (best or {}).get("comps") or []
         if not comps:
             return None
         c = int(comps[0])
@@ -1394,9 +1874,75 @@ class TransitFitDialog(QDialog):
                                     "transit minutes off."))],
                     icon="question") != "write":
                 return
-        best = self._out["best"]
+        if self._is_all_out():
+            an = self._out["result"]
+            i = self._view_night()
+            items = [(nf.result, nf.extra.get("best") or {}, nf) for k, nf in enumerate(an.nights)
+                     if nf.status == "fitted" and (i is None or k == i)]
+            fitted_shape = [lab for n, lab in (("rp", "Rp/R*"), ("ars", "a/R*"), ("inc", "inclination"),
+                                               ("u1", "limb darkening"))
+                            if n in an.fold.median]
+            shared = (f"SASpro all-nights fit: {', '.join(fitted_shape)} shared by "
+                      f"{len(an.fitted)} nights, sampled together with each night's own Tc "
+                      "and systematics; each night keeps its own error model")
+        else:
+            items = [(self._out["result"], self._out["best"], None)]
+            shared = ""
+        multi = len(items) > 1
+        res0, best0, _nf0 = items[0]
+        # Several reports: the dialog's notes are the shared part; each
+        # report adds its own night's photometry note in front.
+        notes_default = shared if multi else "; ".join(
+            s for s in (self._aavso_photometry_note(res0, best0), shared) if s)
+        fields = self._ask_aavso_fields(notes_default)
+        if fields is None:
+            return
+        code, sec, cam, notes = fields
+        planet = res0.priors.name or self.planet_edit.text().strip() or "unknown"
+        star = getattr(self, "_host", "") or (planet[:-2] if planet[-2:-1] == " " else planet)
+
+        def _text(res, best, user_notes):
+            return xfit.aavso_exoplanet_report(
+                res, obscode=code, secondary=sec.strip(), star_name=star, planet_name=planet,
+                filter_code=self.filter_combo.currentData(),
+                exposure_s=float(self.ctx.get("exptime_s") or -1),
+                binning=self.ctx.get("binning", "1x1"), camera=cam,
+                comp_star=self._comp_star_xc(best), notes=user_notes.replace("\n", " "),
+                date_type=fit_kind)
+
+        if not multi:
+            nf = items[0][2]
+            date = (nf.date if nf is not None and nf.date else _dt.date.today().strftime("%Y-%m-%d"))
+            default = f"AAVSO_{planet.replace(' ', '')}_{_safe_name(date)}.txt"
+            path, _ = QFileDialog.getSaveFileName(self, self.tr("Save AAVSO Exoplanet Report"), default,
+                                                  "Text (*.txt)")
+            if not path:
+                return
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(_text(res0, best0, notes))
+            QMessageBox.information(self, self.tr("AAVSO Report"), self.tr("Wrote\n{0}").format(path))
+            return
+        folder = QFileDialog.getExistingDirectory(
+            self, self.tr("Folder for the AAVSO reports (one per night)"))
+        if not folder:
+            return
+        import os
+        written = []
+        for k, (res, best, nf) in enumerate(items):
+            tag = _safe_name(nf.date or nf.label or f"night{k + 1}")
+            path = os.path.join(folder, f"AAVSO_{planet.replace(' ', '')}_{tag}.txt")
+            note = "; ".join(s for s in (self._aavso_photometry_note(res, best), notes.strip()) if s)
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(_text(res, best, note))
+            written.append(path)
+        QMessageBox.information(self, self.tr("AAVSO Report"),
+                                self.tr("Wrote {0} reports:\n{1}").format(len(written), "\n".join(written)))
+
+    def _aavso_photometry_note(self, res, best) -> str:
+        if not best:
+            return ""
         st = res.stats
-        notes_default = (
+        return (
             f"SASpro differential aperture photometry; {best['label']} comparison "
             f"(inverse-variance weighted); aperture r={best['radius']:.2f} px on "
             f"{int(self.ctx.get('soft_bin', 2) or 2)}x{int(self.ctx.get('soft_bin', 2) or 2)} software-binned "
@@ -1405,44 +1951,40 @@ class TransitFitDialog(QDialog):
             + ("" if res.options.systematics == "airmass" else
                f"; systematics model: {xfit.SYSTEMATICS_LABELS.get(res.options.systematics)} "
                "(DETREND_2 is that model)"))
-        fields = self._ask_aavso_fields(notes_default)
-        if fields is None:
-            return
-        code, sec, cam, notes = fields
-        planet = res.priors.name or self.planet_edit.text().strip() or "unknown"
-        star = getattr(self, "_host", "") or (planet[:-2] if planet[-2:-1] == " " else planet)
-        text = xfit.aavso_exoplanet_report(
-            res, obscode=code, secondary=sec.strip(), star_name=star, planet_name=planet,
-            filter_code=self.filter_combo.currentData(),
-            exposure_s=float(self.ctx.get("exptime_s") or -1),
-            binning=self.ctx.get("binning", "1x1"), camera=cam,
-            comp_star=self._comp_star_xc(), notes=notes.replace("\n", " "),
-            date_type=fit_kind)
-        date = _dt.date.today().strftime("%Y-%m-%d")
-        default = f"AAVSO_{planet.replace(' ', '')}_{date}.txt"
-        path, _ = QFileDialog.getSaveFileName(self, self.tr("Save AAVSO Exoplanet Report"), default,
-                                              "Text (*.txt)")
-        if not path:
-            return
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
-        QMessageBox.information(self, self.tr("AAVSO Report"), self.tr("Wrote\n{0}").format(path))
 
     def _export_csv(self):
         if not self._out:
             return
-        res: xfit.FitResult = self._out["result"]
         path, _ = QFileDialog.getSaveFileName(self, self.tr("Save light curve"), "transit_fit.csv",
                                               "CSV (*.csv)")
         if not path:
             return
         import pandas as pd
-        df = pd.DataFrame({
-            self._fit_kind(): res.t, "rel_flux": res.y, "err": res.yerr,
-            "airmass": res.airmass, "model": res.model, "transit": res.transit,
-            "systematics": res.systematics, "detrended": res.y / res.systematics,
-            "residual": res.y - res.model, "used": res.used.astype(int),
-        })
+
+        def _frame(res):
+            return pd.DataFrame({
+                self._fit_kind(): res.t, "rel_flux": res.y, "err": res.yerr,
+                "airmass": res.airmass, "model": res.model, "transit": res.transit,
+                "systematics": res.systematics, "detrended": res.y / res.systematics,
+                "residual": res.y - res.model, "used": res.used.astype(int),
+            })
+
+        if self._is_all_out():
+            an = self._out["result"]
+            i = self._view_night()
+            parts = []
+            for k, nf in enumerate(an.nights):
+                if nf.status != "fitted" or (i is not None and k != i):
+                    continue
+                df = _frame(nf.result)
+                # hours from this night's own fitted Tc: the folded x axis
+                df.insert(0, "tau_h", (nf.result.t - nf.result.best["tc"]) * 24.0)
+                df.insert(0, "epoch", nf.epoch)
+                df.insert(0, "night", nf.date or nf.label)
+                parts.append(df)
+            df = pd.concat(parts, ignore_index=True)
+        else:
+            df = _frame(self._out["result"])
         df.to_csv(path, index=False, float_format="%.8f")
         QMessageBox.information(self, "CSV", self.tr("Wrote\n{0}").format(path))
 
@@ -1471,6 +2013,22 @@ class TransitFitDialog(QDialog):
         base = path[:-4] if path.lower().endswith(".png") else path
         self.p_res.grab().save(base + "_residuals.png")
         QMessageBox.information(self, self.tr("Plot"), self.tr("Wrote\n{0}\n{1}_residuals.png").format(path, base))
+
+    def _fit_settings_width(self):
+        """First open: the settings column as wide as its contents (plus the
+        vertical scroll bar), so it needs no horizontal scroll bar; the plots
+        keep at least 400 px."""
+        sc = self._settings_scroll
+        w = sc.widget()
+        if w is None:
+            return
+        need = (w.sizeHint().width() + sc.verticalScrollBar().sizeHint().width()
+                + 2 * sc.frameWidth())
+        total = sum(self._split.sizes())
+        if total <= 0:
+            return
+        left = max(sc.minimumWidth(), min(need, total - 400))
+        self._split.setSizes([left, max(total - left, 1)])
 
     # -------------------------------------------------------------- lifetime
 

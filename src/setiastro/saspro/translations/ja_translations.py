@@ -27177,3 +27177,247 @@ _ADDITIONS_2026_12_15_DATA_UPDATES = {
 for _ctx, _msgs in _ADDITIONS_2026_12_15_DATA_UPDATES.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-16: Function Bundles: Move Up / Move Down for the bundle list (the buttons reuse the step ones' text).
+_ADDITIONS_2026_12_16_FB_BUNDLE_MOVE = {
+    'FunctionBundleDialog': {
+        'Move the selected bundle up the list.': '選択したバンドルをリストの上へ移動します。',
+        'Move the selected bundle down the list.': '選択したバンドルをリストの下へ移動します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_16_FB_BUNDLE_MOVE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: the Tip of the Day console (Next tip) and the panel title bar buttons' tooltips.
+_ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
+    'FirstRunDialog': {
+        'Tip of the Day': '今日のヒント',
+        'Next tip': '次のヒント',
+        'Show another tip.': '別のヒントを表示します。',
+    },
+    'DockTitleButtons': {
+        'Close this panel. View > View Panels opens it again.': 'このパネルを閉じます。表示 > ビューパネル でもう一度開けます。',
+        'Float this panel in its own window, or dock it again.': 'このパネルを独立したウィンドウに切り離すか、元に戻してドッキングします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': '星の明るさ',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": '星を戻すときの明るさ。0.5 ではそのまま戻し、右で明るく、左で暗くなります。中間調スライダーを逆にしたように働きます: これを右へ動かすことは中間調を左へ動かすことと同じです。黒は黒のまま、白は白のままなので、背景は持ち上がらず、クリップした星の中心は白いままです。不透明度を下げてもこうはなりません。',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen は星の明るさスライダー付きの Screen です: 星を戻す前に明るくしたり暗くしたりし、背景を持ち上げたり星の中心を灰色にしたりしません。',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': '星を戻すための Screen で、不透明度の代わりに星の明るさを使います: 中間調スライダーを逆にしたように働くので、右で星が明るく、左で暗くなります。レイヤーの黒は何も変えず、白は白のままなので、背景は持ち上がらず、クリップした中心は白いままです。',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = m = 1 − b での中間調カーブ,  b = 星の明るさ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': '解決を始めると、ここに画像が表示されます。',
+        'Watch it solve': '解決の様子を表示',
+        'N': '北',
+        'E': '東',
+        'Waiting for a solve': '解決を待っています',
+        'Getting ready…': '準備中…',
+        'Solved': '解決しました',
+        'Checking every catalogue star in the field…': '視野内のすべてのカタログ星を確認しています…',
+        'Retrying blind: the header position and scale are set aside': 'ブラインドで再試行: ヘッダーの位置とスケールは使いません',
+        'Solving with {0}': '{0} で解決中',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} は別のプログラムとして動作するため、表示できるのはその状態メッセージだけです。',
+        'Blind search: finding stars': 'ブラインド検索: 星を検出中',
+        'Finding stars': '星を検出中',
+        'Blind search: looking up star patterns': 'ブラインド検索: 星のパターンを照合中',
+        'Stopped': '停止しました',
+        'Not solved': '解決できませんでした',
+        'The solve was stopped.': '解決は停止されました。',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': '中心 RA {0}, Dec {1} · {2}″/px · 視野 {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'カタログ星 {1} 個中 {0} 個を検出: 3 px 以内 {2} 個、8 px 以内 {3} 個、未検出 {4} 個',
+        'Stars found': '検出した星',
+        'Star patterns': '星のパターン',
+        'Catalogue stars': 'カタログ星',
+        'Matched': '一致',
+        'Within 3 px': '3 px 以内',
+        'Within 8 px': '8 px 以内',
+        'Not found': '見つからない',
+        'RA/Dec grid': 'RA/Dec グリッド',
+        'Working on a {0}×{0} binned copy': '{0}×{0} ビニングしたコピーで処理中',
+        '{0} stars found': '{0} 個の星を検出',
+        'Could not check the catalogue stars: {0}': 'カタログ星を確認できませんでした: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'インデックス層 {0}/{1}（視野幅 {2} 用）: この画像の星のパターン {3} 個をインデックスの {4} 個と照合',
+        'Field found': '視野が見つかりました',
+        'Blind search: checking candidate fields': 'ブラインド検索: 候補の視野を確認中',
+        'Matching the catalogue': 'カタログと照合中',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': '候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px, 鏡像 — {6} 個中 {5} 個の星が一致',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': '候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px — {6} 個中 {5} 個の星が一致',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'ブラインドで見つけた位置を精密化中: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'RA {0}, Dec {1} の周辺を検索中, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': '検索位置 {0}/{1}, {2}″/px, 鏡像: カタログ星 {3} 個',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': '検索位置 {0}/{1}, {2}″/px: カタログ星 {3} 個',
+        'Refining the fit': 'フィットを精密化中',
+        '{0} stars paired with the catalogue': '{0} 個の星をカタログと対応付けました',
+        'Fitting the solution to {0} star pairs': '{0} 組の星のペアに解をフィット中',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': '解決の様子を表示',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'このウィンドウの横に、解決の様子をその場で表示するウィンドウを開きます:\n検出した星、照合中の星のパターン、カタログと比べた各候補の視野、\nそして最後に座標グリッドと、確認したすべてのカタログ星を\n表示します。\n\n表示するだけで、結果はどちらでも同じです。各ステップを\n少しの間画面に残すため、表示しながらの解決は\n数秒長くかかります。\n\nアクティブ ビュー モードとファイル モード。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': '夜 {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': '全夜 (スクリーニング アンサンブル) — 最適化するにはフィットを実行してください',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '「全夜」で各夜のトランジットを見つけるには、惑星の周期と基準トランジット時刻が必要です。ここで惑星を検索するか、事前分布の周期と基準 Tc を入力してください。',
+        'All nights — fit together ({0} nights)': '全夜 — まとめてフィット ({0} 夜)',
+        'All nights, folded': '全夜 (折りたたみ)',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': '全夜 (折りたたみ): 各夜をそれぞれのドリフトで割り、それぞれのトランジット中央時刻にそろえて、共通のモデルと重ねて表示します。または 1 夜: その光度曲線、Tc、共通の形状での O–C。',
+        'Ephemeris from these nights alone ({0} transits):': 'これらの夜のみから求めた暦 ({0} 回のトランジット):',
+        'Epoch': 'エポック',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': '予測トランジットを含むすべての夜をまとめてフィットします。実行中にもう一度クリックするとキャンセルします。',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': '折りたたみ: {0} 点、残差 RMS {1:.2f} ppt/点',
+        'Folder for the AAVSO reports (one per night)': 'AAVSO レポートの保存先フォルダー (1 夜につき 1 件)',
+        "Hours from each night's predicted mid-transit": '各夜の予測トランジット中心からの時間',
+        "Hours since each night's first frame": '各夜の最初のフレームからの時間',
+        'Next transits ({0}):': '次のトランジット ({0}):',
+        'Night': '夜',
+        'Night {0}': '夜 {0}',
+        'Nights covering a predicted transit: {0} of {1}.': '予測トランジットを含む夜: {1} 夜中 {0} 夜。',
+        'Not in the fit:': 'フィット対象外:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'トランジットのエポックが 1 つだけです: これらの夜のみから暦は求められません。',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': '予測トランジットを含む夜は 1 夜だけです: 形状と Tc はその夜のみから求めます。',
+        'O–C new': 'O–C 新',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C 新    = {0:+.2f} 分   (これらの夜にフィットした暦に対する値。その予測 ± {1:.2f} 分)',
+        'O–C ref': 'O–C 基準',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C 基準: 基準の暦 (事前分布) に対する値。O–C 新: 下の暦に対する値。RMS は 1 点あたりの ppt。',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d、T0 = {2:.6f} ± {3:.6f} (エポック {4})、χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Claret & Bloemen 2011 (VizieR J/A+A/529/A75) による\nこの星とフィルターの二次係数。\nクリア、ルミナンス、ExoPlanet-BB、z-short: Claret の Sloan および\nJ バンドから、フィルター × カメラ応答で平均した値。',
+        'Reference ephemeris + these nights:': '基準の暦 + これらの夜:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": '共通の形状。各夜の Tc とドリフトと同時にサンプリング (MCMC: {0} パラメーター、{1} ウォーカー × {2} ステップ、採択率 {3:.2f}):',
+        'Show:': '表示:',
+        'Systematics': '系統誤差',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'フレームの撮影に使ったフィルター (FILTER ヘッダーキーワードから推定)。周辺減光のバンドを選ぶのに使われ、AAVSO レポートに書き込まれます。\nクリア、ルミナンス、ExoPlanet-BB、z-short には標準バンドがないため、お使いの種類のカメラでのそのフィルターに対して周辺減光を算出します。ルミナンスは AAVSO には CV として報告されます。',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'フィットする夜。惑星を検索すると、自分で夜を選んでいない限り、予測トランジットを含む夜に切り替わります。\n「全夜」では予測トランジットを含むすべての夜をまとめてフィットします: 共通のトランジット形状を 1 つ使い、各夜はそれぞれのトランジット中央時刻とドリフトを持ち、それらの時刻から新しい暦を求めます。',
+        'Wrote {0} reports:\n{1}': '{0} 件のレポートを書き出しました:\n{1}',
+        'no predicted transit in this night': 'この夜には予測トランジットがありません',
+        'reference + these nights': '基準 + これらの夜',
+        'these nights': 'これらの夜',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} 夜をまとめてフィット: トランジット形状は 1 つで、各夜はそれぞれの Tc、ドリフト、誤差を持ちます。',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — SASpro 全夜トランジットフィット ({1}、露出中間時刻)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — SASpro 全夜トランジットフィット、{1} ({2}、露出中間時刻)',
+        '{0} — one night': '{0} — 1 夜',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} 夜を折りたたみ、各夜をそれぞれのトランジット中心に合わせて表示',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red が 2 を超えています: 時刻のばらつきが誤差より大きいため、誤差をそれに合わせて拡大しました。各夜のフィットを確認してください。問題がなければ、惑星のトランジット時刻が変動している可能性があります。',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ BJD_TDB の暦に対して JD_UTC の時刻を使用: O–C と暦は最大 9.5 分ずれる可能性があります。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'SASpro がダウンロードしたサーベイのタイルはすべてこのコンピューターに保存されます。\n一度取得したターゲットは、どの構図でも、これらのタイルから\nダウンロードなしで、オフラインでも作成されます。\n\n上限は 1 GB で、最も長く使われていないタイルから削除されます。',
+        'Clear': 'クリア',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': '保存したサーベイのタイルを削除します。次に取得で必要になったときに\n再度ダウンロードされます。',
+        'Saved survey tiles: {0} MB ({1} tiles)': '保存したサーベイのタイル: {0} MB ({1} 枚)',
+        'Saved survey tiles: none yet': '保存したサーベイのタイル: まだありません',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': '惑星シャープ化',
+        'preparing the image': '画像を準備中',
+        'correcting star shapes': '星の形を補正中',
+        'sharpening stars and detail': '星と細部をシャープ化中',
+        'removing noise': 'ノイズを除去中',
+        'joining the tiles': 'タイルを結合中',
+        'blending the result': '結果をブレンド中',
+        "restoring the image's levels": '画像のレベルを復元中',
+        'checking diffraction spikes': '回折スパイクを確認中',
+        'keeping star colors': '星の色を保持中',
+        'keeping star light': '星の光を保持中',
+        'removing banding': 'バンディングを除去中',
+        'checking star shapes': '星の形を確認中',
+        'enlarging the image': '画像を拡大中',
+        'rebuilding fine detail': '細部を再構築中',
+        'adding grain': '粒状感を追加中',
+        'looking for dust': 'ダストを検出中',
+        'correcting the image': '画像を補正中',
+        'measuring the blur': 'ぼけを測定中',
+        'sharpening the surface': '表面をシャープ化中',
+        'finishing': '仕上げ中',
+        '{0}, pass {1} of {2}': '{0} (パス {1}/{2})',
+        '{0}, part {1} of {2}': '{0} (パート {1}/{2})',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': '量 (0–1): {0:.2f}',
+        'Auto (measured from the image)': '自動 (画像から測定)',
+        'Blur size:': 'ぼけのサイズ:',
+        'Blur width (px):': 'ぼけの幅 (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – 惑星シャープ化',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': '太陽、月、惑星のスタック用です。スタック済みの画像に、ウェーブレットやその他のシャープ化の前に実行してください。画像はストレッチされません。',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': '取り除くぼけの量。自動では画像から測定します。自動の効果が弱すぎる、または強すぎる場合は手動で設定してください: サイズを大きくするとよりシャープになりますが、画像にあるぼけ以上を取り除くことはありません。',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': '結果をどれだけ使うか: 1 = すべて、0.5 = 画像と結果の中間。',
+        'Planetary Sharpening': '惑星シャープ化',
+        'Planetary Sharpening (AI5)': '惑星シャープ化 (AI5)',
+        'Set by hand': '手動で設定',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、ダスト・ドーナツ除去、または惑星シャープ化 (この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': '取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: 画像から測定。px: 下で設定したぼけの幅。',
+        'Amount (0-1):': '量 (0-1):',
+        'Blur Width (px):': 'ぼけの幅 (px):',
+        'Blur Size:': 'ぼけのサイズ:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen、denoise、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、dust (ダスト・ドーナツ除去)、または planetary (惑星シャープ化。この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': '星を除去中 (輝度パス)',
+        'preparing the image': '画像を準備中',
+        '{0}, channel {1} of {2}': '{0} (チャンネル {1}/{2})',
+        "matching the sky's grain": '空の粒状感を調整中',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'モデルを読み込み中',
+        'removing stars, color pass': '星を除去中 (カラーパス)',
+        'joining the tiles': 'タイルを結合中',
+        'cleaning up spike leftovers': 'スパイクの残りを除去中',
+        'finishing': '仕上げ中',
+        'removing stars': '星を除去中',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

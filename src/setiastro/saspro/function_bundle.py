@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from typing import Iterable, List, Any, Dict
 import sys
-from PyQt6.QtCore import Qt, QSettings, QByteArray, QMimeData, QSize, QPoint, QEventLoop, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import (Qt, QSettings, QByteArray, QMimeData, QSize, QPoint, QEventLoop, QT_TRANSLATE_NOOP,
+                          QItemSelectionModel)
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem, QProgressBar,
     QPushButton, QSplitter, QMessageBox, QLabel, QAbstractItemView, QDialogButtonBox,
@@ -288,6 +289,12 @@ class FunctionBundleChip(QWidget):
 
     def mouseDoubleClickEvent(self, ev):
         try:
+            idx = self._bundle_index                    # come back to this chip's bundle
+            if idx is not None and 0 <= idx < self._panel.list.count():
+                self._panel.list.setCurrentRow(idx)
+        except Exception:
+            pass
+        try:
             self._panel.showNormal()
             self._panel.raise_()
             self._panel.activateWindow()
@@ -335,9 +342,10 @@ class FunctionBundleChip(QWidget):
                 e.ignore(); return
             if payload.get("command_id") == "function_bundle":
                 steps = payload.get("steps") or []
-                self._panel._append_steps(steps)
             else:
-                self._panel._append_steps([payload])
+                steps = [payload]
+            # into this chip's own bundle (it used to go to the bundle the window showed)
+            self._panel._append_steps_to_bundle(self._bundle_index, steps)
             self._sync_count()
             e.acceptProposedAction()
             return
@@ -454,6 +462,8 @@ class FunctionBundleDialog(QDialog):
         self.btn_new = QPushButton(self.tr("New"))
         self.btn_dup = QPushButton(self.tr("Duplicate"))
         self.btn_del = QPushButton(self.tr("Delete"))
+        self.btn_bundle_up   = QPushButton(self.tr("▲ Move Up"))
+        self.btn_bundle_down = QPushButton(self.tr("▼ Move Down"))
 
         # right: steps
         self.steps = QListWidget()
@@ -495,6 +505,8 @@ class FunctionBundleDialog(QDialog):
         self.btn_dup.setToolTip(self.tr("Copy the selected bundle and its steps into a new bundle."))
         self.btn_del.setToolTip(self.tr(
             "Delete the selected bundle and its chip on the canvas. There is no undo."))
+        self.btn_bundle_up.setToolTip(self.tr("Move the selected bundle up the list."))
+        self.btn_bundle_down.setToolTip(self.tr("Move the selected bundle down the list."))
         self.steps.setToolTip(self.tr(
             "Steps run top to bottom, each waiting for the one before to finish. "
             "Drag a row to reorder; double-click a step or press Enter to edit its settings; "
@@ -524,6 +536,10 @@ class FunctionBundleDialog(QDialog):
         row.addWidget(self.btn_new); row.addWidget(self.btn_dup); row.addWidget(self.btn_del)
         row.addStretch(1)
         left.addLayout(row)
+        mrow = QHBoxLayout()
+        mrow.addWidget(self.btn_bundle_up); mrow.addWidget(self.btn_bundle_down)
+        mrow.addStretch(1)
+        left.addLayout(mrow)
         # Grip + help: their own row at the bottom of the left column
         from setiastro.saspro.shortcuts import ShortcutGrip
         grip_row = QHBoxLayout()
@@ -590,6 +606,8 @@ class FunctionBundleDialog(QDialog):
         self.btn_new.clicked.connect(self._new_bundle)
         self.btn_dup.clicked.connect(self._dup_bundle)
         self.btn_del.clicked.connect(self._del_bundle)
+        self.btn_bundle_up.clicked.connect(lambda: self._move_bundle(-1))
+        self.btn_bundle_down.clicked.connect(lambda: self._move_bundle(+1))
         # rename shortcuts
         add_shortcut(self.list, "F2", self._rename_bundle,
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Rename the selected bundle"),
@@ -613,6 +631,7 @@ class FunctionBundleDialog(QDialog):
         self.btn_clear.clicked.connect(self._clear_steps)
         self.btn_up.clicked.connect(lambda: self._move_steps(-1))
         self.btn_down.clicked.connect(lambda: self._move_steps(+1))
+        self.steps.model().rowsMoved.connect(self._on_steps_rows_moved)
 
         self.btn_drag_bundle.clicked.connect(self._drag_bundle)
         self.btn_run_active.clicked.connect(self._apply_to_active_view)
@@ -1111,7 +1130,9 @@ class FunctionBundleDialog(QDialog):
             if isinstance(s, dict): out.append(s)
         return out
 
-    def _commit_steps_from_ui(self):
+    def _commit_steps_from_ui(self, refresh: bool = True):
+        """Save the Steps list's order and contents into the bundle. refresh=False keeps the
+        list (and its selection) as it is: a reorder changes no labels."""
         i = self._current_index()
         if i < 0: return
         self._bundles[i]["steps"] = self._collect_steps_from_ui()
@@ -1119,7 +1140,13 @@ class FunctionBundleDialog(QDialog):
         if i in self._chips:
             self._chips[i]._sync_count()
         # refresh visible labels (e.g. after preset edits)
-        self._refresh_steps_list()
+        if refresh:
+            self._refresh_steps_list()
+
+    def _on_steps_rows_moved(self, *_args):
+        """A row dragged to a new place in the Steps list: save the new order (the list
+        moves the item itself; without this the bundle kept, and ran, the old order)."""
+        self._commit_steps_from_ui(refresh=False)
 
     # ---------- editing actions ----------
     def _new_bundle(self):
@@ -1133,8 +1160,54 @@ class FunctionBundleDialog(QDialog):
         b = self._bundles[i]
         cp = {"name": f"{b.get('name','Function Bundle')} (copy)", "steps": list(b.get("steps", []))}
         self._bundles.insert(i + 1, cp)
+        self._remap_chips(lambda k: k + 1 if k > i else k)     # the bundles below moved down one
         self._save_all(); self._refresh_bundle_list()
         self.list.setCurrentRow(i + 1)
+
+    def _move_bundle(self, delta: int):
+        """Swap the selected bundle with the one above (delta -1) or below (+1). It stays
+        selected, so the button can be clicked again; both bundles' chips follow them."""
+        i = self._current_index()
+        j = i + delta
+        if i < 0 or not (0 <= j < len(self._bundles)):
+            return
+        self._bundles[i], self._bundles[j] = self._bundles[j], self._bundles[i]
+        self._remap_chips(lambda k: j if k == i else (i if k == j else k))
+        self._save_all()
+        for r in (i, j):
+            self.list.item(r).setText(self._bundles[r].get("name", "Function Bundle"))
+        self.list.setCurrentRow(j)
+        self.list.scrollToItem(self.list.item(j))
+
+    def _remap_chips(self, new_index_of):
+        """Chips know their bundle by its row in the list. After rows moved, re-key them:
+        new_index_of(old row) -> new row. Saves the chip layout (it is stored by row too)."""
+        chips = {}
+        for old, ch in self._chips.items():
+            new = int(new_index_of(old))
+            chips[new] = ch
+            try:
+                ch._bundle_key = f"fn-{new}"
+                ch.set_bundle_index(new)
+            except Exception:
+                pass
+        self._chips = chips
+        try:
+            self._save_chip_layout()
+        except Exception:
+            pass
+
+    def _append_steps_to_bundle(self, idx, steps: Iterable[dict]):
+        """Steps dropped on a chip go to that chip's bundle, whichever bundle the window shows."""
+        if idx is None or idx == self._current_index() or not (0 <= idx < len(self._bundles)):
+            self._append_steps(steps)
+            return
+        add = [st for st in steps if isinstance(st, dict) and st.get("command_id")]
+        if not add:
+            return
+        b = self._bundles[idx]
+        b["steps"] = list(b.get("steps") or []) + add
+        self._save_all()
 
     def _del_bundle(self):
         i = self._current_index()
@@ -1161,6 +1234,7 @@ class FunctionBundleDialog(QDialog):
                 pass
 
         del self._bundles[i]
+        self._remap_chips(lambda k: k - 1 if k > i else k)     # the bundles below moved up one
         self._save_all()
         self._refresh_bundle_list()
         if self.list.count():
@@ -1183,16 +1257,36 @@ class FunctionBundleDialog(QDialog):
         self._commit_steps_from_ui()
 
     def _move_steps(self, delta: int):
-        if not self.steps.selectedItems():
-            return
+        """Move the selected steps one row up (delta -1) or down (+1). They stay selected, so
+        the button can be clicked again; a step already at the end stays there, and the
+        selected steps behind it don't jump over it."""
         items = self.steps.selectedItems()
-        rows  = sorted([self.steps.row(it) for it in items])
-        for idx in (rows if delta < 0 else reversed(rows)):
-            it = self.steps.takeItem(idx)
-            new_idx = max(0, min(self.steps.count(), idx + delta))
-            self.steps.insertItem(new_idx, it)
+        if not items:
+            return
+        rows = sorted(self.steps.row(it) for it in items)
+        moved = []
+        if delta < 0:
+            free = 0                                    # first row a step may move into
+            for idx in rows:
+                new_idx = max(free, idx - 1)
+                it = self.steps.takeItem(idx)
+                self.steps.insertItem(new_idx, it)
+                moved.append(it)
+                free = new_idx + 1
+        else:
+            free = self.steps.count() - 1               # last row a step may move into
+            for idx in reversed(rows):
+                new_idx = min(free, idx + 1)
+                it = self.steps.takeItem(idx)
+                self.steps.insertItem(new_idx, it)
+                moved.append(it)
+                free = new_idx - 1
+        for it in moved:
             it.setSelected(True)
-        self._commit_steps_from_ui()
+        lead = min(moved, key=self.steps.row) if delta < 0 else max(moved, key=self.steps.row)
+        self.steps.setCurrentItem(lead, QItemSelectionModel.SelectionFlag.NoUpdate)
+        self.steps.scrollToItem(lead)
+        self._commit_steps_from_ui(refresh=False)
 
     def _append_steps(self, steps: Iterable[dict]):
         for st in steps:

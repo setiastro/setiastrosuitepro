@@ -1001,7 +1001,8 @@ class NarrowbandIntegrationDialog(QDialog):
             g = QGuiApplication.primaryScreen().availableGeometry()
             max_h = int(g.height() * 0.92)
             self.resize(1100, min(720, max_h))
-            self.setMaximumHeight(max_h)
+            # No setMaximumHeight: Windows greys out Maximize on any window
+            # with a maximum size. max_h only sets how tall it opens.
         except Exception:
             self.resize(1100, 720)
 

@@ -6,7 +6,7 @@ import numpy as np
 import cv2
 
 from setiastro.saspro.legacy.image_manager import load_image, save_image  # not used here, but matches other preset files
-from setiastro.saspro.wcs_update import update_wcs_after_crop
+from setiastro.saspro.wcs_update import update_wcs_after_crop, geometry_keywords_after_transform
 
 def _as_float01(img: np.ndarray) -> np.ndarray:
     arr = np.asarray(img)
@@ -147,6 +147,11 @@ def apply_crop_via_preset(mw, doc, preset: dict) -> np.ndarray:
         meta = lunar_solution_after_geometry(meta, M, (h_out, w_out), in_shape=np.asarray(img01).shape[:2])
     except Exception:
         pass
+    try:    # binning, pixel size, scale and Bayer cards, solved or not
+        meta = geometry_keywords_after_transform(meta, M, np.asarray(img01).shape,
+                                                 np.asarray(out).shape, step_name="Crop")
+    except Exception as e:
+        print(f"[GEOM-KEYS] crop: {e}")
 
     # Replay marker — stamp explicitly so it overrides any stale command_id
     # copied in from doc.metadata (the convo-style leak), and carries the
