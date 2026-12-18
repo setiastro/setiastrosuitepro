@@ -818,9 +818,10 @@ class FitOptions:
     free_inc: bool = True        # EXOTIC frees inc within +/-5 deg
     free_ars: bool = False
     free_ld: bool = False
+    free_rp: bool = True         # False: Rp/R* held at the prior (all-nights fit, per night)
     ld_sigma: float = 0.1
     clip_sigma: float = 4.0      # 0 disables the residual clip
-    mcmc_steps: int = 2000
+    mcmc_steps: int = 2000       # 0 = least squares only (covariance draws stand in)
     mcmc_walkers: int = 0        # 0 = automatic
     exptime_s: float = 0.0
     use_beta: bool = True
@@ -902,7 +903,9 @@ class TransitFitter:
         if "am" in sys_names and np.ptp(self.X) < 1e-4:
             # No airmass information: the coefficient would be unconstrained.
             sys_names = tuple(n for n in sys_names if n != "am")
-        names = ["tc", "rp"]
+        names = ["tc"]
+        if options.free_rp:
+            names.append("rp")
         if options.free_ars:
             names.append("ars")
         if options.free_inc:
@@ -916,7 +919,7 @@ class TransitFitter:
         self.ix = {n: i for i, n in enumerate(names)}
 
         self.fixed = {
-            "per": float(priors.per), "ars": float(priors.ars),
+            "per": float(priors.per), "rp": float(priors.rp), "ars": float(priors.ars),
             "inc": float(priors.inc), "u1": float(priors.u1),
             "u2": float(priors.u2), "ecc": float(priors.ecc),
             "w": float(priors.omega), "am": 0.0, "c1": 0.0, "c2": 0.0, "fs": 0.0,
@@ -1038,7 +1041,7 @@ class TransitFitter:
         pr = self.pr
         if "ars" in self.ix:
             a = th[:, self.ix["ars"]]
-            rp = th[:, self.ix["rp"]]
+            rp = self._get(th, "rp")
             bad |= a <= 1.0 + rp
             if pr.ars_err > 0 and np.isfinite(pr.ars):
                 lp += -0.5 * ((a - pr.ars) / pr.ars_err) ** 2
@@ -1323,6 +1326,55 @@ def select_systematics(t, y, yerr, airmass, priors: TransitPriors, options: FitO
     return {"key": pick["key"], "rows": rows, "err_scale": math.sqrt(s2), "n": m}
 
 
+def _summ(a):
+    """(median, -1 sigma, +1 sigma) of the finite samples."""
+    a = np.asarray(a, dtype=np.float64)
+    a = a[np.isfinite(a)]
+    if a.size == 0:
+        return (float("nan"),) * 3
+    p = np.percentile(a, [15.865, 50.0, 84.135])
+    return float(p[1]), float(p[1] - p[0]), float(p[2] - p[1])
+
+
+def _derived_values(fe: "TransitFitter", flat, best, priors: TransitPriors) -> dict:
+    """Depth, T14, b, model depth, EXOTIC airmass terms and O-C from the
+    posterior samples `flat` (columns in fe.names order) and the best fit."""
+    get = lambda n: flat[:, fe.ix[n]] if n in fe.ix else np.full(flat.shape[0], fe.fixed[n])
+    bd = {n: float(best[i]) for i, n in enumerate(fe.names)}
+    per = fe.fixed["per"]
+    rp_s, ars_s, inc_s = get("rp"), get("ars"), get("inc")
+    t14_s = transit_duration(per, rp_s, ars_s, inc_s, fe.fixed["ecc"], fe.fixed["w"])
+    b_s = impact_parameter(ars_s, inc_s, fe.fixed["ecc"], fe.fixed["w"])
+
+    der = {}
+    der["depth_rp2"] = _summ(rp_s ** 2)
+    der["t14_h"] = _summ(t14_s * 24.0)
+    der["b"] = _summ(b_s)
+    # model depth at mid-transit, including limb darkening
+    der["depth_model"] = float(1.0 - np.min(transit_model(
+        np.array([bd["tc"]]), bd["tc"], per, bd.get("rp", fe.fixed["rp"]),
+        bd.get("ars", fe.fixed["ars"]), bd.get("inc", fe.fixed["inc"]),
+        bd.get("u1", fe.fixed["u1"]), bd.get("u2", fe.fixed["u2"]),
+        fe.fixed["ecc"], fe.fixed["w"])))
+    if "am" in fe.ix:
+        a1 = get("c0") * np.exp(-get("am") * fe.X0)
+        der["a1"] = _summ(a1)
+        der["a2"] = _summ(get("am"))
+    else:
+        der["a1"] = _summ(get("c0"))
+        der["a2"] = (0.0, 0.0, 0.0)
+    tc_s = flat[:, fe.ix["tc"]]
+    pred, sig_pred, epoch = priors.predicted_tc(float(np.percentile(tc_s, 50.0)))
+    if np.isfinite(pred):
+        oc = (tc_s - pred) * 1440.0
+        m_, l_, h_ = _summ(oc)
+        der["oc_min"] = (m_, l_, h_)
+        der["oc_pred_sigma_min"] = float(sig_pred * 1440.0) if np.isfinite(sig_pred) else float("nan")
+        der["epoch"] = int(epoch)
+        der["tc_pred"] = float(pred)
+    return der
+
+
 def fit_transit(t, y, yerr, airmass, priors: TransitPriors,
                 options: FitOptions,
                 progress: Optional[Callable[[int, str], None]] = None,
@@ -1452,37 +1504,53 @@ def fit_transit(t, y, yerr, airmass, priors: TransitPriors,
             scale_vec = d
     if scale_vec is None:
         guess = {"tc": 1e-3, "rp": 1e-3, "ars": 0.1, "inc": 0.1, "u1": 0.01,
-                 "u2": 0.01, "c0": 1e-4, "am": 1e-4, "c1": 1e-4, "c2": 1e-4}
+                 "u2": 0.01, "c0": 1e-4, "am": 1e-4, "c1": 1e-4, "c2": 1e-4, "fs": 1e-3}
         scale_vec = np.array([guess[n] for n in fe.names])
-    p0 = th[None, :] + 0.1 * scale_vec[None, :] * rng.standard_normal((W, D))
-    lp0 = fe.log_prob(p0)
-    for _ in range(50):
-        badw = ~np.isfinite(lp0)
-        if not np.any(badw):
-            break
-        p0[badw] = th[None, :] + 0.01 * scale_vec[None, :] * rng.standard_normal((int(badw.sum()), D))
-        lp0[badw] = fe.log_prob(p0[badw])
-    if not np.all(np.isfinite(lp0)):
-        p0[~np.isfinite(lp0)] = th
-    nsteps = max(200, int(options.mcmc_steps))
+    if int(options.mcmc_steps) <= 0:
+        # Least squares only -- the all-nights fit's inner passes.  Draws
+        # from the covariance stand in for the chain, so everything below
+        # (percentiles, derived quantities) works unchanged.
+        flat = th[None, :] + rng.standard_normal((2000, D)) * scale_vec[None, :]
+        if cov is not None and np.all(np.isfinite(cov)):
+            try:
+                flat = rng.multivariate_normal(th, cov, size=2000, check_valid="ignore")
+            except Exception:
+                pass
+        flat = flat[np.isfinite(fe.log_prior(flat))]
+        if flat.shape[0] < 10:
+            flat = np.repeat(th[None, :], 10, axis=0)
+        best = np.array(th, dtype=np.float64)
+        acc, W, nsteps = float("nan"), 0, 0
+    else:
+        p0 = th[None, :] + 0.1 * scale_vec[None, :] * rng.standard_normal((W, D))
+        lp0 = fe.log_prob(p0)
+        for _ in range(50):
+            badw = ~np.isfinite(lp0)
+            if not np.any(badw):
+                break
+            p0[badw] = th[None, :] + 0.01 * scale_vec[None, :] * rng.standard_normal((int(badw.sum()), D))
+            lp0[badw] = fe.log_prob(p0[badw])
+        if not np.all(np.isfinite(lp0)):
+            p0[~np.isfinite(lp0)] = th
+        nsteps = max(200, int(options.mcmc_steps))
 
-    def _prog(s, n):
-        say(10 + int(88 * s / n), f"MCMC step {s}/{n}")
+        def _prog(s, n):
+            say(10 + int(88 * s / n), f"MCMC step {s}/{n}")
 
-    chain, lps, acc = ensemble_sampler(fe.log_prob, p0, nsteps, rng,
-                                       progress=_prog, cancelled=stop)
-    if stop():
-        res.message = "Cancelled."
-        return res
-    burn = chain.shape[0] // 2
-    flat = chain[burn:].reshape(-1, D)
-    flat_lp = lps[burn:].reshape(-1)
-    fin = np.isfinite(flat_lp)
-    flat, flat_lp = flat[fin], flat_lp[fin]
-    if flat.shape[0] < 10:
-        res.message = "MCMC produced no valid samples."
-        return res
-    best = flat[int(np.argmax(flat_lp))]
+        chain, lps, acc = ensemble_sampler(fe.log_prob, p0, nsteps, rng,
+                                           progress=_prog, cancelled=stop)
+        if stop():
+            res.message = "Cancelled."
+            return res
+        burn = chain.shape[0] // 2
+        flat = chain[burn:].reshape(-1, D)
+        flat_lp = lps[burn:].reshape(-1)
+        fin = np.isfinite(flat_lp)
+        flat, flat_lp = flat[fin], flat_lp[fin]
+        if flat.shape[0] < 10:
+            res.message = "MCMC produced no valid samples."
+            return res
+        best = flat[int(np.argmax(flat_lp))]
     q16, q50, q84 = np.percentile(flat, [15.865, 50.0, 84.135], axis=0)
 
     res.names = list(fe.names)
@@ -1494,47 +1562,7 @@ def fit_transit(t, y, yerr, airmass, priors: TransitPriors,
     res.fixed = {n: v for n, v in fe.fixed.items() if n not in fe.ix}
 
     # ---- derived quantities ------------------------------------------------------
-    get = lambda n: flat[:, fe.ix[n]] if n in fe.ix else np.full(flat.shape[0], fe.fixed[n])
-    per = fe.fixed["per"]
-    rp_s, ars_s, inc_s = get("rp"), get("ars"), get("inc")
-    t14_s = transit_duration(per, rp_s, ars_s, inc_s, fe.fixed["ecc"], fe.fixed["w"])
-    b_s = impact_parameter(ars_s, inc_s, fe.fixed["ecc"], fe.fixed["w"])
-
-    def _summ(a):
-        a = np.asarray(a, dtype=np.float64)
-        a = a[np.isfinite(a)]
-        if a.size == 0:
-            return (float("nan"),) * 3
-        p = np.percentile(a, [15.865, 50.0, 84.135])
-        return float(p[1]), float(p[1] - p[0]), float(p[2] - p[1])
-
-    der = {}
-    der["depth_rp2"] = _summ(rp_s ** 2)
-    der["t14_h"] = _summ(t14_s * 24.0)
-    der["b"] = _summ(b_s)
-    # model depth at mid-transit, including limb darkening
-    tr_best, sys_best = fe.components(best)
-    der["depth_model"] = float(1.0 - np.min(transit_model(
-        np.array([res.best["tc"]]), res.best["tc"], per, res.best["rp"],
-        res.best.get("ars", fe.fixed["ars"]), res.best.get("inc", fe.fixed["inc"]),
-        res.best.get("u1", fe.fixed["u1"]), res.best.get("u2", fe.fixed["u2"]),
-        fe.fixed["ecc"], fe.fixed["w"])))
-    if "am" in fe.ix:
-        a1 = get("c0") * np.exp(-get("am") * fe.X0)
-        der["a1"] = _summ(a1)
-        der["a2"] = _summ(get("am"))
-    else:
-        der["a1"] = _summ(get("c0"))
-        der["a2"] = (0.0, 0.0, 0.0)
-    pred, sig_pred, epoch = priors.predicted_tc(res.median["tc"])
-    if np.isfinite(pred):
-        oc = (flat[:, 0] - pred) * 1440.0
-        m_, l_, h_ = _summ(oc)
-        der["oc_min"] = (m_, l_, h_)
-        der["oc_pred_sigma_min"] = float(sig_pred * 1440.0) if np.isfinite(sig_pred) else float("nan")
-        der["epoch"] = int(epoch)
-        der["tc_pred"] = float(pred)
-    res.derived = der
+    res.derived = _derived_values(fe, flat, best, priors)
 
     # ---- curves at the best fit, on ALL points (clipped ones shown) -----------------
     f_all = TransitFitter(t, y, s_final, X, priors, options, nq=24, side=Ps,
@@ -1565,6 +1593,563 @@ def fit_transit(t, y, yerr, airmass, priors: TransitPriors,
     res.message = "OK"
     say(100, "Done")
     return res
+
+
+# ═══════════════════════════════ all-nights fit ═══════════════════════════
+#
+# One planet, several nights, after TransitFit (Hayes et al. 2024, MNRAS
+# 527, 4936): its folded mode for the start, its coupled fit for the final
+# MCMC.  Built on the one-night fit above.  The transit's shape is the
+# planet's and is shared; Tc, the systematics and the error model belong to
+# each night.  An independent implementation -- no TransitFit code.
+
+def night_transit_coverage(t, priors: TransitPriors, min_in: int = 3) -> dict:
+    """
+    Does a night's time span hold a predicted transit?  The in-transit
+    window is the predicted T14 widened by the prediction's 1-sigma, so a
+    transit the ephemeris has drifted off still counts.  Returns covered,
+    n_in, pred, sigma, epoch.
+    """
+    t = np.asarray(t, dtype=np.float64)
+    t = t[np.isfinite(t)]
+    out = {"covered": False, "n_in": 0, "pred": float("nan"), "sigma": float("nan"), "epoch": 0}
+    if t.size == 0:
+        return out
+    pred, sig, ep = priors.predicted_tc(float(np.median(t)))
+    out.update(pred=float(pred), sigma=float(sig), epoch=int(ep))
+    if not np.isfinite(pred):
+        return out
+    t14 = float(transit_duration(priors.per, max(priors.rp, 0.01), priors.ars, priors.inc,
+                                 priors.ecc, priors.omega))
+    if not (np.isfinite(t14) and t14 > 0):
+        t14 = 0.1
+    half = 0.5 * t14 + (sig if np.isfinite(sig) else 0.0)
+    n_in = int(np.count_nonzero(np.abs(t - pred) <= half))
+    out["n_in"] = n_in
+    out["covered"] = n_in >= int(min_in)
+    return out
+
+
+@dataclass
+class NightFit:
+    session: int = 0
+    label: str = ""
+    date: str = ""
+    status: str = ""              # "fitted" | "no transit" | "failed"
+    reason: str = ""
+    result: Optional[FitResult] = None
+    epoch: int = 0                # counted from the reference Tc
+    pred: float = float("nan")    # Tc the priors' ephemeris predicts
+    extra: dict = field(default_factory=dict)   # the caller's (aperture / comparison choice)
+
+
+@dataclass
+class AllNightsResult:
+    ok: bool = False
+    message: str = ""
+    nights: list = field(default_factory=list)       # NightFit, in the caller's order
+    fold: Optional[FitResult] = None                 # shape fit: t = days from each night's Tc
+    fold_night: Optional[np.ndarray] = None          # fold point -> index into nights
+    ephem: dict = field(default_factory=dict)
+    priors: Optional[TransitPriors] = None
+    options: Optional[FitOptions] = None
+    notes: list = field(default_factory=list)
+
+    @property
+    def fitted(self):
+        return [n for n in self.nights if n.status == "fitted"]
+
+
+def _fold_points(fits: dict):
+    """Each night's used points divided by its systematics, on days from its own Tc."""
+    tau, y, e, idx = [], [], [], []
+    for i, r in fits.items():
+        s = np.asarray(r.systematics, dtype=np.float64)
+        u = np.asarray(r.used, bool) & np.isfinite(s) & (s > 0) & np.isfinite(r.y) & (r.y > 0)
+        tau.append(r.t[u] - r.best["tc"])
+        y.append(r.y[u] / s[u])
+        e.append(r.yerr[u] / s[u])
+        idx.append(np.full(int(np.count_nonzero(u)), int(i)))
+    tau, y, e, idx = (np.concatenate(a) for a in (tau, y, e, idx))
+    o = np.argsort(tau, kind="stable")
+    return tau[o], y[o], e[o], idx[o]
+
+
+def _fit_fold(tau, y, e, priors: TransitPriors, options: FitOptions, t14: float, steps: int,
+              progress=None, cancelled=None) -> FitResult:
+    """The shared shape on the folded nights.  Tc only absorbs a common offset;
+    the nights are already systematics-free, so no trend and no red-noise
+    beta (time order on a fold mixes nights)."""
+    half = max(0.25 * t14, 10.0 / 1440.0)
+    pf = replace(priors, tc_ref=0.0, tc_ref_err=0.0)
+    of = replace(options, systematics="none", use_beta=False, tc_window=(-half, half),
+                 mcmc_steps=int(steps), free_rp=True)
+    r = fit_transit(tau, y, e, None, pf, of, progress=progress, cancelled=cancelled)
+    for k in ("oc_min", "oc_pred_sigma_min", "epoch", "tc_pred"):
+        r.derived.pop(k, None)
+    return r
+
+
+def _shape_priors(priors: TransitPriors, fold: FitResult) -> TransitPriors:
+    """The priors with the fold's shape in place (values and 1-sigma)."""
+    pr = replace(priors)
+    for name, err in (("rp", "rp_err"), ("ars", "ars_err"), ("inc", "inc_err")):
+        if name in fold.median:
+            setattr(pr, name, float(fold.median[name]))
+            setattr(pr, err, float(0.5 * (fold.err_lo[name] + fold.err_hi[name])))
+    for name in ("u1", "u2"):
+        if name in fold.median:
+            setattr(pr, name, float(fold.median[name]))
+    return pr
+
+
+def _night_options(options: FitOptions, systematics: str, steps: int) -> FitOptions:
+    """One night under the shared shape: Tc, systematics (and the flip step) free."""
+    return replace(options, systematics=systematics, mcmc_steps=int(steps), free_rp=False,
+                   free_ars=False, free_inc=False, free_ld=False)
+
+
+def fit_ephemeris(tc, tc_err, per: float, tc_ref: float, *, prior_tc_err: float = 0.0,
+                  prior_per_err: float = 0.0) -> Optional[dict]:
+    """
+    Linear ephemeris Tc(n) = T0 + P*n by weighted least squares, epochs n
+    counted from tc_ref with `per`.  prior_tc_err > 0 adds the reference
+    Tc itself as a measurement at epoch 0, prior_per_err > 0 the reference
+    period as a constraint -- the archive's ephemeris.  The long baseline
+    back to the archive epoch is what pins P with only a few nights.
+
+    Errors are scaled by sqrt(chi2_red) when it exceeds 1.  T0 is quoted at
+    epoch_ref, the epoch where T0 and P decorrelate.  None when the data
+    can't fix both T0 and P.
+    """
+    tc = np.asarray(tc, dtype=np.float64)
+    e = np.asarray(tc_err, dtype=np.float64)
+    ok = np.isfinite(tc) & np.isfinite(e) & (e > 0)
+    tc, e = tc[ok], e[ok]
+    if not (np.isfinite(per) and per > 0 and np.isfinite(tc_ref)) or tc.size == 0:
+        return None
+    n = np.round((tc - tc_ref) / per)
+    rows = [(1.0, float(k)) for k in n]
+    ys = list(tc - tc_ref)                   # small numbers: no precision loss at JD 2.46e6
+    ws = list(1.0 / e ** 2)
+    if prior_tc_err > 0:
+        rows.append((1.0, 0.0)); ys.append(0.0); ws.append(1.0 / prior_tc_err ** 2)
+    if prior_per_err > 0:
+        rows.append((0.0, 1.0)); ys.append(float(per)); ws.append(1.0 / prior_per_err ** 2)
+    A = np.asarray(rows, dtype=np.float64)
+    y = np.asarray(ys, dtype=np.float64)
+    w = np.asarray(ws, dtype=np.float64)
+    N = A.T @ (w[:, None] * A)
+    if np.linalg.matrix_rank(N) < 2 or np.linalg.cond(N) > 1e14:
+        return None
+    cov = np.linalg.inv(N)
+    x = cov @ (A.T @ (w * y))
+    r = y - A @ x
+    chi2 = float(np.sum(w * r * r))
+    dof = int(y.size - 2)
+    chi2_red = chi2 / dof if dof > 0 else float("nan")
+    if dof > 0 and chi2_red > 1.0:
+        cov = cov * chi2_red
+    n_ref = int(round(-cov[0, 1] / cov[1, 1])) if cov[1, 1] > 0 else 0
+    v = np.array([1.0, float(n_ref)])
+    return {"t0": float(tc_ref + x[0] + x[1] * n_ref), "t0_err": float(math.sqrt(max(v @ cov @ v, 0.0))),
+            "per": float(x[1]), "per_err": float(math.sqrt(max(cov[1, 1], 0.0))),
+            "epoch_ref": n_ref, "chi2": chi2, "dof": dof, "chi2_red": chi2_red,
+            "n_tc": int(tc.size), "tc_ref": float(tc_ref), "x": x.tolist(), "cov": cov.tolist()}
+
+
+def ephemeris_at(eph: dict, epoch: int):
+    """(Tc, 1-sigma) of `epoch` (counted from eph's tc_ref) under a fitted ephemeris."""
+    x = np.asarray(eph["x"], dtype=np.float64)
+    cov = np.asarray(eph["cov"], dtype=np.float64)
+    v = np.array([1.0, float(epoch)])
+    return float(eph["tc_ref"] + x[0] + x[1] * epoch), float(math.sqrt(max(v @ cov @ v, 0.0)))
+
+
+_SHAPE = ("rp", "ars", "inc", "u1", "u2")
+
+
+class _JointFit:
+    """
+    The shared shape plus each night's own parameters (Tc, systematics, flip
+    step) in one vector.  log_prob is the sum of the nights' log_prob with
+    the shape's prior counted once: each night's TransitFitter carries the
+    same shape prior, so N-1 copies come off again.
+    """
+
+    def __init__(self, fitters):
+        self.fitters = list(fitters)
+        f0 = self.fitters[0]
+        self.shape = [n for n in f0.names if n in _SHAPE]
+        names = list(self.shape)
+        self.idx = []
+        for k, f in enumerate(self.fitters):
+            pos = []
+            for n in f.names:
+                if n in _SHAPE:
+                    pos.append(self.shape.index(n))
+                else:
+                    pos.append(len(names))
+                    names.append(f"{n}#{k}")
+            self.idx.append(np.asarray(pos, dtype=int))
+        self.names = names
+
+    def log_prob(self, theta):
+        th = np.atleast_2d(np.asarray(theta, dtype=np.float64))
+        lp0 = self.fitters[0].log_prior(th[:, self.idx[0]])
+        tot = np.where(np.isfinite(lp0), -(len(self.fitters) - 1) * lp0, -np.inf)
+        for f, ix in zip(self.fitters, self.idx):
+            ok = np.isfinite(tot)
+            if not np.any(ok):
+                break
+            v = np.full(th.shape[0], -np.inf)
+            v[ok] = f.log_prob(th[ok][:, ix])
+            tot = tot + v
+        tot[~np.isfinite(tot)] = -np.inf
+        return tot
+
+
+def _side_on(r: FitResult, c: dict):
+    """The curve's pier-side flags on r.t (fit_transit drops and sorts)."""
+    s = c.get("side")
+    if s is None:
+        return None
+    ct = np.asarray(c["t"], dtype=np.float64)
+    o = np.argsort(ct, kind="stable")
+    pos = np.clip(np.searchsorted(ct[o], r.t), 0, ct.size - 1)
+    return np.asarray(s, dtype=np.float64)[o][pos]
+
+
+def _joint_fitters(r: FitResult, c: dict, priors: TransitPriors, options: FitOptions):
+    """(fitter on the used points, fitter on all points) for one night, shape free,
+    the night's own systematics model and error model (r.yerr), parametrised
+    the way the night's own fit was (X0 and t_mid of the used points)."""
+    opt = replace(options, systematics=r.options.systematics, free_rp=True)
+    side = _side_on(r, c)
+    flip = "fs" in r.names
+    u = np.asarray(r.used, bool)
+    f = TransitFitter(r.t[u], r.y[u], r.yerr[u], r.airmass[u], priors, opt, nq=24,
+                      side=(side[u] if side is not None else None), fit_flip=flip)
+    fa = TransitFitter(r.t, r.y, r.yerr, r.airmass, priors, opt, nq=24, side=side, fit_flip=flip)
+    fa.X0, fa.t_mid = f.X0, f.t_mid
+    fa.tau = fa.t - fa.t_mid
+    return f, fa
+
+
+def _joint_mcmc(results, curves, shape: FitResult, priors: TransitPriors, options: FitOptions,
+                steps: int, progress=None, cancelled=None):
+    """Ensemble MCMC over _JointFit, started at the folded shape and each
+    night's least-squares fit.  Returns (jf, flat, best, acceptance, W, steps);
+    jf.fitters_all holds each night's all-points fitter."""
+    say = progress or (lambda p, m: None)
+    stop = cancelled or (lambda: False)
+    pairs = [_joint_fitters(r, c, priors, options) for r, c in zip(results, curves)]
+    jf = _JointFit([p[0] for p in pairs])
+    jf.fitters_all = [p[1] for p in pairs]
+    guess = {"tc": 1e-3, "rp": 1e-3, "ars": 0.1, "inc": 0.1, "u1": 0.01, "u2": 0.01,
+             "c0": 1e-4, "am": 1e-4, "c1": 1e-4, "c2": 1e-4, "fs": 1e-3}
+
+    def _val_err(src: FitResult, n):
+        if n in src.best:
+            v = src.best[n]
+            e = 0.5 * (src.err_lo.get(n, 0.0) + src.err_hi.get(n, 0.0))
+        else:
+            v, e = float("nan"), 0.0
+        return v, (e if np.isfinite(e) and e > 0 else guess[n])
+
+    D = len(jf.names)
+    th = np.empty(D)
+    sc = np.empty(D)
+    for n in jf.shape:
+        v, e = _val_err(shape, n)
+        j = jf.shape.index(n)
+        th[j] = v if np.isfinite(v) else jf.fitters[0].initial_theta()[jf.fitters[0].ix[n]]
+        sc[j] = e
+    for k, (f, r) in enumerate(zip(jf.fitters, results)):
+        init = f.initial_theta(r.best.get("tc"))
+        for pos, n in zip(jf.idx[k], f.names):
+            if n in _SHAPE:
+                continue
+            v, e = _val_err(r, n)
+            th[pos] = v if np.isfinite(v) else init[f.ix[n]]
+            sc[pos] = e
+    W = int(options.mcmc_walkers) if options.mcmc_walkers else max(24, 4 * D)
+    W += W % 2
+    rng = np.random.default_rng(int(options.seed))
+    p0 = th[None, :] + 0.1 * sc[None, :] * rng.standard_normal((W, D))
+    lp0 = jf.log_prob(p0)
+    for _ in range(50):
+        bad = ~np.isfinite(lp0)
+        if not np.any(bad):
+            break
+        p0[bad] = th[None, :] + 0.01 * sc[None, :] * rng.standard_normal((int(bad.sum()), D))
+        lp0[bad] = jf.log_prob(p0[bad])
+    if not np.all(np.isfinite(lp0)):
+        if not np.isfinite(jf.log_prob(th)[0]):
+            raise RuntimeError("the starting point is outside the priors")
+        p0[~np.isfinite(lp0)] = th
+    nsteps = max(200, int(steps))
+
+    def _prog(s, n):
+        say(int(100 * s / n), f"All nights together: MCMC step {s}/{n}")
+
+    chain, lps, acc = ensemble_sampler(jf.log_prob, p0, nsteps, rng, progress=_prog, cancelled=stop)
+    if stop():
+        raise RuntimeError("Cancelled.")
+    burn = chain.shape[0] // 2
+    flat = chain[burn:].reshape(-1, D)
+    flat_lp = lps[burn:].reshape(-1)
+    fin = np.isfinite(flat_lp)
+    flat, flat_lp = flat[fin], flat_lp[fin]
+    if flat.shape[0] < 10:
+        raise RuntimeError("no valid samples")
+    return jf, flat, flat[int(np.argmax(flat_lp))], float(acc), W, nsteps
+
+
+def _night_from_joint(jf: _JointFit, k: int, flat, best, r2: FitResult, c: dict,
+                      priors: TransitPriors, options: FitOptions, acc, W, nsteps) -> FitResult:
+    """Night k's FitResult from the joint chain: its Tc and systematics, the
+    shared shape, curves and statistics on all of its points."""
+    f, fa = jf.fitters[k], jf.fitters_all[k]
+    ix = jf.idx[k]
+    fl, b = flat[:, ix], best[ix]
+    res = FitResult(priors=priors, options=f.opt)
+    q16, q50, q84 = np.percentile(fl, [15.865, 50.0, 84.135], axis=0)
+    res.names = list(f.names)
+    for j, n in enumerate(f.names):
+        res.best[n] = float(b[j])
+        res.median[n] = float(q50[j])
+        res.err_lo[n] = float(q50[j] - q16[j])
+        res.err_hi[n] = float(q84[j] - q50[j])
+    res.fixed = {n: v for n, v in f.fixed.items() if n not in f.ix}
+    res.derived = _derived_values(f, fl, b, priors)
+    trb, sysb = fa.components(b)
+    res.t, res.y, res.yerr, res.airmass, res.used = r2.t, r2.y, r2.yerr, r2.airmass, r2.used
+    res.transit, res.systematics = trb, sysb
+    res.model = trb * sysb
+    u = np.asarray(r2.used, bool)
+    resid = (res.y - res.model)[u]
+    rms10, n10 = binned_rms(res.t[u], resid, 10.0 / 1440.0)
+    res.stats = dict(r2.stats)
+    res.stats.update(rms_ppt=float(np.std(resid)) * 1e3, rms10_ppt=rms10 * 1e3, pts_per_10min=n10,
+                     acceptance=float(acc), walkers=int(W), steps=int(nsteps), joint=True)
+    if acc < 0.1:
+        res.notes.append(f"Low MCMC acceptance ({acc:.2f}); posteriors may be under-sampled.")
+    res.notes += [n for n in r2.notes if not n.startswith("Low MCMC")]
+    thin = max(1, fl.shape[0] // 4000)
+    res.samples = fl[::thin]
+    res.ok = True
+    res.message = "OK"
+    return res
+
+
+def _fold_from_joint(jf: _JointFit, flat, best, nights: dict, priors: TransitPriors,
+                     options: FitOptions, t14: float, acc, W, nsteps):
+    """The fold for display and the summary: each night divided by its own
+    systematics at the joint best fit, on days from its own Tc, with the
+    shape's posterior.  Returns (FitResult, fold point -> night index)."""
+    tau, yy, ee, idx = _fold_points(nights)
+    half = max(0.25 * t14, 10.0 / 1440.0)
+    pf = replace(priors, tc_ref=0.0, tc_ref_err=0.0)
+    of = replace(options, systematics="none", use_beta=False, tc_window=(-half, half), free_rp=True)
+    ff = TransitFitter(tau, yy, ee, None, pf, of, nq=24)
+
+    def _cols(src, n_rows):
+        cols = []
+        for n in ff.names:
+            if n in jf.shape:
+                cols.append(src[..., jf.shape.index(n)])
+            else:
+                cols.append(np.full(n_rows, 1.0 if n == "c0" else 0.0) if src.ndim == 2
+                            else np.float64(1.0 if n == "c0" else 0.0))
+        return np.stack(cols, axis=-1)
+
+    fl = _cols(flat, flat.shape[0])
+    b = _cols(best, 1)
+    res = FitResult(priors=pf, options=of)
+    q16, q50, q84 = np.percentile(fl, [15.865, 50.0, 84.135], axis=0)
+    res.names = list(ff.names)
+    for j, n in enumerate(ff.names):
+        res.best[n] = float(b[j])
+        res.median[n] = float(q50[j])
+        res.err_lo[n] = float(q50[j] - q16[j])
+        res.err_hi[n] = float(q84[j] - q50[j])
+    res.fixed = {n: v for n, v in ff.fixed.items() if n not in ff.ix}
+    der = _derived_values(ff, fl, b, pf)
+    for k in ("oc_min", "oc_pred_sigma_min", "epoch", "tc_pred"):
+        der.pop(k, None)
+    res.derived = der
+    trb, sysb = ff.components(b)
+    res.t, res.y, res.yerr, res.airmass = tau, yy, ee, np.ones_like(tau)
+    res.used = np.ones(tau.size, bool)
+    res.transit, res.systematics, res.model = trb, sysb, trb * sysb
+    resid = yy - res.model
+    rms10, n10 = binned_rms(tau, resid, 10.0 / 1440.0)
+    res.stats = {"n_points": int(tau.size), "n_used": int(tau.size), "n_clipped": 0,
+                 "rms_ppt": float(np.std(resid)) * 1e3, "rms10_ppt": rms10 * 1e3,
+                 "acceptance": float(acc), "walkers": int(W), "steps": int(nsteps),
+                 "n_params": len(jf.names)}
+    thin = max(1, fl.shape[0] // 4000)
+    res.samples = fl[::thin]
+    res.ok = True
+    res.message = "OK"
+    return res, idx
+
+
+def fit_all_nights(curves: Sequence[dict], priors: TransitPriors, options: FitOptions,
+                   progress: Optional[Callable[[int, str], None]] = None,
+                   cancelled: Optional[Callable[[], bool]] = None) -> AllNightsResult:
+    """
+    Several transits of one planet, fitted together:
+
+      1. Each night that covers a predicted transit is fitted on its own
+         (least squares): its systematics model (Auto picks it per night),
+         Tc, outlier clip and error model.
+      2. Each night is divided by its systematics and folded on its OWN Tc,
+         not the ephemeris, so an ephemeris error or a timing variation
+         can't smear the shape.  The shared shape -- Rp/R*, and a/R*, the
+         inclination and limb darkening where ticked -- is fitted on the fold.
+      3. The nights are refitted under that shape and folded again, so the
+         systematics no longer carry the prior's shape.
+      4. One MCMC over the shape AND every night's Tc and systematics
+         (TransitFit's coupled fit), each night with its own error model.
+         Sampling the systematics with the shape is what makes the shape's
+         errors honest: with each night's detrending frozen, the fold alone
+         gave Rp/R* errors 1.7x too small on simulated nights.
+      5. A linear ephemeris from the nights' Tc: alone (two or more
+         transits), and together with the reference ephemeris.
+
+    curves: dicts with t, y, yerr, airmass, side (or None), session, label,
+    date, extra; status/reason set means the caller already set it aside.
+    """
+    say = progress or (lambda p, m: None)
+    stop = cancelled or (lambda: False)
+    out = AllNightsResult(priors=priors, options=options)
+    if not (np.isfinite(priors.per) and priors.per > 0 and np.isfinite(priors.tc_ref)):
+        out.message = ("The all-nights fit needs the planet's period and a reference "
+                       "mid-transit time.")
+        return out
+    if not (np.isfinite(priors.ars) and priors.ars > 1.0):
+        out.message = "a/R* is required."
+        return out
+
+    todo = {}
+    for c in curves:
+        nf = NightFit(session=int(c.get("session", 0)), label=str(c.get("label", "")),
+                      date=str(c.get("date", "")), extra=dict(c.get("extra") or {}))
+        cov = night_transit_coverage(c["t"], priors)
+        nf.epoch, nf.pred = int(cov["epoch"]), float(cov["pred"])
+        if c.get("status"):
+            nf.status, nf.reason = str(c["status"]), str(c.get("reason", ""))
+        elif not cov["covered"]:
+            nf.status = "no transit"
+            nf.reason = "no predicted transit in this night"
+        else:
+            todo[len(out.nights)] = c
+        out.nights.append(nf)
+    if not todo:
+        out.message = "No night covers a predicted transit."
+        return out
+
+    t14 = float(transit_duration(priors.per, max(priors.rp, 0.01), priors.ars, priors.inc,
+                                 priors.ecc, priors.omega))
+    if not (np.isfinite(t14) and t14 > 0):
+        t14 = 0.1
+    steps = max(200, int(options.mcmc_steps))
+    n_todo = len(todo)
+
+    def _night(i, c, pr, opt):
+        return fit_transit(c["t"], c["y"], c["yerr"], c.get("airmass"), pr, opt, side=c.get("side"))
+
+    # 1. every night on its own
+    first = {}
+    for j, (i, c) in enumerate(todo.items()):
+        if stop():
+            out.message = "Cancelled."
+            return out
+        say(int(15 * j / n_todo), f"Night {j + 1}/{n_todo}: fitting on its own…")
+        r = _night(i, c, priors, replace(options, mcmc_steps=0))
+        if r.ok:
+            first[i] = r
+        else:
+            out.nights[i].status, out.nights[i].reason = "failed", r.message
+    if not first:
+        out.message = "No night could be fitted on its own."
+        return out
+
+    # 2. fold -> shape (least squares); 3. the nights again under it, folded again
+    say(16, "Fitting the shared shape on the fold…")
+    tau, yy, ee, _idx = _fold_points(first)
+    shape = _fit_fold(tau, yy, ee, priors, options, t14, 0)
+    if not shape.ok:
+        out.message = "The folded nights could not be fitted: " + shape.message
+        return out
+    sp = _shape_priors(priors, shape)
+    second = {}
+    for j, (i, r1) in enumerate(first.items()):
+        if stop():
+            out.message = "Cancelled."
+            return out
+        say(18 + int(12 * j / len(first)), f"Night {j + 1}/{len(first)}: refitting under the shared shape…")
+        r = _night(i, todo[i], sp, _night_options(options, r1.options.systematics, 0))
+        second[i] = r if r.ok else r1
+    tau, yy, ee, _idx = _fold_points(second)
+    shape = _fit_fold(tau, yy, ee, priors, options, t14, 0)
+    if not shape.ok:
+        out.message = "The folded nights could not be fitted: " + shape.message
+        return out
+
+    # 4. one MCMC over the shape and every night's Tc and systematics
+    order = list(second)
+    try:
+        jf, flat, best, acc, W, nsteps = _joint_mcmc(
+            [second[i] for i in order], [todo[i] for i in order], shape, priors, options, steps,
+            progress=lambda p, m: say(32 + int(0.64 * p), m), cancelled=stop)
+    except RuntimeError as e:
+        out.message = "Cancelled." if stop() else f"The all-nights MCMC failed: {e}"
+        return out
+    say(97, "Collecting the results…")
+    nights = {}
+    for k, i in enumerate(order):
+        r = _night_from_joint(jf, k, flat, best, second[i], todo[i], priors, options, acc, W, nsteps)
+        r.stats["sys_auto"] = first[i].stats.get("sys_auto")
+        r.notes.append(f"All-nights fit: {', '.join(PARAM_LABELS.get(n, n) for n in jf.shape)} "
+                       f"shared by the {len(order)} nights, sampled together with every "
+                       f"night's Tc and systematics; this night's errors are its own.")
+        nights[i] = r
+        out.nights[i].status, out.nights[i].result = "fitted", r
+    out.fold, out.fold_night = _fold_from_joint(jf, flat, best, nights, priors, options, t14,
+                                                acc, W, nsteps)
+
+    fitted = [(i, nf) for i, nf in enumerate(out.nights) if nf.status == "fitted"]
+    if not fitted:
+        out.message = "No night could be fitted under the shared shape."
+        return out
+
+    # 5. ephemeris
+    tcs = np.array([nf.result.median["tc"] for _i, nf in fitted])
+    errs = np.array([0.5 * (nf.result.err_lo["tc"] + nf.result.err_hi["tc"]) for _i, nf in fitted])
+    for _i, nf in fitted:
+        nf.epoch = int(round((nf.result.median["tc"] - priors.tc_ref) / priors.per))
+    eph = {"n_transits": len(fitted), "epochs": sorted({nf.epoch for _i, nf in fitted})}
+    if len(eph["epochs"]) >= 2:
+        eph["own"] = fit_ephemeris(tcs, errs, priors.per, priors.tc_ref)
+    if priors.tc_ref_err > 0:
+        eph["combined"] = fit_ephemeris(tcs, errs, priors.per, priors.tc_ref,
+                                        prior_tc_err=priors.tc_ref_err,
+                                        prior_per_err=max(priors.per_err, 0.0))
+    best = eph.get("combined") or eph.get("own")
+    if best is not None:
+        eph["best"] = "combined" if eph.get("combined") else "own"
+        for _i, nf in fitted:
+            p, s = ephemeris_at(best, nf.epoch)
+            nf.extra["oc_new_min"] = (nf.result.median["tc"] - p) * 1440.0
+            nf.extra["oc_new_sigma_min"] = s * 1440.0
+    out.ephem = eph
+    out.ok = True
+    out.message = "OK"
+    say(100, "Done")
+    return out
 
 
 # ═══════════════════════════ NASA Exoplanet Archive ═══════════════════════
@@ -1701,8 +2286,10 @@ def nea_lookup_position(ra_deg: float, dec_deg: float, radius_arcsec: float = 20
 
 # AAVSO filter code -> (description, FWHM blue edge nm, red edge nm, Claret
 # 2011 passband).  Passband edges are AAVSO's published FWHM ranges.  Clear
-# and broad exoplanet filters have no Claret passband; they map to the
-# nearest standard band (marked approximate in the UI).
+# and broad exoplanet filters have no Claret passband: their limb darkening
+# is computed for the passband itself (passband_quadratic_ld); the Claret
+# band named here is only the offline fallback.  "CVL" is SASpro's own code
+# for a luminance (UV/IR-cut) filter -- AAVSO files it as CV.
 FILTERS = {
     "U":   ("Johnson U", 333.8, 398.8, "U"),
     "B":   ("Johnson B", 391.6, 480.6, "B"),
@@ -1716,9 +2303,22 @@ FILTERS = {
     "SZ":  ("Sloan z", 841.2, 978.2, "z*"),
     "ZS":  ("PanSTARRS z-short", 826.0, 920.0, "z*"),
     "CV":  ("Clear (unfiltered) reduced to V", 350.0, 850.0, "R"),
+    "CVL": ("Luminance / UV-IR cut, reduced to V", 400.0, 700.0, "V"),
     "CBB": ("Astrodon ExoPlanet-BB", 500.0, 1000.0, "R"),
 }
-APPROXIMATE_LD_BANDS = {"CV", "CBB", "ZS"}
+APPROXIMATE_LD_BANDS = {"CV", "CVL", "CBB", "ZS"}
+# SASpro filter code -> the code AAVSO's databases take.
+AAVSO_FILTER_CODE = {"CVL": "CV"}
+
+
+def guess_transit_filter_code(filter_keyword: str) -> Optional[str]:
+    """guess_filter_code, but a luminance / UV-IR-cut filter is "CVL" (its
+    limb darkening differs from an open sensor's).  Transit fits only: the
+    AAVSO variable-star export keeps guess_filter_code."""
+    core = re.sub(r"(filter|[\s_\-/'\"*])", "", (filter_keyword or "").strip().lower())
+    if core in ("l", "lum", "luminance", "uvir", "uvircut", "uvirblock", "ircut", "lpr"):
+        return "CVL"
+    return guess_filter_code(filter_keyword)
 
 
 def guess_filter_code(filter_keyword: str) -> Optional[str]:
@@ -1774,6 +2374,14 @@ def claret_quadratic_ld(teff: float, logg: float, feh: float, band: str,
     passed over once for the next one -- mirrors are partial.  Raises on
     failure; callers fall back to the values already in the form.
     """
+    tb, used, logg, feh = _claret_rows(teff, logg, feh, status_cb)
+    u1, u2, g0, z0 = _claret_band(tb, band, teff, logg, feh)
+    return u1, u2, f"Claret 2011 {band} (Teff {teff:.0f}, logg {g0:g}, [M/H] {z0:g}) via {used}"
+
+
+def _claret_rows(teff, logg, feh, status_cb=None):
+    """The Claret 2011 grid cells around a star, every passband: (table,
+    mirror used, logg, feh) with the logg / [M/H] defaults filled in."""
     from setiastro.saspro import cds_health
 
     if not (np.isfinite(teff) and teff > 0):
@@ -1800,7 +2408,12 @@ def claret_quadratic_ld(teff: float, logg: float, feh: float, band: str,
                                          status_cb=status_cb)
     if not tabs or not len(tabs[0]):
         raise LookupError(f"no Claret 2011 rows from any VizieR mirror (last: {used})")
-    tb = tabs[0]
+    return tabs[0], used, logg, feh
+
+
+def _claret_band(tb, band, teff, logg, feh):
+    """(u1, u2, logg used, [M/H] used) for one passband of _claret_rows' table:
+    the nearest [M/H] and log g on the grid, linear in Teff."""
     filt = np.array([str(x).strip() for x in tb["Filt"]])
     sel = (filt == band)
     if "Met" in tb.colnames and "Mod" in tb.colnames:
@@ -1819,12 +2432,112 @@ def claret_quadratic_ld(teff: float, logg: float, feh: float, band: str,
     T, A, B = T[m], A[m], B[m]
     o = np.argsort(T)
     T, A, B = T[o], A[o], B[o]
-    if T.size == 1:
-        return (float(A[0]), float(B[0]),
-                f"Claret 2011 {band} (Teff {T[0]:.0f}, logg {g0:g}, [M/H] {z0:g}) via {used}")
-    u1 = float(np.interp(teff, T, A))
-    u2 = float(np.interp(teff, T, B))
-    return u1, u2, f"Claret 2011 {band} (Teff {teff:.0f}, logg {g0:g}, [M/H] {z0:g}) via {used}"
+    return float(np.interp(teff, T, A)), float(np.interp(teff, T, B)), float(g0), float(z0)
+
+
+# ---- passband limb darkening --------------------------------------------------
+#
+# Clear, luminance, ExoPlanet-BB and z-short have no Claret passband.  Their
+# quadratic coefficients are computed for the passband itself: Claret's
+# Sloan u*g*r*i*z* and 2MASS J coefficients, interpolated in wavelength,
+# averaged over the photon response S = filter x sensor QE x atmosphere x
+# optics x the star's photon spectrum.  The weighting is by each
+# wavelength's disc-centre intensity, I(1) ~ F / (1 - u1/3 - u2/6): a sum of
+# quadratic profiles normalised at the centre is again quadratic, with
+# those weights -- the same thing LDTk does with model spectra, here with
+# Claret's band coefficients standing in for the spectra.  Checked against
+# Claret's own Kepler and CoRoT coefficients (broad, computed from the
+# spectra over their real responses) and Johnson V / Cousins R.
+
+_LD_NODES = (("u*", 355.1), ("g*", 468.6), ("r*", 616.6), ("i*", 748.0), ("z*", 893.2),
+             ("J", 1235.0))
+_QE_NM = np.arange(300.0, 1101.0, 50.0)
+# Typical relative QE.  CMOS: back-illuminated Sony (IMX455 / 571 class);
+# CCD: front-illuminated (KAF-8300 / 16803 class).
+_QE = {
+    "CMOS": (0.05, 0.45, 0.75, 0.86, 0.91, 0.89, 0.82, 0.72, 0.62, 0.52, 0.42, 0.31, 0.21,
+             0.12, 0.06, 0.02, 0.0),
+    "CCD": (0.02, 0.20, 0.45, 0.62, 0.86, 1.00, 0.92, 0.82, 0.68, 0.52, 0.38, 0.25, 0.14,
+            0.07, 0.03, 0.01, 0.0),
+}
+# Mean extinction (mag / airmass) at a good site, taken at airmass 1.3.
+_EXT_NM = (320, 350, 400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100)
+_EXT_K = (0.95, 0.55, 0.32, 0.22, 0.17, 0.14, 0.11, 0.09, 0.07, 0.05, 0.04, 0.03, 0.03)
+# Filter transmission as a trapezoid: 0 at the outer edges, 1 between the
+# inner ones (nm); None = no edge on that side.
+PASSBAND_SHAPES = {
+    "CV": (None, None, None, None),
+    "CVL": (395.0, 410.0, 690.0, 705.0),
+    "CBB": (490.0, 510.0, None, None),
+    "ZS": (818.0, 834.0, 912.0, 928.0),
+}
+
+
+def _trapezoid(lam, a, b, c, d):
+    s = np.ones_like(lam)
+    if a is not None and b is not None:
+        s *= np.clip((lam - a) / max(b - a, 1e-6), 0.0, 1.0)
+    if c is not None and d is not None:
+        s *= np.clip((d - lam) / max(d - c, 1e-6), 0.0, 1.0)
+    return s
+
+
+def passband_response(code: str, camera: str = "CMOS", lam=None):
+    """(lam nm, photon response) of a broad filter on a typical camera."""
+    lam = np.arange(300.0, 1101.0, 2.0) if lam is None else np.asarray(lam, dtype=np.float64)
+    cam = str(camera or "CMOS").upper()
+    shape = PASSBAND_SHAPES[code]
+    if cam == "DSLR" and code == "CV":
+        shape = PASSBAND_SHAPES["CVL"]           # DSLRs carry an IR-cut filter
+    qe = np.interp(lam, _QE_NM, _QE["CCD" if cam == "CCD" else "CMOS"], left=0.0, right=0.0)
+    atm = 10.0 ** (-0.4 * 1.3 * np.interp(lam, _EXT_NM, _EXT_K))
+    optics = np.clip((lam - 320.0) / 40.0, 0.0, 1.0)   # glass and coatings below ~340 nm
+    return lam, _trapezoid(lam, *shape) * qe * atm * optics
+
+
+def passband_ld_from_bands(node_ld: dict, teff: float, lam, response):
+    """
+    Quadratic (u1, u2, effective wavelength nm) over a photon response,
+    from per-band coefficients node_ld = {band: (u1, u2)} at _LD_NODES'
+    wavelengths (flat beyond the end nodes).  The star is a blackbody at
+    teff for the weighting.
+    """
+    lam = np.asarray(lam, dtype=np.float64)
+    S = np.clip(np.asarray(response, dtype=np.float64), 0.0, None)
+    nodes = [(w, node_ld[b]) for b, w in _LD_NODES if b in node_ld]
+    if len(nodes) < 2:
+        raise LookupError("too few Claret passbands to interpolate")
+    wl = np.array([w for w, _ in nodes])
+    u1 = np.interp(lam, wl, [v[0] for _, v in nodes])
+    u2 = np.interp(lam, wl, [v[1] for _, v in nodes])
+    x = 1.4387769e7 / (lam * float(teff))                 # hc / (lambda k T), lambda in nm
+    photons = lam ** -4 / np.expm1(np.clip(x, 1e-6, 700.0))  # lambda * B_lambda
+    w = S * photons / (1.0 - u1 / 3.0 - u2 / 6.0)
+    if not (np.isfinite(w).all() and w.sum() > 0):
+        raise ValueError("empty passband")
+    w = w / w.sum()
+    return float(np.sum(w * u1)), float(np.sum(w * u2)), float(np.sum(w * lam))
+
+
+def passband_quadratic_ld(teff: float, logg: float, feh: float, code: str,
+                          camera: str = "CMOS",
+                          status_cb: Optional[Callable[[str], None]] = None):
+    """(u1, u2, description) for a broad filter (PASSBAND_SHAPES) on a
+    typical camera of the given kind ("CMOS", "CCD" or "DSLR")."""
+    tb, used, logg, feh = _claret_rows(teff, logg, feh, status_cb)
+    node_ld, g0, z0 = {}, logg, feh
+    for band, _w in _LD_NODES:
+        try:
+            a, b, g0, z0 = _claret_band(tb, band, teff, logg, feh)
+            node_ld[band] = (a, b)
+        except LookupError:
+            pass
+    lam, S = passband_response(code, camera)
+    u1, u2, leff = passband_ld_from_bands(node_ld, teff, lam, S)
+    cam = str(camera or "CMOS").upper()
+    return u1, u2, (f"{code} passband on a {cam} sensor (effective {leff:.0f} nm), from "
+                    f"Claret 2011 Sloan + J (Teff {teff:.0f}, logg {g0:g}, [M/H] {z0:g}) "
+                    f"via {used}")
 
 
 # ═══════════════════════════ AAVSO exoplanet report ═══════════════════════
@@ -1863,6 +2576,9 @@ def aavso_exoplanet_report(res: FitResult, *, obscode: str, secondary: str = "",
     pr = res.priors
     d = res.derived
     fc = FILTERS.get(filter_code, (filter_code, None, None, None))
+    # The description and FWHM stay the filter's own (luminance keeps its
+    # 400-700 nm); the code is one AAVSO takes.
+    filter_code = AAVSO_FILTER_CODE.get(filter_code, filter_code)
     filt_xc = {"name": filter_code, "desc": fc[0],
                "fwhm": [{"value": f"{fc[1]}" if fc[1] else "", "units": "nm"},
                         {"value": f"{fc[2]}" if fc[2] else "", "units": "nm"}]}

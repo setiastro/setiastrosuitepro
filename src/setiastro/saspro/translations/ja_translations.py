@@ -27225,3 +27225,115 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': '解決を始めると、ここに画像が表示されます。',
+        'Watch it solve': '解決の様子を表示',
+        'N': '北',
+        'E': '東',
+        'Waiting for a solve': '解決を待っています',
+        'Getting ready…': '準備中…',
+        'Solved': '解決しました',
+        'Checking every catalogue star in the field…': '視野内のすべてのカタログ星を確認しています…',
+        'Retrying blind: the header position and scale are set aside': 'ブラインドで再試行: ヘッダーの位置とスケールは使いません',
+        'Solving with {0}': '{0} で解決中',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} は別のプログラムとして動作するため、表示できるのはその状態メッセージだけです。',
+        'Blind search: finding stars': 'ブラインド検索: 星を検出中',
+        'Finding stars': '星を検出中',
+        'Blind search: looking up star patterns': 'ブラインド検索: 星のパターンを照合中',
+        'Stopped': '停止しました',
+        'Not solved': '解決できませんでした',
+        'The solve was stopped.': '解決は停止されました。',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': '中心 RA {0}, Dec {1} · {2}″/px · 視野 {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'カタログ星 {1} 個中 {0} 個を検出: 3 px 以内 {2} 個、8 px 以内 {3} 個、未検出 {4} 個',
+        'Stars found': '検出した星',
+        'Star patterns': '星のパターン',
+        'Catalogue stars': 'カタログ星',
+        'Matched': '一致',
+        'Within 3 px': '3 px 以内',
+        'Within 8 px': '8 px 以内',
+        'Not found': '見つからない',
+        'RA/Dec grid': 'RA/Dec グリッド',
+        'Working on a {0}×{0} binned copy': '{0}×{0} ビニングしたコピーで処理中',
+        '{0} stars found': '{0} 個の星を検出',
+        'Could not check the catalogue stars: {0}': 'カタログ星を確認できませんでした: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'インデックス層 {0}/{1}（視野幅 {2} 用）: この画像の星のパターン {3} 個をインデックスの {4} 個と照合',
+        'Field found': '視野が見つかりました',
+        'Blind search: checking candidate fields': 'ブラインド検索: 候補の視野を確認中',
+        'Matching the catalogue': 'カタログと照合中',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': '候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px, 鏡像 — {6} 個中 {5} 個の星が一致',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': '候補 {0}/{1}: RA {2}, Dec {3}, {4}″/px — {6} 個中 {5} 個の星が一致',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'ブラインドで見つけた位置を精密化中: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'RA {0}, Dec {1} の周辺を検索中, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': '検索位置 {0}/{1}, {2}″/px, 鏡像: カタログ星 {3} 個',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': '検索位置 {0}/{1}, {2}″/px: カタログ星 {3} 個',
+        'Refining the fit': 'フィットを精密化中',
+        '{0} stars paired with the catalogue': '{0} 個の星をカタログと対応付けました',
+        'Fitting the solution to {0} star pairs': '{0} 組の星のペアに解をフィット中',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': '解決の様子を表示',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'このウィンドウの横に、解決の様子をその場で表示するウィンドウを開きます:\n検出した星、照合中の星のパターン、カタログと比べた各候補の視野、\nそして最後に座標グリッドと、確認したすべてのカタログ星を\n表示します。\n\n表示するだけで、結果はどちらでも同じです。各ステップを\n少しの間画面に残すため、表示しながらの解決は\n数秒長くかかります。\n\nアクティブ ビュー モードとファイル モード。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': '夜 {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': '全夜 (スクリーニング アンサンブル) — 最適化するにはフィットを実行してください',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '「全夜」で各夜のトランジットを見つけるには、惑星の周期と基準トランジット時刻が必要です。ここで惑星を検索するか、事前分布の周期と基準 Tc を入力してください。',
+        'All nights — fit together ({0} nights)': '全夜 — まとめてフィット ({0} 夜)',
+        'All nights, folded': '全夜 (折りたたみ)',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': '全夜 (折りたたみ): 各夜をそれぞれのドリフトで割り、それぞれのトランジット中央時刻にそろえて、共通のモデルと重ねて表示します。または 1 夜: その光度曲線、Tc、共通の形状での O–C。',
+        'Ephemeris from these nights alone ({0} transits):': 'これらの夜のみから求めた暦 ({0} 回のトランジット):',
+        'Epoch': 'エポック',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': '予測トランジットを含むすべての夜をまとめてフィットします。実行中にもう一度クリックするとキャンセルします。',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': '折りたたみ: {0} 点、残差 RMS {1:.2f} ppt/点',
+        'Folder for the AAVSO reports (one per night)': 'AAVSO レポートの保存先フォルダー (1 夜につき 1 件)',
+        "Hours from each night's predicted mid-transit": '各夜の予測トランジット中心からの時間',
+        "Hours since each night's first frame": '各夜の最初のフレームからの時間',
+        'Next transits ({0}):': '次のトランジット ({0}):',
+        'Night': '夜',
+        'Night {0}': '夜 {0}',
+        'Nights covering a predicted transit: {0} of {1}.': '予測トランジットを含む夜: {1} 夜中 {0} 夜。',
+        'Not in the fit:': 'フィット対象外:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'トランジットのエポックが 1 つだけです: これらの夜のみから暦は求められません。',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': '予測トランジットを含む夜は 1 夜だけです: 形状と Tc はその夜のみから求めます。',
+        'O–C new': 'O–C 新',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C 新    = {0:+.2f} 分   (これらの夜にフィットした暦に対する値。その予測 ± {1:.2f} 分)',
+        'O–C ref': 'O–C 基準',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C 基準: 基準の暦 (事前分布) に対する値。O–C 新: 下の暦に対する値。RMS は 1 点あたりの ppt。',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d、T0 = {2:.6f} ± {3:.6f} (エポック {4})、χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Claret & Bloemen 2011 (VizieR J/A+A/529/A75) による\nこの星とフィルターの二次係数。\nクリア、ルミナンス、ExoPlanet-BB、z-short: Claret の Sloan および\nJ バンドから、フィルター × カメラ応答で平均した値。',
+        'Reference ephemeris + these nights:': '基準の暦 + これらの夜:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": '共通の形状。各夜の Tc とドリフトと同時にサンプリング (MCMC: {0} パラメーター、{1} ウォーカー × {2} ステップ、採択率 {3:.2f}):',
+        'Show:': '表示:',
+        'Systematics': '系統誤差',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'フレームの撮影に使ったフィルター (FILTER ヘッダーキーワードから推定)。周辺減光のバンドを選ぶのに使われ、AAVSO レポートに書き込まれます。\nクリア、ルミナンス、ExoPlanet-BB、z-short には標準バンドがないため、お使いの種類のカメラでのそのフィルターに対して周辺減光を算出します。ルミナンスは AAVSO には CV として報告されます。',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'フィットする夜。惑星を検索すると、自分で夜を選んでいない限り、予測トランジットを含む夜に切り替わります。\n「全夜」では予測トランジットを含むすべての夜をまとめてフィットします: 共通のトランジット形状を 1 つ使い、各夜はそれぞれのトランジット中央時刻とドリフトを持ち、それらの時刻から新しい暦を求めます。',
+        'Wrote {0} reports:\n{1}': '{0} 件のレポートを書き出しました:\n{1}',
+        'no predicted transit in this night': 'この夜には予測トランジットがありません',
+        'reference + these nights': '基準 + これらの夜',
+        'these nights': 'これらの夜',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} 夜をまとめてフィット: トランジット形状は 1 つで、各夜はそれぞれの Tc、ドリフト、誤差を持ちます。',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — SASpro 全夜トランジットフィット ({1}、露出中間時刻)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — SASpro 全夜トランジットフィット、{1} ({2}、露出中間時刻)',
+        '{0} — one night': '{0} — 1 夜',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} 夜を折りたたみ、各夜をそれぞれのトランジット中心に合わせて表示',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red が 2 を超えています: 時刻のばらつきが誤差より大きいため、誤差をそれに合わせて拡大しました。各夜のフィットを確認してください。問題がなければ、惑星のトランジット時刻が変動している可能性があります。',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ BJD_TDB の暦に対して JD_UTC の時刻を使用: O–C と暦は最大 9.5 分ずれる可能性があります。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

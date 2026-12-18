@@ -21607,6 +21607,32 @@ Active View and File modes.</source>
       <source>Show a match map after solving</source>
       <translation>Показать карту совпадений после решения</translation>
     </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Смотреть решение</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>Открывает рядом окно, где решение показано по ходу работы:
+найденные звёзды, звёздные узоры, которые ищутся в индексе, каждое
+поле-кандидат, проверенное по каталогу, а в конце — координатная сетка
+с каждой проверенной звездой каталога.
+
+Окно только показывает решение; результат одинаков в обоих случаях.
+Каждый шаг на мгновение задерживается на экране, поэтому решение
+с просмотром длится на несколько секунд дольше.
+
+Режимы «Активный вид» и «Файл».</translation>
+    </message>
   </context>
   <context>
     <name>PreferencesDialog</name>
@@ -50226,6 +50252,10 @@ Max: {3:.6g}</source>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>Выбор апертуры/звезд сравнения {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>Ночь {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -50296,6 +50326,10 @@ Max: {3:.6g}</source>
     <message>
       <source>{0} points off scale</source>
       <translation>точек за пределами шкалы: {0}</translation>
+    </message>
+    <message>
+      <source>other nights</source>
+      <translation>другие ночи</translation>
     </message>
   </context>
   <context>
@@ -89345,6 +89379,198 @@ binned points and the model, residuals underneath.</source>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>Записывает отчет со временем JD_UTC с соответствующей пометкой. База может отклонить его или сместить время транзита на минуты.</translation>
     </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>Все ночи (ансамбль отбора) — выполните аппроксимацию для оптимизации</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>Для «Все ночи» нужны период планеты и опорное время транзита, чтобы найти транзит каждой ночи. Найдите здесь планету или введите «Период» и «Опорный Tc» в разделе «Приоры».</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>Все ночи — совместная аппроксимация (ночей: {0})</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>Все ночи, свернутые</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>«Все ночи, свернутые»: каждая ночь поделена на собственные дрейфы и выровнена по собственному времени середины транзита, с общей моделью. Или одна ночь: ее кривая блеска, Tc и O–C при общей форме транзита.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>Эфемерида только по этим ночам (транзитов: {0}):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Эпоха</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>Совместно аппроксимировать все ночи, которые покрывают предсказанный транзит. Нажмите еще раз во время работы, чтобы отменить.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>Свертка: число точек {0}; RMS остатков {1:.2f} ppt/точка</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>Папка для отчетов AAVSO (по одному на ночь)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>Часы от предсказанной середины транзита каждой ночи</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>Часы от первого кадра каждой ночи</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>Следующие транзиты ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Ночь</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>Ночь {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>Ночей, покрывающих предсказанный транзит: {0} из {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>Не вошли в аппроксимацию:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>Только одна эпоха транзита: по одним этим ночам эфемериду не получить.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>Предсказанный транзит покрывает только одна ночь: форма и Tc получены только по ней.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C нов.</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C нов.  = {0:+.2f} мин   (относительно эфемериды, аппроксимированной по этим ночам; ее прогноз ± {1:.2f} мин)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C опор</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C опор: относительно опорной эфемериды («Приоры»). O–C нов.: относительно эфемериды ниже. RMS в ppt на точку.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (эпоха {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Квадратичные коэффициенты для этой звезды и фильтра из
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, Luminance, ExoPlanet-BB и z-short: усреднены по
+отклику фильтра × камеры по полосам Sloan и J таблиц Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>Опорная эфемерида + эти ночи:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>Общая форма, сэмплированная совместно с Tc и дрейфами каждой ночи (MCMC — параметров: {0}, блуждания × шаги: {1} × {2}, доля принятия {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>Показать:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>Систематика</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>Фильтр, через который сняты кадры, определенный по ключевому слову FILTER в заголовке. Выбирает полосу потемнения к краю и записывается в отчет AAVSO.
+Clear, Luminance, ExoPlanet-BB и z-short не имеют стандартной полосы: их потемнение к краю рассчитывается для фильтра на вашем типе камеры. Luminance передается в AAVSO как CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>Ночь для аппроксимации. Поиск планеты переключает на ночь, которая охватывает ее предсказанный транзит, если вы не выбрали ночь сами.
+«Все ночи» совместно аппроксимирует все ночи, которые охватывают предсказанный транзит: одна общая форма транзита, собственные время середины транзита и дрейфы каждой ночи и новая эфемерида по этим временам.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>Записаны отчеты ({0}):
+{1}</translation>
+    </message>
+    <message>
+      <source>all nights</source>
+      <translation>все ночи</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>в эту ночь нет предсказанного транзита</translation>
+    </message>
+    <message>
+      <source>one night</source>
+      <translation>одна ночь</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>опорная эфемерида + эти ночи</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>эти ночи</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>Совместно аппроксимировано ночей: {0}. Одна форма транзита; у каждой ночи свои Tc, дрейфы и ошибки.</translation>
+    </message>
+    <message>
+      <source>{0} nights, each on its own mid-transit</source>
+      <translation>Ночей: {0}, каждая по своей середине транзита</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — аппроксимация транзита SASpro по всем ночам ({1}, середина экспозиции)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — аппроксимация транзита SASpro по всем ночам, {1} ({2}, середина экспозиции)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — одна ночь</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — свертка ночей ({1}), каждая по своей середине транзита</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red больше 2: разброс времен больше их ошибок — ошибки увеличены соответственно. Проверьте аппроксимацию каждой ночи, либо моменты транзитов планеты меняются.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ Времена JD_UTC против эфемериды BJD_TDB: O–C и эфемерида могут ошибаться до 9.5 мин.</translation>
+    </message>
   </context>
   <context>
     <name>TypedTableModel</name>
@@ -105722,6 +105948,181 @@ nvidia-smi сообщает: {1}
     <message>
       <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
       <translation>Насколько яркими возвращаются звезды. 0.5 возвращает их как есть; вправо — ярче, влево — тусклее. Работает как ползунок средних тонов наоборот: сдвиг этого ползунка вправо равен сдвигу средних тонов влево. Черное остается черным, а белое — белым, поэтому фон не поднимается, а обрезанные ядра звезд остаются белыми; уменьшение непрозрачности так не умеет.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>Изображение появится здесь, когда начнётся решение.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Смотреть решение</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>С</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>В</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>Ожидание решения</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>Подготовка…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>Решено</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>Проверка каждой звезды каталога в поле…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>Повтор вслепую: положение и масштаб из заголовка не используются</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>Решение с помощью {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} работает как отдельная программа, поэтому можно показать только её сообщения о состоянии.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>Слепой поиск: поиск звёзд</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>Поиск звёзд</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>Слепой поиск: поиск звёздных узоров в индексе</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Остановлено</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>Не решено</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>Решение было остановлено.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>Центр RA {0}, Dec {1} · {2}″/px · поле {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>Найдено {0} из {1} звёзд каталога: {2} в пределах 3 px, {3} в пределах 8 px, {4} не найдено</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>Найденные звёзды</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>Звёздные узоры</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>Звёзды каталога</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>Сопоставлены</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>В пределах 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>В пределах 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>Не найдены</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>Сетка RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>Работа с копией с биннингом {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>Найдено звёзд: {0}</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>Не удалось проверить звёзды каталога: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>Слой индекса {0} из {1}, для полей шириной {2}: {3} звёздных узоров этого изображения против {4} в индексе</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>Поле найдено</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>Слепой поиск: проверка полей-кандидатов</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>Сопоставление с каталогом</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>Кандидат {0} из {1}: RA {2}, Dec {3}, {4}″/px, зеркально — совпадают {5} из {6} звёзд</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>Кандидат {0} из {1}: RA {2}, Dec {3}, {4}″/px — совпадают {5} из {6} звёзд</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Уточнение положения, найденного вслепую: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Поиск вокруг RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>Точка поиска {0} из {1}, {2}″/px, зеркально: звёзд каталога — {3}</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>Точка поиска {0} из {1}, {2}″/px: звёзд каталога — {3}</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>Уточнение подгонки</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>Звёзд, сопоставленных с каталогом: {0}</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>Подгонка решения по парам звёзд: {0}</translation>
     </message>
   </context>
 </TS>

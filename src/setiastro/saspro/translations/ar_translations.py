@@ -27546,3 +27546,115 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'تظهر صورتك هنا عند بدء الحل.',
+        'Watch it solve': 'مشاهدة الحل',
+        'N': 'شمال',
+        'E': 'شرق',
+        'Waiting for a solve': 'في انتظار الحل',
+        'Getting ready…': 'جارٍ التحضير…',
+        'Solved': 'تم الحل',
+        'Checking every catalogue star in the field…': 'جارٍ فحص كل نجم من الكتالوج في الحقل…',
+        'Retrying blind: the header position and scale are set aside': 'إعادة المحاولة بالبحث الأعمى: يُستبعد موضع الترويسة ومقياسها',
+        'Solving with {0}': 'الحل باستخدام {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': 'يعمل {0} كبرنامج منفصل، لذا لا يمكن عرض سوى رسائل الحالة الخاصة به.',
+        'Blind search: finding stars': 'بحث أعمى: العثور على النجوم',
+        'Finding stars': 'العثور على النجوم',
+        'Blind search: looking up star patterns': 'بحث أعمى: البحث عن أنماط النجوم في الفهرس',
+        'Stopped': 'متوقف',
+        'Not solved': 'لم يُحل',
+        'The solve was stopped.': 'أُوقف الحل.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'المركز RA {0}، Dec {1} · {2}″/px · الحقل {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'عُثر على {0} من {1} نجمًا من الكتالوج: {2} ضمن 3 px، و{3} ضمن 8 px، و{4} لم يُعثر عليها',
+        'Stars found': 'النجوم المكتشفة',
+        'Star patterns': 'أنماط النجوم',
+        'Catalogue stars': 'نجوم الكتالوج',
+        'Matched': 'متطابقة',
+        'Within 3 px': 'ضمن 3 px',
+        'Within 8 px': 'ضمن 8 px',
+        'Not found': 'غير موجودة',
+        'RA/Dec grid': 'شبكة RA/Dec',
+        'Working on a {0}×{0} binned copy': 'العمل على نسخة مدمجة {0}×{0}',
+        '{0} stars found': 'عُثر على {0} نجمًا',
+        'Could not check the catalogue stars: {0}': 'تعذّر فحص نجوم الكتالوج: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'طبقة الفهرس {0} من {1}، للحقول بعرض {2}: {3} نمطًا نجميًا من هذه الصورة مقابل {4} في الفهرس',
+        'Field found': 'تم العثور على الحقل',
+        'Blind search: checking candidate fields': 'بحث أعمى: فحص الحقول المرشحة',
+        'Matching the catalogue': 'المطابقة مع الكتالوج',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'المرشح {0} من {1}: RA {2}، Dec {3}، {4}″/px، معكوس — {5} من {6} نجمًا متطابقة',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'المرشح {0} من {1}: RA {2}، Dec {3}، {4}″/px — {5} من {6} نجمًا متطابقة',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'تحسين الموضع الذي وُجد بالبحث الأعمى: RA {0}، Dec {1}، {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'البحث حول RA {0}، Dec {1}، {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'موضع البحث {0} من {1}، {2}″/px، معكوس: {3} نجمًا من الكتالوج',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'موضع البحث {0} من {1}، {2}″/px: {3} نجمًا من الكتالوج',
+        'Refining the fit': 'تحسين التوفيق',
+        '{0} stars paired with the catalogue': 'قُرن {0} نجمًا بالكتالوج',
+        'Fitting the solution to {0} star pairs': 'توفيق الحل على {0} زوجًا من النجوم',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'مشاهدة الحل',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'يفتح نافذة بجانب هذه تعرض الحل أثناء حدوثه:\nالنجوم المكتشفة، وأنماط النجوم التي يُبحث عنها، وكل حقل مرشح\nيُقارن بالكتالوج، وفي النهاية شبكة الإحداثيات مع كل نجم من\nالكتالوج بعد فحصه.\n\nهي تعرض الحل فقط؛ والنتيجة واحدة في الحالتين. تبقى كل خطوة\nعلى الشاشة لحظة، لذا يستغرق الحل مع المشاهدة\nبضع ثوانٍ إضافية.\n\nوضعا العرض النشط والملف.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'الليلة {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'جميع الليالي (مجموعة الفرز) — شغّل الملاءمة للتحسين',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": 'تحتاج «جميع الليالي» إلى دورة الكوكب ووقت عبور مرجعي لإيجاد عبور كل ليلة. ابحث عن الكوكب هنا، أو أدخل «الدورة» و«Tc المرجعي» تحت «القيم المسبقة».',
+        'All nights — fit together ({0} nights)': 'جميع الليالي — ملاءمة مشتركة (عدد الليالي: {0})',
+        'All nights, folded': 'جميع الليالي، مطوية',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'جميع الليالي، مطوية: كل ليلة مقسومة على انجرافاتها الخاصة ومُحاذاة على وقت منتصف عبورها الخاص، مع النموذج المشترك. أو ليلة واحدة: منحناها الضوئي وTc وO–C وفق الشكل المشترك.',
+        'Ephemeris from these nights alone ({0} transits):': 'التقويم من هذه الليالي وحدها (عدد العبورات: {0}):',
+        'Epoch': 'الحقبة',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'ملاءمة جميع الليالي التي تغطي عبورًا متوقعًا معًا. انقر مرة أخرى أثناء التشغيل للإلغاء.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'الطي: {0} نقطة؛ RMS للبواقي {1:.2f} ppt/نقطة',
+        'Folder for the AAVSO reports (one per night)': 'مجلد تقارير AAVSO (تقرير لكل ليلة)',
+        "Hours from each night's predicted mid-transit": 'الساعات من منتصف العبور المتوقع لكل ليلة',
+        "Hours since each night's first frame": 'الساعات منذ الإطار الأول لكل ليلة',
+        'Next transits ({0}):': 'العبورات التالية ({0}):',
+        'Night': 'الليلة',
+        'Night {0}': 'الليلة {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'الليالي التي تغطي عبورًا متوقعًا: {0} من {1}.',
+        'Not in the fit:': 'خارج الملاءمة:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'حقبة عبور واحدة فقط: لا يمكن استخراج تقويم من هذه الليالي وحدها.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'ليلة واحدة فقط تغطي عبورًا متوقعًا: الشكل وTc مستمدّان منها وحدها.',
+        'O–C new': 'O–C جديد',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C جديد  = {0:+.2f} min   (مقابل التقويم المُلاءَم لهذه الليالي؛ تنبؤه ± {1:.2f} min)',
+        'O–C ref': 'O–C مرجع',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C مرجع: مقابل التقويم المرجعي (القيم المسبقة). O–C جديد: مقابل التقويم أدناه. RMS بوحدة ppt لكل نقطة.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d، T0 = {2:.6f} ± {3:.6f} (الحقبة {4})، χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'المعاملات التربيعية لهذا النجم والمرشح من\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear وluminance وExoPlanet-BB وz-short: بالمتوسط على\nاستجابة المرشح × الكاميرا من نطاقَي Sloan وJ لدى Claret.',
+        'Reference ephemeris + these nights:': 'التقويم المرجعي + هذه الليالي:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'الشكل المشترك، مُعايَنًا مع Tc وانجرافات كل ليلة معًا (MCMC: {0} معامل، {1} سائر × {2} خطوة، القبول {3:.2f}):',
+        'Show:': 'العرض:',
+        'Systematics': 'الأخطاء المنهجية',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'المرشح الذي التُقطت عبره الإطارات، مُستنتجًا من الكلمة المفتاحية FILTER في الترويسة. يختار نطاق إعتام الأطراف ويُكتب في تقرير AAVSO.\nليس لـ Clear وluminance وExoPlanet-BB وz-short نطاق قياسي: يُحسب إعتام الأطراف لها للمرشح على نوع الكاميرا لديك. يُرسَل luminance إلى AAVSO على أنه CV.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'الليلة المراد ملاءمتها. البحث عن كوكب ينتقل إلى الليلة التي تغطي عبوره المتوقع، ما لم تكن قد اخترت ليلة بنفسك.\nيلائم «جميع الليالي» كل الليالي التي تغطي عبورًا متوقعًا معًا: شكل عبور واحد مشترك، ووقت منتصف عبور وانجرافات خاصة بكل ليلة، وتقويم جديد من تلك الأوقات.',
+        'Wrote {0} reports:\n{1}': 'تمت كتابة التقارير ({0}):\n{1}',
+        'no predicted transit in this night': 'لا يوجد عبور متوقع في هذه الليلة',
+        'reference + these nights': 'المرجع + هذه الليالي',
+        'these nights': 'هذه الليالي',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': 'تمت ملاءمة الليالي معًا (عددها {0}): شكل عبور واحد؛ وتحتفظ كل ليلة بـ Tc وانجرافاتها وأخطائها الخاصة.',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — ملاءمة العبور لجميع الليالي في SASpro ({1}، منتصف التعرض)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — ملاءمة العبور لجميع الليالي في SASpro، {1} ({2}، منتصف التعرض)',
+        '{0} — one night': '{0} — ليلة واحدة',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — الليالي ({1}) مطوية، كلٌّ منها على منتصف عبورها',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red أكبر من 2: تتشتت الأوقات أكثر من أخطائها — لذا كُبِّرت الأخطاء لتتوافق. تحقق من ملاءمة كل ليلة، وإلا فإن توقيت الكوكب يتغير.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ أوقات JD_UTC مقابل تقويم BJD_TDB: قد ينحرف O–C والتقويم بما يصل إلى 9.5 min.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

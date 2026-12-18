@@ -27297,3 +27297,115 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': '开始解析后，图像会显示在这里。',
+        'Watch it solve': '观看解析过程',
+        'N': '北',
+        'E': '东',
+        'Waiting for a solve': '等待解析',
+        'Getting ready…': '正在准备…',
+        'Solved': '已解析',
+        'Checking every catalogue star in the field…': '正在检查视场中的每颗星表恒星…',
+        'Retrying blind: the header position and scale are set aside': '盲解重试：不使用文件头中的位置和比例尺',
+        'Solving with {0}': '正在使用 {0} 解析',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} 作为独立程序运行，因此只能显示它的状态信息。',
+        'Blind search: finding stars': '盲解：正在寻找恒星',
+        'Finding stars': '正在寻找恒星',
+        'Blind search: looking up star patterns': '盲解：正在查找星形图案',
+        'Stopped': '已停止',
+        'Not solved': '未解析',
+        'The solve was stopped.': '解析已停止。',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': '中心 RA {0}，Dec {1} · {2}″/px · 视场 {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{1} 颗星表恒星中找到 {0} 颗：{2} 颗在 3 px 内，{3} 颗在 8 px 内，{4} 颗未找到',
+        'Stars found': '找到的恒星',
+        'Star patterns': '星形图案',
+        'Catalogue stars': '星表恒星',
+        'Matched': '已匹配',
+        'Within 3 px': '3 px 内',
+        'Within 8 px': '8 px 内',
+        'Not found': '未找到',
+        'RA/Dec grid': 'RA/Dec 网格',
+        'Working on a {0}×{0} binned copy': '正在处理 {0}×{0} 合并像素的副本',
+        '{0} stars found': '找到 {0} 颗恒星',
+        'Could not check the catalogue stars: {0}': '无法检查星表恒星：{0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': '索引层 {0}/{1}，适用于 {2} 宽的视场：本图像的 {3} 个星形图案对比索引中的 {4} 个',
+        'Field found': '已找到视场',
+        'Blind search: checking candidate fields': '盲解：正在检查候选视场',
+        'Matching the catalogue': '正在与星表匹配',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': '候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px，镜像 — {6} 颗恒星中有 {5} 颗对上',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': '候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px — {6} 颗恒星中有 {5} 颗对上',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': '正在细化盲解位置：RA {0}，Dec {1}，{2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': '正在 RA {0}，Dec {1} 附近搜索，{2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': '搜索位置 {0}/{1}，{2}″/px，镜像：{3} 颗星表恒星',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': '搜索位置 {0}/{1}，{2}″/px：{3} 颗星表恒星',
+        'Refining the fit': '正在细化拟合',
+        '{0} stars paired with the catalogue': '{0} 颗恒星已与星表配对',
+        'Fitting the solution to {0} star pairs': '正在用 {0} 对恒星拟合解',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': '观看解析过程',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': '在本窗口旁打开一个窗口，实时显示解析过程：\n找到的恒星、正在查找的星形图案、\n每个与星表比对的候选视场，以及最后的坐标网格\n和每颗经过检查的星表恒星。\n\n它只是显示解析过程；两种情况下结果相同。\n每一步都会在屏幕上停留片刻，\n因此观看时解析会多花几秒钟。\n\n适用于“活动视图”和“文件”模式。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': '夜晚 {0}/{1}：{2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': '所有夜晚（筛查集合）——运行拟合以优化',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '“所有夜晚”需要行星的周期和参考凌日时间来找到每晚的凌日。请在此查询该行星，或在“先验”下输入周期和 Tc 参考。',
+        'All nights — fit together ({0} nights)': '所有夜晚——联合拟合（{0} 晚）',
+        'All nights, folded': '所有夜晚（折叠）',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': '所有夜晚（折叠）：每晚除以其自身的漂移，并以其自身的凌日中点时间对齐，叠加共享模型。或单个夜晚：其光变曲线、Tc，以及共享形状下的 O–C。',
+        'Ephemeris from these nights alone ({0} transits):': '仅由这些夜晚得出的星历（{0} 次凌日）：',
+        'Epoch': '历元',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': '将所有覆盖预测凌日的夜晚一起拟合。运行期间再次单击可取消。',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': '折叠：{0} 个点；残差 RMS {1:.2f} ppt/点',
+        'Folder for the AAVSO reports (one per night)': 'AAVSO 报告文件夹（每晚一份）',
+        "Hours from each night's predicted mid-transit": '距各晚预测凌日中点的小时数',
+        "Hours since each night's first frame": '自各晚第一帧起的小时数',
+        'Next transits ({0}):': '接下来的凌日（{0}）：',
+        'Night': '夜晚',
+        'Night {0}': '第 {0} 晚',
+        'Nights covering a predicted transit: {0} of {1}.': '覆盖预测凌日的夜晚：{0} 晚（共 {1} 晚）。',
+        'Not in the fit:': '未纳入拟合：',
+        'One transit epoch only: no ephemeris from these nights alone.': '只有一个凌日历元：无法仅由这些夜晚得出星历。',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': '只有一个夜晚覆盖预测凌日：形状和 Tc 仅来自该晚。',
+        'O–C new': 'O–C 新',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C 新    = {0:+.2f} min   （相对于由这些夜晚拟合的星历；其预测 ± {1:.2f} min）',
+        'O–C ref': 'O–C 参考',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C 参考：相对于参考星历（先验）。O–C 新：相对于下方的星历。RMS 单位为每点 ppt。',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d，T0 = {2:.6f} ± {3:.6f}（历元 {4}），χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": '此恒星和滤镜的二次系数，来自\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75)。\nClear、亮度、ExoPlanet-BB 和 z-short：由 Claret 的 Sloan 和 J 波段\n按滤镜 × 相机响应取平均。',
+        'Reference ephemeris + these nights:': '参考星历 + 这些夜晚：',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": '共享形状，与每晚的 Tc 和漂移一起采样（MCMC：{0} 个参数，{1} 个游走者 × {2} 步，接受率 {3:.2f}）：',
+        'Show:': '显示：',
+        'Systematics': '系统误差',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': '拍摄帧所用的滤镜，根据 FILTER 头关键字推测。它决定临边昏暗波段，并写入 AAVSO 报告。\nClear、亮度、ExoPlanet-BB 和 z-short 没有标准波段：它们的临边昏暗会针对您这类相机上的该滤镜计算得出。亮度滤镜在 AAVSO 报告中记为 CV。',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": '要拟合的夜晚。查询行星时会切换到覆盖其预测凌日的夜晚，除非您已自行选择了夜晚。\n“所有夜晚”会将所有覆盖预测凌日的夜晚一起拟合：共享一个凌日形状，每晚保留各自的凌日中点时间和漂移，并由这些时间得出新的星历。',
+        'Wrote {0} reports:\n{1}': '已写入 {0} 份报告：\n{1}',
+        'no predicted transit in this night': '当晚没有预测凌日',
+        'reference + these nights': '参考 + 这些夜晚',
+        'these nights': '这些夜晚',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} 晚一起拟合：共享一个凌日形状；每晚保留各自的 Tc、漂移和误差。',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0}——SASpro 所有夜晚凌日拟合（{1}，曝光中点）',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0}——SASpro 所有夜晚凌日拟合，{1}（{2}，曝光中点）',
+        '{0} — one night': '{0}——单个夜晚',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0}——{1} 晚折叠，各自以其凌日中点对齐',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red 大于 2：时间的离散超出其误差——误差已相应放大。请检查每晚的拟合；若拟合无误，则该行星的凌日时间可能存在变化。',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ JD_UTC 时间对比 BJD_TDB 星历：O–C 和星历可能偏差多达 9.5 min。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

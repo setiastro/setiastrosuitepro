@@ -27193,3 +27193,115 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'सॉल्व शुरू होने पर आपकी इमेज यहाँ दिखेगी।',
+        'Watch it solve': 'सॉल्व होते हुए देखें',
+        'N': 'उत्तर',
+        'E': 'पूर्व',
+        'Waiting for a solve': 'सॉल्व की प्रतीक्षा',
+        'Getting ready…': 'तैयारी हो रही है…',
+        'Solved': 'सॉल्व हुआ',
+        'Checking every catalogue star in the field…': 'फ़ील्ड का हर कैटलॉग तारा जाँचा जा रहा है…',
+        'Retrying blind: the header position and scale are set aside': 'ब्लाइंड दोबारा कोशिश: हेडर की स्थिति और स्केल अलग रखे गए हैं',
+        'Solving with {0}': '{0} से सॉल्व हो रहा है',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} अलग प्रोग्राम के रूप में चलता है, इसलिए केवल उसके स्टेटस संदेश दिखाए जा सकते हैं।',
+        'Blind search: finding stars': 'ब्लाइंड खोज: तारे ढूँढे जा रहे हैं',
+        'Finding stars': 'तारे ढूँढे जा रहे हैं',
+        'Blind search: looking up star patterns': 'ब्लाइंड खोज: तारों के पैटर्न इंडेक्स में खोजे जा रहे हैं',
+        'Stopped': 'रोका गया',
+        'Not solved': 'सॉल्व नहीं हुआ',
+        'The solve was stopped.': 'सॉल्व रोक दिया गया।',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'केंद्र RA {0}, Dec {1} · {2}″/px · फ़ील्ड {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{1} में से {0} कैटलॉग तारे मिले: {2} 3 px के भीतर, {3} 8 px के भीतर, {4} नहीं मिले',
+        'Stars found': 'मिले तारे',
+        'Star patterns': 'तारों के पैटर्न',
+        'Catalogue stars': 'कैटलॉग तारे',
+        'Matched': 'मिलान हुआ',
+        'Within 3 px': '3 px के भीतर',
+        'Within 8 px': '8 px के भीतर',
+        'Not found': 'नहीं मिले',
+        'RA/Dec grid': 'RA/Dec ग्रिड',
+        'Working on a {0}×{0} binned copy': '{0}×{0} बिन की गई कॉपी पर काम हो रहा है',
+        '{0} stars found': '{0} तारे मिले',
+        'Could not check the catalogue stars: {0}': 'कैटलॉग तारे जाँचे नहीं जा सके: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'इंडेक्स लेयर {1} में से {0}, {2} चौड़े फ़ील्ड के लिए: इस इमेज के {3} तारा पैटर्न बनाम इंडेक्स में {4}',
+        'Field found': 'फ़ील्ड मिल गया',
+        'Blind search: checking candidate fields': 'ब्लाइंड खोज: संभावित फ़ील्ड जाँचे जा रहे हैं',
+        'Matching the catalogue': 'कैटलॉग से मिलान हो रहा है',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px, मिरर — {6} में से {5} तारे मेल खाते हैं',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'संभावित {1} में से {0}: RA {2}, Dec {3}, {4}″/px — {6} में से {5} तारे मेल खाते हैं',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'ब्लाइंड स्थिति को परिष्कृत किया जा रहा है: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'RA {0}, Dec {1} के आसपास खोज, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'खोज स्थिति {1} में से {0}, {2}″/px, मिरर: {3} कैटलॉग तारे',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'खोज स्थिति {1} में से {0}, {2}″/px: {3} कैटलॉग तारे',
+        'Refining the fit': 'फ़िट परिष्कृत किया जा रहा है',
+        '{0} stars paired with the catalogue': '{0} तारे कैटलॉग से जोड़े गए',
+        'Fitting the solution to {0} star pairs': 'समाधान को {0} तारा जोड़ों पर फ़िट किया जा रहा है',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'सॉल्व होते हुए देखें',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'इसके बगल में एक विंडो खोलता है जो सॉल्व को होते हुए दिखाती है:\nमिले तारे, इंडेक्स में खोजे जा रहे तारों के पैटर्न, कैटलॉग से जाँचा\nगया हर संभावित फ़ील्ड, और अंत में निर्देशांक ग्रिड के साथ जाँचा गया\nहर कैटलॉग तारा।\n\nयह केवल सॉल्व दिखाता है; परिणाम दोनों तरह एक जैसा रहता है। हर चरण\nस्क्रीन पर एक पल रुकता है, इसलिए देखते हुए सॉल्व करने में कुछ\nसेकंड ज़्यादा लगते हैं।\n\nसक्रिय दृश्य और फ़ाइल मोड।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'रात {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'सभी रातें (स्क्रीनिंग एन्सेम्बल) — अनुकूलित करने के लिए फ़िट चलाएँ',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '"सभी रातें" को हर रात का ट्रांज़िट ढूँढने के लिए ग्रह का आवर्तकाल और एक संदर्भ ट्रांज़िट समय चाहिए। यहाँ ग्रह खोजें, या प्रायर में आवर्तकाल और Tc संदर्भ दर्ज करें।',
+        'All nights — fit together ({0} nights)': 'सभी रातें — एक साथ फ़िट ({0} रातें)',
+        'All nights, folded': 'सभी रातें, फ़ोल्ड की गईं',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'सभी रातें, फ़ोल्ड की गईं: हर रात उसके अपने ड्रिफ़्ट से भाग देकर और उसके अपने मध्य-ट्रांज़िट समय पर संरेखित, साझा मॉडल के साथ। या एक रात: साझा आकार के अंतर्गत उसका प्रकाश वक्र, Tc और O–C।',
+        'Ephemeris from these nights alone ({0} transits):': 'केवल इन रातों से एफ़ेमेरिस ({0} ट्रांज़िट):',
+        'Epoch': 'Epoch',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करें। चलते समय रद्द करने के लिए फिर से क्लिक करें।',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'फ़ोल्ड: {0} बिंदु; अवशिष्ट RMS {1:.2f} ppt/बिंदु',
+        'Folder for the AAVSO reports (one per night)': 'AAVSO रिपोर्टों के लिए फ़ोल्डर (प्रति रात एक)',
+        "Hours from each night's predicted mid-transit": 'हर रात के अनुमानित मध्य-ट्रांज़िट से घंटे',
+        "Hours since each night's first frame": 'हर रात के पहले फ़्रेम से घंटे',
+        'Next transits ({0}):': 'अगले ट्रांज़िट ({0}):',
+        'Night': 'रात',
+        'Night {0}': 'रात {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'अनुमानित ट्रांज़िट को कवर करने वाली रातें: {1} में से {0}।',
+        'Not in the fit:': 'फ़िट में शामिल नहीं:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'केवल एक ट्रांज़िट epoch: सिर्फ़ इन रातों से कोई एफ़ेमेरिस नहीं निकलता।',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'केवल एक रात अनुमानित ट्रांज़िट को कवर करती है: आकार और Tc केवल उसी से आते हैं।',
+        'O–C new': 'O–C नया',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C नया   = {0:+.2f} मिनट   (इन रातों पर फ़िट किए गए एफ़ेमेरिस के सापेक्ष; उसका अनुमान ± {1:.2f} मिनट)',
+        'O–C ref': 'O–C संद.',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C संद.: संदर्भ एफ़ेमेरिस (प्रायर) के सापेक्ष। O–C नया: नीचे दिए एफ़ेमेरिस के सापेक्ष। RMS प्रति बिंदु ppt में।',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'इस तारे और फ़िल्टर के लिए द्विघात गुणांक, स्रोत\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75)।\nClear, luminance, ExoPlanet-BB और z-short: Claret के Sloan और J बैंड से\nफ़िल्टर × कैमरा प्रतिक्रिया पर औसत।',
+        'Reference ephemeris + these nights:': 'संदर्भ एफ़ेमेरिस + ये रातें:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'साझा आकार, जिसे हर रात के Tc और ड्रिफ़्ट के साथ मिलकर सैंपल किया गया (MCMC: {0} पैरामीटर, {1} walkers × {2} चरण, स्वीकृति {3:.2f}):',
+        'Show:': 'दिखाएँ:',
+        'Systematics': 'सिस्टमैटिक्स',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'वह फ़िल्टर जिससे फ़्रेम लिए गए, FILTER हेडर कीवर्ड से अनुमानित। यह limb-darkening बैंड चुनता है और AAVSO रिपोर्ट में लिखा जाता है।\nClear, luminance, ExoPlanet-BB और z-short का कोई मानक बैंड नहीं है: उनका limb darkening आपके प्रकार के कैमरे पर उस फ़िल्टर के लिए निकाला जाता है। Luminance AAVSO को CV के रूप में जाता है।',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'फ़िट करने की रात। ग्रह खोजने पर उस रात पर स्विच हो जाता है जिसमें उसका अनुमानित ट्रांज़िट आता है, जब तक आपने स्वयं कोई रात न चुनी हो।\n"सभी रातें" अनुमानित ट्रांज़िट को कवर करने वाली हर रात को एक साथ फ़िट करता है: एक साझा ट्रांज़िट आकार, हर रात का अपना मध्य-ट्रांज़िट समय और ड्रिफ़्ट, और उन समयों से एक नया एफ़ेमेरिस।',
+        'Wrote {0} reports:\n{1}': '{0} रिपोर्ट लिखी गईं:\n{1}',
+        'no predicted transit in this night': 'इस रात में कोई अनुमानित ट्रांज़िट नहीं',
+        'reference + these nights': 'संदर्भ + ये रातें',
+        'these nights': 'ये रातें',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} रातें एक साथ फ़िट की गईं: एक ट्रांज़िट आकार; हर रात अपना Tc, अपने ड्रिफ़्ट और अपनी त्रुटियाँ रखती है।',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — SASpro सभी रातों का ट्रांज़िट फ़िट ({1}, मध्य-एक्सपोज़र)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — SASpro सभी रातों का ट्रांज़िट फ़िट, {1} ({2}, मध्य-एक्सपोज़र)',
+        '{0} — one night': '{0} — एक रात',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} रातें फ़ोल्ड की गईं, हर रात अपने मध्य-ट्रांज़िट पर',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red 2 से अधिक: समय अपनी त्रुटियों से अधिक बिखरे हैं — मेल बैठाने के लिए त्रुटियाँ बढ़ा दी गई हैं। हर रात का फ़िट जाँचें, या फिर ग्रह की टाइमिंग में भिन्नता है।',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ BJD_TDB एफ़ेमेरिस के सापेक्ष JD_UTC समय: O–C और एफ़ेमेरिस 9.5 मिनट तक गलत हो सकते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -510,10 +510,12 @@ def draw_phase_fold(fig: Figure, series: Sequence[dict], *, title: str = "", xla
 def draw_transit_fit(fig: Figure, *, x, y, err, used, model_x, model_y, resid,
                      resid_err, bin_w: float = 0.0, bin_label: str = "",
                      xlabel: str = "", title: str = "", info: Sequence[str] = (),
-                     pred_x: Optional[float] = None):
+                     pred_x: Optional[float] = None, groups=None, group_labels=None):
     """
     The classic transit figure: detrended flux with error bars, binned points
     and the model on top; residuals (ppt) underneath on the same time axis.
+    groups (one id per point) colours the points by night -- the all-nights
+    fold -- with group_labels {id: legend text}; the bins stay over all.
     """
     with mpl.rc_context(STYLE):
         fig.clear()
@@ -533,7 +535,17 @@ def draw_transit_fit(fig: Figure, *, x, y, err, used, model_x, model_y, resid,
         ax.tick_params(labelbottom=False)
         u, c = used, ~used
 
-        _errorbar_points(ax, x[u], y[u], err[u], POINT, 0.45, label=_tr("data (±1σ)"))
+        g = np.asarray(groups) if groups is not None and len(groups) == x.size else None
+        if g is None:
+            _errorbar_points(ax, x[u], y[u], err[u], POINT, 0.45, label=_tr("data (±1σ)"))
+        else:
+            labels = group_labels or {}
+            for j, gid in enumerate(np.unique(g[u])):
+                m = u & (g == gid)
+                col = SERIES_COLORS[j] if j < MAX_SERIES else POINT
+                lab = str(labels.get(int(gid), gid)) if j < MAX_SERIES else (
+                    _tr("other nights") if j == MAX_SERIES else None)
+                _errorbar_points(ax, x[m], y[m], err[m], col, 0.5, label=lab)
         if np.any(c):
             ax.plot(x[c], y[c], ls="none", marker="x", ms=3.5, mew=0.8, color=REJECT,
                     alpha=0.75, zorder=2, label=_tr("clipped"))
@@ -553,7 +565,13 @@ def draw_transit_fit(fig: Figure, *, x, y, err, used, model_x, model_y, resid,
             ax.text(0.02, 0.04, "\n".join(info), transform=ax.transAxes, ha="left",
                     va="bottom", fontsize=8.5, color=INK, linespacing=1.35, zorder=6)
 
-        _errorbar_points(axr, x[u], resid[u], resid_err[u], POINT, 0.45)
+        if g is None:
+            _errorbar_points(axr, x[u], resid[u], resid_err[u], POINT, 0.45)
+        else:
+            for j, gid in enumerate(np.unique(g[u])):
+                m = u & (g == gid)
+                _errorbar_points(axr, x[m], resid[m], resid_err[m],
+                                 SERIES_COLORS[j] if j < MAX_SERIES else POINT, 0.5)
         if bin_w and bin_w > 0:
             tb, rb, eb = bin_curve(x[u], resid[u], bin_w, e=resid_err[u])
             _errorbar_bins(axr, tb, rb, eb, INK)

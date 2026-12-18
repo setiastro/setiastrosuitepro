@@ -127,7 +127,7 @@ def _excess(L, cy, cx, ang, r0, r1, half):
     return S[half - 1:half + 2].mean(axis=0) - flank
 
 
-def find_stars(L, sig, max_stars=None):
+def find_stars(L, sig, max_stars=None, own_run=False):
     """Bright stars that could carry long spikes: local maxima of the lightly smoothed frame, far above the noise
     (300 sigma; on a stretched picture, where a clipped star is only ~50 sigma, half way to the brightest pixel),
     the most light first. -> [(y, x, peak above the frame's median in sigma, core radius px)], median"""
@@ -154,6 +154,18 @@ def find_stars(L, sig, max_stars=None):
         h = 0.5 * (g[y, x] - med)
         row = g[y, max(0, x - 80):x + 81] - med
         core = max(2.0, 0.5 * float((row > h).sum()))
+        if own_run:
+            # only the run through the star itself: the count above takes in a brighter star on the same row. A
+            # companion 40 px from a bright star got that star's width, its centre then walked onto the bright
+            # star, and that star was handled twice, the second time from inside the companion: a hard thin line
+            # at the companion's edge (Soul, 12-18)
+            above = row > h
+            i0 = i1 = x - max(0, x - 80)
+            while i0 > 0 and above[i0 - 1]:
+                i0 -= 1
+            while i1 < above.size - 1 and above[i1 + 1]:
+                i1 += 1
+            core = max(2.0, 0.5 * float(i1 - i0 + 1))
         out.append((y, x, float((g[y, x] - med) / sig), core))
         if len(out) >= max_stars:
             break
@@ -439,7 +451,7 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     fills = []                                           # the arms' inner light the net took away with the halo
     sig = _sigma(L)
     sig_q = _sigma_wide(L)                           # the ramp's unit (the finder keeps its own)
-    stars, med = find_stars(L, sig)
+    stars, med = find_stars(L, sig, own_run=True)
     if notes is None:
         notes = []
     if not stars:
@@ -450,11 +462,15 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
     half = 14
     n_arm = 0
     ref = None                                           # the reference star's arms (light over their first 40 px)
+    ln = np.zeros((6, max(1, len(stars) * len(arms))), np.float64)   # the arms accepted so far: y, x, cos, sin, r0, reach
+    ln_ex, ln_k, n_ln = [], [], 0                        # ... each one's light along itself, and which arm it is
     opposite = [min(range(len(arms)), key=lambda j: abs(((arms[j] - a - 180.0 + 180.0) % 360.0) - 180.0)) for a in arms]
     def measure(st):                                     # one star: its centre and each arm laid flat (reads only)
         y0_, x0_, snr, core = st
         r0 = int(max(18, 2.5 * core))
         yc, xc = centre(L, y0_, x0_, core, med)
+        if np.hypot(yc - y0_, xc - x0_) > max(6.0, core):    # the centroid left it for a brighter neighbour: not a
+            return r0, core, [None] * len(arms)              # star of its own (that neighbour would be handled twice)
         got = []                                         # per arm: None = cannot be measured here, else its pieces
         for a in arms:
             y, x = yc, xc
@@ -755,6 +771,22 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         for b0 in range(0, len(stars), batch):
             jobs = []
             for (r0, core, got) in run(measure, stars[b0:b0 + batch]):
+                # A star sitting ON a brighter star's arm: along that axis its 'arms' are the brighter star's light
+                # (towards it they rise like an arm's inner end). Handled as its own, the stretch between a Soul
+                # pair came back as a box with a hard start (12-18). That axis is left to the brighter star's
+                # arm, unless this star's own arm past it is clearly the brighter thing there (a real spike).
+                g0 = next((g for g in got if g is not None), None)
+                if n_ln and g0 is not None:
+                    dx_ = g0[3] - ln[1, :n_ln]; dy_ = g0[2] - ln[0, :n_ln]
+                    al_ = dx_ * ln[2, :n_ln] + dy_ * ln[3, :n_ln] - ln[4, :n_ln]
+                    on_ = (al_ >= 0) & (al_ < ln[5, :n_ln]) & (np.abs(dy_ * ln[2, :n_ln] - dx_ * ln[3, :n_ln]) <= FILL_HALF)
+                    for j in np.nonzero(on_)[0]:
+                        lk = ln_k[j]
+                        seg = ln_ex[j][int(al_[j]) + 12:int(al_[j]) + 40]
+                        g_ = got[lk]
+                        if g_ is not None and seg.size >= 8 and float(np.median(seg)) < 0.5 * float(np.median(g_[5][:40])):
+                            continue
+                        got[lk] = None; got[opposite[lk]] = None
                 # The cross as a whole. The reference star is the first (brightest) one whose every arm passes on its own.
                 # A later star that shows most of the frame's arms, each in the same proportion to the reference star's,
                 # has them all: nebula beside one arm does not veto it.
@@ -775,6 +807,15 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                             for k, g in enumerate(got):
                                 if k not in whole and g is not None and ref[k] > 0 and 0.5 * mid < g[6] / ref[k] < 2.0 * mid:
                                     whole.add(k)
+                for k, g in enumerate(got):              # this star's arms, for the fainter stars that sit on them
+                    if g is None or not (k in whole or own[k]):
+                        continue
+                    far_ = cv2.blur(g[5][None], (41, 1), borderType=cv2.BORDER_REPLICATE)[0] / sig
+                    dead_ = np.nonzero(far_ <= 0.7)[0]
+                    end_ = int(dead_[0]) if dead_.size else int(far_.size)
+                    if end_ >= 25 and n_ln < ln.shape[1]:
+                        ln[:, n_ln] = (g[2], g[3], np.cos(np.radians(g[4])), np.sin(np.radians(g[4])), r0, end_)
+                        ln_ex.append(g[5]); ln_k.append(k); n_ln += 1
                 jobs.append((r0, core, got, whole))
             for packs, fl in run(lambda j: work(*j), jobs):
                 for (ya, yb, xa, xb, m, dmaps, m2, dimgs) in packs:

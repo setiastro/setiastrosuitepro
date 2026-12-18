@@ -23503,6 +23503,32 @@ Modos Visualização ativa e Arquivo.</translation>
       <source>Show a match map after solving</source>
       <translation>Mostrar um mapa de correspondência após resolver</translation>
     </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Ver a resolução</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>Abre ao lado desta uma janela que mostra a resolução enquanto acontece:
+as estrelas encontradas, os padrões de estrelas consultados, cada campo
+candidato comparado com o catálogo e, no final, a grade de coordenadas
+com cada estrela do catálogo verificada.
+
+Ela só mostra a resolução; o resultado é o mesmo nos dois casos. Cada
+etapa fica na tela por um momento, então uma resolução observada leva
+alguns segundos a mais.
+
+Modos Visualização ativa e Arquivo.</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -51358,6 +51384,10 @@ Máx.: {3:.6g}</translation>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>Selecionando abertura/comparações {0}/{1}</translation>
     </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>Noite {0}/{1}: {2}</translation>
+    </message>
   </context>
   <context>
     <name>ExoplanetSciplot</name>
@@ -51428,6 +51458,10 @@ Máx.: {3:.6g}</translation>
     <message>
       <source>{0} points off scale</source>
       <translation>{0} pontos fora da escala</translation>
+    </message>
+    <message>
+      <source>other nights</source>
+      <translation>outras noites</translation>
     </message>
   </context>
   <context>
@@ -90322,6 +90356,198 @@ pontos agrupados e o modelo, com os resíduos embaixo.</translation>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>Grava o relatório com tempos em JD_UTC, indicados como tal. O banco de dados pode rejeitá-lo ou datar o trânsito com minutos de erro.</translation>
     </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>Todas as noites (conjunto da triagem) — execute o ajuste para otimizar</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>Todas as noites requer o período do planeta e um instante de trânsito de referência para encontrar o trânsito de cada noite. Procure o planeta aqui ou informe Período e Tc ref. em Priors.</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>Todas as noites — ajuste conjunto ({0} noites)</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>Todas as noites, dobradas</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>Todas as noites, dobradas: cada noite dividida pelas próprias derivas e alinhada no seu próprio instante de meio do trânsito, com o modelo compartilhado. Ou uma noite: a sua curva de luz, Tc e O–C com a forma compartilhada.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>Efeméride apenas destas noites ({0} trânsitos):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>Época</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>Ajusta em conjunto todas as noites que cobrem um trânsito previsto. Clique de novo durante a execução para cancelar.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>Curva dobrada: {0} pontos; RMS residual {1:.2f} ppt/ponto</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>Pasta para os relatórios AAVSO (um por noite)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>Horas a partir do meio do trânsito previsto de cada noite</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>Horas desde o primeiro frame de cada noite</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>Próximos trânsitos ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Noite</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>Noite {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>Noites que cobrem um trânsito previsto: {0} de {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>Fora do ajuste:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>Apenas uma época de trânsito: estas noites, por si só, não fornecem uma efeméride.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>Apenas uma noite cobre um trânsito previsto: a forma e o Tc vêm só dela.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C nova</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C nova  = {0:+.2f} min   (em relação à efeméride ajustada a estas noites; previsão dela ± {1:.2f} min)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C ref.</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C ref.: em relação à efeméride de referência (Priors). O–C nova: em relação à efeméride abaixo. RMS em ppt por ponto.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (época {4}), χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>Coeficientes quadráticos para esta estrela e filtro de
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminância, ExoPlanet-BB e z-short: média sobre
+a resposta filtro × câmera, a partir das bandas Sloan e J de Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>Efeméride de referência + estas noites:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>Forma compartilhada, amostrada junto com o Tc e as derivas de cada noite (MCMC: {0} parâmetros, {1} walkers × {2} passos, aceitação {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>Mostrar:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>Sistemáticos</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>O filtro com que os frames foram feitos, deduzido da palavra-chave FILTER do cabeçalho. Ele escolhe a banda de escurecimento de limbo e é gravado no relatório AAVSO.
+Clear, luminância, ExoPlanet-BB e z-short não têm banda padrão: o escurecimento de limbo deles é calculado para o filtro no seu tipo de câmera. A luminância vai para a AAVSO como CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>A noite a ajustar. Procurar um planeta muda para a noite que cobre o trânsito previsto dele, a menos que você mesmo tenha escolhido uma noite.
+Todas as noites ajusta em conjunto cada noite que cobre um trânsito previsto: uma forma de trânsito compartilhada, o instante de meio do trânsito e as derivas próprias de cada noite, e uma nova efeméride a partir desses instantes.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>{0} relatórios gravados:
+{1}</translation>
+    </message>
+    <message>
+      <source>all nights</source>
+      <translation>todas as noites</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>sem trânsito previsto nesta noite</translation>
+    </message>
+    <message>
+      <source>one night</source>
+      <translation>uma noite</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>referência + estas noites</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>estas noites</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} noites ajustadas em conjunto: uma só forma de trânsito; cada noite mantém o seu próprio Tc, as suas derivas e os seus erros.</translation>
+    </message>
+    <message>
+      <source>{0} nights, each on its own mid-transit</source>
+      <translation>{0} noites, cada uma centrada no seu meio do trânsito</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — ajuste de trânsito do SASpro, todas as noites ({1}, meio da exposição)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — ajuste de trânsito do SASpro, todas as noites, {1} ({2}, meio da exposição)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — uma noite</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — {1} noites dobradas, cada uma centrada no seu meio do trânsito</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red acima de 2: os tempos se dispersam mais do que os seus erros — os erros são ampliados para compensar. Verifique o ajuste de cada noite, ou então os tempos de trânsito do planeta variam.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ Tempos JD_UTC contra uma efeméride BJD_TDB: o O–C e a efeméride podem errar em até 9.5 min.</translation>
+    </message>
   </context>
   <context>
     <name>TypedTableModel</name>
@@ -106858,6 +107084,181 @@ Para usar a CPU em vez disso, abra Configurações &gt; Preferências, defina Pr
     <message>
       <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
       <translation>O brilho com que as estrelas voltam. 0.5 as recoloca como estão; para a direita as clareia, para a esquerda as escurece. Funciona como o controle de meios-tons invertido: mover este para a direita equivale a mover os meios-tons para a esquerda. O preto continua preto e o branco continua branco, então o fundo não é elevado e os núcleos saturados das estrelas continuam brancos, o que reduzir a opacidade não consegue.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>Sua imagem aparece aqui quando uma resolução começa.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>Ver a resolução</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>N</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>L</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>Aguardando uma resolução</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>Preparando…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>Resolvido</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>Verificando cada estrela do catálogo no campo…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>Tentando de novo às cegas: a posição e a escala do cabeçalho são deixadas de lado</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>Resolvendo com {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} roda como um programa separado, então só as mensagens de status dele podem ser mostradas.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>Busca às cegas: encontrando estrelas</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>Encontrando estrelas</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>Busca às cegas: consultando padrões de estrelas</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Parado</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>Não resolvido</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>A resolução foi interrompida.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>Centro RA {0}, Dec {1} · {2}″/px · campo {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>{0} de {1} estrelas do catálogo encontradas: {2} a até 3 px, {3} a até 8 px, {4} não encontradas</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>Estrelas encontradas</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>Padrões de estrelas</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>Estrelas do catálogo</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>Pareadas</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>A até 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>A até 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>Não encontradas</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>Grade RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>Trabalhando em uma cópia com binning {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>{0} estrelas encontradas</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>Não foi possível verificar as estrelas do catálogo: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>Camada do índice {0} de {1}, para campos de {2} de largura: {3} padrões de estrelas desta imagem contra {4} no índice</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>Campo encontrado</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>Busca às cegas: verificando campos candidatos</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>Comparando com o catálogo</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>Candidato {0} de {1}: RA {2}, Dec {3}, {4}″/px, espelhado — {5} de {6} estrelas coincidem</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>Candidato {0} de {1}: RA {2}, Dec {3}, {4}″/px — {5} de {6} estrelas coincidem</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Refinando a posição encontrada às cegas: RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>Buscando ao redor de RA {0}, Dec {1}, {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>Posição de busca {0} de {1}, {2}″/px, espelhada: {3} estrelas do catálogo</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>Posição de busca {0} de {1}, {2}″/px: {3} estrelas do catálogo</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>Refinando o ajuste</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} estrelas pareadas com o catálogo</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>Ajustando a solução a {0} pares de estrelas</translation>
     </message>
   </context>
 </TS>

@@ -23592,6 +23592,32 @@ Active View and File modes.</source>
       <source>Show a match map after solving</source>
       <translation>إظهار خريطة التطابق بعد الحل</translation>
     </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>مشاهدة الحل</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>يفتح نافذة بجانب هذه تعرض الحل أثناء حدوثه:
+النجوم المكتشفة، وأنماط النجوم التي يُبحث عنها، وكل حقل مرشح
+يُقارن بالكتالوج، وفي النهاية شبكة الإحداثيات مع كل نجم من
+الكتالوج بعد فحصه.
+
+هي تعرض الحل فقط؛ والنتيجة واحدة في الحالتين. تبقى كل خطوة
+على الشاشة لحظة، لذا يستغرق الحل مع المشاهدة
+بضع ثوانٍ إضافية.
+
+وضعا العرض النشط والملف.</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -52388,6 +52414,10 @@ Max: {3:.6g}</source>
     <message>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>جارٍ اختيار الفتحة/المقارنات {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>الليلة {0}/{1}: {2}</translation>
     </message>
   </context>
   <context>
@@ -91111,6 +91141,186 @@ binned points and the model, residuals underneath.</source>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>يكتب التقرير بأوقات JD_UTC، مع الإشارة إليها. قد ترفضه قاعدة البيانات، أو تحسب توقيت العبور بفارق دقائق.</translation>
     </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>جميع الليالي (مجموعة الفرز) — شغّل الملاءمة للتحسين</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>تحتاج «جميع الليالي» إلى دورة الكوكب ووقت عبور مرجعي لإيجاد عبور كل ليلة. ابحث عن الكوكب هنا، أو أدخل «الدورة» و«Tc المرجعي» تحت «القيم المسبقة».</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>جميع الليالي — ملاءمة مشتركة (عدد الليالي: {0})</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>جميع الليالي، مطوية</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>جميع الليالي، مطوية: كل ليلة مقسومة على انجرافاتها الخاصة ومُحاذاة على وقت منتصف عبورها الخاص، مع النموذج المشترك. أو ليلة واحدة: منحناها الضوئي وTc وO–C وفق الشكل المشترك.</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>التقويم من هذه الليالي وحدها (عدد العبورات: {0}):</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>الحقبة</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>ملاءمة جميع الليالي التي تغطي عبورًا متوقعًا معًا. انقر مرة أخرى أثناء التشغيل للإلغاء.</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>الطي: {0} نقطة؛ RMS للبواقي {1:.2f} ppt/نقطة</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>مجلد تقارير AAVSO (تقرير لكل ليلة)</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>الساعات من منتصف العبور المتوقع لكل ليلة</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>الساعات منذ الإطار الأول لكل ليلة</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>العبورات التالية ({0}):</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>الليلة</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>الليلة {0}</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>الليالي التي تغطي عبورًا متوقعًا: {0} من {1}.</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>خارج الملاءمة:</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>حقبة عبور واحدة فقط: لا يمكن استخراج تقويم من هذه الليالي وحدها.</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>ليلة واحدة فقط تغطي عبورًا متوقعًا: الشكل وTc مستمدّان منها وحدها.</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C جديد</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C جديد  = {0:+.2f} min   (مقابل التقويم المُلاءَم لهذه الليالي؛ تنبؤه ± {1:.2f} min)</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C مرجع</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C مرجع: مقابل التقويم المرجعي (القيم المسبقة). O–C جديد: مقابل التقويم أدناه. RMS بوحدة ppt لكل نقطة.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d، T0 = {2:.6f} ± {3:.6f} (الحقبة {4})، χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>المعاملات التربيعية لهذا النجم والمرشح من
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear وluminance وExoPlanet-BB وz-short: بالمتوسط على
+استجابة المرشح × الكاميرا من نطاقَي Sloan وJ لدى Claret.</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>التقويم المرجعي + هذه الليالي:</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>الشكل المشترك، مُعايَنًا مع Tc وانجرافات كل ليلة معًا (MCMC: {0} معامل، {1} سائر × {2} خطوة، القبول {3:.2f}):</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>العرض:</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>الأخطاء المنهجية</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>المرشح الذي التُقطت عبره الإطارات، مُستنتجًا من الكلمة المفتاحية FILTER في الترويسة. يختار نطاق إعتام الأطراف ويُكتب في تقرير AAVSO.
+ليس لـ Clear وluminance وExoPlanet-BB وz-short نطاق قياسي: يُحسب إعتام الأطراف لها للمرشح على نوع الكاميرا لديك. يُرسَل luminance إلى AAVSO على أنه CV.</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>الليلة المراد ملاءمتها. البحث عن كوكب ينتقل إلى الليلة التي تغطي عبوره المتوقع، ما لم تكن قد اخترت ليلة بنفسك.
+يلائم «جميع الليالي» كل الليالي التي تغطي عبورًا متوقعًا معًا: شكل عبور واحد مشترك، ووقت منتصف عبور وانجرافات خاصة بكل ليلة، وتقويم جديد من تلك الأوقات.</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>تمت كتابة التقارير ({0}):
+{1}</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>لا يوجد عبور متوقع في هذه الليلة</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>المرجع + هذه الليالي</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>هذه الليالي</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>تمت ملاءمة الليالي معًا (عددها {0}): شكل عبور واحد؛ وتحتفظ كل ليلة بـ Tc وانجرافاتها وأخطائها الخاصة.</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0} — ملاءمة العبور لجميع الليالي في SASpro ({1}، منتصف التعرض)</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0} — ملاءمة العبور لجميع الليالي في SASpro، {1} ({2}، منتصف التعرض)</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0} — ليلة واحدة</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0} — الليالي ({1}) مطوية، كلٌّ منها على منتصف عبورها</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red أكبر من 2: تتشتت الأوقات أكثر من أخطائها — لذا كُبِّرت الأخطاء لتتوافق. تحقق من ملاءمة كل ليلة، وإلا فإن توقيت الكوكب يتغير.</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ أوقات JD_UTC مقابل تقويم BJD_TDB: قد ينحرف O–C والتقويم بما يصل إلى 9.5 min.</translation>
+    </message>
   </context>
   <context>
     <name>TypedTableModel</name>
@@ -107472,6 +107682,181 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
       <translation>مدى سطوع النجوم عند إعادتها. 0.5 يعيدها كما هي؛ التحريك إلى اليمين يزيدها سطوعًا وإلى اليسار يخفتها. يعمل كمنزلق الدرجات المتوسطة معكوسًا: تحريك هذا إلى اليمين يعادل تحريك الدرجات المتوسطة إلى اليسار. يبقى الأسود أسود والأبيض أبيض، فلا ترتفع الخلفية وتبقى نوى النجوم المقصوصة بيضاء، وهو ما لا يحققه خفض العتامة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>تظهر صورتك هنا عند بدء الحل.</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>مشاهدة الحل</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>شمال</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>شرق</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>في انتظار الحل</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>جارٍ التحضير…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>تم الحل</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>جارٍ فحص كل نجم من الكتالوج في الحقل…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>إعادة المحاولة بالبحث الأعمى: يُستبعد موضع الترويسة ومقياسها</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>الحل باستخدام {0}</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>يعمل {0} كبرنامج منفصل، لذا لا يمكن عرض سوى رسائل الحالة الخاصة به.</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>بحث أعمى: العثور على النجوم</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>العثور على النجوم</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>بحث أعمى: البحث عن أنماط النجوم في الفهرس</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>متوقف</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>لم يُحل</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>أُوقف الحل.</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>المركز RA {0}، Dec {1} · {2}″/px · الحقل {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>عُثر على {0} من {1} نجمًا من الكتالوج: {2} ضمن 3 px، و{3} ضمن 8 px، و{4} لم يُعثر عليها</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>النجوم المكتشفة</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>أنماط النجوم</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>نجوم الكتالوج</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>متطابقة</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>ضمن 3 px</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>ضمن 8 px</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>غير موجودة</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>شبكة RA/Dec</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>العمل على نسخة مدمجة {0}×{0}</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>عُثر على {0} نجمًا</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>تعذّر فحص نجوم الكتالوج: {0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>طبقة الفهرس {0} من {1}، للحقول بعرض {2}: {3} نمطًا نجميًا من هذه الصورة مقابل {4} في الفهرس</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>تم العثور على الحقل</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>بحث أعمى: فحص الحقول المرشحة</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>المطابقة مع الكتالوج</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>المرشح {0} من {1}: RA {2}، Dec {3}، {4}″/px، معكوس — {5} من {6} نجمًا متطابقة</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>المرشح {0} من {1}: RA {2}، Dec {3}، {4}″/px — {5} من {6} نجمًا متطابقة</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>تحسين الموضع الذي وُجد بالبحث الأعمى: RA {0}، Dec {1}، {2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>البحث حول RA {0}، Dec {1}، {2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>موضع البحث {0} من {1}، {2}″/px، معكوس: {3} نجمًا من الكتالوج</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>موضع البحث {0} من {1}، {2}″/px: {3} نجمًا من الكتالوج</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>تحسين التوفيق</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>قُرن {0} نجمًا بالكتالوج</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>توفيق الحل على {0} زوجًا من النجوم</translation>
     </message>
   </context>
 </TS>

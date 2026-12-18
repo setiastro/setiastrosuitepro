@@ -27054,3 +27054,121 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'Изображение появится здесь, когда начнётся решение.',
+        'Watch it solve': 'Смотреть решение',
+        'N': 'С',
+        'E': 'В',
+        'Waiting for a solve': 'Ожидание решения',
+        'Getting ready…': 'Подготовка…',
+        'Solved': 'Решено',
+        'Checking every catalogue star in the field…': 'Проверка каждой звезды каталога в поле…',
+        'Retrying blind: the header position and scale are set aside': 'Повтор вслепую: положение и масштаб из заголовка не используются',
+        'Solving with {0}': 'Решение с помощью {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} работает как отдельная программа, поэтому можно показать только её сообщения о состоянии.',
+        'Blind search: finding stars': 'Слепой поиск: поиск звёзд',
+        'Finding stars': 'Поиск звёзд',
+        'Blind search: looking up star patterns': 'Слепой поиск: поиск звёздных узоров в индексе',
+        'Stopped': 'Остановлено',
+        'Not solved': 'Не решено',
+        'The solve was stopped.': 'Решение было остановлено.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Центр RA {0}, Dec {1} · {2}″/px · поле {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'Найдено {0} из {1} звёзд каталога: {2} в пределах 3 px, {3} в пределах 8 px, {4} не найдено',
+        'Stars found': 'Найденные звёзды',
+        'Star patterns': 'Звёздные узоры',
+        'Catalogue stars': 'Звёзды каталога',
+        'Matched': 'Сопоставлены',
+        'Within 3 px': 'В пределах 3 px',
+        'Within 8 px': 'В пределах 8 px',
+        'Not found': 'Не найдены',
+        'RA/Dec grid': 'Сетка RA/Dec',
+        'Working on a {0}×{0} binned copy': 'Работа с копией с биннингом {0}×{0}',
+        '{0} stars found': 'Найдено звёзд: {0}',
+        'Could not check the catalogue stars: {0}': 'Не удалось проверить звёзды каталога: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'Слой индекса {0} из {1}, для полей шириной {2}: {3} звёздных узоров этого изображения против {4} в индексе',
+        'Field found': 'Поле найдено',
+        'Blind search: checking candidate fields': 'Слепой поиск: проверка полей-кандидатов',
+        'Matching the catalogue': 'Сопоставление с каталогом',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Кандидат {0} из {1}: RA {2}, Dec {3}, {4}″/px, зеркально — совпадают {5} из {6} звёзд',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Кандидат {0} из {1}: RA {2}, Dec {3}, {4}″/px — совпадают {5} из {6} звёзд',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'Уточнение положения, найденного вслепую: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Поиск вокруг RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Точка поиска {0} из {1}, {2}″/px, зеркально: звёзд каталога — {3}',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Точка поиска {0} из {1}, {2}″/px: звёзд каталога — {3}',
+        'Refining the fit': 'Уточнение подгонки',
+        '{0} stars paired with the catalogue': 'Звёзд, сопоставленных с каталогом: {0}',
+        'Fitting the solution to {0} star pairs': 'Подгонка решения по парам звёзд: {0}',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Смотреть решение',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'Открывает рядом окно, где решение показано по ходу работы:\nнайденные звёзды, звёздные узоры, которые ищутся в индексе, каждое\nполе-кандидат, проверенное по каталогу, а в конце — координатная сетка\nс каждой проверенной звездой каталога.\n\nОкно только показывает решение; результат одинаков в обоих случаях.\nКаждый шаг на мгновение задерживается на экране, поэтому решение\nс просмотром длится на несколько секунд дольше.\n\nРежимы «Активный вид» и «Файл».',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Ночь {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'Все ночи (ансамбль отбора) — выполните аппроксимацию для оптимизации',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": 'Для «Все ночи» нужны период планеты и опорное время транзита, чтобы найти транзит каждой ночи. Найдите здесь планету или введите «Период» и «Опорный Tc» в разделе «Приоры».',
+        'All nights — fit together ({0} nights)': 'Все ночи — совместная аппроксимация (ночей: {0})',
+        'All nights, folded': 'Все ночи, свернутые',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': '«Все ночи, свернутые»: каждая ночь поделена на собственные дрейфы и выровнена по собственному времени середины транзита, с общей моделью. Или одна ночь: ее кривая блеска, Tc и O–C при общей форме транзита.',
+        'Ephemeris from these nights alone ({0} transits):': 'Эфемерида только по этим ночам (транзитов: {0}):',
+        'Epoch': 'Эпоха',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'Совместно аппроксимировать все ночи, которые покрывают предсказанный транзит. Нажмите еще раз во время работы, чтобы отменить.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Свертка: число точек {0}; RMS остатков {1:.2f} ppt/точка',
+        'Folder for the AAVSO reports (one per night)': 'Папка для отчетов AAVSO (по одному на ночь)',
+        "Hours from each night's predicted mid-transit": 'Часы от предсказанной середины транзита каждой ночи',
+        "Hours since each night's first frame": 'Часы от первого кадра каждой ночи',
+        'Next transits ({0}):': 'Следующие транзиты ({0}):',
+        'Night': 'Ночь',
+        'Night {0}': 'Ночь {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Ночей, покрывающих предсказанный транзит: {0} из {1}.',
+        'Not in the fit:': 'Не вошли в аппроксимацию:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'Только одна эпоха транзита: по одним этим ночам эфемериду не получить.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'Предсказанный транзит покрывает только одна ночь: форма и Tc получены только по ней.',
+        'O–C new': 'O–C нов.',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C нов.  = {0:+.2f} мин   (относительно эфемериды, аппроксимированной по этим ночам; ее прогноз ± {1:.2f} мин)',
+        'O–C ref': 'O–C опор',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C опор: относительно опорной эфемериды («Приоры»). O–C нов.: относительно эфемериды ниже. RMS в ppt на точку.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (эпоха {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Квадратичные коэффициенты для этой звезды и фильтра из\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, Luminance, ExoPlanet-BB и z-short: усреднены по\nотклику фильтра × камеры по полосам Sloan и J таблиц Claret.',
+        'Reference ephemeris + these nights:': 'Опорная эфемерида + эти ночи:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Общая форма, сэмплированная совместно с Tc и дрейфами каждой ночи (MCMC — параметров: {0}, блуждания × шаги: {1} × {2}, доля принятия {3:.2f}):',
+        'Show:': 'Показать:',
+        'Systematics': 'Систематика',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'Фильтр, через который сняты кадры, определенный по ключевому слову FILTER в заголовке. Выбирает полосу потемнения к краю и записывается в отчет AAVSO.\nClear, Luminance, ExoPlanet-BB и z-short не имеют стандартной полосы: их потемнение к краю рассчитывается для фильтра на вашем типе камеры. Luminance передается в AAVSO как CV.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'Ночь для аппроксимации. Поиск планеты переключает на ночь, которая охватывает ее предсказанный транзит, если вы не выбрали ночь сами.\n«Все ночи» совместно аппроксимирует все ночи, которые охватывают предсказанный транзит: одна общая форма транзита, собственные время середины транзита и дрейфы каждой ночи и новая эфемерида по этим временам.',
+        'Wrote {0} reports:\n{1}': 'Записаны отчеты ({0}):\n{1}',
+        'all nights': 'все ночи',
+        'no predicted transit in this night': 'в эту ночь нет предсказанного транзита',
+        'one night': 'одна ночь',
+        'reference + these nights': 'опорная эфемерида + эти ночи',
+        'these nights': 'эти ночи',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': 'Совместно аппроксимировано ночей: {0}. Одна форма транзита; у каждой ночи свои Tc, дрейфы и ошибки.',
+        '{0} nights, each on its own mid-transit': 'Ночей: {0}, каждая по своей середине транзита',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — аппроксимация транзита SASpro по всем ночам ({1}, середина экспозиции)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — аппроксимация транзита SASpro по всем ночам, {1} ({2}, середина экспозиции)',
+        '{0} — one night': '{0} — одна ночь',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — свертка ночей ({1}), каждая по своей середине транзита',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red больше 2: разброс времен больше их ошибок — ошибки увеличены соответственно. Проверьте аппроксимацию каждой ночи, либо моменты транзитов планеты меняются.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ Времена JD_UTC против эфемериды BJD_TDB: O–C и эфемерида могут ошибаться до 9.5 мин.',
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'другие ночи',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

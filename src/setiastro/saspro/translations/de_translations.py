@@ -27258,3 +27258,121 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'Ihr Bild erscheint hier, sobald das Lösen beginnt.',
+        'Watch it solve': 'Beim Lösen zusehen',
+        'N': 'N',
+        'E': 'O',
+        'Waiting for a solve': 'Wartet auf das Lösen',
+        'Getting ready…': 'Wird vorbereitet…',
+        'Solved': 'Gelöst',
+        'Checking every catalogue star in the field…': 'Jeder Katalogstern im Feld wird geprüft…',
+        'Retrying blind: the header position and scale are set aside': 'Neuer Blindversuch: Position und Maßstab aus dem Header bleiben außen vor',
+        'Solving with {0}': 'Lösen mit {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} läuft als eigenes Programm, daher können nur seine Statusmeldungen angezeigt werden.',
+        'Blind search: finding stars': 'Blindsuche: Sterne finden',
+        'Finding stars': 'Sterne finden',
+        'Blind search: looking up star patterns': 'Blindsuche: Sternmuster nachschlagen',
+        'Stopped': 'Angehalten',
+        'Not solved': 'Nicht gelöst',
+        'The solve was stopped.': 'Das Lösen wurde angehalten.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Zentrum RA {0}, Dec {1} · {2}″/px · Feld {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{0} von {1} Katalogsternen gefunden: {2} innerhalb von 3 px, {3} innerhalb von 8 px, {4} nicht gefunden',
+        'Stars found': 'Gefundene Sterne',
+        'Star patterns': 'Sternmuster',
+        'Catalogue stars': 'Katalogsterne',
+        'Matched': 'Zugeordnet',
+        'Within 3 px': 'Innerhalb 3 px',
+        'Within 8 px': 'Innerhalb 8 px',
+        'Not found': 'Nicht gefunden',
+        'RA/Dec grid': 'RA/Dec-Gitter',
+        'Working on a {0}×{0} binned copy': 'Arbeitet mit einer {0}×{0} gebinnten Kopie',
+        '{0} stars found': '{0} Sterne gefunden',
+        'Could not check the catalogue stars: {0}': 'Die Katalogsterne konnten nicht geprüft werden: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'Indexebene {0} von {1}, für Felder von {2} Breite: {3} Sternmuster aus diesem Bild gegen {4} im Index',
+        'Field found': 'Feld gefunden',
+        'Blind search: checking candidate fields': 'Blindsuche: Kandidatenfelder prüfen',
+        'Matching the catalogue': 'Abgleich mit dem Katalog',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Kandidat {0} von {1}: RA {2}, Dec {3}, {4}″/px, gespiegelt — {5} von {6} Sternen passen',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Kandidat {0} von {1}: RA {2}, Dec {3}, {4}″/px — {5} von {6} Sternen passen',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'Blind gefundene Position wird verfeinert: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Suche um RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Suchposition {0} von {1}, {2}″/px, gespiegelt: {3} Katalogsterne',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Suchposition {0} von {1}, {2}″/px: {3} Katalogsterne',
+        'Refining the fit': 'Anpassung wird verfeinert',
+        '{0} stars paired with the catalogue': '{0} Sterne dem Katalog zugeordnet',
+        'Fitting the solution to {0} star pairs': 'Die Lösung wird an {0} Sternpaare angepasst',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Beim Lösen zusehen',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'Öffnet neben diesem Fenster ein weiteres, das das Lösen live zeigt:\ndie gefundenen Sterne, die nachgeschlagenen Sternmuster, jedes gegen\nden Katalog geprüfte Kandidatenfeld und am Ende das Koordinatengitter\nmit jedem geprüften Katalogstern.\n\nEs zeigt das Lösen nur; das Ergebnis ist in beiden Fällen gleich. Jeder\nSchritt bleibt einen Moment stehen, daher dauert ein beobachtetes Lösen\nein paar Sekunden länger.\n\nModi „Aktive Ansicht“ und „Datei“.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Nacht {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'Alle Nächte (Screening-Ensemble) — Fit ausführen zum Optimieren',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '„Alle Nächte“ braucht die Periode des Planeten und eine Referenz-Transitzeit, um den Transit jeder Nacht zu finden. Schlagen Sie den Planeten hier nach oder tragen Sie Periode und Tc Ref. unter „Priors“ ein.',
+        'All nights — fit together ({0} nights)': 'Alle Nächte — gemeinsamer Fit ({0} Nächte)',
+        'All nights, folded': 'Alle Nächte, gefaltet',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'Alle Nächte, gefaltet: jede Nacht durch ihre eigenen Drifts dividiert und auf ihre eigene Transitmitte ausgerichtet, mit dem gemeinsamen Modell. Oder eine Nacht: ihre Lichtkurve, Tc und O–C mit der gemeinsamen Transitform.',
+        'Ephemeris from these nights alone ({0} transits):': 'Ephemeride allein aus diesen Nächten ({0} Transits):',
+        'Epoch': 'Epoche',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'Alle Nächte, die einen vorhergesagten Transit abdecken, gemeinsam fitten. Während des Laufs erneut klicken, um abzubrechen.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Faltung: {0} Punkte; Residuen-RMS {1:.2f} ppt/Punkt',
+        'Folder for the AAVSO reports (one per night)': 'Ordner für die AAVSO-Berichte (einer pro Nacht)',
+        "Hours from each night's predicted mid-transit": 'Stunden ab der vorhergesagten Transitmitte jeder Nacht',
+        "Hours since each night's first frame": 'Stunden seit dem ersten Frame jeder Nacht',
+        'Next transits ({0}):': 'Nächste Transits ({0}):',
+        'Night': 'Nacht',
+        'Night {0}': 'Nacht {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Nächte, die einen vorhergesagten Transit abdecken: {0} von {1}.',
+        'Not in the fit:': 'Nicht im Fit:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'Nur eine Transit-Epoche: keine Ephemeride allein aus diesen Nächten.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'Nur eine Nacht deckt einen vorhergesagten Transit ab: Transitform und Tc stammen allein aus ihr.',
+        'O–C new': 'O–C neu',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C neu   = {0:+.2f} min   (gegen die aus diesen Nächten gefittete Ephemeride; ihre Vorhersage ± {1:.2f} min)',
+        'O–C ref': 'O–C Ref.',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C Ref.: gegen die Referenz-Ephemeride (Priors). O–C neu: gegen die Ephemeride unten. RMS in ppt pro Punkt.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (Epoche {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Quadratische Koeffizienten für diesen Stern und Filter aus\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, Luminanz, ExoPlanet-BB und z-short: gemittelt über\ndie spektrale Empfindlichkeit Filter × Kamera aus Clarets Sloan- und J-Bändern.',
+        'Reference ephemeris + these nights:': 'Referenz-Ephemeride + diese Nächte:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Gemeinsame Transitform, zusammen mit Tc und Drifts jeder Nacht gesampelt (MCMC: {0} Parameter, {1} Walker × {2} Schritte, Akzeptanz {3:.2f}):',
+        'Show:': 'Anzeigen:',
+        'Systematics': 'Systematik',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'Der Filter, durch den die Frames aufgenommen wurden, abgeleitet aus dem Header-Schlüsselwort FILTER. Er bestimmt das Band der Randverdunkelung und wird in den AAVSO-Bericht geschrieben.\nClear, Luminanz, ExoPlanet-BB und z-short haben kein Standardband: Die Randverdunkelung wird für sie aus dem Filter an Ihrem Kameratyp berechnet. Luminanz wird als CV an AAVSO gemeldet.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'Die zu fittende Nacht. Das Nachschlagen eines Planeten wechselt zu der Nacht, die seinen vorhergesagten Transit abdeckt, sofern Sie nicht selbst eine Nacht gewählt haben.\n„Alle Nächte“ fittet jede Nacht, die einen vorhergesagten Transit abdeckt, zusammen: eine gemeinsame Transitform, je Nacht eigene Transitmitte und Drifts sowie eine neue Ephemeride aus diesen Zeiten.',
+        'Wrote {0} reports:\n{1}': '{0} Berichte geschrieben:\n{1}',
+        'all nights': 'alle Nächte',
+        'no predicted transit in this night': 'kein vorhergesagter Transit in dieser Nacht',
+        'one night': 'eine Nacht',
+        'reference + these nights': 'Referenz + diese Nächte',
+        'these nights': 'diese Nächte',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} Nächte gemeinsam gefittet: eine Transitform; jede Nacht behält ihr eigenes Tc, eigene Drifts und Fehler.',
+        '{0} nights, each on its own mid-transit': '{0} Nächte, jede auf ihrer eigenen Transitmitte',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — SASpro-Transit-Fit aller Nächte ({1}, Belichtungsmitte)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — SASpro-Transit-Fit aller Nächte, {1} ({2}, Belichtungsmitte)',
+        '{0} — one night': '{0} — eine Nacht',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} Nächte gefaltet, jede auf ihrer eigenen Transitmitte',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red über 2: Die Zeiten streuen stärker als ihre Fehler — die Fehler werden entsprechend hochskaliert. Prüfen Sie den Fit jeder Nacht, oder das Timing des Planeten variiert tatsächlich.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ JD_UTC-Zeiten gegen eine BJD_TDB-Ephemeride: O–C und die Ephemeride können um bis zu 9.5 min abweichen.',
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'weitere Nächte',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

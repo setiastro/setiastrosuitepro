@@ -27546,3 +27546,121 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': "Votre image s'affiche ici au début d'une résolution.",
+        'Watch it solve': 'Regarder la résolution',
+        'N': 'N',
+        'E': 'E',
+        'Waiting for a solve': "En attente d'une résolution",
+        'Getting ready…': 'Préparation…',
+        'Solved': 'Résolu',
+        'Checking every catalogue star in the field…': 'Vérification de chaque étoile du catalogue dans le champ…',
+        'Retrying blind: the header position and scale are set aside': "Nouvel essai à l'aveugle: la position et l'échelle de l'en-tête sont mises de côté",
+        'Solving with {0}': 'Résolution avec {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': "{0} s'exécute comme un programme séparé, seuls ses messages d'état peuvent donc être affichés.",
+        'Blind search: finding stars': "Recherche à l'aveugle: détection des étoiles",
+        'Finding stars': 'Détection des étoiles',
+        'Blind search: looking up star patterns': "Recherche à l'aveugle: recherche des motifs d'étoiles",
+        'Stopped': 'Arrêté',
+        'Not solved': 'Non résolu',
+        'The solve was stopped.': 'La résolution a été arrêtée.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Centre RA {0}, Dec {1} · {2}″/px · champ {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': '{0} étoiles du catalogue sur {1} trouvées: {2} à moins de 3 px, {3} à moins de 8 px, {4} non trouvées',
+        'Stars found': 'Étoiles trouvées',
+        'Star patterns': "Motifs d'étoiles",
+        'Catalogue stars': 'Étoiles du catalogue',
+        'Matched': 'Appariées',
+        'Within 3 px': 'À moins de 3 px',
+        'Within 8 px': 'À moins de 8 px',
+        'Not found': 'Non trouvées',
+        'RA/Dec grid': 'Grille RA/Dec',
+        'Working on a {0}×{0} binned copy': 'Travail sur une copie binnée {0}×{0}',
+        '{0} stars found': '{0} étoiles trouvées',
+        'Could not check the catalogue stars: {0}': 'Impossible de vérifier les étoiles du catalogue: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': "Couche d'index {0} sur {1}, pour des champs de {2} de large: {3} motifs d'étoiles de cette image contre {4} dans l'index",
+        'Field found': 'Champ trouvé',
+        'Blind search: checking candidate fields': "Recherche à l'aveugle: vérification des champs candidats",
+        'Matching the catalogue': 'Correspondance avec le catalogue',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Candidat {0} sur {1}: RA {2}, Dec {3}, {4}″/px, en miroir — {5} étoiles sur {6} concordent',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Candidat {0} sur {1}: RA {2}, Dec {3}, {4}″/px — {5} étoiles sur {6} concordent',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': "Affinage de la position trouvée à l'aveugle: RA {0}, Dec {1}, {2}″/px",
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Recherche autour de RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Position de recherche {0} sur {1}, {2}″/px, en miroir: {3} étoiles du catalogue',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Position de recherche {0} sur {1}, {2}″/px: {3} étoiles du catalogue',
+        'Refining the fit': "Affinage de l'ajustement",
+        '{0} stars paired with the catalogue': '{0} étoiles appariées avec le catalogue',
+        'Fitting the solution to {0} star pairs': "Ajustement de la solution sur {0} paires d'étoiles",
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Regarder la résolution',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': "Ouvre à côté de celle-ci une fenêtre qui montre la résolution en direct:\nles étoiles trouvées, les motifs d'étoiles recherchés, chaque champ\ncandidat comparé au catalogue et, à la fin, la grille de coordonnées\navec chaque étoile du catalogue vérifiée.\n\nElle ne fait que montrer la résolution; le résultat est le même dans les\ndeux cas. Chaque étape reste affichée un instant, donc une résolution\nobservée prend quelques secondes de plus.\n\nModes Vue Active et Fichier.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Nuit {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': "Toutes les nuits (ensemble de filtrage) — lancez l'ajustement pour optimiser",
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": '« Toutes les nuits » nécessite la période de la planète et un instant de transit de référence pour trouver le transit de chaque nuit. Recherchez la planète ici, ou saisissez « Période » et « Tc réf. » sous « A priori ».',
+        'All nights — fit together ({0} nights)': 'Toutes les nuits — ajustement conjoint ({0} nuits)',
+        'All nights, folded': 'Toutes les nuits, repliées',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'Toutes les nuits, repliées: chaque nuit divisée par ses propres dérives et alignée sur son propre instant de mi-transit, avec le modèle commun. Ou une nuit: sa courbe de lumière, Tc et O–C sous la forme commune.',
+        'Ephemeris from these nights alone ({0} transits):': 'Éphéméride à partir de ces seules nuits ({0} transits):',
+        'Epoch': 'Époque',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': "Ajuste ensemble toutes les nuits qui couvrent un transit prédit. Cliquez à nouveau pendant l'exécution pour annuler.",
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Repliement: {0} points; RMS résiduel {1:.2f} ppt/point',
+        'Folder for the AAVSO reports (one per night)': 'Dossier des rapports AAVSO (un par nuit)',
+        "Hours from each night's predicted mid-transit": 'Heures depuis le milieu de transit prédit de chaque nuit',
+        "Hours since each night's first frame": 'Heures depuis la première image de chaque nuit',
+        'Next transits ({0}):': 'Prochains transits ({0}):',
+        'Night': 'Nuit',
+        'Night {0}': 'Nuit {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Nuits couvrant un transit prédit: {0} sur {1}.',
+        'Not in the fit:': "Hors de l'ajustement:",
+        'One transit epoch only: no ephemeris from these nights alone.': "Une seule époque de transit: pas d'éphéméride à partir de ces seules nuits.",
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': "Une seule nuit couvre un transit prédit: la forme et Tc proviennent d'elle seule.",
+        'O–C new': 'O–C nouv',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': "O–C nouv  = {0:+.2f} min   (par rapport à l'éphéméride ajustée sur ces nuits; sa prédiction ± {1:.2f} min)",
+        'O–C ref': 'O–C réf.',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': "O–C réf.: par rapport à l'éphéméride de référence (A priori). O–C nouv: par rapport à la nouvelle éphéméride ci-dessous. RMS en ppt par point.",
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (époque {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": "Coefficients quadratiques pour cette étoile et ce filtre d'après\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB et z-short: moyennés sur\nla réponse filtre × caméra à partir des bandes Sloan et J de Claret.",
+        'Reference ephemeris + these nights:': 'Éphéméride de référence + ces nuits:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Forme commune, échantillonnée avec le Tc et les dérives de chaque nuit (MCMC: {0} paramètres, {1} marcheurs × {2} pas, acceptation {3:.2f}):',
+        'Show:': 'Afficher:',
+        'Systematics': 'Systématiques',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': "Le filtre utilisé pour les images, déduit du mot-clé d'en-tête FILTER. Il détermine la bande d'assombrissement centre-bord et est écrit dans le rapport AAVSO.\nClear, luminance, ExoPlanet-BB et z-short n'ont pas de bande standard: leur assombrissement centre-bord est calculé pour le filtre sur votre type de caméra. La luminance est envoyée à l'AAVSO comme CV.",
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'La nuit à ajuster. Rechercher une planète bascule sur la nuit qui couvre son transit prédit, sauf si vous avez choisi une nuit vous-même.\n« Toutes les nuits » ajuste ensemble chaque nuit qui couvre un transit prédit: une forme de transit commune, pour chaque nuit son propre instant de mi-transit et ses propres dérives, et une nouvelle éphéméride à partir de ces instants.',
+        'Wrote {0} reports:\n{1}': '{0} rapports écrits:\n{1}',
+        'all nights': 'toutes les nuits',
+        'no predicted transit in this night': 'aucun transit prédit pendant cette nuit',
+        'one night': 'une nuit',
+        'reference + these nights': 'référence + ces nuits',
+        'these nights': 'ces nuits',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': '{0} nuits ajustées ensemble: une seule forme de transit; chaque nuit garde son propre Tc, ses dérives et ses erreurs.',
+        '{0} nights, each on its own mid-transit': '{0} nuits, chacune sur son propre milieu de transit',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — ajustement de transit SASpro sur toutes les nuits ({1}, mi-exposition)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — ajustement de transit SASpro sur toutes les nuits, {1} ({2}, mi-exposition)',
+        '{0} — one night': '{0} — une nuit',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — {1} nuits repliées, chacune sur son propre milieu de transit',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": "χ²_red supérieur à 2: les temps sont plus dispersés que leurs erreurs — les erreurs sont augmentées en conséquence. Vérifiez l'ajustement de chaque nuit, ou bien les instants de transit de la planète varient.",
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': "⚠ Temps JD_UTC comparés à une éphéméride BJD_TDB: l'O–C et l'éphéméride peuvent être décalés jusqu'à 9.5 min.",
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'autres nuits',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

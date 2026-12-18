@@ -27343,3 +27343,121 @@ _ADDITIONS_2026_12_17_STAR_SCREEN = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Watch it solve (Plate Solver): the checkbox and its tooltip, and the watch window's captions, details and legend.
+_ADDITIONS_2026_12_18_WATCH_SOLVE = {
+    'PlateSolveWatchWindow': {
+        'Your image appears here when a solve starts.': 'Picha yako itaonekana hapa kusolve kunapoanza.',
+        'Watch it solve': 'Tazama ikisolviwa',
+        'N': 'Kaskazini',
+        'E': 'Mashariki',
+        'Waiting for a solve': 'Inasubiri kusolve',
+        'Getting ready…': 'Inajiandaa…',
+        'Solved': 'Imesolviwa',
+        'Checking every catalogue star in the field…': 'Inakagua kila nyota ya katalogi katika uwanja…',
+        'Retrying blind: the header position and scale are set aside': 'Inajaribu tena kipofu: nafasi na kipimo kutoka kwenye kichwa vimewekwa kando',
+        'Solving with {0}': 'Inasolve kwa {0}',
+        '{0} runs as a separate program, so only its status lines can be shown.': '{0} huendeshwa kama programu tofauti, kwa hivyo ni ujumbe wake wa hali pekee unaoweza kuonyeshwa.',
+        'Blind search: finding stars': 'Utafutaji kipofu: inatafuta nyota',
+        'Finding stars': 'Inatafuta nyota',
+        'Blind search: looking up star patterns': 'Utafutaji kipofu: inatafuta mifumo ya nyota kwenye faharasa',
+        'Stopped': 'Imesimamishwa',
+        'Not solved': 'Haijasolviwa',
+        'The solve was stopped.': 'Kusolve kulisimamishwa.',
+        'Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}': 'Kitovu RA {0}, Dec {1} · {2}″/px · uwanja {3} × {4}',
+        '{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found': 'Nyota {0} kati ya {1} za katalogi zimepatikana: {2} ndani ya 3 px, {3} ndani ya 8 px, {4} hazikupatikana',
+        'Stars found': 'Nyota zilizopatikana',
+        'Star patterns': 'Mifumo ya nyota',
+        'Catalogue stars': 'Nyota za katalogi',
+        'Matched': 'Zimelinganishwa',
+        'Within 3 px': 'Ndani ya 3 px',
+        'Within 8 px': 'Ndani ya 8 px',
+        'Not found': 'Hazikupatikana',
+        'RA/Dec grid': 'Gridi ya RA/Dec',
+        'Working on a {0}×{0} binned copy': 'Inafanya kazi kwenye nakala iliyobiniwa {0}×{0}',
+        '{0} stars found': 'Nyota {0} zimepatikana',
+        'Could not check the catalogue stars: {0}': 'Haikuweza kukagua nyota za katalogi: {0}',
+        'Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index': 'Tabaka la faharasa {0} kati ya {1}, kwa viwanja vya upana wa {2}: mifumo {3} ya nyota kutoka picha hii dhidi ya {4} kwenye faharasa',
+        'Field found': 'Uwanja umepatikana',
+        'Blind search: checking candidate fields': 'Utafutaji kipofu: inakagua viwanja vinavyowezekana',
+        'Matching the catalogue': 'Inalinganisha na katalogi',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up': 'Uwezekano {0} kati ya {1}: RA {2}, Dec {3}, {4}″/px, kioo — nyota {5} kati ya {6} zinalingana',
+        'Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up': 'Uwezekano {0} kati ya {1}: RA {2}, Dec {3}, {4}″/px — nyota {5} kati ya {6} zinalingana',
+        'Refining the blind position: RA {0}, Dec {1}, {2}″/px': 'Inaboresha nafasi iliyopatikana kipofu: RA {0}, Dec {1}, {2}″/px',
+        'Searching around RA {0}, Dec {1}, {2}″/px': 'Inatafuta karibu na RA {0}, Dec {1}, {2}″/px',
+        'Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars': 'Nafasi ya utafutaji {0} kati ya {1}, {2}″/px, kioo: nyota {3} za katalogi',
+        'Search position {0} of {1}, {2}″/px: {3} catalogue stars': 'Nafasi ya utafutaji {0} kati ya {1}, {2}″/px: nyota {3} za katalogi',
+        'Refining the fit': 'Inaboresha ulinganishaji',
+        '{0} stars paired with the catalogue': 'Nyota {0} zimeunganishwa na katalogi',
+        'Fitting the solution to {0} star pairs': 'Inalinganisha suluhisho na jozi {0} za nyota',
+    },
+    'PlateSolverDialog': {
+        'Watch it solve': 'Tazama ikisolviwa',
+        'Open a window beside this one that shows the solve as it\nhappens: the stars found, the star patterns being looked up,\neach candidate field tried against the catalogue, and at the end\nthe coordinate grid with every catalogue star checked.\n\nIt only shows the solve; the result is the same either way. It\nholds each step on screen for a moment, so a watched solve takes\na few seconds longer.\n\nActive View and File modes.': 'Hufungua dirisha kando ya hili linaloonyesha kusolve kunapotokea:\nnyota zilizopatikana, mifumo ya nyota inayotafutwa, kila uwanja\nunaowezekana uliolinganishwa na katalogi, na mwishoni gridi ya\nkuratibu pamoja na kila nyota ya katalogi iliyokaguliwa.\n\nHuonyesha tu kusolve; matokeo ni yaleyale kwa njia zote mbili. Kila\nhatua hukaa kwenye skrini kwa muda mfupi, kwa hivyo kusolve\nkunakotazamwa huchukua sekunde chache zaidi.\n\nHali za Mwonekano Unaotumika na Faili.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_WATCH_SOLVE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: Fit Transit, All nights fit + passband limb darkening.
+_ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
+    'ExoplanetFitDialog': {
+        'Night {0}/{1}: {2}': 'Usiku {0}/{1}: {2}',
+    },
+    'TransitFitDialog': {
+        'All nights (screening ensemble) — run the fit to optimise': 'Usiku wote (ensemble ya uchujaji) — endesha ufaaji kuboresha',
+        "All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.": 'Chaguo la Usiku wote linahitaji kipindi cha sayari na muda wa transit wa marejeo ili kupata transit ya kila usiku. Tafuta sayari hapa, au weka Kipindi na Tc ref chini ya Priors.',
+        'All nights — fit together ({0} nights)': 'Usiku wote — ufaaji wa pamoja (usiku {0})',
+        'All nights, folded': 'Usiku wote, imekunjwa',
+        'All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.': 'Usiku wote, imekunjwa: kila usiku umegawanywa kwa mabadiliko yake ya polepole na kupangwa kwenye muda wake wa katikati ya transit, pamoja na modeli ya pamoja. Au usiku mmoja: light curve yake, Tc na O–C chini ya umbo la pamoja.',
+        'Ephemeris from these nights alone ({0} transits):': 'Ephemeris kutoka usiku hizi pekee (transits {0}):',
+        'Epoch': 'Epoch',
+        'Fit every night that covers a predicted transit together. Click again while it runs to cancel.': 'Faisha pamoja kila usiku unaofunika transit iliyotabiriwa. Bofya tena inapoendeshwa ili kughairi.',
+        'Fold: {0} points; residual RMS {1:.2f} ppt/point': 'Mkunjo: pointi {0}; RMS ya mabaki {1:.2f} ppt/pointi',
+        'Folder for the AAVSO reports (one per night)': 'Folda ya ripoti za AAVSO (moja kwa kila usiku)',
+        "Hours from each night's predicted mid-transit": 'Saa kutoka katikati ya transit iliyotabiriwa ya kila usiku',
+        "Hours since each night's first frame": 'Saa tangu fremu ya kwanza ya kila usiku',
+        'Next transits ({0}):': 'Transits zinazofuata ({0}):',
+        'Night': 'Usiku',
+        'Night {0}': 'Usiku {0}',
+        'Nights covering a predicted transit: {0} of {1}.': 'Idadi ya usiku unaofunika transit iliyotabiriwa: {0} kati ya {1}.',
+        'Not in the fit:': 'Nje ya ufaaji:',
+        'One transit epoch only: no ephemeris from these nights alone.': 'Epoch moja tu ya transit: hakuna ephemeris kutoka usiku hizi pekee.',
+        'Only one night covers a predicted transit: the shape and Tc come from it alone.': 'Usiku mmoja tu unafunika transit iliyotabiriwa: umbo na Tc vinatoka kwake pekee.',
+        'O–C new': 'O–C mpya',
+        'O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)': 'O–C mpya  = {0:+.2f} min   (dhidi ya ephemeris iliyofaishwa kwa usiku hizi; utabiri wake ± {1:.2f} min)',
+        'O–C ref': 'O–C ref',
+        'O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.': 'O–C ref: dhidi ya ephemeris ya marejeo (Priors). O–C mpya: dhidi ya ephemeris iliyo hapa chini. RMS kwa ppt kwa kila pointi.',
+        'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}': 'P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}',
+        "Quadratic coefficients for this star and filter from\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB and z-short: averaged over\nthe filter × camera response from Claret's Sloan and J bands.": 'Quadratic coefficients kwa nyota hii na kichujio kutoka\nClaret & Bloemen 2011 (VizieR J/A+A/529/A75).\nClear, luminance, ExoPlanet-BB na z-short: wastani juu ya\nmwitikio wa kichujio × kamera kutoka bendi za Sloan na J za Claret.',
+        'Reference ephemeris + these nights:': 'Ephemeris ya marejeo + usiku hizi:',
+        "Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):": 'Umbo la pamoja, lililochukuliwa sampuli pamoja na Tc na mabadiliko ya polepole ya kila usiku (MCMC: vigezo {0}, walkers {1} × hatua {2}, acceptance {3:.2f}):',
+        'Show:': 'Onyesha:',
+        'Systematics': 'Systematics',
+        'The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.\nClear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.': 'Kichujio ambacho fremu zilipigwa kupitia, kinachokisiwa kutoka kwa neno FILTER la kichwa. Huchagua bendi ya limb-darkening na huandikwa kwenye ripoti ya AAVSO.\nClear, luminance, ExoPlanet-BB na z-short hazina bendi sanifu: limb darkening yao hukokotolewa kwa kichujio kwenye aina yako ya kamera. Luminance hupelekwa AAVSO kama CV.',
+        "The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.\nAll nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.": 'Usiku wa kufaa. Kutafuta sayari hubadilisha hadi usiku unaofunika transit yake iliyotabiriwa, isipokuwa umechagua usiku mwenyewe.\nChaguo la Usiku wote hufaisha pamoja kila usiku unaofunika transit iliyotabiriwa: umbo moja la pamoja la transit, kila usiku ukiwa na muda wake wa katikati ya transit na mabadiliko yake ya polepole, na ephemeris mpya kutoka nyakati hizo.',
+        'Wrote {0} reports:\n{1}': 'Imeandika ripoti {0}:\n{1}',
+        'all nights': 'usiku wote',
+        'no predicted transit in this night': 'hakuna transit iliyotabiriwa usiku huu',
+        'one night': 'usiku mmoja',
+        'reference + these nights': 'marejeo + usiku hizi',
+        'these nights': 'usiku hizi',
+        '{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.': 'Usiku {0} zimefaishwa pamoja: umbo moja la transit; kila usiku hubaki na Tc yake, mabadiliko yake ya polepole na hitilafu zake.',
+        '{0} nights, each on its own mid-transit': 'Usiku {0}, kila mmoja kwenye katikati yake ya transit',
+        '{0} — SASpro all-nights transit fit ({1}, mid-exposure)': '{0} — ufaaji wa transit wa SASpro kwa usiku wote ({1}, katikati ya mfiduo)',
+        '{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)': '{0} — ufaaji wa transit wa SASpro kwa usiku wote, {1} ({2}, katikati ya mfiduo)',
+        '{0} — one night': '{0} — usiku mmoja',
+        '{0} — {1} nights folded, each on its own mid-transit': '{0} — usiku {1} zimekunjwa, kila mmoja kwenye katikati yake ya transit',
+        "χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.": 'χ²_red juu ya 2: nyakati zinatawanyika zaidi ya hitilafu zake — hitilafu zinaongezwa ili zilingane. Kagua ufaaji wa kila usiku, au muda wa transits za sayari unabadilika kweli.',
+        '⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.': '⚠ Muda wa JD_UTC dhidi ya ephemeris ya BJD_TDB: O–C na ephemeris zinaweza kukosea hadi dakika 9.5.',
+    },
+    'ExoplanetSciplot': {
+        'other nights': 'usiku mingine',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

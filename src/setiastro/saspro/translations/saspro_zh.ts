@@ -23668,6 +23668,32 @@ Active View and File modes.</source>
       <source>Show a match map after solving</source>
       <translation>解析后显示匹配图</translation>
     </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>观看解析过程</translation>
+    </message>
+    <message>
+      <source>Open a window beside this one that shows the solve as it
+happens: the stars found, the star patterns being looked up,
+each candidate field tried against the catalogue, and at the end
+the coordinate grid with every catalogue star checked.
+
+It only shows the solve; the result is the same either way. It
+holds each step on screen for a moment, so a watched solve takes
+a few seconds longer.
+
+Active View and File modes.</source>
+      <translation>在本窗口旁打开一个窗口，实时显示解析过程：
+找到的恒星、正在查找的星形图案、
+每个与星表比对的候选视场，以及最后的坐标网格
+和每颗经过检查的星表恒星。
+
+它只是显示解析过程；两种情况下结果相同。
+每一步都会在屏幕上停留片刻，
+因此观看时解析会多花几秒钟。
+
+适用于“活动视图”和“文件”模式。</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -51486,6 +51512,10 @@ Max: {3:.6g}</source>
     <message>
       <source>Selecting aperture/comparisons {0}/{1}</source>
       <translation>正在选择孔径/比较星 {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Night {0}/{1}: {2}</source>
+      <translation>夜晚 {0}/{1}：{2}</translation>
     </message>
   </context>
   <context>
@@ -90262,6 +90292,186 @@ binned points and the model, residuals underneath.</source>
       <source>Writes the report with JD_UTC times, marked as such. The database may reject it, or time the transit minutes off.</source>
       <translation>以 JD_UTC 时间写入报告，并作相应标记。数据库可能会拒绝它，或使凌日时间偏差数分钟。</translation>
     </message>
+    <message>
+      <source>All nights (screening ensemble) — run the fit to optimise</source>
+      <translation>所有夜晚（筛查集合）——运行拟合以优化</translation>
+    </message>
+    <message>
+      <source>All nights needs the planet's period and a reference transit time to find each night's transit. Look the planet up here, or enter Period and Tc ref under Priors.</source>
+      <translation>“所有夜晚”需要行星的周期和参考凌日时间来找到每晚的凌日。请在此查询该行星，或在“先验”下输入周期和 Tc 参考。</translation>
+    </message>
+    <message>
+      <source>All nights — fit together ({0} nights)</source>
+      <translation>所有夜晚——联合拟合（{0} 晚）</translation>
+    </message>
+    <message>
+      <source>All nights, folded</source>
+      <translation>所有夜晚（折叠）</translation>
+    </message>
+    <message>
+      <source>All nights, folded: every night divided by its own drifts and lined up on its own mid-transit time, with the shared model. Or one night: its light curve, Tc and O–C under the shared shape.</source>
+      <translation>所有夜晚（折叠）：每晚除以其自身的漂移，并以其自身的凌日中点时间对齐，叠加共享模型。或单个夜晚：其光变曲线、Tc，以及共享形状下的 O–C。</translation>
+    </message>
+    <message>
+      <source>Ephemeris from these nights alone ({0} transits):</source>
+      <translation>仅由这些夜晚得出的星历（{0} 次凌日）：</translation>
+    </message>
+    <message>
+      <source>Epoch</source>
+      <translation>历元</translation>
+    </message>
+    <message>
+      <source>Fit every night that covers a predicted transit together. Click again while it runs to cancel.</source>
+      <translation>将所有覆盖预测凌日的夜晚一起拟合。运行期间再次单击可取消。</translation>
+    </message>
+    <message>
+      <source>Fold: {0} points; residual RMS {1:.2f} ppt/point</source>
+      <translation>折叠：{0} 个点；残差 RMS {1:.2f} ppt/点</translation>
+    </message>
+    <message>
+      <source>Folder for the AAVSO reports (one per night)</source>
+      <translation>AAVSO 报告文件夹（每晚一份）</translation>
+    </message>
+    <message>
+      <source>Hours from each night's predicted mid-transit</source>
+      <translation>距各晚预测凌日中点的小时数</translation>
+    </message>
+    <message>
+      <source>Hours since each night's first frame</source>
+      <translation>自各晚第一帧起的小时数</translation>
+    </message>
+    <message>
+      <source>Next transits ({0}):</source>
+      <translation>接下来的凌日（{0}）：</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜晚</translation>
+    </message>
+    <message>
+      <source>Night {0}</source>
+      <translation>第 {0} 晚</translation>
+    </message>
+    <message>
+      <source>Nights covering a predicted transit: {0} of {1}.</source>
+      <translation>覆盖预测凌日的夜晚：{0} 晚（共 {1} 晚）。</translation>
+    </message>
+    <message>
+      <source>Not in the fit:</source>
+      <translation>未纳入拟合：</translation>
+    </message>
+    <message>
+      <source>One transit epoch only: no ephemeris from these nights alone.</source>
+      <translation>只有一个凌日历元：无法仅由这些夜晚得出星历。</translation>
+    </message>
+    <message>
+      <source>Only one night covers a predicted transit: the shape and Tc come from it alone.</source>
+      <translation>只有一个夜晚覆盖预测凌日：形状和 Tc 仅来自该晚。</translation>
+    </message>
+    <message>
+      <source>O–C new</source>
+      <translation>O–C 新</translation>
+    </message>
+    <message>
+      <source>O–C new   = {0:+.2f} min   (against the ephemeris fitted to these nights; its prediction ± {1:.2f} min)</source>
+      <translation>O–C 新    = {0:+.2f} min   （相对于由这些夜晚拟合的星历；其预测 ± {1:.2f} min）</translation>
+    </message>
+    <message>
+      <source>O–C ref</source>
+      <translation>O–C 参考</translation>
+    </message>
+    <message>
+      <source>O–C ref: against the reference ephemeris (Priors). O–C new: against the ephemeris below. RMS in ppt per point.</source>
+      <translation>O–C 参考：相对于参考星历（先验）。O–C 新：相对于下方的星历。RMS 单位为每点 ppt。</translation>
+    </message>
+    <message>
+      <source>P = {0:.7f} ± {1:.7f} d, T0 = {2:.6f} ± {3:.6f} (epoch {4}), χ²_red = {5}</source>
+      <translation>P = {0:.7f} ± {1:.7f} d，T0 = {2:.6f} ± {3:.6f}（历元 {4}），χ²_red = {5}</translation>
+    </message>
+    <message>
+      <source>Quadratic coefficients for this star and filter from
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75).
+Clear, luminance, ExoPlanet-BB and z-short: averaged over
+the filter × camera response from Claret's Sloan and J bands.</source>
+      <translation>此恒星和滤镜的二次系数，来自
+Claret &amp; Bloemen 2011 (VizieR J/A+A/529/A75)。
+Clear、亮度、ExoPlanet-BB 和 z-short：由 Claret 的 Sloan 和 J 波段
+按滤镜 × 相机响应取平均。</translation>
+    </message>
+    <message>
+      <source>Reference ephemeris + these nights:</source>
+      <translation>参考星历 + 这些夜晚：</translation>
+    </message>
+    <message>
+      <source>Shared shape, sampled together with every night's Tc and drifts (MCMC: {0} parameters, {1} walkers × {2} steps, acceptance {3:.2f}):</source>
+      <translation>共享形状，与每晚的 Tc 和漂移一起采样（MCMC：{0} 个参数，{1} 个游走者 × {2} 步，接受率 {3:.2f}）：</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>显示：</translation>
+    </message>
+    <message>
+      <source>Systematics</source>
+      <translation>系统误差</translation>
+    </message>
+    <message>
+      <source>The filter the frames were taken through, guessed from the FILTER header keyword. It picks the limb-darkening band and is written to the AAVSO report.
+Clear, luminance, ExoPlanet-BB and z-short have no standard band: their limb darkening is worked out for the filter on your kind of camera. Luminance goes to AAVSO as CV.</source>
+      <translation>拍摄帧所用的滤镜，根据 FILTER 头关键字推测。它决定临边昏暗波段，并写入 AAVSO 报告。
+Clear、亮度、ExoPlanet-BB 和 z-short 没有标准波段：它们的临边昏暗会针对您这类相机上的该滤镜计算得出。亮度滤镜在 AAVSO 报告中记为 CV。</translation>
+    </message>
+    <message>
+      <source>The night to fit. Looking up a planet switches to the night that covers its predicted transit, unless you picked a night yourself.
+All nights fits every night that covers a predicted transit together: one shared transit shape, each night's own mid-transit time and drifts, and a new ephemeris from those times.</source>
+      <translation>要拟合的夜晚。查询行星时会切换到覆盖其预测凌日的夜晚，除非您已自行选择了夜晚。
+“所有夜晚”会将所有覆盖预测凌日的夜晚一起拟合：共享一个凌日形状，每晚保留各自的凌日中点时间和漂移，并由这些时间得出新的星历。</translation>
+    </message>
+    <message>
+      <source>Wrote {0} reports:
+{1}</source>
+      <translation>已写入 {0} 份报告：
+{1}</translation>
+    </message>
+    <message>
+      <source>no predicted transit in this night</source>
+      <translation>当晚没有预测凌日</translation>
+    </message>
+    <message>
+      <source>reference + these nights</source>
+      <translation>参考 + 这些夜晚</translation>
+    </message>
+    <message>
+      <source>these nights</source>
+      <translation>这些夜晚</translation>
+    </message>
+    <message>
+      <source>{0} nights fitted together: one transit shape; each night keeps its own Tc, drifts and errors.</source>
+      <translation>{0} 晚一起拟合：共享一个凌日形状；每晚保留各自的 Tc、漂移和误差。</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit ({1}, mid-exposure)</source>
+      <translation>{0}——SASpro 所有夜晚凌日拟合（{1}，曝光中点）</translation>
+    </message>
+    <message>
+      <source>{0} — SASpro all-nights transit fit, {1} ({2}, mid-exposure)</source>
+      <translation>{0}——SASpro 所有夜晚凌日拟合，{1}（{2}，曝光中点）</translation>
+    </message>
+    <message>
+      <source>{0} — one night</source>
+      <translation>{0}——单个夜晚</translation>
+    </message>
+    <message>
+      <source>{0} — {1} nights folded, each on its own mid-transit</source>
+      <translation>{0}——{1} 晚折叠，各自以其凌日中点对齐</translation>
+    </message>
+    <message>
+      <source>χ²_red above 2: the times scatter more than their errors — errors are scaled up to match. Check each night's fit, or the planet's timing varies.</source>
+      <translation>χ²_red 大于 2：时间的离散超出其误差——误差已相应放大。请检查每晚的拟合；若拟合无误，则该行星的凌日时间可能存在变化。</translation>
+    </message>
+    <message>
+      <source>⚠ JD_UTC times against a BJD_TDB ephemeris: O–C and the ephemeris can be off by up to 9.5 min.</source>
+      <translation>⚠ JD_UTC 时间对比 BJD_TDB 星历：O–C 和星历可能偏差多达 9.5 min。</translation>
+    </message>
   </context>
   <context>
     <name>TypedTableModel</name>
@@ -106623,6 +106833,181 @@ nvidia-smi 显示：{1}
     <message>
       <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
       <translation>星点放回时的亮度。0.5 按原样放回；向右变亮，向左变暗。它相当于反向的中间调滑块：此滑块向右等于中间调向左。黑色保持黑色，白色保持白色，因此背景不会被抬高，溢出的星核保持白色，这是降低不透明度做不到的。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolveWatchWindow</name>
+    <message>
+      <source>Your image appears here when a solve starts.</source>
+      <translation>开始解析后，图像会显示在这里。</translation>
+    </message>
+    <message>
+      <source>Watch it solve</source>
+      <translation>观看解析过程</translation>
+    </message>
+    <message>
+      <source>N</source>
+      <translation>北</translation>
+    </message>
+    <message>
+      <source>E</source>
+      <translation>东</translation>
+    </message>
+    <message>
+      <source>Waiting for a solve</source>
+      <translation>等待解析</translation>
+    </message>
+    <message>
+      <source>Getting ready…</source>
+      <translation>正在准备…</translation>
+    </message>
+    <message>
+      <source>Solved</source>
+      <translation>已解析</translation>
+    </message>
+    <message>
+      <source>Checking every catalogue star in the field…</source>
+      <translation>正在检查视场中的每颗星表恒星…</translation>
+    </message>
+    <message>
+      <source>Retrying blind: the header position and scale are set aside</source>
+      <translation>盲解重试：不使用文件头中的位置和比例尺</translation>
+    </message>
+    <message>
+      <source>Solving with {0}</source>
+      <translation>正在使用 {0} 解析</translation>
+    </message>
+    <message>
+      <source>{0} runs as a separate program, so only its status lines can be shown.</source>
+      <translation>{0} 作为独立程序运行，因此只能显示它的状态信息。</translation>
+    </message>
+    <message>
+      <source>Blind search: finding stars</source>
+      <translation>盲解：正在寻找恒星</translation>
+    </message>
+    <message>
+      <source>Finding stars</source>
+      <translation>正在寻找恒星</translation>
+    </message>
+    <message>
+      <source>Blind search: looking up star patterns</source>
+      <translation>盲解：正在查找星形图案</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>已停止</translation>
+    </message>
+    <message>
+      <source>Not solved</source>
+      <translation>未解析</translation>
+    </message>
+    <message>
+      <source>The solve was stopped.</source>
+      <translation>解析已停止。</translation>
+    </message>
+    <message>
+      <source>Centre RA {0}, Dec {1} · {2}″/px · field {3} × {4}</source>
+      <translation>中心 RA {0}，Dec {1} · {2}″/px · 视场 {3} × {4}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} catalogue stars found: {2} within 3 px, {3} within 8 px, {4} not found</source>
+      <translation>{1} 颗星表恒星中找到 {0} 颗：{2} 颗在 3 px 内，{3} 颗在 8 px 内，{4} 颗未找到</translation>
+    </message>
+    <message>
+      <source>Stars found</source>
+      <translation>找到的恒星</translation>
+    </message>
+    <message>
+      <source>Star patterns</source>
+      <translation>星形图案</translation>
+    </message>
+    <message>
+      <source>Catalogue stars</source>
+      <translation>星表恒星</translation>
+    </message>
+    <message>
+      <source>Matched</source>
+      <translation>已匹配</translation>
+    </message>
+    <message>
+      <source>Within 3 px</source>
+      <translation>3 px 内</translation>
+    </message>
+    <message>
+      <source>Within 8 px</source>
+      <translation>8 px 内</translation>
+    </message>
+    <message>
+      <source>Not found</source>
+      <translation>未找到</translation>
+    </message>
+    <message>
+      <source>RA/Dec grid</source>
+      <translation>RA/Dec 网格</translation>
+    </message>
+    <message>
+      <source>Working on a {0}×{0} binned copy</source>
+      <translation>正在处理 {0}×{0} 合并像素的副本</translation>
+    </message>
+    <message>
+      <source>{0} stars found</source>
+      <translation>找到 {0} 颗恒星</translation>
+    </message>
+    <message>
+      <source>Could not check the catalogue stars: {0}</source>
+      <translation>无法检查星表恒星：{0}</translation>
+    </message>
+    <message>
+      <source>Index layer {0} of {1}, for fields {2} wide: {3} star patterns from this image against {4} in the index</source>
+      <translation>索引层 {0}/{1}，适用于 {2} 宽的视场：本图像的 {3} 个星形图案对比索引中的 {4} 个</translation>
+    </message>
+    <message>
+      <source>Field found</source>
+      <translation>已找到视场</translation>
+    </message>
+    <message>
+      <source>Blind search: checking candidate fields</source>
+      <translation>盲解：正在检查候选视场</translation>
+    </message>
+    <message>
+      <source>Matching the catalogue</source>
+      <translation>正在与星表匹配</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px, mirrored — {5} of {6} stars line up</source>
+      <translation>候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px，镜像 — {6} 颗恒星中有 {5} 颗对上</translation>
+    </message>
+    <message>
+      <source>Candidate {0} of {1}: RA {2}, Dec {3}, {4}″/px — {5} of {6} stars line up</source>
+      <translation>候选 {0}/{1}：RA {2}，Dec {3}，{4}″/px — {6} 颗恒星中有 {5} 颗对上</translation>
+    </message>
+    <message>
+      <source>Refining the blind position: RA {0}, Dec {1}, {2}″/px</source>
+      <translation>正在细化盲解位置：RA {0}，Dec {1}，{2}″/px</translation>
+    </message>
+    <message>
+      <source>Searching around RA {0}, Dec {1}, {2}″/px</source>
+      <translation>正在 RA {0}，Dec {1} 附近搜索，{2}″/px</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px, mirrored: {3} catalogue stars</source>
+      <translation>搜索位置 {0}/{1}，{2}″/px，镜像：{3} 颗星表恒星</translation>
+    </message>
+    <message>
+      <source>Search position {0} of {1}, {2}″/px: {3} catalogue stars</source>
+      <translation>搜索位置 {0}/{1}，{2}″/px：{3} 颗星表恒星</translation>
+    </message>
+    <message>
+      <source>Refining the fit</source>
+      <translation>正在细化拟合</translation>
+    </message>
+    <message>
+      <source>{0} stars paired with the catalogue</source>
+      <translation>{0} 颗恒星已与星表配对</translation>
+    </message>
+    <message>
+      <source>Fitting the solution to {0} star pairs</source>
+      <translation>正在用 {0} 对恒星拟合解</translation>
     </message>
   </context>
 </TS>

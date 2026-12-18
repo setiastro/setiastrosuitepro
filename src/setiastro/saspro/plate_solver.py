@@ -22,11 +22,13 @@ from PyQt6.QtWidgets import (
     QDialog, QDialogButtonBox, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
     QFileDialog, QComboBox, QStackedWidget, QWidget, QMessageBox, QFormLayout,
     QLineEdit, QTextEdit, QApplication, QProgressBar, QListWidget, QListWidgetItem,
-    QCheckBox,
+    QCheckBox, QSizePolicy,
 )
 
 # === our I/O & stretch — migrate from SASv2 ===
 from setiastro.saspro.legacy.image_manager import load_image, save_image   # <<<< IMPORTANT
+# "Watch it solve": display-only stage hooks, inert unless a window watches.
+from setiastro.saspro import plate_solve_live as _live
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 except Exception:
@@ -222,7 +224,26 @@ def _with_events():
     """Yield to the UI event loop briefly."""
     QApplication.processEvents()
 
+def _live_external(parent, name: str) -> None:
+    """Tell "Watch it solve" that an outside program (ASTAP, Astrometry.net)
+    has the solve now; it can only show its status lines."""
+    sink = getattr(parent, "_live_sink", None)
+    if sink is not None:
+        try:
+            sink.external(name)
+        except Exception:
+            pass
+
+
 def _set_status_ui(parent, text: str):
+    # "Watch it solve" shows every status line under its picture, ASTAP's
+    # and astrometry.net's included.
+    _sink = getattr(parent, "_live_sink", None)
+    if _sink is not None:
+        try:
+            _sink.status(text)
+        except Exception:
+            pass
     try:
         updated_any = False
 
@@ -2550,6 +2571,7 @@ def _solve_numpy_with_astrometry(
     Returns (ok, Header) on success, (False, error_str) on failure.
     """
     from astropy.io.fits import Header
+    _live_external(parent, "Astrometry.net")
 
     # ── Try local solve-field first if configured ────────────────────────────
     solvefield = _get_solvefield_exe(settings)
@@ -3257,13 +3279,15 @@ class _GaiaSolveWorker(QThread):
 
     def __init__(self, image: np.ndarray, seed_header, settings_scope=None,
                  parent=None, force_blind: "bool | None" = None,
-                 cancel_event=None, bin_factor: int = 1):
+                 cancel_event=None, bin_factor: int = 1, live_sink=None):
         super().__init__(parent)
         self._image = image
         self._seed_header = seed_header
         self._force_blind = force_blind
         self._cancel_event = cancel_event
         self._bin_factor = max(1, int(bin_factor or 1))
+        # "Watch it solve" (plate_solve_live); None when nobody watches.
+        self._live_sink = live_sink
         # Capture the org/app name so the worker thread opens the same
         # QSettings file as the caller (avoids the "SASpro" vs
         # "Seti Astro Suite Pro" mismatch when the main app uses QSettings()).
@@ -3276,6 +3300,15 @@ class _GaiaSolveWorker(QThread):
         self.status.emit(text)
 
     def run(self):
+        # The solver's stage hooks reach the watch window only from this
+        # thread, and only for this run.
+        _live.bind(self._live_sink, self._bin_factor, self._cancel_event)
+        try:
+            self._run_solve()
+        finally:
+            _live.unbind()
+
+    def _run_solve(self):
         try:
             # QSettings is not safe to share across threads — make a
             # thread-local instance rather than borrowing the GUI's.
@@ -3341,9 +3374,19 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
         except Exception:
             pass
 
+    # "Watch it solve": the window learns which pass this is (full or
+    # binned, seeded or blind) here, on the GUI thread, before the worker
+    # starts sending it stages.
+    live_sink = getattr(parent, "_live_sink", None)
+    if live_sink is not None:
+        try:
+            live_sink.begin_pass(image, int(bin_factor or 1), bool(force_blind))
+        except Exception:
+            live_sink = None
+
     worker = _GaiaSolveWorker(image, seed_header, settings_scope=_scope,
                               force_blind=force_blind, cancel_event=cancel_event,
-                              bin_factor=bin_factor)
+                              bin_factor=bin_factor, live_sink=live_sink)
 
     def _on_status(text):
         _set_status_ui(parent, text)
@@ -3453,6 +3496,24 @@ def _get_match_map(settings) -> bool:
         return bool(v)
     except Exception:
         return False
+
+
+def _get_watch_solve(settings) -> bool:
+    """Open the "Watch it solve" window for a dialog solve. Off by default."""
+    if settings is None:
+        return False
+    try:
+        v = settings.value("plate_solver/watch_solve", False)
+        if isinstance(v, str):
+            return v.strip().lower() in ("true", "1", "yes")
+        return bool(v)
+    except Exception:
+        return False
+
+
+def _set_watch_solve(settings, on: bool):
+    if settings is not None:
+        settings.setValue("plate_solver/watch_solve", bool(on))
 
 
 def _set_match_map(settings, on: bool):
@@ -4106,6 +4167,12 @@ def _solve_with_GAIA(image: np.ndarray,
             return False, "Gaia solver: no stars detected in image at any sigma level"
 
         print(f"[GAIA] using {len(img_stars)} stars at sigma={used_sigma}")
+        if _live.active():
+            _live.emit("stars", xy=img_stars[:, :2],
+                       flux=(np.array(img_stars[:, 2]) if img_stars.shape[1] > 2
+                             else None),
+                       n=int(len(img_stars)), blind=False)
+            _live.pause(0.8)
 
     except Exception as e:
         return False, f"Gaia solver: star detection failed: {e}"
@@ -4153,6 +4220,11 @@ def _solve_with_GAIA(image: np.ndarray,
 
     # ── 5) Search loop: spiral centers × scale variants ──────────────────────
     import sqlite3
+
+    if _live.active():
+        _live.emit("seed", ra=float(ra), dec=float(dec), scale=float(scale),
+                   from_blind=bool(_from_blind), n_centres=len(search_centers),
+                   n_scales=len(scale_variants))
 
     excluded_sids: set = set()
     MAX_RETRY_ROUNDS = 2  # initial attempt + 1 retry with bad stars excluded
@@ -4261,6 +4333,16 @@ def _solve_with_GAIA(image: np.ndarray,
                         if len(cat_xy_all) < 10:
                             continue
 
+                        if _live.active():
+                            # Where this guess puts the catalogue, brightest first.
+                            _live.emit("attempt", cat_xy=cat_xy_all[:500],
+                                       centre=int(attempt_idx),
+                                       n_centres=len(search_centers),
+                                       scale=float(c_scale), flip=bool(c_flip),
+                                       n_cat=int(len(cat_xy_all)),
+                                       retry=int(retry_round))
+                            _live.pause(0.5 if is_center else 0.06)
+
                         grid_rows, grid_cols = 3, 3
                         max_per_cell = 1000 // (grid_rows * grid_cols)
                         cell_w = img_w / grid_cols
@@ -4306,6 +4388,12 @@ def _solve_with_GAIA(image: np.ndarray,
 
                         if img_matched is not None and len(img_matched) >= 6:
                             print(f"[GaiaLocal] matched at {label} with {len(img_matched)} pairs ({used_matcher})")
+                            if _live.active():
+                                _live.emit("matched", img_xy=img_matched,
+                                           cat_xy=cat_matched_xy,
+                                           matcher=used_matcher,
+                                           n=int(len(img_matched)))
+                                _live.pause(1.0)
                             # carry along the full catalog sid array so we can
                             # identify which sids the eventual fit actually used
                             best_result = (img_matched, cat_matched_xy, seed_wcs, cat_sky, cat_xy, cat_sid, used_matcher)
@@ -4336,6 +4424,8 @@ def _solve_with_GAIA(image: np.ndarray,
         except Exception:
             matched_sids = []
 
+        if _live.active():
+            _live.emit("refine", n=int(len(img_matched)))
         ok_round, result_or_err = _gaia_fit_and_validate(
             img_matched, cat_matched_xy, seed_wcs, cat_sky,
             img_w, img_h, lib, parent,
@@ -4358,6 +4448,11 @@ def _solve_with_GAIA(image: np.ndarray,
             )
             if h_img is not None and len(h_img) >= 6:
                 print(f"[GaiaLocal] Hough fallback matched {len(h_img)} pairs")
+                if _live.active():
+                    _live.emit("matched", img_xy=h_img, cat_xy=h_cat,
+                               matcher="hough", n=int(len(h_img)))
+                    _live.pause(0.6)
+                    _live.emit("refine", n=int(len(h_img)))
                 ok_round, result_or_err = _gaia_fit_and_validate(
                     h_img, h_cat, seed_wcs, cat_sky,
                     img_w, img_h, lib, parent,
@@ -5332,6 +5427,7 @@ def _solve_numpy_with_astap(parent, settings, image: np.ndarray, seed_header: He
     astap_exe = _get_astap_exe(settings)
     if not astap_exe or not os.path.exists(astap_exe):
         return False, QCoreApplication.translate("PlateSolver", "ASTAP path is not set (see Preferences) or file not found.")
+    _live_external(parent, "ASTAP")
 
     # normalize and force 2-D luminance in [0,1]
     norm = _normalize_for_astap(image)
@@ -6629,6 +6725,9 @@ class PlateSolverDialog(QDialog):
         self._busy = False
         self._close_pending = False
         self._solve_cancel = threading.Event()
+        # "Watch it solve": the sink of the window watching the current solve
+        # (plate_solve_watch.LiveSink), or None.
+        self._live_sink = None
 
         # ---------------- Main containers ----------------
         main = QVBoxLayout(self)
@@ -6746,8 +6845,10 @@ class PlateSolverDialog(QDialog):
 
         # What the blind solver has to work with, and a way to go change it.
         quad_row = QHBoxLayout()
-        self.lbl_quad_status = QLabel("", seed_box)
-        self.lbl_quad_status.setWordWrap(True)
+        # A wrapped label that claims the height its text needs: a plain QLabel
+        # was clipped to two lines at the bottom of the box.
+        from setiastro.saspro.rgb_combination import _WrapLabel
+        self.lbl_quad_status = _WrapLabel("", seed_box)
         self.lbl_quad_status.setTextFormat(Qt.TextFormat.RichText)
         self.btn_gaia_db = QPushButton(self.tr("Open Gaia Database\u2026"), seed_box)
         self.btn_gaia_db.setToolTip(self.tr(
@@ -6781,10 +6882,10 @@ class PlateSolverDialog(QDialog):
 
         # Page 0: Active View
         p0 = QWidget(self); l0 = QVBoxLayout(p0)
-        l0_hint = QLabel(self.tr("Solve the currently active image view. Click an "
+        l0_hint = _WrapLabel(self.tr("Solve the currently active image view. Click an "
                                  "image's window to make it the active one, then "
                                  "click Start."), p0)
-        l0_hint.setWordWrap(True)
+        l0_hint.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         l0.addWidget(l0_hint)
         l0.addStretch(1)
         self.stack.addWidget(p0)
@@ -6830,12 +6931,28 @@ class PlateSolverDialog(QDialog):
             "something in front of the sky, and red everywhere is a wrong\n"
             "solution.\n\n"
             "Active View and File modes."))
-        main.addWidget(self.chk_match_map)
+        self.chk_watch = QCheckBox(self.tr("Watch it solve"), self)
+        self.chk_watch.setToolTip(self.tr(
+            "Open a window beside this one that shows the solve as it\n"
+            "happens: the stars found, the star patterns being looked up,\n"
+            "each candidate field tried against the catalogue, and at the end\n"
+            "the coordinate grid with every catalogue star checked.\n\n"
+            "It only shows the solve; the result is the same either way. It\n"
+            "holds each step on screen for a moment, so a watched solve takes\n"
+            "a few seconds longer.\n\n"
+            "Active View and File modes."))
+        out_row = QHBoxLayout()
+        out_row.addWidget(self.chk_match_map)
+        out_row.addSpacing(16)
+        out_row.addWidget(self.chk_watch)
+        out_row.addStretch(1)
+        main.addLayout(out_row)
 
         # ---------------- Status + buttons ----------------
-        self.status = QLabel("", self)
+        # _WrapLabel: a two-line status must not take its room from the box above.
+        self.status = _WrapLabel("", self)
         self.status.setMinimumHeight(20)
-        self.status.setWordWrap(True)
+        self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         main.addWidget(self.status)
 
         btn_row = QHBoxLayout()
@@ -6881,8 +6998,13 @@ class PlateSolverDialog(QDialog):
 
         # ---------------- Connections ----------------
         self.mode_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)
+        self.mode_combo.currentIndexChanged.connect(self._fit_stack_to_page)
         self.mode_combo.currentIndexChanged.connect(
             lambda i: self.chk_match_map.setEnabled(i != 2))
+        self.mode_combo.currentIndexChanged.connect(
+            lambda i: self.chk_watch.setEnabled(i != 2))
+        self.chk_watch.toggled.connect(
+            lambda on: _set_watch_solve(self.settings, on))
         btn_browse.clicked.connect(self._browse_file)
         b_in.clicked.connect(self._browse_in)
         b_out.clicked.connect(self._browse_out)
@@ -6914,6 +7036,9 @@ class PlateSolverDialog(QDialog):
         self.chk_blind.setEnabled(not self.chk_force_blind.isChecked())
         self.chk_match_map.setChecked(_get_match_map(self.settings))
         self.chk_match_map.setEnabled(self.mode_combo.currentIndex() != 2)
+        self.chk_watch.setChecked(_get_watch_solve(self.settings))
+        self.chk_watch.setEnabled(self.mode_combo.currentIndex() != 2)
+        self._fit_stack_to_page(self.stack.currentIndex())
         self._refresh_quad_status()
 
         def _update_visibility():
@@ -7046,6 +7171,35 @@ class PlateSolverDialog(QDialog):
         _set_match_map(self.settings, self.chk_match_map.isChecked())
         return spec
 
+    def _watch_begin(self, image):
+        """Open "Watch it solve" for the solve about to run, when its box is
+        ticked (see plate_solve_watch). The window belongs to the main
+        window, not to this one, so it stays up with the final picture after
+        a successful solve closes this window."""
+        self._watch_end(False, None, None)
+        if (image is None or not self.chk_watch.isChecked()
+                or not self.chk_watch.isEnabled()):
+            return
+        try:
+            from setiastro.saspro.plate_solve_watch import open_watch
+            self._live_sink = open_watch(self, image)
+        except Exception as e:
+            print(f"[PlateSolver] Watch it solve could not open: "
+                  f"{type(e).__name__}: {e}")
+            self._live_sink = None
+
+    def _watch_end(self, ok: bool, image, result):
+        """Hand the outcome to the watch window: the solved header to draw
+        the grid and check the stars against, or the reason it failed. No
+        result means the solve was stopped. Never raises."""
+        sink, self._live_sink = getattr(self, "_live_sink", None), None
+        if sink is None:
+            return
+        try:
+            sink.finish(bool(ok), image, result)
+        except Exception as e:
+            print(f"[PlateSolver] Watch it solve: {type(e).__name__}: {e}")
+
     def _open_match_map(self, image, hdr, name: str):
         """The match map of a finished solve, opened as a new view (see
         solve_match_map). Never raises: the solve has already succeeded."""
@@ -7081,6 +7235,18 @@ class PlateSolverDialog(QDialog):
         except Exception as e:
             print(f"[PlateSolver] match map could not be opened: {e}")
 
+    def _fit_stack_to_page(self, idx: int):
+        """Only the shown mode page counts toward the window's size. A stacked
+        widget is otherwise as tall as its tallest page, so Batch's status log
+        kept the dialog from getting shorter in Active View and File modes."""
+        for i in range(self.stack.count()):
+            pol = (QSizePolicy.Policy.Preferred if i == idx
+                   else QSizePolicy.Policy.Ignored)
+            page = self.stack.widget(i)
+            page.setSizePolicy(pol, pol)
+            page.updateGeometry()
+        self.stack.updateGeometry()
+
     def _reset_to_factory(self):
         """Solve options back to their defaults. The defaults of an empty
         preset are the factory ones (normalize_plate_solve_preset). The
@@ -7090,6 +7256,7 @@ class PlateSolverDialog(QDialog):
             return                      # a solve is running
         self.seed_from_preset({})
         self.chk_match_map.setChecked(False)
+        self.chk_watch.setChecked(False)
         self._persist_ui_to_settings()  # settings are otherwise saved on Start only
 
     def _lookup_catalog_object(self):
@@ -7440,6 +7607,7 @@ class PlateSolverDialog(QDialog):
             work()
         finally:
             self._busy = False
+            self._watch_end(False, None, None)  # only if a path left it open
             if not self._gone():
                 self.btn_go.setEnabled(True)
                 try:
@@ -7471,7 +7639,14 @@ class PlateSolverDialog(QDialog):
                 from setiastro.saspro.widgets.action_prompt import offer_open_image
                 offer_open_image(self, self.tr("Plate Solver"))
                 return
+            self._watch_begin(getattr(doc, "image", None))
             ok, res = plate_solve_doc_inplace(self, doc, self.settings)
+            if ok:
+                _meta = getattr(doc, "metadata", {}) or {}
+                self._watch_end(True, getattr(doc, "image", None),
+                                _meta.get("original_header"))
+            else:
+                self._watch_end(False, None, res)
             if self._gone() or self._close_pending:
                 return      # closed mid-solve: no summary, no prompt
             if ok:
@@ -7538,7 +7713,10 @@ class PlateSolverDialog(QDialog):
             acq_base = _strip_wcs_keys(seed_h)
 
         # Solve
+        self._watch_begin(image_data)
         ok, res = _solve_numpy_with_fallback(self, self.settings, image_data, seed_h)
+        if not ok:
+            self._watch_end(False, None, res)
         if self._gone() or self._close_pending:
             return      # closed mid-solve: no prompt, no Save dialog
         if not ok:
@@ -7554,6 +7732,7 @@ class PlateSolverDialog(QDialog):
         else:
             hdr_final = _sanitized_header_for_wcs(solver_hdr) if isinstance(solver_hdr, Header) else Header()
 
+        self._watch_end(True, image_data, hdr_final)
         # Before the Save dialog, so the solve can be checked before saving it.
         self._open_match_map(image_data, hdr_final, os.path.basename(path))
 
