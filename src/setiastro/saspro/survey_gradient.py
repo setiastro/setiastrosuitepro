@@ -65,6 +65,8 @@ from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, zoom_step
 
 import functools
 import inspect
+import os
+import threading
 
 import numpy as np
 
@@ -181,6 +183,15 @@ HIPS_TIMEOUT = 30.0
 # One TCP connect with an explicit short timeout settles the question in
 # under three seconds, and the answer is cached per session.
 CONNECT_TIMEOUT = 2.5
+
+# A host can also accept the connection and then stall the secure handshake.
+# alaskybis did exactly that on 2026-12-18: TCP open in 35 ms, then nothing
+# for ~19.5 s until it reset the connection -- which a TCP-only pre-flight
+# waves through, so every fetch that reached it waited the full 20 s. The
+# pre-flight therefore completes the handshake too. Its own budget, wider
+# than the connect one: a healthy server measured 0.4-1.6 s for it, and a
+# false "down" would skip a working mirror.
+HANDSHAKE_TIMEOUT = 6.0
 
 # ---------------------------------------------------------------------------
 # Tracing. ON by default while this is beta — a reference fetch crosses a WCS
@@ -1401,6 +1412,187 @@ _TILE_CACHE: dict[tuple, np.ndarray | None] = {}
 _TILE_CACHE_MAX = 256
 
 
+# ---------------------------------------------------------------------------
+# Saved tiles. Every survey tile the tile route downloads is also kept on
+# disk, so a target fetched once is rebuilt from disk the next time with no
+# server contacted at all -- which also makes it work offline. Tiles cover
+# fixed patches of sky, so this serves ANY frame of a target fetched before,
+# not only the same image, which is all the in-memory reference cache can do.
+# Survey trees are fixed releases, so nothing expires; the folder is capped
+# and the least recently used files go first.
+#
+# Tiles are keyed by the survey's HiPS id, not the host, so one tree mirrored
+# at IRSA and at CDS is stored once. "No tile here" (a 404) is the exception:
+# it is remembered per mirror, because a partial mirror can 404 a tile that
+# another mirror has. hips2fits cutouts are not saved: each one is cut to a
+# single exact frame and is no use to the next.
+# ---------------------------------------------------------------------------
+DISK_CACHE_MAX_BYTES = 1024 ** 3
+_DISK_TRIM_FRACTION = 0.9
+_DISK_ROOT_OVERRIDE: str | None = None     # tests point this at a scratch folder
+_DISK_STATE = {"written": 0, "warned": False}
+_DISK_LOCK = threading.Lock()
+
+
+class _CacheMiss(Exception):
+    """A saved-tiles-only build met something it would have to download.
+    `kind` is "properties" (this mirror was never read) or "tile"."""
+
+    def __init__(self, msg: str, kind: str = "tile"):
+        super().__init__(msg)
+        self.kind = kind
+
+
+def disk_cache_dir() -> str | None:
+    """The saved-tiles folder, or None when there is nowhere to keep one."""
+    if _DISK_ROOT_OVERRIDE:
+        return _DISK_ROOT_OVERRIDE
+    try:
+        from PyQt6.QtCore import QStandardPaths
+        base = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppDataLocation)
+    except Exception:
+        base = ""
+    return os.path.join(base, "survey_cache") if base else None
+
+
+def _safe_name(s: str) -> str:
+    import re
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(s)).strip("_.") or "tree"
+
+
+def _mirror_tag(base: str) -> str:
+    import hashlib
+    return hashlib.sha1(base.rstrip("/").lower().encode("utf-8")).hexdigest()[:12]
+
+
+def _tile_paths(hips_id, base: str, order: int, npix: int,
+                ext: str) -> tuple[str, str] | None:
+    """(tile file, "no tile here" marker) for one tile, or None when there
+    is no cache folder or no survey id to file it under."""
+    root = disk_cache_dir()
+    if not root or not hips_id:
+        return None
+    d = os.path.join(root, _safe_name(hips_id), ext, f"Norder{int(order)}")
+    stem = f"Npix{int(npix)}"
+    return (os.path.join(d, f"{stem}.{ext}"),
+            os.path.join(d, f"{stem}.absent-{_mirror_tag(base)}"))
+
+
+def _properties_path(base: str) -> str | None:
+    root = disk_cache_dir()
+    if not root:
+        return None
+    return os.path.join(root, "_properties",
+                        f"{_mirror_tag(base.rstrip('/'))}.properties")
+
+
+def _disk_read(path: str) -> bytes | None:
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+    except OSError:
+        return None
+    try:
+        os.utime(path, None)     # least recently USED goes first, not fetched
+    except OSError:
+        pass
+    return raw
+
+
+def _disk_write(path: str, raw: bytes) -> None:
+    """Best effort: a full or read-only disk costs the cache, never the fetch.
+    Written to a temporary name and renamed, so a reader in another thread
+    never sees half a tile."""
+    tmp = None
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.{os.getpid()}-{threading.get_ident()}.tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw)
+        os.replace(tmp, path)
+        with _DISK_LOCK:
+            _DISK_STATE["written"] += len(raw) + 1
+    except OSError as e:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        with _DISK_LOCK:
+            warn = not _DISK_STATE["warned"]
+            _DISK_STATE["warned"] = True
+        if warn:
+            _log(f"  saved tiles: could not write to {os.path.dirname(path)} "
+                 f"({_brief(e)}); carrying on without saving")
+
+
+def disk_cache_usage() -> tuple[int, int]:
+    """(bytes on disk, tiles) in the saved-tiles folder."""
+    root = disk_cache_dir()
+    if not root or not os.path.isdir(root):
+        return 0, 0
+    total = tiles = 0
+    for dp, _dn, fns in os.walk(root):
+        for fn in fns:
+            if fn.endswith(".tmp"):
+                continue
+            try:
+                total += os.path.getsize(os.path.join(dp, fn))
+            except OSError:
+                continue
+            if fn.startswith("Npix") and ".absent-" not in fn:
+                tiles += 1
+    return total, tiles
+
+
+def clear_disk_cache() -> None:
+    """Delete every saved tile. They are downloaded again when next needed."""
+    import shutil
+    root = disk_cache_dir()
+    if root and os.path.isdir(root):
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def _trim_disk_cache() -> None:
+    """Past the cap, remove the least recently used files down to 90 % of
+    it. Only walks the folder after something was written."""
+    with _DISK_LOCK:
+        if not _DISK_STATE["written"]:
+            return
+        _DISK_STATE["written"] = 0
+    root = disk_cache_dir()
+    if not root or not os.path.isdir(root):
+        return
+    files = []
+    total = 0
+    for dp, _dn, fns in os.walk(root):
+        for fn in fns:
+            p = os.path.join(dp, fn)
+            try:
+                st = os.stat(p)
+            except OSError:
+                continue
+            files.append((st.st_mtime, st.st_size, p))
+            total += st.st_size
+    if total <= DISK_CACHE_MAX_BYTES:
+        return
+    goal = DISK_CACHE_MAX_BYTES * _DISK_TRIM_FRACTION
+    files.sort()
+    removed = 0
+    for _mt, size, p in files:
+        if total <= goal:
+            break
+        try:
+            os.remove(p)
+        except OSError:
+            continue
+        total -= size
+        removed += 1
+    _log(f"saved tiles: past the {DISK_CACHE_MAX_BYTES / 1024 ** 3:.0f} GB cap, "
+         f"removed the {removed} least recently used file(s)")
+
+
 # Hosts whose certificate could not be verified this session, and which we
 # have therefore agreed to talk to unverified. Per host and per session: one
 # bad mirror does not disarm the others, and nothing is remembered to disk.
@@ -1491,12 +1683,7 @@ def _http_get(url: str, timeout: float = HIPS_TIMEOUT) -> bytes:
             return r.read()
 
 
-def hips_properties(base_url: str, *, timeout: float = HIPS_TIMEOUT) -> dict:
-    """Fetch and parse a HiPS properties file (cached per session)."""
-    base = base_url.rstrip("/")
-    if base in _PROPS_CACHE:
-        return _PROPS_CACHE[base]
-    raw = _http_get(base + "/properties", timeout=timeout)
+def _parse_properties(raw: bytes) -> dict:
     props: dict[str, str] = {}
     for line in raw.decode("utf-8", "replace").splitlines():
         line = line.strip()
@@ -1504,12 +1691,41 @@ def hips_properties(base_url: str, *, timeout: float = HIPS_TIMEOUT) -> dict:
             continue
         k, v = line.split("=", 1)
         props[k.strip()] = v.strip()
+    return props
+
+
+def hips_properties(base_url: str, *, timeout: float = HIPS_TIMEOUT) -> dict:
+    """Fetch and parse a HiPS properties file (cached per session, and a
+    copy saved for the saved-tiles build)."""
+    base = base_url.rstrip("/")
+    if base in _PROPS_CACHE:
+        return _PROPS_CACHE[base]
+    raw = _http_get(base + "/properties", timeout=timeout)
+    props = _parse_properties(raw)
     _PROPS_CACHE[base] = props
+    _pp = _properties_path(base)
+    if _pp:
+        _disk_write(_pp, raw)
     _log(f"  properties : order={props.get('hips_order')} "
          f"width={props.get('hips_tile_width')} "
          f"fmt={props.get('hips_tile_format')} "
          f"frame={props.get('hips_frame')}")
     return props
+
+
+def _saved_properties(base_url: str) -> dict | None:
+    """The copy of a mirror's properties an earlier fetch saved, or None.
+
+    Read only by the saved-tiles build. It never feeds _PROPS_CACHE: the
+    availability check reads that cache, and it must keep asking the server,
+    or a computer with no network would report every saved survey as live.
+    """
+    pp = _properties_path(base_url)
+    raw = _disk_read(pp) if pp else None
+    if raw is None:
+        return None
+    props = _parse_properties(raw)
+    return props if props.get("hips_tile_format") else None
 
 
 def _deinterleave(j: np.ndarray, m: int) -> tuple[np.ndarray, np.ndarray]:
@@ -1593,75 +1809,141 @@ def _decode_image_tile(raw: bytes, ext: str) -> np.ndarray:
     return out
 
 
-def _fetch_tile(base: str, order: int, npix: int, ext: str,
-                timeout: float) -> np.ndarray | None:
-    """One tile as float32, or None if it is genuinely absent."""
-    key = (base, order, int(npix), ext)
-    if key in _TILE_CACHE:
-        return _TILE_CACHE[key]
+def _decode_tile_bytes(raw: bytes, ext: str) -> np.ndarray:
+    """A tile file's bytes as float32, (H, W) or (H, W, 3)."""
+    if ext in ("png", "jpg", "jpeg", "webp"):
+        return _decode_image_tile(raw, ext)
+    import io
+    import warnings as _w
+    from astropy.io import fits
+    with _w.catch_warnings():
+        # IRSA serves tiles without the trailing FITS padding block,
+        # which astropy flags as truncated. The pixel data is all
+        # there; only the pad is missing, so the warning is noise.
+        _w.simplefilter("ignore")
+        with fits.open(io.BytesIO(raw), ignore_missing_end=True) as hdul:
+            hdu = next(
+                (x for x in hdul if getattr(x, "data", None) is not None),
+                None)
+            if hdu is None:
+                raise ValueError("no image HDU in tile")
+            data = np.asarray(hdu.data)
+            blank = hdu.header.get("BLANK", None)
+    arr = data.astype(np.float32)
+    if blank is not None:
+        try:
+            arr[data == int(blank)] = np.nan
+        except Exception:
+            pass
+    return arr
 
-    url = f"{base}/Norder{order}/Dir{(int(npix) // 10000) * 10000}/Npix{int(npix)}.{ext}"
-    arr: np.ndarray | None = None
-    try:
-        raw = _http_get(url, timeout=timeout)
-        if ext in ("png", "jpg", "jpeg", "webp"):
-            arr = _decode_image_tile(raw, ext)
-        else:
-            import io
-            import warnings as _w
-            from astropy.io import fits
-            with _w.catch_warnings():
-                # IRSA serves tiles without the trailing FITS padding block,
-                # which astropy flags as truncated. The pixel data is all
-                # there; only the pad is missing, so the warning is noise.
-                _w.simplefilter("ignore")
-                with fits.open(io.BytesIO(raw), ignore_missing_end=True) as hdul:
-                    hdu = next(
-                        (x for x in hdul if getattr(x, "data", None) is not None),
-                        None)
-                    if hdu is None:
-                        raise ValueError("no image HDU in tile")
-                    data = np.asarray(hdu.data)
-                    blank = hdu.header.get("BLANK", None)
-            arr = data.astype(np.float32)
-            if blank is not None:
-                try:
-                    arr[data == int(blank)] = np.nan
-                except Exception:
-                    pass
-    except Exception as e:
-        # A 404 is ordinary: HiPS is sparse, and an absent tile means no survey
-        # coverage there. Anything else is logged so a dead host or a bad path
-        # can never masquerade as "the sky is empty here".
-        code = getattr(e, "code", None)
-        if code == 404:
-            _log(f"  tile 404   : Norder{order}/Npix{npix} (no coverage)")
-        else:
-            _log(f"  tile ERROR : Norder{order}/Npix{npix}: {_brief(e)}")
-        arr = None
 
+def _remember_tile(key: tuple, arr: np.ndarray | None) -> None:
     if len(_TILE_CACHE) > _TILE_CACHE_MAX:
         _TILE_CACHE.clear()
     _TILE_CACHE[key] = arr
+
+
+def _count(stats: dict | None, what: str) -> None:
+    if stats is not None:
+        with _DISK_LOCK:
+            stats[what] = stats.get(what, 0) + 1
+
+
+def _fetch_tile(base: str, order: int, npix: int, ext: str,
+                timeout: float, *, hips_id: str | None = None,
+                cache_only: bool = False,
+                stats: dict | None = None) -> np.ndarray | None:
+    """One tile as float32, or None if it is genuinely absent.
+
+    Memory first, then the saved tiles (when `hips_id` names the survey),
+    then a download, which is saved. With `cache_only` it never downloads:
+    a tile it would need raises _CacheMiss instead.
+    """
+    key = (base, order, int(npix), ext)
+    if key in _TILE_CACHE:
+        _count(stats, "saved")
+        return _TILE_CACHE[key]
+
+    paths = _tile_paths(hips_id, base, order, npix, ext)
+    if paths is not None:
+        raw = _disk_read(paths[0])
+        if raw is not None:
+            try:
+                arr = _decode_tile_bytes(raw, ext)
+            except Exception as e:
+                _log(f"  saved tile unreadable, fetching it again: "
+                     f"Norder{order}/Npix{npix} ({_brief(e)})")
+                try:
+                    os.remove(paths[0])
+                except OSError:
+                    pass
+            else:
+                _count(stats, "saved")
+                _remember_tile(key, arr)
+                return arr
+        elif os.path.exists(paths[1]):
+            _count(stats, "saved")
+            _remember_tile(key, None)
+            return None
+    if cache_only:
+        raise _CacheMiss(f"Norder{order}/Npix{npix} is not saved yet")
+
+    url = f"{base}/Norder{order}/Dir{(int(npix) // 10000) * 10000}/Npix{int(npix)}.{ext}"
+    try:
+        raw = _http_get(url, timeout=timeout)
+        arr = _decode_tile_bytes(raw, ext)
+    except Exception as e:
+        # A 404 is ordinary: HiPS is sparse, and an absent tile means no survey
+        # coverage there. Anything else is logged so a dead host or a bad path
+        # can never masquerade as "the sky is empty here" -- and is not
+        # remembered, so the next fetch asks again.
+        code = getattr(e, "code", None)
+        if code == 404:
+            _log(f"  tile 404   : Norder{order}/Npix{npix} (no coverage)")
+            if paths is not None:
+                _disk_write(paths[1], b"")
+            _remember_tile(key, None)
+        else:
+            _log(f"  tile ERROR : Norder{order}/Npix{npix}: {_brief(e)}")
+        return None
+
+    if paths is not None:
+        _disk_write(paths[0], raw)
+    _count(stats, "downloaded")
+    _remember_tile(key, arr)
     return arr
 
 
 def _fetch_via_tiles(qw: WCS, h: int, w: int, base_url: str,
                      *, timeout: float = HIPS_TIMEOUT,
-                     info: dict | None = None) -> np.ndarray:
+                     info: dict | None = None,
+                     hips_id: str | None = None,
+                     cache_only: bool = False) -> np.ndarray:
     """
     Sample a HiPS tile tree onto the grid described by `qw`.
 
     Works off static tile files only — no hips2fits, no service layer, so it
     keeps working through a CDS outage and can read a host that has nothing to
     do with CDS.
+
+    `hips_id` names the survey, which turns on the saved tiles (without it,
+    as in the network diagnostics, every tile comes off the wire).
+    `cache_only` builds from saved tiles alone and raises _CacheMiss rather
+    than contact the server.
     """
     from concurrent.futures import ThreadPoolExecutor
     from astropy_healpix import HEALPix
     from astropy.coordinates import ICRS, Galactic
 
     base = base_url.rstrip("/")
-    props = hips_properties(base, timeout=timeout)
+    if cache_only:
+        props = _saved_properties(base)
+        if props is None:
+            raise _CacheMiss(f"nothing saved from {_host_of(base)}",
+                             kind="properties")
+    else:
+        props = hips_properties(base, timeout=timeout)
 
     max_order = int(props.get("hips_order", 5))
     tile_w = int(props.get("hips_tile_width", 512))
@@ -1745,11 +2027,20 @@ def _fetch_via_tiles(qw: WCS, h: int, w: int, base_url: str,
     uniq = np.unique(npix_tile)
     _log(f"  tiles needed: {len(uniq)} at order {order}")
 
+    stats: dict = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
         tiles = dict(zip(
             uniq.tolist(),
-            pool.map(lambda n: _fetch_tile(base, order, int(n), ext, timeout),
+            pool.map(lambda n: _fetch_tile(base, order, int(n), ext, timeout,
+                                           hips_id=hips_id,
+                                           cache_only=cache_only,
+                                           stats=stats),
                      uniq.tolist())))
+    n_saved = stats.get("saved", 0)
+    n_down = stats.get("downloaded", 0)
+    if info is not None:
+        info.update({"tiles_saved": n_saved, "tiles_downloaded": n_down,
+                     "cached": bool(n_saved) and not n_down})
 
     # Colour trees give three planes; carry them all so a caller can ask for
     # one. DSS2 colour's blue channel is the blue plate that is mirrored
@@ -1778,7 +2069,8 @@ def _fetch_via_tiles(qw: WCS, h: int, w: int, base_url: str,
         else:
             out[sel] = vals
 
-    _log(f"  tiles ok   : {got}/{len(uniq)}")
+    _log(f"  tiles ok   : {got}/{len(uniq)}  "
+         f"({n_saved} saved on this computer, {n_down} downloaded)")
     res = out.reshape((h, w, nband) if nband > 1 else (h, w))
     _log("  " + _array_stats(res, f"tiles order={order}"
                                   f"{' x%d' % nband if nband > 1 else ''}"))
@@ -1860,14 +2152,19 @@ def _host_of(url: str) -> str:
     return url.split("//", 1)[-1].split("/", 1)[0].split(":", 1)[0]
 
 
-def _host_reachable(url: str, *, timeout: float = CONNECT_TIMEOUT) -> bool:
+def _host_reachable(url: str, *, timeout: float = CONNECT_TIMEOUT,
+                    handshake_timeout: float = HANDSHAKE_TIMEOUT) -> bool:
     """
-    Can we open a TCP connection to this URL's host at all?
+    Does this URL's host open a connection AND, for https, complete the
+    secure handshake?
 
-    This only ever lets us SKIP work. A refused connect is proof that every
-    further route on that host will fail; a successful one proves nothing
-    beyond 'something is listening', which is exactly why it is never used
-    to decide that a survey is available (see recheck_availability).
+    This only ever lets us SKIP work. A refused connect or a stalled
+    handshake is proof that every further route on that host will fail; a
+    successful one proves nothing beyond 'something is answering', which is
+    exactly why it is never used to decide that a survey is available (see
+    recheck_availability). The handshake is tested without checking the
+    certificate: that is the real request's job, and _http_get already
+    handles a machine with no trust store.
 
     Cached per host for the session, and a failure also feeds _DEAD_HOSTS so
     the existing skip paths and their user-facing message stay consistent.
@@ -1881,19 +2178,41 @@ def _host_reachable(url: str, *, timeout: float = CONNECT_TIMEOUT) -> bool:
     if cached is True or (cached is False and host in _DEAD_HOSTS):
         return cached
 
-    port = 80 if url.lower().startswith("http://") else 443
+    https = not url.lower().startswith("http://")
+    port = 443 if https else 80
     t0 = _time.monotonic()
+    stage = "connect"
     try:
-        with socket.create_connection((host, port), timeout=float(timeout)):
-            ok = True
+        with socket.create_connection((host, port), timeout=float(timeout)) as sock:
+            if https:
+                import ssl
+                stage = "handshake"
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+                sock.settimeout(float(handshake_timeout))
+                with ctx.wrap_socket(sock, server_hostname=host):
+                    pass
+        ok = True
     except Exception as e:
         ok = False
-        _log(f"  pre-flight : {host} did not answer in "
+        what = ("did not complete the secure handshake" if stage == "handshake"
+                else "did not answer")
+        _log(f"  pre-flight : {host} {what} in "
              f"{(_time.monotonic() - t0) * 1000:.0f} ms ({_brief(e)})")
     _HOST_ALIVE[host] = ok
     if not ok:
         _DEAD_HOSTS.add(host)
     return ok
+
+
+def _mark_dead(host: str) -> None:
+    """A request to `host` failed at the connection level. Skip it for
+    DEAD_HOST_TTL_S, and forget that it once passed the pre-flight, so once
+    that time is up it gets a fresh pre-flight (a few seconds at most)
+    instead of another full request timeout."""
+    _DEAD_HOSTS.add(host)
+    _HOST_ALIVE.pop(host, None)
 
 
 def _is_connection_failure(e: BaseException) -> bool:
@@ -1977,11 +2296,13 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
     Pull a reference cutout for `wcs`, trying every route we know about.
 
     Order of attempts:
-      1. hips2fits on each CDS endpoint (known-good one first). Fast, because
-         the reprojection happens server-side.
+      1. tiles saved on this computer by earlier fetches, when every tile
+         the field needs is there. No server is contacted at all.
       2. the direct HiPS tile tree on each registered mirror, reprojected
-         locally. Slower, but survives a total hips2fits outage and can use
-         hosts that have nothing to do with CDS.
+         locally. Survives a total hips2fits outage, can use hosts that have
+         nothing to do with CDS, and saves what it downloads.
+      3. hips2fits on each CDS endpoint (known-good one first), which
+         reprojects server-side.
 
     keep_bands keeps a colour tree's planes on the hips2fits route as well
     (the tile route always does), for callers that display the cutout
@@ -1993,6 +2314,61 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
     usable, and a mostly uncovered one is caught by the coverage check in
     survey_gradient_model().
     """
+    try:
+        return _fetch_reference_routes(
+            wcs, out_hw, hips_id, mirrors=mirrors, progress_cb=progress_cb,
+            timeout=timeout, allow_tiles=allow_tiles, info=info,
+            keep_bands=keep_bands)
+    finally:
+        try:
+            _trim_disk_cache()
+        except Exception as e:
+            _log(f"saved tiles: trim skipped ({_brief(e)})")
+
+
+def _build_from_saved_tiles(qw: WCS, h: int, w: int, hips_id: str,
+                            mirrors: list, *, timeout: float,
+                            info: dict | None, progress_cb=None):
+    """The reference from saved tiles alone, or None if anything is missing."""
+    import time
+    if not mirrors or not disk_cache_dir():
+        return None
+    missing = None
+    for base in mirrors:
+        host = _host_of(base)
+        t0 = time.monotonic()
+        _inf: dict = {}
+        try:
+            data = _fetch_via_tiles(qw, h, w, base, timeout=timeout, info=_inf,
+                                    hips_id=hips_id, cache_only=True)
+        except _CacheMiss as e:
+            if e.kind == "tile" and missing is None:
+                missing = str(e)
+            continue
+        except Exception as e:
+            _log(f"-- route: saved tiles ({host} copy) unusable: {_brief(e)}")
+            continue
+        _log(f"-- route: saved tiles ({host} copy) OK in "
+             f"{(time.monotonic() - t0) * 1000.0:.0f} ms, nothing downloaded")
+        if info is not None:
+            info.update(_inf)
+            info.update({"host": host, "hips": hips_id})
+        if progress_cb:
+            progress_cb("Reference built from saved survey tiles.")
+        return _tame_magnitude(data, hips_id, info)
+    if missing:
+        _log(f"saved tiles: not all on this computer yet ({missing}); "
+             f"downloading the rest")
+    return None
+
+
+def _fetch_reference_routes(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
+                            *, mirrors: list[str] | None = None,
+                            progress_cb=None, timeout: float = HIPS_TIMEOUT,
+                            allow_tiles: bool = True,
+                            info: dict | None = None,
+                            keep_bands: bool = False) -> np.ndarray:
+    """The routes behind fetch_reference, in the order its docstring gives."""
     h, w = int(out_hw[0]), int(out_hw[1])
     qw = _rescaled_wcs(wcs, (h, w), (h, w))
     try:
@@ -2027,6 +2403,11 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
         mirrors = list(mirrors) if mirrors else mirrors_for(hips_id)
         if not mirrors:
             _log(f"no direct mirrors registered for {hips_id}")
+        saved = _build_from_saved_tiles(qw, h, w, hips_id, mirrors,
+                                        timeout=timeout, info=info,
+                                        progress_cb=progress_cb)
+        if saved is not None:
+            return saved
         for base in mirrors:
             host = base.split("//", 1)[-1].split("/", 1)[0]
             if host in _DEAD_HOSTS:
@@ -2034,13 +2415,14 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
                      f"earlier this session")
                 attempts.append(f"tiles {host}: skipped (unreachable earlier)")
                 continue
-            # Cheap TCP pre-flight before committing to a 30 s read timeout
-            # the OS will pre-empt with its own ~21 s connect timeout anyway.
+            # Cheap connect + handshake pre-flight before committing to a
+            # 30 s read timeout the OS will pre-empt with its own ~21 s
+            # connect timeout anyway.
             if not _host_reachable(base):
-                _log(f"-- route: direct tiles @ {host} — SKIPPED, no answer "
-                     f"within the {CONNECT_TIMEOUT:.1f}s pre-flight")
-                attempts.append(
-                    f"tiles {host}: no TCP answer within {CONNECT_TIMEOUT:.1f}s")
+                _log(f"-- route: direct tiles @ {host} — SKIPPED, failed the "
+                     f"connection pre-flight")
+                attempts.append(f"tiles {host}: failed the connection "
+                                f"pre-flight (no answer, or a stalled handshake)")
                 continue
             if progress_cb:
                 progress_cb(f"Reading reference tiles from {host}…")
@@ -2049,7 +2431,7 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
             try:
                 _inf: dict = {}
                 data = _fetch_via_tiles(qw, h, w, base, timeout=timeout,
-                                        info=_inf)
+                                        info=_inf, hips_id=hips_id)
                 dt = (time.monotonic() - t0) * 1000.0
                 _log(f"   OK in {dt:.0f} ms")
                 if info is not None:
@@ -2063,7 +2445,7 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
                 _log(f"   FAILED after {dt:.0f} ms: {_brief(e, 300)}")
                 attempts.append(f"tiles {host} ({dt:.0f} ms): {_brief(e)}")
                 if _is_connection_failure(e):
-                    _DEAD_HOSTS.add(host)
+                    _mark_dead(host)
                     _log(f"   {host} marked unreachable for this session")
 
     # hips2fits is now the fallback: it is server-side and convenient, but it
@@ -2078,11 +2460,10 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
                     f"hips2fits {host}: skipped (unreachable earlier)")
                 continue
             if not _host_reachable(ep):
-                _log(f"-- route: hips2fits @ {host} — SKIPPED, no answer "
-                     f"within the {CONNECT_TIMEOUT:.1f}s pre-flight")
-                attempts.append(
-                    f"hips2fits {host}: no TCP answer within "
-                    f"{CONNECT_TIMEOUT:.1f}s")
+                _log(f"-- route: hips2fits @ {host} — SKIPPED, failed the "
+                     f"connection pre-flight")
+                attempts.append(f"hips2fits {host}: failed the connection "
+                                f"pre-flight (no answer, or a stalled handshake)")
                 continue
             if progress_cb:
                 progress_cb(f"Trying hips2fits ({host})…")
@@ -2108,7 +2489,7 @@ def fetch_reference(wcs: WCS, out_hw: tuple[int, int], hips_id: str,
                 _log(f"   FAILED after {dt:.0f} ms: {_brief(e, 300)}")
                 attempts.append(f"hips2fits {host} ({dt:.0f} ms): {_brief(e)}")
                 if _is_connection_failure(e):
-                    _DEAD_HOSTS.add(host)
+                    _mark_dead(host)
                     _log(f"   {host} marked unreachable for this session")
 
     _log("ALL ROUTES FAILED")
@@ -2420,6 +2801,7 @@ def fetch_reference_channels(wcs: WCS, out_hw: tuple[int, int],
             else:
                 info[field] = "mixed"
         info["n_channels"] = len(chans)
+        info["cached"] = all(c.get("cached") for c in chans)
     planes: list[np.ndarray | None] = []
     synth: list[int] = []
 
@@ -2827,6 +3209,8 @@ def describe_reference_provenance(info: dict | None,
         bits.append(f"{src}, linear")
     elif fmt:
         bits.append(f"{nbits or 8}-bit {fmt} tiles")
+    if info.get("cached"):
+        bits.append("from tiles saved on this computer")
 
     # Encoding: unanimous across channels, or named per channel.
     chans = info.get("channels") or []
@@ -4871,6 +5255,30 @@ class SurveyGradientDialog(QDialog):
         form.addRow("", self.lbl_refinfo)
         form.addRow(self.lbl_note)
 
+        # How much survey data is saved on this computer, and a way to drop it.
+        self.lbl_saved = QLabel("")
+        soft_text(self.lbl_saved, "font-size:10px;")
+        self.lbl_saved.setToolTip(self.tr(
+            "Every survey tile SASpro downloads is kept on this computer. A target\n"
+            "you have fetched before, in any framing, is then built from these\n"
+            "tiles with no download, even offline.\n\n"
+            "Capped at 1 GB; the least recently used tiles are removed first."))
+        self.btn_saved_clear = QToolButton()
+        self.btn_saved_clear.setText(self.tr("Clear"))
+        self.btn_saved_clear.setToolTip(self.tr(
+            "Delete the saved survey tiles. They are downloaded again the next\n"
+            "time a fetch needs them."))
+        self.btn_saved_clear.clicked.connect(self._clear_saved_tiles)
+        _svrow = QHBoxLayout()
+        _svrow.setContentsMargins(0, 0, 0, 0)
+        _svrow.addWidget(self.lbl_saved, 1)
+        _svrow.addWidget(self.btn_saved_clear, 0)
+        self.w_saved = QWidget()
+        self.w_saved.setLayout(_svrow)
+        form.addRow(self.w_saved)
+        self.w_saved.setVisible(self._source() != "user")
+        self._refresh_saved_label()
+
         corr = QFormLayout()
         corr.addRow(self.tr("Strength:"), self.sp_strength)
         corr.addRow(self.chk_ms)
@@ -5774,11 +6182,32 @@ class SurveyGradientDialog(QDialog):
     def _source(self) -> str:
         return str(self.cmb_source.currentData() or "survey")
 
+    def _refresh_saved_label(self):
+        """Say how much survey data is saved on this computer."""
+        try:
+            nbytes, ntiles = disk_cache_usage()
+        except Exception:
+            nbytes, ntiles = 0, 0
+        if ntiles:
+            mb = nbytes / 1024 ** 2
+            self.lbl_saved.setText(self.tr("Saved survey tiles: {0} MB ({1} tiles)").format(
+                f"{mb:.1f}" if mb < 10 else f"{mb:.0f}", ntiles))
+        else:
+            self.lbl_saved.setText(self.tr("Saved survey tiles: none yet"))
+        self.btn_saved_clear.setEnabled(nbytes > 0)
+
+    def _clear_saved_tiles(self):
+        clear_disk_cache()
+        _log("saved survey tiles cleared")
+        self._refresh_saved_label()
+
     def _source_changed(self, *_):
         """Show only the controls that belong to the selected source."""
         user = (self._source() == "user")
-        for wdg in (self.row_survey_label, self.cmb_survey):
-            wdg.setVisible(not user)
+        for wdg in (self.row_survey_label, self.cmb_survey,
+                    getattr(self, "w_saved", None)):
+            if wdg is not None:
+                wdg.setVisible(not user)
         for wdg in (self.row_userref_label, self.w_userref, self.lbl_refinfo):
             wdg.setVisible(user)
         if user:
@@ -6048,6 +6477,7 @@ class SurveyGradientDialog(QDialog):
                     self._ref_cache[key] = ref
                     self._ref_info_cache[key] = _info
                     self._ref_info = _info
+                    self._refresh_saved_label()
                     while len(self._ref_cache) > _REF_CACHE_MAX:
                         _k = next(iter(self._ref_cache))
                         self._ref_cache.pop(_k)
@@ -6412,6 +6842,10 @@ class SurveyGradientDialog(QDialog):
         # and re-running does not pull it down the wire again. Keyed on the
         # things that actually change WHAT was fetched — survey, work grid,
         # image geometry and pointing — so any of those invalidates it.
+        try:
+            self._refresh_saved_label()
+        except Exception:
+            pass
         try:
             self._ref_cache[cache_key] = self._result["reference"]
             _ri = (self._result.get("diag") or {}).get("ref_info")
