@@ -86,6 +86,21 @@ def _iter_open_docs(main):
                         pass
         return None
 
+    def _doc_key(obj):
+        # One entry per document, not per image array: a duplicate shares the
+        # original's array until its first edit (copy-on-write), so keying on
+        # the array hid every fresh duplicate. A view's _DocProxy keys on the
+        # document it stands for, so docman and the MDI scan still merge.
+        tgt = getattr(obj, "_target", None)
+        if callable(tgt):
+            try:
+                t = tgt()
+                if t is not None:
+                    return id(t)
+            except Exception:
+                pass
+        return id(obj)
+
     def _add_item(obj, label_hint=None):
         try:
             if isinstance(obj, sip.wrappertype) and sip.isdeleted(obj):
@@ -95,7 +110,7 @@ def _iter_open_docs(main):
         img = _image_from_any(obj)
         if img is None:
             return
-        key = id(getattr(obj, "image", obj))
+        key = _doc_key(obj)
         if key in seen:
             return
         seen.add(key)
