@@ -15,7 +15,9 @@ The step runs on what Sharpen is about to be given (the Correct net's result, in
   2. each single, unclipped star with |m3| >= STAR_M3: inside its stamp the star's light above the local sky is
      blended toward its own average around the brightest point (weight 1 inside INNER x the stamp radius, cosine
      taper to 0 at the radius). The average keeps each ring's light, so the star's light does not change. Clipped
-     cores, doubles, crowded stars and neighbours inside the stamp are left as they are.
+     cores, doubles, crowded stars and neighbours inside the stamp are left as they are. A neighbour = anything
+     that stands above the star's own profile around its centre (see _stands_out): it is kept out of the average
+     and keeps its own pixels.
   3. after Sharpen (only when 2 changed something): hole_floor, a floor near stars at min(input, local sky) - K
      sigma, so the dark pits Sharpen digs beside such stars are lifted back. Dust lanes away from stars are not
      touched.
@@ -34,7 +36,6 @@ INNER = 0.85                # full weight inside this share of the stamp radius
 ISO = 1.2                   # another bright star within this many stamp radii = not a single star
 MAX_AREA, MAX_M2 = 700, 0.35
 PEAK2 = 0.25                # a second peak above this share of the star's = a double
-ARM_STEP, ARM_FALL = 2.5, 0.5
 PEAK_R = 3.0
 R0 = 26                     # half the stamp, px
 CLIP = 0.98
@@ -66,21 +67,16 @@ def _peaks(n, lab, v):
     return pk
 
 
-def _arm_bump(res, qy, qx, y0, x0, gy, gx, sg):
-    """A bump at (qy, qx) of the stamp, above the star's own profile: a neighbour (True) or a piece of the star's
-    own arm (False)? Along the radius a star falls off, an arm runs on."""
-    h = float(res[qy, qx])
-    if h <= 5 * sg:
-        return False                                    # no bump above the star's own profile: part of the star
-    uy, ux = (qy + y0 - gy), (qx + x0 - gx)
-    n_ = max((uy * uy + ux * ux) ** 0.5, 1e-6)
-    uy, ux = uy / n_, ux / n_
-    v = []
-    for sgn in (-1, 1):
-        iy = int(np.clip(round(qy + sgn * ARM_STEP * uy), 0, res.shape[0] - 1))
-        ix = int(np.clip(round(qx + sgn * ARM_STEP * ux), 0, res.shape[1] - 1))
-        v.append(float(res[iy, ix]))
-    return max(v) < ARM_FALL * h
+def _stands_out(res, qy, qx, sg):
+    """A bump at (qy, qx) of the stamp: does it stand above the star's own profile around its centre? Then it is
+    not this star's to average: it is kept out of the profile and keeps its own pixels, whatever it is.
+    (Through 2.3.2 a bump that did not fall to half within 2.5 px along the radius counted as a piece of the
+    star's own arm and was averaged in. On a phone frame every star is about 5 px wide, so real neighbours failed
+    that test: they were erased and drawn as a ring around the star, at 190 of the 4,965 stars rounded on one
+    12 MP frame, 94 of them neighbours above 15 sigma (Frank
+    12-18: "it is like it copied the star and smeared it in a circle"). A leftover piece of the star's own tail
+    now stays as well: it is about 1 % of the star, and nothing tells it from a faint star of 1 %.)"""
+    return float(res[qy, qx]) > 5 * sg
 
 
 def round_stars(img, m3min=STAR_M3, dry=False, top=None, max_stars=None, cancelled=None):
@@ -149,8 +145,8 @@ def round_stars(img, m3min=STAR_M3, dry=False, top=None, max_stars=None, cancell
         if dry:
             m3s.append(float(m3)); done += 1
             continue
-        # fainter neighbours inside the stamp stay as they are and are left out of the star's own profile; a bump
-        # on the star's own arm is not a neighbour (tested against the star's profile around its centre)
+        # fainter neighbours inside the stamp stay as they are and are left out of the star's own profile: every
+        # local peak and every other blob that stands above the star's profile around its centre
         lab_s = lab[y0:y1, x0:x1]
         Lg = Ls
         pk_ = (Lg >= cv2.dilate(Lg, k5)) & (Lg > 5 * sg) & (rr > 3.5)
@@ -161,7 +157,7 @@ def round_stars(img, m3min=STAR_M3, dry=False, top=None, max_stars=None, cancell
         res = Lg - np.interp(rr.ravel(), m0[g0], p0[g0]).reshape(rr.shape).astype(np.float32)
         keep = np.zeros_like(pk_)
         for ky, kx in zip(*np.nonzero(pk_)):
-            if _arm_bump(res, ky, kx, y0, x0, gy, gx, sg):
+            if _stands_out(res, ky, kx, sg):
                 keep[ky, kx] = True
         nb = np.zeros(lab_s.shape, np.uint8)
         for j in np.unique(lab_s):                      # other blobs: kept out only if their brightest point passes
@@ -169,7 +165,7 @@ def round_stars(img, m3min=STAR_M3, dry=False, top=None, max_stars=None, cancell
                 continue
             mj = lab_s == j
             ky, kx = divmod(int(np.argmax(np.where(mj, Lg, -np.inf))), Lg.shape[1])
-            if _arm_bump(res, ky, kx, y0, x0, gy, gx, sg):
+            if _stands_out(res, ky, kx, sg):
                 nb[mj] = 1
         nb = np.maximum(nb, cv2.dilate(keep.astype(np.uint8), e5))
         nb = cv2.dilate(nb, e5)
