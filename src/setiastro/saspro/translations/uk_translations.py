@@ -27549,3 +27549,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Яскравість зірок',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Наскільки яскравими повертаються зірки. 0.5 повертає їх як є; праворуч — яскравіше, ліворуч — тьмяніше. Працює як повзунок півтонів навпаки: зсув цього повзунка праворуч дорівнює зсуву півтонів ліворуч. Чорне лишається чорним, а біле — білим, тож фон не піднімається, а обрізані ядра зірок лишаються білими; зменшення непрозорості так не вміє.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen — це Screen з повзунком яскравості зірок: він робить зірки яскравішими або тьмянішими перед поверненням, не піднімаючи фон і не роблячи ядра зірок сірими.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen для повернення зірок, з яскравістю зірок замість непрозорості: працює як повзунок півтонів навпаки, тож праворуч зірки яскравіші, ліворуч — тьмяніші. Чорне в шарі нічого не змінює, а біле лишається білим, тож фон не піднімається, а обрізані ядра лишаються білими.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = крива півтонів при m = 1 − b,  b = яскравість зірок',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

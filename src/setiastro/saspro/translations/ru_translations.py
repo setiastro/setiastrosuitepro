@@ -27035,3 +27035,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Яркость звезд',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Насколько яркими возвращаются звезды. 0.5 возвращает их как есть; вправо — ярче, влево — тусклее. Работает как ползунок средних тонов наоборот: сдвиг этого ползунка вправо равен сдвигу средних тонов влево. Черное остается черным, а белое — белым, поэтому фон не поднимается, а обрезанные ядра звезд остаются белыми; уменьшение непрозрачности так не умеет.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen — это Screen с ползунком яркости звезд: он делает звезды ярче или тусклее перед возвратом, не поднимая фон и не делая ядра звезд серыми.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen для возврата звезд, с яркостью звезд вместо непрозрачности: работает как ползунок средних тонов наоборот, поэтому вправо звезды ярче, влево — тусклее. Черное в слое ничего не меняет, а белое остается белым, поэтому фон не поднимается, а обрезанные ядра остаются белыми.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = кривая средних тонов при m = 1 − b,  b = яркость звезд',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -27254,3 +27254,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Brilho das estrelas',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'O brilho com que as estrelas voltam. 0.5 as recoloca como estão; para a direita as clareia, para a esquerda as escurece. Funciona como o controle de meios-tons invertido: mover este para a direita equivale a mover os meios-tons para a esquerda. O preto continua preto e o branco continua branco, então o fundo não é elevado e os núcleos saturados das estrelas continuam brancos, o que reduzir a opacidade não consegue.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen é Screen com um controle de brilho das estrelas: ele clareia ou escurece as estrelas antes de recolocá-las, sem elevar o fundo nem deixar os núcleos das estrelas acinzentados.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen para recolocar as estrelas, com o brilho das estrelas no lugar da opacidade: funciona como o controle de meios-tons invertido, então a direita clareia as estrelas e a esquerda as escurece. O preto na camada não muda nada e o branco continua branco, então o fundo não é elevado e os núcleos saturados continuam brancos.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = curva de meios-tons com m = 1 − b,  b = brilho das estrelas',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

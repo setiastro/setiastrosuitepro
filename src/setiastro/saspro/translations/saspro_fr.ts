@@ -1628,6 +1628,10 @@ Essayez d'installer une version antérieure (par exemple 1.19.x) puis réessayez
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Choisissez la destination du résultat: sélectionnez une image sans étoiles ouverte dans cette liste, ou cliquez sur la fenêtre d'image qui doit le recevoir, puis cliquez sur « Appliquer ».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen est Screen avec un curseur de luminosité des étoiles: il éclaircit ou assombrit les étoiles avant de les remettre, sans relever le fond ni griser les cœurs d'étoiles.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -59199,6 +59203,16 @@ Leurs vues sources restent ouvertes.</translation>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Ajoute deux fois l'écart du calque par rapport au gris moyen: les valeurs du calque au-dessus de 0.5 éclaircissent, en dessous de 0.5 assombrissent, et 0.5 ne change rien. Effet fort; écrête aux deux extrémités.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen pour remettre les étoiles, avec la luminosité des étoiles à la place de l'opacité: fonctionne comme le curseur des tons moyens inversé, donc la droite éclaircit les étoiles et la gauche les assombrit. Le noir dans le calque ne change rien et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs écrêtés restent blancs.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = courbe des tons moyens à m = 1 − b,  b = luminosité des étoiles</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -107511,6 +107525,17 @@ Pour utiliser le CPU à la place, ouvrez Paramètres &gt; Préférences, réglez
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>Détache ce panneau dans sa propre fenêtre, ou le rattache.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Luminosité des étoiles</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Luminosité avec laquelle les étoiles sont remises. 0.5 les remet telles quelles; vers la droite les éclaircit, vers la gauche les assombrit. Fonctionne comme le curseur des tons moyens inversé: déplacer celui-ci vers la droite revient à déplacer les tons moyens vers la gauche. Le noir reste noir et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs d'étoiles écrêtés restent blancs, ce que baisser l'opacité ne permet pas.</translation>
     </message>
   </context>
 </TS>

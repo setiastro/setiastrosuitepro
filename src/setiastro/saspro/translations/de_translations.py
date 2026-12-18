@@ -27239,3 +27239,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Sternhelligkeit',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Wie hell die Sterne zurückkommen. 0.5 setzt sie unverändert zurück; nach rechts werden sie heller, nach links dunkler. Es wirkt wie der Mitteltöne-Regler, nur umgekehrt: diesen Regler nach rechts zu schieben entspricht den Mitteltönen nach links. Schwarz bleibt schwarz und Weiß bleibt weiß, daher wird der Hintergrund nicht angehoben und beschnittene Sternkerne bleiben weiß, was eine geringere Deckkraft nicht schafft.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen ist Screen mit einem Regler für die Sternhelligkeit: Er hellt die Sterne auf oder dunkelt sie ab, bevor sie zurückkommen, ohne den Hintergrund anzuheben oder die Sternkerne zu vergrauen.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen zum Zurücksetzen von Sternen, mit der Sternhelligkeit anstelle der Deckkraft: Sie wirkt wie der Mitteltöne-Regler, nur umgekehrt, also hellt rechts die Sterne auf und links dunkelt sie ab. Schwarz in der Ebene ändert nichts und Weiß bleibt weiß, daher wird der Hintergrund nicht angehoben und beschnittene Kerne bleiben weiß.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = Mitteltonkurve bei m = 1 − b,  b = Sternhelligkeit',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>चुनें कि परिणाम कहाँ जाए: इस सूची में कोई खुली तारारहित छवि चुनें, या उस छवि विंडो पर क्लिक करें जिसे यह मिलना चाहिए, फिर "लागू करें" पर क्लिक करें।</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen, तारों की चमक के स्लाइडर वाला Screen है: यह तारों को वापस रखने से पहले उन्हें चमकीला या मंद करता है, पृष्ठभूमि उठाए बिना और तारों के केंद्रों को धूसर किए बिना।</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -58310,6 +58314,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>मध्य-ग्रे से लेयर की दूरी का दोगुना जोड़ता है: 0.5 से ऊपर के लेयर मान चमकीला करते हैं, 0.5 से नीचे के गहरा करते हैं, और 0.5 कुछ नहीं बदलता। प्रबल प्रभाव; दोनों सिरों पर क्लिप होता है।</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>तारे वापस रखने के लिए Screen, जिसमें अपारदर्शिता की जगह तारों की चमक है: यह उलटे मिडटोन स्लाइडर की तरह काम करता है, इसलिए दाईं ओर तारों को चमकीला करता है और बाईं ओर मंद। लेयर में काला कुछ नहीं बदलता और सफ़ेद सफ़ेद रहता है, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए केंद्र सफ़ेद रहते हैं।</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -106329,6 +106343,17 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>इस पैनल को अपनी अलग विंडो में अलग करें, या फिर से डॉक करें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>तारों की चमक</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>तारे कितनी चमक के साथ वापस आते हैं। 0.5 उन्हें जैसे हैं वैसे वापस रखता है; दाईं ओर उन्हें चमकीला करता है, बाईं ओर मंद। यह उलटे मिडटोन स्लाइडर की तरह काम करता है: इसे दाईं ओर ले जाना मिडटोन को बाईं ओर ले जाने जैसा है। काला काला रहता है और सफ़ेद सफ़ेद, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए तारों के केंद्र सफ़ेद रहते हैं, जो अपारदर्शिता घटाने से नहीं हो पाता।</translation>
     </message>
   </context>
 </TS>

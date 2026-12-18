@@ -42,6 +42,8 @@ from setiastro.saspro.widgets.theme_colors import (
 )
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.hold_preview import HoldPreview
+from setiastro.saspro.widgets.star_brightness import (
+    StarBrightnessSlider, star_brightness_label, star_brightness_tip)
 
 # Cheat sheet: what LayersDock.dropEvent accepts.
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a view's ⧉ tab onto the Layers list"),
@@ -1089,7 +1091,8 @@ def _rt(text: str) -> str:
 _BLEND_GROUPS = (
     ("Normal",),
     ("Multiply", "Darken", "Darker Color", "Color Burn", "Linear Burn"),
-    ("Screen", "Lighten", "Lighter Color", "Color Dodge", "Add", "Relativistic Addition"),
+    ("Screen", "Star Screen", "Lighten", "Lighter Color", "Color Dodge", "Add",
+     "Relativistic Addition"),
     ("Overlay", "Soft Light", "Hard Light", "Vivid Light", "Linear Light", "Pin Light"),
     ("Difference", "Difference (Squared)", "Exclusion", "Negation",
      "Subtract", "Divide", "Grain Extract", "Grain Merge"),
@@ -1134,6 +1137,8 @@ _BLEND_INFO = {
     "Screen": ("Brightens. Black in the layer changes nothing; white makes white. Never clips. The "
                "usual way to put a stars-only layer back on a starless image.",
                "1 − (1 − a)(1 − s)"),
+    "Star Screen": ("Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.",
+                    "1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness"),
     "Lighten": ("Keeps the brighter of the two, channel by channel.",
                 "max(a, s)"),
     "Lighter Color": ("Keeps the whole pixel (all three channels) with the higher luminance, so "
@@ -1236,7 +1241,9 @@ def _blend_tooltip(mode: str) -> str:
     if desc:
         parts.append(html.escape(_dt(desc)))
     if eq:
-        lines = "<br>".join(html.escape(ln).replace("  ", "&nbsp;&nbsp;") for ln in eq.split("\n"))
+        # _dt: an equation with words in it (Star Screen) has a translation;
+        # pure maths has none and comes back unchanged.
+        lines = "<br>".join(html.escape(ln).replace("  ", "&nbsp;&nbsp;") for ln in _dt(eq).split("\n"))
         parts.append(f"<span style='font-size:large;'>{lines}</span>")
     parts.append(f"<small>{html.escape(_dt(_BLEND_LEGEND))}</small>")
     return "<qt>" + "<br><br>".join(parts) + "</qt>"
@@ -1910,7 +1917,7 @@ class LayersDock(QDockWidget):
 
         self.lbl_blend = QLabel(self.tr("Blend"))
         self.mode_combo = QComboBox()
-        self.mode_combo.setMaxVisibleItems(40)     # 31 modes + 6 family separators, no scrolling
+        self.mode_combo.setMaxVisibleItems(40)     # 32 modes + 6 family separators, no scrolling
         for gi, group in enumerate(_grouped_blend_modes()):
             if gi:
                 self.mode_combo.insertSeparator(self.mode_combo.count())
@@ -1992,6 +1999,16 @@ class LayersDock(QDockWidget):
         g.addWidget(self.lbl_sigmoid, 3, 0)
         g.addWidget(self.sig_row, 3, 1, 1, 2)
 
+        # Star Screen: Star brightness (the midtones slider reversed), shown for that mode only
+        self.lbl_star = QLabel(star_brightness_label())
+        self.lbl_star.setToolTip(star_brightness_tip())
+        self.star_bright = StarBrightnessSlider()
+        g.addWidget(self.lbl_star, 4, 0)
+        # Hidden rows give no width: reserve this label's so picking Star Screen
+        # doesn't shift the other rows' controls sideways.
+        g.setColumnMinimumWidth(0, self.lbl_star.sizeHint().width())
+        g.addWidget(self.star_bright, 4, 1, 1, 2)
+
         self.lbl_mask = QLabel(_rt("Mask"))
         self.mask_combo = QComboBox()
         self.mask_combo.setSizeAdjustPolicy(
@@ -2005,9 +2022,9 @@ class LayersDock(QDockWidget):
         self.mask_invert = QCheckBox(_rt("Invert"))
         self.mask_invert.setToolTip(self.tr(
             "Swap the mask: black areas of the mask image show the layer, white areas hide it."))
-        g.addWidget(self.lbl_mask, 4, 0)
-        g.addWidget(self.mask_combo, 4, 1)
-        g.addWidget(self.mask_invert, 4, 2)
+        g.addWidget(self.lbl_mask, 5, 0)
+        g.addWidget(self.mask_combo, 5, 1)
+        g.addWidget(self.mask_invert, 5, 2)
 
         self.levels_enable = QCheckBox(self.tr("Levels"))
         self.levels_enable.setToolTip(self.tr(
@@ -2034,8 +2051,8 @@ class LayersDock(QDockWidget):
             self._levels_labels.append(lab)
             lv.addWidget(lab, 0, col)
             lv.addWidget(spin, 1, col)
-        g.addWidget(self.levels_enable, 5, 0, Qt.AlignmentFlag.AlignBottom)
-        g.addLayout(lv, 5, 1, 1, 2)
+        g.addWidget(self.levels_enable, 6, 0, Qt.AlignmentFlag.AlignBottom)
+        g.addLayout(lv, 6, 1, 1, 2)
 
         self.lbl_tf_head = QLabel(self.tr("Transform"))
         tfw = QWidget()
@@ -2049,8 +2066,8 @@ class LayersDock(QDockWidget):
         self.lbl_tf = _ElidedLabel()
         tl.addWidget(self.btn_tf)
         tl.addWidget(self.lbl_tf, 1)
-        g.addWidget(self.lbl_tf_head, 6, 0)
-        g.addWidget(tfw, 6, 1, 1, 2)
+        g.addWidget(self.lbl_tf_head, 7, 0)
+        g.addWidget(tfw, 7, 1, 1, 2)
         v.addWidget(self.props)
 
         # Commit
@@ -2102,6 +2119,7 @@ class LayersDock(QDockWidget):
         self.spin_opacity.valueChanged.connect(self._on_opacity_spin)
         self.sig_center.valueChanged.connect(self._on_sigmoid_edit)
         self.sig_strength.valueChanged.connect(self._on_sigmoid_edit)
+        self.star_bright.valueChanged.connect(self._on_star_brightness_edit)
         self.mask_combo.currentIndexChanged.connect(self._on_mask_edit)
         self.mask_invert.toggled.connect(self._on_mask_invert)
         self.levels_enable.toggled.connect(self._on_levels_edit)
@@ -2923,6 +2941,7 @@ class LayersDock(QDockWidget):
                 self.spin_opacity.setValue(op)
                 self.sig_center.setValue(float(getattr(lyr, "sigmoid_center", 0.5)))
                 self.sig_strength.setValue(float(getattr(lyr, "sigmoid_strength", 10.0)))
+                self.star_bright.setValue(float(getattr(lyr, "star_brightness", 0.5)))
                 self._fill_mask_combo(lyr)
                 self.mask_invert.setChecked(bool(getattr(lyr, "mask_invert", False)))
                 lv = (bool(getattr(lyr, "levels_enabled", False)),
@@ -2966,6 +2985,9 @@ class LayersDock(QDockWidget):
         show = kind == "layer" and self.mode_combo.currentData() == "Sigmoid"
         self.lbl_sigmoid.setVisible(show)
         self.sig_row.setVisible(show)
+        star = kind == "layer" and self.mode_combo.currentData() == "Star Screen"
+        self.lbl_star.setVisible(star)
+        self.star_bright.setVisible(star)
 
     def _layer_edited(self, *, rewatch: bool = False):
         """After a change to a layer: its row, the watchers, the composite."""
@@ -3055,6 +3077,9 @@ class LayersDock(QDockWidget):
             L.sigmoid_center = c
             L.sigmoid_strength = s
         self._edit_current(apply)
+
+    def _on_star_brightness_edit(self, v: float):
+        self._edit_current(lambda L: setattr(L, "star_brightness", float(v)))
 
     def _on_mask_edit(self, *_):
         doc = self.mask_combo.currentData()

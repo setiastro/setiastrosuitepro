@@ -27527,3 +27527,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'سطوع النجوم',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'مدى سطوع النجوم عند إعادتها. 0.5 يعيدها كما هي؛ التحريك إلى اليمين يزيدها سطوعًا وإلى اليسار يخفتها. يعمل كمنزلق الدرجات المتوسطة معكوسًا: تحريك هذا إلى اليمين يعادل تحريك الدرجات المتوسطة إلى اليسار. يبقى الأسود أسود والأبيض أبيض، فلا ترتفع الخلفية وتبقى نوى النجوم المقصوصة بيضاء، وهو ما لا يحققه خفض العتامة.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen هو Screen مع منزلق «سطوع النجوم»: يزيد سطوع النجوم أو يخفتها قبل إعادتها، دون رفع الخلفية أو جعل نوى النجوم رمادية.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen لإعادة النجوم، مع «سطوع النجوم» بدل العتامة: يعمل كمنزلق الدرجات المتوسطة معكوسًا، فالتحريك إلى اليمين يزيد سطوع النجوم وإلى اليسار يخفتها. الأسود في الطبقة لا يغيّر شيئًا والأبيض يبقى أبيض، فلا ترتفع الخلفية وتبقى النوى المقصوصة بيضاء.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = منحنى الدرجات المتوسطة عند m = 1 − b،  b = سطوع النجوم',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

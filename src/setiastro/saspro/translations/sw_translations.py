@@ -27324,3 +27324,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Mwangaza wa nyota',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'Jinsi nyota zinavyorudi zikiwa angavu. 0.5 huzirudisha kama zilivyo; kulia huziongezea mwangaza, kushoto huzififisha. Hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa: kusogeza hiki kulia ni sawa na kusogeza toni za kati kushoto. Nyeusi hubaki nyeusi na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vya nyota vilivyoklipiwa hubaki vyeupe, jambo ambalo kupunguza opacity hakuwezi kufanya.',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen ni Screen yenye kitelezi cha Mwangaza wa nyota: huongeza au hupunguza mwangaza wa nyota kabla hazijarudishwa, bila kuinua mandharinyuma wala kufanya viini vya nyota kuwa kijivu.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'Screen ya kurudisha nyota, ikiwa na Mwangaza wa nyota badala ya opacity: hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa, hivyo kulia huongeza mwangaza wa nyota na kushoto huzififisha. Nyeusi katika tabaka haibadilishi chochote na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vilivyoklipiwa hubaki vyeupe.',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = mkunjo wa toni za kati kwa m = 1 − b,  b = Mwangaza wa nyota',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -125,6 +125,7 @@ p { margin: 6px 0; }
 <table class="mode-table" width="100%">
 <tr><th>Mode</th><th>Equation</th><th>What it does</th></tr>
 <tr><td><a name="blend-screen"></a>Screen</td><td>\(1 - (1-a)(1-s)\)</td><td>Brightens. Black in the layer changes nothing; white makes white. Never clips. The usual way to put a stars-only layer back on a starless image.</td></tr>
+<tr><td><a name="blend-star-screen"></a>Star Screen</td><td>\(1 - (1-a)(1-M(s))\)<br>\(M(x) = \dfrac{(m-1)\,x}{(2m-1)\,x - m},\quad m = 1 - b\)</td><td>Screen for putting stars back, with a <b>Star brightness</b> slider (b) in place of opacity. It works like the midtones slider reversed: 0.5 is plain Screen, right brightens the stars (as moving midtones left does), left dims them. Black in the layer stays black and white stays white, so the background is not lifted and clipped cores stay white, which lowering the opacity can't do. The slider shows under Blend when this mode is picked.</td></tr>
 <tr><td><a name="blend-lighten"></a>Lighten</td><td>\(\max(a,\ s)\)</td><td>Keeps the brighter of the two, channel by channel.</td></tr>
 <tr><td><a name="blend-lighter-color"></a>Lighter Color</td><td>\(s\) where \(Y_s \geq Y_a\), otherwise \(a\)</td><td>Keeps the whole pixel (all three channels) with the higher luminance, so colors are never mixed.</td></tr>
 <tr><td><a name="blend-color-dodge"></a>Color Dodge</td><td>\(\mathrm{clip}\left(\dfrac{a}{\max(1-s,\ \varepsilon)}\right)\)</td><td>Brightens strongly: the brighter the layer, the more it lifts the image below. Clips to white quickly; for boosting highlights.</td></tr>
@@ -230,7 +231,7 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Starless + star layer compositing.</b> Load the starless image and the stars-only image from star removal. Select the starless view and drag the stars-only view in as a layer. Set its mode to <b>Screen</b> at 100% to put the stars back (<b>Add</b> if they were extracted in additive mode), and lower the opacity to tone them down. Push to View.
+<b>Starless + star layer compositing.</b> Load the starless image and the stars-only image from star removal. Select the starless view and drag the stars-only view in as a layer. Set its mode to <b>Star Screen</b> at 100% to put the stars back (<b>Add</b> if they were extracted in additive mode) and use <b>Star brightness</b> to make them brighter or dimmer; lowering the opacity instead fades the cores grey. Push to View.
 </div>
 
 <div class="workflow">
@@ -294,7 +295,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>§6 gives the equation of every mode exactly as the code computes it. Every input is clamped to [0, 1] on the way in (integer images are divided by their maximum), so a and s are always in [0, 1], and these notes follow from that:</p>
 <ul>
 <li><b>Clipped</b> — Color Burn, Linear Burn, Color Dodge, Add, Vivid Light, Linear Light, Subtract, Divide, Grain Extract, Grain Merge, Luminosity and Color can leave [0, 1], so their result is clamped.</li>
-<li><b>In range by construction</b> — Normal, Multiply, Screen, Overlay, Hard Light, Pin Light, Lighten, Darken, Lighter Color, Darker Color, Difference, Difference (Squared), Exclusion, Negation, Average, Geometric Mean, Relativistic Addition and Sigmoid (a weighted mean of a and s) cannot leave [0, 1]. Soft Light can't either:</li>
+<li><b>In range by construction</b> — Normal, Multiply, Screen, Star Screen, Overlay, Hard Light, Pin Light, Lighten, Darken, Lighter Color, Darker Color, Difference, Difference (Squared), Exclusion, Negation, Average, Geometric Mean, Relativistic Addition and Sigmoid (a weighted mean of a and s) cannot leave [0, 1]. Soft Light can't either:</li>
 </ul>
 <div class="matheq">(1-2s)\,a^2 + 2s\,a = a^2 + 2s\,(a - a^2) \in [\,a^2,\ 2a - a^2\,] \subseteq [0,\ 1]</div>
 <ul>

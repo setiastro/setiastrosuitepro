@@ -27527,3 +27527,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Luminosité des étoiles',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": "Luminosité avec laquelle les étoiles sont remises. 0.5 les remet telles quelles; vers la droite les éclaircit, vers la gauche les assombrit. Fonctionne comme le curseur des tons moyens inversé: déplacer celui-ci vers la droite revient à déplacer les tons moyens vers la gauche. Le noir reste noir et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs d'étoiles écrêtés restent blancs, ce que baisser l'opacité ne permet pas.",
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': "Star Screen est Screen avec un curseur de luminosité des étoiles: il éclaircit ou assombrit les étoiles avant de les remettre, sans relever le fond ni griser les cœurs d'étoiles.",
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': "Screen pour remettre les étoiles, avec la luminosité des étoiles à la place de l'opacité: fonctionne comme le curseur des tons moyens inversé, donc la droite éclaircit les étoiles et la gauche les assombrit. Le noir dans le calque ne change rien et le blanc reste blanc, donc le fond n'est pas relevé et les cœurs écrêtés restent blancs.",
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = courbe des tons moyens à m = 1 − b,  b = luminosité des étoiles',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -28096,3 +28096,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'Luminosità delle stelle',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": "Quanto luminose tornano le stelle. 0.5 le rimette come sono; a destra le schiarisce, a sinistra le attenua. Funziona come il cursore dei mezzitoni al contrario: spostare questo a destra equivale a spostare i mezzitoni a sinistra. Il nero resta nero e il bianco resta bianco, quindi lo sfondo non si alza e i nuclei saturi delle stelle restano bianchi, cosa che abbassare l'opacità non può fare.",
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen è Screen con un cursore per la luminosità delle stelle: schiarisce o attenua le stelle prima di rimetterle, senza alzare lo sfondo né ingrigire i nuclei delle stelle.',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': "Screen per rimettere le stelle, con la luminosità delle stelle al posto dell'opacità: funziona come il cursore dei mezzitoni al contrario, quindi a destra schiarisce le stelle e a sinistra le attenua. Il nero nel livello non cambia nulla e il bianco resta bianco, quindi lo sfondo non si alza e i nuclei saturi restano bianchi.",
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = curva dei mezzitoni con m = 1 − b,  b = luminosità delle stelle',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

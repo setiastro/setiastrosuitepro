@@ -27174,3 +27174,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': 'तारों की चमक',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": 'तारे कितनी चमक के साथ वापस आते हैं। 0.5 उन्हें जैसे हैं वैसे वापस रखता है; दाईं ओर उन्हें चमकीला करता है, बाईं ओर मंद। यह उलटे मिडटोन स्लाइडर की तरह काम करता है: इसे दाईं ओर ले जाना मिडटोन को बाईं ओर ले जाने जैसा है। काला काला रहता है और सफ़ेद सफ़ेद, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए तारों के केंद्र सफ़ेद रहते हैं, जो अपारदर्शिता घटाने से नहीं हो पाता।',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen, तारों की चमक के स्लाइडर वाला Screen है: यह तारों को वापस रखने से पहले उन्हें चमकीला या मंद करता है, पृष्ठभूमि उठाए बिना और तारों के केंद्रों को धूसर किए बिना।',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': 'तारे वापस रखने के लिए Screen, जिसमें अपारदर्शिता की जगह तारों की चमक है: यह उलटे मिडटोन स्लाइडर की तरह काम करता है, इसलिए दाईं ओर तारों को चमकीला करता है और बाईं ओर मंद। लेयर में काला कुछ नहीं बदलता और सफ़ेद सफ़ेद रहता है, इसलिए पृष्ठभूमि नहीं उठती और क्लिप हुए केंद्र सफ़ेद रहते हैं।',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = m = 1 − b पर मिडटोन वक्र,  b = तारों की चमक',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

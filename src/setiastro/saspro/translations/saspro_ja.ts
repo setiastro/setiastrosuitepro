@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>結果の出力先を選んでください: このリストで開いている星なし画像を選択するか、結果を受け取る画像ウィンドウをクリックしてから、「適用」をクリックします。</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen は星の明るさスライダー付きの Screen です: 星を戻す前に明るくしたり暗くしたりし、背景を持ち上げたり星の中心を灰色にしたりしません。</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -58395,6 +58399,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>中間グレーからのレイヤーの差の 2 倍を加えます: レイヤーの値が 0.5 より上なら明るく、0.5 より下なら暗くなり、0.5 では何も変わりません。効果が強く、両端でクリップされます。</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>星を戻すための Screen で、不透明度の代わりに星の明るさを使います: 中間調スライダーを逆にしたように働くので、右で星が明るく、左で暗くなります。レイヤーの黒は何も変えず、白は白のままなので、背景は持ち上がらず、クリップした中心は白いままです。</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b での中間調カーブ,  b = 星の明るさ</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -106412,6 +106426,17 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>このパネルを独立したウィンドウに切り離すか、元に戻してドッキングします。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>星の明るさ</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>星を戻すときの明るさ。0.5 ではそのまま戻し、右で明るく、左で暗くなります。中間調スライダーを逆にしたように働きます: これを右へ動かすことは中間調を左へ動かすことと同じです。黒は黒のまま、白は白のままなので、背景は持ち上がらず、クリップした星の中心は白いままです。不透明度を下げてもこうはなりません。</translation>
     </message>
   </context>
 </TS>

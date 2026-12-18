@@ -1337,6 +1337,10 @@ Bitte installieren Sie eine ältere Version (zum Beispiel 1.19.x) und versuchen 
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Wählen Sie, wohin das Ergebnis geht: ein geöffnetes sternloses Bild in dieser Liste oder klicken Sie in das Bildfenster, das es erhalten soll, und klicken Sie dann auf „Anwenden“.</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen ist Screen mit einem Regler für die Sternhelligkeit: Er hellt die Sterne auf oder dunkelt sie ab, bevor sie zurückkommen, ohne den Hintergrund anzuheben oder die Sternkerne zu vergrauen.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -58503,6 +58507,16 @@ Ihre Quellansichten bleiben geöffnet.</translation>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Addiert den doppelten Abstand der Ebene von Mittelgrau: Ebenenwerte über 0.5 hellen auf, unter 0.5 dunkeln ab, und 0.5 ändert nichts. Stark; wird an beiden Enden beschnitten.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen zum Zurücksetzen von Sternen, mit der Sternhelligkeit anstelle der Deckkraft: Sie wirkt wie der Mitteltöne-Regler, nur umgekehrt, also hellt rechts die Sterne auf und links dunkelt sie ab. Schwarz in der Ebene ändert nichts und Weiß bleibt weiß, daher wird der Hintergrund nicht angehoben und beschnittene Kerne bleiben weiß.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = Mitteltonkurve bei m = 1 − b,  b = Sternhelligkeit</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -106815,6 +106829,17 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>Dieses Panel in einem eigenen Fenster lösen oder wieder andocken.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Sternhelligkeit</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Wie hell die Sterne zurückkommen. 0.5 setzt sie unverändert zurück; nach rechts werden sie heller, nach links dunkler. Es wirkt wie der Mitteltöne-Regler, nur umgekehrt: diesen Regler nach rechts zu schieben entspricht den Mitteltönen nach links. Schwarz bleibt schwarz und Weiß bleibt weiß, daher wird der Hintergrund nicht angehoben und beschnittene Sternkerne bleiben weiß, was eine geringere Deckkraft nicht schafft.</translation>
     </message>
   </context>
 </TS>

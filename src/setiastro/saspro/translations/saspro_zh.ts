@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>选择结果的去向：在此列表中选取一张已打开的无星图像，或单击应接收结果的图像窗口，然后单击“应用”。</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen 是带星点亮度滑块的 Screen：在放回星点之前将其调亮或调暗，不会抬高背景，也不会让星核发灰。</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -58580,6 +58584,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>加上图层与中灰之差的两倍：图层值高于 0.5 时提亮，低于 0.5 时变暗，等于 0.5 时不产生任何变化。效果强烈；两端都会裁剪。</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>用于放回星点的 Screen，以星点亮度代替不透明度：它相当于反向的中间调滑块，向右星点变亮，向左变暗。图层中的黑色不产生任何变化，白色保持白色，因此背景不会被抬高，溢出的星核保持白色。</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = m = 1 − b 时的中间调曲线,  b = 星点亮度</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -106598,6 +106612,17 @@ nvidia-smi 显示：{1}
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>将此面板浮动为独立窗口，或重新停靠。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>星点亮度</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>星点放回时的亮度。0.5 按原样放回；向右变亮，向左变暗。它相当于反向的中间调滑块：此滑块向右等于中间调向左。黑色保持黑色，白色保持白色，因此背景不会被抬高，溢出的星核保持白色，这是降低不透明度做不到的。</translation>
     </message>
   </context>
 </TS>

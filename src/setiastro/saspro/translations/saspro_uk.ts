@@ -1628,6 +1628,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Виберіть, куди піде результат: відкрите зображення без зірок у цьому списку або клацніть вікно зображення, яке має його отримати, потім натисніть «Застосувати».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen — це Screen з повзунком яскравості зірок: він робить зірки яскравішими або тьмянішими перед поверненням, не піднімаючи фон і не роблячи ядра зірок сірими.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -59416,6 +59420,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Додає подвоєну відстань шару від середньо-сірого: значення шару вище 0.5 освітлюють, нижче 0.5 затемнюють, а 0.5 нічого не змінює. Сильний ефект; обрізається з обох кінців.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen для повернення зірок, з яскравістю зірок замість непрозорості: працює як повзунок півтонів навпаки, тож праворуч зірки яскравіші, ліворуч — тьмяніші. Чорне в шарі нічого не змінює, а біле лишається білим, тож фон не піднімається, а обрізані ядра лишаються білими.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = крива півтонів при m = 1 − b,  b = яскравість зірок</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -107763,6 +107777,17 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>Відкріпити цю панель в окреме вікно або знову закріпити її.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Яскравість зірок</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Наскільки яскравими повертаються зірки. 0.5 повертає їх як є; праворуч — яскравіше, ліворуч — тьмяніше. Працює як повзунок півтонів навпаки: зсув цього повзунка праворуч дорівнює зсуву півтонів ліворуч. Чорне лишається чорним, а біле — білим, тож фон не піднімається, а обрізані ядра зірок лишаються білими; зменшення непрозорості так не вміє.</translation>
     </message>
   </context>
 </TS>

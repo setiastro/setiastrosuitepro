@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Выберите, куда пойдет результат: беззвездное изображение, открытое в этом списке, или щелкните по окну изображения, которое должно его получить, затем нажмите «Применить».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen — это Screen с ползунком яркости звезд: он делает звезды ярче или тусклее перед возвратом, не поднимая фон и не делая ядра звезд серыми.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -57389,6 +57393,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Добавляет удвоенное отклонение слоя от средне-серого: значения слоя выше 0.5 осветляют, ниже 0.5 затемняют, а 0.5 ничего не меняет. Сильный эффект; обрезается с обоих концов.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen для возврата звезд, с яркостью звезд вместо непрозрачности: работает как ползунок средних тонов наоборот, поэтому вправо звезды ярче, влево — тусклее. Черное в слое ничего не меняет, а белое остается белым, поэтому фон не поднимается, а обрезанные ядра остаются белыми.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = кривая средних тонов при m = 1 − b,  b = яркость звезд</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -105697,6 +105711,17 @@ nvidia-smi сообщает: {1}
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>Открепить эту панель в отдельное окно или снова закрепить её.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Яркость звезд</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Насколько яркими возвращаются звезды. 0.5 возвращает их как есть; вправо — ярче, влево — тусклее. Работает как ползунок средних тонов наоборот: сдвиг этого ползунка вправо равен сдвигу средних тонов влево. Черное остается черным, а белое — белым, поэтому фон не поднимается, а обрезанные ядра звезд остаются белыми; уменьшение непрозрачности так не умеет.</translation>
     </message>
   </context>
 </TS>

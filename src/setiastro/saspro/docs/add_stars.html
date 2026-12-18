@@ -62,7 +62,12 @@ choose it.</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Blend Type</td><td><b>Screen</b> (non-linear, keeps bright stars from
-      clipping) or <b>Add</b> (straight sum). See &sect;2.1.</td></tr>
+      clipping), <b>Star Screen</b> (Screen with a Star brightness slider) or <b>Add</b>
+      (straight sum). See &sect;2.1.</td></tr>
+  <tr><td>Star brightness (0&ndash;1)</td><td>Star Screen only. How bright the stars go back in:
+      0.5 puts them back as they are, right brightens them, left dims them. It works like the
+      midtones slider reversed. Black stays black and white stays white, so the background is
+      not lifted and clipped cores stay white. See &sect;2.1.</td></tr>
   <tr><td>Blend Ratio (0&ndash;100)</td><td>How strongly the stars are mixed in:
       0 leaves the starless image untouched, 100 is the full Screen/Add result.</td></tr>
 </table>
@@ -90,6 +95,14 @@ approach 1.0, so bright stars layer over the background without the hard clippin
 a straight sum produces. It's the exact inverse of the <i>unscreen</i> extraction
 in Remove Stars, so a round-trip (remove &rarr; add) is faithful. <b>Add</b> is the
 literal sum, useful when the stars layer is already scaled for it.</p>
+<p><b>Star Screen</b> is Screen with the stars first put through a midtones transfer, set
+by the Star brightness slider <code>b</code>:</p>
+<div class="matheq">\mathrm{Star\ Screen:}\quad \mathrm{base}=1-(1-\mathrm{starless})\,(1-M(\mathrm{stars}))</div>
+<div class="matheq">M(x) = \dfrac{(m-1)\,x}{(2m-1)\,x - m},\quad m = 1 - b</div>
+<p>At <code>b</code> = 0.5 it is plain Screen. Because <code>M(0)</code> = 0 and <code>M(1)</code> = 1,
+the empty background of the stars layer adds nothing and a clipped core stays white at any
+setting, so the stars can be made brighter or dimmer with the Blend Ratio left at 100. Lowering
+the ratio instead mixes the starless background into the cores and greys them.</p>
 
 <h3>2.2 Ratio mix</h3>
 <p>The base is then mixed with the original starless image by the ratio

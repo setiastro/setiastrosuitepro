@@ -27206,3 +27206,22 @@ _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_TIP_CONSOLE_DOCK_BUTTONS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-17: Star Screen blend mode (Layers, Image Combine, Add Stars): the Star brightness slider, its tooltip, the Layers description and equation, the Add Stars blend tooltip line.
+_ADDITIONS_2026_12_17_STAR_SCREEN = {
+    'StarBrightnessSlider': {
+        'Star brightness': '星の明るさ',
+        "How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.": '星を戻すときの明るさ。0.5 ではそのまま戻し、右で明るく、左で暗くなります。中間調スライダーを逆にしたように働きます: これを右へ動かすことは中間調を左へ動かすことと同じです。黒は黒のまま、白は白のままなので、背景は持ち上がらず、クリップした星の中心は白いままです。不透明度を下げてもこうはなりません。',
+    },
+    'AddStarsDialog': {
+        'Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.': 'Star Screen は星の明るさスライダー付きの Screen です: 星を戻す前に明るくしたり暗くしたりし、背景を持ち上げたり星の中心を灰色にしたりしません。',
+    },
+    'LayersDock': {
+        'Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.': '星を戻すための Screen で、不透明度の代わりに星の明るさを使います: 中間調スライダーを逆にしたように働くので、右で星が明るく、左で暗くなります。レイヤーの黒は何も変えず、白は白のままなので、背景は持ち上がらず、クリップした中心は白いままです。',
+        '1 − (1 − a)(1 − M(s))\nM = midtones transfer at m = 1 − b,  b = Star brightness': '1 − (1 − a)(1 − M(s))\nM = m = 1 − b での中間調カーブ,  b = 星の明るさ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_STAR_SCREEN.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

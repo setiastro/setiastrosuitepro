@@ -1337,6 +1337,10 @@ Please try installing an earlier version (for example 1.19.x) and try again.</so
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>اختر أين تذهب النتيجة: اختر صورة مفتوحة بدون نجوم من هذه القائمة، أو انقر نافذة الصورة التي ستستقبلها، ثم انقر «تطبيق».</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen هو Screen مع منزلق «سطوع النجوم»: يزيد سطوع النجوم أو يخفتها قبل إعادتها، دون رفع الخلفية أو جعل نوى النجوم رمادية.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -59478,6 +59482,16 @@ Their source views stay open.</source>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>يضيف ضعف بُعد الطبقة عن الرمادي المتوسط: قيم الطبقة فوق 0.5 تفتّح، وتحت 0.5 تُغمق، و0.5 لا تغيّر شيئًا. تأثير قوي؛ يُقص عند الطرفين.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen لإعادة النجوم، مع «سطوع النجوم» بدل العتامة: يعمل كمنزلق الدرجات المتوسطة معكوسًا، فالتحريك إلى اليمين يزيد سطوع النجوم وإلى اليسار يخفتها. الأسود في الطبقة لا يغيّر شيئًا والأبيض يبقى أبيض، فلا ترتفع الخلفية وتبقى النوى المقصوصة بيضاء.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = منحنى الدرجات المتوسطة عند m = 1 − b،  b = سطوع النجوم</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -107447,6 +107461,17 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>فصل هذه اللوحة في نافذة مستقلة، أو إعادة تثبيتها.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>سطوع النجوم</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>مدى سطوع النجوم عند إعادتها. 0.5 يعيدها كما هي؛ التحريك إلى اليمين يزيدها سطوعًا وإلى اليسار يخفتها. يعمل كمنزلق الدرجات المتوسطة معكوسًا: تحريك هذا إلى اليمين يعادل تحريك الدرجات المتوسطة إلى اليسار. يبقى الأسود أسود والأبيض أبيض، فلا ترتفع الخلفية وتبقى نوى النجوم المقصوصة بيضاء، وهو ما لا يحققه خفض العتامة.</translation>
     </message>
   </context>
 </TS>

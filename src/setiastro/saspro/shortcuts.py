@@ -6542,8 +6542,16 @@ class _ResizeCanvasPresetDialog(QDialog):
 class _ImageCombinePresetDialog(QDialog):
     def __init__(self, parent, initial: dict):
         super().__init__(parent); self.setWindowTitle(self.tr("Image Combine Preset"))
-        mode = QComboBox(); mode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen","Overlay","Difference"])
+        mode = QComboBox(); mode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen",
+                                           "Star Screen","Overlay","Difference"])
         mode.setCurrentText(initial.get("mode", "Blend"))
+        from setiastro.saspro.widgets.star_brightness import (
+            StarBrightnessSlider, star_brightness_label)
+        try:
+            star_b = float(initial.get("star_brightness", 0.5))
+        except (TypeError, ValueError):
+            star_b = 0.5
+        star = StarBrightnessSlider(value=star_b)
         alpha = QSlider(Qt.Orientation.Horizontal); alpha.setRange(0,100); alpha.setValue(int(100*float(initial.get("opacity",1.0))))
         luma = QCheckBox(self.tr("Luminance only")); luma.setChecked(bool(initial.get("luma_only", False)))
         out_rep = QRadioButton(self.tr("Replace A")); out_new = QRadioButton(self.tr("Create new")); (out_new if initial.get("output")=="new" else out_rep).setChecked(True)
@@ -6565,6 +6573,15 @@ class _ImageCombinePresetDialog(QDialog):
         form = QFormLayout()
         form.addRow(self.tr("Mode:"), mode)
         form.addRow(self.tr("Opacity:"), alpha)
+        form.addRow(star_brightness_label() + ":", star)
+        star_lab = form.labelForField(star)
+        def _sync_star(*_):
+            on = mode.currentText() == "Star Screen"
+            star.setVisible(on)
+            if star_lab is not None:
+                star_lab.setVisible(on)
+        mode.currentIndexChanged.connect(_sync_star)
+        _sync_star()
         form.addRow("", luma)
         form.addRow(self.tr("Output:"), None)
         h = QHBoxLayout(); h.addWidget(out_rep); h.addWidget(out_new); h.addStretch(1)
@@ -6575,12 +6592,14 @@ class _ImageCombinePresetDialog(QDialog):
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         root.addWidget(btns)
         self._mode, self._alpha, self._luma, self._rep, self._other = mode, alpha, luma, out_rep, other
+        self._star = star
         _label_tips(self)
 
     def result_dict(self):
         return {
             "mode": self._mode.currentText(),
             "opacity": self._alpha.value()/100.0,
+            "star_brightness": float(self._star.value()),
             "luma_only": self._luma.isChecked(),
             "output": "replace" if self._rep.isChecked() else "new",
             "docB_title": self._other.text().strip(),

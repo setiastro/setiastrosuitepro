@@ -5388,6 +5388,10 @@ class AstroSuiteProMainWindow(
 
         mode   = preset.get("mode", "Blend")
         alpha  = float(preset.get("opacity", 1.0))
+        try:
+            star_b = float(preset.get("star_brightness", 0.5))   # Star Screen only
+        except (TypeError, ValueError):
+            star_b = 0.5
         lonly  = bool(preset.get("luma_only", False))
         output = preset.get("output", "replace")
 
@@ -5431,7 +5435,8 @@ class AstroSuiteProMainWindow(
                     "result is color and can't go back into the Preview. Drop the preset "
                     "on the full image instead."))
                 return
-            res = _combine_full_job(imgA, imgB, mode, alpha, lonly, None, False)
+            res = _combine_full_job(imgA, imgB, mode, alpha, lonly, None, False,
+                                    star_brightness=star_b)
             result, step = res["result"], res["step"]
 
             if output == "replace":

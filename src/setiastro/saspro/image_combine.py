@@ -7,7 +7,7 @@ from PyQt6.QtCore import Qt, QPoint, QRect, QEvent, QTimer, QSettings, QByteArra
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QComboBox, QSlider,
-    QCheckBox, QScrollArea, QPushButton, QDialogButtonBox, QApplication, QMessageBox
+    QCheckBox, QScrollArea, QPushButton, QDialogButtonBox, QApplication, QMessageBox, QWidget
 )
 
 # NEW: optional cv2 for fast gray/resize
@@ -29,6 +29,9 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.view_drop import install_combo_view_drop
+from setiastro.saspro.layers import star_screen, STAR_BRIGHTNESS_DEFAULT
+from setiastro.saspro.widgets.star_brightness import (
+    StarBrightnessSlider, star_brightness_label, star_brightness_tip)
 
 _LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -70,9 +73,11 @@ def _is_preview_doc(d) -> bool:
     return bool(getattr(t, "_roi_info", None))
 
 
-def _blend_dispatch(A: np.ndarray, B: np.ndarray, mode: str, alpha: float) -> np.ndarray:
+def _blend_dispatch(A: np.ndarray, B: np.ndarray, mode: str, alpha: float,
+                    star_brightness: float = STAR_BRIGHTNESS_DEFAULT) -> np.ndarray:
     """f(A, B) per channel. A mono side (one channel) is used in every channel
-    of the other, so mono B into RGB A, or mono A with RGB B, gives RGB."""
+    of the other, so mono B into RGB A, or mono A with RGB B, gives RGB.
+    star_brightness: Star Screen only (layers.star_screen)."""
     A = _to_float01(A); B = _to_float01(B)
     if A.ndim == 2: A = A[..., None]
     if B.ndim == 2: B = B[..., None]
@@ -97,6 +102,7 @@ def _blend_dispatch(A: np.ndarray, B: np.ndarray, mode: str, alpha: float) -> np
     if mode == "Multiply":   return mix(A*B)
     if mode == "Divide":     return mix(np.clip(A/(B+eps), 0.0, 1.0))
     if mode == "Screen":     return mix(1.0 - (1.0-A)*(1.0-B))
+    if mode == "Star Screen": return mix(star_screen(A, B, star_brightness))
     if mode == "Overlay":    return mix(np.clip(np.where(A<=0.5, 2*A*B, 1-2*(1-A)*(1-B)), 0.0, 1.0))
     if mode == "Difference": return mix(np.abs(A-B))
     return np.clip(A*(1-alpha) + B*alpha, 0.0, 1.0)
@@ -198,7 +204,8 @@ def _preview_work_size(mode: str, W: int, H: int, w: int, h: int) -> tuple[int, 
 
 
 def _combine_preview_job(imgA, imgB, pa, pb, w, h, zoom, mode, alpha, luma,
-                         mask, invert, overlay, ov_opacity):
+                         mask, invert, overlay, ov_opacity,
+                         star_brightness=STAR_BRIGHTNESS_DEFAULT):
     """The preview the dialog shows: the same steps as Apply, on float01
     proxies of A and B at the displayed size (w, h), i.e. full size x zoom
     (full size when zoom >= 1, then scaled up as before); for
@@ -213,7 +220,7 @@ def _combine_preview_job(imgA, imgB, pa, pb, w, h, zoom, mode, alpha, luma,
     if luma:
         YA = _rgb_to_luma(pa)
         YB = _rgb_to_luma(pb)
-        Ymix = _blend_dispatch(YA[...,None], YB[...,None], mode, alpha)[...,0]
+        Ymix = _blend_dispatch(YA[...,None], YB[...,None], mode, alpha, star_brightness)[...,0]
         m = None if mask is None else _preview_mask(mask, cw, ch, None, invert)
         if m is not None:
             Ymix = Ymix*m + YA*(1.0 - m)
@@ -221,7 +228,7 @@ def _combine_preview_job(imgA, imgB, pa, pb, w, h, zoom, mode, alpha, luma,
     else:
         A3 = pa if pa.ndim == 3 else pa[..., None]
         B3 = pb if pb.ndim == 3 else pb[..., None]
-        blended = _blend_dispatch(A3, B3, mode, alpha)
+        blended = _blend_dispatch(A3, B3, mode, alpha, star_brightness)
         if imgA.ndim == 2 and blended.shape[2] == 1:
             blended = blended[...,0]
         m = None if mask is None else _preview_mask(
@@ -257,11 +264,12 @@ def _a_like(a, out: np.ndarray) -> np.ndarray:
     return f[..., None] if (out.ndim == 3 and f.ndim == 2) else f
 
 
-def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
+def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert,
+                      star_brightness=STAR_BRIGHTNESS_DEFAULT):
     """Apply's full-resolution result. Unchanged math, moved off the GUI thread."""
     if luma:
         YA = _rgb_to_luma(imgA); YB = _rgb_to_luma(imgB)
-        Ymix = _blend_dispatch(YA[...,None], YB[...,None], mode, alpha)[...,0]
+        Ymix = _blend_dispatch(YA[...,None], YB[...,None], mode, alpha, star_brightness)[...,0]
 
         m = None if mask is None else _prep_mask01(mask, shape_hw=Ymix.shape[:2], channels=None,
                                                    invert_flag=invert)
@@ -273,7 +281,7 @@ def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
     else:
         A3 = imgA if imgA.ndim == 3 else imgA[..., None]
         B3 = imgB if imgB.ndim == 3 else imgB[..., None]
-        result = _blend_dispatch(A3, B3, mode, alpha)
+        result = _blend_dispatch(A3, B3, mode, alpha, star_brightness)
         if imgA.ndim == 2 and result.shape[2] == 1: result = result[...,0]
 
         m = None if mask is None else _prep_mask01(
@@ -297,13 +305,15 @@ _BLEND_FORMULAS = {
     "Multiply": "A·(1 − α) + A·B·α",
     "Divide": "A·(1 − α) + clip(A / (B + 1e-6))·α",
     "Screen": "A·(1 − α) + (1 − (1 − A)(1 − B))·α",
+    "Star Screen": "A·(1 − α) + (1 − (1 − A)(1 − M(B)))·α,  M = midtones transfer at m = 1 − b",
     "Overlay": "A·(1 − α) + O·α,  O = 2·A·B where A ≤ 0.5, else 1 − 2(1 − A)(1 − B)",
     "Difference": "A·(1 − α) + |A − B|·α",
 }
 
 
 def _describe_combine(name_a: str, name_b: str, mode: str, alpha: float, luma: bool,
-                      masked: bool, invert: bool, chans: tuple | None = None) -> list:
+                      masked: bool, invert: bool, chans: tuple | None = None,
+                      star_brightness: float = STAR_BRIGHTNESS_DEFAULT) -> list:
     """The lines Apply writes to the process console for _combine_full_job
     with these settings; chans = (channels of A, channels of B). Never raises."""
     try:
@@ -325,7 +335,8 @@ def _describe_combine(name_a: str, name_b: str, mode: str, alpha: float, luma: b
                 lines.append(f"B is mono: its value is used in each of A's {ca} channels")
         uses_alpha = mode != "Average"
         lines.append(f"A = {name_a}   B = {name_b}   mode {mode}"
-                     + (f" · α = {alpha:.2f}" if uses_alpha else ""))
+                     + (f" · α = {alpha:.2f}" if uses_alpha else "")
+                     + (f" · Star brightness b = {star_brightness:.3f}" if mode == "Star Screen" else ""))
         if masked:
             lines.append(("x' → x'·m + A·(1 − m)" if not luma else "Y' → Y'·m + Y_A·(1 − m)")
                          + "   with A's active mask" + (" inverted (1 − m)" if invert else ""))
@@ -399,7 +410,8 @@ class ImageCombineDialog(QDialog):
         lblMode.setToolTip(tipMode)
         row.addWidget(lblMode)
         self.cbMode = QComboBox()
-        self.cbMode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen","Overlay","Difference"])
+        self.cbMode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen",
+                              "Star Screen","Overlay","Difference"])
         self.cbMode.setToolTip(tipMode)
         row.addWidget(self.cbMode, 1)
         tipAlpha = self.tr("How much of the combined result replaces A: right = all of it, left = A "
@@ -411,6 +423,17 @@ class ImageCombineDialog(QDialog):
         self.slAlpha.setToolTip(tipAlpha)
         row.addWidget(self.slAlpha, 2)
         frm.addRow(row)
+
+        # Star Screen: Star brightness (the midtones slider reversed), shown for that mode only
+        self.starRow = QWidget()
+        sr = QHBoxLayout(self.starRow)
+        sr.setContentsMargins(0, 0, 0, 0)
+        lblStar = QLabel(star_brightness_label() + ":")
+        lblStar.setToolTip(star_brightness_tip())
+        self.slStar = StarBrightnessSlider()
+        sr.addWidget(lblStar)
+        sr.addWidget(self.slStar, 1)
+        frm.addRow(self.starRow)
 
         # luma-only
         self.chkLuma = QCheckBox(self.tr("Combine luminance only (keep A’s color)"))
@@ -482,6 +505,8 @@ class ImageCombineDialog(QDialog):
         for w in (self.cbA, self.cbB, self.cbMode):
             w.currentIndexChanged.connect(self._update_preview)
         self.slAlpha.valueChanged.connect(self._update_preview)
+        self.slStar.valueChanged.connect(self._update_preview)
+        self.cbMode.currentIndexChanged.connect(self._sync_star_row)
         self.chkLuma.toggled.connect(self._update_preview)
         self.chkOverlay.toggled.connect(self._update_preview)
         self.chkInvert.toggled.connect(self._update_preview)
@@ -493,6 +518,8 @@ class ImageCombineDialog(QDialog):
         for w in (self.cbA, self.cbB, self.cbMode):
             w.currentIndexChanged.connect(lambda *_: _save())
         self.slAlpha.sliderReleased.connect(_save)  # nicer than valueChanged spam
+        self.slStar.slider.sliderReleased.connect(_save)
+        self.slStar.spin.editingFinished.connect(_save)
         self.chkLuma.toggled.connect(lambda *_: _save())
         self.chkOverlay.toggled.connect(lambda *_: _save())
         self.chkInvert.toggled.connect(lambda *_: _save())
@@ -518,6 +545,7 @@ class ImageCombineDialog(QDialog):
         # state. Sources A/B and the mask overlay (view only) stay.
         self._factory = snapshot_controls(self, exclude=(
             self.cbA, self.cbB, self.chkOverlay, self.slOverlay))
+        self._sync_star_row()
         self._update_preview()
 
         self.zoom_bar = PreviewZoomBar.insert(
@@ -534,6 +562,10 @@ class ImageCombineDialog(QDialog):
 
     def _k(self, key: str) -> str:
         return f"{self._persist_prefix}/{key}"
+
+    def _sync_star_row(self, *_):
+        """Star brightness shows only while Star Screen is the mode."""
+        self.starRow.setVisible(self.cbMode.currentText() == "Star Screen")
 
     def _reset_to_factory(self):
         if thread_running(self._apply_thread):
@@ -555,6 +587,7 @@ class ImageCombineDialog(QDialog):
 
             s.setValue(self._k("mode"), str(self.cbMode.currentText()))
             s.setValue(self._k("alpha"), int(self.slAlpha.value()))
+            s.setValue(self._k("star_brightness"), float(self.slStar.value()))
 
             s.setValue(self._k("luma"), bool(self.chkLuma.isChecked()))
             s.setValue(self._k("overlay"), bool(self.chkOverlay.isChecked()))
@@ -584,6 +617,10 @@ class ImageCombineDialog(QDialog):
             # restore non-combo widgets first
             mode = str(s.value(self._k("mode"), "Average"))
             alpha = int(s.value(self._k("alpha"), 100))
+            try:
+                star_b = float(s.value(self._k("star_brightness"), STAR_BRIGHTNESS_DEFAULT))
+            except (TypeError, ValueError):
+                star_b = STAR_BRIGHTNESS_DEFAULT
             luma = bool(s.value(self._k("luma"), False, type=bool))
             overlay = bool(s.value(self._k("overlay"), False, type=bool))
             invert = bool(s.value(self._k("invert"), False, type=bool))
@@ -593,6 +630,7 @@ class ImageCombineDialog(QDialog):
             # block signals to avoid calling _update_preview mid-restore
             self.cbMode.blockSignals(True)
             self.slAlpha.blockSignals(True)
+            self.slStar.blockSignals(True)
             self.chkLuma.blockSignals(True)
             self.chkOverlay.blockSignals(True)
             self.chkInvert.blockSignals(True)
@@ -602,6 +640,7 @@ class ImageCombineDialog(QDialog):
                 if i >= 0:
                     self.cbMode.setCurrentIndex(i)
                 self.slAlpha.setValue(max(0, min(100, alpha)))
+                self.slStar.setValue(star_b)
 
                 self.chkLuma.setChecked(bool(luma))
                 self.chkOverlay.setChecked(bool(overlay))
@@ -612,6 +651,7 @@ class ImageCombineDialog(QDialog):
             finally:
                 self.cbMode.blockSignals(False)
                 self.slAlpha.blockSignals(False)
+                self.slStar.blockSignals(False)
                 self.chkLuma.blockSignals(False)
                 self.chkOverlay.blockSignals(False)
                 self.chkInvert.blockSignals(False)
@@ -788,6 +828,7 @@ class ImageCombineDialog(QDialog):
         thr = _CombineJob(_combine_preview_job, dict(
             imgA=imgA, imgB=imgB, pa=self._proxy_for(imgA, cw, ch), pb=self._proxy_for(imgB, cw, ch),
             w=w, h=h, zoom=zoom, mode=mode, alpha=self.slAlpha.value()/100.0,
+            star_brightness=self.slStar.value(),
             luma=luma, mask=self._mask_raw(A), invert=self.chkInvert.isChecked(),
             overlay=self.chkOverlay.isChecked(), ov_opacity=self.slOverlay.value()/100.0))
         thr.ready.connect(self._on_preview_ready)
@@ -835,11 +876,12 @@ class ImageCombineDialog(QDialog):
         thr = _CombineJob(_combine_full_job, dict(
             imgA=imgA, imgB=imgB, mode=self.cbMode.currentText(),
             alpha=self.slAlpha.value()/100.0, luma=self.chkLuma.isChecked(),
-            mask=self._mask_raw(A), invert=self.chkInvert.isChecked()))
+            mask=self._mask_raw(A), invert=self.chkInvert.isChecked(),
+            star_brightness=self.slStar.value()))
         self._apply_detail = _describe_combine(
             _doc_name(A), _doc_name(B), self.cbMode.currentText(), self.slAlpha.value()/100.0,
             self.chkLuma.isChecked(), thr._kwargs["mask"] is not None, self.chkInvert.isChecked(),
-            chans=(_channels(imgA), _channels(imgB)))
+            chans=(_channels(imgA), _channels(imgB)), star_brightness=self.slStar.value())
         self._apply_target = A
         thr.ready.connect(self._on_commit_ready)
         self._apply_thread = thr
@@ -963,6 +1005,7 @@ class ImageCombineDialog(QDialog):
 
             def _after():
                 self._restore_ui_state()
+                self._sync_star_row()
                 self._update_preview()
                 self._apply_zoom()
             QTimer.singleShot(0, _after)

@@ -1337,6 +1337,10 @@ Tafadhali jaribu kusakinisha toleo la awali (kwa mfano 1.19.x) kisha ujaribu ten
       <source>Choose where the result goes: pick an open starless image in this list, or click the image window that should receive it, then click Apply.</source>
       <translation>Chagua mahali matokeo yanapoenda: chagua picha iliyo wazi isiyo na nyota katika orodha hii, au bofya dirisha la picha linalopaswa kuyapokea, kisha bofya Tumia.</translation>
     </message>
+    <message>
+      <source>Star Screen is Screen with a Star brightness slider: it brightens or dims the stars before they go back, without lifting the background or greying the star cores.</source>
+      <translation>Star Screen ni Screen yenye kitelezi cha Mwangaza wa nyota: huongeza au hupunguza mwangaza wa nyota kabla hazijarudishwa, bila kuinua mandharinyuma wala kufanya viini vya nyota kuwa kijivu.</translation>
+    </message>
   </context>
   <context>
     <name>AfterAlignWorker</name>
@@ -58684,6 +58688,16 @@ Mionekano yao ya chanzo hubaki wazi.</translation>
       <source>Adds twice the layer's distance from mid-gray: layer values above 0.5 brighten, below 0.5 darken, and 0.5 changes nothing. Strong; clips at both ends.</source>
       <translation>Huongeza mara mbili ya umbali wa tabaka kutoka kijivu cha kati: thamani za tabaka zilizo juu ya 0.5 hung'arisha, zilizo chini ya 0.5 hutia giza, na 0.5 haibadilishi chochote. Ina nguvu; hukatwa pande zote mbili.</translation>
     </message>
+    <message>
+      <source>Screen for putting stars back, with Star brightness in place of opacity: it works like the midtones slider reversed, so right brightens the stars and left dims them. Black in the layer changes nothing and white stays white, so the background is not lifted and clipped cores stay white.</source>
+      <translation>Screen ya kurudisha nyota, ikiwa na Mwangaza wa nyota badala ya opacity: hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa, hivyo kulia huongeza mwangaza wa nyota na kushoto huzififisha. Nyeusi katika tabaka haibadilishi chochote na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vilivyoklipiwa hubaki vyeupe.</translation>
+    </message>
+    <message>
+      <source>1 − (1 − a)(1 − M(s))
+M = midtones transfer at m = 1 − b,  b = Star brightness</source>
+      <translation>1 − (1 − a)(1 − M(s))
+M = mkunjo wa toni za kati kwa m = 1 − b,  b = Mwangaza wa nyota</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -106996,6 +107010,17 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>Float this panel in its own window, or dock it again.</source>
       <translation>Tenganisha paneli hii kwenye dirisha lake, au uiunganishe tena.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarBrightnessSlider</name>
+    <message>
+      <source>Star brightness</source>
+      <translation>Mwangaza wa nyota</translation>
+    </message>
+    <message>
+      <source>How bright the stars go back in. 0.5 puts them back as they are; right brightens them, left dims them. It works like the midtones slider reversed: moving this right is moving midtones left. Black stays black and white stays white, so the background is not lifted and clipped star cores stay white, which lowering the opacity can't do.</source>
+      <translation>Jinsi nyota zinavyorudi zikiwa angavu. 0.5 huzirudisha kama zilivyo; kulia huziongezea mwangaza, kushoto huzififisha. Hufanya kazi kama kitelezi cha toni za kati kilichogeuzwa: kusogeza hiki kulia ni sawa na kusogeza toni za kati kushoto. Nyeusi hubaki nyeusi na nyeupe hubaki nyeupe, hivyo mandharinyuma hayainuliwi na viini vya nyota vilivyoklipiwa hubaki vyeupe, jambo ambalo kupunguza opacity hakuwezi kufanya.</translation>
     </message>
   </context>
 </TS>
