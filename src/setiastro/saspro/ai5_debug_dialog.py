@@ -135,6 +135,7 @@ DS_PATHS = (("hybrid_luma_color", "Hybrid: mono model on the luminance + colour 
 DENOISE_RUNS = r"G:\data\ai5_denoise\runs"           # AI5 Denoise (n1, n2, ...)
 DN_SCALE_LO, DN_SCALE_HI, DN_SCALE_DEFAULT = 1.5, 32.0, 6.0   # px; dn_generator's scale control (log 1.5 - 32)
 CHUNK, OVERLAP, BORDER, TLC = 512, 64, 5, 256
+DS_TILE = 1024                        # Dark Star's tile (ai5_engine.darkstar_tile)
 # AI5 Denoise has its own tiling, whatever CHUNK becomes: full-size tiles at steps of half a tile, blended with
 # weights that fall to 0 at a tile's edges over half the tile, so the image is built from tile centres (_dn_starts,
 # _dn_window, _dn_stitch); an image that fits one tile is one pass. Frank 2026-12-12, n6 at the engines' tiling
@@ -1208,9 +1209,12 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     mono_net, mdesc = load_net("darkstar", mono_path, ema, torch, dev)
     color_net, cdesc = (None, "") if (mono_in or proc_path == "mono_per_channel") else \
         load_net("darkstar", color_path, ema, torch, dev)
+    # 12-18: 1024 px tiles, as ai5_engine.darkstar_tile (a big star is no longer cut by a tile edge); 512 px for an
+    # image that one 512 px tile already holds
+    tile = CHUNK if max(h, w) + 2 * 64 + 2 * BORDER <= CHUNK else DS_TILE
     models = dse.DarkStarModels(device=dev, is_onnx=False, mono_model=mono_net, color_model=color_net,
-                                torch=torch, chunk_size=512)
-    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, 512),
+                                torch=torch, chunk_size=tile)
+    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, tile),
                                 overlap_frac=0.125, mode="unscreen", output_stars_only=False,
                                 processing_path=proc_path, edge_padding=64)
     seen = {"n": 0}
@@ -1272,7 +1276,7 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     else:
         short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
     info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
-            f"; {dev.type.upper()}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
+            f"; {dev.type.upper()}, {tile} px tiles, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note
             + grain_note
             + (f"; {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return S, stars, info

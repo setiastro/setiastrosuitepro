@@ -27,7 +27,8 @@ the same numbers out), and when DirectML fails for any reason the same file carr
 CPU, in the same tiles, and the run's info line says so.
 
 Switches for support: SASPRO_AI5_ONNX=0 never uses or downloads the ONNX set, =1 wants it on any Windows
-computer; SASPRO_AI5_DML_FUSION=1 turns graph fusion back on.
+computer; SASPRO_AI5_DML_FUSION=1 turns graph fusion back on; SASPRO_AI5_ONNX_WIDE=0 / 1 never / always uses
+Dark Star's 1024 px twins (the set "onnx1024"; by default only on a card with 10 GB or more, see WIDE_MIN_VRAM).
 """
 
 from __future__ import annotations
@@ -42,13 +43,24 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (disable_dml, 
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 ONNX_SET = "onnx"                      # the name of these files' set in the AI5 download list (ai5_license)
+# Dark Star's twins for 1024 px tiles (SASpro 2.3.2, ai5_engine.darkstar_tile), named NAME_1024.onnx: a set of
+# their own, so the apps before 2.3.2, which run 512 px tiles, never download them. The 512 px twins stay the
+# fall-back.
+ONNX_WIDE_SET = "onnx1024"
+# Measured 2026-12-18, DirectML on an RTX 3070 Ti (8 GB), ONNX Runtime 1.23: Dark Star at 1024 px tiles took
+# 6.3 GB of the card's memory (fp32, graph fusion off), the whole 3600 x 2600 frame 31 s, the result within
+# 1.4e-3 of CUDA's (12 pixels of 28 million over 1e-3). So these twins are used, and downloaded, only on a card
+# with WIDE_MIN_VRAM or more of its own memory; below that, and when the size cannot be read, the 512 px twins
+# run as before. NOT tested on an AMD or an Intel card.
+WIDE_MIN_VRAM = 10 * 2 ** 30
 DML = "DmlExecutionProvider"
 CPU = "CPUExecutionProvider"
 
 
-def onnx_name(model_name: str) -> str:
-    """deep_sharpen_AI5.pth -> deep_sharpen_AI5.onnx (the ONNX twin's name in the download list)."""
-    return os.path.splitext(str(model_name))[0] + ".onnx"
+def onnx_name(model_name: str, tile=None) -> str:
+    """deep_sharpen_AI5.pth -> deep_sharpen_AI5.onnx (the ONNX twin's name in the download list). tile: the second
+    twin of a model, exported for that tile size: darkstar_mono_AI5.pth, 1024 -> darkstar_mono_AI5_1024.onnx."""
+    return os.path.splitext(str(model_name))[0] + (f"_{int(tile)}" if tile else "") + ".onnx"
 
 
 def _switch() -> str:
@@ -77,6 +89,48 @@ def wanted() -> bool:
         return not nvidia_driver_present()
     except Exception:
         return False
+
+
+def card_memory() -> int:
+    """The largest dedicated memory of this computer's graphics cards, in bytes; 0 when it cannot be read. From
+    the display drivers' registry entries (HardwareInformation.qwMemorySize, which unlike AdapterRAM does not
+    stop at 4 GB). Cheap: no torch, no onnxruntime. An integrated chip reports its small fixed share."""
+    if sys.platform != "win32":
+        return 0
+    best = 0
+    try:
+        import winreg
+        base = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, base) as root:
+            for i in range(64):
+                try:
+                    sub = winreg.EnumKey(root, i)
+                except OSError:
+                    break
+                if not sub.isdigit():
+                    continue
+                try:
+                    with winreg.OpenKey(root, sub) as key:
+                        v, _ = winreg.QueryValueEx(key, "HardwareInformation.qwMemorySize")
+                except OSError:
+                    continue
+                if isinstance(v, (bytes, bytearray)):
+                    v = int.from_bytes(bytes(v)[:8], "little")
+                best = max(best, int(v))
+    except Exception:
+        return 0
+    return best
+
+
+def wide_wanted() -> bool:
+    """Should this computer use (and download) Dark Star's 1024 px twins? A card with WIDE_MIN_VRAM or more.
+    Switch for support: SASPRO_AI5_ONNX_WIDE=0 never, =1 always. Cheap, like wanted()."""
+    sw = os.environ.get("SASPRO_AI5_ONNX_WIDE", "").strip().lower()
+    if sw in ("0", "false", "no", "off"):
+        return False
+    if sw in ("1", "true", "yes", "on"):
+        return True
+    return card_memory() >= WIDE_MIN_VRAM
 
 
 def _cuda_hidden() -> bool:
@@ -120,10 +174,10 @@ class OrtNet:
     tensors of x's size: (image, star layer) for a net with controls, the image alone for the others.
     backend: "DIRECTML", or "CPU (ONNX Runtime)" when DirectML was not there or failed during the run."""
 
-    def __init__(self, model_name, torch, status_cb=print):
+    def __init__(self, model_name, torch, status_cb=print, tile=None):
         self._torch = torch
         self._status = status_cb
-        self.name = onnx_name(model_name)
+        self.name = onnx_name(model_name, tile)
         self.fell_back = ""                    # why the CPU, when DirectML was tried and failed
         ort = _ort()
         if ort is None:
@@ -249,9 +303,32 @@ class OrtNet:
         return iter(())
 
 
-def load(model_name, torch, need_tile=None, status_cb=print):
+def load(model_name, torch, need_tile=None, status_cb=print, prefer_tile=None):
     """The ONNX twin of the released model `model_name` -> (OrtNet, description). need_tile: the tile size the
-    caller will use; a file exported for smaller tiles is refused (the caller then runs the PyTorch net)."""
+    caller will use; a file exported for smaller tiles is refused (the caller then runs the PyTorch net).
+    prefer_tile: the model's second twin for that bigger tile size (onnx_name(model_name, prefer_tile)) when it
+    is on this computer, the card has the memory for it (wide_wanted) and it opens; else the standard twin.
+    The caller reads net.tile to see which it got."""
+    if prefer_tile and wide_wanted():
+        wide = onnx_name(model_name, prefer_tile)
+        try:
+            from setiastro.saspro import ai5_license
+            have = bool(ai5_license.has_model(wide))
+        except Exception:
+            have = False
+        if have:
+            try:
+                net = OrtNet(model_name, torch, status_cb, tile=prefer_tile)
+                if net.tile == int(prefer_tile):
+                    return net, net.desc
+                why = f"it is for {net.tile} px tiles"
+                del net
+            except Exception as e:
+                why = type(e).__name__
+            try:
+                status_cb(f"Cosmic Clarity 5: {wide} could not be used ({why}). Using {onnx_name(model_name)}.")
+            except Exception:
+                pass
     net = OrtNet(model_name, torch, status_cb)
     if need_tile is not None and net.tile < int(need_tile):
         raise RuntimeError(f"{net.name} is for {net.tile} px tiles; this run needs {int(need_tile)} px")

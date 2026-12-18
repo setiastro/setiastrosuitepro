@@ -364,15 +364,16 @@ def _onnx_run(path, use_gpu, dev) -> bool:
     return ai5_onnx.usable(str(path)[4:])
 
 
-def load_net_for(kind, path, ema, torch, dev, use_gpu, need_tile=None):
+def load_net_for(kind, path, ema, torch, dev, use_gpu, need_tile=None, prefer_tile=None):
     """load_net for a run. With CUDA, with Use GPU off, or for a training checkpoint: load_net itself. Else, when
     the released model's ONNX twin is on this computer (a Windows computer without an NVIDIA card, ai5_onnx): the
     twin on ONNX Runtime with DirectML, called like the PyTorch net. need_tile: the largest tile the run passes.
+    prefer_tile: the model's second twin for that bigger tile, where this computer has it (ai5_onnx.load).
     If the twin cannot be used the PyTorch net runs on the CPU and the reason is printed."""
     if _onnx_run(path, use_gpu, dev):
         from setiastro.saspro.cosmicclarity_engines import ai5_onnx
         try:
-            return ai5_onnx.load(str(path)[4:], torch, need_tile)
+            return ai5_onnx.load(str(path)[4:], torch, need_tile, prefer_tile=prefer_tile)
         except Exception as e:
             print(f"Cosmic Clarity 5: the ONNX model for {str(path)[4:]} could not be used "
                   f"({type(e).__name__}: {e}). Running on the CPU.")
@@ -1095,6 +1096,37 @@ def _is_ai5net_ckpt(torch, path) -> bool:
     return isinstance(sd, dict) and any(str(k).split("module.")[-1].startswith("embed.") for k in sd)
 
 
+DS_TILE = 1024                        # AI5 Dark Star's tile: see darkstar_tile
+
+
+def darkstar_tile(h, w, nets=()):
+    """The tile size AI5 Dark Star runs an h x w image at (ai5_debug_dialog.run_darkstar_engine has the same rule).
+
+    1024 px since 12-18 (Frank: "what if we just run inference on tiles twice as big as the default?"). A star
+    wider than a 512 px tile's 448 px step is cut by a tile edge wherever it sits, and a tile that sees a big star
+    cut by its own edge keeps the star's glow; the tile centred on a big star (darkstar_engine._redo_big_stars)
+    could not hold a star of 200 px and more whole either. Measured with the SHIPPED nets (5.3.0), Hybrid, light
+    left in the star's inner 60 px over the sky around it: the two giants of a drizzled Pleiades frame 0.0281 ->
+    0.0004 and 0.0233 -> 0.0024, the LBN 796 giant 0.0621 -> 0.0004 (its colour net still keeps that star: a
+    faint ring is left, which needs new nets). M32, M31's core, M106, the Iris and 80 ordinary stars a frame come
+    out as before (under 0.2 sky sigma of difference away from the big stars). The nets' channel attention is a
+    256 px window (TLC), so the inside of a tile does not depend on the tile's size. The pixels per batch are the
+    same (darkstar_engine._batch_for_tile), and so is the time: 25 - 28 s against 21 - 28 s for 9 - 16 MP on a
+    3070 Ti, the 5 s more where 16 big stars each run a 1024 px tile of their own.
+
+    512 px stays for an image that one 512 px tile already holds (with the 64 px pad and the border), and for an
+    ONNX twin exported for 512 px tiles (a twin serves one tile size; the 1024 px twins are the download set
+    ai5_onnx.ONNX_WIDE_SET, which run_darkstar_engine asks for first)."""
+    if max(int(h), int(w)) + 2 * 64 + 2 * BORDER <= CHUNK:
+        return CHUNK
+    tile = DS_TILE
+    for net in nets:
+        t = _onnx_tile(net) if net is not None else None
+        if t:
+            tile = min(tile, int(t))
+    return tile
+
+
 @mps_fallback
 def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, progress=lambda i, n: None,
                         cancelled=lambda: False, spike_clean=False, status=None, grain=False):
@@ -1145,12 +1177,19 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     x, nodata = _fill_nodata(x)                           # 0.0 = no-data stays out of the engine's stretch
     mono_in = x.ndim == 2 or x.shape[2] == 1
     say("load")
-    mono_net, mdesc = load_net_for("darkstar", mono_path, ema, torch, dev, use_gpu, 512)
+    wide = DS_TILE if darkstar_tile(h, w) > CHUNK else None    # an ONNX run: the 1024 px twins, where they are here
+    mono_net, mdesc = load_net_for("darkstar", mono_path, ema, torch, dev, use_gpu, CHUNK, wide)
     color_net, cdesc = (None, "") if (mono_in or proc_path == "mono_per_channel") else \
-        load_net_for("darkstar", color_path, ema, torch, dev, use_gpu, 512)
+        load_net_for("darkstar", color_path, ema, torch, dev, use_gpu, CHUNK, wide)
+    tile = darkstar_tile(h, w, (mono_net, color_net))   # 1024 px; 512 for a small image or a 512 px ONNX twin
+    if wide and tile < wide:                            # one twin is a 512 px file: both at 512 px (a 1024 px
+        if (_onnx_tile(mono_net) or 0) > tile:          # twin would pad every 512 px tile up to its own size)
+            mono_net, mdesc = load_net_for("darkstar", mono_path, ema, torch, dev, use_gpu, CHUNK)
+        if color_net is not None and (_onnx_tile(color_net) or 0) > tile:
+            color_net, cdesc = load_net_for("darkstar", color_path, ema, torch, dev, use_gpu, CHUNK)
     models = dse.DarkStarModels(device=dev, is_onnx=False, mono_model=mono_net, color_model=color_net,
-                                torch=torch, chunk_size=512)
-    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, 512),
+                                torch=torch, chunk_size=tile)
+    params = dse.DarkStarParams(use_gpu=bool(use_gpu), chunk_size=dse._cap_chunk_size_for_device(dev, tile),
                                 overlap_frac=0.125, mode="unscreen", output_stars_only=False,
                                 processing_path=proc_path, edge_padding=64)
     seen = {"n": 0, "stage": None}
@@ -1169,10 +1208,28 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
             say(key, part, 3 if part else None)
         progress(int(done), int(total))
 
+    used = {"tile": int(params.chunk_size)}
+
     def ds_run(img_):                                   # Dark Star on img_, exactly as the normal pass runs it
         hh, ww = img_.shape[:2]
-        out, _, _ = dse._darkstar_impl(_pad_reflect(img_, 64), models=models, params=params, progress_cb=pcb,
-                                       status_cb=print)
+        padded = _pad_reflect(img_, 64)
+        try:
+            out, _, _ = dse._darkstar_impl(padded, models=models, params=params, progress_cb=pcb, status_cb=print)
+        except Cancelled:
+            raise
+        except Exception as e:                          # a 1024 px tile does not fit this card: the 512 px run
+            if int(params.chunk_size) <= CHUNK or not dse._is_recoverable_batch_error(e):
+                raise
+            print(f"Cosmic Clarity 5: Dark Star's {int(params.chunk_size)} px tiles did not fit "
+                  f"({type(e).__name__}); running {CHUNK} px tiles.")
+            del e
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+            mps_empty_cache(torch, dev)
+            used["tile"] = CHUNK
+            seen["stage"] = None
+            out, _, _ = dse._darkstar_impl(padded, models=models, params=dse._dc_replace(params, chunk_size=CHUNK),
+                                           progress_cb=pcb, status_cb=print)
         out = _crop_unpad(np.asarray(out, np.float32), 64, hh, ww)
         return out.reshape(img_.shape) if out.size == img_.size else (out[..., 0] if img_.ndim == 2 else out)
 
@@ -1223,7 +1280,8 @@ def run_darkstar_engine(color_path, mono_path, ema, img, proc_path, use_gpu, pro
     else:
         short = f"{way if not mono_in else 'mono image'}: mono {run(mdesc)}" + (f" + colour {run(cdesc)}" if cdesc else "")
     info = (f"{short} | mono {mdesc}" + (f"; colour {cdesc}" if cdesc else "") +
-            f"; {ran}, {seen['n']} tile passes, {time.time() - t0:.0f} s" + clean_note + grain_note
+            f"; {ran}, {used['tile']} px tiles, {seen['n']} tile passes, {time.time() - t0:.0f} s"
+            + clean_note + grain_note
             + (f"; {int(nodata.sum())} no-data pixels (0.0) kept out of the stretch" if nodata is not None else ""))
     return S, stars, info
 

@@ -340,10 +340,14 @@ def wanted_sets() -> tuple:
     """The optional file sets this computer uses besides the PyTorch models. An entry of the download list may
     carry "set": such a file is downloaded, and counted as missing, only on a computer that wants its set.
     "onnx": the nets for ONNX Runtime with DirectML, a Windows computer without an NVIDIA card (ai5_onnx).
+    "onnx1024": Dark Star's second ONNX twins, for the 1024 px tiles it runs from 2.3.2 on; those computers
+    when the card has the memory for them (ai5_onnx.wide_wanted).
     Cheap: it imports neither torch nor onnxruntime."""
     try:
         from setiastro.saspro.cosmicclarity_engines import ai5_onnx
-        return (ai5_onnx.ONNX_SET,) if ai5_onnx.wanted() else ()
+        if not ai5_onnx.wanted():
+            return ()
+        return (ai5_onnx.ONNX_SET, ai5_onnx.ONNX_WIDE_SET) if ai5_onnx.wide_wanted() else (ai5_onnx.ONNX_SET,)
     except Exception:
         return ()
 
