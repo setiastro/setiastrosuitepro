@@ -14425,6 +14425,58 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – Kiondoa Vumbi na Donati</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Kiasi (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Otomatiki (hupimwa kutoka kwenye picha)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Ukubwa wa ukungu:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Upana wa ukungu (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – Sharpening ya Sayari</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Kwa stacks za Jua, Mwezi na sayari. Iendeshe kwenye picha iliyostack, kabla ya wavelets au sharpening nyingine yoyote. Picha haifanyiwi stretch.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Kiasi cha ukungu cha kuondoa. Otomatiki hukipima kutoka kwenye picha. Kiweke kwa mkono ikiwa Otomatiki inafanya kidogo mno au kupita kiasi: ukubwa mkubwa zaidi hunoa zaidi, lakini kamwe hauondoi ukungu zaidi ya ule ulio kwenye picha.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Kiasi cha matokeo kinachotumika: 1 = yote, 0.5 = katikati ya picha na matokeo.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Sharpening ya Sayari</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Sharpening ya Sayari (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Weka kwa mkono</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile), Kiondoa Vumbi na Donati, au Sharpening ya Sayari (zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Upana wa ukungu wa kuondoa, kwa pikseli (upana kamili katika nusu ya kilele wa nukta iliyofifishwa kama picha hii).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -49425,6 +49477,102 @@ RGGB / BGGR / GRBG / GBRG: lazimisha mpangilio huo, ili kila pixel ilinganishwe 
       <source>Dust and donut removal</source>
       <translation>Inaondoa vumbi na donati</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Inafanya sharpening ya sayari</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>inaandaa picha</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>inarekebisha maumbo ya nyota</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>inafanya sharpening ya nyota na maelezo</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>inaondoa kelele</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>inaunganisha vigae</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>inachanganya matokeo</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>inarejesha viwango vya picha</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>inakagua miale ya diffraction</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>inahifadhi rangi za nyota</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>inahifadhi mwanga wa nyota</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>inaondoa banding</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>inakagua maumbo ya nyota</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>inakuza picha</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>inajenga upya maelezo madogo</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>inaongeza chembechembe</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>inatafuta vumbi</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>inarekebisha picha</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>inapima ukungu</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>inafanya sharpening ya uso</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>inamalizia</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, mzunguko {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, sehemu {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -72341,6 +72489,50 @@ Hapana: picha huenda kwa StarNet kama ilivyo.</translation>
 • CosmicClarity Dark Star hutumia modeli za AI za SASpro zenyewe. Pia ni hali ya Cosmic Clarity.
 • StarXTerminator inahitaji programu ya rc-astro ya RC-Astro, na hufungua Zana za RC-Astro kwenye kichupo cha StarXTerminator.</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>inaondoa nyota, mzunguko wa luminance</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>inaandaa picha</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, chaneli {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>inalinganisha chembechembe za anga</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>inapakia modeli</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>inaondoa nyota, mzunguko wa rangi</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>inaunganisha vigae</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>inasafisha mabaki ya spikes</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>inamalizia</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>inaondoa nyota</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -88648,6 +88840,36 @@ Ikiwa imefungwa, kichwa kinaorodhesha yoyote inayotofautiana na chaguo-msingi.</
       <source>Dust mote removal</source>
       <translation>Kuondoa madoa ya vumbi</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Kila tile ya survey ambayo SASpro hupakua huhifadhiwa kwenye kompyuta hii. Lengo
+ulilowahi kupakua, kwa fremu yoyote, hujengwa kutoka kwa tiles hizi bila
+kupakua, hata nje ya mtandao.
+
+Kikomo ni GB 1; tiles zilizotumika zamani zaidi huondolewa kwanza.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Hufuta tiles za survey zilizohifadhiwa. Zitapakuliwa tena wakati ujao
+upakuaji utakapozihitaji.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Tiles za survey zilizohifadhiwa: MB {0} (tiles {1})</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Tiles za survey zilizohifadhiwa: bado hakuna</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -94539,6 +94761,26 @@ V1: Modeli asili ya marekebisho.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Chembe mpya ndogo kwa picha iliyokuzwa, zinazolingana na kelele ya picha yenyewe: 0 = hakuna, 1 = kiasi ambacho picha iliyopigwa kwa kipimo hiki ingekuwa nacho. Huongezwa, hazirejeshwi.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: hupimwa kutoka kwenye picha. px: upana wa ukungu uliowekwa hapa chini.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Kiasi (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Upana wa ukungu (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Ukubwa wa ukungu:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), dust (Kiondoa Vumbi na Donati) au planetary (Sharpening ya Sayari; zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.</translation>
     </message>
   </context>
   <context>

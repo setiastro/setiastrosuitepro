@@ -27461,3 +27461,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'Kila tile ya survey ambayo SASpro hupakua huhifadhiwa kwenye kompyuta hii. Lengo\nulilowahi kupakua, kwa fremu yoyote, hujengwa kutoka kwa tiles hizi bila\nkupakua, hata nje ya mtandao.\n\nKikomo ni GB 1; tiles zilizotumika zamani zaidi huondolewa kwanza.',
+        'Clear': 'Futa',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'Hufuta tiles za survey zilizohifadhiwa. Zitapakuliwa tena wakati ujao\nupakuaji utakapozihitaji.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Tiles za survey zilizohifadhiwa: MB {0} (tiles {1})',
+        'Saved survey tiles: none yet': 'Tiles za survey zilizohifadhiwa: bado hakuna',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Inafanya sharpening ya sayari',
+        'preparing the image': 'inaandaa picha',
+        'correcting star shapes': 'inarekebisha maumbo ya nyota',
+        'sharpening stars and detail': 'inafanya sharpening ya nyota na maelezo',
+        'removing noise': 'inaondoa kelele',
+        'joining the tiles': 'inaunganisha vigae',
+        'blending the result': 'inachanganya matokeo',
+        "restoring the image's levels": 'inarejesha viwango vya picha',
+        'checking diffraction spikes': 'inakagua miale ya diffraction',
+        'keeping star colors': 'inahifadhi rangi za nyota',
+        'keeping star light': 'inahifadhi mwanga wa nyota',
+        'removing banding': 'inaondoa banding',
+        'checking star shapes': 'inakagua maumbo ya nyota',
+        'enlarging the image': 'inakuza picha',
+        'rebuilding fine detail': 'inajenga upya maelezo madogo',
+        'adding grain': 'inaongeza chembechembe',
+        'looking for dust': 'inatafuta vumbi',
+        'correcting the image': 'inarekebisha picha',
+        'measuring the blur': 'inapima ukungu',
+        'sharpening the surface': 'inafanya sharpening ya uso',
+        'finishing': 'inamalizia',
+        '{0}, pass {1} of {2}': '{0}, mzunguko {1} kati ya {2}',
+        '{0}, part {1} of {2}': '{0}, sehemu {1} kati ya {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Kiasi (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'Otomatiki (hupimwa kutoka kwenye picha)',
+        'Blur size:': 'Ukubwa wa ukungu:',
+        'Blur width (px):': 'Upana wa ukungu (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – Sharpening ya Sayari',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'Kwa stacks za Jua, Mwezi na sayari. Iendeshe kwenye picha iliyostack, kabla ya wavelets au sharpening nyingine yoyote. Picha haifanyiwi stretch.',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'Kiasi cha ukungu cha kuondoa. Otomatiki hukipima kutoka kwenye picha. Kiweke kwa mkono ikiwa Otomatiki inafanya kidogo mno au kupita kiasi: ukubwa mkubwa zaidi hunoa zaidi, lakini kamwe hauondoi ukungu zaidi ya ule ulio kwenye picha.',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'Kiasi cha matokeo kinachotumika: 1 = yote, 0.5 = katikati ya picha na matokeo.',
+        'Planetary Sharpening': 'Sharpening ya Sayari',
+        'Planetary Sharpening (AI5)': 'Sharpening ya Sayari (AI5)',
+        'Set by hand': 'Weka kwa mkono',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'Sharpen, Denoise, Zote mbili (sharpen, kisha denoise), Super Resolution (kukuza mara 2 hadi 4), Dark Star (huondoa nyota; inapatikana pia kwenye Ondoa Nyota, kwa mipangilio ileile), Kiondoa Vumbi na Donati, au Sharpening ya Sayari (zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'Upana wa ukungu wa kuondoa, kwa pikseli (upana kamili katika nusu ya kilele wa nukta iliyofifishwa kama picha hii).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: hupimwa kutoka kwenye picha. px: upana wa ukungu uliowekwa hapa chini.',
+        'Amount (0-1):': 'Kiasi (0-1):',
+        'Blur Width (px):': 'Upana wa ukungu (px):',
+        'Blur Size:': 'Ukubwa wa ukungu:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (sharpen, kisha denoise), superres (Super Resolution: kukuza mara 2 hadi 4), dust (Kiondoa Vumbi na Donati) au planetary (Sharpening ya Sayari; zote mbili ni Cosmic Clarity 5 pekee). Mipangilio ya hali iliyochaguliwa pekee ndiyo inayoonyeshwa.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'inaondoa nyota, mzunguko wa luminance',
+        'preparing the image': 'inaandaa picha',
+        '{0}, channel {1} of {2}': '{0}, chaneli {1} kati ya {2}',
+        "matching the sky's grain": 'inalinganisha chembechembe za anga',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'inapakia modeli',
+        'removing stars, color pass': 'inaondoa nyota, mzunguko wa rangi',
+        'joining the tiles': 'inaunganisha vigae',
+        'cleaning up spike leftovers': 'inasafisha mabaki ya spikes',
+        'finishing': 'inamalizia',
+        'removing stars': 'inaondoa nyota',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

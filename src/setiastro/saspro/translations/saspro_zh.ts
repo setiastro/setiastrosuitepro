@@ -14461,6 +14461,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – 灰尘与甜甜圈去除</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>强度 (0–1)：{0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>自动（从图像测量）</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>模糊大小：</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>模糊宽度 (px)：</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – 行星锐化</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>用于太阳、月球和行星的叠加图像。请在叠加后的图像上运行，并在小波或任何其他锐化之前运行。图像不会被拉伸。</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>要去除多少模糊。“自动”会从图像中测量。如果“自动”去除得太少或太多，请手动设置：尺寸越大锐化越强，但去除的模糊永远不会超过图像本身的模糊。</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>使用多少结果：1 = 全部，0.5 = 图像与结果各占一半。</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>行星锐化</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>行星锐化 (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>手动设置</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）、Dark Star（移除星点；“移除星点”中也有，设置相同）、灰尘与甜甜圈去除，或行星锐化（后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>要去除的模糊宽度，单位为像素（与本图像同样模糊的一个点的半高全宽）。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -49391,6 +49443,102 @@ RGGB / BGGR / GRBG / GBRG：强制使用该模式，使每个像素与同色的�
       <source>Dust and donut removal</source>
       <translation>灰尘与甜甜圈去除</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>行星锐化</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>正在准备图像</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>正在校正星点形状</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>正在锐化星点和细节</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>正在去除噪声</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>正在拼接分块</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>正在混合结果</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>正在恢复图像的色阶</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>正在检查衍射芒</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>正在保留星点颜色</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>正在保留星光</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>正在去除条带</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>正在检查星点形状</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>正在放大图像</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>正在重建细微细节</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>正在添加颗粒</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>正在查找灰尘</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>正在校正图像</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>正在测量模糊</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>正在锐化表面</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>正在完成</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 遍</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 部分</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}：{1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -72191,6 +72339,50 @@ No: the image goes to StarNet as it is.</source>
 • CosmicClarity Dark Star 使用 SASpro 自带的 AI 模型，它也是 Cosmic Clarity 的一个模式。
 • StarXTerminator 需要 RC-Astro 的 rc-astro 程序，并会在 StarXTerminator 标签页上打开 RC-Astro 工具。</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>正在移除星点，亮度处理</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>正在准备图像</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}，第 {1}/{2} 个通道</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>正在匹配天空的颗粒</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}：{1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>正在加载模型</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>正在移除星点，颜色处理</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>正在拼接分块</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>正在清理衍射芒残留</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>正在完成</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>正在移除星点</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -88421,6 +88613,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>去除灰尘斑</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro 下载的每个巡天图块都会保存在这台计算机上。
+以后再处理已获取过的目标时，无论构图如何，都会直接用这些
+图块生成参考，无需下载，离线也可以。
+
+上限 1 GB；最久未使用的图块会最先删除。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>删除已保存的巡天图块。下次获取需要它们时
+会重新下载。</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>已保存的巡天图块：{0} MB（{1} 个图块）</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>已保存的巡天图块：暂无</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -94284,6 +94506,26 @@ V1：原始校正模型。</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>为放大后的图像添加与图像自身噪声相匹配的新细颗粒：0 = 不添加，1 = 与以此比例拍摄的图像所具有的颗粒一样多。颗粒是添加的，而非恢复的。</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto：从图像测量。px：使用下方设置的模糊宽度。</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>强度 (0-1)：</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>模糊宽度 (px)：</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>模糊大小：</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍）、dust（灰尘与甜甜圈去除）或 planetary（行星锐化；后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。</translation>
     </message>
   </context>
   <context>

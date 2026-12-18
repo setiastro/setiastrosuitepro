@@ -15049,6 +15049,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – видалення пилу та бубликів</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Сила (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Авто (вимірюється за зображенням)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Розмір розмиття:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Ширина розмиття (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – різкість для планет</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Для стеків Сонця, Місяця та планет. Застосовуйте до складеного зображення, до вейвлетів чи будь-якого іншого підвищення різкості. Зображення не розтягується.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Скільки розмиття прибрати. «Авто» вимірює його за зображенням. Задайте вручну, якщо «Авто» робить замало або забагато: більший розмір дає більше різкості, але ніколи не прибирає більше розмиття, ніж є в зображенні.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Яка частка результату використовується: 1 = весь, 0.5 = посередині між зображенням і результатом.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Різкість для планет</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Різкість для планет (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Вручну</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>«Різкість», «Шумозаглушення», «Обидва» (спершу різкість, потім шумозаглушення), «Супер-роздільність (SR)» (збільшення від 2x до 4x), Dark Star (видаляє зірки; також є у «Видалити зірки», з тими самими налаштуваннями), «Видалення пилу та бубликів» або «Різкість для планет» (обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Ширина розмиття, яке треба прибрати, у пікселях (повна ширина на половині висоти точки, розмитої так само, як це зображення).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -50157,6 +50209,102 @@ RGGB / BGGR / GRBG / GBRG: примусово цей шаблон, щоб кож
       <source>Dust and donut removal</source>
       <translation>Видалення пилу та бубликів</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Різкість планет</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>підготовка зображення</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>виправлення форми зірок</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>підвищення різкості зірок і деталей</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>видалення шуму</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>зшивання плиток</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>змішування результату</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>відновлення рівнів зображення</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>перевірка дифракційних променів</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>збереження кольору зірок</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>збереження світла зірок</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>видалення смуг</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>перевірка форми зірок</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>збільшення зображення</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>відновлення дрібних деталей</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>додавання зерна</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>пошук пилу</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>виправлення зображення</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>вимірювання розмиття</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>підвищення різкості поверхні</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>завершення</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, прохід {1} з {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, частина {1} з {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -73073,6 +73221,50 @@ No: the image goes to StarNet as it is.</source>
 • CosmicClarity Dark Star використовує власні AI-моделі SASpro. Це також режим Cosmic Clarity.
 • StarXTerminator потребує програми rc-astro від RC-Astro і відкриває «Інструменти RC-Astro» на вкладці StarXTerminator.</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>видалення зірок, прохід яскравості</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>підготовка зображення</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, канал {1} з {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>підбір зерна неба</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>завантаження моделей</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>видалення зірок, кольоровий прохід</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>зшивання плиток</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>очищення залишків променів</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>завершення</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>видалення зірок</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -89415,6 +89607,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>Видалення пилинок</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Кожна плитка огляду, яку завантажує SASpro, зберігається на цьому комп'ютері.
+Ціль, яку ви вже завантажували, потім збирається з цих плиток за будь-якого
+кадрування, без завантаження і навіть без мережі.
+
+Не більше 1 ГБ; першими видаляються плитки, які найдовше не використовувалися.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Видаляє збережені плитки оглядів. Їх буде завантажено знову, коли
+вони знадобляться під час наступного завантаження.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Збережені плитки оглядів: {0} МБ (плиток: {1})</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Збережені плитки оглядів: поки немає</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -95306,6 +95528,26 @@ V1: оригінальна модель корекції.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Нове дрібне зерно для збільшеного зображення, узгоджене з власним шумом зображення: 0 = немає, 1 = стільки, скільки мало б зображення, зняте в цьому масштабі. Зерно додається, а не відновлюється.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: вимірюється за зображенням. px: ширина розмиття, задана нижче.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Сила (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Ширина розмиття (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Розмір розмиття:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (спершу різкість, потім шумозаглушення), superres (супер-роздільність: збільшення від 2x до 4x), dust (видалення пилу та бубликів) або planetary (різкість для планет; обидва лише Cosmic Clarity 5). Показуються лише налаштування вибраного режиму.</translation>
     </message>
   </context>
   <context>

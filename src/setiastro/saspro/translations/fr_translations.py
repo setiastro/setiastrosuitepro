@@ -27664,3 +27664,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'Chaque tuile de relevé que SASpro télécharge est conservée sur cet ordinateur.\nUne cible déjà récupérée, quel que soit le cadrage, est ensuite construite à partir\nde ces tuiles sans téléchargement, même hors ligne.\n\nLimité à 1 Go; les tuiles utilisées le moins récemment sont supprimées en premier.',
+        'Clear': 'Vider',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': "Supprime les tuiles de relevé enregistrées. Elles seront téléchargées à nouveau\nla prochaine fois qu'une récupération en aura besoin.",
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Tuiles de relevé enregistrées: {0} Mo ({1} tuiles)',
+        'Saved survey tiles: none yet': "Tuiles de relevé enregistrées: aucune pour l'instant",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Accentuation planétaire',
+        'preparing the image': "préparation de l'image",
+        'correcting star shapes': 'correction de la forme des étoiles',
+        'sharpening stars and detail': 'accentuation des étoiles et des détails',
+        'removing noise': 'suppression du bruit',
+        'joining the tiles': 'assemblage des tuiles',
+        'blending the result': 'mélange du résultat',
+        "restoring the image's levels": "restauration des niveaux de l'image",
+        'checking diffraction spikes': 'vérification des aigrettes de diffraction',
+        'keeping star colors': 'préservation des couleurs des étoiles',
+        'keeping star light': 'préservation de la lumière des étoiles',
+        'removing banding': 'suppression du banding',
+        'checking star shapes': 'vérification de la forme des étoiles',
+        'enlarging the image': "agrandissement de l'image",
+        'rebuilding fine detail': 'reconstruction des détails fins',
+        'adding grain': 'ajout de grain',
+        'looking for dust': 'recherche des poussières',
+        'correcting the image': "correction de l'image",
+        'measuring the blur': 'mesure du flou',
+        'sharpening the surface': 'accentuation de la surface',
+        'finishing': 'finalisation',
+        '{0}, pass {1} of {2}': '{0}, passe {1} sur {2}',
+        '{0}, part {1} of {2}': '{0}, partie {1} sur {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Quantité (0–1): {0:.2f}',
+        'Auto (measured from the image)': "Auto (mesuré sur l'image)",
+        'Blur size:': 'Taille du flou:',
+        'Blur width (px):': 'Largeur du flou (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – Netteté planétaire',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': "Pour les empilements du Soleil, de la Lune et des planètes. Appliquez-le à l'image empilée, avant les ondelettes ou toute autre accentuation. L'image n'est pas étirée.",
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': "Quantité de flou à supprimer. Auto la mesure sur l'image. Réglez-la à la main si Auto en fait trop peu ou trop: une taille plus grande accentue davantage, mais ne supprime jamais plus de flou que l'image n'en contient.",
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': "Part du résultat utilisée: 1 = la totalité, 0.5 = à mi-chemin entre l'image et le résultat.",
+        'Planetary Sharpening': 'Netteté planétaire',
+        'Planetary Sharpening (AI5)': 'Netteté planétaire (AI5)',
+        'Set by hand': 'Réglé à la main',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': '« Netteté », « Débruitage », « Les deux » (accentuation puis débruitage), « Super Résolution » (agrandissement 2x à 4x), « Dark Star » (supprime les étoiles; aussi dans « Supprimer les étoiles », avec les mêmes réglages), « Suppression des poussières et des donuts » ou « Netteté planétaire » (ces deux-là Cosmic Clarity 5 uniquement). Seuls les réglages du mode choisi sont affichés.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': "Largeur du flou à supprimer, en pixels (la largeur à mi-hauteur d'un point flouté comme l'est cette image).",
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': "auto: mesuré sur l'image. px: la largeur du flou réglée ci-dessous.",
+        'Amount (0-1):': 'Quantité (0-1):',
+        'Blur Width (px):': 'Largeur du flou (px):',
+        'Blur Size:': 'Taille du flou:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (accentuation puis débruitage), superres (super-résolution: agrandissement 2x à 4x), dust (Suppression des poussières et des donuts) ou planetary (Netteté planétaire; ces deux-là Cosmic Clarity 5 uniquement). Seuls les réglages du mode choisi sont affichés.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'suppression des étoiles, passe de luminance',
+        'preparing the image': "préparation de l'image",
+        '{0}, channel {1} of {2}': '{0}, canal {1} sur {2}',
+        "matching the sky's grain": 'adaptation au grain du ciel',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'chargement des modèles',
+        'removing stars, color pass': 'suppression des étoiles, passe couleur',
+        'joining the tiles': 'assemblage des tuiles',
+        'cleaning up spike leftovers': "nettoyage des restes d'aigrettes",
+        'finishing': 'finalisation',
+        'removing stars': 'suppression des étoiles',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

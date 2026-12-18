@@ -14385,6 +14385,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – مزيل الغبار والحلقات</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>المقدار (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>تلقائي (يُقاس من الصورة)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>حجم الضبابية:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>عرض الضبابية (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – توضيح الكواكب</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>لصور الشمس والقمر والكواكب المكدّسة. شغّله على الصورة المكدّسة، قبل المويجات أو أي توضيح آخر. لا تُمدَّد الصورة.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>مقدار الضبابية المراد إزالتها. يقيسها الوضع التلقائي من الصورة. اضبطها يدويًا إذا أزال الوضع التلقائي أقل أو أكثر من اللازم: الحجم الأكبر يوضّح أكثر، لكنه لا يزيل أبدًا ضبابية أكثر مما في الصورة.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>مقدار ما يُستخدم من النتيجة: 1 = كلها، 0.5 = في منتصف المسافة بين الصورة والنتيجة.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>توضيح الكواكب</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>توضيح الكواكب (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>يدوي</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها)، أو مزيل الغبار والحلقات، أو توضيح الكواكب (كلاهما في Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>عرض الضبابية المراد إزالتها بالبكسل (العرض الكامل عند نصف الارتفاع لنقطة ضبابية بقدر ضبابية هذه الصورة).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -50293,6 +50345,102 @@ RGGB / BGGR / GRBG / GBRG: فرض ذلك النمط، ليُقارن كل بكس
       <source>Dust and donut removal</source>
       <translation>إزالة الغبار والحلقات</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>توضيح الكواكب</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>تجهيز الصورة</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>تصحيح أشكال النجوم</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>توضيح النجوم والتفاصيل</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>إزالة الضوضاء</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>ضم البلاطات</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>مزج النتيجة</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>استعادة مستويات الصورة</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>فحص أشعة الحيود</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>الحفاظ على ألوان النجوم</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>الحفاظ على ضوء النجوم</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>إزالة الأشرطة</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>فحص أشكال النجوم</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>تكبير الصورة</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>إعادة بناء التفاصيل الدقيقة</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>إضافة الحبيبات</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>البحث عن الغبار</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>تصحيح الصورة</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>قياس الضبابية</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>توضيح السطح</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>الإنهاء</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}، المرور {1} من {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}، الجزء {1} من {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -73061,6 +73209,50 @@ No: the image goes to StarNet as it is.</source>
 • يستخدم CosmicClarity Dark Star نماذج الذكاء الاصطناعي الخاصة بـ SASpro، وهو أيضًا وضع من أوضاع Cosmic Clarity.
 • يحتاج StarXTerminator إلى برنامج rc-astro من RC-Astro، ويفتح أدوات RC-Astro على تبويب StarXTerminator.</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>إزالة النجوم، مرور السطوع</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>تجهيز الصورة</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}، القناة {1} من {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>مطابقة حبيبات السماء</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>تحميل النماذج</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>إزالة النجوم، مرور الألوان</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>ضم البلاطات</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>تنظيف بقايا الأشعة</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>الإنهاء</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>إزالة النجوم</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -89270,6 +89462,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>إزالة بقع الغبار</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>يُحفظ على هذا الحاسوب كل مربع مسح يُنزّله SASpro. وبعدها يُبنى أي هدف
+سبق أن جلبته، بأي تأطير، من هذه المربعات دون تنزيل،
+حتى دون اتصال.
+
+الحد الأقصى 1 GB؛ وتُحذف المربعات الأقدم استخدامًا أولًا.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>إفراغ</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>يحذف مربعات المسح المحفوظة. وستُنزَّل من جديد في المرة
+القادمة التي يحتاجها فيها الجلب.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>مربعات المسح المحفوظة: {0} MB ({1} مربعًا)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>مربعات المسح المحفوظة: لا شيء بعد</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -95133,6 +95355,26 @@ V1: نموذج التصحيح الأصلي.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>حبيبات دقيقة جديدة للصورة المكبّرة، مطابقة لضوضاء الصورة نفسها: 0 = لا شيء، 1 = بقدر ما تحتويه صورة مُلتقطة بهذا المقياس. وهي مضافة، وليست مستعادة.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: يُقاس من الصورة. px: عرض الضبابية المضبوط أدناه.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>المقدار (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>عرض الضبابية (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>حجم الضبابية:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen (توضيح)، أو denoise (إزالة الضوضاء)، أو both (توضيح ثم إزالة الضوضاء)، أو superres (دقة فائقة: تكبير من 2x إلى 4x)، أو dust (مزيل الغبار والحلقات)، أو planetary (توضيح الكواكب؛ كلاهما في Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.</translation>
     </message>
   </context>
   <context>

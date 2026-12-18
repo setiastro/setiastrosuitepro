@@ -27409,3 +27409,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'SASpro 下载的每个巡天图块都会保存在这台计算机上。\n以后再处理已获取过的目标时，无论构图如何，都会直接用这些\n图块生成参考，无需下载，离线也可以。\n\n上限 1 GB；最久未使用的图块会最先删除。',
+        'Clear': '清除',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': '删除已保存的巡天图块。下次获取需要它们时\n会重新下载。',
+        'Saved survey tiles: {0} MB ({1} tiles)': '已保存的巡天图块：{0} MB（{1} 个图块）',
+        'Saved survey tiles: none yet': '已保存的巡天图块：暂无',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': '行星锐化',
+        'preparing the image': '正在准备图像',
+        'correcting star shapes': '正在校正星点形状',
+        'sharpening stars and detail': '正在锐化星点和细节',
+        'removing noise': '正在去除噪声',
+        'joining the tiles': '正在拼接分块',
+        'blending the result': '正在混合结果',
+        "restoring the image's levels": '正在恢复图像的色阶',
+        'checking diffraction spikes': '正在检查衍射芒',
+        'keeping star colors': '正在保留星点颜色',
+        'keeping star light': '正在保留星光',
+        'removing banding': '正在去除条带',
+        'checking star shapes': '正在检查星点形状',
+        'enlarging the image': '正在放大图像',
+        'rebuilding fine detail': '正在重建细微细节',
+        'adding grain': '正在添加颗粒',
+        'looking for dust': '正在查找灰尘',
+        'correcting the image': '正在校正图像',
+        'measuring the blur': '正在测量模糊',
+        'sharpening the surface': '正在锐化表面',
+        'finishing': '正在完成',
+        '{0}, pass {1} of {2}': '{0}，第 {1}/{2} 遍',
+        '{0}, part {1} of {2}': '{0}，第 {1}/{2} 部分',
+        '{0}: {1}…': '{0}：{1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': '强度 (0–1)：{0:.2f}',
+        'Auto (measured from the image)': '自动（从图像测量）',
+        'Blur size:': '模糊大小：',
+        'Blur width (px):': '模糊宽度 (px)：',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – 行星锐化',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': '用于太阳、月球和行星的叠加图像。请在叠加后的图像上运行，并在小波或任何其他锐化之前运行。图像不会被拉伸。',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': '要去除多少模糊。“自动”会从图像中测量。如果“自动”去除得太少或太多，请手动设置：尺寸越大锐化越强，但去除的模糊永远不会超过图像本身的模糊。',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': '使用多少结果：1 = 全部，0.5 = 图像与结果各占一半。',
+        'Planetary Sharpening': '行星锐化',
+        'Planetary Sharpening (AI5)': '行星锐化 (AI5)',
+        'Set by hand': '手动设置',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': '锐化、降噪、两者（先锐化后降噪）、超分辨率（放大 2 到 4 倍）、Dark Star（移除星点；“移除星点”中也有，设置相同）、灰尘与甜甜圈去除，或行星锐化（后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': '要去除的模糊宽度，单位为像素（与本图像同样模糊的一个点的半高全宽）。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto：从图像测量。px：使用下方设置的模糊宽度。',
+        'Amount (0-1):': '强度 (0-1)：',
+        'Blur Width (px):': '模糊宽度 (px)：',
+        'Blur Size:': '模糊大小：',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen（锐化）、denoise（降噪）、both（先锐化后降噪）、superres（超分辨率：放大 2 到 4 倍）、dust（灰尘与甜甜圈去除）或 planetary（行星锐化；后两者仅限 Cosmic Clarity 5）。仅显示所选模式的设置。',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': '正在移除星点，亮度处理',
+        'preparing the image': '正在准备图像',
+        '{0}, channel {1} of {2}': '{0}，第 {1}/{2} 个通道',
+        "matching the sky's grain": '正在匹配天空的颗粒',
+        '{0}: {1}…': '{0}：{1}…',
+        'loading the models': '正在加载模型',
+        'removing stars, color pass': '正在移除星点，颜色处理',
+        'joining the tiles': '正在拼接分块',
+        'cleaning up spike leftovers': '正在清理衍射芒残留',
+        'finishing': '正在完成',
+        'removing stars': '正在移除星点',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

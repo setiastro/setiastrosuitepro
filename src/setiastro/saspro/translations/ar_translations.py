@@ -27658,3 +27658,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'يُحفظ على هذا الحاسوب كل مربع مسح يُنزّله SASpro. وبعدها يُبنى أي هدف\nسبق أن جلبته، بأي تأطير، من هذه المربعات دون تنزيل،\nحتى دون اتصال.\n\nالحد الأقصى 1 GB؛ وتُحذف المربعات الأقدم استخدامًا أولًا.',
+        'Clear': 'إفراغ',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'يحذف مربعات المسح المحفوظة. وستُنزَّل من جديد في المرة\nالقادمة التي يحتاجها فيها الجلب.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'مربعات المسح المحفوظة: {0} MB ({1} مربعًا)',
+        'Saved survey tiles: none yet': 'مربعات المسح المحفوظة: لا شيء بعد',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'توضيح الكواكب',
+        'preparing the image': 'تجهيز الصورة',
+        'correcting star shapes': 'تصحيح أشكال النجوم',
+        'sharpening stars and detail': 'توضيح النجوم والتفاصيل',
+        'removing noise': 'إزالة الضوضاء',
+        'joining the tiles': 'ضم البلاطات',
+        'blending the result': 'مزج النتيجة',
+        "restoring the image's levels": 'استعادة مستويات الصورة',
+        'checking diffraction spikes': 'فحص أشعة الحيود',
+        'keeping star colors': 'الحفاظ على ألوان النجوم',
+        'keeping star light': 'الحفاظ على ضوء النجوم',
+        'removing banding': 'إزالة الأشرطة',
+        'checking star shapes': 'فحص أشكال النجوم',
+        'enlarging the image': 'تكبير الصورة',
+        'rebuilding fine detail': 'إعادة بناء التفاصيل الدقيقة',
+        'adding grain': 'إضافة الحبيبات',
+        'looking for dust': 'البحث عن الغبار',
+        'correcting the image': 'تصحيح الصورة',
+        'measuring the blur': 'قياس الضبابية',
+        'sharpening the surface': 'توضيح السطح',
+        'finishing': 'الإنهاء',
+        '{0}, pass {1} of {2}': '{0}، المرور {1} من {2}',
+        '{0}, part {1} of {2}': '{0}، الجزء {1} من {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'المقدار (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'تلقائي (يُقاس من الصورة)',
+        'Blur size:': 'حجم الضبابية:',
+        'Blur width (px):': 'عرض الضبابية (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – توضيح الكواكب',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'لصور الشمس والقمر والكواكب المكدّسة. شغّله على الصورة المكدّسة، قبل المويجات أو أي توضيح آخر. لا تُمدَّد الصورة.',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'مقدار الضبابية المراد إزالتها. يقيسها الوضع التلقائي من الصورة. اضبطها يدويًا إذا أزال الوضع التلقائي أقل أو أكثر من اللازم: الحجم الأكبر يوضّح أكثر، لكنه لا يزيل أبدًا ضبابية أكثر مما في الصورة.',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'مقدار ما يُستخدم من النتيجة: 1 = كلها، 0.5 = في منتصف المسافة بين الصورة والنتيجة.',
+        'Planetary Sharpening': 'توضيح الكواكب',
+        'Planetary Sharpening (AI5)': 'توضيح الكواكب (AI5)',
+        'Set by hand': 'يدوي',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'توضيح، أو إزالة الضوضاء، أو كلاهما (توضيح ثم إزالة الضوضاء)، أو دقة فائقة (تكبير من 2x إلى 4x)، أو Dark Star (إزالة النجوم؛ متاح أيضًا في «إزالة النجوم» بالإعدادات نفسها)، أو مزيل الغبار والحلقات، أو توضيح الكواكب (كلاهما في Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'عرض الضبابية المراد إزالتها بالبكسل (العرض الكامل عند نصف الارتفاع لنقطة ضبابية بقدر ضبابية هذه الصورة).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: يُقاس من الصورة. px: عرض الضبابية المضبوط أدناه.',
+        'Amount (0-1):': 'المقدار (0-1):',
+        'Blur Width (px):': 'عرض الضبابية (px):',
+        'Blur Size:': 'حجم الضبابية:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen (توضيح)، أو denoise (إزالة الضوضاء)، أو both (توضيح ثم إزالة الضوضاء)، أو superres (دقة فائقة: تكبير من 2x إلى 4x)، أو dust (مزيل الغبار والحلقات)، أو planetary (توضيح الكواكب؛ كلاهما في Cosmic Clarity 5 فقط). تُعرض إعدادات الوضع المختار فقط.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'إزالة النجوم، مرور السطوع',
+        'preparing the image': 'تجهيز الصورة',
+        '{0}, channel {1} of {2}': '{0}، القناة {1} من {2}',
+        "matching the sky's grain": 'مطابقة حبيبات السماء',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'تحميل النماذج',
+        'removing stars, color pass': 'إزالة النجوم، مرور الألوان',
+        'joining the tiles': 'ضم البلاطات',
+        'cleaning up spike leftovers': 'تنظيف بقايا الأشعة',
+        'finishing': 'الإنهاء',
+        'removing stars': 'إزالة النجوم',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -14281,6 +14281,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – ダスト・ドーナツ除去</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>量 (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>自動 (画像から測定)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>ぼけのサイズ:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>ぼけの幅 (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – 惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>太陽、月、惑星のスタック用です。スタック済みの画像に、ウェーブレットやその他のシャープ化の前に実行してください。画像はストレッチされません。</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>取り除くぼけの量。自動では画像から測定します。自動の効果が弱すぎる、または強すぎる場合は手動で設定してください: サイズを大きくするとよりシャープになりますが、画像にあるぼけ以上を取り除くことはありません。</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>結果をどれだけ使うか: 1 = すべて、0.5 = 画像と結果の中間。</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>惑星シャープ化 (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>手動で設定</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、ダスト・ドーナツ除去、または惑星シャープ化 (この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -49206,6 +49258,102 @@ RGGB / BGGR / GRBG / GBRG: そのパターンを強制し、各ピクセルを�
       <source>Dust and donut removal</source>
       <translation>ダスト・ドーナツ除去</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>惑星シャープ化</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>画像を準備中</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>星の形を補正中</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>星と細部をシャープ化中</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>ノイズを除去中</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>タイルを結合中</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>結果をブレンド中</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>画像のレベルを復元中</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>回折スパイクを確認中</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>星の色を保持中</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>星の光を保持中</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>バンディングを除去中</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>星の形を確認中</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>画像を拡大中</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>細部を再構築中</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>粒状感を追加中</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>ダストを検出中</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>画像を補正中</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>ぼけを測定中</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>表面をシャープ化中</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>仕上げ中</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0} (パス {1}/{2})</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0} (パート {1}/{2})</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -72006,6 +72154,50 @@ No: the image goes to StarNet as it is.</source>
 • CosmicClarity Dark Star は SASpro 独自の AI モデルを使用します。Cosmic Clarity のモードとしても使えます。
 • StarXTerminator には RC-Astro の rc-astro プログラムが必要です。RC-Astro ツールを StarXTerminator タブで開きます。</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>星を除去中 (輝度パス)</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>画像を準備中</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0} (チャンネル {1}/{2})</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>空の粒状感を調整中</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>モデルを読み込み中</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>星を除去中 (カラーパス)</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>タイルを結合中</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>スパイクの残りを除去中</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>仕上げ中</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>星を除去中</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -88235,6 +88427,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>ゴミの影の除去</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro がダウンロードしたサーベイのタイルはすべてこのコンピューターに保存されます。
+一度取得したターゲットは、どの構図でも、これらのタイルから
+ダウンロードなしで、オフラインでも作成されます。
+
+上限は 1 GB で、最も長く使われていないタイルから削除されます。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>保存したサーベイのタイルを削除します。次に取得で必要になったときに
+再度ダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>保存したサーベイのタイル: {0} MB ({1} 枚)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>保存したサーベイのタイル: まだありません</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -94098,6 +94320,26 @@ V1: 元の補正モデル。</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>拡大した画像に加える、画像自体のノイズに合わせた新しい細かい粒状ノイズ: 0 = なし、1 = このスケールで撮影した画像と同程度。加えられるもので、復元されるものではありません。</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: 画像から測定。px: 下で設定したぼけの幅。</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>量 (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>ぼけの幅 (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>ぼけのサイズ:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen、denoise、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、dust (ダスト・ドーナツ除去)、または planetary (惑星シャープ化。この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。</translation>
     </message>
   </context>
   <context>

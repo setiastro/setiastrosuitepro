@@ -28233,3 +28233,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'Ogni tile di survey scaricato da SASpro viene conservato su questo computer.\nUn target già scaricato, con qualsiasi inquadratura, viene poi costruito da\nquesti tile senza download, anche offline.\n\nLimite di 1 GB; i tile usati meno di recente vengono rimossi per primi.',
+        'Clear': 'Svuota',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'Elimina i tile di survey salvati. Verranno scaricati di nuovo la prossima\nvolta che un download ne avrà bisogno.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Tile di survey salvati: {0} MB ({1} tile)',
+        'Saved survey tiles: none yet': 'Tile di survey salvati: ancora nessuno',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Nitidezza planetaria',
+        'preparing the image': "preparazione dell'immagine",
+        'correcting star shapes': 'correzione della forma delle stelle',
+        'sharpening stars and detail': 'nitidezza di stelle e dettagli',
+        'removing noise': 'rimozione del rumore',
+        'joining the tiles': 'unione dei tile',
+        'blending the result': 'fusione del risultato',
+        "restoring the image's levels": "ripristino dei livelli dell'immagine",
+        'checking diffraction spikes': 'controllo degli spike di diffrazione',
+        'keeping star colors': 'conservazione dei colori delle stelle',
+        'keeping star light': 'conservazione della luce delle stelle',
+        'removing banding': 'rimozione del banding',
+        'checking star shapes': 'controllo della forma delle stelle',
+        'enlarging the image': "ingrandimento dell'immagine",
+        'rebuilding fine detail': 'ricostruzione dei dettagli fini',
+        'adding grain': 'aggiunta della grana',
+        'looking for dust': 'ricerca della polvere',
+        'correcting the image': "correzione dell'immagine",
+        'measuring the blur': 'misura della sfocatura',
+        'sharpening the surface': 'nitidezza della superficie',
+        'finishing': 'completamento',
+        '{0}, pass {1} of {2}': '{0}, passaggio {1} di {2}',
+        '{0}, part {1} of {2}': '{0}, parte {1} di {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Quantità (0–1): {0:.2f}',
+        'Auto (measured from the image)': "Auto (misurata dall'immagine)",
+        'Blur size:': 'Dimensione della sfocatura:',
+        'Blur width (px):': 'Larghezza della sfocatura (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – Nitidezza planetaria',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': "Per stack del Sole, della Luna e dei pianeti. Usalo sull'immagine integrata, prima delle wavelet o di qualsiasi altra nitidezza. All'immagine non viene applicato alcuno stretch.",
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': "Quanta sfocatura rimuovere. Auto la misura dall'immagine. Impostala a mano se Auto fa troppo poco o troppo: una dimensione maggiore aumenta la nitidezza, ma non rimuove mai più sfocatura di quanta ne abbia l'immagine.",
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': "Quanta parte del risultato viene usata: 1 = tutto, 0.5 = a metà tra l'immagine e il risultato.",
+        'Planetary Sharpening': 'Nitidezza planetaria',
+        'Planetary Sharpening (AI5)': 'Nitidezza planetaria (AI5)',
+        'Set by hand': 'Manuale',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': "Nitidezza, Riduci rumore, Entrambi (nitidezza, poi riduzione rumore), Super Risoluzione (ingrandimento da 2x a 4x), Dark Star (rimuove le stelle; c'è anche in Rimuovi stelle, con le stesse impostazioni), Rimozione polvere e ciambelle o Nitidezza planetaria (entrambe solo Cosmic Clarity 5). Vengono mostrate solo le impostazioni della modalità scelta.",
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'La larghezza della sfocatura da rimuovere, in pixel (la larghezza a metà altezza di un punto sfocato quanto questa immagine).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': "auto: misurata dall'immagine. px: la larghezza della sfocatura impostata sotto.",
+        'Amount (0-1):': 'Quantità (0-1):',
+        'Blur Width (px):': 'Larghezza della sfocatura (px):',
+        'Blur Size:': 'Dimensione della sfocatura:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (nitidezza, poi riduzione rumore), superres (Super Risoluzione: ingrandimento da 2x a 4x), dust (Rimozione polvere e ciambelle) o planetary (Nitidezza planetaria; entrambe solo Cosmic Clarity 5). Vengono mostrate solo le impostazioni della modalità scelta.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'rimozione delle stelle, passaggio di luminanza',
+        'preparing the image': "preparazione dell'immagine",
+        '{0}, channel {1} of {2}': '{0}, canale {1} di {2}',
+        "matching the sky's grain": 'adattamento alla grana del cielo',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'caricamento dei modelli',
+        'removing stars, color pass': 'rimozione delle stelle, passaggio colore',
+        'joining the tiles': 'unione dei tile',
+        'cleaning up spike leftovers': 'pulizia dei residui degli spike',
+        'finishing': 'completamento',
+        'removing stars': 'rimozione delle stelle',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

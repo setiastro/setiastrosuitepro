@@ -27172,3 +27172,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'Каждый тайл обзора, который загружает SASpro, сохраняется на этом компьютере.\nЦель, которую вы уже загружали, затем собирается из этих тайлов при любом\nкадрировании, без загрузки и даже без сети.\n\nНе более 1 ГБ; первыми удаляются тайлы, которые дольше всего не использовались.',
+        'Clear': 'Очистить',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'Удаляет сохранённые тайлы обзоров. Они будут загружены снова, когда\nпонадобятся при следующей загрузке.',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'Сохранённые тайлы обзоров: {0} МБ (тайлов: {1})',
+        'Saved survey tiles: none yet': 'Сохранённые тайлы обзоров: пока нет',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'Повышение резкости планет',
+        'preparing the image': 'подготовка изображения',
+        'correcting star shapes': 'исправление формы звезд',
+        'sharpening stars and detail': 'повышение резкости звезд и деталей',
+        'removing noise': 'удаление шума',
+        'joining the tiles': 'сшивка тайлов',
+        'blending the result': 'смешивание результата',
+        "restoring the image's levels": 'восстановление уровней изображения',
+        'checking diffraction spikes': 'проверка дифракционных лучей',
+        'keeping star colors': 'сохранение цвета звезд',
+        'keeping star light': 'сохранение света звезд',
+        'removing banding': 'удаление полос',
+        'checking star shapes': 'проверка формы звезд',
+        'enlarging the image': 'увеличение изображения',
+        'rebuilding fine detail': 'восстановление мелких деталей',
+        'adding grain': 'добавление зерна',
+        'looking for dust': 'поиск пыли',
+        'correcting the image': 'исправление изображения',
+        'measuring the blur': 'измерение размытия',
+        'sharpening the surface': 'повышение резкости поверхности',
+        'finishing': 'завершение',
+        '{0}, pass {1} of {2}': '{0}, проход {1} из {2}',
+        '{0}, part {1} of {2}': '{0}, часть {1} из {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'Сила (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'Авто (измеряется по изображению)',
+        'Blur size:': 'Размер размытия:',
+        'Blur width (px):': 'Ширина размытия (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – резкость для планет',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'Для стеков Солнца, Луны и планет. Применяйте к сложенному изображению до вейвлетов и любого другого повышения резкости. Изображение не растягивается.',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'Сколько размытия убрать. «Авто» измеряет его по изображению. Задайте вручную, если «Авто» делает слишком мало или слишком много: больший размер дает больше резкости, но никогда не убирает больше размытия, чем есть в изображении.',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'Какая доля результата используется: 1 = весь, 0.5 = посередине между изображением и результатом.',
+        'Planetary Sharpening': 'Резкость для планет',
+        'Planetary Sharpening (AI5)': 'Резкость для планет (AI5)',
+        'Set by hand': 'Вручную',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': '«Резкость», «Шумоподавление», «Оба» (резкость, затем шумоподавление), «Сверхразрешение» (увеличение в 2–4 раза), Dark Star (удаление звезд; есть также в «Удалить звезды», с теми же настройками), «Удаление пыли и бубликов» или «Резкость для планет» (оба только Cosmic Clarity 5). Показываются только настройки выбранного режима.',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'Ширина убираемого размытия в пикселях (полная ширина на половине высоты точки, размытой так же, как это изображение).',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: измеряется по изображению. px: ширина размытия, заданная ниже.',
+        'Amount (0-1):': 'Сила (0-1):',
+        'Blur Width (px):': 'Ширина размытия (px):',
+        'Blur Size:': 'Размер размытия:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen (резкость), denoise (шумоподавление), both (резкость, затем шумоподавление), superres (Super Resolution: увеличение в 2–4 раза), dust (удаление пыли и бубликов) или planetary (резкость для планет; оба только Cosmic Clarity 5). Показываются только настройки выбранного режима.',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'удаление звезд, проход по яркости',
+        'preparing the image': 'подготовка изображения',
+        '{0}, channel {1} of {2}': '{0}, канал {1} из {2}',
+        "matching the sky's grain": 'подгонка зерна неба',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'загрузка моделей',
+        'removing stars, color pass': 'удаление звезд, цветовой проход',
+        'joining the tiles': 'сшивка тайлов',
+        'cleaning up spike leftovers': 'очистка остатков лучей',
+        'finishing': 'завершение',
+        'removing stars': 'удаление звезд',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

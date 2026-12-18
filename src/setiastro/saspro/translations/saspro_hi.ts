@@ -14449,6 +14449,58 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – धूल और डोनट रिमूवर</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>मात्रा (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>ऑटो (इमेज से मापा गया)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>ब्लर का आकार:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>ब्लर की चौड़ाई (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>सूर्य, चंद्रमा और ग्रहों के स्टैक के लिए। इसे स्टैक की गई इमेज पर, वेवलेट या किसी भी अन्य शार्पनिंग से पहले चलाएँ। इमेज स्ट्रेच नहीं की जाती।</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>कितना ब्लर हटाना है। ऑटो इसे इमेज से मापता है। अगर ऑटो बहुत कम या बहुत ज़्यादा करे तो हाथ से सेट करें: बड़ा आकार ज़्यादा शार्प करता है, लेकिन इमेज में जितना ब्लर है उससे ज़्यादा कभी नहीं हटाता।</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>परिणाम का कितना हिस्सा इस्तेमाल होता है: 1 = पूरा, 0.5 = इमेज और परिणाम के ठीक बीच।</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>प्लैनेटरी शार्पनिंग (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>हाथ से सेट करें</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध), धूल और डोनट रिमूवर, या प्लैनेटरी शार्पनिंग (ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -49121,6 +49173,102 @@ RGGB / BGGR / GRBG / GBRG: वह पैटर्न लागू करें, 
       <source>Dust and donut removal</source>
       <translation>धूल और डोनट हटाना</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>प्लैनेटरी शार्पनिंग</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>इमेज तैयार की जा रही है</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>तारों का आकार सुधारा जा रहा है</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>तारे और विवरण शार्प किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>नॉइज़ हटाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>टाइलें जोड़ी जा रही हैं</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>परिणाम मिलाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>इमेज के लेवल वापस लाए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>डिफ़्रैक्शन स्पाइक जाँचे जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>तारों के रंग बचाए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>तारों की रोशनी बचाई जा रही है</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>बैंडिंग हटाई जा रही है</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>तारों का आकार जाँचा जा रहा है</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>इमेज बड़ी की जा रही है</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>बारीक विवरण फिर से बनाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>ग्रेन जोड़ा जा रहा है</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>धूल खोजी जा रही है</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>इमेज सुधारी जा रही है</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>धुंधलापन मापा जा रहा है</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>सतह शार्प की जा रही है</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>पूरा किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, पास {1} / {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, भाग {1} / {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -71921,6 +72069,50 @@ No: the image goes to StarNet as it is.</source>
 • CosmicClarity Dark Star SASpro के अपने AI मॉडल का उपयोग करता है। यह Cosmic Clarity का एक मोड भी है।
 • StarXTerminator को RC-Astro का rc-astro प्रोग्राम चाहिए, और यह RC-Astro टूल्स को StarXTerminator टैब पर खोलता है।</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>तारे हटाए जा रहे हैं, ल्यूमिनेंस पास</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>इमेज तैयार की जा रही है</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, चैनल {1} / {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>आकाश के ग्रेन से मिलाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>मॉडल लोड किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>तारे हटाए जा रहे हैं, कलर पास</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>टाइलें जोड़ी जा रही हैं</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>स्पाइक के बचे हिस्से साफ़ किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>पूरा किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>तारे हटाए जा रहे हैं</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -88152,6 +88344,36 @@ When closed, the header lists any that differ from the defaults.</source>
       <source>Dust mote removal</source>
       <translation>धूल कण हटाना</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>SASpro जो भी सर्वे टाइल डाउनलोड करता है, वह इसी कंप्यूटर पर रखी जाती है।
+जो लक्ष्य आप पहले ला चुके हैं, वह फिर किसी भी फ़्रेमिंग में इन्हीं टाइलों से
+बनता है, बिना डाउनलोड के, ऑफ़लाइन भी।
+
+अधिकतम 1 GB; सबसे लंबे समय से इस्तेमाल न हुई टाइलें पहले हटाई जाती हैं।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>सहेजी गई सर्वे टाइलें हटाता है। अगली बार किसी फ़ेच को उनकी ज़रूरत होने पर
+वे फिर से डाउनलोड होंगी।</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>सहेजी गई सर्वे टाइलें: {0} MB ({1} टाइलें)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>सहेजी गई सर्वे टाइलें: अभी कोई नहीं</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -94015,6 +94237,26 @@ V1: मूल सुधार मॉडल।</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>बड़ी की गई छवि के लिए नए सूक्ष्म दाने, छवि के अपने शोर से मेल खाते: 0 = कुछ नहीं, 1 = उतने जितने इस स्केल पर ली गई छवि में होते। ये जोड़े जाते हैं, पुनर्प्राप्त नहीं किए जाते।</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: इमेज से मापा गया। px: नीचे सेट की गई ब्लर की चौड़ाई।</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>मात्रा (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>ब्लर की चौड़ाई (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>ब्लर का आकार:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), dust (धूल और डोनट रिमूवर) या planetary (प्लैनेटरी शार्पनिंग; ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।</translation>
     </message>
   </context>
   <context>

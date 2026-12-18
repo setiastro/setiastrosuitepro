@@ -14265,6 +14265,58 @@ Direkt auf ein Bild ziehen, um sie ohne Dialog anzuwenden.</translation>
       <source>Cosmic Clarity 5 – Dust and Donut Remover</source>
       <translation>Cosmic Clarity 5 – Staub- und Donut-Entferner</translation>
     </message>
+    <message>
+      <source>Amount (0–1): {0:.2f}</source>
+      <translation>Stärke (0–1): {0:.2f}</translation>
+    </message>
+    <message>
+      <source>Auto (measured from the image)</source>
+      <translation>Automatisch (aus dem Bild gemessen)</translation>
+    </message>
+    <message>
+      <source>Blur size:</source>
+      <translation>Unschärfegröße:</translation>
+    </message>
+    <message>
+      <source>Blur width (px):</source>
+      <translation>Unschärfebreite (px):</translation>
+    </message>
+    <message>
+      <source>Cosmic Clarity 5 – Planetary Sharpening</source>
+      <translation>Cosmic Clarity 5 – Planetenschärfung</translation>
+    </message>
+    <message>
+      <source>For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.</source>
+      <translation>Für Stacks von Sonne, Mond und Planeten. Wenden Sie es auf das gestackte Bild an, vor Wavelets oder jeder anderen Schärfung. Das Bild wird nicht gestreckt.</translation>
+    </message>
+    <message>
+      <source>How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.</source>
+      <translation>Wie viel Unschärfe entfernt wird. „Automatisch“ misst sie im Bild. Stellen Sie sie von Hand ein, wenn „Automatisch“ zu wenig oder zu viel bewirkt: Eine größere Größe schärft stärker, entfernt aber nie mehr Unschärfe, als das Bild hat.</translation>
+    </message>
+    <message>
+      <source>How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.</source>
+      <translation>Wie viel vom Ergebnis verwendet wird: 1 = alles, 0.5 = genau zwischen Bild und Ergebnis.</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening</source>
+      <translation>Planetenschärfung</translation>
+    </message>
+    <message>
+      <source>Planetary Sharpening (AI5)</source>
+      <translation>Planetenschärfung (AI5)</translation>
+    </message>
+    <message>
+      <source>Set by hand</source>
+      <translation>Von Hand</translation>
+    </message>
+    <message>
+      <source>Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>Schärfen, Entrauschen, Beide (erst schärfen, dann entrauschen), Super Resolution (2- bis 4-fach hochskalieren), Dark Star (entfernt die Sterne; auch unter „Sterne entfernen“, mit denselben Einstellungen), der Staub- und Donut-Entferner oder die Planetenschärfung (beide nur Cosmic Clarity 5). Es werden nur die Einstellungen des gewählten Modus angezeigt.</translation>
+    </message>
+    <message>
+      <source>The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).</source>
+      <translation>Die Breite der zu entfernenden Unschärfe in Pixeln (die Halbwertsbreite eines Punktes, der so unscharf ist wie dieses Bild).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -49240,6 +49292,102 @@ RGGB / BGGR / GRBG / GBRG: dieses Muster erzwingen, sodass jedes Pixel mit Nachb
       <source>Dust and donut removal</source>
       <translation>Staub- und Donut-Entfernung</translation>
     </message>
+    <message>
+      <source>Planetary sharpening</source>
+      <translation>Planetenschärfung</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>Bild wird vorbereitet</translation>
+    </message>
+    <message>
+      <source>correcting star shapes</source>
+      <translation>Sternformen werden korrigiert</translation>
+    </message>
+    <message>
+      <source>sharpening stars and detail</source>
+      <translation>Sterne und Details werden geschärft</translation>
+    </message>
+    <message>
+      <source>removing noise</source>
+      <translation>Rauschen wird entfernt</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>Kacheln werden zusammengefügt</translation>
+    </message>
+    <message>
+      <source>blending the result</source>
+      <translation>Ergebnis wird überblendet</translation>
+    </message>
+    <message>
+      <source>restoring the image's levels</source>
+      <translation>Tonwerte des Bildes werden wiederhergestellt</translation>
+    </message>
+    <message>
+      <source>checking diffraction spikes</source>
+      <translation>Beugungsspikes werden geprüft</translation>
+    </message>
+    <message>
+      <source>keeping star colors</source>
+      <translation>Sternfarben werden erhalten</translation>
+    </message>
+    <message>
+      <source>keeping star light</source>
+      <translation>Sternlicht wird erhalten</translation>
+    </message>
+    <message>
+      <source>removing banding</source>
+      <translation>Banding wird entfernt</translation>
+    </message>
+    <message>
+      <source>checking star shapes</source>
+      <translation>Sternformen werden geprüft</translation>
+    </message>
+    <message>
+      <source>enlarging the image</source>
+      <translation>Bild wird vergrößert</translation>
+    </message>
+    <message>
+      <source>rebuilding fine detail</source>
+      <translation>feine Details werden neu aufgebaut</translation>
+    </message>
+    <message>
+      <source>adding grain</source>
+      <translation>Körnung wird hinzugefügt</translation>
+    </message>
+    <message>
+      <source>looking for dust</source>
+      <translation>Staub wird gesucht</translation>
+    </message>
+    <message>
+      <source>correcting the image</source>
+      <translation>Bild wird korrigiert</translation>
+    </message>
+    <message>
+      <source>measuring the blur</source>
+      <translation>Unschärfe wird gemessen</translation>
+    </message>
+    <message>
+      <source>sharpening the surface</source>
+      <translation>Oberfläche wird geschärft</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>Abschluss</translation>
+    </message>
+    <message>
+      <source>{0}, pass {1} of {2}</source>
+      <translation>{0}, Durchgang {1} von {2}</translation>
+    </message>
+    <message>
+      <source>{0}, part {1} of {2}</source>
+      <translation>{0}, Teil {1} von {2}</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
   </context>
   <context>
     <name>CosmicClarityPreset</name>
@@ -72160,6 +72308,50 @@ Nein: Das Bild geht unverändert an StarNet.</translation>
 • CosmicClarity Dark Star verwendet die eigenen KI-Modelle von SASpro. Es ist auch ein Modus von Cosmic Clarity.
 • StarXTerminator braucht das rc-astro-Programm von RC-Astro und öffnet die RC-Astro-Werkzeuge auf dem Reiter StarXTerminator.</translation>
     </message>
+    <message>
+      <source>removing stars, luminance pass</source>
+      <translation>Sterne werden entfernt, Luminanz-Durchgang</translation>
+    </message>
+    <message>
+      <source>preparing the image</source>
+      <translation>Bild wird vorbereitet</translation>
+    </message>
+    <message>
+      <source>{0}, channel {1} of {2}</source>
+      <translation>{0}, Kanal {1} von {2}</translation>
+    </message>
+    <message>
+      <source>matching the sky's grain</source>
+      <translation>Körnung des Himmels wird angeglichen</translation>
+    </message>
+    <message>
+      <source>{0}: {1}…</source>
+      <translation>{0}: {1}…</translation>
+    </message>
+    <message>
+      <source>loading the models</source>
+      <translation>Modelle werden geladen</translation>
+    </message>
+    <message>
+      <source>removing stars, color pass</source>
+      <translation>Sterne werden entfernt, Farb-Durchgang</translation>
+    </message>
+    <message>
+      <source>joining the tiles</source>
+      <translation>Kacheln werden zusammengefügt</translation>
+    </message>
+    <message>
+      <source>cleaning up spike leftovers</source>
+      <translation>Spike-Reste werden bereinigt</translation>
+    </message>
+    <message>
+      <source>finishing</source>
+      <translation>Abschluss</translation>
+    </message>
+    <message>
+      <source>removing stars</source>
+      <translation>Sterne werden entfernt</translation>
+    </message>
   </context>
   <context>
     <name>RemoveStarsPreset</name>
@@ -88467,6 +88659,36 @@ Zugeklappt listet die Kopfzeile alle auf, die von den Standardwerten abweichen.<
       <source>Dust mote removal</source>
       <translation>Staubflecken entfernen</translation>
     </message>
+    <message>
+      <source>Every survey tile SASpro downloads is kept on this computer. A target
+you have fetched before, in any framing, is then built from these
+tiles with no download, even offline.
+
+Capped at 1 GB; the least recently used tiles are removed first.</source>
+      <translation>Jede Survey-Kachel, die SASpro herunterlädt, bleibt auf diesem Computer.
+Ein Ziel, das Sie schon einmal abgerufen haben, wird dann in jedem Ausschnitt
+aus diesen Kacheln aufgebaut, ohne Download und auch offline.
+
+Höchstens 1 GB; die am längsten nicht genutzten Kacheln werden zuerst entfernt.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Leeren</translation>
+    </message>
+    <message>
+      <source>Delete the saved survey tiles. They are downloaded again the next
+time a fetch needs them.</source>
+      <translation>Löscht die gespeicherten Survey-Kacheln. Sie werden erneut heruntergeladen,
+wenn ein Abruf sie das nächste Mal braucht.</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: {0} MB ({1} tiles)</source>
+      <translation>Gespeicherte Survey-Kacheln: {0} MB ({1} Kacheln)</translation>
+    </message>
+    <message>
+      <source>Saved survey tiles: none yet</source>
+      <translation>Gespeicherte Survey-Kacheln: noch keine</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -94358,6 +94580,26 @@ V1: Ursprüngliches Korrekturmodell.</translation>
     <message>
       <source>New fine grain for the enlarged image, matched to the image's own noise: 0 = none, 1 = as much as an image taken at this scale would have. It is added, not recovered.</source>
       <translation>Neues feines Korn für das vergrößerte Bild, angepasst an das eigene Rauschen des Bildes: 0 = keins, 1 = so viel, wie ein in diesem Maßstab aufgenommenes Bild hätte. Es wird hinzugefügt, nicht wiederhergestellt.</translation>
+    </message>
+    <message>
+      <source>auto: measured from the image. px: the blur width set below.</source>
+      <translation>auto: aus dem Bild gemessen. px: die unten eingestellte Unschärfebreite.</translation>
+    </message>
+    <message>
+      <source>Amount (0-1):</source>
+      <translation>Stärke (0-1):</translation>
+    </message>
+    <message>
+      <source>Blur Width (px):</source>
+      <translation>Unschärfebreite (px):</translation>
+    </message>
+    <message>
+      <source>Blur Size:</source>
+      <translation>Unschärfegröße:</translation>
+    </message>
+    <message>
+      <source>sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.</source>
+      <translation>sharpen, denoise, both (erst schärfen, dann entrauschen), superres (Super Resolution: 2- bis 4-fach hochskalieren), dust (der Staub- und Donut-Entferner) oder planetary (Planetenschärfung; beide nur Cosmic Clarity 5). Es werden nur die Einstellungen des gewählten Modus angezeigt.</translation>
     </message>
   </context>
   <context>

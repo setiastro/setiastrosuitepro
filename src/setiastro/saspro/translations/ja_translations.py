@@ -27337,3 +27337,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'SASpro がダウンロードしたサーベイのタイルはすべてこのコンピューターに保存されます。\n一度取得したターゲットは、どの構図でも、これらのタイルから\nダウンロードなしで、オフラインでも作成されます。\n\n上限は 1 GB で、最も長く使われていないタイルから削除されます。',
+        'Clear': 'クリア',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': '保存したサーベイのタイルを削除します。次に取得で必要になったときに\n再度ダウンロードされます。',
+        'Saved survey tiles: {0} MB ({1} tiles)': '保存したサーベイのタイル: {0} MB ({1} 枚)',
+        'Saved survey tiles: none yet': '保存したサーベイのタイル: まだありません',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': '惑星シャープ化',
+        'preparing the image': '画像を準備中',
+        'correcting star shapes': '星の形を補正中',
+        'sharpening stars and detail': '星と細部をシャープ化中',
+        'removing noise': 'ノイズを除去中',
+        'joining the tiles': 'タイルを結合中',
+        'blending the result': '結果をブレンド中',
+        "restoring the image's levels": '画像のレベルを復元中',
+        'checking diffraction spikes': '回折スパイクを確認中',
+        'keeping star colors': '星の色を保持中',
+        'keeping star light': '星の光を保持中',
+        'removing banding': 'バンディングを除去中',
+        'checking star shapes': '星の形を確認中',
+        'enlarging the image': '画像を拡大中',
+        'rebuilding fine detail': '細部を再構築中',
+        'adding grain': '粒状感を追加中',
+        'looking for dust': 'ダストを検出中',
+        'correcting the image': '画像を補正中',
+        'measuring the blur': 'ぼけを測定中',
+        'sharpening the surface': '表面をシャープ化中',
+        'finishing': '仕上げ中',
+        '{0}, pass {1} of {2}': '{0} (パス {1}/{2})',
+        '{0}, part {1} of {2}': '{0} (パート {1}/{2})',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': '量 (0–1): {0:.2f}',
+        'Auto (measured from the image)': '自動 (画像から測定)',
+        'Blur size:': 'ぼけのサイズ:',
+        'Blur width (px):': 'ぼけの幅 (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – 惑星シャープ化',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': '太陽、月、惑星のスタック用です。スタック済みの画像に、ウェーブレットやその他のシャープ化の前に実行してください。画像はストレッチされません。',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': '取り除くぼけの量。自動では画像から測定します。自動の効果が弱すぎる、または強すぎる場合は手動で設定してください: サイズを大きくするとよりシャープになりますが、画像にあるぼけ以上を取り除くことはありません。',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': '結果をどれだけ使うか: 1 = すべて、0.5 = 画像と結果の中間。',
+        'Planetary Sharpening': '惑星シャープ化',
+        'Planetary Sharpening (AI5)': '惑星シャープ化 (AI5)',
+        'Set by hand': '手動で設定',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'シャープ化、ノイズ除去、両方 (シャープ化してからノイズ除去)、スーパー解像度 (2 ～ 4 倍に拡大)、Dark Star (星を除去します。「星を削除」からも同じ設定で使えます)、ダスト・ドーナツ除去、または惑星シャープ化 (この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': '取り除くぼけの幅 (ピクセル単位)。この画像と同じようにぼけた点の半値全幅です。',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: 画像から測定。px: 下で設定したぼけの幅。',
+        'Amount (0-1):': '量 (0-1):',
+        'Blur Width (px):': 'ぼけの幅 (px):',
+        'Blur Size:': 'ぼけのサイズ:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen、denoise、both (シャープ化してからノイズ除去)、superres (スーパー解像度: 2 ～ 4 倍に拡大)、dust (ダスト・ドーナツ除去)、または planetary (惑星シャープ化。この 2 つは Cosmic Clarity 5 のみ)。選択したモードの設定だけが表示されます。',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': '星を除去中 (輝度パス)',
+        'preparing the image': '画像を準備中',
+        '{0}, channel {1} of {2}': '{0} (チャンネル {1}/{2})',
+        "matching the sky's grain": '空の粒状感を調整中',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'モデルを読み込み中',
+        'removing stars, color pass': '星を除去中 (カラーパス)',
+        'joining the tiles': 'タイルを結合中',
+        'cleaning up spike leftovers': 'スパイクの残りを除去中',
+        'finishing': '仕上げ中',
+        'removing stars': '星を除去中',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

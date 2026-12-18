@@ -27305,3 +27305,87 @@ _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_TRANSIT_ALL_NIGHTS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Survey Gradient saved survey tiles: the size line, its tooltip, and the Clear button.
+_ADDITIONS_2026_12_18_SAVED_TILES = {
+    'SurveyGradientDialog': {
+        'Every survey tile SASpro downloads is kept on this computer. A target\nyou have fetched before, in any framing, is then built from these\ntiles with no download, even offline.\n\nCapped at 1 GB; the least recently used tiles are removed first.': 'SASpro जो भी सर्वे टाइल डाउनलोड करता है, वह इसी कंप्यूटर पर रखी जाती है।\nजो लक्ष्य आप पहले ला चुके हैं, वह फिर किसी भी फ़्रेमिंग में इन्हीं टाइलों से\nबनता है, बिना डाउनलोड के, ऑफ़लाइन भी।\n\nअधिकतम 1 GB; सबसे लंबे समय से इस्तेमाल न हुई टाइलें पहले हटाई जाती हैं।',
+        'Clear': 'साफ़ करें',
+        'Delete the saved survey tiles. They are downloaded again the next\ntime a fetch needs them.': 'सहेजी गई सर्वे टाइलें हटाता है। अगली बार किसी फ़ेच को उनकी ज़रूरत होने पर\nवे फिर से डाउनलोड होंगी।',
+        'Saved survey tiles: {0} MB ({1} tiles)': 'सहेजी गई सर्वे टाइलें: {0} MB ({1} टाइलें)',
+        'Saved survey tiles: none yet': 'सहेजी गई सर्वे टाइलें: अभी कोई नहीं',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_SAVED_TILES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-18: whole-codebase sync: Cosmic Clarity 5 progress steps, Planetary Sharpening controls and the Dark Star steps in Remove Stars.
+_ADDITIONS_2026_12_18_I18N_SYNC = {
+    'CosmicClarity': {
+        'Planetary sharpening': 'प्लैनेटरी शार्पनिंग',
+        'preparing the image': 'इमेज तैयार की जा रही है',
+        'correcting star shapes': 'तारों का आकार सुधारा जा रहा है',
+        'sharpening stars and detail': 'तारे और विवरण शार्प किए जा रहे हैं',
+        'removing noise': 'नॉइज़ हटाया जा रहा है',
+        'joining the tiles': 'टाइलें जोड़ी जा रही हैं',
+        'blending the result': 'परिणाम मिलाया जा रहा है',
+        "restoring the image's levels": 'इमेज के लेवल वापस लाए जा रहे हैं',
+        'checking diffraction spikes': 'डिफ़्रैक्शन स्पाइक जाँचे जा रहे हैं',
+        'keeping star colors': 'तारों के रंग बचाए जा रहे हैं',
+        'keeping star light': 'तारों की रोशनी बचाई जा रही है',
+        'removing banding': 'बैंडिंग हटाई जा रही है',
+        'checking star shapes': 'तारों का आकार जाँचा जा रहा है',
+        'enlarging the image': 'इमेज बड़ी की जा रही है',
+        'rebuilding fine detail': 'बारीक विवरण फिर से बनाया जा रहा है',
+        'adding grain': 'ग्रेन जोड़ा जा रहा है',
+        'looking for dust': 'धूल खोजी जा रही है',
+        'correcting the image': 'इमेज सुधारी जा रही है',
+        'measuring the blur': 'धुंधलापन मापा जा रहा है',
+        'sharpening the surface': 'सतह शार्प की जा रही है',
+        'finishing': 'पूरा किया जा रहा है',
+        '{0}, pass {1} of {2}': '{0}, पास {1} / {2}',
+        '{0}, part {1} of {2}': '{0}, भाग {1} / {2}',
+        '{0}: {1}…': '{0}: {1}…',
+    },
+    'CosmicClarityDialogPro': {
+        'Amount (0–1): {0:.2f}': 'मात्रा (0–1): {0:.2f}',
+        'Auto (measured from the image)': 'ऑटो (इमेज से मापा गया)',
+        'Blur size:': 'ब्लर का आकार:',
+        'Blur width (px):': 'ब्लर की चौड़ाई (px):',
+        'Cosmic Clarity 5 – Planetary Sharpening': 'Cosmic Clarity 5 – प्लैनेटरी शार्पनिंग',
+        'For stacks of the Sun, the Moon and the planets. Run it on the stacked image, before wavelets or any other sharpening. The image is not stretched.': 'सूर्य, चंद्रमा और ग्रहों के स्टैक के लिए। इसे स्टैक की गई इमेज पर, वेवलेट या किसी भी अन्य शार्पनिंग से पहले चलाएँ। इमेज स्ट्रेच नहीं की जाती।',
+        'How much blur to take out. Auto measures it from the image. Set by hand if Auto does too little or too much: a larger size sharpens more, but never removes more blur than the image has.': 'कितना ब्लर हटाना है। ऑटो इसे इमेज से मापता है। अगर ऑटो बहुत कम या बहुत ज़्यादा करे तो हाथ से सेट करें: बड़ा आकार ज़्यादा शार्प करता है, लेकिन इमेज में जितना ब्लर है उससे ज़्यादा कभी नहीं हटाता।',
+        'How much of the result is used: 1 = all of it, 0.5 = halfway between the image and the result.': 'परिणाम का कितना हिस्सा इस्तेमाल होता है: 1 = पूरा, 0.5 = इमेज और परिणाम के ठीक बीच।',
+        'Planetary Sharpening': 'प्लैनेटरी शार्पनिंग',
+        'Planetary Sharpening (AI5)': 'प्लैनेटरी शार्पनिंग (AI5)',
+        'Set by hand': 'हाथ से सेट करें',
+        'Sharpen, Denoise, Both (sharpen, then denoise), Super Resolution (upscale 2x to 4x), Dark Star (remove the stars; also in Remove Stars, with the same settings), the Dust and Donut Remover, or Planetary Sharpening (both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'शार्पन, डीनोइज़, दोनों (पहले शार्पन, फिर डीनोइज़), सुपर रिज़ॉल्यूशन (2x से 4x तक बड़ा), Dark Star (तारे हटाता है; उन्हीं सेटिंग्स के साथ "तारे हटाएं" में भी उपलब्ध), धूल और डोनट रिमूवर, या प्लैनेटरी शार्पनिंग (ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।',
+        'The width of the blur to take out, in pixels (the full width at half maximum of a point blurred as this image is).': 'हटाए जाने वाले ब्लर की चौड़ाई, पिक्सेल में (इस इमेज जितने धुंधले किसी बिंदु की आधी ऊँचाई पर पूरी चौड़ाई, FWHM)।',
+    },
+    '_CosmicClarityPresetDialog': {
+        'auto: measured from the image. px: the blur width set below.': 'auto: इमेज से मापा गया। px: नीचे सेट की गई ब्लर की चौड़ाई।',
+        'Amount (0-1):': 'मात्रा (0-1):',
+        'Blur Width (px):': 'ब्लर की चौड़ाई (px):',
+        'Blur Size:': 'ब्लर का आकार:',
+        'sharpen, denoise, both (sharpen, then denoise), superres (Super Resolution: upscale 2x to 4x), dust (the Dust and Donut Remover) or planetary (Planetary Sharpening; both Cosmic Clarity 5 only). Only the settings for the chosen mode are shown.': 'sharpen, denoise, both (पहले sharpen, फिर denoise), superres (सुपर रिज़ॉल्यूशन: 2x से 4x तक बड़ा), dust (धूल और डोनट रिमूवर) या planetary (प्लैनेटरी शार्पनिंग; ये दोनों केवल Cosmic Clarity 5)। केवल चुने गए मोड की सेटिंग्स दिखाई जाती हैं।',
+    },
+    'RemoveStars': {
+        'removing stars, luminance pass': 'तारे हटाए जा रहे हैं, ल्यूमिनेंस पास',
+        'preparing the image': 'इमेज तैयार की जा रही है',
+        '{0}, channel {1} of {2}': '{0}, चैनल {1} / {2}',
+        "matching the sky's grain": 'आकाश के ग्रेन से मिलाया जा रहा है',
+        '{0}: {1}…': '{0}: {1}…',
+        'loading the models': 'मॉडल लोड किए जा रहे हैं',
+        'removing stars, color pass': 'तारे हटाए जा रहे हैं, कलर पास',
+        'joining the tiles': 'टाइलें जोड़ी जा रही हैं',
+        'cleaning up spike leftovers': 'स्पाइक के बचे हिस्से साफ़ किए जा रहे हैं',
+        'finishing': 'पूरा किया जा रहा है',
+        'removing stars': 'तारे हटाए जा रहे हैं',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
