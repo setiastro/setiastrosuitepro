@@ -706,9 +706,8 @@ class PlanetaryStacker(QDialog):
         self._set_mode("frames")
         self._sync_all()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self, self.canvas,
-            position=self._zoom_position,
             zoom_out=lambda: self.canvas.zoom_by(1 / 1.25),
             zoom_in=lambda: self.canvas.zoom_by(1.25),
             actual=lambda: self.canvas.set_zoom(1.0),
@@ -951,7 +950,6 @@ class PlanetaryStacker(QDialog):
         keep_themed(self.mode_bar, self._mode_bar_sheet)
         bar.addWidget(self.mode_bar)
         bar.addStretch(1)
-        self._zoom_position = bar, bar.count()
         tv.addLayout(bar)
 
         self.canvas = _Canvas(top)

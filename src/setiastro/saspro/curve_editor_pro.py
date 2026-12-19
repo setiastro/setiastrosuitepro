@@ -2149,6 +2149,7 @@ class CurvesDialogPro(QDialog):
 
         win = _DetachedCurvePanel(self.tr("Curves — Editor"), self)
         self.zoom_bar.watch_controls(win)
+        self._comparison.watch_controls(win)
         win.closed.connect(self._pop_in_panel)
 
         # Swap the panel out of the dialog; drop the placeholder into its slot.

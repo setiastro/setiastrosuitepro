@@ -267,16 +267,6 @@ class NarrowbandNormalization(QWidget):
         right = QVBoxLayout()
         right.setSpacing(8)
 
-        tools = QHBoxLayout()
-        tools.setSpacing(6)
-
-
-
-        tools.addStretch(1)
-        zoom_position = tools, tools.count()
-        tools.addStretch(1)
-        right.addLayout(tools)
-
         self.scroll = QScrollArea(self)
         # MUST be False: widgetResizable(True) re-sizes the label to the
         # viewport on every layout pass, overriding the explicit
@@ -343,10 +333,9 @@ class NarrowbandNormalization(QWidget):
         # Initial state
         self._refresh_visibility()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._zoom_at(1.0 / max(self._zoom, 1e-09)),
             zoom_out=lambda: self._zoom_at(0.8),
             zoom_in=lambda: self._zoom_at(1.25),

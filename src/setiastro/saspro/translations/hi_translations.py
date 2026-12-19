@@ -27389,3 +27389,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (कस्टम)',
+        'Custom...': 'कस्टम...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'क्रॉप बॉक्स को इस चौड़ाई:ऊँचाई आकार पर लॉक करें। स्वतंत्र = कोई भी आकार; मूल = छवि का अपना आकार; कस्टम... = अपना अनुपात लिखें, जैसे 7:5 या 1.4:1।',
+        'Custom Aspect Ratio': 'कस्टम पहलू अनुपात',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'चौड़ाई : ऊँचाई, उदाहरण के लिए 7:5, 1.4:1 या 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '"{0}" कोई अनुपात नहीं है। इसे चौड़ाई:ऊँचाई के रूप में लिखें, जैसे 7:5 या 1.4:1।',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'चयनित टेक्स्ट के शब्द बदलें। आप छवि पर किसी टेक्स्ट आइटम पर डबल-क्लिक करके उसमें टाइप भी कर सकते हैं (Esc या कहीं और क्लिक करने से टाइपिंग खत्म होती है)।',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'चयनित ओवरले को यहाँ ले जाएं, किनारों से Margin X और Margin Y अंदर रखते हुए। कई चयनित ओवरले एक साथ चलते हैं और अपनी व्यवस्था बनाए रखते हैं। छवि पर किसी ओवरले पर राइट-क्लिक करने से भी यही स्थितियाँ मिलती हैं।',
+        'Align': 'संरेखित करें',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'चयनित ओवरले को एक-दूसरे के साथ संरेखित करें, उन बॉक्स के अनुसार जो चुने जाने पर उनके चारों ओर बनते हैं। दो या अधिक चुनें: Ctrl+क्लिक किसी ओवरले को चयन में जोड़ता है।',
+        'Align Left': 'बाएँ संरेखित',
+        'Align Center': 'केंद्र संरेखित',
+        'Align Right': 'दाएँ संरेखित',
+        'Align Top': 'ऊपर संरेखित',
+        'Align Middle': 'मध्य संरेखित',
+        'Align Bottom': 'नीचे संरेखित',
+        'Position / Align': 'स्थिति / संरेखण',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'मूल',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

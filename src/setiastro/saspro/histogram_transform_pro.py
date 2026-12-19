@@ -603,11 +603,6 @@ class HistogramTransformDialogPro(QDialog):
         # RIGHT: preview w/ zoom
         right = QVBoxLayout()
 
-        zrow = QHBoxLayout()
-        zoom_position = zrow, zrow.count()
-        zrow.addStretch(1)
-        right.addLayout(zrow)
-
         self.scroll = QScrollArea(self)
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -654,10 +649,9 @@ class HistogramTransformDialogPro(QDialog):
                 self._base,
             )
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._zoom_at(
                 1.0 / max(self._zoom * ratio(), 1e-09),
             ),

@@ -92,10 +92,6 @@ class ImagePreviewDialog(QDialog):
 
         bar.addStretch(1)
 
-
-
-        zoom_position = bar, bar.count()
-
         layout.addLayout(bar)
         
         # Scroll area
@@ -119,10 +115,9 @@ class ImagePreviewDialog(QDialog):
         # Center scrollbars after layout
         QTimer.singleShot(0, self._fit_to_preview)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,
             actual=self._one_to_one,

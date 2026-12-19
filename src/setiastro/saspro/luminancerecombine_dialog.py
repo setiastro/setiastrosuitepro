@@ -585,9 +585,8 @@ class RecombineLuminanceDialog(QDialog):
 
         self._schedule_preview()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self, self.view.viewport(),
-            position=self._zoom_position,
             zoom_out=lambda: self.view.zoom_by(0.8),
             zoom_in=lambda: self.view.zoom_by(1.25),
             actual=lambda: self.view.zoom_to(1.0),
@@ -625,7 +624,6 @@ class RecombineLuminanceDialog(QDialog):
 
         zrow = QHBoxLayout()
         zrow.setSpacing(4)
-        self._zoom_position = zrow, zrow.count()
         zrow.addSpacing(12)
         self.cb_autostretch = QCheckBox(self.tr("Auto-stretch preview"))
         self.cb_autostretch.setToolTip(self.tr(

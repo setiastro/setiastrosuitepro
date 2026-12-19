@@ -27545,3 +27545,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (maalum)',
+        'Custom...': 'Maalum...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'Funga kisanduku cha upunguzaji kwenye umbo hili la upana:urefu. Huru = umbo lolote; Asili = umbo la picha yenyewe; Maalum... = andika wako mwenyewe, kama 7:5 au 1.4:1.',
+        'Custom Aspect Ratio': 'Uwiano wa Vipimo Maalum',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Upana : urefu, kwa mfano 7:5, 1.4:1 au 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '"{0}" si uwiano. Uandike kama upana:urefu, kama 7:5 au 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'Badilisha maneno ya maandishi yaliyochaguliwa. Unaweza pia kubofya mara mbili kipengee cha maandishi kwenye picha na kuandika ndani yake (Esc au kubofya mahali pengine kunamaliza uandishi).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'Sogeza overlays zilizochaguliwa hapa, zikiwekwa ndani kwa Margin X na Margin Y kutoka kingo. Overlays kadhaa zilizochaguliwa husogea pamoja na kubaki na mpangilio wao. Kubofya-kulia overlay kwenye picha hutoa nafasi hizo hizo.',
+        'Align': 'Panga',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'Panga overlays zilizochaguliwa kulingana na kila moja, kwa visanduku vinavyochorwa kuzizunguka zinapochaguliwa. Chagua mbili au zaidi: Ctrl+bofya huongeza overlay kwenye uteuzi.',
+        'Align Left': 'Panga Kushoto',
+        'Align Center': 'Panga Katikati Mlalo',
+        'Align Right': 'Panga Kulia',
+        'Align Top': 'Panga Juu',
+        'Align Middle': 'Panga Katikati Wima',
+        'Align Bottom': 'Panga Chini',
+        'Position / Align': 'Nafasi / Panga',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'Asili',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

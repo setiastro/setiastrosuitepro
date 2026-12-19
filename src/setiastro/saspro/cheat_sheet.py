@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QAction, QShortcut, QKeySequence, QColor, QFont
 from PyQt6.QtCore import Qt, QCoreApplication, QTimer, QT_TRANSLATE_NOOP
+from PyQt6 import sip
 
 from setiastro.saspro.shortcut_registry import declared_keys, declared_gestures
 
@@ -420,7 +421,14 @@ class CheatSheetDialog(QDialog):
                 lines.append(f"  {gesture:44}  {effect}")
         QApplication.clipboard().setText("\n".join(lines))
         self._b_copy.setText(self.tr("Copied"))
-        QTimer.singleShot(1500, lambda: self._b_copy.setText(self.tr("Copy")))
+        btn = self._b_copy
+
+        def _undo_copied_label():
+            # The window may be closed before the 1.5 s are up; its button is gone then.
+            if not sip.isdeleted(btn):
+                btn.setText(self.tr("Copy"))
+
+        QTimer.singleShot(1500, _undo_copied_label)
 
 
 # Legacy alias for backward compatibility

@@ -1277,13 +1277,7 @@ class MultiscaleDecompDialog(QDialog):
         self._busy_depth = 0
         zoom_row = QHBoxLayout()
 
-
-
-
-
-
         zoom_row.addStretch(1)
-        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addSpacing(10)
         zoom_row.addSpacing(10)
         zoom_row.addWidget(self.busy_spinner)   # <-- add here
@@ -1550,10 +1544,9 @@ class MultiscaleDecompDialog(QDialog):
         # Connect viewport scroll changes
         self._connect_viewport_signals()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             zoom_out=lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()),
             zoom_in=lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()),
             actual=self._one_to_one,

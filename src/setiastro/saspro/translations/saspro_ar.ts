@@ -14865,6 +14865,30 @@ O cycles the guides, Shift+O their orientation.</source>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>البكسلات المراد قصها من هذه الحافة للصورة. تتبع الحقول مربع القص أثناء رسمه أو سحبه (للمربع المُدار: المستطيل المحيط به دون دوران). كتابة هامش تعيد رسم مربع القص موازيًا للصورة (دون دوران).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (مخصص)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>مخصص...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>تثبيت مربع القص على شكل العرض:الارتفاع هذا. «حر» = أي شكل؛ «الأصلي» = شكل الصورة نفسها؛ «مخصص...» = اكتب نسبتك، مثل 7:5 أو 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>نسبة عرض إلى ارتفاع مخصصة</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>العرض : الارتفاع، مثلاً 7:5 أو 1.4:1 أو 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>«{0}» ليست نسبة. اكتبها بالشكل العرض:الارتفاع، مثل 7:5 أو 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27570,6 +27594,50 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>التكبير (عجلة الفأرة):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>تغيير صياغة النص المحدد. يمكنك أيضاً النقر نقراً مزدوجاً على عنصر نصي في الصورة والكتابة فيه (Esc أو النقر في مكان آخر ينهي الكتابة).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>نقل التراكبات المحددة إلى هنا، بإبعادها عن الحواف بمقدار «الهامش X» و«الهامش Y». تتحرك التراكبات المحددة المتعددة معاً وتحافظ على ترتيبها. النقر بزر الماوس الأيمن على تراكب في الصورة يعرض المواضع نفسها.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>محاذاة</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>محاذاة التراكبات المحددة بعضها مع بعض، حسب المربعات المرسومة حولها عند تحديدها. حدد اثنين أو أكثر: Ctrl+نقر يضيف تراكباً إلى التحديد.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>محاذاة لليسار</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>توسيط أفقي</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>محاذاة لليمين</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>محاذاة للأعلى</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>توسيط عمودي</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>محاذاة للأسفل</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>الموضع / المحاذاة</translation>
     </message>
   </context>
   <context>
@@ -107752,6 +107820,10 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
     <message>
       <source>Hold Space to compare.</source>
       <translation>اضغط مع الاستمرار على Space للمقارنة.</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>أصلي</translation>
     </message>
   </context>
   <context>

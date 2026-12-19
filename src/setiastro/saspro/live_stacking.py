@@ -1,5 +1,5 @@
 from __future__ import annotations
-from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar
+from setiastro.saspro.widgets.preview_zoom import PreviewZoomBar, preview_area
 import os
 import glob
 import shutil
@@ -1035,16 +1035,14 @@ class LiveStackWindow(QDialog):
             "The live stack. Drag to pan; zoom with the toolbar above. With SNR Region on, drag a box "
             "here instead."))
 
-        # 5) Zoom toolbar + Settings icon
+        # 5) Toolbar + Settings icon
         tb = QToolBar()
 
         zi = QAction(QIcon.fromTheme("zoom-in"), self.tr("Zoom In"), self)
         zo = QAction(QIcon.fromTheme("zoom-out"), self.tr("Zoom Out"), self)
         fit = QAction(QIcon.fromTheme("zoom-fit-best"), self.tr("Fit to Window"), self)
 
-
         # Preview: statistical stretch (default) or the linear stack as it is
-        tb.addSeparator()
         self.act_autostretch = QAction(self.tr("Auto Stretch"), self)
         self.act_autostretch.setCheckable(True)
         self.act_autostretch.setChecked(bool(self.auto_stretch))
@@ -1244,7 +1242,7 @@ class LiveStackWindow(QDialog):
             scale=lambda: abs(self.view.transform().m11()),
             wheel_buttons=True,
         )
-        tb.insertWidget(tb.actions()[0], self.zoom_bar)
+        self.zoom_bar.place_under(preview_area(self.view.viewport(), self))
 
     def _should_stop(self) -> bool:
         # stop requested or not running anymore

@@ -27493,3 +27493,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0}（自定义）',
+        'Custom...': '自定义...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": '将裁剪框锁定为此宽:高比例。自由 = 任意形状；原始 = 图像自身的比例；自定义... = 输入您自己的比例，例如 7:5 或 1.4:1。',
+        'Custom Aspect Ratio': '自定义纵横比',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': '宽 : 高，例如 7:5、1.4:1 或 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '“{0}”不是比例。请按 宽:高 的格式输入，例如 7:5 或 1.4:1。',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': '更改所选文本的内容。您也可以双击图像上的文本项，直接在其中输入（按 Esc 或单击别处结束输入）。',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': '将所选叠加层移到此处，并与边缘保持 边距 X 和 边距 Y 的距离。选中多个叠加层时，它们会一起移动并保持相对布局。在图像上右键单击叠加层也提供相同的位置。',
+        'Align': '对齐',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': '按选中时绘制在叠加层周围的框，将所选叠加层彼此对齐。请选择两个或更多：按住 Ctrl 单击可将叠加层加入选择。',
+        'Align Left': '左对齐',
+        'Align Center': '水平居中',
+        'Align Right': '右对齐',
+        'Align Top': '顶端对齐',
+        'Align Middle': '垂直居中',
+        'Align Bottom': '底端对齐',
+        'Position / Align': '位置 / 对齐',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': '原始',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

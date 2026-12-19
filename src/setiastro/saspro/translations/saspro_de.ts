@@ -14745,6 +14745,30 @@ O wechselt die Hilfslinien, Umschalt+O ihre Ausrichtung.</translation>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>Pixel, die an dieser Bildkante abgeschnitten werden. Die Felder folgen dem Zuschnittrahmen, während Sie ihn aufziehen oder verschieben (bei einem gedrehten Rahmen sein achsenparalleler Umriss). Die Eingabe eines Randes zeichnet den Zuschnittrahmen achsenparallel zum Bild neu (ohne Drehung).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (benutzerdefiniert)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>Benutzerdefiniert...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>Den Zuschnittrahmen auf dieses Breite:Höhe-Verhältnis festlegen. Frei = beliebige Form; Original = die eigene Form des Bildes; Benutzerdefiniert... = ein eigenes eingeben, etwa 7:5 oder 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>Eigenes Seitenverhältnis</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>Breite : Höhe, zum Beispiel 7:5, 1.4:1 oder 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>„{0}“ ist kein Verhältnis. Geben Sie es als Breite:Höhe ein, etwa 7:5 oder 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27455,6 +27479,50 @@ Manche Schriften haben einen sehr großen eingebauten Zeilenabstand (Sans Serif 
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>Zoom (Mausrad):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>Den Wortlaut des ausgewählten Textes ändern. Sie können auch auf ein Textelement im Bild doppelklicken und darin tippen (Esc oder ein Klick daneben beendet das Tippen).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>Die ausgewählten Overlays hierher verschieben, mit Rand X und Rand Y Abstand zu den Kanten. Mehrere ausgewählte Overlays bewegen sich gemeinsam und behalten ihre Anordnung. Ein Rechtsklick auf ein Overlay im Bild bietet dieselben Positionen.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Ausrichten</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>Die ausgewählten Overlays aneinander ausrichten, nach den Rahmen, die bei der Auswahl um sie gezeichnet werden. Wählen Sie zwei oder mehr aus: Strg+Klick fügt ein Overlay zur Auswahl hinzu.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>Linksbündig</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>Horizontal zentrieren</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>Rechtsbündig</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>Oben ausrichten</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>Vertikal zentrieren</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>Unten ausrichten</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>Position / Ausrichten</translation>
     </message>
   </context>
   <context>
@@ -107136,6 +107204,10 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
     <message>
       <source>Hold Space to compare.</source>
       <translation>Zum Vergleichen die Leertaste halten.</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>Original</translation>
     </message>
   </context>
   <context>

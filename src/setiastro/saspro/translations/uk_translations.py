@@ -27770,3 +27770,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (власне)',
+        'Custom...': 'Власне...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'Зафіксувати рамку обрізки в цій пропорції ширина:висота. «Вільна» = будь-яка форма; «Оригінал» = власна форма зображення; «Власне...» = введіть своє, наприклад 7:5 або 1.4:1.',
+        'Custom Aspect Ratio': 'Власне співвідношення сторін',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Ширина : висота, наприклад 7:5, 1.4:1 або 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '«{0}» — не співвідношення. Введіть його як ширина:висота, наприклад 7:5 або 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'Змінити вибраний текст. Також можна двічі клацнути текстовий елемент на зображенні й друкувати в ньому (Esc або клацання деінде завершує введення).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'Перемістити вибрані накладні елементи сюди з відступами «Відступ X» і «Відступ Y» від країв. Кілька вибраних накладних елементів переміщуються разом і зберігають своє розташування. Правий клік по накладному елементу на зображенні пропонує ті самі положення.',
+        'Align': 'Вирівнювання',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'Вирівняти вибрані накладні елементи один відносно одного за рамками, що малюються навколо них під час вибору. Виберіть два або більше: Ctrl+клацання додає елемент до вибору.',
+        'Align Left': 'За лівим краєм',
+        'Align Center': 'По центру',
+        'Align Right': 'За правим краєм',
+        'Align Top': 'За верхнім краєм',
+        'Align Middle': 'Посередині',
+        'Align Bottom': 'За нижнім краєм',
+        'Position / Align': 'Позиція / Вирівнювання',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'Оригінал',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -14929,6 +14929,30 @@ O गाइड बदलता है, Shift+O उनका अभिविन�
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>छवि के इस किनारे से काटे जाने वाले पिक्सेल। क्रॉप बॉक्स बनाते या खींचते समय ये फ़ील्ड उसके साथ बदलते हैं (घुमाए गए बॉक्स के लिए उसके चारों ओर का बिना घुमाव वाला आयत)। मार्जिन लिखने से क्रॉप बॉक्स छवि के साथ सीधा (बिना घुमाव) फिर से बनता है।</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (कस्टम)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>कस्टम...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>क्रॉप बॉक्स को इस चौड़ाई:ऊँचाई आकार पर लॉक करें। स्वतंत्र = कोई भी आकार; मूल = छवि का अपना आकार; कस्टम... = अपना अनुपात लिखें, जैसे 7:5 या 1.4:1।</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>कस्टम पहलू अनुपात</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>चौड़ाई : ऊँचाई, उदाहरण के लिए 7:5, 1.4:1 या 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>"{0}" कोई अनुपात नहीं है। इसे चौड़ाई:ऊँचाई के रूप में लिखें, जैसे 7:5 या 1.4:1।</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27634,6 +27658,50 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>ज़ूम (माउस व्हील):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>चयनित टेक्स्ट के शब्द बदलें। आप छवि पर किसी टेक्स्ट आइटम पर डबल-क्लिक करके उसमें टाइप भी कर सकते हैं (Esc या कहीं और क्लिक करने से टाइपिंग खत्म होती है)।</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>चयनित ओवरले को यहाँ ले जाएं, किनारों से Margin X और Margin Y अंदर रखते हुए। कई चयनित ओवरले एक साथ चलते हैं और अपनी व्यवस्था बनाए रखते हैं। छवि पर किसी ओवरले पर राइट-क्लिक करने से भी यही स्थितियाँ मिलती हैं।</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>संरेखित करें</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>चयनित ओवरले को एक-दूसरे के साथ संरेखित करें, उन बॉक्स के अनुसार जो चुने जाने पर उनके चारों ओर बनते हैं। दो या अधिक चुनें: Ctrl+क्लिक किसी ओवरले को चयन में जोड़ता है।</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>बाएँ संरेखित</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>केंद्र संरेखित</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>दाएँ संरेखित</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>ऊपर संरेखित</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>मध्य संरेखित</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>नीचे संरेखित</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>स्थिति / संरेखण</translation>
     </message>
   </context>
   <context>
@@ -106634,6 +106702,10 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
     <message>
       <source>Hold Space to compare.</source>
       <translation>तुलना के लिए Space दबाए रखें।</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>मूल</translation>
     </message>
   </context>
   <context>

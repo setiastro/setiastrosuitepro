@@ -379,14 +379,6 @@ class QPreviewDialog(QDialog):
         toolbar.addStretch(1)
         outer.addLayout(toolbar)
 
-        # ── zoom toolbar row ──────────────────────────────────────────────────
-        zoom_row = QHBoxLayout()
-
-
-        zoom_position = zoom_row, zoom_row.count()
-        zoom_row.addStretch(1)
-        outer.addLayout(zoom_row)
-
         # ── graphics view ─────────────────────────────────────────────────────
         self._scene = QGraphicsScene(self)
         self._view  = _QPreviewView(self._scene)
@@ -428,10 +420,9 @@ class QPreviewDialog(QDialog):
         btn_row.addWidget(btn_cancel)
         outer.addLayout(btn_row)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self._view.viewport(),
-            position=zoom_position,
             actual=self._zoom_one_to_one,
             zoom_out=self._view.zoom_out,
             zoom_in=self._view.zoom_in,
@@ -4091,8 +4082,6 @@ class ContinuumSubtractTab(QWidget):
             view.reset_zoom()
             view.centerOn(centre)
 
-        zoom_position = row, row.count()
-
         row.addStretch(1)
 
         btn_autostretch = QPushButton(self.tr("Autostretch"))
@@ -4181,10 +4170,9 @@ class ContinuumSubtractTab(QWidget):
         except Exception:
             pass
 
-        dlg.zoom_bar = PreviewZoomBar.insert(
+        dlg.zoom_bar = PreviewZoomBar.under(
             dlg,
             view.viewport(),
-            position=zoom_position,
             actual=_zoom_1to1,
             zoom_out=view.zoom_out,
             zoom_in=view.zoom_in,

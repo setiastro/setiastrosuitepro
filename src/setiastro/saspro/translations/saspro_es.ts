@@ -15655,6 +15655,30 @@ O alterna entre las guías, Mayús+O cambia su orientación.</translation>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>Píxeles que se recortan de este borde de la imagen. Los campos siguen al recuadro de recorte mientras lo dibuja o arrastra (en un recuadro girado, su contorno alineado con la imagen). Escribir un margen vuelve a dibujar el recuadro de recorte alineado con la imagen (sin rotación).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (personalizada)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>Personalizada...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>Bloquea el recuadro de recorte en esta forma de anchura:altura. Libre = cualquier forma; Original = la forma propia de la imagen; Personalizada... = escriba la suya, por ejemplo 7:5 o 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>Relación de aspecto personalizada</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>Anchura : altura, por ejemplo 7:5, 1.4:1 o 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>«{0}» no es una relación. Escríbala como anchura:altura, por ejemplo 7:5 o 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -30618,6 +30642,50 @@ Algunas fuentes incorporan un interlineado muy alto (Sans Serif Collection, Java
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>Zoom (rueda del ratón):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>Cambia el texto del elemento de texto seleccionado. También puede hacer doble clic en un elemento de texto de la imagen y escribir en él (Esc o un clic en otro lugar termina la escritura).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>Mueve aquí las superposiciones seleccionadas, a Margen X y Margen Y de los bordes. Varias superposiciones seleccionadas se mueven juntas y conservan su disposición. Hacer clic derecho en una superposición de la imagen ofrece las mismas posiciones.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Alinear</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>Alinea las superposiciones seleccionadas entre sí, según los recuadros que se dibujan a su alrededor al seleccionarlas. Seleccione dos o más: Ctrl+clic añade una superposición a la selección.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>Alinear a la izquierda</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>Alinear al centro</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>Alinear a la derecha</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>Alinear arriba</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>Alinear en el medio</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>Alinear abajo</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>Posición / Alinear</translation>
     </message>
   </context>
   <context>
@@ -108140,6 +108208,10 @@ Para usar la CPU en su lugar, abra Configuración &gt; Preferencias, ponga Prefe
     <message>
       <source>Hold Space to compare.</source>
       <translation>Mantenga Espacio para comparar.</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>Original</translation>
     </message>
   </context>
   <context>

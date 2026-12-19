@@ -15655,6 +15655,30 @@ O перемикає напрямні, Shift+O — їхню орієнтацію
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>Скільки пікселів обрізати з цього краю зображення. Значення стежать за рамкою обрізки, поки ви її малюєте або перетягуєте (для повернутої рамки — описаний навколо неї прямокутник без повороту). Введення поля перемальовує рамку обрізки паралельно краям зображення (без повороту).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (власне)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>Власне...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>Зафіксувати рамку обрізки в цій пропорції ширина:висота. «Вільна» = будь-яка форма; «Оригінал» = власна форма зображення; «Власне...» = введіть своє, наприклад 7:5 або 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>Власне співвідношення сторін</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>Ширина : висота, наприклад 7:5, 1.4:1 або 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>«{0}» — не співвідношення. Введіть його як ширина:висота, наприклад 7:5 або 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -30617,6 +30641,50 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>Масштаб (коліщатко миші):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>Змінити вибраний текст. Також можна двічі клацнути текстовий елемент на зображенні й друкувати в ньому (Esc або клацання деінде завершує введення).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>Перемістити вибрані накладні елементи сюди з відступами «Відступ X» і «Відступ Y» від країв. Кілька вибраних накладних елементів переміщуються разом і зберігають своє розташування. Правий клік по накладному елементу на зображенні пропонує ті самі положення.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Вирівнювання</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>Вирівняти вибрані накладні елементи один відносно одного за рамками, що малюються навколо них під час вибору. Виберіть два або більше: Ctrl+клацання додає елемент до вибору.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>За лівим краєм</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>По центру</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>За правим краєм</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>За верхнім краєм</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>Посередині</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>За нижнім краєм</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>Позиція / Вирівнювання</translation>
     </message>
   </context>
   <context>
@@ -108084,6 +108152,10 @@ nvidia-smi повідомляє: {1}
     <message>
       <source>Hold Space to compare.</source>
       <translation>Утримуйте Пробіл, щоб порівняти.</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>Оригінал</translation>
     </message>
   </context>
   <context>

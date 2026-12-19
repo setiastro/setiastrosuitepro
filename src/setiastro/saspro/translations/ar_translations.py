@@ -27742,3 +27742,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (مخصص)',
+        'Custom...': 'مخصص...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'تثبيت مربع القص على شكل العرض:الارتفاع هذا. «حر» = أي شكل؛ «الأصلي» = شكل الصورة نفسها؛ «مخصص...» = اكتب نسبتك، مثل 7:5 أو 1.4:1.',
+        'Custom Aspect Ratio': 'نسبة عرض إلى ارتفاع مخصصة',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'العرض : الارتفاع، مثلاً 7:5 أو 1.4:1 أو 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '«{0}» ليست نسبة. اكتبها بالشكل العرض:الارتفاع، مثل 7:5 أو 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'تغيير صياغة النص المحدد. يمكنك أيضاً النقر نقراً مزدوجاً على عنصر نصي في الصورة والكتابة فيه (Esc أو النقر في مكان آخر ينهي الكتابة).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'نقل التراكبات المحددة إلى هنا، بإبعادها عن الحواف بمقدار «الهامش X» و«الهامش Y». تتحرك التراكبات المحددة المتعددة معاً وتحافظ على ترتيبها. النقر بزر الماوس الأيمن على تراكب في الصورة يعرض المواضع نفسها.',
+        'Align': 'محاذاة',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'محاذاة التراكبات المحددة بعضها مع بعض، حسب المربعات المرسومة حولها عند تحديدها. حدد اثنين أو أكثر: Ctrl+نقر يضيف تراكباً إلى التحديد.',
+        'Align Left': 'محاذاة لليسار',
+        'Align Center': 'توسيط أفقي',
+        'Align Right': 'محاذاة لليمين',
+        'Align Top': 'محاذاة للأعلى',
+        'Align Middle': 'توسيط عمودي',
+        'Align Bottom': 'محاذاة للأسفل',
+        'Position / Align': 'الموضع / المحاذاة',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'أصلي',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

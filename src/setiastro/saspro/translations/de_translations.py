@@ -27460,3 +27460,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (benutzerdefiniert)',
+        'Custom...': 'Benutzerdefiniert...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'Den Zuschnittrahmen auf dieses Breite:Höhe-Verhältnis festlegen. Frei = beliebige Form; Original = die eigene Form des Bildes; Benutzerdefiniert... = ein eigenes eingeben, etwa 7:5 oder 1.4:1.',
+        'Custom Aspect Ratio': 'Eigenes Seitenverhältnis',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Breite : Höhe, zum Beispiel 7:5, 1.4:1 oder 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '„{0}“ ist kein Verhältnis. Geben Sie es als Breite:Höhe ein, etwa 7:5 oder 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'Den Wortlaut des ausgewählten Textes ändern. Sie können auch auf ein Textelement im Bild doppelklicken und darin tippen (Esc oder ein Klick daneben beendet das Tippen).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'Die ausgewählten Overlays hierher verschieben, mit Rand X und Rand Y Abstand zu den Kanten. Mehrere ausgewählte Overlays bewegen sich gemeinsam und behalten ihre Anordnung. Ein Rechtsklick auf ein Overlay im Bild bietet dieselben Positionen.',
+        'Align': 'Ausrichten',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'Die ausgewählten Overlays aneinander ausrichten, nach den Rahmen, die bei der Auswahl um sie gezeichnet werden. Wählen Sie zwei oder mehr aus: Strg+Klick fügt ein Overlay zur Auswahl hinzu.',
+        'Align Left': 'Linksbündig',
+        'Align Center': 'Horizontal zentrieren',
+        'Align Right': 'Rechtsbündig',
+        'Align Top': 'Oben ausrichten',
+        'Align Middle': 'Vertikal zentrieren',
+        'Align Bottom': 'Unten ausrichten',
+        'Position / Align': 'Position / Ausrichten',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'Original',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

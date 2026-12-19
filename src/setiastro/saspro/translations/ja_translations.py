@@ -27421,3 +27421,43 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0}（カスタム）',
+        'Custom...': 'カスタム...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": '切り抜きボックスをこの幅:高さの比率に固定します。フリー = 任意の形、オリジナル = 画像自体の比率、カスタム... = 7:5 や 1.4:1 などを自分で入力。',
+        'Custom Aspect Ratio': 'カスタムのアスペクト比',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': '幅 : 高さ（例: 7:5、1.4:1、1.4）',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '「{0}」は比率ではありません。7:5 や 1.4:1 のように 幅:高さ の形で入力してください。',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': '選択したテキストの文言を変更します。画像上のテキスト項目をダブルクリックして、その中に直接入力することもできます（Esc か別の場所のクリックで入力を終了）。',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': '選択したオーバーレイを、端から余白 X と余白 Y だけ内側のこの位置に移動します。複数選択したオーバーレイは、配置を保ったまま一緒に移動します。画像上でオーバーレイを右クリックしても、同じ位置を選べます。',
+        'Align': '整列',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': '選択したオーバーレイを、選択時に周りに表示される枠を基準に互いにそろえます。2 つ以上選択してください。Ctrl+クリックでオーバーレイを選択に追加できます。',
+        'Align Left': '左揃え',
+        'Align Center': '左右中央揃え',
+        'Align Right': '右揃え',
+        'Align Top': '上揃え',
+        'Align Middle': '上下中央揃え',
+        'Align Bottom': '下揃え',
+        'Position / Align': '位置 / 整列',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-17: "Original" badge on a tool preview while Space shows the original (HoldPreview).
+_ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
+    'HoldPreview': {
+        'Original': 'オリジナル',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

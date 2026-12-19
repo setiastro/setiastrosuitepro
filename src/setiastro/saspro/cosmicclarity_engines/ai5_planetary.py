@@ -29,7 +29,7 @@ import time
 import numpy as np
 
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (EngineCancelled, ai5_device, mps_empty_cache,
-                                                                    mps_verify)
+                                                                    mps_fallback, mps_verify)
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 PL_MODEL = "deep_planetary_AI5.pth"                  # the released model (ai5_license)
@@ -85,6 +85,7 @@ def _pl_estimate_blur(torch, net, xp, dev, code_div, amp_of, size=PL_EST_SIZE, m
     return 2.0 ** (code_div * num / max(den, 1e-9))
 
 
+@mps_fallback
 def run_planetary(path, ema, img, blur, amount, use_gpu, progress=lambda i, n: None, cancelled=lambda: False,
                   status=None):
     """AI5 Planetary Sharpening on an image. path: "ai5:<released model>" or a training checkpoint.

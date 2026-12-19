@@ -54,12 +54,13 @@ remembered across sessions:</p>
 <ul>
   <li><b>Left</b> &mdash; a scrollable panel of <i>collapsible sections</i>
       (click the arrow / title to collapse or expand): Load / Add, Text,
-      Technical Card, Transform, Bounding Box Style, Inset Callout, Send
-      to Position, Zoom, Apply / Clear.</li>
+      Technical Card, Transform, Bounding Box Style, Inset Callout,
+      Position / Align, Zoom, Apply / Clear.</li>
   <li><b>Right</b> &mdash; the preview view (QGraphicsView) showing the
       base image and your overlays. Left-drag pans; <code>Ctrl + wheel</code>
       zooms with the cursor as the anchor. Right-click on an overlay
-      pops a 9-position snap menu.</li>
+      pops a 9-position snap menu (plus Align when two or more overlays
+      are selected).</li>
 </ul>
 <p>Most sections start collapsed; the ones expanded by default are the
 ones you reach for first (Load, Transform, Inset Callout, Apply).</p>
@@ -91,6 +92,8 @@ free-floating scene item with the same interaction model.</p>
 
 <h3>3.1 The blue handle</h3>
 <p>A small blue dot sits on the top-right of each item's bounding box.
+It stays the same size on screen at any zoom, so it is as easy to grab
+on a large image fitted to the window as at 100%.
 Click and drag it to <b>scale and rotate</b> simultaneously, both anchored
 at the item's centre:</p>
 <ul>
@@ -109,11 +112,19 @@ at the item's centre:</p>
   <li><b>Click</b> an item to select it. The selection updates the
       Text / Transform / Callout controls to show that item's current
       values.</li>
-  <li><b>Drag</b> an item (not its handle) to reposition it.</li>
-  <li><b>Shift</b>-selection and multi-item editing: the Transform
-      sliders apply to all currently-selected items.</li>
+  <li><b>Drag</b> an item from anywhere inside its box (not its handle)
+      to reposition it. That includes the see-through parts of a
+      signature image and the middle of a text item.</li>
+  <li><b>Double-click</b> a text item to type in it. <b>Esc</b> or a
+      click elsewhere ends typing; until then, dragging inside the text
+      selects letters.</li>
+  <li><b>Ctrl+click</b> (<b>Cmd+click</b> on a Mac) adds an item to the
+      selection or takes it out. The Transform sliders apply to all
+      currently-selected items, and Align lines them up (&sect;&nbsp;9).</li>
   <li><b>Right-click</b> an item to open the 9-position snap menu (same
-      positions as the Send to Position section).</li>
+      positions as the Send to Position buttons). Right-clicking one of
+      two or more selected items moves the whole selection and adds an
+      <b>Align</b> submenu.</li>
 </ul>
 
 <h3>3.3 Transform group</h3>
@@ -309,9 +320,15 @@ smooth interpolation, and added as a new insert at the centre of the
 scene &mdash; drag it, snap it, scale it, position it just like any
 other insert. Right-click during the drag cancels the operation.</p>
 
-<h2>9. Send to Position</h2>
+<h2>9. Position / Align</h2>
+<h3>9.1 Send to Position</h3>
 <p>Snap the selected items to any of nine standard anchor positions,
-relative to the base image, with configurable margins.</p>
+relative to the base image, with configurable margins. The position is
+measured on each item's box as drawn, after its scale and rotation, so
+a scaled-down signature sent to Bottom Right sits exactly Margin X /
+Margin Y in from the corner. With several items selected they move
+together as one group and keep their layout: line them up with Align
+first, then send the pair to a corner.</p>
 <ul>
   <li><b>Margin X / Margin Y</b> &mdash; pixel distance from the base
       image's edges. Doesn't affect centre positions.</li>
@@ -327,6 +344,24 @@ overlay on the canvas. The nine-position + margin model also drives the
 headless replay, so a signature placed in the top-right once with
 margins (30,&nbsp;30) can be re-applied to any other image via the
 Replay system with the same arguments.</p>
+
+<h3>9.2 Align</h3>
+<p>Lines the selected items up with each other. The buttons are active
+when two or more items are selected (Ctrl+click to add an item to the
+selection). Items are aligned by the boxes drawn around them when
+selected, after scale and rotation:</p>
+<ul>
+  <li><b>Align Left / Align Right</b> &mdash; to the leftmost left edge
+      or the rightmost right edge of the selection.</li>
+  <li><b>Align Center</b> &mdash; centres them horizontally on the middle
+      of the selection.</li>
+  <li><b>Align Top / Align Bottom</b> &mdash; to the highest top edge or
+      the lowest bottom edge.</li>
+  <li><b>Align Middle</b> &mdash; centres them vertically on the middle
+      of the selection.</li>
+</ul>
+<p>A text item's box includes a few pixels of padding around the
+letters, so text aligned to an image edge sits slightly in from it.</p>
 
 <h2>10. Zoom and preview</h2>
 <p>The Zoom section has <b>&ndash;</b>, <b>+</b>, and <b>Fit</b> buttons;
@@ -389,8 +424,8 @@ bake step are described below.</p>
 
 <h3>13.1 TransformHandle: scale + rotate from one drag</h3>
 <p>Each movable overlay carries a child <code>TransformHandle</code>
-object (small blue circle) parked on the item's top-right corner by a
-16-ms sync timer. On mouse press the handle records the vector from the
+object (small blue circle, 14 screen pixels: it ignores the view's zoom)
+parked on the item's top-right corner by a 16-ms sync timer. On mouse press the handle records the vector from the
 item's centre to its own position:</p>
 <div class="matheq-hero">d \;=\; \sqrt{(x_h - x_c)^2 \,+\, (y_h - y_c)^2}</div>
 <div class="matheq-hero">\theta \;=\; \mathrm{atan2}(y_h - y_c,\;x_h - x_c)</div>

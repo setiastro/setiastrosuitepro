@@ -14905,6 +14905,30 @@ O hubadilisha miongozo kwa zamu, Shift+O mwelekeo wake.</translation>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>Pixel za kupunguza kutoka ukingo huu wa picha. Sehemu hizi hufuata kisanduku cha upunguzaji unapokichora au kukiburuta (kwa kisanduku kilichozungushwa, mstatili unaokizunguka bila mzunguko). Kuandika pembezoni huchora upya kisanduku cha upunguzaji kikiwa sambamba na picha (bila mzunguko).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (maalum)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>Maalum...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>Funga kisanduku cha upunguzaji kwenye umbo hili la upana:urefu. Huru = umbo lolote; Asili = umbo la picha yenyewe; Maalum... = andika wako mwenyewe, kama 7:5 au 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>Uwiano wa Vipimo Maalum</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>Upana : urefu, kwa mfano 7:5, 1.4:1 au 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>"{0}" si uwiano. Uandike kama upana:urefu, kama 7:5 au 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27615,6 +27639,50 @@ Baadhi ya fonti zina nafasi ndefu sana ya mistari (Sans Serif Collection, Javane
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>Kuza (Gurudumu la kipanya):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>Badilisha maneno ya maandishi yaliyochaguliwa. Unaweza pia kubofya mara mbili kipengee cha maandishi kwenye picha na kuandika ndani yake (Esc au kubofya mahali pengine kunamaliza uandishi).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>Sogeza overlays zilizochaguliwa hapa, zikiwekwa ndani kwa Margin X na Margin Y kutoka kingo. Overlays kadhaa zilizochaguliwa husogea pamoja na kubaki na mpangilio wao. Kubofya-kulia overlay kwenye picha hutoa nafasi hizo hizo.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Panga</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>Panga overlays zilizochaguliwa kulingana na kila moja, kwa visanduku vinavyochorwa kuzizunguka zinapochaguliwa. Chagua mbili au zaidi: Ctrl+bofya huongeza overlay kwenye uteuzi.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>Panga Kushoto</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>Panga Katikati Mlalo</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>Panga Kulia</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>Panga Juu</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>Panga Katikati Wima</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>Panga Chini</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>Nafasi / Panga</translation>
     </message>
   </context>
   <context>
@@ -107317,6 +107385,10 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
     <message>
       <source>Hold Space to compare.</source>
       <translation>Shikilia Space kulinganisha.</translation>
+    </message>
+    <message>
+      <source>Original</source>
+      <translation>Asili</translation>
     </message>
   </context>
   <context>
