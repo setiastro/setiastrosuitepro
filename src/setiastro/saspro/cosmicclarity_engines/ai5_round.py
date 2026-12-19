@@ -17,7 +17,8 @@ The step runs on what Sharpen is about to be given (the Correct net's result, in
      is small. Until 12-19 the gate was the median |m3| and fired on crowded fields: Frank's S30 Pro mosaic (own
      0.11, shared 0.05) came out with a grey disc round each of 21,000 rounded stars ("look at this mess").
      Below SHARED nothing at all happens and the run is bit-for-bit what it was without this step.
-  2. each single, unclipped star where its SHARED_K nearest single stars share a shape (the same test) and whose
+  2. each single, unclipped star where its SHARED_K nearest single stars share a shape (the same test, from the
+     lower SHARED_STAR: the middle of a phone frame shares none and is left alone, its edges all of it) and whose
      own m3 lies along that shape by STAR_M3 or more (_in_step): inside its stamp the star's light above the
      local sky is
      blended toward its own average around the brightest point where the star is bright (its own mean profile
@@ -39,9 +40,10 @@ from __future__ import annotations
 import numpy as np
 import cv2
 
-SHARED = 0.10               # a lens shape: the mean m3 of neighbouring single stars (complex: strength and
-                            # direction), less twice its own uncertainty, reaches this
-SHARED_K = 32               # ... over this many nearest single stars
+SHARED = 0.10               # the gate. A lens shape: the mean m3 of neighbouring single stars (complex: strength
+                            # and direction), less twice its own uncertainty, reaches this somewhere in the image
+SHARED_STAR = 0.05          # once it does, a star is rounded where its own neighbours share this much (same test)
+SHARED_K = 32               # ... its this many nearest single stars
 SHARED_REF = 6000           # the neighbours are looked for among at most this many stars, evenly picked
 STAR_M3 = 0.05              # a star is rounded when its own m3 lies along the shared shape by this much
 FEATHER_HI, FEATHER_LO = 8.0, 2.0   # the average takes the star's place where its mean profile stands above HI sigma
@@ -178,7 +180,7 @@ def _shared(z):
 
 def _in_step(shapes, m3min=STAR_M3):
     """shapes: every single star's (place among the candidates, x, y, m3 complex). -> the places of the stars to
-    round: where the SHARED_K nearest single stars share a shape (_shared's test against SHARED) and the star's own
+    round: where the SHARED_K nearest single stars share a shape (_shared's test, from SHARED_STAR) and the star's own
     m3 lies along that shape by m3min or more. A star whose three points are its neighbours' light, or its own
     oddity, is not in step with the stars around it and is left alone."""
     n = len(shapes)
@@ -201,7 +203,7 @@ def _in_step(shapes, m3min=STAR_M3):
         m = zz.mean(1)
         e = np.sqrt(np.mean(np.abs(zz - m[:, None]) ** 2, axis=1) / (2.0 * K))
         own = (z[a:b] * np.conj(m)).real / np.maximum(np.abs(m), 1e-9)
-        ok = (np.abs(m) - 2.0 * e >= SHARED) & (own >= m3min)
+        ok = (np.abs(m) - 2.0 * e >= SHARED_STAR) & (own >= m3min)
         sel.update(int(v) for v in q[a:b][ok])
     return sel
 
