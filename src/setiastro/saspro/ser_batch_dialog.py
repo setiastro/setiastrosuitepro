@@ -92,7 +92,6 @@ class _AnchorPickerDialog(QDialog):
         outer.addWidget(self._scroll, 1)
 
         zoom_row = QHBoxLayout()
-        zoom_position = zoom_row, zoom_row.count()
         zoom_row.addStretch(1)
         self.lbl_anchor_status = QLabel(self.tr("No anchor set — Shift+drag to define"), self)
         self.lbl_anchor_status.setStyleSheet("color:#c66;")
@@ -114,10 +113,9 @@ class _AnchorPickerDialog(QDialog):
         self._base_u8 = self._make_u8(self._ref)
         self._render()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self._scroll.viewport(),
-            position=zoom_position,
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),
             actual=lambda: self._set_zoom(1.0),

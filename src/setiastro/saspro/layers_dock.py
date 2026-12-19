@@ -760,7 +760,6 @@ class LayersPreviewWindow(QDialog):
         self.lbl_info.setStyleSheet("color: #888; font-size: 10px;")
 
         bar.addWidget(self.btn_split)
-        zoom_position = bar, bar.count()
         bar.addWidget(self.btn_refresh)
         bar.addStretch(1)
         bar.addWidget(self.lbl_info)
@@ -774,10 +773,9 @@ class LayersPreviewWindow(QDialog):
         self.canvas = _PreviewCanvas(self)
         root.addWidget(self.canvas, 1)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.canvas,
-            position=zoom_position,
             zoom_in=lambda: self.canvas._zoom_around(
                 1.25,
                 self.canvas.rect().center(),

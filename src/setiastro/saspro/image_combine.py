@@ -470,16 +470,6 @@ class ImageCombineDialog(QDialog):
         self.scroll.setToolTip(self.tr("Left-drag to pan. Zoom with the buttons below."))
         root.addWidget(self.scroll, 1)
 
-        # zoom (themed)
-        zrow = QHBoxLayout()
-
-
-
-        zoom_position = zrow, zrow.count()
-
-
-        root.addLayout(zrow)
-
         # buttons
         btns = QDialogButtonBox()
         self.btnApply = btns.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
@@ -548,10 +538,9 @@ class ImageCombineDialog(QDialog):
         self._sync_star_row()
         self._update_preview()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: (setattr(self, 'zoom', 1.0), self._apply_zoom()),
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,

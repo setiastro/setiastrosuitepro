@@ -318,12 +318,6 @@ class StarSpikesDialogPro(QDialog):
         right = QWidget()
         right_v = QVBoxLayout(right)
 
-        # zoom toolbar
-        zrow = QHBoxLayout()
-        zoom_position = zrow, zrow.count()
-        zrow.addStretch(1)
-        right_v.addLayout(zrow)
-
         # graphics scene/view
         self.scene = QGraphicsScene()
         self.view  = PreviewView()
@@ -359,10 +353,9 @@ class StarSpikesDialogPro(QDialog):
         self._zoom = 1.0
         self._fit_mode = True  # start fitted
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=lambda: (
                 setattr(self, '_fit_mode', False),
                 setattr(self, '_zoom', 1.0),

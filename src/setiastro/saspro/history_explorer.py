@@ -910,7 +910,6 @@ class HistoryImagePreview(QWidget):
         ctrl = QHBoxLayout()
         ctrl.addWidget(self.btn_stretch)
         ctrl.addStretch(1)
-        zoom_position = ctrl, ctrl.count()
         ctrl.addWidget(self.btn_compare)
         ctrl.addWidget(self.btn_restore)
 
@@ -921,10 +920,9 @@ class HistoryImagePreview(QWidget):
         self._rebuild_source()
         self._fit_to_view()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             zoom_in=lambda: self._set_zoom(self.zoom * 1.25),
             zoom_out=lambda: self._set_zoom(self.zoom / 1.25),
             actual=lambda: self._set_zoom(1.0),
@@ -1010,7 +1008,6 @@ class HistoryImagePreview(QWidget):
         b_st.setToolTip(self.tr("Brighten the display of both images. Display only; no pixels change."))
         b_st.clicked.connect(self.slider_widget.toggle_autostretch)
 
-        zoom_position = bar, bar.count()
         bar.addStretch(1); bar.addWidget(b_st)
         v.addLayout(bar)
 
@@ -1021,10 +1018,9 @@ class HistoryImagePreview(QWidget):
             mw._log("History: opened Compare with Current.")
 
         slider_widget = self.slider_widget
-        win.zoom_bar = PreviewZoomBar.insert(
+        win.zoom_bar = PreviewZoomBar.under(
             win,
             self.slider_widget,
-            position=zoom_position,
             actual=lambda: slider_widget.set_zoom(1.0),
             zoom_out=self.slider_widget.zoom_out,
             zoom_in=self.slider_widget.zoom_in,

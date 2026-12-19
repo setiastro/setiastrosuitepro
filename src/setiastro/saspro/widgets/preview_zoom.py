@@ -7,8 +7,8 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QKeyCombination, QTimer, Qt
 from PyQt6.QtGui import QAction, QIcon, QKeySequence
 from PyQt6.QtWidgets import (
-    QAbstractScrollArea, QApplication, QGraphicsView, QHBoxLayout, QLabel,
-    QToolButton, QWidget,
+    QAbstractScrollArea, QApplication, QBoxLayout, QGraphicsView, QHBoxLayout, QLabel,
+    QScrollArea, QSplitter, QStackedWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from .preview_gestures import MiddleButtonPan, handle_preview_gesture
@@ -128,6 +128,59 @@ class PreviewZoomBar(QWidget):
         bar = cls(host, viewport, **callbacks)
         layout.insertWidget(index, bar)
         return bar
+
+    @classmethod
+    def under(cls, host, viewport, *, area=None, **callbacks):
+        """Insert a zoom bar directly under the preview, aligned with it.
+
+        area is the widget that shows the image; by default the scroll area
+        or view that owns viewport, or the outer scroll area wrapping it.
+        Every tool puts the bar here, so it is always in the same place.
+        """
+        bar = cls(host, viewport, **callbacks)
+        bar.place_under(area if area is not None else preview_area(viewport, host))
+        return bar
+
+    def place_under(self, area):
+        """Put this bar right under area, in area's own layout slot.
+
+        In a vertical layout the bar goes right after area. Anywhere else
+        area is moved into a new column (area, then the bar) that takes its
+        place, with its size policy. Raises ValueError if area is not in a
+        layout or splitter yet.
+        """
+        parent = area.parentWidget()
+        layout, index = _layout_slot(parent.layout() if parent else None, area)
+        if (isinstance(layout, QBoxLayout)
+                and layout.direction() == QBoxLayout.Direction.TopToBottom):
+            layout.insertWidget(index + 1, self)
+            return
+        # Anywhere else (a row, grid, splitter or stack) the preview and the
+        # bar share a column that takes the preview's place.
+        hidden = area.isHidden()  # a stack hides the page it removes
+        # No parent yet: a splitter would append a new child as its last pane.
+        column = QWidget()
+        box = QVBoxLayout(column)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(layout.spacing() if layout is not None and layout.spacing() >= 0 else 6)
+        if isinstance(parent, QSplitter):
+            parent.replaceWidget(parent.indexOf(area), column)
+        elif isinstance(parent, QStackedWidget):
+            at = parent.indexOf(area)
+            current = parent.currentWidget() is area
+            parent.removeWidget(area)
+            parent.insertWidget(at, column)
+            if current:
+                parent.setCurrentWidget(column)
+        elif layout is not None:
+            layout.replaceWidget(area, column)
+        else:
+            raise ValueError("place_under: the preview area is not in a layout")
+        column.setSizePolicy(area.sizePolicy())
+        box.addWidget(area, 1)
+        box.addWidget(self)
+        area.setHidden(hidden)
+        column.show()
 
     def watch_viewport(self, viewport):
         """Keep fit mode in sync with an additional linked preview."""
@@ -283,6 +336,41 @@ class PreviewZoomBar(QWidget):
         if obj in self._viewports and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
             self._queue_refit()
         return False
+
+
+def preview_area(viewport, host=None):
+    """The widget that shows a preview: viewport's scroll area or view, or
+    an outer scroll area the view sits in.
+
+    The outermost such scroll area under host wins, so a tool that scrolls
+    its controls and preview together must pass area= to under() instead.
+    """
+    area = viewport.parentWidget()
+    if not isinstance(area, QAbstractScrollArea) or area.viewport() is not viewport:
+        area = viewport
+    parent = area.parentWidget()
+    while parent is not None and parent is not host:
+        inner = parent.widget() if isinstance(parent, QScrollArea) else None
+        if inner is not None and (inner is area or inner.isAncestorOf(area)):
+            area = parent
+        parent = parent.parentWidget()
+    return area
+
+
+def _layout_slot(layout, widget):
+    """Return (layout, index) of the layout that directly holds widget."""
+    if layout is None:
+        return None, -1
+    index = layout.indexOf(widget)
+    if index >= 0:
+        return layout, index
+    for i in range(layout.count()):
+        child = layout.itemAt(i).layout()
+        if child is not None:
+            found = _layout_slot(child, widget)
+            if found[0] is not None:
+                return found
+    return None, -1
 
 
 def zoom_step(current, factor, minimum, maximum):

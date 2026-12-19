@@ -5012,11 +5012,9 @@ class WIMIDialog(QDialog):
         bar.setSpacing(4)
         for w in (self.load_button, self.load_from_view_btn, self.auto_stretch_button):
             put(bar, w)
-        bar.addSpacing(12)
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar(
             self,
             self.main_preview.viewport(),
-            position=(bar, bar.count()),
             zoom_out=self.zoom_out,
             zoom_in=self.zoom_in,
             actual=self.zoom_100,
@@ -5210,6 +5208,7 @@ class WIMIDialog(QDialog):
         il.setContentsMargins(0, 0, 0, 0)
         il.setSpacing(4)
         put(il, self.main_preview, 1)
+        put(il, self.zoom_bar)           # zoom under the image, as in every tool
         arow = QHBoxLayout()
         put(arow, self.show_annotations_button)
         arow.addStretch(1)

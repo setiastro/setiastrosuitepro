@@ -276,9 +276,6 @@ class HaloBGonDialogPro(QDialog):
         soft_text(lbl_zoom)
         row.addWidget(lbl_zoom)
 
-
-
-        zoom_position = row, row.count()
         row.addStretch(1)
         v.addLayout(row)
 
@@ -326,10 +323,9 @@ class HaloBGonDialogPro(QDialog):
         self.resize(900, 620)
         self._factory = snapshot_controls(self)   # before any preset seeds the controls
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=lambda: self.view.set_zoom(1.0),
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

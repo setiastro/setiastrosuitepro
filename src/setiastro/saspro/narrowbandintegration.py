@@ -967,12 +967,6 @@ class NarrowbandIntegrationDialog(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(6)
 
-        zoom_row = QHBoxLayout()
-        zoom_position = zoom_row, zoom_row.count()
-        zoom_row.addStretch(1)
-        right.addLayout(zoom_row)
-
-
         lbl_help = QLabel(self.tr("🖱️  <b>Drag</b>: pan  &nbsp;•&nbsp;  <b>Wheel</b>: zoom"))
         lbl_help.setTextFormat(Qt.TextFormat.RichText)
         lbl_help.setStyleSheet("color: #888; font-size: 11px;")
@@ -1012,10 +1006,9 @@ class NarrowbandIntegrationDialog(QDialog):
                 getattr(self.cmb_rgb.currentData(), 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._apply_zoom(1.0 / ratio()),
             zoom_out=lambda: self._apply_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._apply_zoom(self._zoom * 1.25),

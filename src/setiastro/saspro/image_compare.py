@@ -327,8 +327,8 @@ class ImageCompareWindow(QWidget):
             self._empty.hide()
             slider = self._slider = ComparisonSlider(dispA, dispB, parent=self)
             self._slider_host.addWidget(slider, 1)
-            self.zoom_bar = PreviewZoomBar.insert(
-                self, slider, position=(self._controls, 0), zoom_in=slider.zoom_in,
+            self.zoom_bar = PreviewZoomBar.under(
+                self, slider, zoom_in=slider.zoom_in,
                 zoom_out=slider.zoom_out, actual=lambda: slider.set_zoom(1.0),
                 fit=slider.fit_to_view, scale=lambda: slider.zoom,
                 pinch_zoom=lambda factor: slider.set_zoom(slider.zoom * factor),
@@ -348,7 +348,7 @@ class ImageCompareWindow(QWidget):
 
     def _show_empty(self):
         if self._slider is not None:
-            self._controls.removeWidget(self.zoom_bar)
+            self._slider_host.removeWidget(self.zoom_bar)
             self.zoom_bar.hide()
             self.zoom_bar.deleteLater()
             self.zoom_bar = None

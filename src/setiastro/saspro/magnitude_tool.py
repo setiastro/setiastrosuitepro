@@ -1675,14 +1675,6 @@ class MagnitudeRegionDialog(QDialog):
         btn_row.addWidget(self.btn_measure)
         v.addLayout(btn_row)
 
-
-        zoom_row = QHBoxLayout()
-
-        zoom_position = zoom_row, zoom_row.count()
-        zoom_row.addStretch(1)
-        v.addLayout(zoom_row)
-
-
         # wiring
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)
@@ -1703,10 +1695,9 @@ class MagnitudeRegionDialog(QDialog):
         self._load_image()
         QTimer.singleShot(0, self.fit_to_view)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             zoom_out=lambda: self._zoom(0.8),
             zoom_in=lambda: self._zoom(1.25),
             actual=self.zoom_100,

@@ -287,9 +287,6 @@ class StarStretchDialog(QDialog):
 
         # Right column (preview with zoom/pan)
         right = QVBoxLayout()
-        zoombar = QHBoxLayout()
-        zoom_position = zoombar, zoombar.count()
-        right.addLayout(zoombar)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -361,10 +358,9 @@ class StarStretchDialog(QDialog):
                 getattr(self.doc, 'image', None),
             )
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_zoom(1.0 / ratio()),
             zoom_out=self._zoom_out,
             zoom_in=self._zoom_in,

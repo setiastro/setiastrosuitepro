@@ -175,16 +175,6 @@ class MorphologyDialogPro(QDialog):
                                  and self._pv_result[0] is self.orig))
         v.addWidget(self.view, 1)
 
-        # ---- Zoom bar (themed) ----
-        z = QHBoxLayout()
-        z.addStretch(1)
-
-
-
-        zoom_position = z, z.count()
-        v.addLayout(z) 
-
-
         # ---- Buttons (unchanged) ----
         row = QHBoxLayout()
         btn_apply = QPushButton(self.tr("Apply"));  btn_apply.clicked.connect(self._apply)
@@ -227,10 +217,9 @@ class MorphologyDialogPro(QDialog):
         # fitted to it when it lands (seed_from_preset starts it at once).
         self._timer.start(0)
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=self.view.reset_zoom,
             zoom_out=self.view.zoom_out,
             zoom_in=self.view.zoom_in,

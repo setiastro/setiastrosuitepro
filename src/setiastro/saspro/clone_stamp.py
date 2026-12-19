@@ -400,13 +400,6 @@ class CloneStampDialogPro(QDialog):
         right = QVBoxLayout()
         right.setSpacing(10)
 
-        zoom_box = QGroupBox(self.tr("Zoom"))
-        zoom_lay = QHBoxLayout(zoom_box)
-        zoom_lay.addStretch(1)
-        zoom_position = zoom_lay, zoom_lay.count()
-        zoom_lay.addStretch(1)
-
-        right.addWidget(zoom_box)
         right.addWidget(ctrls, 0)
 
         btn_row = QWidget(self)
@@ -501,10 +494,9 @@ class CloneStampDialogPro(QDialog):
             self.rb_clone, self.rb_eraser, self.eraser_fill,
             self.cb_autostretch, self.s_target_median, self.cb_linked))
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.view.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_zoom(1.0),
             zoom_out=lambda: self._set_zoom(self._zoom / 1.25),
             zoom_in=lambda: self._set_zoom(self._zoom * 1.25),

@@ -3575,7 +3575,6 @@ class BlinkTab(QWidget):
         right_layout.setContentsMargins(0, 0, 0, 0)
 
         zoom_controls_layout = QHBoxLayout()
-        zoom_position = zoom_controls_layout, zoom_controls_layout.count()
         zoom_controls_layout.addStretch(1)
 
         zoom_hint = QLabel(self.tr(
@@ -3686,10 +3685,9 @@ class BlinkTab(QWidget):
         self.imagesChanged.connect(self._update_loaded_count_label)
         self._apply_button_palette()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             actual=lambda: (
                 self._set_auto_fit(False),
                 setattr(self, 'zoom_level', 1.0),

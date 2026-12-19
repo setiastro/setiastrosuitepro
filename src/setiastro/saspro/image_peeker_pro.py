@@ -110,7 +110,6 @@ class PreviewPane(QWidget):
         self.stretch_btn.clicked.connect(self.toggle_stretch)
 
         zl = QHBoxLayout()
-        zoom_position = zl, zl.count()
         zl.addWidget(self.stretch_btn)
 
         layout = QVBoxLayout(self)
@@ -119,10 +118,9 @@ class PreviewPane(QWidget):
 
         self.fit_to_view()
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             actual=lambda: self._set_preview_zoom(1.0),
             zoom_out=lambda: self.adjust_zoom(-10),
             zoom_in=lambda: self.adjust_zoom(10),

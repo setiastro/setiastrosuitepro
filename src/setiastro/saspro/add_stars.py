@@ -465,14 +465,6 @@ class AddStarsDialog(QDialog):
             "when zoomed in, use the scroll bars to move around."))
         layout.addWidget(self.scroll_area)
 
-        # Zoom row (standardized themed toolbuttons)
-        zrow = QHBoxLayout()
-
-
-        zoom_position = zrow, zrow.count()
-        zrow.addStretch(1)
-        layout.addLayout(zrow)
-
         # Selection + blend
         grid = QGridLayout()
 
@@ -605,10 +597,9 @@ class AddStarsDialog(QDialog):
         self.cmb_starless.currentIndexChanged.connect(lambda *_: _save())
         self.cmb_stars.currentIndexChanged.connect(lambda *_: _save())
 
-        self.zoom_bar = PreviewZoomBar.insert(
+        self.zoom_bar = PreviewZoomBar.under(
             self,
             self.scroll_area.viewport(),
-            position=zoom_position,
             actual=lambda: (
                 setattr(self, 'scale_factor', 1.0),
                 self._refresh_scaled(),
