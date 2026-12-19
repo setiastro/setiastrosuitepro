@@ -15231,10 +15231,19 @@ class StackingSuiteDialog(QDialog):
         wrench_path  = self._wrench_path
         spinner_path = self._spinner_path
 
+        delete_on_close = self.testAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+
         def spawn():
             new = StackingSuiteDialog(parent=parent,
                                       wrench_path=wrench_path,
                                       spinner_path=spinner_path)
+            # Take this Suite's place with the main window, or its toolbar
+            # and Blink's Send open a second, empty Suite over this one.
+            adopt = getattr(parent, "_adopt_stacking_suite", None)
+            if callable(adopt):
+                adopt(new)
+            else:
+                new.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, delete_on_close)
             if geom:
                 new.restoreGeometry(geom)
                 new._placed_once = True 
@@ -17737,6 +17746,34 @@ class StackingSuiteDialog(QDialog):
         sat_layout.addWidget(self.cal_satellite_workers_spin)
         sat_layout.addStretch(1)
 
+        # AI4 or Cosmic Clarity 5 for the trail pass. It is the one Cosmic Clarity choice
+        # (cc/ai_version), not a Stacking Suite setting, so no preset or Reset touches it.
+        from setiastro.saspro.ai5_license_dialog import SatelliteAiPicker
+        sat_ai_layout = QHBoxLayout()
+        sat_ai_lbl = QLabel(self.tr("Satellite AI Model:"))
+        soft_text(sat_ai_lbl, "font-size: 11px;")
+        sat_ai_lbl.setToolTip(self.tr(
+            "The models the satellite trail pass uses. This is the same AI Model choice as in "
+            "Cosmic Clarity: changing it here changes it there."
+        ))
+        self.cal_satellite_ai = SatelliteAiPicker(self, save=True, inline=True)
+        sat_ai_layout.addWidget(sat_ai_lbl)
+        sat_ai_layout.addWidget(self.cal_satellite_ai, 1)
+        # Not shown for now (Frank, 2026-12-19): the Cosmic Clarity 5 satellite model is not
+        # released (ai5_satellite.RELEASED). The row appears only where that model is on this
+        # computer; without it the trail pass is AI4's, as it always was.
+        from setiastro.saspro.cosmicclarity_engines.satellite_engine import ai5_satellite_available
+        _sat_ai_offered = bool(ai5_satellite_available())
+        sat_ai_lbl.setVisible(_sat_ai_offered)
+        self.cal_satellite_ai.setVisible(_sat_ai_offered)
+
+        def _sync_sat_ai_enabled(checked: bool):
+            sat_ai_lbl.setEnabled(bool(checked))
+            self.cal_satellite_ai.setEnabled(bool(checked))
+
+        _sync_sat_ai_enabled(self.cal_satellite_checkbox.isChecked())
+        self.cal_satellite_checkbox.toggled.connect(_sync_sat_ai_enabled)
+
         # --- Override Dark & Flat: act on the selection, so next to the list ---
         override_layout = btn_layout
         override_layout.addSpacing(16)
@@ -17785,7 +17822,8 @@ class StackingSuiteDialog(QDialog):
         # steps and the Calibrate row pinned at the bottom.
         from setiastro.saspro.widgets.interactive_strip import InteractiveStrip
         self._light_split, self._light_sections = self._build_section_split(layout, top, [
-            ("calibration", self.tr("Calibration"), [correction_layout, sat_layout]),
+            ("calibration", self.tr("Calibration"),
+             [correction_layout, sat_layout] + ([sat_ai_layout] if _sat_ai_offered else [])),
             ("loading", self.tr("Loading & Sessions"), [opts_row, sess_row]),
         ])
 
@@ -26826,7 +26864,7 @@ class StackingSuiteDialog(QDialog):
             satellite_remove_image,
         )
 
-        arr = np.asarray(light_data, dtype=np.float32, copy=False)
+        arr = np.asarray(light_data, dtype=np.float32)     # no copy= here: numpy 1.x has no such argument
         orig_shape = arr.shape
 
         # Convert CHW -> HWC for color if needed
@@ -26890,7 +26928,7 @@ class StackingSuiteDialog(QDialog):
             detect_tiles=detect_tiles,
         )
 
-        out = np.asarray(out_img, dtype=np.float32, copy=False)
+        out = np.asarray(out_img, dtype=np.float32)
         sat_mask_2d = np.asarray(sat_mask_2d, dtype=bool)
 
         # Convert HWC -> CHW back if needed
@@ -27426,7 +27464,7 @@ class StackingSuiteDialog(QDialog):
                         # the trail into the pixel values makes it resample WITH the image
                         # during registration warp, so it stays perfectly co-registered; a
                         # separate boolean mask can drift sub-pixel and leave a bright band.
-                        light_data = np.asarray(cleaned_light_data, dtype=np.float32, copy=False)
+                        light_data = np.asarray(cleaned_light_data, dtype=np.float32)
                         if _nan_probe_enabled():
                             _nan_probe(f"calib: post sat-removal (mem) {os.path.basename(fi['light_file'])}", cleaned_light_data, self.update_status, force=True)
                         self.update_status(
@@ -29086,6 +29124,16 @@ class StackingSuiteDialog(QDialog):
                 )
             except Exception as e:
                 self.update_status(f"⚠️ Satellite models failed to load: {e}")
+            if sat_models is not None:
+                # AI4, or the Cosmic Clarity 5 model when the user has it and AI5 is their
+                # Cosmic Clarity choice (satellite_engine.satellite_engine_for).
+                try:
+                    from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
+                        satellite_engine_label as _sat_label,
+                    )
+                    self.update_status(f"🛰️ Satellite removal models: {_sat_label(sat_models)}")
+                except Exception:
+                    pass
 
             n_rewritten = 0
             n_unchanged = 0
@@ -38197,11 +38245,16 @@ class StackingSuiteDialog(QDialog):
         cp_row.addStretch(1)
         outer.addLayout(cp_row)
 
+        def _undo_copied_label():
+            # The window may be closed before the 1.5 s are up; its button is gone then.
+            if not sip.isdeleted(btn_copy):
+                btn_copy.setText(self.tr("📋  Copy Summary"))
+
         def _do_copy():
             try:
                 QApplication.clipboard().setText(txt.toPlainText())
                 btn_copy.setText(self.tr("✓  Copied"))
-                QTimer.singleShot(1500, lambda: btn_copy.setText(self.tr("📋  Copy Summary")))
+                QTimer.singleShot(1500, _undo_copied_label)
             except Exception:
                 pass
         btn_copy.clicked.connect(_do_copy)

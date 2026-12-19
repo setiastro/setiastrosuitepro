@@ -46,10 +46,17 @@ SIDE_DEG = (-20.0, -12.0, 12.0, 20.0)     # the comparison lines beside an arm
 NEAR_MIN = 2.0                            # an arm counts when its first 40 px stand this many sigma per pixel over them
 PEAK_MADS = 6.0                           # ... and this many times the angle-to-angle spread of that measure
 NEAR_ROUGH = 2.5                          # ... and this many times the spread among the four side lines
+REF_STARS, REF_SCAN = 5, 120              # the cross's proportions: the middle of this many stars whose every arm
+                                          # passes on its own, looked for among this many of the brightest
 PAIR_RATIO = 3.0                          # the two arms of one vane: within this factor of each other
 VANE_TOL = 5.0                            # vanes at 90 deg (two) or 60 deg (three) to each other, within this
 PAIR_TOL = 8                              # ... and 180 deg apart within this many half-degrees (a star centre 2 px off
                                           # turns a true pair by 3 deg at 50 px)
+FOLD_TOL = 6                              # the arms taken together (_cross_fold): each within this many half-degrees
+                                          # of its place on the cross ...
+FOLD_RATIO = 3.0                          # ... the cross this many times anything else round the star ...
+FOLD_MADS = 3.0                           # ... and this many times the angle-to-angle spread (half of PEAK_MADS:
+                                          # four arms together)
 R_MAX = 600
 
 
@@ -119,6 +126,21 @@ def _strip(a, cy, cx, ang, r0, r1, half):
     mx = cx + rr[None, :] * c - tt[:, None] * s
     my = cy + rr[None, :] * s + tt[:, None] * c
     return cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def _arm_colour(box, on, side):
+    """The colour of an arm's own light in the picture Sharpen was given: the arm's centre line less the picture
+    8 - 10 px to either side of it, per channel, as three weights whose mean is 1 (so the luminance added stays what
+    was asked for). None for equal channels (a mono picture handed as three) or when a channel shows no arm: the
+    caller then keeps the pixel's own colour. (12-19: with the pixel's own colour a blue star's inner arms came out
+    pink on a linear frame, the sky pedestal's tint: Ghost of Cas RGB, arms R .21 G .30 B .48 -> R .34 G .30 B .36.)"""
+    if int(on.sum()) < 12 or int(side.sum()) < 24:
+        return None
+    tot = np.array([float(box[..., c][on].mean()) - float(np.median(box[..., c][side])) for c in range(box.shape[2])], np.float64)
+    if tot.max() == tot.min() or not np.all(np.isfinite(tot)) or tot.min() <= 0.0:
+        return None
+    col = np.clip(tot / tot.mean(), 0.4, 2.2)
+    return (col / col.mean()).astype(np.float32)
 
 
 def _excess(L, cy, cx, ang, r0, r1, half):
@@ -208,19 +230,66 @@ def arm_profile(L, cy, cx, core, sig):
     return ang, z, ra
 
 
-def find_arms(L, stars, med, sig, notes=None):
+def _cross_fold(ang, z):
+    """A spider's arms judged together, for a star the pair test turns down. Its 4 (or 6) arms stand 90 (60) deg
+    apart, so the SMALLEST of the readings at t, t + 90, t + 180, t + 270 is large only on the cross: a neighbour
+    star lifts one angle and nebula a line of two, neither lifts four. (Alone, each arm has to clear PEAK_MADS x
+    how much the reading varies round the star, and three stars close to a bright one raise that over its real
+    arms: Soul, 12-19, arms 7.6 - 9.6 against a bar of 10.4; on a crop round that star the rule found no cross.)
+    ang, z: arm_profile's angles and readings, the readings less their median. -> sorted angles deg, or []."""
+    n = len(ang)
+    zd = np.max(np.stack([np.roll(z, d) for d in range(-FOLD_TOL, FOLD_TOL + 1)]), axis=0)
+    best, score = [], 0.0
+    for fold in (4, 6):
+        step = n // fold
+        c = np.min(np.stack([np.roll(zd, -k * step) for k in range(fold)]), axis=0)
+        top = float(c.max())
+        # 3 sigma per pixel on every arm, as for an arm alone, and well over how much the reading varies round
+        # this star. (A star in a tight group has neighbours at every angle, and four of them can stand near 90
+        # deg apart: a phone Pleiades frame, 9.8 with a spread of 5.9. The Soul's crosses read 4 - 11 x their
+        # spread.)
+        if top <= max(3.0, FOLD_MADS * 1.4826 * float(np.median(np.abs(z)))):
+            continue
+        lo = hi = int(np.argmax(c[:step]))                # zd is flat-topped: the middle of the top
+        while hi - lo < step and c[(lo - 1) % n] >= top - 1e-6:
+            lo -= 1
+        while hi - lo < step and c[(hi + 1) % n] >= top - 1e-6:
+            hi += 1
+        # ... and nothing else round the star comes near it: the best such reading 9 deg or more off the cross.
+        # (Soul, 24 brightest stars: the cross reads 3.4 - 22, the best elsewhere 0.4 - 1.6; one star in nebula
+        # reads 5.3 against 4.4 elsewhere and is turned down.)
+        d = (np.arange(step) - lo) % step
+        away = c[:step][(d > (hi - lo) + 3 * FOLD_TOL) & (d < step - 3 * FOLD_TOL)]
+        if not away.size or top <= FOLD_RATIO * max(float(away.max()), 0.0):
+            continue
+        mid = (lo + hi) // 2
+        idx = [max(((mid + k * step + d) % n for d in range(-FOLD_TOL, FOLD_TOL + 1)), key=lambda q: z[q])
+               for k in range(fold)]
+        v = [float(z[q]) for q in idx]
+        if max(v) > PAIR_RATIO * min(v) or len(set(idx)) < fold:
+            continue
+        if sum(v) > score:
+            best, score = sorted(float(ang[q]) for q in idx), sum(v)
+    return best
+
+
+def find_arms(L, stars, med, sig, notes=None, rescue=False):
     """The frame's spike angles, from one of its brightest stars. A spider throws a CROSS: every vane a pair of
     opposite arms, and at least two vanes. So an arm counts only as one of a pair of peaks 180 deg apart (each
     >= 3 sigma per pixel over its flanks and over the star's round skirt, within a factor PAIR_RATIO of each other),
     and a star gives the angles only when it has two such pairs at right angles or three at 60 deg (the two usual
     spiders); other lines through the star are left out. Nebula edges and filaments beside a star give single
-    lines, not a cross. -> sorted angles deg ([] = no spikes: the rule then changes nothing)."""
+    lines, not a cross. -> sorted angles deg ([] = no spikes: the rule then changes nothing).
+    rescue (the far-spike rule; the Dark Star rule keeps the finder as it was): when no star gives a cross that
+    way, the same stars are asked again with their arms taken together (_cross_fold)."""
+    seen = []
     for (y, x, snr, core) in stars[:6]:
         cy, cx = centre(L, y, x, core, med)
         ang, z, ra = arm_profile(L, cy, cx, core, sig)
         # a round skirt is brighter on any radial line than 8 - 12 px to its side: that part is the same at every
         # angle, an arm is not
         z = z - float(np.median(z))
+        seen.append((cy, cx, snr, ang, z))
         n = len(ang)
         # in bright nebula every line through the star differs from its flanks by many sigma of the pixel noise: an
         # arm must also stand well over how much this measure varies from angle to angle round this star
@@ -260,6 +329,14 @@ def find_arms(L, stars, med, sig, notes=None):
                 notes.append(f"spike angles {', '.join('%.1f' % a for a in arms)} deg from the star at y {cy:.0f}, x {cx:.0f} "
                              f"({snr:.0f} sigma)")
             return arms
+    if rescue:
+        for (cy, cx, snr, ang, z) in seen:
+            arms = _cross_fold(ang, z)
+            if arms:
+                if notes is not None:
+                    notes.append(f"spike angles {', '.join('%.1f' % a for a in arms)} deg from the star at y {cy:.0f}, "
+                                 f"x {cx:.0f} ({snr:.0f} sigma), its arms taken together")
+                return arms
     return []
 
 
@@ -318,6 +395,7 @@ def fit_arm(L, cy, cx, ang, r0, r1, sig, half=14, sig_w=None, bounded=False):
 
 
 FADE_IN = 8                               # px: the mask's soft inner end
+BACK_FADE = 10                            # px: a handed-back arm's inner fill ends over this, where its light was read
 SKIRT_DEG = (-32.0, -22.0, 22.0, 32.0)    # the lines the skirt is read on: clear of the arm's own width from r0 on
 
 
@@ -456,12 +534,14 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         notes = []
     if not stars:
         notes.append("no bright star"); return out, M, notes
-    arms = find_arms(L, stars, med, sig, notes)
+    arms = find_arms(L, stars, med, sig, notes, rescue=True)
     if not arms:
         notes.append("no spike arms on the brightest stars"); return out, M, notes
     half = 14
     n_arm = 0
-    ref = None                                           # the reference star's arms (light over their first 40 px)
+    ref, ref_level, ref_first = None, 0.0, 0             # the cross's reference: each arm's share (light over the
+                                                         # first 40 px), the brightest reference star's typical
+                                                         # arm, and that star's place in the list
     ln = np.zeros((6, max(1, len(stars) * len(arms))), np.float64)   # the arms accepted so far: y, x, cos, sin, r0, reach
     ln_ex, ln_k, n_ln = [], [], 0                        # ... each one's light along itself, and which arm it is
     opposite = [min(range(len(arms)), key=lambda j: abs(((arms[j] - a - 180.0 + 180.0) % 360.0) - 180.0)) for a in arms]
@@ -679,14 +759,23 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         fl = []                                          # the inner fills of this star's arms
         if fill and done:
             # The arm between the star's edge and where the net's own arm is whole. Sharpen shrinks the star's halo and
-            # the part of the spike that sat inside the halo goes with it. Only for an arm the rule keeps from the net
-            # (bright past r0). Its light across itself is read from r0 on, on what Sharpen was given (Ag) and on the
+            # the part of the spike that sat inside the halo goes with it. For an arm the rule keeps from the net
+            # (bright past r0): its light across itself is read from r0 on, on what Sharpen was given (Ag) and on the
             # net's result (An); the net's share of it on the healthy stretch is kap. Inside r0, where neither can be
             # read, the light carries on inward as a power of the distance. Where the net holds less than its share,
             # the arm is raised to that light as a thin line with the net's own cross profile.
-            tgt = {}
+            # (12-19) An arm HANDED BACK at its start (faint where it leaves the star) had no fill, and where Sharpen
+            # shrinks the star well inside r0 the arm stopped short of it: a dark gap on all four arms of a Soul
+            # star (Frank: "the spike isnt touching the star"). Such an arm is joined to the star too: its light is
+            # read on its first healthy columns (15 px and more past r0, on what Sharpen was given), with the given
+            # picture's own cross profile, and carried inward as a power of the distance. It is laid after the
+            # hand-back (see lay), from the star's edge out to where it was read, and only raises.
+            tgt, tgb = {}, {}
+            f0_ = int(fade_in or 0)
             for k, (y, x, a, end, q, amp) in done.items():
-                if end < 40 or float(np.median(amp[10:30])) < snr_hi:
+                kept = float(np.median(amp[10:30])) >= snr_hi
+                back = float(np.mean(q[f0_:f0_ + 12])) >= 0.5
+                if end < 40 or not (kept or back):
                     continue
                 G = _strip(L, y, x, a, r0, r0 + end - 1, half)
                 N = _strip(Lo_net, y, x, a, r0, r0 + end - 1, half)
@@ -696,10 +785,27 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 bad = bl[half - FILL_HALF:half + FILL_HALF + 1].any(axis=0)
                 rg, Ag = _arm_light(G, r0, half, bad)
                 rn, An = _arm_light(N, r0, half, bad)
-                sel = np.zeros(end, bool)
-                sel[15:min(end, 55)] = True
-                sel &= (~bad) & (Ag > 3.0 * sig_q) & (q[:end] < 0.5)
-                if sel.sum() < 8:
+                sel0 = np.zeros(end, bool)
+                sel0[15:min(end, 55)] = True
+                sel0 &= (~bad) & (Ag > 3.0 * sig_q)
+                sel = sel0 & (q[:end] < 0.5)
+                if not kept or sel.sum() < 8:                # not an arm kept from the net: one handed back?
+                    cols = np.nonzero(sel0 & (q[:end] >= 0.5))[0]
+                    if not back or cols.size < 8:
+                        continue
+                    pg = np.clip(np.median(rg[half - FILL_HALF:half + FILL_HALF + 1][:, cols] / np.maximum(Ag[cols], 1e-12)[None], axis=1),
+                                 0.0, None).astype(np.float32)
+                    if pg.sum() <= 0:
+                        continue
+                    okp = (~bad) & (Ag > 0)
+                    okp[:15] = False
+                    okp[120:] = False
+                    p_ = 0.8
+                    if okp.sum() >= 24:
+                        p_ = float(np.clip(-np.polyfit(np.log((r0 + np.nonzero(okp)[0]).astype(np.float64)),
+                                                       np.log(Ag[okp].astype(np.float64)), 1)[0], 0.5, 1.2))
+                    ca = cols[:20]
+                    tgb[k] = (float(np.median(Ag[ca])), float(r0 + np.median(ca)), p_, pg / pg.sum(), bl)
                     continue
                 kap = float(np.clip(np.percentile(An[sel] / Ag[sel], 75), 0.7, 2.0))
                 prof = np.median(rn[half - FILL_HALF:half + FILL_HALF + 1][:, sel] / np.maximum(An[sel], 1e-12)[None], axis=1)
@@ -753,7 +859,27 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                 Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
                 Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
                 Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl.astype(np.float32), (0, 0), 2.0)
-                fl.append((y, x, a, r_in, n2, Ms, Us, r0))
+                fl.append((y, x, a, r_in, n2, Ms, Us, r0, False))
+            for k, (T_a, r_a, p_, prof, bl) in tgb.items():      # the handed-back arms (laid after the hand-back)
+                y, x, a, end, q, amp = done[k]
+                o = tgb.get(opposite[k])
+                if o is not None and opposite[k] != k:           # never more than the opposite arm shows there (+15 %)
+                    T_a = min(T_a, 1.15 * o[0] * (o[1] / r_a) ** o[2])
+                r_in = int(max(4, round(0.5 * core)))
+                n2 = int(round(r_a)) - r_in
+                n_in = r0 - r_in
+                if n2 - n_in < 4:
+                    continue
+                rin = r_in + np.arange(n2, dtype=np.float32)
+                Tall = (T_a * np.minimum((r_a / rin) ** p_, 3.0)).astype(np.float32)
+                uall = np.ones(n2, np.float32)
+                nf = min(BACK_FADE, n2)
+                uall[n2 - nf:] = np.linspace(1.0, 0.0, nf, dtype=np.float32)
+                Ms = np.zeros((2 * half + 1, n2), np.float32)
+                Ms[half - FILL_HALF:half + FILL_HALF + 1] = prof[:, None] * Tall[None, :]
+                Us = np.broadcast_to(uall[None, :], Ms.shape).copy()
+                Us[:, n_in:] *= 1.0 - cv2.GaussianBlur(bl[:, :n2 - n_in].astype(np.float32), (0, 0), 2.0)
+                fl.append((y, x, a, r_in, n2, Ms, Us, r_in + n2 + 1, True))   # (r0f past its end: the cap holds all along)
         return packs, fl
 
     # The stars are measured and worked on all cores, a batch at a time; what they found is painted in the stars'
@@ -768,9 +894,34 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
             cv2.setNumThreads(1)                         # the pool owns the cores
         run = (lambda f, items: list(pool.map(f, items))) if pool is not None else (lambda f, items: [f(i) for i in items])
         batch = max(8, 4 * nt)
+        # The reference for the cross as a whole, found before any star is decided (12-19). It was one star, the first
+        # whose every arm passes on its own, and only the stars after it were compared with it. On the Soul frame
+        # that star has one arm reading 3 x its other three, so no star's arms stood "in the same proportion" and
+        # the test passed nobody: a bright star among three close neighbours (they sit on its comparison lines)
+        # kept one handled arm beside three of the net's thin ones (Frank: "it doesnt grab all spikes"). Now: the
+        # middle of up to REF_STARS such stars, each one's arms over its own typical arm, and the stars brighter
+        # than the first of them are compared too.
+        meas, cand = {}, []
+        if cross:
+            for b0 in range(0, min(len(stars), REF_SCAN), batch):
+                for i_, m_ in enumerate(run(measure, stars[b0:min(b0 + batch, REF_SCAN)])):
+                    meas[b0 + i_] = m_
+                    if all(g is not None and g[6] >= max(NEAR_MIN, NEAR_ROUGH * g[7]) for g in m_[2]):
+                        cand.append((b0 + i_, np.array([g[6] for g in m_[2]], np.float64)))
+                if len(cand) >= REF_STARS:
+                    break
+            cand = cand[:REF_STARS]
+        if cand:
+            ref = np.median(np.stack([v / max(float(np.median(v)), 1e-9) for _, v in cand]), axis=0)
+            ref_level = max(float(np.median(v)) for _, v in cand)
+            ref_first = cand[0][0]
+        elif cross:                                      # no such star (a crop; a star among neighbours): a
+            ref = np.ones(len(arms))                     # spider's arms are equal, and there is no cap
+            ref_level, ref_first = float("inf"), len(stars)
         for b0 in range(0, len(stars), batch):
             jobs = []
-            for (r0, core, got) in run(measure, stars[b0:b0 + batch]):
+            for si, (r0, core, got) in enumerate(run(lambda q: meas.pop(q, None) or measure(stars[q]),
+                                                     range(b0, min(b0 + batch, len(stars)))), b0):
                 # A star sitting ON a brighter star's arm: along that axis its 'arms' are the brighter star's light
                 # (towards it they rise like an arm's inner end). Handled as its own, the stretch between a Soul
                 # pair came back as a box with a hard start (12-18). That axis is left to the brighter star's
@@ -787,19 +938,18 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
                         if g_ is not None and seg.size >= 8 and float(np.median(seg)) < 0.5 * float(np.median(g_[5][:40])):
                             continue
                         got[lk] = None; got[opposite[lk]] = None
-                # The cross as a whole. The reference star is the first (brightest) one whose every arm passes on its own.
-                # A later star that shows most of the frame's arms, each in the same proportion to the reference star's,
-                # has them all: nebula beside one arm does not veto it.
+                # The cross as a whole. A star that shows most of the frame's arms, each in the same proportion as the
+                # reference stars' (see above), has them all: nebula or a neighbour beside one arm does not veto it.
+                # A star fainter than the first reference star has no brighter arms than 1.5 x the reference's.
                 own = [g is not None and g[6] >= max(NEAR_MIN, NEAR_ROUGH * g[7]) for g in got]
-                if ref is None and all(own):
-                    ref = [g[6] for g in got]
                 whole = set()
                 if cross and ref is not None:
                     lit = [k for k, g in enumerate(got) if g is not None and ref[k] > 0 and g[6] * sig / sig_q >= NEAR_MIN]
                     if len(lit) >= max(3, len(arms) - 1):
                         ratio = np.array([got[k][6] / ref[k] for k in lit])
                         mid = float(np.median(ratio))
-                        if mid <= 1.5 and bool(np.all((ratio > 0.5 * mid) & (ratio < 2.0 * mid))):
+                        if ((si < ref_first or mid <= 1.5 * ref_level)
+                                and bool(np.all((ratio > 0.5 * mid) & (ratio < 2.0 * mid)))):
                             whole = set(lit)
                             # ... and the cross's last arm with them when it too stands in that proportion: a star that
                             # shows three arms has the fourth, and leaving it out left one sharp wandering arm beside
@@ -847,55 +997,65 @@ def guard(inp, out, snr_lo=SNR_LO, snr_hi=SNR_HI, notes=None, skirt=True, fade_i
         if ys.size:
             m2v = M2[ys, xs]
             out[ys, xs] = out[ys, xs] + D2[ys, xs] * (m2v if out.ndim == 2 else m2v[:, None])
-    if fill and fills:
+    def lay(late):                                       # the inner fills: before the hand-back for an arm kept from
+        fl_now = [f for f in fills if f[8] == late] if fill else []   # the net, after it for an arm handed back
+        if not fl_now:
+            return
         top = float(out.max())
         Lo = _lum_frame(out)
-        for (y, x, a, r_in, n2, Ms, Us, r0f) in fills:
-            c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
-            x0, x1 = sorted((x + r_in * c, x + (r_in + n2) * c)); y0, y1 = sorted((y + r_in * s, y + (r_in + n2) * s))
-            xa, xb = int(max(0, x0 - half)), int(min(W, x1 + half + 1)); ya, yb = int(max(0, y0 - half)), int(min(H, y1 + half + 1))
-            if xb <= xa or yb <= ya:
-                continue
-            dx = (np.arange(xa, xb, dtype=np.float32) - x)[None, :]; dy = (np.arange(ya, yb, dtype=np.float32) - y)[:, None]
-            r = dx * c + dy * s; t = -dx * s + dy * c
-            mx, my = (r - r_in).astype(np.float32), (t + half).astype(np.float32)
-            ins = (r >= r_in) & (r <= r_in + n2 - 1) & (np.abs(t) <= FILL_HALF + 1)
-            # the arm's own background at each distance: the net's level just beside the arm (8 - 10 px off it)
-            So = _strip(Lo, y, x, a, r_in, r_in + n2 - 1, half)
-            Bk = np.median(np.concatenate([So[half - 10:half - 7], So[half + 8:half + 11]], axis=0), axis=0).astype(np.float32)
-            # a star beside the arm is not its background: there, the other side's level at the same distance
-            Bt, Bb = np.median(So[half - 10:half - 7], axis=0), np.median(So[half + 8:half + 11], axis=0)
-            dB = (Bt - Bb).astype(np.float32)
-            sideb = np.abs(dB - _run_median(dB, 41)) > 6.0 * sig_q
-            if sideb.any():
-                sideb = cv2.dilate(sideb.astype(np.uint8)[None], np.ones((1, 11), np.uint8))[0] > 0
-                Bk = np.where(sideb, np.minimum(Bt, Bb), Bk).astype(np.float32)
-            Bk = cv2.blur(Bk[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
-            want = cv2.remap(Ms + Bk[None, :], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-            uu = cv2.remap(Us, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-            add = np.where(ins, uu * np.clip(want - Lo[ya:yb, xa:xb], 0.0, None), 0.0).astype(np.float32)
-            # inside the star's old halo the arm never takes more light, summed across itself at each distance,
-            # than the net took away there: a picture the net left alone gets nothing. (Per pixel it may stand
-            # over the picture Sharpen was given, as the net's own thin arm further out does; a cap per pixel
-            # left the arm dim where the two meet.)
-            room = np.clip(L[ya:yb, xa:xb] - Lo[ya:yb, xa:xb], 0.0, None)
-            ri = np.clip(np.rint(r - r_in), 0, n2 - 1).astype(np.int64)
-            a_sum = np.bincount(ri[ins], weights=add[ins].astype(np.float64), minlength=n2)
-            r_sum = np.bincount(ri[ins], weights=room[ins].astype(np.float64), minlength=n2)
-            share = np.clip(r_sum / np.maximum(a_sum, 1e-12), 0.0, 1.0).astype(np.float32)
-            share = cv2.blur(share[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
-            add = np.where(r < r0f, add * share[ri], add).astype(np.float32)
-            if out.ndim == 2:
-                out[ya:yb, xa:xb] = np.minimum(out[ya:yb, xa:xb] + add, np.maximum(top, out[ya:yb, xa:xb]))
-            else:                                            # colour: the added light takes the pixel's own colour
-                box = out[ya:yb, xa:xb]
-                g_ = 1.0 + add / np.maximum(Lo[ya:yb, xa:xb], 1e-6)
-                out[ya:yb, xa:xb] = np.minimum(box * g_[..., None], np.maximum(top, box))
-            Lo[ya:yb, xa:xb] = _lum(out[ya:yb, xa:xb])            # the arms' boxes meet at the star
+        for (y, x, a, r_in, n2, Ms, Us, r0f, _late) in fl_now:
+                c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+                x0, x1 = sorted((x + r_in * c, x + (r_in + n2) * c)); y0, y1 = sorted((y + r_in * s, y + (r_in + n2) * s))
+                xa, xb = int(max(0, x0 - half)), int(min(W, x1 + half + 1)); ya, yb = int(max(0, y0 - half)), int(min(H, y1 + half + 1))
+                if xb <= xa or yb <= ya:
+                    continue
+                dx = (np.arange(xa, xb, dtype=np.float32) - x)[None, :]; dy = (np.arange(ya, yb, dtype=np.float32) - y)[:, None]
+                r = dx * c + dy * s; t = -dx * s + dy * c
+                mx, my = (r - r_in).astype(np.float32), (t + half).astype(np.float32)
+                ins = (r >= r_in) & (r <= r_in + n2 - 1) & (np.abs(t) <= FILL_HALF + 1)
+                # the arm's own background at each distance: the net's level just beside the arm (8 - 10 px off it)
+                So = _strip(Lo, y, x, a, r_in, r_in + n2 - 1, half)
+                Bk = np.median(np.concatenate([So[half - 10:half - 7], So[half + 8:half + 11]], axis=0), axis=0).astype(np.float32)
+                # a star beside the arm is not its background: there, the other side's level at the same distance
+                Bt, Bb = np.median(So[half - 10:half - 7], axis=0), np.median(So[half + 8:half + 11], axis=0)
+                dB = (Bt - Bb).astype(np.float32)
+                sideb = np.abs(dB - _run_median(dB, 41)) > 6.0 * sig_q
+                if sideb.any():
+                    sideb = cv2.dilate(sideb.astype(np.uint8)[None], np.ones((1, 11), np.uint8))[0] > 0
+                    Bk = np.where(sideb, np.minimum(Bt, Bb), Bk).astype(np.float32)
+                Bk = cv2.blur(Bk[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
+                want = cv2.remap(Ms + Bk[None, :], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                uu = cv2.remap(Us, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                add = np.where(ins, uu * np.clip(want - Lo[ya:yb, xa:xb], 0.0, None), 0.0).astype(np.float32)
+                # inside the star's old halo the arm never takes more light, summed across itself at each distance,
+                # than the net took away there: a picture the net left alone gets nothing. (Per pixel it may stand
+                # over the picture Sharpen was given, as the net's own thin arm further out does; a cap per pixel
+                # left the arm dim where the two meet.)
+                room = np.clip(L[ya:yb, xa:xb] - Lo[ya:yb, xa:xb], 0.0, None)
+                ri = np.clip(np.rint(r - r_in), 0, n2 - 1).astype(np.int64)
+                a_sum = np.bincount(ri[ins], weights=add[ins].astype(np.float64), minlength=n2)
+                r_sum = np.bincount(ri[ins], weights=room[ins].astype(np.float64), minlength=n2)
+                share = np.clip(r_sum / np.maximum(a_sum, 1e-12), 0.0, 1.0).astype(np.float32)
+                share = cv2.blur(share[None], (5, 1), borderType=cv2.BORDER_REPLICATE)[0]
+                add = np.where(r < r0f, add * share[ri], add).astype(np.float32)
+                if out.ndim == 2:
+                    out[ya:yb, xa:xb] = np.minimum(out[ya:yb, xa:xb] + add, np.maximum(top, out[ya:yb, xa:xb]))
+                else:                                            # colour: the added light takes the ARM's own colour
+                    box = out[ya:yb, xa:xb]
+                    col = _arm_colour(inp[ya:yb, xa:xb], ins & (np.abs(t) <= 1.5),
+                                      (r >= r_in) & (r <= r_in + n2 - 1) & (np.abs(t) >= 7.5) & (np.abs(t) <= 10.5))
+                    if col is None:                              # equal channels (a mono picture), or not readable:
+                        g_ = 1.0 + add / np.maximum(Lo[ya:yb, xa:xb], 1e-6)       # the pixel's own colour, as before
+                        out[ya:yb, xa:xb] = np.minimum(box * g_[..., None], np.maximum(top, box))
+                    else:
+                        out[ya:yb, xa:xb] = np.minimum(box + add[..., None] * col, np.maximum(top, box))
+                Lo[ya:yb, xa:xb] = _lum(out[ya:yb, xa:xb])            # the arms' boxes meet at the star
+    lay(False)
     ys, xs = np.nonzero(M)
     if ys.size:
         mv = M[ys, xs] if out.ndim == 2 else M[ys, xs][:, None]
         out[ys, xs] = out[ys, xs] * (1.0 - mv) + (inp[ys, xs] - Dm[ys, xs]) * mv
+    lay(True)
     return out, M, notes
 
 

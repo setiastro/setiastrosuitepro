@@ -487,3 +487,77 @@ class AiModelPicker(QWidget):
     def _open_licence(self):
         open_ai5_licence_dialog(self.window())
         self.refresh()
+
+
+class SatelliteAiPicker(QWidget):
+    """The AI Model choice for the tools that use only Cosmic Clarity's satellite models and pick them by
+    themselves (Blink, the Stacking Suite): AiModelPicker, the same one setting, and a line that says which
+    models a run will really use, because these tools fall back to the other set instead of stopping
+    (satellite_engine.satellite_engine_for_choice). save=False: nothing is saved until the caller's OK calls
+    commit(). inline=True puts the line beside the choice instead of under it."""
+    changed = pyqtSignal(bool)                      # True = AI5
+
+    def __init__(self, parent=None, save: bool = True, inline: bool = False):
+        super().__init__(parent)
+        self._save = bool(save)
+        box = QHBoxLayout(self) if inline else QVBoxLayout(self)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(10 if inline else 4)
+        self.picker = AiModelPicker(self, load=True, save=save)
+        # The licence button comes and goes with the choice: the choice's own text must not be cut for it.
+        self.picker.cmb.setMinimumWidth(self.picker.cmb.sizeHint().width())
+        self.note = QLabel("", self)
+        soft_text(self.note, "font-size: 10px;")
+        if inline:
+            sp = self.picker.sizePolicy()
+            sp.setHorizontalPolicy(sp.Policy.Maximum)
+            self.picker.setSizePolicy(sp)
+            box.addWidget(self.picker, 0)
+            box.addWidget(self.note, 1)
+        else:
+            bp = self.picker.btn.sizePolicy()       # keep the button's room: no jump when it appears
+            bp.setRetainSizeWhenHidden(True)
+            self.picker.btn.setSizePolicy(bp)
+            self.note.setWordWrap(True)
+            self.note.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            self.note.setMinimumHeight(28)          # two lines, so the window does not jump with the choice
+            box.addWidget(self.picker)
+            box.addWidget(self.note)
+        self.picker.changed.connect(self._on_changed)
+        self.picker.btn.clicked.connect(self.refresh)   # runs after the licence window (modal) has closed
+        self.refresh()
+
+    def is_ai5(self) -> bool:
+        return self.picker.is_ai5()
+
+    def commit(self) -> None:
+        """Save the choice shown (for save=False, on the settings window's OK)."""
+        set_ai5_selected(self.picker.is_ai5())
+
+    def refresh(self, *_) -> None:
+        want5 = self.picker.is_ai5()
+        try:
+            from setiastro.saspro.cosmicclarity_engines.satellite_engine import satellite_engine_for_choice
+            runs5 = satellite_engine_for_choice(want5) == "AI5"
+        except Exception:
+            runs5 = want5
+        if want5 and runs5:
+            text = self.tr("Uses the Cosmic Clarity 5 satellite model.")
+        elif want5:
+            text = self.tr("The Cosmic Clarity 5 satellite model is not on this computer, so AI4 is used.")
+        elif runs5:
+            text = self.tr("AI4's satellite models are not installed, so Cosmic Clarity 5 is used.")
+        else:
+            text = self.tr("Uses the AI4 satellite models.")
+        self.note.setText(text)
+
+    def showEvent(self, e):
+        # The choice is one setting for every Cosmic Clarity tool: show what another window saved meanwhile.
+        if self._save:
+            self.picker.load()
+        self.refresh()
+        super().showEvent(e)
+
+    def _on_changed(self, on: bool):
+        self.refresh()
+        self.changed.emit(bool(on))

@@ -61,7 +61,8 @@ Cancelled = EngineCancelled            # raised when the cancelled() callback sa
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
               "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
-              "planetary": PL_MODEL}
+              "planetary": PL_MODEL,
+              "satellite": "satellite_AI5.pth"}        # ai5_satellite.SAT_MODEL: its own engine, behind satellite_engine
 
 
 def released(kind: str) -> str:

@@ -3921,6 +3921,19 @@ class BlinkTab(QWidget):
         try:
             from setiastro.saspro.stacking_suite import StackingSuiteDialog
             mw = self._main_window()
+            # An open Suite hosts it, so a change that restarts the Suite
+            # (folder, precision, profile, import) restarts that one, which
+            # keeps its file lists. A stand-in left it on the old settings,
+            # or opened a second, empty Suite.
+            live = getattr(mw, "_stacking_suite", None) if mw is not None else None
+            if live is not None:
+                try:
+                    live.isVisible()        # RuntimeError once deleted
+                except RuntimeError:
+                    live = None
+            if live is not None:
+                live.open_stacking_settings(origin="stacking")
+                return
             # Instantiate a minimal instance just to host the settings dialog
             stacking = StackingSuiteDialog.__new__(StackingSuiteDialog)
             stacking.__init__(parent=mw)
@@ -4904,6 +4917,22 @@ class BlinkTab(QWidget):
         layout.setHorizontalSpacing(12)
         layout.setVerticalSpacing(10)
 
+        # ── AI model ─────────────────────────────────────────────────────
+        # The one Cosmic Clarity choice (cc/ai_version), saved on OK like the rest of this window.
+        from setiastro.saspro.ai5_license_dialog import SatelliteAiPicker
+        from PyQt6.QtWidgets import QSpacerItem
+        ai_lbl = QLabel(self.tr("AI Model:"), dlg)
+        sat_ai = SatelliteAiPicker(dlg, save=False)
+        layout.addWidget(ai_lbl, 0, 0, Qt.AlignmentFlag.AlignTop)
+        layout.addWidget(sat_ai, 0, 1)
+        # Not shown for now (Frank, 2026-12-19): the Cosmic Clarity 5 satellite model is not
+        # released (ai5_satellite.RELEASED). The row appears only where that model is on this
+        # computer; without it the scan is AI4's, as it always was.
+        from setiastro.saspro.cosmicclarity_engines.satellite_engine import ai5_satellite_available
+        sat_ai_offered = bool(ai5_satellite_available())
+        ai_lbl.setVisible(sat_ai_offered)
+        sat_ai.setVisible(sat_ai_offered)
+
         # ── Edge exclusion ───────────────────────────────────────────────
         edge_lbl = QLabel(self.tr("Ignore edges within:"), dlg)
         edge_spin = QSpinBox(dlg)
@@ -4925,9 +4954,9 @@ class BlinkTab(QWidget):
         soft_text(edge_help, "font-size: 10px;")
         edge_help.setWordWrap(True)
 
-        layout.addWidget(edge_lbl, 0, 0)
-        layout.addWidget(edge_spin, 0, 1)
-        layout.addWidget(edge_help, 1, 0, 1, 2)
+        layout.addWidget(edge_lbl, 1, 0)
+        layout.addWidget(edge_spin, 1, 1)
+        layout.addWidget(edge_help, 2, 0, 1, 2)
 
         # ── Worker threads ───────────────────────────────────────────────
         workers_lbl = QLabel(self.tr("Concurrent workers:"), dlg)
@@ -4953,9 +4982,9 @@ class BlinkTab(QWidget):
         soft_text(workers_help, "font-size: 10px;")
         workers_help.setWordWrap(True)
 
-        layout.addWidget(workers_lbl, 2, 0)
-        layout.addWidget(workers_spin, 2, 1)
-        layout.addWidget(workers_help, 3, 0, 1, 2)
+        layout.addWidget(workers_lbl, 3, 0)
+        layout.addWidget(workers_spin, 3, 1)
+        layout.addWidget(workers_help, 4, 0, 1, 2)
 
         # ── OK / Cancel ──────────────────────────────────────────────────
         btn_row = QHBoxLayout()
@@ -4967,11 +4996,15 @@ class BlinkTab(QWidget):
         cancel_btn.clicked.connect(dlg.reject)
         btn_row.addWidget(ok_btn)
         btn_row.addWidget(cancel_btn)
-        layout.addLayout(btn_row, 4, 0, 1, 2)
+        layout.addLayout(btn_row, 5, 0, 1, 2)
 
-        dlg.setMinimumWidth(340)
+        # At least 340 px wide, as a layout minimum: a minimum set on the window itself
+        # (dlg.setMinimumWidth) would stop the layout from widening it for the AI Model row.
+        layout.addItem(QSpacerItem(312, 0, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed), 2, 0, 1, 2)
 
         if dlg.exec() == QDialog.DialogCode.Accepted:
+            if sat_ai_offered:
+                sat_ai.commit()
             try:
                 QSettings().setValue(
                     "blink/sat_edge_exclusion_px", int(edge_spin.value())
@@ -5327,9 +5360,26 @@ class BlinkTab(QWidget):
         prog.show()
         QApplication.processEvents()
 
+        def _sat_status(m):
+            print(f"[Sat] {m}")
+            # A Cosmic Clarity 5 line can name a long wait (its removal step is compiled once per
+            # computer): show it. repaint(), not processEvents(): nothing may re-enter this run.
+            if str(m).startswith("Cosmic Clarity 5"):
+                try:
+                    prog.setLabelText(str(m))
+                    prog.repaint()
+                except Exception:
+                    pass
+
         try:
-            models = get_satellite_models(
-                use_gpu=True, status_cb=lambda m: print(f"[Sat] {m}"))
+            models = get_satellite_models(use_gpu=True, status_cb=_sat_status)
+            # AI4, or the Cosmic Clarity 5 model when the user has it and AI5 is their
+            # Cosmic Clarity choice (satellite_engine.satellite_engine_for).
+            try:
+                from setiastro.saspro.cosmicclarity_engines.satellite_engine import satellite_engine_label
+                print(f"[Sat] models: {satellite_engine_label(models)}")
+            except Exception:
+                pass
         except Exception as e:
             prog.close()
             QMessageBox.critical(

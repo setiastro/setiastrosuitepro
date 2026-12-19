@@ -79,6 +79,88 @@ def _gpu_gate(models: Dict[str, Any]):
     return _SAT_GPU_LOCK
 
 
+# ---------------------------------------------------------------------------
+# AI4 or AI5.
+#
+# Cosmic Clarity 5 has its own satellite model (ai5_satellite: one small finder
+# and a removal step with no second network). Blink, the Stacking Suite and the
+# Cosmic Clarity window all come through get_satellite_models,
+# satellite_detect_tiles and satellite_remove_image, so the choice is made in
+# one place: get_satellite_models hands back an AI5 bundle (it carries
+# "ai5": True) and the other two hand an AI5 bundle straight to ai5_satellite.
+#
+# The arguments that only mean something to AI4 (mode, sensitivity, tile
+# overlap, border, stretch, compatibility mode) are ignored for AI5. clip_trail,
+# return_mask, veto_mask, detect_tiles, chunk_size (the grid detect_tiles
+# answers on) and the callbacks mean the same thing for both, and so does the
+# result: (H, W, 1) for a mono-like image, (H, W, 3) for colour.
+# ---------------------------------------------------------------------------
+SAT_AI_KEY = "cc/ai_version"    # the one AI4 / AI5 choice of every Cosmic Clarity tool (ai5_license_dialog)
+
+
+def ai5_satellite_available() -> bool:
+    """Does this user have the Cosmic Clarity 5 satellite model: a saved licence and the model's file?"""
+    try:
+        from setiastro.saspro.cosmicclarity_engines import ai5_satellite
+        return bool(ai5_satellite.available())
+    except Exception:
+        return False
+
+
+def ai4_satellite_available(resources: Any = None) -> bool:
+    """Are AI4's satellite models on this computer? The same sentinel Cosmic Clarity tests."""
+    import os
+    try:
+        r = resources if resources is not None else get_resources()
+        return os.path.exists(str(r.CC_SAT_REMOVE_PTH))
+    except Exception:
+        return False
+
+
+def _ai5_chosen() -> bool:
+    """The saved Cosmic Clarity choice: AI4 until the user picks AI5 (a process with no settings reads AI4)."""
+    try:
+        from PyQt6.QtCore import QSettings
+        return str(QSettings().value(SAT_AI_KEY, "AI4")).strip().upper() == "AI5"
+    except Exception:
+        return False
+
+
+def satellite_engine_for_choice(ai5_chosen: bool, resources: Any = None) -> str:
+    """What the automatic choice comes to for a given AI Model choice -> "AI5" or "AI4". The rule of
+    satellite_engine_for, also for a choice a settings window shows and has not saved yet."""
+    if not ai5_satellite_available():
+        return "AI4"
+    if ai5_chosen:
+        return "AI5"
+    return "AI4" if ai4_satellite_available(resources) else "AI5"
+
+
+def satellite_engine_for(engine: Optional[str] = None, resources: Any = None) -> str:
+    """Which models a run uses -> "AI5" or "AI4".
+
+    engine "AI4" / "AI5": that one, as asked. None / "auto" (Blink, the Stacking
+    Suite): AI5 when the user has its satellite model and Cosmic Clarity is set
+    to AI5, AI4 otherwise. A Cosmic Clarity 5 user who never installed AI4's
+    models gets AI5 either way: it is what they have.
+    """
+    e = str(engine or "auto").strip().upper()
+    if e in ("AI4", "AI5"):
+        return e
+    return satellite_engine_for_choice(_ai5_chosen(), resources)
+
+
+def satellite_engine_label(models: Dict[str, Any]) -> str:
+    """For a log line: which models a loaded bundle is, and what they run on."""
+    if models.get("ai5"):
+        try:
+            from setiastro.saspro.cosmicclarity_engines import ai5_satellite
+            return f"Cosmic Clarity 5 (AI5), {ai5_satellite.backend_label(models)}"
+        except Exception:
+            return "Cosmic Clarity 5 (AI5)"
+    return f"AI4, {str(models.get('backend') or _device_type(models.get('device'))).upper()}"
+
+
 # ---------- Torch import (updated: CUDA + torch-directml awareness) ----------
 
 def _get_torch(*, prefer_cuda: bool, prefer_dml: bool, status_cb=print):
@@ -399,13 +481,30 @@ def _load_model_weights_lenient(torch, nn, model, checkpoint_path: str, device):
 
 _SAT_CACHE: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
 
-def get_satellite_models(resources: Any = None, use_gpu: bool = True, status_cb=print) -> Dict[str, Any]:
+def get_satellite_models(resources: Any = None, use_gpu: bool = True, status_cb=print,
+                         engine: Optional[str] = None) -> Dict[str, Any]:
     """
     Thread-safe entry point. Blink's workers (and satellite_remove_image's CPU
     fallback) call this from several threads at once; without the lock two
     threads race to build the same bundle -- double model load, double VRAM,
     and on DirectML two device probes in flight.
+
+    engine: "AI4", "AI5", or None / "auto" (see satellite_engine_for). In auto,
+    an AI5 model that will not load falls back to AI4 with a status line; an
+    engine asked for by name never changes silently.
     """
+    if satellite_engine_for(engine, resources) == "AI5":
+        try:
+            from setiastro.saspro.cosmicclarity_engines import ai5_satellite
+            return ai5_satellite.get_models(use_gpu=use_gpu, status_cb=status_cb)
+        except Exception as e:
+            if str(engine or "auto").strip().upper() == "AI5" or not ai4_satellite_available(resources):
+                raise
+            try:
+                status_cb("[Satellite] The Cosmic Clarity 5 satellite model could not be loaded "
+                          f"({type(e).__name__}: {safe_exception_str(e)[:200]}). Using the AI4 models.")
+            except Exception:
+                pass
     with _SAT_CACHE_LOCK:
         return _get_satellite_models_unlocked(
             resources=resources, use_gpu=use_gpu, status_cb=status_cb
@@ -1450,6 +1549,14 @@ def satellite_detect_tiles(
     Raises DeviceLostError when the adapter is gone: the caller MUST abort the
     batch rather than record the frame as clean.
     """
+    if models.get("ai5"):
+        # Cosmic Clarity 5: the tiles real trails cross, on the same fixed grid.
+        from setiastro.saspro.cosmicclarity_engines import ai5_satellite
+        return ai5_satellite.detect_tiles(
+            image, models, chunk_size=int(chunk_size), stop_after=stop_after,
+            status_cb=(None if status_cb is print else status_cb),
+        )
+
     chunk_size = _cap_chunk_size_for_device(models.get("device"), int(chunk_size))
     overlap = max(0, min(int(overlap), chunk_size - 1))
     limit = None if stop_after is None else max(1, int(stop_after))
@@ -1561,6 +1668,23 @@ def satellite_remove_image(
     policy; _satellite_remove_image_impl does the work against whichever bundle
     it is handed. Every other keyword passes straight through.
     """
+    if models.get("ai5"):
+        # Cosmic Clarity 5: its own engine owns its device policy (ONNX /
+        # DirectML fall-back, Apple GPU fence, CUDA failure -> CPU).
+        from setiastro.saspro.cosmicclarity_engines import ai5_satellite
+        return ai5_satellite.remove_image(
+            image, models,
+            clip_trail=bool(kwargs.get("clip_trail", True)),
+            return_mask=bool(kwargs.get("return_mask", False)),
+            veto_mask=kwargs.get("veto_mask"),
+            veto_frac=float(kwargs.get("veto_frac", ARTIFACT_TILE_FRAC)),
+            detect_tiles=kwargs.get("detect_tiles"),
+            progress_cb=kwargs.get("progress_cb"),
+            # its one-line summary per frame goes to a caller's log, not to the
+            # console of a caller that asked for none (Blink, the Stacking Suite)
+            status_cb=(None if status_cb is print else status_cb),
+        )
+
     req_chunk = int(kwargs.get("chunk_size", 256))
     req_overlap = int(kwargs.get("overlap", 64))
 
@@ -1603,7 +1727,7 @@ def satellite_remove_image(
                     _evict_models(_SAT_CACHE, models, tag="Satellite", status_cb=status_cb)
 
             status_cb("[Satellite] retrying on CPU.")
-            cpu_models = get_satellite_models(use_gpu=False, status_cb=status_cb)
+            cpu_models = get_satellite_models(use_gpu=False, status_cb=status_cb, engine="AI4")
             return _satellite_remove_image_impl(image, cpu_models, **_fit(cpu_models))
 
         raise

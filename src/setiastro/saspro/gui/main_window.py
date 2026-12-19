@@ -5885,15 +5885,26 @@ class AstroSuiteProMainWindow(
             wrench_path=wrench_path,
             spinner_path=spinner_path,
         )
-        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        dlg.destroyed.connect(lambda _=None: setattr(self, "_stacking_suite", None))
+        self._adopt_stacking_suite(dlg)
+        dlg.show()
+        return dlg
 
+    def _adopt_stacking_suite(self, dlg):
+        """Make dlg the Stacking Suite the toolbar raises and Blink sends to.
+        Also called for the Suite a settings change restarts into
+        (StackingSuiteDialog._restart_self): without it the toolbar and Blink
+        opened a second, empty Suite over the one holding the file lists."""
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        dlg.destroyed.connect(lambda _=None, d=dlg: self._forget_stacking_suite(d))
         dlg.setWindowFlag(Qt.WindowType.Window, True)
         dlg.setWindowIcon(QIcon(stacking_path))
-        dlg.show()
-
         self._stacking_suite = dlg
-        return dlg 
+
+    def _forget_stacking_suite(self, dlg):
+        # A restarted Suite can be destroyed after its replacement was
+        # adopted: only clear the reference while it still points at dlg.
+        if getattr(self, "_stacking_suite", None) is dlg:
+            self._stacking_suite = None
 
     def _on_blink_send_to_stacking(self, paths: list[str], target: str, blink_dlg=None):
         # 1) open / focus stacking first

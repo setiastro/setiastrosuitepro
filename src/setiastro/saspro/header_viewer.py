@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QFileDialog, QMessageBox
 )
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6 import sip
 from PyQt6.QtGui import QGuiApplication
 
 from astropy.io import fits
@@ -611,9 +612,16 @@ class HeaderViewerDock(QDockWidget):
                                  self.tr("Failed to copy:\n{0}").format(e))
             return
         # brief confirmation on the button itself
+        btn = self._copy_btn
+
+        def _undo_copied_label():
+            # The viewer may be closed before the 1.2 s are up; its button is gone then.
+            if not sip.isdeleted(btn):
+                btn.setText(self.tr("Copy Metadata"))
+
         try:
-            self._copy_btn.setText(self.tr("Copied!"))
-            QTimer.singleShot(1200, lambda: self._copy_btn.setText(self.tr("Copy Metadata")))
+            btn.setText(self.tr("Copied!"))
+            QTimer.singleShot(1200, _undo_copied_label)
         except Exception:
             pass
 

@@ -229,6 +229,16 @@ def _cc_ai5_installed() -> bool:
         return False
 
 
+def _cc_ai5_satellite() -> bool:
+    """The Cosmic Clarity 5 satellite model is on this computer (a licence, and the model: it arrives
+    with a model update, so an older AI5 download does not have it)."""
+    try:
+        from setiastro.saspro.cosmicclarity_engines.satellite_engine import ai5_satellite_available
+        return bool(ai5_satellite_available())
+    except Exception:
+        return False
+
+
 def resolve_cosmic_root(parent=None) -> str:
     s = QSettings()
     root = s.value("paths/cosmic_clarity", "", type=str) or ""
@@ -3448,7 +3458,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         self._closing_after_cancel = False
         self._wait = None
         ok, detail = _cc_models_installed("satellite")
-        if not ok:
+        if not ok and not _cc_ai5_satellite():
             _warn_models_missing_and_close(self, detail)
             try:
                 self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
@@ -3486,7 +3496,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
 
         self._build_ui()
         # Factory state, before saved settings load (folders are not widgets).
-        self._factory = snapshot_controls(self)
+        self._factory = snapshot_controls(self, exclude=(self.ai_picker.cmb,))
         self._load_satellite_settings()
 
     def _reset_to_factory(self):
@@ -3530,6 +3540,21 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         row_io.addWidget(self.btn_in)
         row_io.addWidget(self.btn_out)
         left.addLayout(row_io)
+
+        # AI4 or AI5: the one choice of every Cosmic Clarity tool (cc/ai_version). The label reuses
+        # the main window's text. NOT SHOWN for now (Frank, 2026-12-19): the Cosmic Clarity 5
+        # satellite model is not released (ai5_satellite.RELEASED), so the row appears only where
+        # that model is on this computer, and without it this window is AI4's whatever the other
+        # Cosmic Clarity tools are set to.
+        from setiastro.saspro.ai5_license_dialog import AiModelPicker
+        self.lbl_ai = QLabel(QCoreApplication.translate("CosmicClarityDialogPro", "AI Model:"))
+        left.addWidget(self.lbl_ai)
+        self.ai_picker = AiModelPicker(self, load=False, save=False)
+        left.addWidget(self.ai_picker)
+        self.lbl_ai.setToolTip(self.ai_picker.cmb.toolTip())
+        self._sat_ai_offered = _cc_ai5_satellite()
+        self.lbl_ai.setVisible(self._sat_ai_offered)
+        self.ai_picker.setVisible(self._sat_ai_offered)
 
         lbl_gpu = QLabel(self.tr("Use GPU Acceleration:"))
         left.addWidget(lbl_gpu)
@@ -3585,6 +3610,9 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         self.lbl_sens_val = QLabel(f"{self.sensitivity:.2f}")
         row_sens.addWidget(self.lbl_sens_val)
         left.addLayout(row_sens)
+        # AI4's own controls: hidden while the Cosmic Clarity 5 model is the one in use.
+        self._ai4_only = [self.chk_gpu_compat, lbl_sat_mode, self.cmb_mode,
+                          lbl_sens, self.sld_sens, self.lbl_sens_val]
 
         self.chk_skip = QCheckBox(self.tr("Skip Save if No Satellite Trail Detected"))
         self.chk_skip.setChecked(False)
@@ -3694,6 +3722,43 @@ class CosmicClaritySatelliteDialogPro(QDialog):
 
         self.chk_skip.setChecked(s.value("satellite/skip_save", False, type=bool))
         self.chk_delete_original.setChecked(s.value("satellite/delete_original", False, type=bool))
+
+        # The AI Model choice is one setting for every Cosmic Clarity tool, saved as it is changed.
+        self.ai_picker.load()
+        self.ai_picker.set_saving(True)
+        self.ai_picker.changed.connect(self._apply_sat_ai)
+        self._apply_sat_ai()
+
+    def _sat_ai5(self) -> bool:
+        """AI5 is the choice in this window (whether its satellite model is here: _sat_engine).
+        Never while the choice is not offered (the model is not released)."""
+        return bool(getattr(self, "_sat_ai_offered", False) and self.ai_picker.is_ai5())
+
+    def _apply_sat_ai(self, *_):
+        """Only the controls the chosen models use: mode, clipping sensitivity and GPU
+        compatibility mode are AI4's."""
+        ai5 = self._sat_ai5()
+        for w in self._ai4_only:
+            w.setVisible(not ai5)
+
+    def _sat_engine(self):
+        """"AI5" or "AI4" for a run; None when the chosen models are not installed (the user was told)."""
+        self._apply_sat_ai()
+        if self._sat_ai5():
+            if _cc_ai5_satellite():
+                return "AI5"
+            # The key, the models, or (an older download) the satellite model is missing: the
+            # licence window says which and gets it, as for the other Cosmic Clarity 5 tools.
+            from setiastro.saspro.ai5_license_dialog import ensure_ai5_ready
+            from setiastro.saspro.cosmicclarity_engines.ai5_engine import AI5_MODELS
+            ok5 = ensure_ai5_ready(self, (AI5_MODELS["satellite"],))
+            self.ai_picker.refresh()
+            return "AI5" if (ok5 and _cc_ai5_satellite()) else None
+        ok, detail = _cc_models_installed("satellite")
+        if not ok:
+            _warn_models_missing_and_close(self, detail)
+            return None
+        return "AI4"
 
     def _save_satellite_settings(self):
         s = self.settings
@@ -3843,6 +3908,9 @@ class CosmicClaritySatelliteDialogPro(QDialog):
     def _process_single_image(self):
         if self._sat_busy():
             return
+        engine = self._sat_engine()
+        if engine is None:
+            return
         from PyQt6.QtWidgets import QMessageBox, QFileDialog, QInputDialog
 
         # ----------------------------
@@ -3959,6 +4027,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
             save_mono=mono,
             save_bd=(bd if not use_view else None),
             image_meta=image_meta,
+            engine=engine,
         )
         self._single_ctx = {
             "use_view": use_view, "doc": chosen_doc, "file_path": file_path,
@@ -4138,6 +4207,11 @@ class CosmicClaritySatelliteDialogPro(QDialog):
     def _run_engine_thread(self, *, monitor: bool, title: str, on_finish=None):
         if self._sat_busy():
             return
+        engine = self._sat_engine()
+        if engine is None:
+            if on_finish:
+                on_finish()             # undo what the caller set up for the run
+            return
         use_gpu = (self.cmb_gpu.currentText() == "Yes")
         mode = self.cmb_mode.currentText().lower()  # "full" / "luminance"
         clip_trail = bool(self.chk_clip.isChecked())
@@ -4162,6 +4236,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
             monitor=monitor,
             compatibility_mode=compatibility_mode,
             delete_original=delete_original,
+            engine=engine,
         )
         self._sat_on_finish = on_finish
         self._sat_thread.log_signal.connect(self._wait.append_output)
@@ -4247,9 +4322,10 @@ class SatelliteSingleImageThread(QThread):
     def __init__(self, img, *, use_gpu: bool, mode: str, clip_trail: bool,
                  sensitivity: float, compatibility_mode: bool, skip_if_none: bool,
                  save_to: str = "", save_hdr=None, save_mono: bool = False,
-                 save_bd=None, image_meta=None):
+                 save_bd=None, image_meta=None, engine: str = "AI4"):
         super().__init__()
         self.img = img
+        self.engine = str(engine)       # "AI4" / "AI5" (satellite_engine.get_satellite_models)
         self.use_gpu = bool(use_gpu)
         self.mode = mode
         self.clip_trail = bool(clip_trail)
@@ -4287,7 +4363,8 @@ class SatelliteSingleImageThread(QThread):
                 satellite_remove_image,
             )
             self.log.emit("Loading Satellite models…")
-            models = get_satellite_models(use_gpu=self.use_gpu, status_cb=lambda s: None)
+            models = get_satellite_models(use_gpu=self.use_gpu, status_cb=lambda s: None,
+                                          engine=self.engine)
             if self._stop_requested():
                 raise EngineCancelled("Cancelled.")
 
@@ -4344,8 +4421,10 @@ class SatelliteEngineThread(QThread):
                 sensitivity: float, skip_save: bool, monitor: bool,
                 compatibility_mode: bool,
                 delete_original: bool = False,
-                poll_seconds: float = 1.0):
+                poll_seconds: float = 1.0,
+                engine: str = "AI4"):
         super().__init__()
+        self.engine = str(engine)       # "AI4" / "AI5" (satellite_engine.get_satellite_models)
         self.input_dir = input_dir
         self.output_dir = output_dir
         self.use_gpu = use_gpu
@@ -4385,16 +4464,18 @@ class SatelliteEngineThread(QThread):
                 get_satellite_models, satellite_remove_image,
                 satellite_detect_tiles,
                 ArtifactMapBuilder,
+                satellite_engine_label,
             )
 
             self.log_signal.emit("Loading Satellite models...")
             try:
-                models = get_satellite_models(use_gpu=self.use_gpu, status_cb=self.log_signal.emit)
+                models = get_satellite_models(use_gpu=self.use_gpu, status_cb=self.log_signal.emit,
+                                              engine=self.engine)
             except Exception as e:
                 import traceback as _tb
                 self.log_signal.emit(f"Failed to load Satellite models: {e}\n{_tb.format_exc()}")
                 return
-            self.log_signal.emit("Models loaded.")
+            self.log_signal.emit(f"Models loaded: {satellite_engine_label(models)}.")
 
             os.makedirs(self.output_dir, exist_ok=True)
 
