@@ -2264,7 +2264,7 @@ class CosmicClarityDialogPro(QDialog):
                 w.setVisible(False)
             for w in (self.lbl_st_amt, self.sld_st_amt, self.lbl_nst_amt, self.sld_nst_amt):
                 w.setVisible(not correct_only)
-        self.chk_ai5_spike.setVisible(ai5_sh and not correct_only)
+        self.chk_ai5_spike.setVisible(ai5_sh)   # Correct Only runs the far-spike rule too (12-19)
         tips = self._tip_amt_ai5 if ai5_sh else self._tip_amt_ai4
         for w in (self.lbl_st_amt, self.sld_st_amt):
             w.setToolTip(tips[0])

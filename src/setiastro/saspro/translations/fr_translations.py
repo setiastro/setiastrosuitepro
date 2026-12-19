@@ -27748,3 +27748,32 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (personnalisé)',
+        'Custom...': 'Personnalisé...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": "Verrouille le cadre de recadrage sur ce rapport largeur:hauteur. « Libre » = forme quelconque; « Original » = la forme de l'image elle-même; « Personnalisé... » = saisissez le vôtre, par exemple 7:5 ou 1.4:1.",
+        'Custom Aspect Ratio': "Rapport d'aspect personnalisé",
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Largeur:hauteur, par exemple 7:5, 1.4:1 ou 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': "« {0} » n'est pas un rapport. Saisissez-le sous la forme largeur:hauteur, par exemple 7:5 ou 1.4:1.",
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': "Modifie le libellé du texte sélectionné. Vous pouvez aussi double-cliquer sur un élément de texte dans l'image pour y taper (Échap ou un clic ailleurs termine la saisie).",
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': "Déplace ici les incrustations sélectionnées, en retrait de Marge X et Marge Y par rapport aux bords. Plusieurs incrustations sélectionnées se déplacent ensemble et gardent leur disposition. Un clic droit sur une incrustation dans l'image propose les mêmes positions.",
+        'Align': 'Aligner',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': "Aligne les incrustations sélectionnées les unes sur les autres, d'après les cadres tracés autour d'elles quand elles sont sélectionnées. Sélectionnez-en deux ou plus: Ctrl+clic ajoute une incrustation à la sélection.",
+        'Align Left': 'Aligner à gauche',
+        'Align Center': 'Aligner au centre',
+        'Align Right': 'Aligner à droite',
+        'Align Top': 'Aligner en haut',
+        'Align Middle': 'Aligner au milieu',
+        'Align Bottom': 'Aligner en bas',
+        'Position / Align': 'Position / Alignement',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

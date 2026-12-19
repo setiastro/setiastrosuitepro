@@ -15655,6 +15655,30 @@ O fait défiler les repères, Maj+O leur orientation.</translation>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>Pixels à retirer de ce bord de l'image. Les champs suivent le cadre de recadrage pendant que vous le tracez ou le déplacez (pour un cadre tourné, son contour aligné sur l'image). Saisir une marge redessine le cadre de recadrage aligné sur l'image (sans rotation).</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0} (personnalisé)</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>Personnalisé...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>Verrouille le cadre de recadrage sur ce rapport largeur:hauteur. « Libre » = forme quelconque; « Original » = la forme de l'image elle-même; « Personnalisé... » = saisissez le vôtre, par exemple 7:5 ou 1.4:1.</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>Rapport d'aspect personnalisé</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>Largeur:hauteur, par exemple 7:5, 1.4:1 ou 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>« {0} » n'est pas un rapport. Saisissez-le sous la forme largeur:hauteur, par exemple 7:5 ou 1.4:1.</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -30318,6 +30342,50 @@ Certaines polices ont un interligne intégré très grand (Sans Serif Collection
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>Zoom (Molette):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>Modifie le libellé du texte sélectionné. Vous pouvez aussi double-cliquer sur un élément de texte dans l'image pour y taper (Échap ou un clic ailleurs termine la saisie).</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>Déplace ici les incrustations sélectionnées, en retrait de Marge X et Marge Y par rapport aux bords. Plusieurs incrustations sélectionnées se déplacent ensemble et gardent leur disposition. Un clic droit sur une incrustation dans l'image propose les mêmes positions.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Aligner</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>Aligne les incrustations sélectionnées les unes sur les autres, d'après les cadres tracés autour d'elles quand elles sont sélectionnées. Sélectionnez-en deux ou plus: Ctrl+clic ajoute une incrustation à la sélection.</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>Aligner à gauche</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>Aligner au centre</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>Aligner à droite</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>Aligner en haut</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>Aligner au milieu</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>Aligner en bas</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>Position / Alignement</translation>
     </message>
   </context>
   <context>

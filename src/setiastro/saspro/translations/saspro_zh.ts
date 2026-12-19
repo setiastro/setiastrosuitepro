@@ -14941,6 +14941,30 @@ O cycles the guides, Shift+O their orientation.</source>
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>从图像此边裁掉的像素数。绘制或拖动裁剪框时，这些字段会随之更新（旋转的框显示其不旋转的外接矩形）。输入边距会重新绘制与图像对齐的裁剪框（无旋转）。</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0}（自定义）</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>自定义...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>将裁剪框锁定为此宽:高比例。自由 = 任意形状；原始 = 图像自身的比例；自定义... = 输入您自己的比例，例如 7:5 或 1.4:1。</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>自定义纵横比</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>宽 : 高，例如 7:5、1.4:1 或 1.4</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>“{0}”不是比例。请按 宽:高 的格式输入，例如 7:5 或 1.4:1。</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27646,6 +27670,50 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>缩放 (鼠标滚轮)：</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>更改所选文本的内容。您也可以双击图像上的文本项，直接在其中输入（按 Esc 或单击别处结束输入）。</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>将所选叠加层移到此处，并与边缘保持 边距 X 和 边距 Y 的距离。选中多个叠加层时，它们会一起移动并保持相对布局。在图像上右键单击叠加层也提供相同的位置。</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>对齐</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>按选中时绘制在叠加层周围的框，将所选叠加层彼此对齐。请选择两个或更多：按住 Ctrl 单击可将叠加层加入选择。</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>左对齐</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>水平居中</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>右对齐</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>顶端对齐</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>垂直居中</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>底端对齐</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>位置 / 对齐</translation>
     </message>
   </context>
   <context>

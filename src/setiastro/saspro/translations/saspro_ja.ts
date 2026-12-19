@@ -14761,6 +14761,30 @@ O でガイドを切り替え、Shift+O で向きを切り替えます。</trans
       <source>Pixels to trim from this edge of the image. The fields follow the crop box as you draw or drag it (a rotated box shows its upright outline). Typing a margin redraws the crop box square to the image (no rotation).</source>
       <translation>画像のこの辺から削るピクセル数。各欄は切り抜きボックスを描いたりドラッグしたりすると追従します (回転したボックスでは、それを囲む回転なしの外枠の値)。マージンを入力すると、切り抜きボックスが画像に対して水平に (回転なしで) 描き直されます。</translation>
     </message>
+    <message>
+      <source>{0} (custom)</source>
+      <translation>{0}（カスタム）</translation>
+    </message>
+    <message>
+      <source>Custom...</source>
+      <translation>カスタム...</translation>
+    </message>
+    <message>
+      <source>Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.</source>
+      <translation>切り抜きボックスをこの幅:高さの比率に固定します。フリー = 任意の形、オリジナル = 画像自体の比率、カスタム... = 7:5 や 1.4:1 などを自分で入力。</translation>
+    </message>
+    <message>
+      <source>Custom Aspect Ratio</source>
+      <translation>カスタムのアスペクト比</translation>
+    </message>
+    <message>
+      <source>Width : height, for example 7:5, 1.4:1 or 1.4</source>
+      <translation>幅 : 高さ（例: 7:5、1.4:1、1.4）</translation>
+    </message>
+    <message>
+      <source>"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.</source>
+      <translation>「{0}」は比率ではありません。7:5 や 1.4:1 のように 幅:高さ の形で入力してください。</translation>
+    </message>
   </context>
   <context>
     <name>CurveEditor</name>
@@ -27466,6 +27490,50 @@ Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text
     <message>
       <source>Zoom (Mouse Wheel):</source>
       <translation>ズーム (マウスホイール):</translation>
+    </message>
+    <message>
+      <source>Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).</source>
+      <translation>選択したテキストの文言を変更します。画像上のテキスト項目をダブルクリックして、その中に直接入力することもできます（Esc か別の場所のクリックで入力を終了）。</translation>
+    </message>
+    <message>
+      <source>Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.</source>
+      <translation>選択したオーバーレイを、端から余白 X と余白 Y だけ内側のこの位置に移動します。複数選択したオーバーレイは、配置を保ったまま一緒に移動します。画像上でオーバーレイを右クリックしても、同じ位置を選べます。</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>整列</translation>
+    </message>
+    <message>
+      <source>Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.</source>
+      <translation>選択したオーバーレイを、選択時に周りに表示される枠を基準に互いにそろえます。2 つ以上選択してください。Ctrl+クリックでオーバーレイを選択に追加できます。</translation>
+    </message>
+    <message>
+      <source>Align Left</source>
+      <translation>左揃え</translation>
+    </message>
+    <message>
+      <source>Align Center</source>
+      <translation>左右中央揃え</translation>
+    </message>
+    <message>
+      <source>Align Right</source>
+      <translation>右揃え</translation>
+    </message>
+    <message>
+      <source>Align Top</source>
+      <translation>上揃え</translation>
+    </message>
+    <message>
+      <source>Align Middle</source>
+      <translation>上下中央揃え</translation>
+    </message>
+    <message>
+      <source>Align Bottom</source>
+      <translation>下揃え</translation>
+    </message>
+    <message>
+      <source>Position / Align</source>
+      <translation>位置 / 整列</translation>
     </message>
   </context>
   <context>

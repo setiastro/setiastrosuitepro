@@ -67,6 +67,16 @@ def _process_tools() -> list[str]:
 
 
 def _version_string() -> str:
+    # The app's own answer first (build_info in a frozen build, then the install record, then
+    # pyproject): the install record alone is stale in a frozen build made from an old editable
+    # install, where 2.3.2 answered --version with 1.23.2.
+    try:
+        from setiastro.saspro.versioning import get_app_version
+        v = get_app_version()
+        if isinstance(v, str) and v and v != "0.0.0":
+            return v
+    except Exception:
+        pass
     for mod, attrs in (("setiastro.saspro.versioning",
                         ("__version__", "VERSION", "version")),
                        ("setiastro.saspro", ("__version__",))):

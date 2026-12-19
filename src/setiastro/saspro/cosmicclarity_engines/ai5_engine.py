@@ -761,8 +761,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
     in is left to the net (keep_colour's light=True; Frank 12-14: "a version that conserves star light ... only on
     faint stars"). Without it the light inside 14 px of a star grows 20 - 35 % on a faint linear frame. Off by
     default: it lowers the sharpened cores, which he has not judged yet.
-    round_stars (Sharpen after a Correct pass): ai5_round on what Sharpen is about to be given. A frame whose
-    typical star is three-pointed (a phone lens) has its single stars made round; the Sharpen pass then runs on that
+    round_stars (Sharpen after a Correct pass): ai5_round on what Sharpen is about to be given. Where neighbouring
+    stars share one three-pointed shape (a phone lens; a crowded field shares none and is left alone, 12-19) the
+    single stars in step with it are made round; the Sharpen pass then runs on that
     image as a run of its own would (its own stretch), and at the end the pits beside those stars are lifted
     (ai5_round.hole_floor against the image as it came in). Any other frame: nothing changes, bit for bit.
     round_final (a single pass = Correct only): the same rounding on the finished result."""
@@ -1296,7 +1297,11 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
                 status=None, round_stars=True):
     """AI5 Sharpen with the released models. img: HW, HW1 or HWC float in 0..1.
     correct_mode: 'correct_sharpen' (the Correct net over the whole image, then Sharpen), 'sharpen_only', or
-    'correct_only' (the Correct net alone; the amounts are not used).
+    'correct_only' (the Correct net alone; the amounts are not used). The spike rule, the star colour rule and
+    the rounding run in every mode: in 'correct_only' they are measured against the image as it came in (Frank
+    12-19: Correct Only must run "all the other goodies, rounding, diffraction spikes, etc."; until then it ran
+    the net and the rounding only). star_light is not used there: holding a star's light to the image before
+    Correct over-corrects (Correct moves light further than the star layer reaches, see ai5_star_colour).
     spike_rule: the faint far ends of diffraction spikes keep what Sharpen was given (no spikes found = no change).
     star_colour: on a colour image each star keeps the colour Sharpen was given (see run_model). On by default.
     star_light: on a linear image a star gains no more light than it lost (see run_model). Off by default.
@@ -1310,8 +1315,8 @@ def sharpen_ai5(img, stellar_amount=0.5, nonstellar_amount=0.5, correct_mode="co
     if correct_mode == "correct_only":
         only = None if status is None else (lambda k, d=None, t=None: status("correct" if k == "sharpen" else k, d, t))
         out, _, info = run_model("sharpen", released("correct"), True, img, (0.0, 0.0, 1.0), use_gpu,
-                                 progress=progress, cancelled=cancelled, status=only,
-                                 round_final=bool(round_stars))
+                                 progress=progress, cancelled=cancelled, spike_rule=bool(spike_rule),
+                                 star_colour=bool(star_colour), status=only, round_final=bool(round_stars))
         return out, info
     pre = released("correct") if correct_mode == "correct_sharpen" else None
     ctrl = (round(float(stellar_amount), 4), round(float(nonstellar_amount), 4), 0.0)

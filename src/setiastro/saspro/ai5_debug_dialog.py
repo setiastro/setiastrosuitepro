@@ -969,8 +969,9 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         return [np.ascontiguousarray(g[q * hh:(q + 1) * hh], np.float32) for q in range(len(wins))]
 
     # round_stars / round_final: as ai5_engine.run_model's (cosmicclarity_engines/ai5_round.py; Frank 12-17: "yes wire
-    # the round stars step in"). A frame whose typical star is three-pointed (a phone lens) has its single stars made
-    # round after the Correct pass; any other frame is not changed, bit for bit.
+    # the round stars step in"). Where neighbouring stars share one three-pointed shape (a phone lens; a crowded
+    # field shares none, 12-19) the single stars in step with it are made round after the Correct pass; any other
+    # frame is not changed, bit for bit.
     round_note = ""
     round_k, round_x = 0, None                          # stars rounded; the image as it was before the Correct pass
     for p, (pkind, ppath, pctrl) in enumerate(passes):

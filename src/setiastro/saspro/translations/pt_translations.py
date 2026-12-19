@@ -27475,3 +27475,32 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (personalizada)',
+        'Custom...': 'Personalizada...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'Trava a caixa de corte nesta proporção largura:altura. Livre = qualquer formato; Original = o formato da própria imagem; Personalizada... = digite a sua, por exemplo 7:5 ou 1.4:1.',
+        'Custom Aspect Ratio': 'Proporção personalizada',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Largura : altura, por exemplo 7:5, 1.4:1 ou 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '"{0}" não é uma proporção. Digite como largura:altura, por exemplo 7:5 ou 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'Altera o texto selecionado. Você também pode clicar duas vezes em um item de texto na imagem e digitar nele (Esc ou um clique em outro lugar encerra a digitação).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'Move as sobreposições selecionadas para cá, mantendo a Margem X e a Margem Y a partir das bordas. Várias sobreposições selecionadas se movem juntas e mantêm o seu arranjo. Clicar com o botão direito em uma sobreposição na imagem oferece as mesmas posições.',
+        'Align': 'Alinhar',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'Alinha as sobreposições selecionadas entre si, pelas caixas desenhadas em volta delas quando selecionadas. Selecione duas ou mais: Ctrl+clique adiciona uma sobreposição à seleção.',
+        'Align Left': 'Alinhar à esquerda',
+        'Align Center': 'Alinhar ao centro',
+        'Align Right': 'Alinhar à direita',
+        'Align Top': 'Alinhar em cima',
+        'Align Middle': 'Alinhar ao meio',
+        'Align Bottom': 'Alinhar embaixo',
+        'Position / Align': 'Posição / Alinhar',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_PT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

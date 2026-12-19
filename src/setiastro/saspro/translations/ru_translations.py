@@ -27256,3 +27256,32 @@ _ADDITIONS_2026_12_18_I18N_SYNC = {
 for _ctx, _msgs in _ADDITIONS_2026_12_18_I18N_SYNC.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-18: Crop custom aspect ratio (Custom... entry, 7:5) and Signature / Insert Align buttons, double-click text editing, group Send to Position.
+_ADDITIONS_2026_12_18_CROP_INSERT = {
+    'CropDialogPro': {
+        '{0} (custom)': '{0} (своё)',
+        'Custom...': 'Своё...',
+        "Lock the crop box to this width:height shape. Free = any shape; Original = the image's own shape; Custom... = type your own, such as 7:5 or 1.4:1.": 'Зафиксировать рамку кропа в этой пропорции ширина:высота. «Свободно» = любая форма; «Оригинал» = пропорция самого изображения; «Своё...» = введите свою, например 7:5 или 1.4:1.',
+        'Custom Aspect Ratio': 'Своё соотношение сторон',
+        'Width : height, for example 7:5, 1.4:1 or 1.4': 'Ширина : высота, например 7:5, 1.4:1 или 1.4',
+        '"{0}" is not a ratio. Type it as width:height, such as 7:5 or 1.4:1.': '«{0}» — не соотношение. Введите его как ширина:высота, например 7:5 или 1.4:1.',
+    },
+    'SignatureInsertDialogPro': {
+        'Change the wording of the selected text. You can also double-click a text item on the image and type in it (Esc or a click elsewhere ends typing).': 'Изменить текст выбранной надписи. Также можно дважды щелкнуть текстовый элемент на изображении и печатать в нём (Esc или щелчок в другом месте завершает ввод).',
+        'Move the selected overlays here, kept Margin X and Margin Y in from the edges. Several selected overlays move together and keep their layout. Right-clicking an overlay on the image offers the same positions.': 'Переместить выбранные наложения сюда с отступами «Отступ X» и «Отступ Y» от краев. Несколько выбранных наложений перемещаются вместе и сохраняют взаимное расположение. Правый клик по наложению на изображении предлагает те же позиции.',
+        'Align': 'Выравнивание',
+        'Line up the selected overlays with each other, by the boxes drawn around them when selected. Select two or more: Ctrl+click adds an overlay to the selection.': 'Выровнять выбранные наложения друг относительно друга по рамкам, которые рисуются вокруг них при выборе. Выберите два или больше: Ctrl+щелчок добавляет наложение к выбору.',
+        'Align Left': 'По левому краю',
+        'Align Center': 'По центру',
+        'Align Right': 'По правому краю',
+        'Align Top': 'По верхнему краю',
+        'Align Middle': 'По середине',
+        'Align Bottom': 'По нижнему краю',
+        'Position / Align': 'Позиция / выравнивание',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_18_CROP_INSERT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

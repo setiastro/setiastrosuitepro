@@ -289,12 +289,15 @@ class TransformHandle(QGraphicsEllipseItem):
     that has boundingRect()/setScale()/setRotation().
     """
     def __init__(self, parent_item: QGraphicsItem, scene: QGraphicsScene):
-        super().__init__(-5, -5, 10, 10)
+        # Screen pixels, not image pixels: ItemIgnoresTransformations keeps the
+        # handle this size at any zoom (a 10-image-pixel dot was under 2 screen
+        # pixels on a big image fitted to the window).
+        super().__init__(-7, -7, 14, 14)
         self.parent_item = parent_item
         self.scene = scene
 
         self.setBrush(QColor("blue"))
-        self.setPen(QPen(Qt.PenStyle.SolidLine))
+        self.setPen(QPen(QColor("white"), 1.5))
         self.setCursor(Qt.CursorShape.SizeAllCursor)
         self.setZValue(2)
 
@@ -302,7 +305,8 @@ class TransformHandle(QGraphicsEllipseItem):
             QGraphicsItem.GraphicsItemFlag.ItemIsMovable |
             QGraphicsItem.GraphicsItemFlag.ItemIsFocusable |
             QGraphicsItem.GraphicsItemFlag.ItemIgnoresParentOpacity |
-            QGraphicsItem.GraphicsItemFlag.ItemIsSelectable
+            QGraphicsItem.GraphicsItemFlag.ItemIsSelectable |
+            QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations
         )
         self.setAcceptedMouseButtons(Qt.MouseButton.LeftButton)
         self.setAcceptHoverEvents(True)
@@ -330,7 +334,7 @@ class TransformHandle(QGraphicsEllipseItem):
 
     def mouseMoveEvent(self, e):
         center = self.parent_item.mapToScene(self.parent_item.boundingRect().center())
-        new_pos = self.mapToScene(e.pos())
+        new_pos = e.scenePos()       # mapToScene(e.pos()) is wrong for a zoom-proof item
         delta = new_pos - center
         dist = math.hypot(delta.x(), delta.y())
         ang  = math.degrees(math.atan2(delta.y(), delta.x()))
@@ -484,6 +488,49 @@ class OutlinedTextItem(QGraphicsTextItem):
         self.setFont(f)
         self.update()
 
+    # A click or drag anywhere on the text moves it; double-click types in it.
+    # (Always editable, a drag inside the text selected letters, so only a thin
+    # border a few image pixels wide moved the item.)
+    def mouseDoubleClickEvent(self, e):
+        # The Technical Card's text is built from the header, not typed.
+        if (self.textInteractionFlags() == Qt.TextInteractionFlag.NoTextInteraction
+                and not isinstance(self.parentItem(), TechCardItem)):
+            self.setTextInteractionFlags(Qt.TextInteractionFlag.TextEditorInteraction)
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            pos = self.document().documentLayout().hitTest(e.pos(), Qt.HitTestAccuracy.FuzzyHit)
+            if pos >= 0:
+                cur = self.textCursor()
+                cur.setPosition(pos)
+                self.setTextCursor(cur)
+            e.accept()
+            return
+        super().mouseDoubleClickEvent(e)
+
+    def _stop_editing(self):
+        cur = self.textCursor()
+        if cur.hasSelection():
+            cur.clearSelection()
+            self.setTextCursor(cur)
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+
+    def focusOutEvent(self, e):
+        super().focusOutEvent(e)
+        # A popup or switching windows keeps the typing going.
+        if e.reason() not in (Qt.FocusReason.PopupFocusReason,
+                              Qt.FocusReason.ActiveWindowFocusReason):
+            if self.textInteractionFlags() != Qt.TextInteractionFlag.NoTextInteraction:
+                self._stop_editing()
+
+    def keyPressEvent(self, e):
+        # Esc ends typing; while typing it must not reach the dialog and close it.
+        if (e.key() == Qt.Key.Key_Escape
+                and self.textInteractionFlags() != Qt.TextInteractionFlag.NoTextInteraction):
+            self._stop_editing()
+            self.clearFocus()
+            e.accept()
+            return
+        super().keyPressEvent(e)
+
 
 
 class InsertView(QGraphicsView):
@@ -562,8 +609,18 @@ class InsertView(QGraphicsView):
             ("bottom_center", tr("Bottom Center")),
             ("bottom_right",  tr("Bottom Right")),
         )
+        group = self.owner._selected_overlays()
+        if not any(item is g for g in group):
+            group = [item]
         for key, label in pos:
-            m.addAction(label, lambda k=key, it=item: self.owner.send_insert_to_position(it, k))
+            m.addAction(label, lambda k=key, g=group: self.owner._send_items_to_position(g, k))
+
+        if len(group) >= 2:
+            am = m.addMenu(tr("Align"))
+            for key, label in (("left", tr("Align Left")), ("hcenter", tr("Align Center")),
+                               ("right", tr("Align Right")), ("top", tr("Align Top")),
+                               ("vcenter", tr("Align Middle")), ("bottom", tr("Align Bottom"))):
+                am.addAction(label, lambda k=key: self.owner._align_selected(k))
 
         m.exec(e.globalPos())
         e.accept()
@@ -883,8 +940,8 @@ class SignatureInsertDialogPro(QDialog):
             "Type text to place on the image. It appears in the center, in the font and colors "
             "set below."))
         self.btn_edit_text.setToolTip(self.tr(
-            "Change the wording of the selected text. You can also click inside a text item on "
-            "the image and type."))
+            "Change the wording of the selected text. You can also double-click a text item on "
+            "the image and type in it (Esc or a click elsewhere ends typing)."))
         tip = self.tr("Font for new text and the selected text. The Technical Card uses it too "
                       "(click Build / Update).")
         self.font_box.setToolTip(tip); tg.itemAtPosition(1, 0).widget().setToolTip(tip)
@@ -1128,7 +1185,8 @@ class SignatureInsertDialogPro(QDialog):
                       "buttons below.")
         self.sp_margin_y.setToolTip(tip); sg.itemAtPosition(0, 2).widget().setToolTip(tip)
         send_tip = self.tr("Move the selected overlays here, kept Margin X and Margin Y in from "
-                           "the edges. Right-clicking an overlay on the image offers the same "
+                           "the edges. Several selected overlays move together and keep their "
+                           "layout. Right-clicking an overlay on the image offers the same "
                            "positions.")
 
         def s(key, label):
@@ -1147,6 +1205,37 @@ class SignatureInsertDialogPro(QDialog):
         sg.addWidget(s("bottom_left", self.tr("Bottom Left")), 3, 0)
         sg.addWidget(s("bottom_center", self.tr("Bottom Center")), 3, 1)
         sg.addWidget(s("bottom_right", self.tr("Bottom Right")), 3, 2)
+
+        # ---- Align ---------------------------------------------------------
+        align_grp = QGroupBox(self.tr("Align"))
+        self.grp_align = align_grp
+        alg = QGridLayout(align_grp)
+        align_tip = self.tr("Line up the selected overlays with each other, by the boxes drawn "
+                            "around them when selected. Select two or more: Ctrl+click adds an "
+                            "overlay to the selection.")
+        self._align_buttons = []
+
+        def a(key, label, r, c):
+            btn = QPushButton(label)
+            btn.setMinimumWidth(105)
+            btn.setToolTip(align_tip)
+            btn.setEnabled(False)               # until two or more are selected
+            btn.clicked.connect(lambda _, k=key: self._align_selected(k))
+            alg.addWidget(btn, r, c)
+            self._align_buttons.append(btn)
+
+        a("left", self.tr("Align Left"), 0, 0)
+        a("hcenter", self.tr("Align Center"), 0, 1)
+        a("right", self.tr("Align Right"), 0, 2)
+        a("top", self.tr("Align Top"), 1, 0)
+        a("vcenter", self.tr("Align Middle"), 1, 1)
+        a("bottom", self.tr("Align Bottom"), 1, 2)
+
+        self.box_position = QWidget()
+        pv = QVBoxLayout(self.box_position)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.addWidget(snap_grp)
+        pv.addWidget(align_grp)
 
         # ---- Zoom ----------------------------------------------------------
         zoom_grp = QGroupBox(self.tr("Zoom"))
@@ -1202,7 +1291,7 @@ class SignatureInsertDialogPro(QDialog):
         add_sec("transform", self.tr("Transform"), self.grp_transform, True)
         add_sec("bbox", self.tr("Bounding Box Style"), self.grp_bbox, False)
         add_sec("callout", self.tr("Inset Callout"), self.grp_callout, True)
-        add_sec("position", self.tr("Send to Position"), self.grp_position, False)
+        add_sec("position", self.tr("Position / Align"), self.box_position, False)
         add_sec("zoom", self.tr("Zoom"), self.grp_zoom, False)
         add_sec("apply", self.tr("Apply / Clear"), self.grp_apply, True)
         col.addStretch(1)
@@ -2242,7 +2331,8 @@ class SignatureInsertDialogPro(QDialog):
         oc = getattr(self, "_text_outline_color", QColor("black")) if ow > 0 else None
         ti = OutlinedTextItem(text, font, color, outline=oc, outline_w=ow)
         ti.set_line_spacing(self.line_spacing.value())
-        ti.setTextInteractionFlags(Qt.TextInteractionFlag.TextEditorInteraction)
+        # Not editable until double-clicked (OutlinedTextItem), so it drags from anywhere.
+        ti.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
         ti.setZValue(1)
         ti.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         ti.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
@@ -2374,6 +2464,7 @@ class SignatureInsertDialogPro(QDialog):
     def _on_selection_changed(self):
         texts = self._selected_text_items()
         self.btn_edit_text.setEnabled(bool(texts))
+        self._update_align_buttons()
         if texts:
             # Show the item's settings. Signals stay blocked: each control's change
             # applies ALL the controls to the selection, so syncing them one at a
@@ -2588,6 +2679,9 @@ class SignatureInsertDialogPro(QDialog):
             QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
         )
         it.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+        # Grab anywhere in the insert's box. Qt's default (MaskShape) only
+        # answers on opaque pixels, so a signature PNG grabbed only on its ink.
+        it.setShapeMode(QGraphicsPixmapItem.ShapeMode.BoundingRectShape)
         it.setTransformOriginPoint(it.boundingRect().center())
         it.setZValue(1)
         it._is_insert_item = True
@@ -2613,16 +2707,46 @@ class SignatureInsertDialogPro(QDialog):
 
 
     def _send_selected(self, key: str):
-        # pixmaps
-        for it in self.inserts:
-            if it.isSelected():
-                self.send_insert_to_position(it, key)
-        # text
-        for ti in self._selected_text_items():
-            self.send_insert_to_position(ti, key)
-        # tech card
-        if self.tech_card_item is not None and self.tech_card_item.isSelected():
-            self.send_insert_to_position(self.tech_card_item, key)
+        # Several selected overlays move as one group, keeping their layout
+        # (each to the same spot stacked them on top of each other).
+        self._send_items_to_position(self._selected_overlays(), key)
+
+    def _align_selected(self, key: str):
+        """Line the selected overlays up with each other by the boxes drawn
+        around them (after scale and rotation): left / hcenter / right edges or
+        top / vcenter / bottom, to the outermost edge or the group's centre."""
+        items = self._selected_overlays()
+        if len(items) < 2:
+            return
+        boxes = [it.sceneBoundingRect() for it in items]
+        group = QRectF()
+        for b in boxes:
+            group = group.united(b)
+        for it, b in zip(items, boxes):
+            if key == "left":
+                d = QPointF(group.left() - b.left(), 0.0)
+            elif key == "hcenter":
+                d = QPointF(group.center().x() - b.center().x(), 0.0)
+            elif key == "right":
+                d = QPointF(group.right() - b.right(), 0.0)
+            elif key == "top":
+                d = QPointF(0.0, group.top() - b.top())
+            elif key == "vcenter":
+                d = QPointF(0.0, group.center().y() - b.center().y())
+            elif key == "bottom":
+                d = QPointF(0.0, group.bottom() - b.bottom())
+            else:
+                return
+            it.setPos(it.pos() + d)
+        self._sync_handles()
+
+    def _update_align_buttons(self):
+        try:
+            n = len(self._selected_overlays())
+            for b in getattr(self, "_align_buttons", ()):
+                b.setEnabled(n >= 2)
+        except RuntimeError:        # close() is clearing the scene
+            pass
 
 
     # -------- Commands ----------
@@ -2707,7 +2831,20 @@ class SignatureInsertDialogPro(QDialog):
 
     # snap an insert to one of 9 standard positions inside the base image
     def send_insert_to_position(self, item: QGraphicsItem, key: str):
-        """Snap a selected insert (pixmap or text) to one of 9 standard positions."""
+        """Snap one insert (pixmap, text or the Technical Card) to one of 9 standard positions."""
+        self._send_items_to_position([item], key)
+
+    _POSITION_KEYS = ("top_left", "top_center", "top_right",
+                      "middle_left", "center", "middle_right",
+                      "bottom_left", "bottom_center", "bottom_right")
+
+    def _send_items_to_position(self, items, key: str):
+        """Move these overlays as one group so the box drawn around them (after
+        scale and rotation) sits at a standard position, Margin X / Y in from the
+        image edges. The unscaled size used before put a scaled insert off the
+        margin, and two inserts with different scales did not line up."""
+        if key not in self._POSITION_KEYS or not items:
+            return
         base = next((i for i in self.scene.items()
                     if isinstance(i, QGraphicsPixmapItem) and i.zValue() == 0), None)
         if not base:
@@ -2715,31 +2852,28 @@ class SignatureInsertDialogPro(QDialog):
 
         mx = self.sp_margin_x.value()
         my = self.sp_margin_y.value()
+        br = base.sceneBoundingRect()
+        box = QRectF()
+        for it in items:
+            box = box.united(it.sceneBoundingRect())
 
-        br = base.boundingRect()
-        # item's *local* bounding rect
-        ir = item.boundingRect()
-        size = ir.size()
+        if key.endswith("left"):
+            x = br.left() + mx
+        elif key.endswith("right"):
+            x = br.right() - mx - box.width()
+        else:
+            x = br.center().x() - box.width() / 2
+        if key.startswith("top"):
+            y = br.top() + my
+        elif key.startswith("bottom"):
+            y = br.bottom() - my - box.height()
+        else:
+            y = br.center().y() - box.height() / 2
 
-        table = {
-            "top_left":      QPointF(br.left() + mx,  br.top() + my),
-            "top_center":    QPointF(br.center().x() - size.width()/2, br.top() + my),
-            "top_right":     QPointF(br.right() - size.width() - mx, br.top() + my),
-            "middle_left":   QPointF(br.left() + mx,  br.center().y() - size.height()/2),
-            "center":        QPointF(br.center().x() - size.width()/2, br.center().y() - size.height()/2),
-            "middle_right":  QPointF(br.right() - size.width() - mx, br.center().y() - size.height()/2),
-            "bottom_left":   QPointF(br.left() + mx,  br.bottom() - size.height() - my),
-            "bottom_center": QPointF(br.center().x() - size.width()/2, br.bottom() - size.height() - my),
-            "bottom_right":  QPointF(br.right() - size.width() - mx, br.bottom() - size.height() - my),
-        }
-        pt = table.get(key)
-        if pt is None:
-            return
-
-        # map the desired *base* point into scene coords, then move item so its local
-        # top-left (0,0) maps onto that scene point.
-        scene_pt = base.mapToScene(pt)
-        item.setPos(scene_pt)
+        d = QPointF(x - box.left(), y - box.top())
+        for it in items:
+            it.setPos(it.pos() + d)
+        self._sync_handles()
 
     def _scrub_text_highlights_for_render(self):
         """

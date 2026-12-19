@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
     QMessageBox, QGraphicsScene, QGraphicsView, QGraphicsRectItem, QGraphicsEllipseItem,
     QGraphicsItem, QGraphicsPixmapItem, QSpinBox, QDoubleSpinBox, QGraphicsPathItem,
     QGraphicsLineItem,
-    QGroupBox, QCheckBox, QScrollArea, QWidget, QSizePolicy, QFrame,
+    QGroupBox, QCheckBox, QScrollArea, QWidget, QSizePolicy, QFrame, QInputDialog,
 )
 
 from setiastro.saspro.wcs_update import update_wcs_after_crop, geometry_keywords_after_transform
@@ -68,6 +68,46 @@ def shared_axis_crop(src: np.ndarray, bounds: tuple[int, int, int, int]) -> tupl
                        [0.0, 1.0, -float(y0)],
                        [0.0, 0.0,  1.0]], dtype=np.float32)
     return dest, matrix
+
+def _parse_aspect_text(text: str):
+    """A typed width:height ratio -> (w, h, "w:h") or None.
+
+    Accepts 7:5, 7/5, 7x5, 1.4:1, a comma decimal (1,4:1) or a single number
+    (1.4 = 1.4:1). The ratio must stay between 1:20 and 20:1."""
+    import re
+    s = (text or "").strip().lower().replace(",", ".").replace("\u00d7", "x")
+    if not s:
+        return None
+    parts = [p for p in re.split(r"\s*[:/x]\s*", s) if p != ""]
+    try:
+        if len(parts) == 1:
+            w, h = float(parts[0]), 1.0
+        elif len(parts) == 2:
+            w, h = float(parts[0]), float(parts[1])
+        else:
+            return None
+    except ValueError:
+        return None
+    if not (math.isfinite(w) and math.isfinite(h)) or w <= 0 or h <= 0:
+        return None
+    if not (0.05 <= w / h <= 20.0):
+        return None
+    return w, h, f"{w:g}:{h:g}"
+
+_CUSTOM_AR_ROLE = Qt.ItemDataRole.UserRole + 1   # marks the typed-ratio entry
+
+def _ar_index_for(combo, ratio: float) -> int:
+    """Index of the w:h entry in the aspect combo with this ratio, or -1."""
+    for i in range(combo.count()):
+        d = combo.itemData(i)
+        if isinstance(d, str) and ":" in d:
+            try:
+                a, b = map(float, d.split(":"))
+            except ValueError:
+                continue
+            if abs(a / b - ratio) <= 1e-9 * max(1.0, ratio):
+                return i
+    return -1
 
 def _rotation_cursor() -> QCursor:
     """A curved-arrow 'rotate' cursor, built once and cached."""
@@ -1892,15 +1932,25 @@ class CropDialogPro(QDialog):
             "3:2", "2:3",
             "4:3", "3:4",
             "4:5", "5:4",
+            "7:5", "5:7",
             "16:9", "9:16",
             "21:9", "9:21",
             "2:1", "1:2",
             "3:5", "5:3",
         ):
             self.cmb_ar.addItem(_ratio, _ratio)
+        # A ratio the user typed (e.g. 1.4:1 for a print service), remembered
+        # across sessions, sits just above the "Custom..." entry that asks for one.
+        _saved = _parse_aspect_text(str(QSettings().value("crop/custom_ratio", "") or ""))
+        if _saved is not None and _ar_index_for(self.cmb_ar, _saved[0] / _saved[1]) < 0:
+            self.cmb_ar.addItem(self.tr("{0} (custom)").format(_saved[2]), _saved[2])
+            self.cmb_ar.setItemData(self.cmb_ar.count() - 1, True, _CUSTOM_AR_ROLE)
+        self.cmb_ar.addItem(self.tr("Custom..."), "custom")
+        self._ar_prev_index = 0
         self.cmb_ar.setToolTip(self.tr(
             "Lock the crop box to this width:height shape. Free = any shape; "
-            "Original = the image's own shape."))
+            "Original = the image's own shape; Custom... = type your own, "
+            "such as 7:5 or 1.4:1."))
         _lbl_ar.setToolTip(self.cmb_ar.toolTip())
         row.addWidget(self.cmb_ar)
 
@@ -2658,6 +2708,12 @@ class CropDialogPro(QDialog):
     # =========================================================================
 
     def _on_ar_changed(self, _=None):
+        if self.cmb_ar.currentData() == "custom":
+            if not self._ask_custom_ar():
+                with QSignalBlocker(self.cmb_ar):
+                    self.cmb_ar.setCurrentIndex(self._ar_prev_index)
+                return
+        self._ar_prev_index = self.cmb_ar.currentIndex()
         if not self._rect_item: return
         ar = self._current_ar_value()
         self._rect_item.setFixedAspectRatio(ar)
@@ -2668,6 +2724,44 @@ class CropDialogPro(QDialog):
             nr = QRectF(c.x()-w/2, c.y()-h/2, w, h)
             self._rect_item.setRect(nr)
             self._rect_item.setTransformOriginPoint(nr.center())
+
+    def _ask_custom_ar(self) -> bool:
+        """Ask for a width:height ratio, select it in the list and remember it.
+        A ratio already in the list (1.4 = 7:5) selects that entry. False when
+        the user cancels."""
+        default = str(QSettings().value("crop/custom_ratio", "") or "1.4:1")
+        while True:
+            text, ok = QInputDialog.getText(
+                self, self.tr("Custom Aspect Ratio"),
+                self.tr("Width : height, for example 7:5, 1.4:1 or 1.4"),
+                text=default)
+            if not ok:
+                return False
+            parsed = _parse_aspect_text(text)
+            if parsed is not None:
+                break
+            QMessageBox.warning(
+                self, self.tr("Custom Aspect Ratio"),
+                self.tr("\"{0}\" is not a ratio. Type it as width:height, "
+                        "such as 7:5 or 1.4:1.").format(text.strip()))
+            default = text
+        w, h, key = parsed
+        with QSignalBlocker(self.cmb_ar):
+            i = _ar_index_for(self.cmb_ar, w / h)
+            if i < 0:
+                # one typed entry at a time: the new ratio replaces the old one
+                for k in range(self.cmb_ar.count() - 1, -1, -1):
+                    if self.cmb_ar.itemData(k, _CUSTOM_AR_ROLE):
+                        self.cmb_ar.removeItem(k)
+                i = self.cmb_ar.findData("custom")
+                self.cmb_ar.insertItem(i, self.tr("{0} (custom)").format(key), key)
+                self.cmb_ar.setItemData(i, True, _CUSTOM_AR_ROLE)
+                try:
+                    QSettings().setValue("crop/custom_ratio", key)
+                except Exception:
+                    pass
+            self.cmb_ar.setCurrentIndex(i)
+        return True
 
     # =========================================================================
     # Drawing / interaction
@@ -2859,6 +2953,7 @@ class CropDialogPro(QDialog):
         key = str(self.cmb_ar.currentData() or "free")
         if key == "free": return None
         if key == "original": return self._orig_w / self._orig_h
+        if ":" not in key: return None      # "custom" while its prompt is open
         a, b = map(float, key.split(":")); return a / b
 
     def _apply_ar_to_rect(self, r: QRectF, live: bool, scene_pt: QPointF) -> QRectF:
