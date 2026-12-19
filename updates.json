@@ -1,10 +1,10 @@
 {
-  "version": "2.3.2.post1",
+  "version": "2.3.3",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.2/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.2/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.2/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.2/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.3/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.3/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.3/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.3.3/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.3.2\nNew Cosmic Clarity 5 models and engines, and a new Planetary Sharpening mode for stacks of the Sun, the Moon and the planets. The new Correct and Sharpen models keep bright stars' light and turn far fewer flared stars into streaks, Correct rounds three-pointed phone-lens stars, and Dark Star removes very large stars cleanly and keeps the sky's grain. SASpro now tells you at startup when new models are ready. Also new: a Star Screen blend with a star brightness slider in Layers, Image Combine and Add Stars; Watch it solve in the Plate Solver; all-nights transit fitting; saved survey tiles in Survey Gradient; and headers that keep pixel size, binning and scale correct after crop, rotate and rescale. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.3.3\nMostly bug fixes, with Cosmic Clarity 5 engine improvements: Correct Only now runs the full star clean-up, rounding of three-pointed stars leaves dense star fields alone and no longer leaves halos or smears close companions, and Sharpen's diffraction spike option treats every arm, joins it to the star and keeps its colour. Also: custom aspect ratios in Crop; Align buttons and easier grabbing in Signature / Insert; the zoom bar under the preview and hold-Space compare anywhere in every tool; and lights sent from Blink are no longer lost when a settings change restarts the Stacking Suite. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
