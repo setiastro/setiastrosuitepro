@@ -106703,6 +106703,10 @@ NVIDIA ड्राइवर इंस्टॉल या रिपेयर क
       <source>Hold Space to compare.</source>
       <translation>तुलना के लिए Space दबाए रखें।</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>मूल</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

@@ -107821,6 +107821,10 @@ To run on the CPU instead, open Settings &gt; Preferences, set Preference under 
       <source>Hold Space to compare.</source>
       <translation>اضغط مع الاستمرار على Space للمقارنة.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>أصلي</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

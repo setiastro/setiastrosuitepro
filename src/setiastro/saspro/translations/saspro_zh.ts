@@ -106972,6 +106972,10 @@ nvidia-smi 显示：{1}
       <source>Hold Space to compare.</source>
       <translation>按住空格键进行比较。</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>原始</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

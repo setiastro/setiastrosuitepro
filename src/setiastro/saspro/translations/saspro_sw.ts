@@ -107386,6 +107386,10 @@ Ili kutumia CPU badala yake, fungua Mipangilio &gt; Mapendeleo, weka Upendeleo c
       <source>Hold Space to compare.</source>
       <translation>Shikilia Space kulinganisha.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>Asili</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

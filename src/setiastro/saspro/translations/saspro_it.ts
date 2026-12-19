@@ -111004,6 +111004,10 @@ Per usare invece la CPU, apri Impostazioni &gt; Preferenze, imposta Preferenza s
       <source>Hold Space to compare.</source>
       <translation>Tieni premuto Spazio per confrontare.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>Originale</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

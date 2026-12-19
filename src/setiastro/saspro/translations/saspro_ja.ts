@@ -106786,6 +106786,10 @@ NVIDIA ドライバーをインストールまたは修復し (Ubuntu では sud
       <source>Hold Space to compare.</source>
       <translation>スペースキーを押し続けると比較できます。</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>オリジナル</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

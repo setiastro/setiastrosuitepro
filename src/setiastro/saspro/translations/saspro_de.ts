@@ -107205,6 +107205,10 @@ Um stattdessen die CPU zu verwenden, öffnen Sie Einstellungen &gt; Einstellunge
       <source>Hold Space to compare.</source>
       <translation>Zum Vergleichen die Leertaste halten.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>Original</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

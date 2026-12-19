@@ -106087,6 +106087,10 @@ nvidia-smi сообщает: {1}
       <source>Hold Space to compare.</source>
       <translation>Удерживайте Пробел для сравнения.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>Оригинал</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>

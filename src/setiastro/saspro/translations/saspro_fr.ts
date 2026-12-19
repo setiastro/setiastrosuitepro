@@ -107901,6 +107901,10 @@ Pour utiliser le CPU à la place, ouvrez Paramètres &gt; Préférences, réglez
       <source>Hold Space to compare.</source>
       <translation>Maintenez Espace pour comparer.</translation>
     </message>
+    <message>
+      <source>Original</source>
+      <translation>Original</translation>
+    </message>
   </context>
   <context>
     <name>PreviewZoomBar</name>
