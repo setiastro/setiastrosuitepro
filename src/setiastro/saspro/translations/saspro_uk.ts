@@ -29695,6 +29695,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>Видаляє ярлик і його пресет.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Перемістити до таблиці значків функцій</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -45342,6 +45346,62 @@ CDS (Страсбург) має заплановані та позапланов
 
 Пошук малих тіл, глибокий пошук VizieR і доповнення локальним Gaia не залежать від SIMBAD.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Змінити…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>Немає в заголовку зображення: задайте кнопкою Змінити…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Час спостереження:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>Час UTC, для якого обчислюються малі тіла. Його беруть із заголовка зображення: DATE-AVG (середина стеку), якщо він є, інакше DATE-OBS плюс половина експозиції. Змінити… задає його вручну, доки не буде завантажено інше зображення; використовуйте це, коли дата в заголовку неправильна або відсутня.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>Час, для якого обчислюються малі тіла, зазвичай середина експозиції (для стеку — середина всього стеку). Програми зйомки записують його в UTC, тож залиште часовий пояс UTC, якщо ви не вводите місцевий час. Він діє, доки не буде завантажено інше зображення, а налаштування Зміщення часу й надалі додається до нього.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>з DATE-AVG, середина стеку</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>з DATE-OBS, середина експозиції</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>з JD, середина експозиції</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>з MJD-OBS, середина експозиції</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>середина між DATE-OBS і DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (задано вручну)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (зображення не завантажено)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47946,6 +48006,10 @@ R або Пробіл = Перемкнути відкидання + Наст.   
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Скиньте сюди ярлик або набір функцій, щоб виконати його на кожному зображенні цього набору. Скиньте сюди вкладку ⧉ зображення, щоб додати його (Ctrl+перетягування вкладки копіює його рішення координат на відкриті зображення набору).
 Тягніть, щоб перемістити чіп, подвійний клік відкриває набори видів, правий клік або Delete видаляє чіп.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Перемістити до таблиці значків функцій</translation>
     </message>
   </context>
   <context>
@@ -55330,6 +55394,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Alt+перетягніть цей чіп на зображення, щоб запустити набір на ньому, або на чіп набору видів, щоб запустити його на всіх зображеннях там. Киньте ярлики сюди, щоб додати кроки.
 Перетягуйте, щоб перемістити, двічі клацніть, щоб відкрити «Набори Функцій», правий клік або Delete видаляє чіп.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Перемістити до таблиці значків функцій</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -58523,6 +58591,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Очищає всі категорії. Незбережені значки та їхні пресети не можна буде повернути.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Чіпи</translation>
     </message>
   </context>
   <context>
@@ -100326,6 +100398,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • Перетягування на зображення: одразу застосувати, не відкриваючи інструмент
 • Перетягування на порожню робочу область: створити ярлик на робочому столі
 • Правий клік: перейменувати, змінити пресет, перемістити або видалити</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Відкрити набір</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>Набір функцій «{0}» не знайдено. Можливо, його перейменовано або видалено у вікні Набори Функцій.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>Набір видів «{0}» не знайдено. Можливо, його видалено у вікні Набори Видів.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Клік: відкрити цей набір функцій
+• Перетягування на зображення: виконати набір на цьому зображенні
+• Перетягування на порожню робочу область: розмістити там чіп набору
+• Перетягніть на нього інструмент або ярлик: додати його до набору
+• Правий клік: перейменувати, перемістити або видалити</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Клік: відкрити цей набір видів
+• Перетягніть на нього інструмент або ярлик: виконати його на кожному зображенні набору
+• Перетягніть на нього зображення або файли: додати їх до набору
+• Перетягування на порожню робочу область: розмістити там чіп набору
+• Правий клік: перейменувати, перемістити або видалити</translation>
     </message>
   </context>
   <context>

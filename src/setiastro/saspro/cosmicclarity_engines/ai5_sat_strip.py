@@ -846,7 +846,8 @@ def on_map(res, img, M, S, ln, w_in, span):
         return None
     a = np.where(good, num / np.maximum(den, 1e-12), 0.0)
     gnum = np.where(good, num, 0.0); gden = np.where(good, den, 0.0); gsf = np.where(good, sfm, 0.0); gg = good.astype(np.float64)
-    bsum = lambda q, k: np.convolve(q, np.ones(k), mode="same")
+    # a run longer than the line itself (a line under 96 or 192 px): mode="same" would return k values, not len(q)
+    bsum = lambda q, k: np.convolve(q, np.ones(k), mode="full")[(k - 1) // 2:(k - 1) // 2 + len(q)]
     par = [(pnum[q] * good, pden[q] * good) for q in range(len(dls))]
 
     def est(k):                                                    # the trail's light over a run of k pieces, and its error

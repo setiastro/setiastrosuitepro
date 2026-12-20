@@ -1750,8 +1750,19 @@ class ShortcutButton(QToolButton):
         m.addAction(self.tr("Clear Preset"), lambda: self._save_preset(None))
         m.addAction(self.tr("Rename…"), self._rename)                    # ← NEW
         m.addSeparator()
+        m.addAction(self.tr("Move to Icon Table"), self._move_to_icon_table)
         m.addAction(self.tr("Delete"), self._delete)
         m.exec(self.mapToGlobal(pos))
+
+    def _move_to_icon_table(self):
+        """Put this shortcut, with its name and preset, in the Function Icon
+        Table and take it off the workspace."""
+        from setiastro.saspro.icon_table import move_chip_to_icon_table
+        payload = {"command_id": self.command_id,
+                   "preset": self._own_preset() or self._load_preset() or {},
+                   "name": self.text()}
+        if move_chip_to_icon_table(self, payload):
+            self._mgr.delete_by_id(self.sid, persist=True)
 
     def _rename(self):
         current = self.text()
@@ -2889,6 +2900,30 @@ class ShortcutManager:
             return
 
         cid = payload.get("command_id") or payload.get("cid")
+        if isinstance(cid, dict):            # a chip's {'command_id': {payload}} wrapping
+            payload = cid
+            cid = payload.get("command_id") or payload.get("cid")
+
+        # A named function bundle (its chip, or its Function Icon Table item):
+        # put that bundle's chip here
+        if cid == "function_bundle" and payload.get("bundle_name"):
+            try:
+                from setiastro.saspro.function_bundle import place_function_bundle_chip
+                if place_function_bundle_chip(self.mw, str(payload["bundle_name"]), pos):
+                    return
+            except Exception:
+                pass
+
+        # A view bundle: put its chip here
+        if cid == "bundle":
+            u = str(payload.get("bundle_uuid") or "")
+            if u:
+                try:
+                    from setiastro.saspro.view_bundle import place_view_bundle_chip
+                    place_view_bundle_chip(self.mw, u, pos)
+                except Exception:
+                    pass
+            return
 
         # Multi: explode a function_bundle into one shortcut per step
         if cid == "function_bundle":
@@ -2907,9 +2942,10 @@ class ShortcutManager:
             except Exception:
                 preset = {}
 
-        # Normal single-shortcut creation
+        # Normal single-shortcut creation; a name the drag carries (a renamed
+        # Function Icon Table item) is kept
         sid = uuid.uuid4().hex
-        label = self._default_label_for(cid)
+        label = str(payload.get("name") or "").strip() or self._default_label_for(cid)
         actual_sid = self.add_shortcut(cid, pos, label=label, shortcut_id=sid) or sid
 
         w = self.widgets.get(actual_sid)

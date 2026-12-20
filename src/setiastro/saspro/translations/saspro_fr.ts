@@ -29576,6 +29576,10 @@ séparateur entre les éléments.</translation>
       <source>Removes the shortcut and its preset.</source>
       <translation>Supprime le raccourci et son préréglage.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Déplacer vers la table d'icônes de fonctions</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -45125,6 +45129,62 @@ Le CDS (Strasbourg) connaît des interruptions planifiées et imprévues; consul
 
 La recherche de petits corps, la recherche VizieR approfondie et le complément Gaia local ne dépendent pas de SIMBAD.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Changer…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>Absente de l'en-tête de l'image: définissez-la avec Changer…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Heure d'observation:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>L'heure UTC pour laquelle les petits corps sont calculés. Elle est lue dans l'en-tête de l'image: DATE-AVG (le milieu d'un empilement) s'il est présent, sinon DATE-OBS plus la moitié de l'exposition. Changer… la définit à la main jusqu'au chargement d'une autre image; utilisez-le quand la date de l'en-tête est fausse ou absente.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>L'heure pour laquelle les petits corps sont calculés, normalement le milieu de l'exposition (pour un empilement, le milieu de tout l'empilement). Les logiciels d'acquisition l'écrivent en UTC, laissez donc le fuseau horaire sur UTC sauf si vous saisissez l'heure locale. Elle est utilisée jusqu'au chargement d'une autre image, et le réglage Décalage horaire s'y ajoute toujours.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>de DATE-AVG, le milieu de l'empilement</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>de DATE-OBS, milieu de l'exposition</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>de JD, milieu de l'exposition</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>de MJD-OBS, milieu de l'exposition</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>milieu entre DATE-OBS et DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (définie à la main)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (aucune image chargée)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47729,6 +47789,10 @@ R ou Espace = Basculer le rejet + Suiv.   |   Retour arrière = Basculer le reje
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Déposez ici un raccourci ou un groupe de fonctions pour l'exécuter sur chaque image de ce groupe. Déposez ici l'onglet ⧉ d'une image pour ajouter cette image (Ctrl+glisser l'onglet pour copier sa solution astrométrique vers les images ouvertes du groupe).
 Glissez pour déplacer la puce, double-cliquez pour ouvrir les groupes de vues, clic droit ou Suppr pour retirer la puce.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Déplacer vers la table d'icônes de fonctions</translation>
     </message>
   </context>
   <context>
@@ -55113,6 +55177,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Alt+glissez cette puce sur une image pour y exécuter le groupe, ou sur une puce de groupe de vues pour l'exécuter sur chacune de ses images. Déposez des raccourcis ici pour ajouter des étapes.
 Glissez pour la déplacer, double-cliquez pour ouvrir les Groupes de Fonctions, clic droit ou Suppr pour retirer la puce.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Déplacer vers la table d'icônes de fonctions</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -58306,6 +58374,10 @@ Les catégories seront conservées.  Les tables enregistrées ne sont pas affect
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Vide toutes les catégories. Les icônes non enregistrées et leurs préréglages ne peuvent pas être récupérés.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Puces</translation>
     </message>
   </context>
   <context>
@@ -100074,6 +100146,46 @@ L'étirement lié utilise un seul étirement combiné pour tous les canaux, pré
 • Glisser sur une image: l'applique directement, sans ouvrir l'outil
 • Glisser sur l'espace de travail vide: crée un raccourci bureau
 • Clic droit: renommer, modifier le préréglage, déplacer ou retirer</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Ouvrir le groupe</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>Le groupe de fonctions « {0} » est introuvable. Il a peut-être été renommé ou supprimé dans la fenêtre Groupes de Fonctions.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>Le groupe de vues « {0} » est introuvable. Il a peut-être été supprimé dans la fenêtre Vues Groupées.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Clic: ouvre ce groupe de fonctions
+• Glisser sur une image: exécute le groupe sur cette image
+• Glisser sur l'espace de travail vide: y place la puce du groupe
+• Déposer un outil ou un raccourci dessus: l'ajoute au groupe
+• Clic droit: renommer, déplacer ou retirer</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Clic: ouvre ce groupe de vues
+• Déposer un outil ou un raccourci dessus: l'exécute sur chaque image du groupe
+• Déposer une image ou des fichiers dessus: les ajoute au groupe
+• Glisser sur l'espace de travail vide: y place la puce du groupe
+• Clic droit: renommer, déplacer ou retirer</translation>
     </message>
   </context>
   <context>

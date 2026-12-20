@@ -135,10 +135,11 @@ Right-click a bundle &rarr; <b>Rename&hellip;</b>
 <p>Chip behaviours:</p>
 <ul>
 <li><b>Drop a shortcut tile on the chip</b> &rarr; append that step to the chip's own bundle, whichever bundle the dialog is showing (same semantics as dropping into the dialog). A function bundle dropped onto a chip is expanded step-by-step into the bundle, same as in the dialog.</li>
-<li><b>Alt+drag</b> the chip &rarr; starts an external drag with the bundle as a <code>function_bundle</code> payload (<code>{"command_id": "function_bundle", "steps": [&hellip;], "inherit_target": true}</code>). Drop it on a view, a view bundle chip, or any other drop target that handles bundle payloads.</li>
+<li><b>Alt+drag</b> the chip &rarr; starts an external drag with the bundle as a <code>function_bundle</code> payload (<code>{"command_id": "function_bundle", "steps": [&hellip;], "inherit_target": true, "bundle_name": "&hellip;"}</code>). Drop it on a view, a view bundle chip, a Function Icon Table category, the empty workspace (which puts the chip there), or any other drop target that handles bundle payloads.</li>
 <li><b>Left-drag</b> the chip &rarr; move it within the canvas; position is clamped to the canvas bounds and saved on release.</li>
 <li><b>Double-click</b> the chip &rarr; reopen the Function Bundles dialog and focus this bundle.</li>
-<li><b>Right-click</b> the chip &rarr; context menu with Delete Chip (removes the chip only; the bundle itself stays).</li>
+<li><b>Right-click</b> the chip &rarr; context menu with <b>Move to Icon Table</b> and Delete Chip (removes the chip only; the bundle itself stays).</li>
+<li><b>Move to Icon Table</b> &rarr; puts the bundle in the <b>Chips</b> category of the Function Icon Table and removes the chip from the canvas, so chips you use often live in one floating window instead of across the workspace. The table item works like the chip: click it to open the bundle, drag it onto an image to run the bundle there, drop a shortcut tile on it to add a step, or drag it onto the empty workspace to put the chip back. You can also Alt+drag the chip onto any Icon Table category. The item follows the bundle by name, so renaming the bundle in this dialog renames the item.</li>
 <li><b>Delete / Backspace</b> while the chip is focused &rarr; same as context-menu Delete Chip.</li>
 </ul>
 <p>The number badge on the chip shows the current step count and recolours (purple when the bundle has steps, grey when it's empty). The chip's title tracks the bundle's name; rename the bundle and the chip updates automatically.</p>

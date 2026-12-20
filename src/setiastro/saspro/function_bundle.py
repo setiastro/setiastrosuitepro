@@ -306,15 +306,42 @@ class FunctionBundleChip(QWidget):
         from PyQt6.QtWidgets import QMenu  # already imported at top, but safe
 
         m = QMenu(self)
+        act_table = m.addAction(self.tr("Move to Icon Table"))
         act_del = m.addAction(self.tr("Delete Chip"))
         act = m.exec(ev.globalPos())
-        if act is act_del:
+        if act is act_table:
+            self._move_to_icon_table()
+        elif act is act_del:
             try:
                 self._panel._remove_chip_widget(self)
             except Exception:
                 pass
         else:
             ev.ignore()
+
+    def bundle_name(self) -> str:
+        """The name of the bundle this chip stands for."""
+        idx = self._bundle_index
+        try:
+            if idx is not None and 0 <= idx < len(self._panel._bundles):
+                return str(self._panel._bundles[idx].get("name") or "").strip()
+        except Exception:
+            pass
+        return self._title.text().strip()
+
+    def _move_to_icon_table(self):
+        """Put this bundle in the Function Icon Table and take the chip off the
+        workspace. The bundle itself is kept; Copy to Canvas brings the chip back."""
+        name = self.bundle_name()
+        if not name:
+            return
+        from setiastro.saspro.icon_table import move_chip_to_icon_table
+        if move_chip_to_icon_table(self, {"command_id": "function_bundle",
+                                          "bundle_name": name, "name": name}):
+            try:
+                self._panel._remove_chip_widget(self)
+            except Exception:
+                pass
 
     def keyPressEvent(self, ev):
         key = ev.key()
@@ -335,17 +362,8 @@ class FunctionBundleChip(QWidget):
             e.ignore()
 
     def dropEvent(self, e):
-        md = e.mimeData()
-        if md.hasFormat(MIME_CMD):
-            payload = _unpack_cmd_safely(bytes(md.data(MIME_CMD)))
-            if not isinstance(payload, dict) or not payload.get("command_id"):
-                e.ignore(); return
-            if payload.get("command_id") == "function_bundle":
-                steps = payload.get("steps") or []
-            else:
-                steps = [payload]
-            # into this chip's own bundle (it used to go to the bundle the window showed)
-            self._panel._append_steps_to_bundle(self._bundle_index, steps)
+        # into this chip's own bundle (it used to go to the bundle the window showed)
+        if drop_on_function_bundle(self._panel, self._bundle_index, e.mimeData()):
             self._sync_count()
             e.acceptProposedAction()
             return
@@ -368,6 +386,8 @@ class FunctionBundleChip(QWidget):
             "command_id": "function_bundle",
             "steps": steps,
             "inherit_target": True,
+            # which bundle it is, for the Function Icon Table and the workspace
+            "bundle_name": self.bundle_name(),
         }
         print(f"[FBChip]   payload steps={len(payload['steps'])}", flush=True)
         QApplication.processEvents()
@@ -419,7 +439,96 @@ def _spawn_function_chip_on_canvas(mw: QWidget, panel: "FunctionBundleDialog",
     chip.show()
     chip.raise_()
     return chip
-    
+
+
+def _unwrap_payload(p):
+    """A chip's drag packs its payload as {'command_id': {payload}, 'preset': {}};
+    return the inner payload for that shape, else p itself."""
+    if isinstance(p, dict):
+        inner = p.get("command_id")
+        if isinstance(inner, dict) and inner.get("command_id"):
+            return dict(inner)
+    return p
+
+
+# A function bundle's drops, shared by its chip on the workspace and its item in
+# the Function Icon Table: both stand for the same bundle and take the same drops.
+def function_bundle_accepts(md) -> bool:
+    if not md.hasFormat(MIME_CMD):
+        return False
+    payload = _unwrap_payload(_unpack_cmd_safely(bytes(md.data(MIME_CMD))))
+    # a view bundle is not a step
+    return isinstance(payload, dict) and bool(payload.get("command_id")) \
+        and payload.get("command_id") != "bundle"
+
+
+def drop_on_function_bundle(panel, idx, md) -> bool:
+    """Add the dropped tool, shortcut or bundle to bundle ``idx``'s steps;
+    True when something was added."""
+    if not function_bundle_accepts(md):
+        return False
+    payload = _unwrap_payload(_unpack_cmd_safely(bytes(md.data(MIME_CMD))))
+    if payload.get("command_id") == "function_bundle":
+        steps = payload.get("steps") or []
+    else:
+        steps = [payload]
+    steps = [st for st in steps if isinstance(st, dict) and st.get("command_id")]
+    if not steps:
+        return False
+    panel._append_steps_to_bundle(idx, steps)
+    try:
+        ch = panel._chips.get(idx)
+        if ch is not None:
+            ch._sync_count()
+    except Exception:
+        pass
+    return True
+
+
+def function_bundle_panel(mw):
+    """The Function Bundles window, made (hidden) if it doesn't exist yet."""
+    return show_function_bundles(mw, auto_spawn_only=True)
+
+
+def function_bundle_index(panel, name: str) -> int:
+    """Index of the bundle called ``name``, or -1."""
+    name = (name or "").strip()
+    for i, b in enumerate(getattr(panel, "_bundles", []) or []):
+        if str(b.get("name") or "").strip() == name:
+            return i
+    return -1
+
+
+def place_function_bundle_chip(mw, name: str, pos: QPoint | None = None) -> bool:
+    """Show the chip of the bundle called ``name`` on the workspace (made if
+    needed), at ``pos`` in workspace coordinates when given."""
+    panel = function_bundle_panel(mw)
+    i = function_bundle_index(panel, name)
+    if i < 0:
+        return False
+    chip = panel.ensure_chip(i, mw)
+    if chip is None:
+        return False
+    if pos is not None:
+        _move_chip_to(chip, pos)
+        try:
+            panel._save_chip_layout()
+        except Exception:
+            pass
+    return True
+
+
+def _move_chip_to(chip: QWidget, pos: QPoint):
+    """Centre a chip on pos, kept inside its canvas."""
+    canvas = chip.parentWidget()
+    x = pos.x() - chip.width() // 2
+    y = pos.y() - chip.height() // 2
+    if canvas is not None:
+        x = max(0, min(x, canvas.width() - chip.width()))
+        y = max(0, min(y, canvas.height() - chip.height()))
+    chip.move(x, y)
+
+
 def _activate_target_sw(mw, sw):
     try:
         if hasattr(mw, "mdi") and mw.mdi.activeSubWindow() is not sw:
@@ -1304,6 +1413,7 @@ class FunctionBundleDialog(QDialog):
                                             self.tr("New name:"), text=cur.get("name","Function Bundle"))
         if not ok:
             return
+        old_name = str(cur.get("name") or "").strip()
         cur["name"] = (new_name or "Function Bundle").strip()
         self._save_all()
         self._refresh_bundle_list()
@@ -1312,6 +1422,13 @@ class FunctionBundleDialog(QDialog):
         ch = self._chips.get(i)
         if ch:
             ch._title.setText(cur["name"])
+        # Function Icon Table items find their bundle by name
+        try:
+            table = getattr(_find_main_window(self), "_icon_table", None)
+            if table is not None and old_name and old_name != cur["name"]:
+                table.rename_function_bundle(old_name, cur["name"])
+        except Exception:
+            pass
 
     def _bundles_context_menu(self, pos):
         if self.list.count() == 0:
@@ -1433,8 +1550,9 @@ class FunctionBundleDialog(QDialog):
     def dropEvent(self, e):
         md = e.mimeData()
         if md.hasFormat(MIME_CMD):
-            payload = _unpack_cmd_safely(bytes(md.data(MIME_CMD)))
-            if not isinstance(payload, dict) or not payload.get("command_id"):
+            payload = _unwrap_payload(_unpack_cmd_safely(bytes(md.data(MIME_CMD))))
+            if not isinstance(payload, dict) or not payload.get("command_id") \
+                    or payload.get("command_id") == "bundle":   # a view bundle is not a step
                 e.ignore(); return
             if payload.get("command_id") == "function_bundle":
                 steps = payload.get("steps") or []
@@ -1866,17 +1984,29 @@ class FunctionBundleDialog(QDialog):
     def _compress_to_chip(self):
         i = self._current_index()
         if i < 0: return
-        name = self._bundles[i].get("name", "Function Bundle")
 
         mw = _find_main_window(self)
         if not mw:
             QMessageBox.information(self, self.tr("Compress"), self.tr("Main window not available.")); return
 
+        if self.ensure_chip(i, mw) is None:
+            QMessageBox.information(self, self.tr("Compress"), self.tr("Shortcut canvas not available."))
+
+    def ensure_chip(self, i: int, mw=None):
+        """Show bundle i's chip on the workspace, made if it isn't there;
+        returns the chip, or None when there is no workspace."""
+        if not (0 <= i < len(self._bundles)):
+            return None
+        name = self._bundles[i].get("name", "Function Bundle")
+        mw = mw or _find_main_window(self)
+        if not mw:
+            return None
+
         chip = self._chips.get(i)
         if chip is None or chip.parent() is None:
             chip = _spawn_function_chip_on_canvas(mw, self, name, bundle_key=f"fn-{i}")
             if chip is None:
-                QMessageBox.information(self, self.tr("Compress"), self.tr("Shortcut canvas not available.")); return
+                return None
             self._chips[i] = chip
 
         # Ensure chip knows which bundle it represents
@@ -1895,6 +2025,7 @@ class FunctionBundleDialog(QDialog):
             self._save_chip_layout()   # <── persist chip presence/pos
         except Exception:
             pass
+        return chip
 
     def steps_for_index(self, idx: int) -> list[dict]:
         if 0 <= idx < len(self._bundles):
@@ -2170,7 +2301,9 @@ def show_function_bundles(parent: QWidget | None,
         _dialog_singleton.destroyed.connect(_clear)
 
     if focus_name:
-        ...
+        i = function_bundle_index(_dialog_singleton, focus_name)
+        if i >= 0:
+            _dialog_singleton.list.setCurrentRow(i)
 
     if not auto_spawn_only:
         _dialog_singleton.show()

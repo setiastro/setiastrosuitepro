@@ -25120,6 +25120,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>Удаляет ярлык и его пресет.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Переместить в таблицу значков функций</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -41824,6 +41828,62 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
 
 Поиск малых тел, глубокий поиск VizieR и дополнение из локальной Gaia от SIMBAD не зависят.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Изменить…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>Нет в заголовке изображения: задайте кнопкой Изменить…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Время наблюдения:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>Время UTC, для которого вычисляются малые тела. Оно берётся из заголовка изображения: DATE-AVG (середина стека), если он есть, иначе DATE-OBS плюс половина экспозиции. Изменить… задаёт его вручную, пока не будет загружено другое изображение; используйте это, когда дата в заголовке неверна или отсутствует.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>Время, для которого вычисляются малые тела, обычно середина экспозиции (для стека — середина всего стека). Программы съёмки записывают его в UTC, поэтому оставьте часовой пояс UTC, если вы не вводите местное время. Оно действует, пока не будет загружено другое изображение, а настройка Смещение времени по-прежнему прибавляется к нему.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>из DATE-AVG, середина стека</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>из DATE-OBS, середина экспозиции</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>из JD, середина экспозиции</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>из MJD-OBS, середина экспозиции</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>середина между DATE-OBS и DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (задано вручную)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (изображение не загружено)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -45919,6 +45979,10 @@ R или Пробел = Отклонить/вернуть + След.   |   Back
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Бросьте сюда ярлык или пакет функций, чтобы запустить его на каждом изображении этого набора. Бросьте сюда вкладку ⧉ изображения, чтобы добавить это изображение (Ctrl+перетаскивание вкладки копирует его решение Plate Solve в открытые изображения набора).
 Перетаскивание перемещает чип, двойной щелчок открывает наборы видов, правый клик или Delete удаляет чип.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Переместить в таблицу значков функций</translation>
     </message>
   </context>
   <context>
@@ -53303,6 +53367,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Alt+перетащите этот чип на изображение, чтобы выполнить на нем пакет, или на чип набора видов, чтобы выполнить его на каждом изображении там. Бросьте сюда ярлыки, чтобы добавить шаги.
 Перетаскивайте, чтобы переместить, двойной щелчок открывает «Пакеты функций», правый щелчок или Delete удаляет чип.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Переместить в таблицу значков функций</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -56496,6 +56564,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Очищает все категории. Несохраненные значки и их пресеты нельзя будет вернуть.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Чипы</translation>
     </message>
   </context>
   <context>
@@ -98419,6 +98491,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • Перетаскивание на изображение: применить сразу, не открывая инструмент
 • Перетаскивание на пустую рабочую область: создать ярлык на рабочем столе
 • Правый щелчок: переименовать, изменить пресет, переместить или удалить</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Открыть набор</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>Набор функций «{0}» не найден. Возможно, он был переименован или удалён в окне Наборы Функций.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>Набор видов «{0}» не найден. Возможно, он был удалён в окне Наборы Видов.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Щелчок: открыть этот набор функций
+• Перетаскивание на изображение: выполнить набор на этом изображении
+• Перетаскивание на пустую рабочую область: поместить туда чип набора
+• Перетащите на него инструмент или ярлык: добавить его в набор
+• Правый щелчок: переименовать, переместить или удалить</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Щелчок: открыть этот набор видов
+• Перетащите на него инструмент или ярлык: выполнить его на каждом изображении набора
+• Перетащите на него изображение или файлы: добавить их в набор
+• Перетаскивание на пустую рабочую область: поместить туда чип набора
+• Правый щелчок: переименовать, переместить или удалить</translation>
     </message>
   </context>
   <context>

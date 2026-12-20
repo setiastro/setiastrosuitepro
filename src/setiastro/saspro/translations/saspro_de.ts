@@ -26713,6 +26713,10 @@ Trennzeichen dazwischen.</translation>
       <source>Removes the shortcut and its preset.</source>
       <translation>Entfernt die Verknüpfung und ihre Voreinstellung.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>In die Funktionssymbol-Tabelle verschieben</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -44425,6 +44429,62 @@ CDS (Straßburg) hat geplante und ungeplante Ausfälle; prüfen Sie https://cds.
 
 Die Kleinkörpersuche, die tiefe VizieR-Suche und die Ergänzung mit lokalem Gaia hängen nicht von SIMBAD ab.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Ändern…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>Nicht im Header des Bildes: mit Ändern… festlegen</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Beobachtungszeit:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>Die UTC-Zeit, für die Kleinkörper berechnet werden. Sie wird aus dem Header des Bildes gelesen: DATE-AVG (die Mitte eines Stacks), falls vorhanden, sonst DATE-OBS plus die halbe Belichtungszeit. Ändern… legt sie von Hand fest, bis ein anderes Bild geladen wird; verwenden Sie es, wenn das Datum im Header falsch ist oder fehlt.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>Die Zeit, für die Kleinkörper berechnet werden, normalerweise die Mitte der Belichtung (bei einem Stack die Mitte des gesamten Stacks). Aufnahmesoftware schreibt sie in UTC, lassen Sie die Zeitzone also auf UTC, es sei denn, Sie geben Ortszeit ein. Sie gilt, bis ein anderes Bild geladen wird, und die Einstellung Zeitversatz wird weiterhin hinzugerechnet.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>aus DATE-AVG, die Mitte des Stacks</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>aus DATE-OBS, Mitte der Belichtung</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>aus JD, Mitte der Belichtung</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>aus MJD-OBS, Mitte der Belichtung</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>Mitte zwischen DATE-OBS und DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (von Hand festgelegt)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (kein Bild geladen)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47029,6 +47089,10 @@ R oder Leertaste = Verwerfen umschalten + Weiter   |   Rücktaste = Verwerfen um
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Legen Sie hier eine Verknüpfung oder ein Funktions-Paket ab, um es auf jedem Bild dieses Pakets auszuführen. Legen Sie hier den ⧉-Reiter eines Bildes ab, um dieses Bild hinzuzufügen (Reiter mit Strg ziehen, um seine Plate-Solve-Lösung auf die geöffneten Bilder des Pakets zu kopieren).
 Ziehen, um den Chip zu verschieben, Doppelklick öffnet die Ansichts-Pakete, Rechtsklick oder Entf entfernt den Chip.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>In die Funktionssymbol-Tabelle verschieben</translation>
     </message>
   </context>
   <context>
@@ -54417,6 +54481,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Ziehen Sie diesen Chip mit Alt auf ein Bild, um das Paket darauf auszuführen, oder auf einen Ansichts-Paket-Chip, um es auf jedes Bild darin anzuwenden. Legen Sie hier Verknüpfungen ab, um Schritte hinzuzufügen.
 Ziehen zum Verschieben, Doppelklick öffnet die Funktions-Pakete, Rechtsklick oder Entf entfernt den Chip.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>In die Funktionssymbol-Tabelle verschieben</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -57610,6 +57678,10 @@ Kategorien bleiben erhalten.  Gespeicherte Tabellen sind nicht betroffen — Sie
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Leert jede Kategorie. Ungespeicherte Symbole und ihre Voreinstellungen lassen sich nicht wiederherstellen.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Chips</translation>
     </message>
   </context>
   <context>
@@ -99378,6 +99450,46 @@ Ein verknüpfter Stretch verwendet einen gemeinsamen Stretch für alle Kanäle u
 • Auf ein Bild ziehen: sofort anwenden, ohne das Werkzeug zu öffnen
 • Auf den leeren Arbeitsbereich ziehen: eine Desktop-Verknüpfung erstellen
 • Rechtsklick: umbenennen, Voreinstellung bearbeiten, verschieben oder entfernen</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Paket öffnen</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>Das Funktions-Paket „{0}“ wurde nicht gefunden. Es wurde möglicherweise im Fenster Funktions-Pakete umbenannt oder gelöscht.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>Das Ansichts-Paket „{0}“ wurde nicht gefunden. Es wurde möglicherweise im Fenster Ansichts-Pakete gelöscht.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Klick: dieses Funktions-Paket öffnen
+• Auf ein Bild ziehen: das Paket auf diesem Bild ausführen
+• Auf den leeren Arbeitsbereich ziehen: den Chip des Pakets dort ablegen
+• Ein Werkzeug oder eine Verknüpfung darauf ablegen: zum Paket hinzufügen
+• Rechtsklick: umbenennen, verschieben oder entfernen</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Klick: dieses Ansichts-Paket öffnen
+• Ein Werkzeug oder eine Verknüpfung darauf ablegen: auf jedem Bild im Paket ausführen
+• Ein Bild oder Dateien darauf ablegen: zum Paket hinzufügen
+• Auf den leeren Arbeitsbereich ziehen: den Chip des Pakets dort ablegen
+• Rechtsklick: umbenennen, verschieben oder entfernen</translation>
     </message>
   </context>
   <context>

@@ -45,6 +45,13 @@ detect_tiles and remove_image answer like satellite_engine's AI4 functions of th
 them when the models are AI5's (satellite_engine.get_satellite_models decides): Cosmic Clarity's Satellite window,
 Blink and the Stacking Suite call one interface for both generations.
 
+THE RELEASED MODEL (model set 5.4.0, 2026-12-20) is the FULL-SIZE network, not the finder: get_models loads it
+and detect_tiles / remove_image hand the frame to ai5_sat_full.py (one network at the frame's own size answers the
+mask itself; no removal step; see that module for what it does and where it runs). With no NVIDIA card its ONNX
+twins are three files (SAT_ONNX_FRONT, SAT_ONNX_BODY, SAT_ONNX_REF; beside a debug checkpoint <name>_front.onnx,
+_body.onnx, _ref.onnx). The finder and the removal step described above run only for a FINDER checkpoint chosen in
+--ai5debug (the finder b2 was rejected on 2026-12-19 and was never released).
+
 numpy and OpenCV at import; torch, numba and ONNX Runtime only when a net is built or run.
 """
 
@@ -70,6 +77,7 @@ from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 SAT_MODEL = "satellite_AI5.pth"                     # the released model (ai5_license)
 SAT_ONNX_FRONT = "satellite_AI5_front.onnx"         # its ONNX twins, in the download list's set "onnx"
 SAT_ONNX_BODY = "satellite_AI5_body.onnx"
+SAT_ONNX_REF = "satellite_AI5_ref.onnx"             # the full-size network's third twin (its three last layers)
 SAT_LONG = 1536                                     # the finder's frame: long side at most this (never enlarged)
 SAT_A = 2.0                                         # z = asinh((u - median) / (SAT_A sigma))
 SAT_TAU = 0.12                                      # the finder's answer above this is trail
@@ -295,9 +303,11 @@ def model_ref() -> str:
     return dev_checkpoint() or ("ai5:" + SAT_MODEL)
 
 
-RELEASED = False    # 2026-12-19 (Frank): the Cosmic Clarity 5 satellite model is NOT shipped (it has to outperform
-#                     AI4's first). Until this is True no tool offers it and nothing runs it, whatever files are
-#                     on the computer: only --ai5debug with a checkpoint chosen in the AI5 Debug menu does.
+RELEASED = True     # 2026-12-20 (Frank: "i think satellite is ready"): the full-size network (u4, step 3000) is
+#                     the released Cosmic Clarity 5 satellite model, in model set 5.4.0. From 2026-12-19 until then
+#                     this was False (the finder b2 was rejected: the model had to outperform AI4's first). While it
+#                     is False no tool offers the model and nothing runs it, whatever files are on the computer:
+#                     only --ai5debug with a checkpoint chosen in the AI5 Debug menu does.
 
 
 def available() -> bool:
@@ -316,9 +326,9 @@ def available() -> bool:
 
 
 def _onnx_files(ref: str):
-    """The two ONNX twins of this model when this computer can use them, else None. Windows only (where the ONNX
-    path was tested). A released model: both files of the download list. A debug checkpoint: <name>_front.onnx and
-    <name>_body.onnx beside it."""
+    """The ONNX twins of this model when this computer can use them, else None. Windows only (where the ONNX
+    path was tested). The released model: its three files of the download list (the full-size network's). A debug
+    checkpoint: <name>_front.onnx and <name>_body.onnx beside it, and <name>_ref.onnx for the full-size network."""
     if sys.platform != "win32":
         return None
     try:
@@ -327,11 +337,14 @@ def _onnx_files(ref: str):
             return None
         if ref.startswith("ai5:"):
             from setiastro.saspro import ai5_license
-            ok = ai5_license.has_model(SAT_ONNX_FRONT) and ai5_license.has_model(SAT_ONNX_BODY)
-            return (SAT_ONNX_FRONT, SAT_ONNX_BODY) if ok else None
+            trio = (SAT_ONNX_FRONT, SAT_ONNX_BODY, SAT_ONNX_REF)
+            return trio if all(ai5_license.has_model(n) for n in trio) else None
         stem = os.path.splitext(ref)[0]
         pair = (stem + "_front.onnx", stem + "_body.onnx")
-        return pair if all(os.path.isfile(p) for p in pair) else None
+        if not all(os.path.isfile(p) for p in pair):
+            return None
+        third = stem + "_ref.onnx"                       # the full-size network has three twins (ai5_sat_full)
+        return pair + ((third,) if os.path.isfile(third) else ())
     except Exception:
         return None
 
@@ -449,7 +462,7 @@ def prepare_removal(status_cb=None) -> None:
 
 
 def get_models(use_gpu: bool = True, status_cb=print, model=None, beams=None):
-    """The finder, loaded once per model and device -> a dict for detect_tiles / remove_image (it carries "ai5":
+    """The model, loaded once per model and device -> a dict for detect_tiles / remove_image (it carries "ai5":
     True, which is how satellite_engine tells it from AI4's models). model: "ai5:<name>" or a checkpoint path;
     default the released model (or the --ai5debug checkpoint). beams: "torch" / "cpu" to choose where the line
     sums are made (tests); default: on the card with CUDA, else on the CPU with ai5_sat_beams."""
@@ -479,11 +492,29 @@ def get_models(use_gpu: bool = True, status_cb=print, model=None, beams=None):
                             lens=tuple(int(v) for v in (m.get("ai5_sat_lens") or "13,49,145").split(",")))
                 step = m.get("ai5_step") or ""
                 desc = (f"AI5 satellite {m.get('ai5_release', '')}".strip() + (f", step {step}" if step else "") + ", ONNX")
-                b = dict(kind="onnx", front=front, body=body, line=line, desc=desc, beams="cpu")
+                if m.get("ai5_sat_net") == "full":       # the full-size network's twins (ai5_sat_full)
+                    if len(onnx) < 3:
+                        raise RuntimeError("the full-size network's third ONNX file (_ref.onnx) is not there")
+                    b = dict(kind="full", net=None, line=line, beams="cpu", mult=int(m.get("ai5_sat_mult") or 64),
+                             ort=dict(front=front, body=body, ref=_OrtPart(onnx[2], status_cb)),
+                             desc=f"AI5 satellite {m.get('ai5_release', '')}".strip()
+                                  + f" ({m.get('ai5_run', '') or '?'}" + (f", step {step}" if step else "")
+                                  + "), ONNX")
+                else:
+                    b = dict(kind="onnx", front=front, body=body, line=line, desc=desc, beams="cpu")
             except Exception as e:
                 say(f"Cosmic Clarity 5: the ONNX satellite model could not be used ({type(e).__name__}: "
                     f"{safe_exception_str(e)[:200]}). Running on the CPU.")
         at = dev
+        if b is None:
+            # The full-size network (ai5_sat_full: that module runs the frame): the released model is one, and so
+            # is a training checkpoint of it chosen in --ai5debug. A finder checkpoint (--ai5debug) goes on below.
+            from setiastro.saspro.cosmicclarity_engines import ai5_sat_full
+            got = ai5_sat_full.load(ref, torch, dev)
+            if got is not None:
+                net, desc, at = got
+                b = dict(kind="full", net=net, line=dict(net.cfg["line"]), desc=desc,
+                         beams=beams or ("torch" if at.type == "cuda" else _cpu_beams()))
         if b is None:
             try:
                 net, desc = load_net(ref, True, torch, dev)
@@ -496,7 +527,8 @@ def get_models(use_gpu: bool = True, status_cb=print, model=None, beams=None):
                 net, desc = load_net(ref, True, torch, at)
             b = dict(kind="torch", net=net, line=dict(net.cfg["line"]), desc=desc,
                      beams=beams or ("torch" if dev.type == "cuda" else _cpu_beams()))
-        b.update(ai5=True, torch=torch, device=at, use_gpu=bool(use_gpu), is_onnx=(b["kind"] == "onnx"), key=key)
+        b.update(ai5=True, torch=torch, device=at, use_gpu=bool(use_gpu),
+                 is_onnx=(b["kind"] == "onnx" or bool(b.get("ort"))), key=key)
         _CACHE[key] = b
         say(f"Cosmic Clarity 5 satellite model: {b['desc']}, {backend_label(b)}.")
         return b
@@ -504,8 +536,8 @@ def get_models(use_gpu: bool = True, status_cb=print, model=None, beams=None):
 
 def backend_label(b) -> str:
     """What the finder runs on, for a status line: CUDA, MPS, CPU, DIRECTML, CPU (ONNX Runtime)."""
-    if b.get("kind") == "onnx":
-        f = b["front"]
+    if b.get("kind") == "onnx" or b.get("ort"):
+        f = b["front"] if b.get("kind") == "onnx" else b["ort"]["front"]
         return f.backend + (", after DirectML failed" if (f.fell_back and not f.backend.startswith("DIRECTML")) else "")
     return str(getattr(b.get("device"), "type", "cpu")).upper()
 
@@ -513,7 +545,7 @@ def backend_label(b) -> str:
 def _ready(b) -> None:
     """The net on the device this run may use: Apple's GPU can be turned off during a session (mps_fallback, or
     another Cosmic Clarity 5 tool), and a run that failed on the card stays on the CPU."""
-    if b.get("kind") != "torch" or b.get("pin_cpu"):
+    if b.get("kind") not in ("torch", "full") or b.get("ort") or b.get("pin_cpu"):
         return
     dev = ai5_device(b["torch"], b["use_gpu"])
     with _NET_LOCK:
@@ -941,6 +973,10 @@ def detect_tiles(image, models, *, chunk_size: int = TILE, stop_after=None, baye
     -> [(y0, x0, h, w)] in image coordinates, empty for a clean frame. The answer is kept (answer_for), so a
     removal of the same frame afterwards does not run the network again.
     stop_after: at most this many tiles (a yes / no caller passes 1)."""
+    if models.get("kind") == "full":                     # the full-size network: the released model
+        from setiastro.saspro.cosmicclarity_engines import ai5_sat_full
+        return ai5_sat_full.detect_tiles(image, models, chunk_size=chunk_size, stop_after=stop_after,
+                                         cancelled=cancelled)
     x = _as_scan_frame(image)
     _ready(models)
     tiles = band_tiles(answer_for(models, x, cancelled), x.shape[:2], chunk_size)
@@ -962,6 +998,12 @@ def remove_image(image, models, *, clip_trail: bool = True, return_mask: bool = 
                     changed inside those. (A trail is followed across the frame, also past the scan's tiles.)
     -> (result: float32, (H, W, 1) for a mono-like image and (H, W, 3) for colour, as AI4's; found any;
         with return_mask the clip mask as bool (H, W))"""
+    if models.get("kind") == "full":                     # the full-size network: the released model
+        from setiastro.saspro.cosmicclarity_engines import ai5_sat_full
+        return ai5_sat_full.remove_image(image, models, clip_trail=clip_trail, return_mask=return_mask,
+                                         veto_mask=veto_mask, veto_frac=veto_frac, detect_tiles=detect_tiles,
+                                         progress_cb=progress_cb, status_cb=status_cb, cancelled=cancelled)
+
     def tick(i):
         _tick(progress_cb, i, 100)               # a callback that returns False cancels (EngineCancelled)
 

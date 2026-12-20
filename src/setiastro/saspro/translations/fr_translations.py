@@ -27788,3 +27788,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': "Déplacer vers la table d'icônes de fonctions",
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': "Déplacer vers la table d'icônes de fonctions",
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': "Déplacer vers la table d'icônes de fonctions",
+    },
+    'IconTablePanel': {
+        'Chips': 'Puces',
+    },
+    'WIMIDialog': {
+        'Change…': 'Changer…',
+        "Not in the image's header: set it with Change…": "Absente de l'en-tête de l'image: définissez-la avec Changer…",
+        'Observation time:': "Heure d'observation:",
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": "L'heure UTC pour laquelle les petits corps sont calculés. Elle est lue dans l'en-tête de l'image: DATE-AVG (le milieu d'un empilement) s'il est présent, sinon DATE-OBS plus la moitié de l'exposition. Changer… la définit à la main jusqu'au chargement d'une autre image; utilisez-le quand la date de l'en-tête est fausse ou absente.",
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': "L'heure pour laquelle les petits corps sont calculés, normalement le milieu de l'exposition (pour un empilement, le milieu de tout l'empilement). Les logiciels d'acquisition l'écrivent en UTC, laissez donc le fuseau horaire sur UTC sauf si vous saisissez l'heure locale. Elle est utilisée jusqu'au chargement d'une autre image, et le réglage Décalage horaire s'y ajoute toujours.",
+        'from DATE-AVG, the middle of the stack': "de DATE-AVG, le milieu de l'empilement",
+        'from DATE-OBS, middle of the exposure': "de DATE-OBS, milieu de l'exposition",
+        'from JD, middle of the exposure': "de JD, milieu de l'exposition",
+        'from MJD-OBS, middle of the exposure': "de MJD-OBS, milieu de l'exposition",
+        'middle of DATE-OBS to DATE-END': 'milieu entre DATE-OBS et DATE-END',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (définie à la main)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (aucune image chargée)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'Ouvrir le groupe',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'Le groupe de fonctions « {0} » est introuvable. Il a peut-être été renommé ou supprimé dans la fenêtre Groupes de Fonctions.',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'Le groupe de vues « {0} » est introuvable. Il a peut-être été supprimé dans la fenêtre Vues Groupées.',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": "{0}\n• Clic: ouvre ce groupe de fonctions\n• Glisser sur une image: exécute le groupe sur cette image\n• Glisser sur l'espace de travail vide: y place la puce du groupe\n• Déposer un outil ou un raccourci dessus: l'ajoute au groupe\n• Clic droit: renommer, déplacer ou retirer",
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": "{0}\n• Clic: ouvre ce groupe de vues\n• Déposer un outil ou un raccourci dessus: l'exécute sur chaque image du groupe\n• Déposer une image ou des fichiers dessus: les ajoute au groupe\n• Glisser sur l'espace de travail vide: y place la puce du groupe\n• Clic droit: renommer, déplacer ou retirer",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

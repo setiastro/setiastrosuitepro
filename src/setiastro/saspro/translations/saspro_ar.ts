@@ -26828,6 +26828,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>يزيل الاختصار وإعداده المسبق.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>نقل إلى جدول أيقونات الوظائف</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -45516,6 +45520,62 @@ Minor-body search, the deep VizieR search and the local Gaia augment do not depe
 
 البحث عن الأجرام الصغيرة وبحث VizieR العميق وتعزيز Gaia المحلي لا تعتمد على SIMBAD.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>تغيير…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>غير موجود في ترويسة الصورة: اضبطه باستخدام تغيير…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>وقت الرصد:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>وقت UTC الذي تُحسب له مواقع الأجرام الصغيرة. يُقرأ من ترويسة الصورة: DATE-AVG (منتصف التكديس) إن وُجد، وإلا DATE-OBS مضافًا إليه نصف مدة التعريض. يضبطه تغيير… يدويًا حتى تحميل صورة أخرى؛ استخدمه عندما يكون تاريخ الترويسة خاطئًا أو مفقودًا.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>الوقت الذي تُحسب له مواقع الأجرام الصغيرة، وهو عادةً منتصف التعريض (وفي التكديس، منتصف التكديس كله). تكتبه برامج الالتقاط بتوقيت UTC، لذا اترك المنطقة الزمنية على UTC إلا إذا كنت تُدخل التوقيت المحلي. يُستخدم حتى تحميل صورة أخرى، ويظل إعداد إزاحة الوقت يُضاف إليه.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>من DATE-AVG، منتصف التكديس</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>من DATE-OBS، منتصف التعريض</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>من JD، منتصف التعريض</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>من MJD-OBS، منتصف التعريض</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>منتصف ما بين DATE-OBS و DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (مضبوط يدويًا)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (لم تُحمَّل صورة)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48116,6 +48176,10 @@ R أو Space = تبديل الرفض + التالي   |   Backspace = تبديل
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>أفلت اختصاراً أو حزمة وظائف هنا لتشغيلها على كل صورة في هذه الحزمة. أفلت تبويب ⧉ لصورة هنا لإضافة تلك الصورة (Ctrl+اسحب التبويب لنسخ حل لوحتها إلى الصور المفتوحة في الحزمة).
 اسحب لنقل الشريحة، وانقر نقراً مزدوجاً لفتح حزم العرض، وانقر بزر الماوس الأيمن أو Delete لإزالة الشريحة.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>نقل إلى جدول أيقونات الوظائف</translation>
     </message>
   </context>
   <context>
@@ -55392,6 +55456,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>اسحب هذه الشريحة مع Alt إلى صورة لتشغيل الحزمة عليها، أو إلى شريحة حزمة عرض لتشغيلها على كل صورة فيها. أفلت الاختصارات هنا لإضافة خطوات.
 اسحب لتحريكها، وانقر نقرًا مزدوجًا لفتح «حزم الوظائف»، وانقر بالزر الأيمن أو اضغط Delete لإزالة الشريحة.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>نقل إلى جدول أيقونات الوظائف</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -58585,6 +58653,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>يُفرغ كل فئة. لا يمكن استعادة الأيقونات غير المحفوظة وإعداداتها المسبقة.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>الشرائح</translation>
     </message>
   </context>
   <context>
@@ -100082,6 +100154,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • السحب إلى صورة: تطبيقها فورًا، دون فتح الأداة
 • السحب إلى مساحة العمل الفارغة: إنشاء اختصار سطح مكتب
 • نقر أيمن: إعادة التسمية، أو تحرير الإعداد المسبق، أو النقل، أو الإزالة</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>فتح الحزمة</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>لم يُعثر على حزمة الوظائف “{0}”. ربما أُعيدت تسميتها أو حُذفت في نافذة حزم الوظائف.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>لم يُعثر على حزمة العرض “{0}”. ربما حُذفت في نافذة حزم العرض.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• نقر: فتح حزمة الوظائف هذه
+• السحب إلى صورة: تشغيل الحزمة على تلك الصورة
+• السحب إلى مساحة العمل الفارغة: وضع شريحة الحزمة هناك
+• أفلت أداة أو اختصارًا عليها: إضافته إلى الحزمة
+• نقر أيمن: إعادة التسمية أو النقل أو الإزالة</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• نقر: فتح حزمة العرض هذه
+• أفلت أداة أو اختصارًا عليها: تشغيله على كل صورة في الحزمة
+• أفلت صورة أو ملفات عليها: إضافتها إلى الحزمة
+• السحب إلى مساحة العمل الفارغة: وضع شريحة الحزمة هناك
+• نقر أيمن: إعادة التسمية أو النقل أو الإزالة</translation>
     </message>
   </context>
   <context>

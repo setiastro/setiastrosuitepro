@@ -287,8 +287,8 @@ def run_cosmicclarity_on_array(
         elif stage == "satellite":
             # "ai_version": "AI5" = the Cosmic Clarity 5 satellite model. A preset names its
             # generation, as for every other stage: nothing is chosen for it here.
-            # Not released yet (ai5_satellite.RELEASED, 2026-12-19): until it is, the satellite step is
-            # AI4's whatever the preset's generation says, as it always was.
+            # Released 2026-12-20 (ai5_satellite.RELEASED, model set 5.4.0). While that switch is off
+            # the satellite step is AI4's whatever the preset's generation says.
             sat_engine = "AI4"
             if ai5:
                 from setiastro.saspro.cosmicclarity_engines import ai5_engine, ai5_satellite

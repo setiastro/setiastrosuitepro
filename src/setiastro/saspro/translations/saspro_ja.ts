@@ -26724,6 +26724,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>ショートカットとそのプリセットを削除します。</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>機能アイコンテーブルへ移動</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -44391,6 +44395,62 @@ CDS (ストラスブール) には計画的および予定外の停止があり�
 
 小天体検索、VizieR 詳細検索、ローカル Gaia による補強は SIMBAD に依存しません。</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>変更…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>画像のヘッダーにありません: 「変更…」で設定してください</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>観測時刻:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>小天体の位置を計算する UTC 時刻です。画像のヘッダーから読み取ります: DATE-AVG (スタックの中央) があればそれを、なければ DATE-OBS に露出時間の半分を足した時刻を使います。「変更…」で手動設定でき、別の画像を読み込むまで有効です。ヘッダーの日付が誤っている、または無い場合に使ってください。</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>小天体の位置を計算する時刻で、通常は露出の中央です (スタックの場合はスタック全体の中央)。撮影ソフトウェアは UTC で書き込むため、現地時刻を入力する場合を除き、タイムゾーンは UTC のままにしてください。この時刻は別の画像を読み込むまで使われ、時間オフセットの設定は引き続き加算されます。</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>DATE-AVG から、スタックの中央</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>DATE-OBS から、露出の中央</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>JD から、露出の中央</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>MJD-OBS から、露出の中央</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>DATE-OBS と DATE-END の中間</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (手動設定)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (画像が読み込まれていません)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -46995,6 +47055,10 @@ R または Space = 除外を切り替えて次へ   |   Backspace = 除外を�
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>ショートカットや機能バンドルをここにドロップすると、このバンドル内のすべての画像で実行します。画像の ⧉ タブをここにドロップすると、その画像を追加します (タブを Ctrl+ドラッグすると、そのプレートソルブの解をバンドル内の開いている画像にコピーします)。
 ドラッグでチップを移動、ダブルクリックでビューバンドルを開き、右クリックまたは Delete でチップを削除します。</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>機能アイコンテーブルへ移動</translation>
     </message>
   </context>
   <context>
@@ -54305,6 +54369,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>このチップを Alt+ドラッグで画像に重ねるとその画像でバンドルを実行し、ビューバンドルのチップに重ねるとそこのすべての画像で実行します。ここにショートカットをドロップするとステップを追加します。
 ドラッグで移動、ダブルクリックで機能バンドルを開き、右クリックまたは Delete キーでチップを削除します。</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>機能アイコンテーブルへ移動</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -57498,6 +57566,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>すべてのカテゴリを空にします。保存していないアイコンとそのプリセットは元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>チップ</translation>
     </message>
   </context>
   <context>
@@ -99047,6 +99119,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • 画像にドラッグ: ツールを開かずにすぐに適用します
 • 空のワークスペースにドラッグ: デスクトップショートカットを作成します
 • 右クリック: 名前の変更、プリセットの編集、移動、削除</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>バンドルを開く</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>機能バンドル「{0}」が見つかりません。「ファンクションバンドル」ウィンドウで名前が変更されたか、削除された可能性があります。</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>ビューバンドル「{0}」が見つかりません。「ビューバンドル」ウィンドウで削除された可能性があります。</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• クリック: この機能バンドルを開きます
+• 画像にドラッグ: その画像でバンドルを実行します
+• 空のワークスペースにドラッグ: そこにバンドルのチップを置きます
+• ツールやショートカットをドロップ: バンドルに追加します
+• 右クリック: 名前の変更、移動、削除</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• クリック: このビューバンドルを開きます
+• ツールやショートカットをドロップ: バンドル内のすべての画像で実行します
+• 画像やファイルをドロップ: バンドルに追加します
+• 空のワークスペースにドラッグ: そこにバンドルのチップを置きます
+• 右クリック: 名前の変更、移動、削除</translation>
     </message>
   </context>
   <context>

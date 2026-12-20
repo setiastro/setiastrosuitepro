@@ -26892,6 +26892,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>शॉर्टकट और उसका प्रीसेट हटा देता है।</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>फ़ंक्शन आइकन तालिका में ले जाएँ</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -44306,6 +44310,62 @@ CDS (Strasbourg) में निर्धारित और अनिर्ध
 
 लघु-पिंड खोज, गहन VizieR खोज और स्थानीय Gaia संवर्धन SIMBAD पर निर्भर नहीं हैं।</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>बदलें…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>छवि के हेडर में नहीं है: बदलें… से सेट करें</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>अवलोकन समय:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>वह UTC समय जिसके लिए लघु पिंडों की गणना की जाती है। यह छवि के हेडर से पढ़ा जाता है: DATE-AVG (स्टैक का मध्य) यदि मौजूद हो, अन्यथा DATE-OBS और आधा एक्सपोज़र। बदलें… इसे हाथ से सेट करता है, जब तक कोई दूसरी छवि लोड न हो; इसका उपयोग तब करें जब हेडर की तिथि गलत हो या न हो।</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>वह समय जिसके लिए लघु पिंडों की गणना की जाती है, सामान्यतः एक्सपोज़र का मध्य (स्टैक के लिए, पूरे स्टैक का मध्य)। कैप्चर सॉफ़्टवेयर इसे UTC में लिखता है, इसलिए समय क्षेत्र को UTC पर ही रहने दें, जब तक आप स्थानीय समय दर्ज न कर रहे हों। यह तब तक उपयोग होता है जब तक कोई दूसरी छवि लोड न हो, और समय ऑफसेट सेटिंग फिर भी इसमें जोड़ी जाती है।</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>DATE-AVG से, स्टैक का मध्य</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>DATE-OBS से, एक्सपोज़र का मध्य</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>JD से, एक्सपोज़र का मध्य</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>MJD-OBS से, एक्सपोज़र का मध्य</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>DATE-OBS और DATE-END का मध्य</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (हाथ से सेट)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (कोई छवि लोड नहीं)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -46910,6 +46970,10 @@ R या Space = अस्वीकार टॉगल + अगला   |   Back
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>इस बंडल की हर छवि पर चलाने के लिए कोई शॉर्टकट या फ़ंक्शन बंडल यहाँ छोड़ें। किसी छवि को जोड़ने के लिए उसका ⧉ टैब यहाँ छोड़ें (उसका प्लेट समाधान बंडल की खुली छवियों पर कॉपी करने के लिए टैब को Ctrl+खींचें)।
 चिप को खिसकाने के लिए खींचें, बंडल देखें खोलने के लिए डबल-क्लिक करें, चिप हटाने के लिए राइट-क्लिक करें या Delete दबाएं।</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>फ़ंक्शन आइकन तालिका में ले जाएँ</translation>
     </message>
   </context>
   <context>
@@ -54220,6 +54284,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>बंडल को किसी छवि पर चलाने के लिए इस चिप को उस छवि पर Alt+खींचें, या वहाँ की हर छवि पर चलाने के लिए किसी व्यू बंडल चिप पर। चरण जोड़ने के लिए शॉर्टकट यहाँ छोड़ें।
 हिलाने के लिए खींचें, फंक्शन बंडल खोलने के लिए डबल-क्लिक करें, चिप हटाने के लिए दायाँ-क्लिक करें या Delete दबाएँ।</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>फ़ंक्शन आइकन तालिका में ले जाएँ</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -57413,6 +57481,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>हर श्रेणी खाली करता है। बिना सहेजे आइकन और उनके प्रीसेट वापस नहीं लाए जा सकते।</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>चिप्स</translation>
     </message>
   </context>
   <context>
@@ -98964,6 +99036,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • किसी छवि पर खींचें: टूल खोले बिना तुरंत लागू करें
 • खाली कार्यक्षेत्र पर खींचें: डेस्कटॉप शॉर्टकट बनाएँ
 • दायाँ-क्लिक: नाम बदलें, प्रीसेट संपादित करें, स्थानांतरित करें या हटाएँ</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>बंडल खोलें</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>फ़ंक्शन बंडल “{0}” नहीं मिला। हो सकता है कि फंक्शन बंडल विंडो में इसका नाम बदला गया हो या इसे हटा दिया गया हो।</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>व्यू बंडल “{0}” नहीं मिला। हो सकता है कि व्यू बंडल विंडो में इसे हटा दिया गया हो।</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• क्लिक: यह फ़ंक्शन बंडल खोलें
+• किसी छवि पर खींचें: उस छवि पर बंडल चलाएँ
+• खाली कार्यक्षेत्र पर खींचें: वहाँ बंडल की चिप रखें
+• इस पर कोई टूल या शॉर्टकट छोड़ें: उसे बंडल में जोड़ें
+• दायाँ-क्लिक: नाम बदलें, स्थानांतरित करें या हटाएँ</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• क्लिक: यह व्यू बंडल खोलें
+• इस पर कोई टूल या शॉर्टकट छोड़ें: उसे बंडल की हर छवि पर चलाएँ
+• इस पर कोई छवि या फ़ाइलें छोड़ें: उन्हें बंडल में जोड़ें
+• खाली कार्यक्षेत्र पर खींचें: वहाँ बंडल की चिप रखें
+• दायाँ-क्लिक: नाम बदलें, स्थानांतरित करें या हटाएँ</translation>
     </message>
   </context>
   <context>

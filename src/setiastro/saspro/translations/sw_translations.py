@@ -27585,3 +27585,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': 'Hamishia kwenye Jedwali la Ikoni za Vitendakazi',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': 'Hamishia kwenye Jedwali la Ikoni za Vitendakazi',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': 'Hamishia kwenye Jedwali la Ikoni za Vitendakazi',
+    },
+    'IconTablePanel': {
+        'Chips': 'Chip',
+    },
+    'WIMIDialog': {
+        'Change…': 'Badilisha…',
+        "Not in the image's header: set it with Change…": 'Haipo kwenye kichwa cha picha: iweke kwa Badilisha…',
+        'Observation time:': 'Muda wa uchunguzi:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": 'Muda wa UTC ambao miili midogo inakokotolewa. Unasomwa kutoka kwenye kichwa cha picha: DATE-AVG (katikati ya stack) ikiwepo, vinginevyo DATE-OBS pamoja na nusu ya muda wa mfichuo. Badilisha… huuweka kwa mkono hadi picha nyingine ipakiwe; kitumie wakati tarehe ya kichwa si sahihi au haipo.',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': 'Muda ambao miili midogo inakokotolewa, kwa kawaida katikati ya mfichuo (kwa stack, katikati ya stack nzima). Programu za kunasa huuandika kwa UTC, kwa hivyo acha saa za eneo kwenye UTC isipokuwa unaingiza saa za mahali ulipo. Unatumika hadi picha nyingine ipakiwe, na mpangilio wa Muda wa kukabiliana bado unaongezwa kwake.',
+        'from DATE-AVG, the middle of the stack': 'kutoka DATE-AVG, katikati ya stack',
+        'from DATE-OBS, middle of the exposure': 'kutoka DATE-OBS, katikati ya mfichuo',
+        'from JD, middle of the exposure': 'kutoka JD, katikati ya mfichuo',
+        'from MJD-OBS, middle of the exposure': 'kutoka MJD-OBS, katikati ya mfichuo',
+        'middle of DATE-OBS to DATE-END': 'katikati ya DATE-OBS hadi DATE-END',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (imewekwa kwa mkono)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (hakuna picha iliyopakiwa)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'Fungua Kifurushi',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'Kifurushi cha vitendakazi “{0}” hakikupatikana. Huenda kimebadilishwa jina au kufutwa kwenye dirisha la Vifurushi vya Kazi.',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'Kifurushi cha mwonekano “{0}” hakikupatikana. Huenda kimefutwa kwenye dirisha la Angalia Vifurushi.',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• Bofya: fungua kifurushi hiki cha vitendakazi\n• Vuta hadi kwenye picha: endesha kifurushi kwenye picha hiyo\n• Vuta hadi kwenye eneo tupu la kazi: weka chip ya kifurushi hapo\n• Dondosha zana au njia ya mkato juu yake: iongeze kwenye kifurushi\n• Bofya-kulia: badilisha jina, hamisha au ondoa',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• Bofya: fungua kifurushi hiki cha mwonekano\n• Dondosha zana au njia ya mkato juu yake: iendeshe kwenye kila picha ya kifurushi\n• Dondosha picha au faili juu yake: ziongeze kwenye kifurushi\n• Vuta hadi kwenye eneo tupu la kazi: weka chip ya kifurushi hapo\n• Bofya-kulia: badilisha jina, hamisha au ondoa',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

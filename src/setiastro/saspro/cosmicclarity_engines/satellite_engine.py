@@ -82,8 +82,8 @@ def _gpu_gate(models: Dict[str, Any]):
 # ---------------------------------------------------------------------------
 # AI4 or AI5.
 #
-# Cosmic Clarity 5 has its own satellite model (ai5_satellite: one small finder
-# and a removal step with no second network). Blink, the Stacking Suite and the
+# Cosmic Clarity 5 has its own satellite model (ai5_satellite: one network at
+# the frame's own size that answers the trail mask). Blink, the Stacking Suite and the
 # Cosmic Clarity window all come through get_satellite_models,
 # satellite_detect_tiles and satellite_remove_image, so the choice is made in
 # one place: get_satellite_models hands back an AI5 bundle (it carries

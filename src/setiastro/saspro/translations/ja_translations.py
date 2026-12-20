@@ -27461,3 +27461,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': '機能アイコンテーブルへ移動',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': '機能アイコンテーブルへ移動',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': '機能アイコンテーブルへ移動',
+    },
+    'IconTablePanel': {
+        'Chips': 'チップ',
+    },
+    'WIMIDialog': {
+        'Change…': '変更…',
+        "Not in the image's header: set it with Change…": '画像のヘッダーにありません: 「変更…」で設定してください',
+        'Observation time:': '観測時刻:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": '小天体の位置を計算する UTC 時刻です。画像のヘッダーから読み取ります: DATE-AVG (スタックの中央) があればそれを、なければ DATE-OBS に露出時間の半分を足した時刻を使います。「変更…」で手動設定でき、別の画像を読み込むまで有効です。ヘッダーの日付が誤っている、または無い場合に使ってください。',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': '小天体の位置を計算する時刻で、通常は露出の中央です (スタックの場合はスタック全体の中央)。撮影ソフトウェアは UTC で書き込むため、現地時刻を入力する場合を除き、タイムゾーンは UTC のままにしてください。この時刻は別の画像を読み込むまで使われ、時間オフセットの設定は引き続き加算されます。',
+        'from DATE-AVG, the middle of the stack': 'DATE-AVG から、スタックの中央',
+        'from DATE-OBS, middle of the exposure': 'DATE-OBS から、露出の中央',
+        'from JD, middle of the exposure': 'JD から、露出の中央',
+        'from MJD-OBS, middle of the exposure': 'MJD-OBS から、露出の中央',
+        'middle of DATE-OBS to DATE-END': 'DATE-OBS と DATE-END の中間',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (手動設定)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (画像が読み込まれていません)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'バンドルを開く',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': '機能バンドル「{0}」が見つかりません。「ファンクションバンドル」ウィンドウで名前が変更されたか、削除された可能性があります。',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'ビューバンドル「{0}」が見つかりません。「ビューバンドル」ウィンドウで削除された可能性があります。',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• クリック: この機能バンドルを開きます\n• 画像にドラッグ: その画像でバンドルを実行します\n• 空のワークスペースにドラッグ: そこにバンドルのチップを置きます\n• ツールやショートカットをドロップ: バンドルに追加します\n• 右クリック: 名前の変更、移動、削除',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• クリック: このビューバンドルを開きます\n• ツールやショートカットをドロップ: バンドル内のすべての画像で実行します\n• 画像やファイルをドロップ: バンドルに追加します\n• 空のワークスペースにドラッグ: そこにバンドルのチップを置きます\n• 右クリック: 名前の変更、移動、削除',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

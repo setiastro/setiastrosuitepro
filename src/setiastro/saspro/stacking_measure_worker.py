@@ -512,8 +512,24 @@ def index_lookup(entries: dict, fp, target_xbin, target_ybin):
     return payload
 
 
-def index_store(entries: dict, fp, target_xbin, target_ybin, payload) -> bool:
-    """Record one measurement. Returns False if it could not be recorded."""
+def index_record(entries: dict, fp, target_xbin, target_ybin):
+    """The cached sub analysis (analyze_preview) for this frame, or None.
+    Same validity as index_lookup, plus the analysis version."""
+    if index_lookup(entries, fp, target_xbin, target_ybin) is None:
+        return None
+    try:
+        rec = entries.get(_frame_key(fp), {}).get("analysis")
+    except Exception:
+        return None
+    if isinstance(rec, dict) and rec.get("v") == ANALYSIS_VERSION:
+        return rec
+    return None
+
+
+def index_store(entries: dict, fp, target_xbin, target_ybin, payload,
+                record=None) -> bool:
+    """Record one measurement, and its sub analysis when given. Returns
+    False if it could not be recorded."""
     try:
         mean, med, c, ecc, size, noise = payload
         vals = (float(mean), float(med), float(ecc), float(size), float(noise))
@@ -529,13 +545,102 @@ def index_store(entries: dict, fp, target_xbin, target_ybin, payload) -> bool:
             "ecc": vals[2], "fwhm": vals[3], "noise": vals[4],
             "t": int(time.time()),
         }
+        if isinstance(record, dict):
+            entries[_frame_key(fp)]["analysis"] = record
         return True
     except Exception:
         return False
 
 
+# ── sub analysis (Blink's, on the preview already loaded) ─────────────────────
+# Blink's Interactive Metrics, Culling, and Analysis judges each frame against
+# its night (blink_frame_rules): bad light, focus, tracking, doubled stars,
+# clouds, satellite trails. The Stacking Suite runs the same measurement here,
+# on the 1:2 preview this worker has already read, so there is no second read
+# of the file. Its numbers never touch the weights: the analysis only flags.
+#
+# Bump ANALYSIS_VERSION when Blink's measurement or blink_frame_analysis
+# changes what these numbers mean; cached records of another version are
+# measured again.
+ANALYSIS_VERSION = 1
+
+_HDR_KEYS = ("DATE-OBS", "OBJECT", "FILTER", "EXPOSURE", "EXPTIME", "XBINNING",
+             "FOCALLEN", "XPIXSZ", "PIXSIZE", "APTDIA", "BITPIX")
+
+
+def _header_cards(fp) -> dict:
+    """The header values the rules group and scale by, as plain values."""
+    out = {}
+    try:
+        ext = os.path.splitext(fp)[1].lower()
+        if ext in (".fits", ".fit", ".fz"):
+            hdr = fits.getheader(fp, ext=0)
+            for k in _HDR_KEYS:
+                if k in hdr:
+                    out[k] = hdr[k]
+            out["NAXIS1"], out["NAXIS2"] = hdr.get("NAXIS1"), hdr.get("NAXIS2")
+        elif ext == ".xisf":
+            from setiastro.saspro.legacy.xisf import XISF
+            ims = XISF(fp).get_images_metadata()
+            meta = ims[0] if ims else {}
+            kw = meta.get("FITSKeywords", {}) if isinstance(meta, dict) else {}
+            for k in _HDR_KEYS:
+                vals = kw.get(k) if isinstance(kw, dict) else None
+                if vals:
+                    out[k] = vals[0].get("value")
+            geo = meta.get("geometry") if isinstance(meta, dict) else None
+            if geo:
+                out["NAXIS1"], out["NAXIS2"] = geo[0], geo[1]
+    except Exception:
+        pass
+    plain = {}
+    for k, v in out.items():
+        if isinstance(v, (bool, np.bool_)):
+            continue
+        if isinstance(v, (int, float, np.integer, np.floating)):
+            plain[k] = float(v)
+        elif v is not None:
+            plain[k] = str(v).strip()
+    return plain
+
+
+def analyze_preview(fp, preview, target_xbin, target_ybin):
+    """Blink's measurement and analysis of one frame, from the stacking
+    preview (2x2-binned, linear, NaN already filled). A plain dict for the
+    measurement index, or None."""
+    try:
+        from setiastro.saspro.blink_measure_worker import measure_linear_frame
+        cards = _header_cards(fp)
+        a = np.asarray(preview, dtype=np.float32)
+        # Full scale to 1.0, as load_image gives Blink. Integer FITS: the
+        # BITPIX range; float data already in [0, 1] stays; anything else
+        # is scaled by its peak, as load_image min-max normalizes it.
+        bitpix = cards.get("BITPIX")
+        peak = float(np.nanmax(a)) if a.size else 0.0
+        if isinstance(bitpix, float) and bitpix > 0:
+            white = float(2 ** int(bitpix) - 1)
+        elif peak <= 1.5:
+            white = 1.0
+        elif peak <= 65535.5:
+            white = 65535.0
+        else:
+            white = peak
+        # Native pixels per preview pixel: 2 for the 2x2 bin, times the
+        # resample to the target binning.
+        xb, _yb = _bin_from_header_fast_any(fp)
+        scale = 2.0 * float(target_xbin) / float(max(1, xb))
+        rec = measure_linear_frame(a / np.float32(white), scale=scale)
+        if rec is None:
+            return None
+        rec["v"] = ANALYSIS_VERSION
+        rec["hdr"] = cards
+        return rec
+    except Exception:
+        return None
+
+
 # ── the process-pool entry point ──────────────────────────────────────────────
-def measure_file(fp, target_xbin, target_ybin, use_cache=False):
+def measure_file(fp, target_xbin, target_ybin, use_cache=False, analyze=False):
     """Load + measure one frame. Runs in a worker process.
 
     Returns (status, fp, payload), mirroring StackingSuite._measure_one exactly:
@@ -547,13 +652,22 @@ def measure_file(fp, target_xbin, target_ybin, use_cache=False):
     pickled job still work. Caching is now the parent's job via the sidecar
     index above: workers that wrote the cache themselves were the cause of the
     36-way file-write contention that made the measurement phase 4x slower.
+
+    ``analyze=True`` adds a 4th field: analyze_preview's record (None when
+    the frame was not measured), from the same preview. The six numbers are
+    unchanged by it.
     """
+    out = _measure_file(fp, target_xbin, target_ybin, analyze)
+    return out if analyze else out[:3]
+
+
+def _measure_file(fp, target_xbin, target_ybin, analyze):
     try:
         preview = _quick_preview_any(fp, target_xbin, target_ybin)
     except Exception as e:
-        return ("noprev", fp, f"{type(e).__name__}: {e}")
+        return ("noprev", fp, f"{type(e).__name__}: {e}", None)
     if preview is None:
-        return ("noprev", fp, None)
+        return ("noprev", fp, None, None)
     try:
         preview = np.asarray(preview, dtype=np.float32)
 
@@ -564,7 +678,7 @@ def measure_file(fp, target_xbin, target_ybin, use_cache=False):
         finite = np.isfinite(preview)
         vals   = preview[finite & (preview != 0.0)]
         if vals.size == 0:
-            return ("err", fp, "no finite data in preview")
+            return ("err", fp, "no finite data in preview", None)
 
         pmin  = float(np.min(vals))
         med   = float(np.median(vals - pmin))     # background — the old Bg=nan
@@ -576,6 +690,8 @@ def measure_file(fp, target_xbin, target_ybin, use_cache=False):
         c, ecc, _blind = _star_count_ecc_size(preview_filled)
         size  = _measure_fwhm_halfres(preview_filled)
         noise = _mad_noise(vals)                  # noise on finite pixels only
-        return ("ok", fp, (mean, med, c, ecc, size, noise))
+        rec = (analyze_preview(fp, preview_filled, target_xbin, target_ybin)
+               if analyze else None)
+        return ("ok", fp, (mean, med, c, ecc, size, noise), rec)
     except Exception as e:
-        return ("err", fp, f"{type(e).__name__}: {e}")
+        return ("err", fp, f"{type(e).__name__}: {e}", None)

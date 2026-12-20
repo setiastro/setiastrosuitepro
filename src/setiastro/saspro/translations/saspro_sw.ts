@@ -26873,6 +26873,10 @@ kitenganishi kati yao.</translation>
       <source>Removes the shortcut and its preset.</source>
       <translation>Huondoa njia ya mkato na preset yake.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Hamishia kwenye Jedwali la Ikoni za Vitendakazi</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -44610,6 +44614,62 @@ CDS (Strasbourg) ina kukatika kwa huduma kwa ratiba na bila ratiba; angalia http
 
 Utafutaji wa minor-body, utafutaji wa kina wa VizieR na uongezaji wa Gaia ya ndani havitegemei SIMBAD.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Badilisha…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>Haipo kwenye kichwa cha picha: iweke kwa Badilisha…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Muda wa uchunguzi:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>Muda wa UTC ambao miili midogo inakokotolewa. Unasomwa kutoka kwenye kichwa cha picha: DATE-AVG (katikati ya stack) ikiwepo, vinginevyo DATE-OBS pamoja na nusu ya muda wa mfichuo. Badilisha… huuweka kwa mkono hadi picha nyingine ipakiwe; kitumie wakati tarehe ya kichwa si sahihi au haipo.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>Muda ambao miili midogo inakokotolewa, kwa kawaida katikati ya mfichuo (kwa stack, katikati ya stack nzima). Programu za kunasa huuandika kwa UTC, kwa hivyo acha saa za eneo kwenye UTC isipokuwa unaingiza saa za mahali ulipo. Unatumika hadi picha nyingine ipakiwe, na mpangilio wa Muda wa kukabiliana bado unaongezwa kwake.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>kutoka DATE-AVG, katikati ya stack</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>kutoka DATE-OBS, katikati ya mfichuo</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>kutoka JD, katikati ya mfichuo</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>kutoka MJD-OBS, katikati ya mfichuo</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>katikati ya DATE-OBS hadi DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (imewekwa kwa mkono)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (hakuna picha iliyopakiwa)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47214,6 +47274,10 @@ R au Space = Badili Kataa + Inayofuata   |   Backspace = Badili Kataa + Iliyotan
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Dondosha njia ya mkato au Kifurushi cha Kazi hapa ili kukiendesha kwenye kila picha katika kifurushi hiki. Dondosha kichupo cha ⧉ cha picha hapa ili kuongeza picha hiyo (Ctrl+buruta kichupo ili kunakili plate solution yake kwenye picha zilizo wazi za kifurushi).
 Buruta ili kusogeza chip, bofya mara mbili ili kufungua Vifurushi vya Mwonekano, bofya-kulia au Delete ili kuondoa chip.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Hamishia kwenye Jedwali la Ikoni za Vitendakazi</translation>
     </message>
   </context>
   <context>
@@ -54598,6 +54662,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Alt+vuta chip hii hadi kwenye picha ili kuendesha kifurushi juu yake, au hadi kwenye chip ya Kifurushi cha Mwonekano ili kukiendesha kwenye kila picha iliyomo. Dondosha njia za mkato hapa kuongeza hatua.
 Vuta kuisogeza, bofya mara mbili kufungua Vifurushi vya Kazi, bofya-kulia au Delete kuondoa chip.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Hamishia kwenye Jedwali la Ikoni za Vitendakazi</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -57791,6 +57859,10 @@ Kategoria zitabaki.  Majedwali yaliyohifadhiwa hayaathiriwi — unaweza kuyareje
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Hufuta kila kategoria. Ikoni ambazo hazijahifadhiwa na presets zake haziwezi kurudishwa.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Chip</translation>
     </message>
   </context>
   <context>
@@ -99559,6 +99631,46 @@ Stretch iliyounganishwa hutumia stretch moja ya pamoja kwa chaneli zote, ikihifa
 • Vuta hadi kwenye picha: itumie mara moja, bila kufungua zana
 • Vuta hadi kwenye eneo tupu la kazi: unda njia ya mkato ya eneo-kazi
 • Bofya-kulia: badilisha jina, hariri preset, hamisha au ondoa</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Fungua Kifurushi</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>Kifurushi cha vitendakazi “{0}” hakikupatikana. Huenda kimebadilishwa jina au kufutwa kwenye dirisha la Vifurushi vya Kazi.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>Kifurushi cha mwonekano “{0}” hakikupatikana. Huenda kimefutwa kwenye dirisha la Angalia Vifurushi.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Bofya: fungua kifurushi hiki cha vitendakazi
+• Vuta hadi kwenye picha: endesha kifurushi kwenye picha hiyo
+• Vuta hadi kwenye eneo tupu la kazi: weka chip ya kifurushi hapo
+• Dondosha zana au njia ya mkato juu yake: iongeze kwenye kifurushi
+• Bofya-kulia: badilisha jina, hamisha au ondoa</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Bofya: fungua kifurushi hiki cha mwonekano
+• Dondosha zana au njia ya mkato juu yake: iendeshe kwenye kila picha ya kifurushi
+• Dondosha picha au faili juu yake: ziongeze kwenye kifurushi
+• Vuta hadi kwenye eneo tupu la kazi: weka chip ya kifurushi hapo
+• Bofya-kulia: badilisha jina, hamisha au ondoa</translation>
     </message>
   </context>
   <context>

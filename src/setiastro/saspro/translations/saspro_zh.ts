@@ -26904,6 +26904,10 @@ separator between them.</source>
       <source>Removes the shortcut and its preset.</source>
       <translation>移除此快捷方式及其预设。</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>移至功能图标表</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -44576,6 +44580,62 @@ CDS（斯特拉斯堡）有计划内和计划外的停机；请查看 https://cd
 
 小天体搜索、深度 VizieR 搜索和本地 Gaia 扩充不依赖 SIMBAD。</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>更改…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>图像标头中没有：请用“更改…”设置</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>观测时间:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>计算小天体位置所用的 UTC 时间。它从图像标头读取：如有 DATE-AVG（叠加的中间时刻）则用它，否则用 DATE-OBS 加上一半曝光时间。“更改…”可手动设置，直到加载另一张图像为止；当标头中的日期错误或缺失时使用。</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>计算小天体位置所用的时间，通常是曝光的中间时刻（对于叠加图像，是整个叠加的中间时刻）。拍摄软件以 UTC 写入该时间，因此除非您输入的是本地时间，否则请将时区保留为 UTC。该时间会一直使用到加载另一张图像为止，时间偏移设置仍会加到它上面。</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>来自 DATE-AVG，叠加的中间时刻</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>来自 DATE-OBS，曝光的中间时刻</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>来自 JD，曝光的中间时刻</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>来自 MJD-OBS，曝光的中间时刻</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>DATE-OBS 与 DATE-END 的中间时刻</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC（手动设置）</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC（{1}）</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>—（未加载图像）</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47180,6 +47240,10 @@ R 或 空格 = 切换剔除 + 下一个   |   Backspace = 切换剔除 + 上一�
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>将快捷方式或功能捆绑包拖放到此处，可在此捆绑包中的每幅图像上运行它。将图像的 ⧉ 标签拖放到此处可添加该图像（按住 Ctrl 拖动标签可将其天体测量解析结果复制到捆绑包中已打开的图像）。
 拖动可移动芯片，双击可打开视图捆绑包，右键单击或按 Delete 可移除芯片。</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>移至功能图标表</translation>
     </message>
   </context>
   <context>
@@ -54490,6 +54554,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>按住 Alt 将此芯片拖到图像上可对其运行该捆绑包，拖到视图捆绑包芯片上则对其中每幅图像运行。将快捷方式拖放到此处可添加步骤。
 拖动可移动，双击可打开功能捆绑包，右键单击或按 Delete 可移除芯片。</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>移至功能图标表</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -57683,6 +57751,10 @@ Categories will be kept.  Saved tables are not affected — you can restore them
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>清空每个类别。未保存的图标及其预设无法恢复。</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>芯片</translation>
     </message>
   </context>
   <context>
@@ -99233,6 +99305,46 @@ Linked stretch uses one combined stretch for all channels, preserving star color
 • 拖到图像上：立即应用，无需打开工具
 • 拖到空白工作区：创建桌面快捷方式
 • 右键单击：重命名、编辑预设、移动或移除</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>打开捆绑包</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>未找到功能捆绑包“{0}”。它可能已在“功能捆绑包”窗口中被重命名或删除。</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>未找到视图捆绑包“{0}”。它可能已在“视图捆绑包”窗口中被删除。</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• 单击：打开此功能捆绑包
+• 拖到图像上：在该图像上运行此捆绑包
+• 拖到空白工作区：在那里放置该捆绑包的芯片
+• 将工具或快捷方式拖放到其上：将其添加到捆绑包
+• 右键单击：重命名、移动或移除</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• 单击：打开此视图捆绑包
+• 将工具或快捷方式拖放到其上：在捆绑包中的每张图像上运行它
+• 将图像或文件拖放到其上：将它们添加到捆绑包
+• 拖到空白工作区：在那里放置该捆绑包的芯片
+• 右键单击：重命名、移动或移除</translation>
     </message>
   </context>
   <context>

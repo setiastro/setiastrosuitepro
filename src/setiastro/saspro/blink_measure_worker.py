@@ -148,3 +148,135 @@ def measure_ds(ds: np.ndarray):
         return fwhm_ds, ecc, int(len(cat)), noise, patch, trail, stars_xy
     except Exception:
         return None
+
+
+#: Fraction of a frame's non-zero pixels allowed below the display/metrics
+#: black point. The no-black-clip stretch takes its black point from the
+#: frame minimum, and on raw subs that minimum is a cluster of dead pixels
+#: (0.0 on one frame, 0.003 on the next): one cluster halved a frame's FWHM
+#: and doubled its star count. 3e-5 clears the few hundred dead / cold pixels
+#: of a full-size raw sub and sits ~4 sigma below the sky at 1:2.
+BLACK_FLOOR_FRAC = 3e-5
+
+
+def black_floor(image):
+    """Raise every pixel to a robust black point before the no-black-clip
+    stretch, so its frame minimum is the sky's low tail, not dead pixels.
+    0.0 is no-data (registered borders, dead pixels) and never sets the
+    black point. Per channel for colour. Returns the input untouched when
+    there is too little non-zero data to judge. (Blink's display and
+    metrics stretch; the Stacking Suite's analysis uses it through
+    measure_linear_frame.)"""
+    a = np.asarray(image, dtype=np.float32)
+    planes = [a] if a.ndim == 2 else [a[..., c] for c in range(a.shape[2])]
+    bps = []
+    for ch in planes:
+        s = ch[::2, ::2].ravel()
+        s = s[np.isfinite(s) & (s > 0)]
+        if s.size < 1000:
+            bps.append(None)
+            continue
+        k = max(1, int(BLACK_FLOOR_FRAC * s.size))
+        bps.append(np.float32(np.partition(s, k)[k]))
+    if all(bp is None for bp in bps):
+        return image
+    out = a.copy()
+    if out.ndim == 2:
+        np.maximum(out, bps[0], out=out)
+    else:
+        for c, bp in enumerate(bps):
+            if bp is not None:
+                np.maximum(out[..., c], bp, out=out[..., c])
+    return out
+
+
+def sky_saturated(sky) -> bool:
+    """A sky at the top of the range (full scale 1.0): no stars to measure.
+    Stretched, such a frame is a field of noise blobs that keeps SEP busy for
+    a minute (IC 2169 L_0238, dawn 12-19: 63 s) and finds nothing."""
+    from setiastro.saspro.blink_frame_rules import SKY_SATURATED
+    try:
+        return float(sky) >= SKY_SATURATED
+    except (TypeError, ValueError):
+        return False
+
+
+def _plain(x):
+    """numpy scalars / tuples to plain Python, for a JSON cache."""
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    if isinstance(x, np.ndarray):
+        return [_plain(v) for v in x.tolist()]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        return float(x)
+    return x
+
+
+def measure_linear_frame(lin, scale: float = 2.0):
+    """Blink's measurement and analysis of a LINEAR mono frame, for callers
+    outside Blink (the Stacking Suite's measuring workers).
+
+    ``lin`` is the frame at about 1:2 of native resolution with full scale at
+    1.0; ``scale`` is native pixels per pixel of ``lin``. The steps are
+    BlinkTab._load_one_image's (SEP background on the linear frame, black
+    floor, no-black-clip stretch to median 0.25, 16-bit storage) and then
+    MetricsPanel._compute_one's (measure_and_analyze), so the numbers mean
+    what Blink's do and blink_frame_rules' thresholds hold.
+
+    Returns ``{"sky", "fwhm", "ecc", "stars", "noise", "patch", "trail",
+    "an"}`` in plain floats and lists (it goes into a JSON cache), FWHM in
+    native pixels, or None."""
+    import sep
+    from setiastro.saspro.imageops.stretch import stretch_mono_image
+    try:
+        data = np.ascontiguousarray(lin, dtype=np.float32)
+        if data.ndim != 2 or data.size == 0:
+            return None
+        if not np.isfinite(data).all():
+            data = np.nan_to_num(data, nan=0.0, posinf=1.0, neginf=0.0).astype(
+                np.float32, copy=False)
+        sky = float(sep.Background(data).globalback)
+        if sky_saturated(sky):
+            return {"sky": sky, "fwhm": 30.0, "ecc": 1.0, "stars": 0, "noise": float("nan"),
+                    "patch": float("nan"), "trail": float("nan"), "an": None}
+        st = stretch_mono_image(black_floor(data), 0.25, no_black_clip=True)
+        ds = (np.clip(st, 0.0, 1.0) * 65535.0).astype(np.uint16).astype(np.float32) / 65535.0
+        res = measure_and_analyze(ds)
+    except Exception:
+        return None
+    if res is None:
+        return {"sky": sky, "fwhm": 30.0, "ecc": 1.0, "stars": 0, "noise": float("nan"),
+                "patch": float("nan"), "trail": float("nan"), "an": None}
+    fwhm_ds, ecc, n, noise, patch, trail = res[:6]
+    an = res[7] if len(res) > 7 else None
+    if not np.isfinite(fwhm_ds):
+        # Blink's "could not measure" values (MetricsPanel._compute_one)
+        return _plain({"sky": sky, "fwhm": 30.0, "ecc": 1.0, "stars": n, "noise": noise,
+                       "patch": patch, "trail": trail, "an": None})
+    if isinstance(an, dict):
+        an = dict(an, scale=float(scale))
+    return _plain({"sky": sky, "fwhm": float(fwhm_ds) * float(scale), "ecc": ecc,
+                   "stars": n, "noise": noise, "patch": patch, "trail": trail, "an": an})
+
+
+def measure_and_analyze(ds: np.ndarray):
+    """measure_ds, then blink_frame_analysis.analyze_frame on the same frame
+    (tracking, doubled stars, satellite trails), in one trip to the worker.
+    The analysis dict is appended as an 8th field (None if it failed); a
+    frame measure_ds cannot measure still returns None."""
+    res = measure_ds(ds)
+    if res is None:
+        return None
+    try:
+        from setiastro.saspro.blink_frame_analysis import analyze_frame
+        an = analyze_frame(np.nan_to_num(np.asarray(ds, dtype=np.float32),
+                                         nan=0.0, posinf=1.0, neginf=0.0))
+    except Exception:
+        an = None
+    return tuple(res) + (an,)

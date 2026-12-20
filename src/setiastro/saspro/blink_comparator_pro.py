@@ -154,6 +154,10 @@ def _blink_wait_for_numba_layer(timeout: float = 20.0) -> None:
 #: 1:1 load always measured at, so 1:1 results are unchanged.
 _METRICS_STEP = 2
 
+# Blink's black point for the stretch. It lives in blink_measure_worker so
+# the Stacking Suite's measuring workers stretch exactly as Blink does.
+from setiastro.saspro.blink_measure_worker import black_floor as _blink_black_floor  # noqa: E402
+
 
 def _blink_fast_read_enabled() -> bool:
     """Kill switch for the strided FITS/XISF reader (QSettings 'blink/fast_read').
@@ -827,6 +831,7 @@ class MetricsPanel(QWidget):
         # caching slots
         self._orig_images = None       # last list passed
         self.metrics_data = None       # list of 10 numpy arrays (… noise/patch/trail)
+        self.metrics_generation = 0    # +1 per full measuring pass
         self.flags = None              # list of bools
         self._threshold_initialized = [False]*7
         self._last_group_id = None
@@ -1144,11 +1149,14 @@ class MetricsPanel(QWidget):
         # positions in NATIVE pixels (None when there are none), for Align
         # Stars; the 12th is the native pixels per pixel they were measured
         # on, which sets how far apart a match may be. See _blink_match_stars.
+        # The 13th is blink_frame_analysis's dict when ``measure`` ran it
+        # (measure_and_analyze), else None; its "scale" is that same native
+        # pixels per measured pixel.
         try:
             if img is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None, None)
 
             # Stars are measured at 1:_METRICS_STEP of native resolution
             # whatever scale the frames were loaded at for display. Halving
@@ -1207,11 +1215,18 @@ class MetricsPanel(QWidget):
             data = None
             img = None
 
+            # A saturated sky has no stars to measure, and SEP can spend a
+            # minute on the noise the stretch makes of it (sky_saturated).
+            from setiastro.saspro.blink_measure_worker import sky_saturated
+            if sky_saturated(entry.get("orig_background", np.nan)):
+                return (idx, BAD_FWHM, BAD_ECC, entry.get("orig_background", np.nan), 0,
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None, None)
+
             res = (measure or _measure_ds)(ds)
             if res is None:
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
+                        np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None, None)
 
             # Compat: older 3/4-tuples → pad noise/patch/trail.
             vals = list(res) + [float("nan")] * 6
@@ -1220,7 +1235,7 @@ class MetricsPanel(QWidget):
                 orig_back = entry.get("orig_background", np.nan)
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, int(star_cnt or 0),
                         float(noise), float(patch), float(trail), _temp_c, _bg_rate,
-                        None, None)
+                        None, None, None)
 
             # Measured pixel centres to native ones: SEP puts the first
             # pixel's centre at 0, and a measured pixel covers px_scale native
@@ -1233,16 +1248,20 @@ class MetricsPanel(QWidget):
                          - 0.5).astype(np.float32)
                 star_unit = float(max(px_scale))
 
+            analysis = res[7] if len(res) > 7 else None
+            if isinstance(analysis, dict):
+                analysis["scale"] = float(sum(px_scale)) / 2.0
+
             fwhm = float(fwhm_ds) * float(meas_scale)
             orig_back = entry.get("orig_background", np.nan)
             return (idx, fwhm, float(ecc), orig_back, int(star_cnt),
                     float(noise), float(patch), float(trail), _temp_c, _bg_rate,
-                    stars, star_unit)
+                    stars, star_unit, analysis)
 
         except Exception:
             orig_back = entry.get("orig_background", np.nan)
             return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
-                    np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None)
+                    np.nan, np.nan, np.nan, _temp_c, _bg_rate, None, None, None)
 
 
 
@@ -1414,6 +1433,10 @@ class MetricsPanel(QWidget):
         from concurrent.futures import CancelledError as _Cancelled
         from concurrent.futures import BrokenExecutor as _Broken
         from setiastro.saspro.blink_measure_worker import measure_ds as _measure_ds
+        from setiastro.saspro.blink_measure_worker import measure_and_analyze
+        # A full pass also runs the frame analysis (tracking, doubled stars,
+        # satellite trails); a partial one (Align Stars) only needs the stars.
+        _fn = measure_and_analyze if stash else _measure_ds
         _state = {"cancel": False, "broken": False}
 
         def _measure(ds):
@@ -1422,14 +1445,14 @@ class MetricsPanel(QWidget):
             if _state["cancel"]:
                 raise _Cancelled()
             if pool is None or _state["broken"]:
-                return _measure_ds(ds)
+                return _fn(ds)
             try:
-                fut = pool.submit(_measure_ds, ds)
+                fut = pool.submit(_fn, ds)
             except RuntimeError:                 # shut down, or broken
                 if _state["cancel"]:
                     raise _Cancelled()
                 _state["broken"] = True
-                return _measure_ds(ds)
+                return _fn(ds)
             try:
                 return fut.result()
             except _Broken as e:
@@ -1437,7 +1460,7 @@ class MetricsPanel(QWidget):
                     print(f"[Blink] worker process failed ({type(e).__name__}); "
                           f"finishing on threads")
                 _state["broken"] = True
-                return _measure_ds(ds)
+                return _fn(ds)
 
         if pool is not None:
             print(f"[Blink] measuring {n} frames: SEP in {procs} processes, "
@@ -1465,13 +1488,13 @@ class MetricsPanel(QWidget):
                     try:
                         (idx, fwhm, ecc, orig_back, star_cnt,
                          noise, patch, trail, temp_c, bg_rate,
-                         stars, star_unit) = fut.result()
+                         stars, star_unit, analysis) = fut.result()
                     except Exception:
                         idx = futures.get(fut, 0)
                         fwhm, ecc, orig_back, star_cnt = np.nan, np.nan, np.nan, 0
                         noise, patch, trail = np.nan, np.nan, np.nan
                         temp_c, bg_rate = np.nan, np.nan
-                        stars, star_unit = None, None
+                        stars, star_unit, analysis = None, None, None
 
                     if 0 <= idx < n:
                         # On the entry, not in metrics_data: Align Stars
@@ -1479,6 +1502,10 @@ class MetricsPanel(QWidget):
                         # sorts, removals and appends.
                         loaded_images[idx]["blink_stars"] = stars
                         loaded_images[idx]["blink_stars_unit"] = star_unit
+                        if stash:
+                            # blink_frame_analysis, judged by the Analysis
+                            # rules (blink_frame_rules) with the metrics.
+                            loaded_images[idx]["blink_analysis"] = analysis
                         m0[idx] = fwhm
                         m1[idx] = ecc
                         m2[idx] = orig_back
@@ -1527,12 +1554,22 @@ class MetricsPanel(QWidget):
         self.metrics_data = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9]
         self.flags = flags
         self._threshold_initialized = [False] * 7
+        # New measurements: BlinkTab runs the analysis rules once per pass.
+        self.metrics_generation += 1
         return True
 
     @staticmethod
     def _quality_samples(loaded_images, m0, m1, m2, m3, m7=None, m8=None, m9=None):
-        """Build quality_grades samples from metric arrays + headers."""
+        """Build quality_grades samples from metric arrays + headers.
+
+        ``time`` and ``ideal_fwhm`` are for blink_frame_rules (nights and the
+        ideal star size), and so are ``ridge``, ``side_peak``, ``side_dist``,
+        ``sat_lines`` and ``streaks`` from each entry's ``blink_analysis``;
+        quality_grades ignores them."""
+        import math
         from setiastro.saspro.stacking_suite import _object_name_from_header
+        from setiastro.saspro.blink_frame_rules import ideal_fwhm_px, parse_obs_time
+        from setiastro.saspro.blink_frame_analysis import real_trails
 
         def _num(arr, i):
             if arr is None:
@@ -1543,10 +1580,19 @@ class MetricsPanel(QWidget):
                 return float("nan")
             return v if np.isfinite(v) else float("nan")
 
+        analyses = [e.get("blink_analysis") for e in loaded_images]
+        try:
+            trails = real_trails(analyses)
+        except Exception:
+            trails = [{"trails": [], "streaks": 0} for _ in loaded_images]
+
         samples = []
         for i, entry in enumerate(loaded_images):
             hdr = entry.get("header") or {}
             star_n = _num(m3, i)
+            an = analyses[i] if isinstance(analyses[i], dict) else {}
+            dx, dy = an.get("side_offset") or (float("nan"), float("nan"))
+            side_dist = math.hypot(dx, dy) * float(an.get("scale", float("nan")))
             ra, dec = _blink_pointing_deg(hdr)
             bin_v, size = _blink_bin_and_size(hdr)
             samples.append({
@@ -1566,6 +1612,16 @@ class MetricsPanel(QWidget):
                 "ra": ra,
                 "dec": dec,
                 "field": _blink_field_deg(hdr),
+                "time": parse_obs_time(_blink_hdr_get(hdr, "DATE-OBS")),
+                "ideal_fwhm": ideal_fwhm_px(
+                    _blink_key_float(hdr, "FOCALLEN"),
+                    _blink_key_float(hdr, "XPIXSZ") or _blink_key_float(hdr, "PIXSIZE"),
+                    _blink_key_float(hdr, "APTDIA")),
+                "ridge": an.get("ridge", float("nan")),
+                "side_peak": an.get("side_peak", float("nan")),
+                "side_dist": side_dist,
+                "sat_lines": trails[i]["trails"],
+                "streaks": trails[i]["streaks"],
             })
         return samples
 
@@ -2095,6 +2151,155 @@ class MetricsWindow(QWidget):
         self.metrics_panel.set_guides_visible(self.chk_guides.isChecked())
         self._update_status()
 
+class AnalysisSummaryWindow(QWidget):
+    """What Interactive Metrics, Culling, and Analysis found, one group per
+    finding. Clicking a frame, or moving to it with the arrow keys, shows it
+    in Blink; F, Flag / Unflag or the right-click menu flags it."""
+    frameClicked = pyqtSignal(str)      # file path
+    flagToggled = pyqtSignal(str)       # file path
+    judgeAgain = pyqtSignal()
+
+    _PATH = Qt.ItemDataRole.UserRole
+    _NAME = Qt.ItemDataRole.UserRole + 1
+    _FLAG = Qt.ItemDataRole.UserRole + 2
+
+    def __init__(self, parent=None):
+        # Its own window, like MetricsWindow, parented to BlinkTab so it goes
+        # with Blink.
+        super().__init__(parent, Qt.WindowType.Window)
+        self.setWindowTitle(self.tr("Analysis Summary"))
+        self.resize(780, 560)
+        v = QVBoxLayout(self)
+        self.head = QLabel(self)
+        self.head.setWordWrap(True)
+        v.addWidget(self.head)
+        self.tree = QTreeWidget(self)
+        self.tree.setColumnCount(2)
+        self.tree.setHeaderLabels([self.tr("Finding / frame"), self.tr("Why")])
+        self.tree.setColumnWidth(0, 340)
+        self.tree.itemClicked.connect(self._on_click)
+        self.tree.currentItemChanged.connect(self._on_current)
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self._context_menu)
+        flag_key = QShortcut(QKeySequence("F"), self.tree)
+        flag_key.activated.connect(lambda: self._flag_current(advance=True))
+        v.addWidget(self.tree, 1)
+        hint = QLabel(self.tr(
+            "Click a frame, or move with the arrow keys, to show it in Blink. F flags or "
+            "unflags it and moves on, as in Blink's list; so do Flag / Unflag and the "
+            "right-click menu, without moving on. Flagged frames are only marked: nothing is "
+            "moved or deleted. Notes are 3-5\u03c3 from the rest of the night and are not "
+            "flagged. Satellite trails are noted only (rejection in the stack takes them out) "
+            "and are outlined in amber on their frames."), self)
+        hint.setWordWrap(True)
+        soft_text(hint, "font-size: 11px;")
+        v.addWidget(hint)
+        row = QHBoxLayout()
+        self.btn_again = QPushButton(self.tr("Judge Again"), self)
+        self.btn_again.setToolTip(self.tr(
+            "Runs the rules again on the measurements already made, for example after Clear "
+            "Flags. Frames you flagged by hand stay flagged."))
+        self.btn_again.clicked.connect(self.judgeAgain.emit)
+        row.addWidget(self.btn_again)
+        self.btn_flag = QPushButton(self.tr("Flag / Unflag"), self)
+        self.btn_flag.setToolTip(self.tr(
+            "Flags the selected frame, or unflags it if it is flagged (F does the same and "
+            "moves to the next frame)."))
+        self.btn_flag.clicked.connect(lambda: self._flag_current(advance=False))
+        row.addWidget(self.btn_flag)
+        row.addStretch(1)
+        close_btn = QPushButton(self.tr("Close"), self)
+        close_btn.clicked.connect(self.close)
+        row.addWidget(close_btn)
+        v.addLayout(row)
+
+    def set_findings(self, groups, head_text, flagged=()):
+        """``groups``: (title, [(frame name, path, text)], flags) per finding.
+        ``flagged``: paths of the frames flagged now."""
+        cur = self._current_path()
+        red = QBrush(QColor("#ff6b6b"))
+        # Rebuilding must not move Blink to whatever row Qt makes current.
+        self.tree.blockSignals(True)
+        try:
+            self.tree.clear()
+            keep = None
+            for title, rows, flags in groups:
+                top = QTreeWidgetItem([f"{title} ({len(rows)})", ""])
+                font = top.font(0)
+                font.setBold(True)
+                top.setFont(0, font)
+                if flags and rows:
+                    top.setForeground(0, red)
+                self.tree.addTopLevelItem(top)
+                for name, path, text in rows:
+                    it = QTreeWidgetItem([name, text])
+                    it.setData(0, self._PATH, path)
+                    it.setData(0, self._NAME, name)
+                    it.setToolTip(0, name)
+                    it.setToolTip(1, text)
+                    top.addChild(it)
+                    if keep is None and cur and path == cur:
+                        keep = it
+                top.setExpanded(0 < len(rows) <= 40)
+            if keep is not None:
+                keep.parent().setExpanded(True)
+                self.tree.setCurrentItem(keep)
+        finally:
+            self.tree.blockSignals(False)
+        self.mark_flags(flagged)
+        self.head.setText(head_text)
+
+    def mark_flags(self, flagged):
+        """Show which frames are flagged now (red, with the warning sign)."""
+        flagged = set(flagged)
+        red = QBrush(QColor("#ff6b6b"))
+        normal = QBrush(self.tree.palette().color(QPalette.ColorRole.Text))
+        for t in range(self.tree.topLevelItemCount()):
+            top = self.tree.topLevelItem(t)
+            for c in range(top.childCount()):
+                it = top.child(c)
+                name = it.data(0, self._NAME) or ""
+                on = it.data(0, self._PATH) in flagged
+                it.setData(0, self._FLAG, on)
+                it.setText(0, f"\u26a0\ufe0f {name}" if on else name)
+                it.setForeground(0, red if on else normal)
+
+    def _current_path(self):
+        item = self.tree.currentItem()
+        return item.data(0, self._PATH) if item is not None else None
+
+    def _on_click(self, item, _col):
+        path = item.data(0, self._PATH)
+        if path:
+            self.frameClicked.emit(str(path))
+
+    def _on_current(self, item, _previous):
+        if item is not None:
+            self._on_click(item, 0)
+
+    def _flag_current(self, advance=False):
+        item = self.tree.currentItem()
+        path = item.data(0, self._PATH) if item is not None else None
+        if not path:
+            return
+        nxt = self.tree.itemBelow(item) if advance else None
+        while nxt is not None and not nxt.data(0, self._PATH):
+            nxt = self.tree.itemBelow(nxt)
+        self.flagToggled.emit(str(path))
+        if nxt is not None:
+            self.tree.setCurrentItem(nxt)
+
+    def _context_menu(self, pos):
+        item = self.tree.itemAt(pos)
+        if item is None or not item.data(0, self._PATH):
+            return
+        self.tree.setCurrentItem(item)
+        menu = QMenu(self)
+        act = menu.addAction(self.tr("Unflag") if item.data(0, self._FLAG) else self.tr("Flag"))
+        if menu.exec(self.tree.viewport().mapToGlobal(pos)) is act:
+            self._flag_current(advance=False)
+
+
 class BlinkComparatorPro(QDialog):
     sendToStacking = pyqtSignal(list, str)
 
@@ -2384,6 +2589,8 @@ class BlinkTab(QWidget):
         self.doc_manager = doc_manager        # ⬅️ new
         self.image_manager = image_manager            # ⬅️ ensure we don't use it
         self.metrics_window: Optional[MetricsWindow] = None
+        self._analysis_window: Optional[AnalysisSummaryWindow] = None
+        self._analysis_generation = -1     # metrics pass the rules last judged
         self.zoom_level = 0.5  # Default zoom level
         self.dragging = False  # Track whether the mouse is dragging
         self.last_mouse_pos = None  # Store the last mouse position
@@ -3020,6 +3227,12 @@ class BlinkTab(QWidget):
                 self.metrics_window = None
         except Exception:
             pass
+        try:
+            if self._analysis_window is not None:
+                self._analysis_window.close()
+                self._analysis_window = None
+        except Exception:
+            pass
 
         try:
             self._release_memory()
@@ -3228,10 +3441,15 @@ class BlinkTab(QWidget):
             lambda on: QSettings().setValue("blink/cfa_color", bool(on)))
         left_layout.addWidget(self.chk_cfa_color)
 
-        self.metrics_button = QPushButton(self.tr("Interactive Metrics && Culling"), self)
+        self.metrics_button = QPushButton(self.tr("Interactive Metrics, Culling, and Analysis"), self)
         self.metrics_button.setToolTip(self.tr(
-            "Measures every frame (FWHM, eccentricity, background, star count, grade) and plots "
-            "the results in the Frame Metrics window, where you can flag outliers."))
+            "Measures every frame (FWHM, eccentricity, background, star count, grade), plots the\n"
+            "results in the Frame Metrics window, where you can flag outliers, and judges each\n"
+            "frame against the rest of its night (same target, filter and exposure): bad light,\n"
+            "focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.\n"
+            "5\u03c3 or more is flagged; 3-5\u03c3 gets a note. The Quality column and the Analysis\n"
+            "Summary window say why. Measured once per set of frames; clicking again reopens the\n"
+            "windows and keeps your own flag changes."))
         self.metrics_button.clicked.connect(self.show_metrics)
         left_layout.addWidget(self.metrics_button)
         sat_row = QHBoxLayout()
@@ -3419,7 +3637,7 @@ class BlinkTab(QWidget):
         self.group_filter_only_check.setStyleSheet("font-size: 11px;")
         self.group_filter_only_check.setToolTip(self.tr(
             "Lists each filter's frames under one heading instead of one heading per exposure "
-            "length, so sorting by a column ranks them all together. Pre-flag quality and the "
+            "length, so sorting by a column ranks them all together. The analysis and the "
             "Grade column still compare each exposure length on its own."))
         self.group_filter_only_check.setChecked(self._group_by_filter_only)
         self.group_filter_only_check.toggled.connect(self._set_group_by_filter_only)
@@ -3445,7 +3663,7 @@ class BlinkTab(QWidget):
         for c in (1, 2, 3, 4, 5, 6, 7, 8):
             self.fileTree.headerItem().setTextAlignment(c, Qt.AlignmentFlag.AlignCenter)
 
-        _filled = self.tr("Filled in by Interactive Metrics & Culling or Pre-flag quality.")
+        _filled = self.tr("Filled in by Interactive Metrics, Culling, and Analysis.")
         for _col, _tip in (
             (0, self.tr("Frames grouped by object, filter and exposure; flagged frames are red. "
                         "Click any column title to sort by it.")),
@@ -3458,7 +3676,7 @@ class BlinkTab(QWidget):
                         "exposure. Higher = better.") + " " + _filled),
             (7, self.tr("Sensor temperature from the header, in °C.") + " " + _filled),
             (8, self.tr("Sky background rate in ADU per second, camera offset removed.") + " " + _filled),
-            (9, self.tr("Why Pre-flag quality flagged or noted the frame.")),
+            (9, self.tr("Why the analysis flagged or noted the frame.")),
         ):
             self.fileTree.headerItem().setToolTip(_col, _tip)
 
@@ -3509,15 +3727,6 @@ class BlinkTab(QWidget):
         hdr.sortIndicatorChanged.connect(self._on_tree_sort_changed)
 
         left_layout.addWidget(self.fileTree)
-
-        self.preflagButton = QPushButton(self.tr("Pre-flag quality"), self)
-        self.preflagButton.setToolTip(self.tr(
-            "Grade each frame against others of the same target, filter and exposure,\n"
-            "and flag the suspects. The Grade and Quality columns show the result.\n"
-            "Clear Flags removes the marks."
-        ))
-        self.preflagButton.clicked.connect(self._preflag_quality)
-        left_layout.addWidget(self.preflagButton)
 
         # "Clear Flags" Button
         self.clearFlagsButton = QPushButton(self.tr('Clear Flags'), self)
@@ -4176,7 +4385,8 @@ class BlinkTab(QWidget):
             self._point_at_load_buttons()
             return
         point_at(self.fileTree, self.tr(
-            "No frames are flagged yet. Click a frame and press F to flag it, or use Pre-flag quality."))
+            "No frames are flagged yet. Click a frame and press F to flag it, or use Interactive "
+            "Metrics, Culling, and Analysis."))
 
     def _point_at_nothing_to_send(self):
         """A → Stacking button found nothing to send."""
@@ -4449,6 +4659,7 @@ class BlinkTab(QWidget):
         display frame. Mono frames are promoted to RGB so the overlay reads
         as actual green rather than a luminance change.
         """
+        frame_u8 = self._paint_analysis_trails(frame_u8, entry.get("analysis_trails"))
         mask = entry.get("sat_overlay_mask", None)
         if mask is None:
             return frame_u8
@@ -4483,6 +4694,45 @@ class BlinkTab(QWidget):
         frame_rgb[m, 1] = 255
         frame_rgb[m, 2] = 0
         return frame_rgb
+
+    @staticmethod
+    def _paint_analysis_trails(frame_u8: np.ndarray, trails) -> np.ndarray:
+        """Amber lines either side of each trail the analysis found, so the
+        trail itself stays visible between them. ``trails`` is (ends,
+        thumb_shape): end points in the analysis thumbnail's pixels, which
+        cover the whole frame, so they scale to any load size."""
+        if not trails:
+            return frame_u8
+        try:
+            ends, (th, tw) = trails
+        except Exception:
+            return frame_u8
+        if not ends or not (th > 0 and tw > 0):
+            return frame_u8
+        if frame_u8.ndim == 2:
+            rgb = np.stack([frame_u8, frame_u8, frame_u8], axis=-1)
+        elif frame_u8.ndim == 3 and frame_u8.shape[2] == 1:
+            rgb = np.repeat(frame_u8, 3, axis=2)
+        else:
+            rgb = np.ascontiguousarray(frame_u8[..., :3]).copy()
+        rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
+        fh, fw = rgb.shape[:2]
+        sx, sy = fw / float(tw), fh / float(th)
+        short = min(fh, fw)
+        thick = int(np.clip(round(short / 600.0), 1, 4))
+        off = int(np.clip(round(short / 100.0), 6, 24))
+        for x0, y0, x1, y1 in ends:
+            X0, Y0 = (x0 + 0.5) * sx - 0.5, (y0 + 0.5) * sy - 0.5
+            X1, Y1 = (x1 + 0.5) * sx - 0.5, (y1 + 0.5) * sy - 0.5
+            L = float(np.hypot(X1 - X0, Y1 - Y0))
+            if L < 1.0:
+                continue
+            nx, ny = -(Y1 - Y0) / L, (X1 - X0) / L
+            for sgn in (-1.0, 1.0):
+                p0 = (int(round(X0 + sgn * off * nx)), int(round(Y0 + sgn * off * ny)))
+                p1 = (int(round(X1 + sgn * off * nx)), int(round(Y1 + sgn * off * ny)))
+                cv2.line(rgb, p0, p1, (255, 170, 0), thick, cv2.LINE_AA)
+        return rgb
 
 
 
@@ -4683,17 +4933,19 @@ class BlinkTab(QWidget):
         self._update_tree_metrics_columns()
 
     def _preflag_quality(self):
-        """Flag frames that disagree with their target, filter and exposure."""
+        """The analysis: flag frames that disagree with the rest of their
+        night (blink_frame_rules). Run by show_metrics after each measuring
+        pass, and by the summary's Judge Again."""
         if not self.loaded_images:
-            self.loading_label.setText(self.tr("No images to pre-flag."))
+            self.loading_label.setText(self.tr("No images to judge."))
             self._point_at_load_buttons()
             return
         panel = None
         if self.metrics_window is not None:
             panel = getattr(self.metrics_window, "metrics_panel", None)
         if self._metrics_need_recompute(panel):
-            self.show_metrics()
-            panel = self.metrics_window.metrics_panel if self.metrics_window else None
+            self.show_metrics()             # measures, then comes back here
+            return
         metrics = getattr(panel, "metrics_data", None) if panel is not None else None
         if not metrics or len(metrics[0]) != len(self.loaded_images):
             self.loading_label.setText(self.tr("Quality metrics are not available."))
@@ -4709,21 +4961,42 @@ class BlinkTab(QWidget):
         patch = metrics[8] if len(metrics) > 8 else None
         trail = metrics[9] if len(metrics) > 9 else None
 
+        self._analysis_generation = panel.metrics_generation
         for entry in self.loaded_images:
-            # Undo only Pre-flag's own marks. A frame with just a note may
+            # Undo only the analysis's own marks. A frame with just a note may
             # carry a flag the user set by hand; that one stays.
             if entry.get("quality_is_verdict"):
                 entry["flagged"] = False
             entry["quality_reason"] = ""
             entry["quality_is_verdict"] = False
+            entry["quality_findings"] = None
+
+        from setiastro.saspro import blink_frame_rules
 
         samples = MetricsPanel._quality_samples(
             self.loaded_images, fwhm, ecc, bg, stars, noise, patch, trail)
+        # quality_grades still gives the Grade and catches a set with no
+        # stars at all; Frank's rules (blink_frame_rules) give every other
+        # verdict and note, each frame against its own night.
         results = quality_grades(samples)
+        rules = blink_frame_rules.judge_frames(samples)
+        whole_set = ("no_star_field", "no_stars_bright")
 
         n_flag = 0
+        n_unjudged = 0
         for i, result in enumerate(results):
-            verdict, note = format_quality_reason(result, self.tr)
+            old = result.get("verdict") or {}
+            if old.get("code") in whole_set:
+                verdict, note = format_quality_reason(result, self.tr)
+                self.loaded_images[i]["quality_findings"] = (
+                    [("set", verdict or note, bool(verdict))] if (verdict or note) else [])
+            else:
+                verdict, note = blink_frame_rules.describe(rules[i], self.tr)
+                if rules[i]["judged"]:
+                    self.loaded_images[i]["quality_findings"] = blink_frame_rules.findings(
+                        rules[i], self.tr)
+                else:
+                    n_unjudged += 1
             self.loaded_images[i]["quality_reason"] = verdict or note
             self.loaded_images[i]["quality_is_verdict"] = bool(verdict)
             g = result.get("grade")
@@ -4738,6 +5011,16 @@ class BlinkTab(QWidget):
                 self.loaded_images[i]["flagged"] = True
                 n_flag += 1
 
+        # The trails the summary lists, outlined on their frames
+        # (_paint_analysis_trails).
+        for i, entry in enumerate(self.loaded_images):
+            lines = samples[i].get("sat_lines") if rules[i]["judged"] else None
+            shape = (entry.get("blink_analysis") or {}).get("thumb_shape")
+            entry["analysis_trails"] = (
+                ([l.get("show") or l["end"] for l in lines], tuple(shape))
+                if lines and shape else None)
+        self._redisplay_current()
+
         self._paint_quality_column()
         self._update_tree_metrics_columns()
         if self.metrics_window is not None:
@@ -4750,9 +5033,15 @@ class BlinkTab(QWidget):
             except Exception:
                 panel._refresh_scatter_colors()
             self.metrics_window._update_status()
-        self.loading_label.setText(self.tr(
-            "Pre-flagged {0} of {1}. The Quality column says why."
-        ).format(n_flag, len(self.loaded_images)))
+        msg = self.tr(
+            "Analysis flagged {0} of {1}. The Quality column and the Analysis Summary say why."
+        ).format(n_flag, len(self.loaded_images))
+        if n_unjudged:
+            msg += " " + self.tr(
+                "{0} not judged: under 5 frames of their target, filter and exposure."
+            ).format(n_unjudged)
+        self.loading_label.setText(msg)
+        self._refresh_analysis_summary()
 
     def _paint_quality_column(self):
         red_name = QBrush(Qt.GlobalColor.red)
@@ -4781,6 +5070,8 @@ class BlinkTab(QWidget):
             entry['flagged'] = False
             entry['quality_reason'] = ""
             entry['quality_is_verdict'] = False
+            entry['quality_findings'] = None
+            entry['analysis_trails'] = None
 
         # 2) Update tree widget: strip any "⚠️ " prefix and reset color
         normal = self.fileTree.palette().color(QPalette.ColorRole.WindowText)
@@ -4799,6 +5090,8 @@ class BlinkTab(QWidget):
             panel._refresh_scatter_colors()
             # update the "Flagged Items X/Y" label
             self.metrics_window._update_status()
+        self._refresh_analysis_summary()
+        self._redisplay_current()
 
     #    ----    metrics to leaves    ----
     def _update_tree_metrics_columns(self):
@@ -4878,6 +5171,7 @@ class BlinkTab(QWidget):
             panel._refresh_scatter_colors()
             # after a move/delete, current_indices might be stale → refresh text safely
             self.metrics_window._update_status()
+        self._mark_summary_flags()
 
     def _on_sat_mode_changed(self, _idx: int):
         """Persist the Sat-detect mode selection to QSettings."""
@@ -5098,6 +5392,61 @@ class BlinkTab(QWidget):
         except Exception:
             return int(self.SAT_EDGE_EXCLUSION_PX)
 
+    def _sat_min_trail_px(self) -> float:
+        """Shortest line counted as a trail (full-resolution px). The models
+        also fire on cosmic rays; those marks are far shorter (Frank 12-20).
+        QSettings key "blink/sat_min_trail_px"; 0 turns the test off."""
+        from setiastro.saspro.blink_frame_analysis import SAT_MIN_TRAIL_PX
+        try:
+            v = float(QSettings().value("blink/sat_min_trail_px",
+                                        float(SAT_MIN_TRAIL_PX), type=float))
+            return max(0.0, v)
+        except Exception:
+            return float(SAT_MIN_TRAIL_PX)
+
+    @staticmethod
+    def _sat_long_lines(mask_full, min_px: float):
+        """(mask of the marks that form a trail-length line, how many marks
+        there were). A mask whose marks are all short comes back empty."""
+        m = np.asarray(mask_full, dtype=bool) if mask_full is not None else None
+        if m is None or m.ndim != 2 or not m.any() or min_px <= 0:
+            return m, (0 if m is None or not m.any() else 1)
+        from setiastro.saspro.blink_frame_analysis import long_trail_mask, min_trail_px
+        kept, _longest = long_trail_mask(m, min_trail_px(m.shape, min_px))
+        return kept, 1
+
+    # Removal settings Highlight mode runs, and the short-mark check reuses.
+    SAT_REMOVE_KW = dict(mode="full", clip_trail=True, sensitivity=0.10,
+                         temp_stretch=True, target_median=0.25)
+
+    @staticmethod
+    def _sat_tiles_all_small(tiles, chunk: int = 256) -> bool:
+        """True when every group of touching hit tiles fits in 2 x 2 tiles:
+        nothing in the frame can be a long line yet, only a short mark (a
+        cosmic ray is at most a few dozen px). A frame with a longer run of
+        tiles is a trail candidate as it stands."""
+        cells = {(int(t[0]) // chunk, int(t[1]) // chunk) for t in tiles}
+        seen = set()
+        for c in cells:
+            if c in seen:
+                continue
+            stack, grp = [c], []
+            seen.add(c)
+            while stack:
+                y, x = stack.pop()
+                grp.append((y, x))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        nb = (y + dy, x + dx)
+                        if nb in cells and nb not in seen:
+                            seen.add(nb)
+                            stack.append(nb)
+            ys = [g[0] for g in grp]
+            xs = [g[1] for g in grp]
+            if max(ys) - min(ys) >= 2 or max(xs) - min(xs) >= 2:
+                return False
+        return True
+
     @staticmethod
     def _apply_edge_exclusion_to_mask(mask_full: np.ndarray, edge_px: int) -> np.ndarray:
         """
@@ -5202,6 +5551,8 @@ class BlinkTab(QWidget):
         n_unknown = 0
         completed = 0
         canceled = False
+        min_px = self._sat_min_trail_px()
+        short_marks: list = []      # frames whose only hits were short marks
 
         def _worker(idx: int, file_path: str):
             """Returns (idx, tiles, shape_hw). tiles is the list of passing
@@ -5241,7 +5592,7 @@ class BlinkTab(QWidget):
                     stop_after=None,
                     status_cb=lambda _m: None,
                 )
-                return (idx, list(tiles), shape_hw)
+                tiles = list(tiles)
             except DeviceLostError as e:
                 if not device_err:
                     device_err.append(_safe_exc(e))
@@ -5250,6 +5601,34 @@ class BlinkTab(QWidget):
             except Exception as e:
                 print(f"[Sat detect] Inference failed on {file_path}: {e}")
                 return (idx, None, None)
+
+            # Hits that are only small patches can hold nothing longer than a
+            # cosmic ray. Run the removal on just those tiles and keep them only
+            # if the marks form a trail-length line, so Fast and Highlight
+            # agree (Highlight applies the same test to its whole mask).
+            if tiles and min_px > 0 and self._sat_tiles_all_small(tiles):
+                try:
+                    _o, _d, vmask = satellite_remove_image(
+                        raw_image, models=models, return_mask=True,
+                        progress_cb=None, detect_tiles=tiles,
+                        status_cb=lambda _m: None, **self.SAT_REMOVE_KW)
+                    vmask = self._apply_edge_exclusion_to_mask(vmask, border_size)
+                    kept, had = self._sat_long_lines(vmask, min_px)
+                    if had and (kept is None or not kept.any()):
+                        short_marks.append(idx)
+                        tiles = []
+                except Exception as e:
+                    from setiastro.saspro.cosmicclarity_engines._backend_guard import (
+                        is_device_lost_error as _is_lost,
+                    )
+                    if _is_lost(e):
+                        if not device_err:
+                            device_err.append(_safe_exc(e))
+                        abort_evt.set()
+                        return (idx, None, None)
+                    # The check could not run: keep the hits as they were.
+                    print(f"[Sat detect] Short-mark check failed on {file_path}: {e}")
+            return (idx, tiles, shape_hw)
 
         # Built explicitly rather than with `with`: ThreadPoolExecutor.__exit__
         # calls shutdown(wait=True), which blocks the GUI thread with no event
@@ -5331,7 +5710,8 @@ class BlinkTab(QWidget):
         print(f"[Sat detect] Scan done: {len(per_frame)} checked, "
               f"{sum(1 for t in per_frame.values() if t[0])} with hits, "
               f"{n_art_tiles} fixed-pattern tile(s) ignored, "
-              f"{n_cleared} frame(s) cleared, {len(survivors)} with real trails.")
+              f"{n_cleared} frame(s) cleared, {len(survivors)} with real trails, "
+              f"{len(short_marks)} with only marks shorter than {min_px:g} px.")
 
         return {
             "scanned": {i: t for i, (t, _hw) in per_frame.items()},
@@ -5339,6 +5719,8 @@ class BlinkTab(QWidget):
             "n_art_tiles": n_art_tiles,
             "n_cleared": n_cleared,
             "n_unknown": n_unknown,
+            "n_short": len(short_marks),
+            "min_px": min_px,
             "canceled": canceled,
         }
 
@@ -5474,6 +5856,16 @@ class BlinkTab(QWidget):
             print("[Sat] re-running satellite detection on the CPU after a device loss")
             QTimer.singleShot(0, rerun)
 
+    def _sat_short_text(self, n: int, min_px: float) -> str:
+        """The report line for frames whose only marks were too short."""
+        if n <= 0:
+            return ""
+        return (self.tr("{0} frame was not counted: its only marks were shorter "
+                        "than {1} px (cosmic rays or hot pixels).\n") if n == 1 else
+                self.tr("{0} frames were not counted: their only marks were shorter "
+                        "than {1} px (cosmic rays or hot pixels).\n")
+                ).format(n, int(round(min_px)))
+
     def _run_sat_detect_fast(self):
         """
         Fast mode: run the scan, report what it found. Nothing else.
@@ -5517,6 +5909,7 @@ class BlinkTab(QWidget):
                else self.tr("{0} potential satellite trails detected.\n")).format(n_detected)
             + self.tr("{0} could not be checked.\n").format(res["n_unknown"])
             + _art
+            + self._sat_short_text(res["n_short"], res["min_px"])
             + self.tr(
                 "\nImages with trails are marked ⚠ in the Sat column.\n"
                 "Use 'F' or click a dot in Metrics to flag for culling.\n\n"
@@ -5566,12 +5959,9 @@ class BlinkTab(QWidget):
         n_pass2 = len(survivors)
 
         # ── PASS 2 — removal, only the surviving frames and tiles ───────────
-        SAT_MODE = "full"
-        SAT_CLIP_TRAIL = True
-        SAT_SENSITIVITY = 0.10
-        SAT_TEMP_STRETCH = True
-        SAT_TARGET_MEDIAN = 0.25
         edge_excl_px = ctx["border_size"]
+        min_px = res.get("min_px", self._sat_min_trail_px())
+        short_frames: list = []     # every mark shorter than a trail
 
         prog.setValue(0)
         try:
@@ -5607,16 +5997,12 @@ class BlinkTab(QWidget):
                 _out, _detected, trail_mask_full = satellite_remove_image(
                     raw_image,
                     models=models,
-                    mode=SAT_MODE,
-                    clip_trail=SAT_CLIP_TRAIL,
-                    sensitivity=SAT_SENSITIVITY,
-                    temp_stretch=SAT_TEMP_STRETCH,
-                    target_median=SAT_TARGET_MEDIAN,
                     return_mask=True,
                     progress_cb=None,
                     # Pass 1's surviving tiles. The engine runs NO detection.
                     detect_tiles=survivors.get(idx),
                     status_cb=lambda _m: None,
+                    **self.SAT_REMOVE_KW,
                 )
             except Exception as e:
                 from setiastro.saspro.cosmicclarity_engines._backend_guard import (
@@ -5633,6 +6019,12 @@ class BlinkTab(QWidget):
 
             trail_mask_full = self._apply_edge_exclusion_to_mask(
                 trail_mask_full, edge_excl_px)
+            # Only marks that form a trail-length line are painted. A frame
+            # whose marks are all short (cosmic rays) is not a trail frame.
+            trail_mask_full, had = self._sat_long_lines(trail_mask_full, min_px)
+            if had and (trail_mask_full is None or not trail_mask_full.any()):
+                short_frames.append(idx)
+                return (idx, None)
             if trail_mask_full is None or not trail_mask_full.any():
                 return (idx, None)
             mask_display = self._sat_mask_to_display_size(trail_mask_full, stored_hw)
@@ -5678,6 +6070,11 @@ class BlinkTab(QWidget):
             except TypeError:
                 ex.shutdown(wait=False)
 
+        for idx in short_frames:
+            if 0 <= idx < n_images:
+                self.loaded_images[idx]["sat_detected"] = False
+        n_found = n_pass2 - len(short_frames)
+
         self._sat_finish(ctx)
 
         if device_err:
@@ -5697,10 +6094,11 @@ class BlinkTab(QWidget):
             self, self.tr("Satellite Detection Complete"),
             (self.tr("Checked {0} image.\n") if n_images == 1
              else self.tr("Checked {0} images.\n")).format(n_images)
-            + (self.tr("{0} potential satellite trail detected.\n") if n_pass2 == 1
-               else self.tr("{0} potential satellite trails detected.\n")).format(n_pass2)
+            + (self.tr("{0} potential satellite trail detected.\n") if n_found == 1
+               else self.tr("{0} potential satellite trails detected.\n")).format(n_found)
             + self.tr("{0} could not be checked.\n").format(res["n_unknown"])
             + _art
+            + self._sat_short_text(res["n_short"] + len(short_frames), min_px)
             + self.tr(
                 "\nImages with trails are marked ⚠ in the Sat column and\n"
                 "the trail pixels are highlighted in bright green in the preview.\n"
@@ -5848,21 +6246,137 @@ class BlinkTab(QWidget):
             QTimer.singleShot(0, self._auto_select_first_leaf_after_load)
 
     def show_metrics(self):
+        """Interactive Metrics, Culling, and Analysis. Measures the frames
+        (with blink_frame_analysis) once per set, judges them once per
+        measuring pass (blink_frame_rules), and shows the Frame Metrics and
+        Analysis Summary windows. Clicking again reuses both, so a frame the
+        user unflagged stays unflagged."""
         if not self.loaded_images:
             self._point_at_load_buttons()
             return
-        self._ensure_metrics_window()
+        mp = self._ensure_metrics_window()
 
         order = self._tree_order_indices()
-        self.metrics_window.set_images(self.loaded_images, order=order)
-
-        panel = self.metrics_window.metrics_panel
-
-        # --- restore thresholds into the UI instead of overwriting saved state ---
+        if (self._metrics_need_recompute(mp)
+                or any("blink_analysis" not in e for e in self.loaded_images)):
+            self.metrics_window.set_images(self.loaded_images, order=order)
+        else:
+            self.metrics_window.update_metrics(self.loaded_images, order=order)
 
         self.metrics_window.show()
         self.metrics_window.raise_()
         self._update_tree_metrics_columns()
+        if self._metrics_need_recompute(mp):
+            return                      # measuring was cancelled
+        if mp.metrics_generation != self._analysis_generation:
+            self._preflag_quality()
+        self._show_analysis_summary()
+
+    def _show_analysis_summary(self):
+        first = self._analysis_window is None
+        if first:
+            self._analysis_window = AnalysisSummaryWindow(parent=self)
+            self._analysis_window.frameClicked.connect(self._show_frame_by_path)
+            self._analysis_window.flagToggled.connect(self._toggle_flag_by_path)
+            self._analysis_window.judgeAgain.connect(self._preflag_quality)
+        self._refresh_analysis_summary()
+        w = self._analysis_window
+        if first and self.metrics_window is not None:
+            # Beside the Frame Metrics window when the screen has room.
+            try:
+                g = self.metrics_window.frameGeometry()
+                scr = self.metrics_window.screen().availableGeometry()
+                if g.right() + 8 + w.width() <= scr.right():
+                    w.move(g.right() + 8, g.top())
+            except Exception:
+                pass
+        w.show()
+        w.raise_()
+
+    def _refresh_analysis_summary(self):
+        w = self._analysis_window
+        if w is None:
+            return
+        cats = (
+            ("set", self.tr("Whole set"), True),
+            ("tracking", self.tr("Tracking / guiding"), True),
+            ("guider", self.tr("Doubled stars / guider jump"), True),
+            ("focus", self.tr("Out of focus"), True),
+            ("light", self.tr("Bad light (LP, Moon, dawn / dusk)"), True),
+            ("clouds", self.tr("Haze / clouds"), True),
+            ("sat", self.tr("Satellite / plane trails (noted, not flagged)"), False),
+            ("notes", self.tr("Notes: 3-5\u03c3 from the night (not flagged)"), False),
+        )
+        rows = {c: [] for c, _t, _f in cats}
+        for i, entry in enumerate(self.loaded_images):
+            found = entry.get("quality_findings")
+            if found is None:
+                continue
+            path = self.image_paths[i] if i < len(self.image_paths) else ""
+            name = os.path.basename(path)
+            flagged = any(flag for _c, _t, flag in found)
+            for cat, text, _flag in found:
+                # A flagged frame's notes add nothing to its flag.
+                if cat in rows and not (flagged and cat == "notes"):
+                    rows[cat].append((name, path, text))
+        groups = [(title, sorted(rows[c]), flags) for c, title, flags in cats
+                  if rows[c] or c != "set"]
+        w.set_findings(groups, self._analysis_head(), self._flagged_paths())
+
+    def _flagged_paths(self):
+        return {p for p, e in zip(self.image_paths, self.loaded_images) if e.get("flagged")}
+
+    def _analysis_head(self):
+        n = len(self.loaded_images)
+        n_flag = n_judged = n_now = 0
+        for entry in self.loaded_images:
+            n_now += bool(entry.get("flagged"))
+            found = entry.get("quality_findings")
+            if found is None:
+                continue
+            n_judged += 1
+            n_flag += any(flag for _c, _t, flag in found)
+        if n_judged == 0 and n:
+            return self.tr("Nothing judged yet. Clear Flags removed the findings; "
+                           "Judge Again brings them back.")
+        head = self.tr("The analysis flagged {0} of {1} frames.").format(n_flag, n)
+        if n_now != n_flag:
+            head += " " + self.tr("{0} are flagged now.").format(n_now)
+        if n_judged < n:
+            head += " " + self.tr(
+                "{0} not judged: under 5 frames of their target, filter and exposure, "
+                "or not measured.").format(n - n_judged)
+        return head
+
+    def _mark_summary_flags(self):
+        """Keep the summary's flag marks in step with Blink's flags."""
+        w = self._analysis_window
+        if w is None:
+            return
+        try:
+            w.mark_flags(self._flagged_paths())
+            w.head.setText(self._analysis_head())
+        except RuntimeError:
+            pass                        # the window is being torn down
+
+    def _toggle_flag_by_path(self, path):
+        try:
+            i = self.image_paths.index(path)
+        except ValueError:
+            return
+        item = self.get_tree_item_for_index(i)
+        if item is not None:
+            self._toggle_flag_on_item(item)     # syncs the metrics and the summary
+
+    def _show_frame_by_path(self, path):
+        try:
+            i = self.image_paths.index(path)
+        except ValueError:
+            return
+        item = self.get_tree_item_for_index(i)
+        if item is not None:
+            self.fileTree.setCurrentItem(item)
+            self.fileTree.scrollToItem(item)
 
     def _ensure_metrics_window(self):
         """The metrics window's panel, set up for the current Frames mode.
@@ -5990,6 +6504,7 @@ class BlinkTab(QWidget):
         panel.flags = [e['flagged'] for e in self.loaded_images]
         panel._refresh_scatter_colors()
         self.metrics_window._update_status()
+        self._mark_summary_flags()
 
     def _tree_heading_texts(self, hdr) -> list:
         """The headings a frame's row sits under: Object, Filter and, unless
@@ -6592,7 +7107,9 @@ class BlinkTab(QWidget):
         bkg = sep.Background(data)
         global_back = bkg.globalback
 
-        # 5) stretch — rest unchanged
+        # 5) stretch — from a robust black point (see _blink_black_floor),
+        # not from whichever dead pixel is lowest in this frame
+        image = _blink_black_floor(image)
         target_med = 0.25
         if is_color_after_debayer:
             stretched = stretch_color_image(image, target_med, linked=False,

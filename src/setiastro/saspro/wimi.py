@@ -104,7 +104,8 @@ from PyQt6.QtGui import (QPixmap,QImage,    QPainter,    QPen,    QColor,    QTr
 
 # ----- QtCore -----
 from PyQt6.QtCore import (    Qt,    QRectF,    QLineF,    QPointF,    QThread,    pyqtSignal,    QTimer,    QEvent,    pyqtSlot,  
-   QSettings,    QSignalBlocker,    QDateTime, QEventLoop, QStandardPaths, QCoreApplication
+   QSettings,    QSignalBlocker,    QDateTime, QEventLoop, QStandardPaths, QCoreApplication,
+   QT_TRANSLATE_NOOP
 )
 
 
@@ -4832,6 +4833,27 @@ class WIMIDialog(QDialog):
         # Put it on its own row spanning all 4 columns
         minor_layout.addWidget(self.minor_count_button, 6, 0, 1, 4)
 
+        # --- Observation time: what a search uses, where it came from, Change… ---
+        obs_time_title = QLabel(self.tr("Observation time:"))
+        self.minor_obs_time_label = QLabel()
+        self.minor_obs_time_label.setWordWrap(True)
+        self.minor_obs_time_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.minor_obs_time_btn = QPushButton(self.tr("Change…"))
+        obs_tip = self.tr(
+            "The UTC time minor bodies are computed for. It is read from the image's "
+            "header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus "
+            "half the exposure. Change… sets it by hand until another image is loaded; "
+            "use it when the header's date is wrong or missing.")
+        for w_ in (obs_time_title, self.minor_obs_time_label, self.minor_obs_time_btn):
+            w_.setToolTip(obs_tip)
+        self.minor_obs_time_btn.clicked.connect(self._change_observation_time)
+        minor_layout.addWidget(obs_time_title,            7, 0)
+        minor_layout.addWidget(self.minor_obs_time_label, 7, 1, 1, 2)
+        minor_layout.addWidget(self.minor_obs_time_btn,   7, 3)
+        self._obs_time_manual = False
+        self._refresh_obs_time_label()
+
         # --- Time offset (hours) for ephemerides ---
         time_offset_label = QLabel(self.tr("Time offset (hours):"))
         self.minor_time_offset_spin = QDoubleSpinBox()
@@ -4848,10 +4870,10 @@ class WIMIDialog(QDialog):
         time_offset_label.setToolTip(tip)
         self.minor_time_offset_spin.setToolTip(tip)
 
-        minor_layout.addWidget(time_offset_label,          7, 0)
-        minor_layout.addWidget(self.minor_time_offset_spin, 7, 1)
+        minor_layout.addWidget(time_offset_label,          8, 0)
+        minor_layout.addWidget(self.minor_time_offset_spin, 8, 1)
         # (optional) span the spin box wider:
-        # minor_layout.addWidget(self.minor_time_offset_spin, 7, 1, 1, 3)
+        # minor_layout.addWidget(self.minor_time_offset_spin, 8, 1, 1, 3)
         self.advanced_search_panel.addWidget(self.minor_group)
 
 
@@ -8816,6 +8838,8 @@ class WIMIDialog(QDialog):
         # reusing the previous image's timestamp.
         self._loaded_meta = meta
         self.observation_datetime = None
+        self._obs_time_manual = False
+        QTimer.singleShot(0, self._refresh_obs_time_label)   # once the load is done
 
         # prefer an explicit WCS header saved by a solver
         if "wcs_header" in meta and meta["wcs_header"]:
@@ -9122,6 +9146,8 @@ class WIMIDialog(QDialog):
         # A fresh file: forget any cached observation time and view metadata
         # so the time is re-read from THIS file's header, not the last one.
         self.observation_datetime = None
+        self._obs_time_manual = False
+        QTimer.singleShot(0, self._refresh_obs_time_label)   # once the load is done
         self._loaded_meta = None
         self.bit_depth = bit_depth
         self.is_mono = is_mono
@@ -9949,6 +9975,13 @@ class WIMIDialog(QDialog):
         keywords here, evaluate at mid-exposure, and never run DATE-OBS
         through a timezone conversion.
 
+        A stack (a master light, or one from another stacker) is best read
+        from DATE-AVG, the middle of the whole stack, or failing that the
+        middle of DATE-OBS .. DATE-END: a stack's DATE-OBS is its FIRST frame,
+        and its EXPTIME may be the total, so DATE-OBS + EXPTIME/2 can land
+        hours off. Those two are midpoints already, so no EXPTIME shift.
+        self._obs_time_source_key names what was used, for the time row.
+
         Returns a naive UTC datetime, or None (the caller then prompts).
         """
         _kw = self._build_metadata_kw()
@@ -9960,34 +9993,52 @@ class WIMIDialog(QDialog):
         except Exception:
             exptime = 0.0
 
-        # DATE-OBS (UTC) [+ TIME-OBS], then MJD-OBS, WCS dateobs, JD
+        def _parse_utc(s):
+            for fmt in ("isot", None):
+                try:
+                    return (Time(s, format=fmt, scale="utc") if fmt
+                            else Time(s, scale="utc"))
+                except Exception:
+                    pass
+            return None
+
+        # DATE-AVG, DATE-OBS..DATE-END, DATE-OBS (UTC) [+ TIME-OBS], then
+        # MJD-OBS, WCS dateobs, JD
         t = None
         source = None
+        key = None
+        midpoint = False          # t is already the middle: no EXPTIME shift
+        da = _kw("DATE-AVG", "DATE_AVG")
+        if da is not None and "T" in str(da):
+            t = _parse_utc(str(da).strip())
+            if t is not None:
+                source, key, midpoint = "DATE-AVG (UTC)", "DATE-AVG", True
         d = _kw("DATE-OBS", "DATE_OBS")
-        if d is not None:
+        if t is None and d is not None:
             s = str(d).strip()
             if "T" not in s:
                 tv = _kw("TIME-OBS", "TIME_OBS")
                 if tv:
                     s = f"{s}T{str(tv).strip()}"
-            for fmt in ("isot", None):
-                try:
-                    t = (Time(s, format=fmt, scale="utc") if fmt
-                         else Time(s, scale="utc"))
-                    break
-                except Exception:
-                    t = None
+            t = _parse_utc(s)
             if t is not None:
-                dloc = _kw("DATE-LOC", "DATE_LOC", "LOCALTIM")
-                confirmed = bool(dloc) and str(dloc).strip() != s
-                source = ("DATE-OBS (UTC — DATE-LOC present separately)"
-                          if confirmed else "DATE-OBS (UTC)")
+                de = _kw("DATE-END", "DATE_END")
+                t_end = _parse_utc(str(de).strip()) if de is not None and "T" in str(de) else None
+                if t_end is not None and t_end > t:
+                    t = t + (t_end - t) / 2
+                    source, key, midpoint = "DATE-OBS .. DATE-END (UTC)", "DATE-END", True
+                else:
+                    dloc = _kw("DATE-LOC", "DATE_LOC", "LOCALTIM")
+                    confirmed = bool(dloc) and str(dloc).strip() != s
+                    source = ("DATE-OBS (UTC — DATE-LOC present separately)"
+                              if confirmed else "DATE-OBS (UTC)")
+                    key = "DATE-OBS"
         if t is None:
             mjd = _kw("MJD-OBS", "MJD_OBS")
             if mjd is not None:
                 try:
                     t = Time(float(mjd), format="mjd", scale="utc")
-                    source = "MJD-OBS (UTC)"
+                    source, key = "MJD-OBS (UTC)", "MJD-OBS"
                 except Exception:
                     t = None
         if t is None and w is not None:
@@ -9997,7 +10048,7 @@ class WIMIDialog(QDialog):
                     t = Time(str(do),
                              format=("isot" if "T" in str(do) else "iso"),
                              scale="utc")
-                    source = "WCS DATE-OBS (UTC)"
+                    source, key = "WCS DATE-OBS (UTC)", "DATE-OBS"
             except Exception:
                 t = None
         if t is None:
@@ -10005,23 +10056,31 @@ class WIMIDialog(QDialog):
             if jd is not None:
                 try:
                     t = Time(float(jd), format="jd", scale="utc")
-                    source = "JD (UTC)"
+                    source, key = "JD (UTC)", "JD"
                 except Exception:
                     t = None
         if t is None:
             self._obs_time_source = None
+            self._obs_time_source_key = None
             return None
 
         dt = t.to_datetime()                 # naive, UTC
-        if exptime > 0:
+        if exptime > 0 and not midpoint:
             dt = dt + timedelta(seconds=exptime / 2.0)
         self._obs_time_source = source
-        print(f"[WIMI] Observation time from {source}: {dt.isoformat()} "
-              f"(mid-exposure, exptime={exptime:g}s)")
+        self._obs_time_source_key = key
+        if midpoint:
+            print(f"[WIMI] Observation time from {source}: {dt.isoformat()} (middle of the stack)")
+        else:
+            print(f"[WIMI] Observation time from {source}: {dt.isoformat()} "
+                  f"(mid-exposure, exptime={exptime:g}s)")
         return dt
 
 
-    def _prompt_for_observation_datetime(self):
+    def _prompt_for_observation_datetime(self, initial_utc=None, intro: str | None = None):
+        """Ask for the observation time; naive UTC, or None if cancelled.
+        initial_utc: a naive UTC datetime to start from (timezone UTC);
+        intro: the text at the top, for the Change… button."""
         from PyQt6.QtWidgets import QDialog, QFormLayout, QDialogButtonBox, QComboBox
         from PyQt6.QtCore import QDateTime
         import pytz
@@ -10030,7 +10089,7 @@ class WIMIDialog(QDialog):
         dialog.setWindowTitle(self.tr("Observation Date & Time"))
 
         layout = QFormLayout(dialog)
-        lbl = QLabel(self.tr(
+        lbl = QLabel(intro or self.tr(
             "This image's metadata has no observation date/time "
             "(no DATE-OBS / MJD-OBS / JD).\n"
             "Enter the midpoint of the exposure. Astro capture software "
@@ -10043,7 +10102,11 @@ class WIMIDialog(QDialog):
         dt_edit = QDateTimeEdit(dialog)
         dt_edit.setCalendarPopup(True)
         dt_edit.setDisplayFormat("yyyy-MM-dd HH:mm:ss")
-        dt_edit.setDateTime(QDateTime.currentDateTime())  # local time as default
+        if initial_utc is not None:
+            # shown as-is with the timezone on UTC
+            dt_edit.setDateTime(QDateTime(initial_utc.replace(microsecond=0)))
+        else:
+            dt_edit.setDateTime(QDateTime.currentDateTime())  # local time as default
         layout.addRow(self.tr("Date & Time:"), dt_edit)
 
         tz_combo = QComboBox(dialog)
@@ -10120,10 +10183,73 @@ class WIMIDialog(QDialog):
 
         # Try header
         dt = self._get_observation_datetime_from_header()
+        manual = False
         if dt is None:
             dt = self._prompt_for_observation_datetime()
+            manual = dt is not None
         self.observation_datetime = dt
+        self._obs_time_manual = manual
+        self._refresh_obs_time_label()
         return dt
+
+    # ---- the "Observation time" row under Search Minor Bodies ----------
+    _OBS_SOURCE_TEXT = {
+        "DATE-AVG": QT_TRANSLATE_NOOP("WIMIDialog", "from DATE-AVG, the middle of the stack"),
+        "DATE-END": QT_TRANSLATE_NOOP("WIMIDialog", "middle of DATE-OBS to DATE-END"),
+        "DATE-OBS": QT_TRANSLATE_NOOP("WIMIDialog", "from DATE-OBS, middle of the exposure"),
+        "MJD-OBS": QT_TRANSLATE_NOOP("WIMIDialog", "from MJD-OBS, middle of the exposure"),
+        "JD": QT_TRANSLATE_NOOP("WIMIDialog", "from JD, middle of the exposure"),
+    }
+
+    def _refresh_obs_time_label(self):
+        """Show the time a minor-body search will use and where it came from."""
+        lbl = getattr(self, "minor_obs_time_label", None)
+        if lbl is None:
+            return
+        try:
+            if getattr(self, "main_image", None) is None:
+                lbl.setText(self.tr("— (no image loaded)"))
+                return
+            dt = getattr(self, "observation_datetime", None)
+            if dt is not None and getattr(self, "_obs_time_manual", False):
+                lbl.setText(self.tr("{0} UTC (set by hand)").format(
+                    dt.strftime("%Y-%m-%d %H:%M:%S")))
+                return
+            if dt is None:
+                dt = self._get_observation_datetime_from_header()
+            if dt is None:
+                lbl.setText(self.tr("Not in the image's header: set it with Change…"))
+                return
+            src = self._OBS_SOURCE_TEXT.get(getattr(self, "_obs_time_source_key", None) or "")
+            when = dt.strftime("%Y-%m-%d %H:%M:%S")
+            lbl.setText(self.tr("{0} UTC ({1})").format(
+                when, QCoreApplication.translate("WIMIDialog", src))
+                if src else self.tr("{0} UTC").format(when))
+        except Exception:
+            lbl.setText("—")
+
+    def _change_observation_time(self):
+        """Change…: set the time a minor-body search uses by hand. It holds
+        until another image is loaded."""
+        if getattr(self, "main_image", None) is None:
+            self._hint_load_image()
+            return
+        start = getattr(self, "observation_datetime", None)
+        if start is None:
+            start = self._get_observation_datetime_from_header()
+        dt = self._prompt_for_observation_datetime(
+            initial_utc=start,
+            intro=self.tr(
+                "The time minor bodies are computed for, normally the middle of the "
+                "exposure (for a stack, the middle of the whole stack). Capture "
+                "software writes it in UTC, so leave the timezone on UTC unless you "
+                "are entering local time. It is used until another image is loaded, "
+                "and the Time offset setting is still added to it."))
+        if dt is None:
+            return
+        self.observation_datetime = dt
+        self._obs_time_manual = True
+        self._refresh_obs_time_label()
 
     def perform_minor_body_search(self, mode: str = "circle"):
         """

@@ -28357,3 +28357,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': 'Sposta nella Tabella icone funzioni',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': 'Sposta nella Tabella icone funzioni',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': 'Sposta nella Tabella icone funzioni',
+    },
+    'IconTablePanel': {
+        'Chips': 'Chip',
+    },
+    'WIMIDialog': {
+        'Change…': 'Cambia…',
+        "Not in the image's header: set it with Change…": "Non presente nell'intestazione dell'immagine: impostala con Cambia…",
+        'Observation time:': 'Ora di osservazione:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": "L'ora UTC per cui vengono calcolati i corpi minori. Viene letta dall'intestazione dell'immagine: DATE-AVG (il centro di uno stack) se presente, altrimenti DATE-OBS più metà dell'esposizione. Cambia… la imposta a mano finché non viene caricata un'altra immagine; usalo quando la data nell'intestazione è errata o mancante.",
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': "L'ora per cui vengono calcolati i corpi minori, di norma il centro dell'esposizione (per uno stack, il centro dell'intero stack). I software di acquisizione la scrivono in UTC, quindi lascia il fuso orario su UTC a meno che tu non stia inserendo l'ora locale. Viene usata finché non viene caricata un'altra immagine, e l'impostazione Offset orario viene comunque aggiunta.",
+        'from DATE-AVG, the middle of the stack': 'da DATE-AVG, il centro dello stack',
+        'from DATE-OBS, middle of the exposure': "da DATE-OBS, centro dell'esposizione",
+        'from JD, middle of the exposure': "da JD, centro dell'esposizione",
+        'from MJD-OBS, middle of the exposure': "da MJD-OBS, centro dell'esposizione",
+        'middle of DATE-OBS to DATE-END': 'punto medio tra DATE-OBS e DATE-END',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (impostata a mano)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (nessuna immagine caricata)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'Apri pacchetto',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'Il pacchetto funzioni “{0}” non è stato trovato. Potrebbe essere stato rinominato o eliminato nella finestra Pacchetti Funzioni.',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'Il pacchetto viste “{0}” non è stato trovato. Potrebbe essere stato eliminato nella finestra Visualizza Pacchetti.',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": "{0}\n• Clic: apre questo pacchetto funzioni\n• Trascina su un'immagine: esegue il pacchetto su quell'immagine\n• Trascina sull'area di lavoro vuota: vi colloca il chip del pacchetto\n• Rilascia uno strumento o una scorciatoia su di esso: lo aggiunge al pacchetto\n• Clic destro: rinomina, sposta o rimuovi",
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": "{0}\n• Clic: apre questo pacchetto viste\n• Rilascia uno strumento o una scorciatoia su di esso: lo esegue su ogni immagine del pacchetto\n• Rilascia un'immagine o dei file su di esso: li aggiunge al pacchetto\n• Trascina sull'area di lavoro vuota: vi colloca il chip del pacchetto\n• Clic destro: rinomina, sposta o rimuovi",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

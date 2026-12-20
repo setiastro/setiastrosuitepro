@@ -6,6 +6,7 @@ This mixin contains all theme-related functionality: palette definitions,
 theme application, and system theme detection.
 """
 from __future__ import annotations
+import os
 import sys
 from typing import TYPE_CHECKING
 
@@ -449,12 +450,14 @@ class ThemeMixin:
             app.setPalette(self._dark_palette())
             app.setStyleSheet(
                 "QToolTip { color: #ffffff; background-color: #2a2a2a; border: 1px solid #5a5a5a; }"
+                + self._scrollbar_sheet("dark")
             )
         elif mode == "gray":
             app.setPalette(self._gray_palette())
             app.setStyleSheet(
                 "QToolTip { color: #f0f0f0; background-color: #3a3a3a; border: 1px solid #5a5a5a; }"
-            )            
+                + self._scrollbar_sheet("gray")
+            )
         elif mode == "light":
             app.setPalette(self._light_palette())
             app.setStyleSheet(
@@ -654,6 +657,51 @@ class ThemeMixin:
                 act._base_icon = act.icon()
 
             act.setIcon(self._tint_icon(act._base_icon, glyph))
+
+    @staticmethod
+    def _scrollbar_sheet(mode: str) -> str:
+        """Scroll bars for the Dark and Gray themes: a handle clearly lighter
+        than its groove. Fusion draws them from the palette, which left the
+        Dark handle 8 grey levels above its groove (36 vs 28: next to
+        invisible) and the Gray handle DARKER than its groove (69 vs 99), so
+        the empty part read as the handle. Widgets with their own scroll bar
+        style (System Log, start panel) keep it."""
+        if mode == "dark":
+            groove, handle, hover, press, step, step_hover = (
+                "#1e1e1e", "#5a5a5a", "#727272", "#8a8a8a", "#262626", "#363636")
+        else:   # gray
+            groove, handle, hover, press, step, step_hover = (
+                "#2e2e2e", "#7a7a7a", "#8f8f8f", "#a4a4a4", "#3c3c3c", "#4c4c4c")
+        # Arrow glyphs: a styled scroll bar draws none of its own (and Fusion's,
+        # mixed in, come out as broken boxes), so they are small SVGs in images/.
+        arrows = ""
+        try:
+            from setiastro.saspro.resources import _resource_path
+            urls = {}
+            for d in ("up", "down", "left", "right"):
+                p = _resource_path(f"scrollbar_{d}.svg")
+                if not os.path.isfile(p):
+                    raise FileNotFoundError(p)
+                urls[d] = p.replace("\\", "/")
+            arrows = "".join(
+                f'QScrollBar::{d}-arrow {{ image: url("{urls[d]}"); width: 10px; height: 10px; }}\n'
+                for d in ("up", "down", "left", "right"))
+        except Exception:
+            pass
+        return arrows + f"""
+QScrollBar:vertical {{ background: {groove}; width: 14px; margin: 14px 0 14px 0; border: none; }}
+QScrollBar:horizontal {{ background: {groove}; height: 14px; margin: 0 14px 0 14px; border: none; }}
+QScrollBar::handle:vertical {{ background: {handle}; min-height: 24px; border-radius: 4px; margin: 1px 2px; }}
+QScrollBar::handle:horizontal {{ background: {handle}; min-width: 24px; border-radius: 4px; margin: 2px 1px; }}
+QScrollBar::handle:hover {{ background: {hover}; }}
+QScrollBar::handle:pressed {{ background: {press}; }}
+QScrollBar::add-line:vertical {{ background: {step}; height: 14px; subcontrol-position: bottom; subcontrol-origin: margin; border: none; }}
+QScrollBar::sub-line:vertical {{ background: {step}; height: 14px; subcontrol-position: top; subcontrol-origin: margin; border: none; }}
+QScrollBar::add-line:horizontal {{ background: {step}; width: 14px; subcontrol-position: right; subcontrol-origin: margin; border: none; }}
+QScrollBar::sub-line:horizontal {{ background: {step}; width: 14px; subcontrol-position: left; subcontrol-origin: margin; border: none; }}
+QScrollBar::add-line:hover, QScrollBar::sub-line:hover {{ background: {step_hover}; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
+"""
 
     def _dark_palette(self) -> QPalette:
         """Create a dark theme palette."""

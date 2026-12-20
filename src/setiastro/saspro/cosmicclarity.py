@@ -2449,6 +2449,7 @@ class CosmicClarityDialogPro(QDialog):
             e.ignore()
             QTimer.singleShot(0, self.reject)
             return
+        self._cc_shown = True      # the user has had it on screen: its place is worth remembering
         return super().showEvent(e)
 
     # Never exec if guard is active
@@ -3270,6 +3271,26 @@ class CosmicClarityDialogPro(QDialog):
         else:
             self.resize(860, 560)
 
+    def _save_cc_geometry(self):
+        """Remember where the window is, how large, and on which monitor. Only a window the user has had on screen
+        counts: a headless run's hidden dialog (a preset drop, a bundle, a script) or one that closed itself before
+        it was built would put a place nobody chose over the user's."""
+        if getattr(self, "_headless", False) or not getattr(self, "_cc_shown", False):
+            return
+        try:
+            s = QSettings()
+            s.setValue("cc/dialog_geometry", self.saveGeometry())
+            s.sync()
+        except Exception:
+            pass
+
+    def done(self, r):
+        # Every way out ends here: accept() when a run has finished, Close / Esc, the title bar's X. accept() used
+        # to skip the save, so a window moved to another monitor and then run came back where it had last been
+        # closed by hand.
+        self._save_cc_geometry()
+        super().done(r)
+
     def closeEvent(self, e):
         thr = getattr(self, "_engine_thread", None)
         if _cc_thread_running(thr):
@@ -3277,11 +3298,7 @@ class CosmicClarityDialogPro(QDialog):
             self._cancel_all_engine()
             e.ignore()
             return
-        try:
-            QSettings().setValue("cc/dialog_geometry", self.saveGeometry())
-            QSettings().sync()
-        except Exception:
-            pass
+        self._save_cc_geometry()
         try:
             self._release_memory()
         except Exception:
@@ -3341,7 +3358,7 @@ class CosmicClarityDialogPro(QDialog):
             self._closing_after_cancel = True
             self._cancel_all_engine()
             return
-        QSettings().setValue("cc/dialog_geometry", self.saveGeometry())
+        self._save_cc_geometry()
         try:
             self._release_memory()
         except Exception:
@@ -3498,6 +3515,42 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         # Factory state, before saved settings load (folders are not widgets).
         self._factory = snapshot_controls(self, exclude=(self.ai_picker.cmb,))
         self._load_satellite_settings()
+        # Back where it was last used: place, size and monitor.
+        self._sat_shown = False
+        self._restore_sat_geometry()
+
+    _GEOMETRY_KEY = "cc/satellite_dialog_geometry"
+
+    def _restore_sat_geometry(self):
+        try:
+            g = QSettings().value(self._GEOMETRY_KEY)
+            if g:
+                self.restoreGeometry(g)
+        except Exception:
+            pass
+
+    def _save_sat_geometry(self):
+        if not getattr(self, "_sat_shown", False):
+            return      # never on screen (it closed itself at start): no place the user chose
+        try:
+            s = QSettings()
+            s.setValue(self._GEOMETRY_KEY, self.saveGeometry())
+            s.sync()
+        except Exception:
+            pass
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not getattr(self, "_sat_shown", False):
+            self._sat_shown = True
+            # Once more now that the window exists (as the main Cosmic Clarity window does): a place restored
+            # before the first show can land on the wrong monitor when the monitors differ in scaling.
+            QTimer.singleShot(0, self._restore_sat_geometry)
+
+    def done(self, r):
+        # Esc and the title bar's X both end here.
+        self._save_sat_geometry()
+        super().done(r)
 
     def _reset_to_factory(self):
         # Settings are saved on close, as for any change.
@@ -3542,10 +3595,10 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         left.addLayout(row_io)
 
         # AI4 or AI5: the one choice of every Cosmic Clarity tool (cc/ai_version). The label reuses
-        # the main window's text. NOT SHOWN for now (Frank, 2026-12-19): the Cosmic Clarity 5
-        # satellite model is not released (ai5_satellite.RELEASED), so the row appears only where
-        # that model is on this computer, and without it this window is AI4's whatever the other
-        # Cosmic Clarity tools are set to.
+        # the main window's text. The row appears only where the Cosmic Clarity 5 satellite model
+        # is on this computer (a licence and the model: released 2026-12-20 in model set 5.4.0,
+        # ai5_satellite.RELEASED); without it this window is AI4's whatever the other Cosmic
+        # Clarity tools are set to.
         from setiastro.saspro.ai5_license_dialog import AiModelPicker
         self.lbl_ai = QLabel(QCoreApplication.translate("CosmicClarityDialogPro", "AI Model:"))
         left.addWidget(self.lbl_ai)
@@ -3731,7 +3784,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
 
     def _sat_ai5(self) -> bool:
         """AI5 is the choice in this window (whether its satellite model is here: _sat_engine).
-        Never while the choice is not offered (the model is not released)."""
+        Never while the choice is not offered (the model is not on this computer)."""
         return bool(getattr(self, "_sat_ai_offered", False) and self.ai_picker.is_ai5())
 
     def _apply_sat_ai(self, *_):
@@ -4301,6 +4354,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
             e.ignore()
             return
         self._save_satellite_settings()
+        self._save_sat_geometry()
         super().closeEvent(e)
 
     # ---------- Utils ----------

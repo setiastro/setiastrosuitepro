@@ -27782,3 +27782,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': 'نقل إلى جدول أيقونات الوظائف',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': 'نقل إلى جدول أيقونات الوظائف',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': 'نقل إلى جدول أيقونات الوظائف',
+    },
+    'IconTablePanel': {
+        'Chips': 'الشرائح',
+    },
+    'WIMIDialog': {
+        'Change…': 'تغيير…',
+        "Not in the image's header: set it with Change…": 'غير موجود في ترويسة الصورة: اضبطه باستخدام تغيير…',
+        'Observation time:': 'وقت الرصد:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": 'وقت UTC الذي تُحسب له مواقع الأجرام الصغيرة. يُقرأ من ترويسة الصورة: DATE-AVG (منتصف التكديس) إن وُجد، وإلا DATE-OBS مضافًا إليه نصف مدة التعريض. يضبطه تغيير… يدويًا حتى تحميل صورة أخرى؛ استخدمه عندما يكون تاريخ الترويسة خاطئًا أو مفقودًا.',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': 'الوقت الذي تُحسب له مواقع الأجرام الصغيرة، وهو عادةً منتصف التعريض (وفي التكديس، منتصف التكديس كله). تكتبه برامج الالتقاط بتوقيت UTC، لذا اترك المنطقة الزمنية على UTC إلا إذا كنت تُدخل التوقيت المحلي. يُستخدم حتى تحميل صورة أخرى، ويظل إعداد إزاحة الوقت يُضاف إليه.',
+        'from DATE-AVG, the middle of the stack': 'من DATE-AVG، منتصف التكديس',
+        'from DATE-OBS, middle of the exposure': 'من DATE-OBS، منتصف التعريض',
+        'from JD, middle of the exposure': 'من JD، منتصف التعريض',
+        'from MJD-OBS, middle of the exposure': 'من MJD-OBS، منتصف التعريض',
+        'middle of DATE-OBS to DATE-END': 'منتصف ما بين DATE-OBS و DATE-END',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (مضبوط يدويًا)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (لم تُحمَّل صورة)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'فتح الحزمة',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'لم يُعثر على حزمة الوظائف “{0}”. ربما أُعيدت تسميتها أو حُذفت في نافذة حزم الوظائف.',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'لم يُعثر على حزمة العرض “{0}”. ربما حُذفت في نافذة حزم العرض.',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• نقر: فتح حزمة الوظائف هذه\n• السحب إلى صورة: تشغيل الحزمة على تلك الصورة\n• السحب إلى مساحة العمل الفارغة: وضع شريحة الحزمة هناك\n• أفلت أداة أو اختصارًا عليها: إضافته إلى الحزمة\n• نقر أيمن: إعادة التسمية أو النقل أو الإزالة',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• نقر: فتح حزمة العرض هذه\n• أفلت أداة أو اختصارًا عليها: تشغيله على كل صورة في الحزمة\n• أفلت صورة أو ملفات عليها: إضافتها إلى الحزمة\n• السحب إلى مساحة العمل الفارغة: وضع شريحة الحزمة هناك\n• نقر أيمن: إعادة التسمية أو النقل أو الإزالة',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

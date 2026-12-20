@@ -17,6 +17,10 @@ Adding items:
     every registered command; picking one appends it to that category.
   - Dragging a toolbar button (which emits MIME_CMD or MIME_ACTION) onto
     a category also adds it there.
+  - Desktop shortcuts and function / view bundle chips come in whole, by a
+    drag or by their "Move to Icon Table" menu item (to a "Chips"
+    category): name, preset, and for a bundle the bundle itself. A bundle
+    item opens its bundle on a click and takes the same drops as its chip.
 
 Reordering / moving:
   - Drag an item within its category to reorder.
@@ -67,12 +71,6 @@ except Exception:
 # --- QSettings namespace --------------------------------------------------
 _QS_KEY = "icon_table/v1"
 _DEFAULT_ICON_PX = 32
-
-
-# --- pack/unpack for MIME_CMD (mirrors _pack_cmd_payload in shortcuts.py) --
-def _pack_cmd_payload(command_id: str, preset: dict | None = None) -> bytes:
-    payload = {"command_id": command_id, "preset": preset or {}}
-    return json.dumps(payload).encode("utf-8")
 
 
 # =========================================================================
@@ -191,12 +189,16 @@ class _TableIcon(QToolButton):
 
     def __init__(self, panel: "IconTablePanel", command_id: str,
                  preset: dict | None, label: str,
-                 icon: QIcon, parent: QWidget):
+                 icon: QIcon, parent: QWidget, bundle: dict | None = None):
         super().__init__(parent)
         self._panel = panel
         self.command_id = command_id
         self._preset: dict | None = dict(preset) if preset else None
         self._label = label
+        # A function or view bundle this item stands for, like its chip on the
+        # workspace: {"kind": "function_bundle", "name": ...} or
+        # {"kind": "view_bundle", "uuid": ...}. None for a tool or script.
+        self._bundle: dict | None = dict(bundle) if bundle else None
         self.setIcon(icon)
         self.setIconSize(QSize(_DEFAULT_ICON_PX, _DEFAULT_ICON_PX))
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -205,16 +207,44 @@ class _TableIcon(QToolButton):
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._context_menu)
+        # A bundle takes the same drops as its chip
+        self.setAcceptDrops(self._bundle is not None)
         # Full label goes in the tooltip; visible text is elided to fit.
-        self.setToolTip(
-            self.tr("{0}\n"
+        self.setToolTip(self._tooltip())
+        self._apply_label_text()
+        self._press_pos: QPoint | None = None
+
+    def kind(self) -> str:
+        """'function_bundle', 'view_bundle', or 'command' (a tool or script)."""
+        return (self._bundle or {}).get("kind") or "command"
+
+    def bundle(self) -> dict | None:
+        return dict(self._bundle) if self._bundle else None
+
+    def _tooltip(self) -> str:
+        kind = self.kind()
+        if kind == "function_bundle":
+            return self.tr(
+                "{0}\n"
+                "• Click: open this function bundle\n"
+                "• Drag onto an image: run the bundle on that image\n"
+                "• Drag onto the empty workspace: put the bundle's chip there\n"
+                "• Drop a tool or shortcut on it: add it to the bundle\n"
+                "• Right-click: rename, move or remove").format(self._label)
+        if kind == "view_bundle":
+            return self.tr(
+                "{0}\n"
+                "• Click: open this view bundle\n"
+                "• Drop a tool or shortcut on it: run it on every image in the bundle\n"
+                "• Drop an image or files on it: add them to the bundle\n"
+                "• Drag onto the empty workspace: put the bundle's chip there\n"
+                "• Right-click: rename, move or remove").format(self._label)
+        return self.tr(
+            "{0}\n"
             "• Click: open the tool, with its preset if it has one\n"
             "• Drag onto an image: apply it straight away, without opening the tool\n"
             "• Drag onto the empty workspace: make a desktop shortcut\n"
-            "• Right-click: rename, edit the preset, move or remove").format(label)
-        )
-        self._apply_label_text()
-        self._press_pos: QPoint | None = None
+            "• Right-click: rename, edit the preset, move or remove").format(self._label)
 
     def _apply_label_text(self):
         """Set the button's visible text, elided so it fits the cell width.
@@ -257,13 +287,12 @@ class _TableIcon(QToolButton):
         self._label = label
         self._apply_label_text()
         # Keep the full name available in the tooltip
-        self.setToolTip(
-            self.tr("{0}\n"
-            "• Click: open the tool, with its preset if it has one\n"
-            "• Drag onto an image: apply it straight away, without opening the tool\n"
-            "• Drag onto the empty workspace: make a desktop shortcut\n"
-            "• Right-click: rename, edit the preset, move or remove").format(label)
-        )
+        self.setToolTip(self._tooltip())
+        self._panel.save()
+
+    def set_bundle(self, bundle: dict | None):
+        self._bundle = dict(bundle) if bundle else None
+        self.setToolTip(self._tooltip())
         self._panel.save()
 
     # ---- interactions -------------------------------------------------
@@ -306,13 +335,37 @@ class _TableIcon(QToolButton):
         super().mouseReleaseEvent(ev)
 
     # ---- drag ---------------------------------------------------------
+    def drag_payload(self) -> dict:
+        """What a drag carries, the same as the chip's: a function bundle
+        brings its current steps, so an image it lands on runs them."""
+        kind = self.kind()
+        if kind == "function_bundle":
+            name = self._bundle.get("name", "")
+            steps = []
+            try:
+                from setiastro.saspro.function_bundle import (
+                    function_bundle_panel, function_bundle_index)
+                fpanel = function_bundle_panel(self._panel.main_window)
+                steps = fpanel.steps_for_index(function_bundle_index(fpanel, name))
+            except Exception:
+                pass
+            return {"command_id": "function_bundle", "steps": steps,
+                    "inherit_target": True, "bundle_name": name, "name": self._label}
+        if kind == "view_bundle":
+            return {"command_id": "bundle", "steps": [],
+                    "bundle_uuid": self._bundle.get("uuid", ""), "name": self._label}
+        payload = {"command_id": self.command_id, "preset": self._preset or {}}
+        if self._label:
+            payload["name"] = self._label
+        return payload
+
     def _start_drag(self):
         md = QMimeData()
-        # Full command payload — ShortcutCanvas + view drop handlers speak this
-        md.setData(MIME_CMD, _pack_cmd_payload(self.command_id, self._preset))
-        # Also action-id so plain shortcut creation still works if that's all
-        # a target reads
-        md.setData(MIME_ACTION, self.command_id.encode("utf-8"))
+        # Full command payload — ShortcutCanvas + view drop handlers speak this.
+        # No MIME_ACTION: with it the workspace made a bare shortcut and lost
+        # the preset and the name; MIME_CMD alone keeps both (the toolbar reads
+        # MIME_CMD first anyway).
+        md.setData(MIME_CMD, json.dumps(self.drag_payload()).encode("utf-8"))
         # Internal marker so drop-targets INSIDE the table can distinguish
         # a table-originated drag (for reorder/move) from an external drag
         md.setData(_INTRA_TABLE_MIME, self._panel._uid_for(self).encode("utf-8"))
@@ -330,11 +383,15 @@ class _TableIcon(QToolButton):
     # ---- context menu -------------------------------------------------
     def _context_menu(self, pos: QPoint):
         m = QMenu(self)
-        m.addAction(self.tr("Run"), self._run)
-        m.addSeparator()
-        m.addAction(self.tr("Edit Preset…"), self._edit_preset)
-        if self._preset:
-            m.addAction(self.tr("Clear Preset"), lambda: self.set_preset(None))
+        if self._bundle is not None:
+            m.addAction(self.tr("Open Bundle"), self._run)
+            m.addSeparator()
+        else:
+            m.addAction(self.tr("Run"), self._run)
+            m.addSeparator()
+            m.addAction(self.tr("Edit Preset…"), self._edit_preset)
+            if self._preset:
+                m.addAction(self.tr("Clear Preset"), lambda: self.set_preset(None))
         m.addAction(self.tr("Rename…"), self._rename)
         m.addSeparator()
         m.addAction(self.tr("Copy to Canvas"), self._copy_to_canvas)
@@ -351,6 +408,9 @@ class _TableIcon(QToolButton):
 
     # ---- actions ------------------------------------------------------
     def _run(self):
+        if self._bundle is not None:
+            self._open_bundle()
+            return
         mgr = self._panel.manager
         if mgr is None:
             return
@@ -389,7 +449,118 @@ class _TableIcon(QToolButton):
         if ok and new_name.strip():
             self.set_label(new_name.strip())
 
+    # ---- bundles ------------------------------------------------------
+    def _bundle_window(self):
+        """The bundle's window (made hidden if needed) and whether the
+        bundle is still there: (window, index or uuid) or (window, None)."""
+        mw = self._panel.main_window
+        kind = self.kind()
+        if kind == "function_bundle":
+            from setiastro.saspro.function_bundle import (
+                function_bundle_panel, function_bundle_index)
+            win = function_bundle_panel(mw)
+            i = function_bundle_index(win, self._bundle.get("name", ""))
+            return win, (i if i >= 0 else None)
+        from setiastro.saspro.view_bundle import view_bundle_panel
+        win = view_bundle_panel(mw)
+        u = self._bundle.get("uuid", "")
+        return win, (u if win._get_bundle(u) else None)
+
+    def _say_bundle_missing(self):
+        if self.kind() == "function_bundle":
+            msg = self.tr("The function bundle “{0}” was not found. It may have been "
+                          "renamed or deleted in the Function Bundles window.")
+            name = self._bundle.get("name", "")
+        else:
+            msg = self.tr("The view bundle “{0}” was not found. It may have been "
+                          "deleted in the View Bundles window.")
+            name = self._label
+        QMessageBox.information(self, self._label, msg.format(name))
+
+    def _open_bundle(self):
+        """Click: open the bundle's window on this bundle (the chip opens it
+        on a double-click)."""
+        try:
+            win, key = self._bundle_window()
+        except Exception as e:
+            QMessageBox.warning(self, self._label, self.tr("Failed:\n{0}").format(e))
+            return
+        if key is None:
+            self._say_bundle_missing()
+            return
+        if self.kind() == "function_bundle":
+            win.list.setCurrentRow(key)
+        else:
+            win.select_uuid(key)
+        win.showNormal()
+        win.raise_()
+        win.activateWindow()
+
+    def _drop_target(self, md):
+        """(window, key) when a drop with md would go into this bundle, else None."""
+        if self._bundle is None or md.hasFormat(_INTRA_TABLE_MIME):
+            return None          # moving items around the table: the body takes it
+        try:
+            win, key = self._bundle_window()
+        except Exception:
+            return None
+        if key is None:
+            return None
+        if self.kind() == "function_bundle":
+            from setiastro.saspro.function_bundle import function_bundle_accepts
+            ok = function_bundle_accepts(md)
+        else:
+            from setiastro.saspro.view_bundle import view_bundle_accepts
+            ok = view_bundle_accepts(win, md)
+        return (win, key) if ok else None
+
+    def dragEnterEvent(self, ev: QDragEnterEvent):
+        if self._drop_target(ev.mimeData()) is not None:
+            ev.acceptProposedAction()
+        else:
+            ev.ignore()      # passes on to the category body
+
+    def dragMoveEvent(self, ev):
+        if self._drop_target(ev.mimeData()) is not None:
+            ev.acceptProposedAction()
+        else:
+            ev.ignore()
+
+    def dropEvent(self, ev: QDropEvent):
+        md = ev.mimeData()
+        tgt = self._drop_target(md)
+        if tgt is None:
+            ev.ignore()
+            return
+        win, key = tgt
+        if self.kind() == "function_bundle":
+            from setiastro.saspro.function_bundle import drop_on_function_bundle
+            ok = drop_on_function_bundle(win, key, md)
+        else:
+            from setiastro.saspro.view_bundle import drop_on_view_bundle
+            ok = drop_on_view_bundle(win, key, md, self)
+        if ok:
+            ev.acceptProposedAction()
+        else:
+            ev.ignore()
+
     def _copy_to_canvas(self):
+        if self._bundle is not None:
+            # the bundle's own chip, as the Compress button makes it
+            try:
+                mw = self._panel.main_window
+                if self.kind() == "function_bundle":
+                    from setiastro.saspro.function_bundle import place_function_bundle_chip
+                    ok = place_function_bundle_chip(mw, self._bundle.get("name", ""))
+                else:
+                    from setiastro.saspro.view_bundle import place_view_bundle_chip
+                    ok = place_view_bundle_chip(mw, self._bundle.get("uuid", ""))
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Copy to Canvas"), self.tr("Failed:\n{0}").format(e))
+                return
+            if not ok:
+                self._say_bundle_missing()
+            return
         mgr = self._panel.manager
         if mgr is None:
             return
@@ -949,11 +1120,14 @@ class IconTablePanel(QDialog):
         for c in self._categories:
             items = []
             for ic in c._icons:
-                items.append({
+                item = {
                     "command_id": ic.command_id,
                     "label": ic.label(),
                     "preset": ic.preset(),
-                })
+                }
+                if ic.bundle():
+                    item["bundle"] = ic.bundle()
+                items.append(item)
             cats.append({
                 "name": c.name(),
                 "expanded": bool(c.expanded),
@@ -975,29 +1149,92 @@ class IconTablePanel(QDialog):
                 cat = _Category(self, str(cd.get("name", "Untitled")),
                                 expanded=bool(cd.get("expanded", True)))
                 for item in cd.get("items", []):
-                    cid = str(item.get("command_id", "") or "")
-                    if not cid:
-                        continue
-                    label = str(item.get("label", "") or "")
-                    preset = item.get("preset") or None
-                    icon = self._make_icon(cid, preset, label)
-                    if icon is not None:
-                        cat._icons.append(icon)
+                    cat._icons.extend(self._icons_from_item(item))
                 self._categories.append(cat)
         except Exception:
             # If persisted state is corrupt, start clean
             self._categories = []
 
+    def _icons_from_item(self, item: dict) -> list[_TableIcon]:
+        """The icon(s) for one saved item. Items saved before chips were
+        understood hold a chip's whole payload as text in command_id
+        ("{'command_id': 'function_bundle', ...}"): those are read back as
+        the steps or bundle they carried."""
+        cid = item.get("command_id", "")
+        if isinstance(cid, str) and cid.startswith("{"):
+            try:
+                import ast
+                payload = ast.literal_eval(cid)
+            except Exception:
+                payload = None
+            specs = self._specs_from_payload(payload) if isinstance(payload, dict) else []
+        else:
+            cid = str(cid or "")
+            if not cid:
+                return []
+            bundle = item.get("bundle") if isinstance(item.get("bundle"), dict) else None
+            specs = [(cid, item.get("preset") or None,
+                      str(item.get("label", "") or ""), bundle)]
+        icons = []
+        for cid, preset, label, bundle in specs:
+            icon = self._make_icon(cid, preset, label, bundle)
+            if icon is not None:
+                icons.append(icon)
+        return icons
+
+    @staticmethod
+    def _specs_from_payload(payload) -> list[tuple]:
+        """(command_id, preset, label, bundle) for each item a dropped payload
+        makes: a tool or script keeps its preset and name; a named function
+        bundle or a view bundle becomes one bundle item; a History selection
+        (steps, no bundle) becomes one item per step."""
+        p = payload
+        if isinstance(p, dict) and isinstance(p.get("command_id"), dict):
+            p = p["command_id"]          # a chip's {'command_id': {payload}} wrapping
+        if not isinstance(p, dict):
+            return []
+        cid = p.get("command_id") or p.get("cid")
+        if not isinstance(cid, str) or not cid:
+            return []
+        name = str(p.get("name") or "").strip()
+        if cid == "function_bundle":
+            bname = str(p.get("bundle_name") or "").strip()
+            if bname:
+                return [(cid, None, name or bname,
+                         {"kind": "function_bundle", "name": bname})]
+            specs = []
+            for st in p.get("steps") or []:
+                if isinstance(st, dict) and st.get("command_id") != "function_bundle":
+                    specs.extend(IconTablePanel._specs_from_payload(st))
+            return specs
+        if cid == "bundle":
+            u = str(p.get("bundle_uuid") or "").strip()
+            if not u:
+                return []
+            return [(cid, None, name, {"kind": "view_bundle", "uuid": u})]
+        preset = p.get("preset") if isinstance(p.get("preset"), dict) else None
+        return [(cid, preset or None, name, None)]
+
     # -----------------------------------------------------------------
     # Icon construction — asks the ShortcutManager for the QAction/icon
     # -----------------------------------------------------------------
     def _make_icon(self, command_id: str, preset: dict | None,
-                   label: str | None) -> _TableIcon | None:
+                   label: str | None, bundle: dict | None = None) -> _TableIcon | None:
         mgr = self.manager
         if mgr is None:
             return None
         act = mgr.registry.get(command_id)
-        if act is None:
+        if bundle:
+            # a bundle shows the Function / View Bundles icon and its own name
+            try:
+                from setiastro.saspro.resources import functionbundles_path, viewbundles_path
+                ico = QIcon(functionbundles_path if bundle.get("kind") == "function_bundle"
+                            else viewbundles_path)
+            except Exception:
+                ico = QIcon()
+            lbl = (label or bundle.get("name")
+                   or self._view_bundle_name(bundle.get("uuid")) or command_id).strip() or command_id
+        elif act is None:
             # Registration might come later; still create a stub so the user's
             # layout isn't silently dropped. Uses a blank icon + command_id
             # as label.
@@ -1009,7 +1246,8 @@ class IconTablePanel(QDialog):
             except Exception:
                 ico = act.icon() if act is not None else QIcon()
             lbl = (label or (act.text() or command_id)).strip() or command_id
-        icon_w = _TableIcon(self, command_id, preset, lbl, ico, self._scroll_inner)
+        icon_w = _TableIcon(self, command_id, preset, lbl, ico, self._scroll_inner,
+                            bundle=bundle)
         # register a uid so intra-table drags can identify this widget
         self._next_uid += 1
         uid = f"it_{self._next_uid}"
@@ -1161,14 +1399,7 @@ class IconTablePanel(QDialog):
                 cat = _Category(self, str(cd.get("name", "Untitled")),
                                 expanded=bool(cd.get("expanded", True)))
                 for item in cd.get("items", []):
-                    cid = str(item.get("command_id", "") or "")
-                    if not cid:
-                        continue
-                    label = str(item.get("label", "") or "")
-                    preset = item.get("preset") or None
-                    icon = self._make_icon(cid, preset, label)
-                    if icon is not None:
-                        cat._icons.append(icon)
+                    cat._icons.extend(self._icons_from_item(item))
                 self._categories.append(cat)
         except Exception as e:
             QMessageBox.warning(self, self.tr("Load Table"),
@@ -1339,12 +1570,83 @@ class IconTablePanel(QDialog):
         m.exec(gp)
 
     def add_item(self, cat: _Category, command_id: str,
-                 preset: dict | None = None, label: str | None = None):
-        icon = self._make_icon(command_id, preset, label)
+                 preset: dict | None = None, label: str | None = None,
+                 bundle: dict | None = None):
+        icon = self._make_icon(command_id, preset, label, bundle)
         if icon is None:
             return
         cat.append_icon(icon)
         self.save()
+
+    def add_from_payload(self, cat: _Category, payload) -> bool:
+        """Add what a dragged or moved chip, shortcut, tool or History step
+        carries, whole: name, preset, a function bundle by name, a view
+        bundle by its id. True when at least one item went in."""
+        added = False
+        for cid, preset, label, bundle in self._specs_from_payload(payload):
+            icon = self._make_icon(cid, preset, label or None, bundle)
+            if icon is not None:
+                cat.append_icon(icon)
+                added = True
+        if added:
+            self.save()
+        return added
+
+    def _view_bundle_name(self, u) -> str:
+        if not u:
+            return ""
+        try:
+            from setiastro.saspro.view_bundle import view_bundle_panel
+            b = view_bundle_panel(self.main_window)._get_bundle(u)
+            return str((b or {}).get("name") or "")
+        except Exception:
+            return ""
+
+    def chips_category(self) -> _Category:
+        """The category chips moved from the workspace go to; made if missing."""
+        names = {"Chips", self.tr("Chips")}
+        for c in self._categories:
+            if c.name() in names:
+                return c
+        cat = _Category(self, self.tr("Chips"), expanded=True)
+        self._categories.append(cat)
+        self._rebuild()
+        self.save()
+        return cat
+
+    def rename_function_bundle(self, old: str, new: str):
+        """A function bundle was renamed: its items follow it (and their
+        label too, unless the user gave the item its own name)."""
+        changed = False
+        for c in self._categories:
+            for ic in c._icons:
+                b = ic.bundle()
+                if b and b.get("kind") == "function_bundle" and b.get("name") == old:
+                    b["name"] = new
+                    ic._bundle = b
+                    if ic.label() == old:
+                        ic._label = new
+                        ic._apply_label_text()
+                    ic.setToolTip(ic._tooltip())
+                    changed = True
+        if changed:
+            self.save()
+
+    def rename_view_bundle(self, u: str, old: str, new: str):
+        """A view bundle was renamed: its items take the new name unless the
+        user gave the item its own name."""
+        changed = False
+        for c in self._categories:
+            for ic in c._icons:
+                b = ic.bundle()
+                if b and b.get("kind") == "view_bundle" and b.get("uuid") == u \
+                        and ic.label() == old:
+                    ic._label = new
+                    ic._apply_label_text()
+                    ic.setToolTip(ic._tooltip())
+                    changed = True
+        if changed:
+            self.save()
 
     def remove_icon(self, icon: _TableIcon):
         cat = self.category_of(icon)
@@ -1461,14 +1763,12 @@ class IconTablePanel(QDialog):
                 ev.acceptProposedAction()
                 return
 
-        # 2) External MIME_CMD (full payload)
+        # 2) External MIME_CMD (full payload): a tool, a desktop shortcut or a
+        #    bundle chip, kept whole (name, preset, the bundle it stands for)
         if md.hasFormat(MIME_CMD):
             try:
                 payload = json.loads(bytes(md.data(MIME_CMD)).decode("utf-8"))
-                cid = str(payload.get("command_id", "") or "")
-                if cid:
-                    preset = payload.get("preset") or None
-                    self.add_item(cat, cid, preset=preset)
+                if self.add_from_payload(cat, payload):
                     ev.acceptProposedAction()
                     return
             except Exception:
@@ -1481,6 +1781,26 @@ class IconTablePanel(QDialog):
                 self.add_item(cat, cid)
                 ev.acceptProposedAction()
                 return
+
+
+def move_chip_to_icon_table(chip: QWidget, payload: dict) -> bool:
+    """Put a workspace chip (a desktop shortcut or a function / view bundle
+    chip, described by its drag payload) into the Function Icon Table's
+    "Chips" category, opening the table. True when it went in; the caller
+    then takes the chip off the workspace."""
+    mw = chip
+    while mw is not None and not callable(getattr(mw, "_open_icon_table", None)):
+        mw = mw.parent()
+    if mw is None:
+        return False
+    try:
+        mw._open_icon_table()
+        panel = getattr(mw, "_icon_table", None)
+        if panel is None:
+            return False
+        return panel.add_from_payload(panel.chips_category(), payload)
+    except Exception:
+        return False
 
 
 # =========================================================================

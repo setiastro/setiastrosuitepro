@@ -6,6 +6,7 @@ import os
 from typing import Iterable, Optional
 import sys
 from PyQt6.QtCore import Qt, QSettings, QByteArray, QMimeData, QSize, QPoint, QEventLoop, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem,QApplication,
     QPushButton, QSplitter, QLabel, QAbstractItemView, QDialogButtonBox,
@@ -412,15 +413,36 @@ class BundleChip(QWidget):
 
     def contextMenuEvent(self, ev):
         m = QMenu(self)
+        act_table = m.addAction(self.tr("Move to Icon Table"))
         act_del = m.addAction(self.tr("Delete Chip"))
         act = m.exec(ev.globalPos())
-        if act is act_del:
+        if act is act_table:
+            self._move_to_icon_table()
+        elif act is act_del:
             try:
                 self._panel._remove_chip_widget(self)
             except Exception:
                 pass
         else:
             ev.ignore()
+
+    def _move_to_icon_table(self):
+        """Put this bundle in the Function Icon Table and take the chip off the
+        workspace. The bundle itself is kept; Copy to Canvas brings the chip back."""
+        name = self._name
+        try:
+            b = self._panel._get_bundle(self._bundle_uuid)
+            if b:
+                name = b.get("name") or name
+        except Exception:
+            pass
+        from setiastro.saspro.icon_table import move_chip_to_icon_table
+        if move_chip_to_icon_table(self, {"command_id": "bundle", "steps": [],
+                                          "bundle_uuid": self._bundle_uuid, "name": name}):
+            try:
+                self._panel._remove_chip_widget(self)
+            except Exception:
+                pass
 
     def keyPressEvent(self, ev):
         key = ev.key()
@@ -436,7 +458,8 @@ class BundleChip(QWidget):
 
     def _start_external_drag(self):
         # unchanged from your current version
-        payload = {"command_id": "bundle", "steps": self._steps, "bundle_uuid": self._bundle_uuid}
+        payload = {"command_id": "bundle", "steps": self._steps, "bundle_uuid": self._bundle_uuid,
+                   "name": self._name}
         md = QMimeData()
         md.setData(MIME_CMD, QByteArray(_pack_cmd_safely(payload)))
         drag = QDrag(self)
@@ -454,82 +477,99 @@ class BundleChip(QWidget):
             e.ignore()
 
     def _has_bundle_files(self, md) -> bool:
-        """Files or folders dragged from Explorer/Finder that dropEvent adds:
-        a folder, or a file with one of the bundle's image extensions."""
-        if not md.hasUrls():
-            return False
-        try:
-            exts = tuple(x.lower() for x in self._panel._file_exts())
-        except Exception:
-            return False
-        for url in md.urls():
-            p = url.toLocalFile()
-            if p and (os.path.isdir(p) or p.lower().endswith(exts)):
-                return True
-        return False
+        return _md_has_bundle_files(self._panel, md)
 
     def dropEvent(self, e):
-        md = e.mimeData()
-        # Copy an astrometric solution to every open view in this bundle
-        if md.hasFormat(MIME_ASTROMETRY):
+        if drop_on_view_bundle(self._panel, self._bundle_uuid, e.mimeData(), self):
             e.acceptProposedAction()
-            try:
-                payload = json.loads(bytes(md.data(MIME_ASTROMETRY)).decode("utf-8"))
-            except Exception:
-                return
-            self._panel._apply_astrometry_to_bundle(payload, target_uuid=self._bundle_uuid)
-            return
-
-        # Add a view to this bundle
-        if md.hasFormat(MIME_VIEWSTATE):
-            try:
-                st = json.loads(bytes(md.data(MIME_VIEWSTATE)).decode("utf-8"))
-                doc_ptr = int(st.get("doc_ptr", 0))
-                if doc_ptr:
-                    self._panel._add_doc_ptrs_to_uuid(self._bundle_uuid, [doc_ptr])
-                    # if the panel is showing THIS bundle, refresh its list
-                    self._panel._refresh_docs_list_if_current_uuid(self._bundle_uuid)
-            except Exception:
-                pass
-            e.acceptProposedAction()
-            return
-
-        if md.hasUrls():
-            paths = []
-            for url in md.urls():
-                p = url.toLocalFile()
-                if not p: continue
-                if os.path.isdir(p):
-                    for r, d, files in os.walk(p):
-                        for f in files:
-                            if (f.lower().endswith(tuple(x.lower() for x in self._panel._file_exts()))
-                                    and not is_appledouble(f)):
-                                paths.append(os.path.join(r, f))
-                else:
-                    if p.lower().endswith(tuple(x.lower() for x in self._panel._file_exts())):
-                        paths.append(p)
-            if paths:
-                self._panel._add_files_to_uuid(self._bundle_uuid, paths)
-                e.acceptProposedAction()
-                return
-
-        # Apply a shortcut to all views in this bundle
-        if md.hasFormat(MIME_CMD):
-            try:
-                payload = _unpack_cmd_safely(bytes(md.data(MIME_CMD)))
-                if payload is None:
-                    raise ValueError("Unsupported shortcut payload format")
-                self._panel._apply_payload_to_bundle(payload, target_uuid=self._bundle_uuid)
-                e.acceptProposedAction()
-                return
-            except Exception as ex:
-                _QMB.warning(self, self.tr("Apply to Bundle"), self.tr("Could not parse/execute shortcut:\n{0}").format(ex))
-        e.ignore()
-
+        else:
+            e.ignore()
         try:
             self._update_badge()
         except Exception:
             pass
+
+
+# A view bundle's drops, shared by its chip on the workspace and its item in the
+# Function Icon Table: both stand for the same bundle and take the same drops.
+def view_bundle_accepts(panel, md) -> bool:
+    return bool(md.hasFormat(MIME_VIEWSTATE) or md.hasFormat(MIME_CMD)
+                or md.hasFormat(MIME_ASTROMETRY) or _md_has_bundle_files(panel, md))
+
+
+def _md_has_bundle_files(panel, md) -> bool:
+    """Files or folders dragged from Explorer/Finder that a drop adds:
+    a folder, or a file with one of the bundle's image extensions."""
+    if not md.hasUrls():
+        return False
+    try:
+        exts = tuple(x.lower() for x in panel._file_exts())
+    except Exception:
+        return False
+    for url in md.urls():
+        p = url.toLocalFile()
+        if p and (os.path.isdir(p) or p.lower().endswith(exts)):
+            return True
+    return False
+
+
+def drop_on_view_bundle(panel, bundle_uuid, md, parent) -> bool:
+    """Handle a drop on the bundle ``bundle_uuid``; True when it was used.
+    parent: the widget a warning is shown over."""
+    # Copy an astrometric solution to every open view in this bundle
+    if md.hasFormat(MIME_ASTROMETRY):
+        try:
+            payload = json.loads(bytes(md.data(MIME_ASTROMETRY)).decode("utf-8"))
+        except Exception:
+            return True
+        panel._apply_astrometry_to_bundle(payload, target_uuid=bundle_uuid)
+        return True
+
+    # Add a view to this bundle
+    if md.hasFormat(MIME_VIEWSTATE):
+        try:
+            st = json.loads(bytes(md.data(MIME_VIEWSTATE)).decode("utf-8"))
+            doc_ptr = int(st.get("doc_ptr", 0))
+            if doc_ptr:
+                panel._add_doc_ptrs_to_uuid(bundle_uuid, [doc_ptr])
+                # if the panel is showing THIS bundle, refresh its list
+                panel._refresh_docs_list_if_current_uuid(bundle_uuid)
+        except Exception:
+            pass
+        return True
+
+    if md.hasUrls():
+        paths = []
+        exts = tuple(x.lower() for x in panel._file_exts())
+        for url in md.urls():
+            p = url.toLocalFile()
+            if not p:
+                continue
+            if os.path.isdir(p):
+                for r, d, files in os.walk(p):
+                    for f in files:
+                        if f.lower().endswith(exts) and not is_appledouble(f):
+                            paths.append(os.path.join(r, f))
+            elif p.lower().endswith(exts):
+                paths.append(p)
+        if paths:
+            panel._add_files_to_uuid(bundle_uuid, paths)
+            return True
+
+    # Apply a shortcut to all views in this bundle
+    if md.hasFormat(MIME_CMD):
+        try:
+            payload = _unpack_cmd_safely(bytes(md.data(MIME_CMD)))
+            if payload is None:
+                raise ValueError("Unsupported shortcut payload format")
+            panel._apply_payload_to_bundle(payload, target_uuid=bundle_uuid)
+            return True
+        except Exception as ex:
+            _QMB.warning(parent, QCoreApplication.translate("BundleChip", "Apply to Bundle"),
+                         QCoreApplication.translate(
+                             "BundleChip", "Could not parse/execute shortcut:\n{0}").format(ex))
+    return False
+
 
 def spawn_bundle_chip_on_canvas(mw: QWidget, panel: "ViewBundleDialog",
                                 bundle_uuid: str, name: str) -> BundleChip | None:
@@ -1159,6 +1199,7 @@ class ViewBundleDialog(QDialog):
     def _rename_current_in_list(self, new_name: str):
         i = self._current_index()
         if i < 0: return
+        old_name = str(self._bundles[i].get("name") or "").strip()
         self._bundles[i]["name"] = (new_name or "Bundle").strip()
         self._save_all()
         self._refresh_bundle_list()
@@ -1167,6 +1208,13 @@ class ViewBundleDialog(QDialog):
         u = self._bundles[i]["uuid"]
         if u in self._chips:
             self._chips[u].sync_from_panel()
+        # and its Function Icon Table items that still carry the old name
+        try:
+            table = getattr(self._find_mw(), "_icon_table", None)
+            if table is not None:
+                table.rename_view_bundle(u, old_name, self._bundles[i]["name"])
+        except Exception:
+            pass
 
     def current_bundle_doc_ptrs(self) -> list[int]:
         b = self._current_bundle()
@@ -1567,20 +1615,32 @@ class ViewBundleDialog(QDialog):
     def _compress_to_chip(self):
         b = self._current_bundle()
         if not b: return
-        u = b["uuid"]; name = b.get("name", "Bundle")
 
         mw = self._find_mw()
         if not mw:
             _QMB.information(self, self.tr("Compress"), self.tr("Main window not available."))
             return
 
+        if self.ensure_chip(b["uuid"], mw) is None:
+            _QMB.information(self, self.tr("Compress"), self.tr("Shortcut canvas not available."))
+
+    def ensure_chip(self, u: str, mw=None):
+        """Show bundle u's chip on the workspace, made if it isn't there;
+        returns the chip, or None when there is no such bundle or workspace."""
+        b = self._get_bundle(u)
+        if not b:
+            return None
+        name = b.get("name", "Bundle")
+        mw = mw or self._find_mw()
+        if not mw:
+            return None
+
         # If a chip for this bundle already exists, just show/raise it
         chip = self._chips.get(u)
         if chip is None or chip.parent() is None:
             chip = spawn_bundle_chip_on_canvas(mw, self, u, name)
             if chip is None:
-                _QMB.information(self, self.tr("Compress"), self.tr("Shortcut canvas not available."))
-                return
+                return None
             self._chips[u] = chip
         else:
             chip.sync_from_panel()
@@ -1592,6 +1652,15 @@ class ViewBundleDialog(QDialog):
             self._save_chip_layout()
         except Exception:
             pass
+        return chip
+
+    def select_uuid(self, u: str) -> bool:
+        """Show bundle u in the window; False when there is no such bundle."""
+        for i, b in enumerate(self._bundles):
+            if b.get("uuid") == u:
+                self.list.setCurrentRow(i)
+                return True
+        return False
 
 
     # ---------- DnD into the PANEL (applies to CURRENT bundle only) ----------
@@ -2325,6 +2394,33 @@ def show_view_bundles(parent: QWidget | None,
         _dialog_singleton.raise_()
         _dialog_singleton.activateWindow()
     return _dialog_singleton
+
+def view_bundle_panel(mw):
+    """The View Bundles window, made (hidden) if it doesn't exist yet."""
+    return show_view_bundles(mw, auto_spawn_only=True)
+
+
+def place_view_bundle_chip(mw, bundle_uuid: str, pos: QPoint | None = None) -> bool:
+    """Show the chip of bundle ``bundle_uuid`` on the workspace (made if
+    needed), centred on ``pos`` in workspace coordinates when given."""
+    panel = view_bundle_panel(mw)
+    chip = panel.ensure_chip(bundle_uuid, mw)
+    if chip is None:
+        return False
+    if pos is not None:
+        canvas = chip.parentWidget()
+        x = pos.x() - chip.width() // 2
+        y = pos.y() - chip.height() // 2
+        if canvas is not None:
+            x = max(0, min(x, canvas.width() - chip.width()))
+            y = max(0, min(y, canvas.height() - chip.height()))
+        chip.move(x, y)
+        try:
+            panel._save_chip_layout()
+        except Exception:
+            pass
+    return True
+
 
 def restore_view_bundle_chips(parent: QWidget | None):
     """

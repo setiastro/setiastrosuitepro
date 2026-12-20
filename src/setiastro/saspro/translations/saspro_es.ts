@@ -29696,6 +29696,10 @@ separador entre las partes.</translation>
       <source>Removes the shortcut and its preset.</source>
       <translation>Quita el acceso directo y su preajuste.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Mover a la tabla de iconos de funciones</translation>
+    </message>
   </context>
   <context>
     <name>SignatureInsertDialogPro</name>
@@ -45433,6 +45437,62 @@ El CDS (Estrasburgo) tiene interrupciones programadas y no programadas; consulte
 
 La búsqueda de cuerpos menores, la búsqueda profunda en VizieR y la ampliación con Gaia local no dependen de SIMBAD.</translation>
     </message>
+    <message>
+      <source>Change…</source>
+      <translation>Cambiar…</translation>
+    </message>
+    <message>
+      <source>Not in the image's header: set it with Change…</source>
+      <translation>No está en el encabezado de la imagen: establézcala con Cambiar…</translation>
+    </message>
+    <message>
+      <source>Observation time:</source>
+      <translation>Hora de observación:</translation>
+    </message>
+    <message>
+      <source>The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.</source>
+      <translation>La hora UTC para la que se calculan los cuerpos menores. Se lee del encabezado de la imagen: DATE-AVG (el centro de un apilado) si existe; si no, DATE-OBS más la mitad de la exposición. Cambiar… la establece a mano hasta que se cargue otra imagen; úselo cuando la fecha del encabezado sea incorrecta o falte.</translation>
+    </message>
+    <message>
+      <source>The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.</source>
+      <translation>La hora para la que se calculan los cuerpos menores, normalmente el centro de la exposición (en un apilado, el centro de todo el apilado). El software de captura la escribe en UTC, así que deje la zona horaria en UTC salvo que esté introduciendo la hora local. Se usa hasta que se cargue otra imagen, y el ajuste Desplazamiento horario se le sigue sumando.</translation>
+    </message>
+    <message>
+      <source>from DATE-AVG, the middle of the stack</source>
+      <translation>de DATE-AVG, el centro del apilado</translation>
+    </message>
+    <message>
+      <source>from DATE-OBS, middle of the exposure</source>
+      <translation>de DATE-OBS, centro de la exposición</translation>
+    </message>
+    <message>
+      <source>from JD, middle of the exposure</source>
+      <translation>de JD, centro de la exposición</translation>
+    </message>
+    <message>
+      <source>from MJD-OBS, middle of the exposure</source>
+      <translation>de MJD-OBS, centro de la exposición</translation>
+    </message>
+    <message>
+      <source>middle of DATE-OBS to DATE-END</source>
+      <translation>punto medio entre DATE-OBS y DATE-END</translation>
+    </message>
+    <message>
+      <source>{0} UTC</source>
+      <translation>{0} UTC</translation>
+    </message>
+    <message>
+      <source>{0} UTC (set by hand)</source>
+      <translation>{0} UTC (establecida a mano)</translation>
+    </message>
+    <message>
+      <source>{0} UTC ({1})</source>
+      <translation>{0} UTC ({1})</translation>
+    </message>
+    <message>
+      <source>— (no image loaded)</source>
+      <translation>— (ninguna imagen cargada)</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48037,6 +48097,10 @@ R o Espacio = Alternar rechazo + Siguiente   |   Retroceso = Alternar rechazo + 
 Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip.</source>
       <translation>Suelte aquí un acceso directo o un Paquete de Funciones para ejecutarlo en todas las imágenes de este paquete. Suelte aquí la pestaña ⧉ de una imagen para añadir esa imagen (Ctrl+arrastrar la pestaña para copiar su solución astrométrica a las imágenes abiertas del paquete).
 Arrastre para mover el chip, doble clic para abrir Paquetes de Vistas, clic derecho o Supr para quitar el chip.</translation>
+    </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Mover a la tabla de iconos de funciones</translation>
     </message>
   </context>
   <context>
@@ -55421,6 +55485,10 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <translation>Alt+arrastre este chip sobre una imagen para ejecutar el paquete en ella, o sobre un chip de Paquete de vistas para ejecutarlo en todas sus imágenes. Suelte accesos directos aquí para añadir pasos.
 Arrástrelo para moverlo, haga doble clic para abrir Paquetes de funciones y haga clic derecho o pulse Supr para quitar el chip.</translation>
     </message>
+    <message>
+      <source>Move to Icon Table</source>
+      <translation>Mover a la tabla de iconos de funciones</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabase</name>
@@ -58614,6 +58682,10 @@ Las categorías se conservarán.  Las tablas guardadas no se ven afectadas — p
     <message>
       <source>Empties every category. Unsaved icons and their presets can't be brought back.</source>
       <translation>Vacía todas las categorías. Los iconos sin guardar y sus preajustes no se pueden recuperar.</translation>
+    </message>
+    <message>
+      <source>Chips</source>
+      <translation>Chips</translation>
     </message>
   </context>
   <context>
@@ -100382,6 +100454,46 @@ El estiramiento vinculado usa un único estiramiento combinado para todos los ca
 • Arrastrar sobre una imagen: la aplica de inmediato, sin abrir la herramienta
 • Arrastrar al espacio de trabajo vacío: crea un acceso directo de escritorio
 • Clic derecho: renombrar, editar el preajuste, mover o quitar</translation>
+    </message>
+    <message>
+      <source>Open Bundle</source>
+      <translation>Abrir paquete</translation>
+    </message>
+    <message>
+      <source>The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.</source>
+      <translation>No se encontró el paquete de funciones “{0}”. Puede que se haya renombrado o eliminado en la ventana Paquetes de Funciones.</translation>
+    </message>
+    <message>
+      <source>The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.</source>
+      <translation>No se encontró el paquete de vistas “{0}”. Puede que se haya eliminado en la ventana Paquetes de Vistas.</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this function bundle
+• Drag onto an image: run the bundle on that image
+• Drag onto the empty workspace: put the bundle's chip there
+• Drop a tool or shortcut on it: add it to the bundle
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Clic: abre este paquete de funciones
+• Arrastrar sobre una imagen: ejecuta el paquete en esa imagen
+• Arrastrar al espacio de trabajo vacío: coloca allí el chip del paquete
+• Soltar una herramienta o un acceso directo sobre él: lo añade al paquete
+• Clic derecho: renombrar, mover o quitar</translation>
+    </message>
+    <message>
+      <source>{0}
+• Click: open this view bundle
+• Drop a tool or shortcut on it: run it on every image in the bundle
+• Drop an image or files on it: add them to the bundle
+• Drag onto the empty workspace: put the bundle's chip there
+• Right-click: rename, move or remove</source>
+      <translation>{0}
+• Clic: abre este paquete de vistas
+• Soltar una herramienta o un acceso directo sobre él: lo ejecuta en cada imagen del paquete
+• Soltar una imagen o archivos sobre él: los añade al paquete
+• Arrastrar al espacio de trabajo vacío: coloca allí el chip del paquete
+• Clic derecho: renombrar, mover o quitar</translation>
     </message>
   </context>
   <context>

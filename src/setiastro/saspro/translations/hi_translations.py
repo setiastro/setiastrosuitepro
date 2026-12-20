@@ -27429,3 +27429,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': 'फ़ंक्शन आइकन तालिका में ले जाएँ',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': 'फ़ंक्शन आइकन तालिका में ले जाएँ',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': 'फ़ंक्शन आइकन तालिका में ले जाएँ',
+    },
+    'IconTablePanel': {
+        'Chips': 'चिप्स',
+    },
+    'WIMIDialog': {
+        'Change…': 'बदलें…',
+        "Not in the image's header: set it with Change…": 'छवि के हेडर में नहीं है: बदलें… से सेट करें',
+        'Observation time:': 'अवलोकन समय:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": 'वह UTC समय जिसके लिए लघु पिंडों की गणना की जाती है। यह छवि के हेडर से पढ़ा जाता है: DATE-AVG (स्टैक का मध्य) यदि मौजूद हो, अन्यथा DATE-OBS और आधा एक्सपोज़र। बदलें… इसे हाथ से सेट करता है, जब तक कोई दूसरी छवि लोड न हो; इसका उपयोग तब करें जब हेडर की तिथि गलत हो या न हो।',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': 'वह समय जिसके लिए लघु पिंडों की गणना की जाती है, सामान्यतः एक्सपोज़र का मध्य (स्टैक के लिए, पूरे स्टैक का मध्य)। कैप्चर सॉफ़्टवेयर इसे UTC में लिखता है, इसलिए समय क्षेत्र को UTC पर ही रहने दें, जब तक आप स्थानीय समय दर्ज न कर रहे हों। यह तब तक उपयोग होता है जब तक कोई दूसरी छवि लोड न हो, और समय ऑफसेट सेटिंग फिर भी इसमें जोड़ी जाती है।',
+        'from DATE-AVG, the middle of the stack': 'DATE-AVG से, स्टैक का मध्य',
+        'from DATE-OBS, middle of the exposure': 'DATE-OBS से, एक्सपोज़र का मध्य',
+        'from JD, middle of the exposure': 'JD से, एक्सपोज़र का मध्य',
+        'from MJD-OBS, middle of the exposure': 'MJD-OBS से, एक्सपोज़र का मध्य',
+        'middle of DATE-OBS to DATE-END': 'DATE-OBS और DATE-END का मध्य',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (हाथ से सेट)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (कोई छवि लोड नहीं)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'बंडल खोलें',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'फ़ंक्शन बंडल “{0}” नहीं मिला। हो सकता है कि फंक्शन बंडल विंडो में इसका नाम बदला गया हो या इसे हटा दिया गया हो।',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'व्यू बंडल “{0}” नहीं मिला। हो सकता है कि व्यू बंडल विंडो में इसे हटा दिया गया हो।',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• क्लिक: यह फ़ंक्शन बंडल खोलें\n• किसी छवि पर खींचें: उस छवि पर बंडल चलाएँ\n• खाली कार्यक्षेत्र पर खींचें: वहाँ बंडल की चिप रखें\n• इस पर कोई टूल या शॉर्टकट छोड़ें: उसे बंडल में जोड़ें\n• दायाँ-क्लिक: नाम बदलें, स्थानांतरित करें या हटाएँ',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• क्लिक: यह व्यू बंडल खोलें\n• इस पर कोई टूल या शॉर्टकट छोड़ें: उसे बंडल की हर छवि पर चलाएँ\n• इस पर कोई छवि या फ़ाइलें छोड़ें: उन्हें बंडल में जोड़ें\n• खाली कार्यक्षेत्र पर खींचें: वहाँ बंडल की चिप रखें\n• दायाँ-क्लिक: नाम बदलें, स्थानांतरित करें या हटाएँ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

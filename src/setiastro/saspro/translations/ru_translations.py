@@ -27296,3 +27296,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': 'Переместить в таблицу значков функций',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': 'Переместить в таблицу значков функций',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': 'Переместить в таблицу значков функций',
+    },
+    'IconTablePanel': {
+        'Chips': 'Чипы',
+    },
+    'WIMIDialog': {
+        'Change…': 'Изменить…',
+        "Not in the image's header: set it with Change…": 'Нет в заголовке изображения: задайте кнопкой Изменить…',
+        'Observation time:': 'Время наблюдения:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": 'Время UTC, для которого вычисляются малые тела. Оно берётся из заголовка изображения: DATE-AVG (середина стека), если он есть, иначе DATE-OBS плюс половина экспозиции. Изменить… задаёт его вручную, пока не будет загружено другое изображение; используйте это, когда дата в заголовке неверна или отсутствует.',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': 'Время, для которого вычисляются малые тела, обычно середина экспозиции (для стека — середина всего стека). Программы съёмки записывают его в UTC, поэтому оставьте часовой пояс UTC, если вы не вводите местное время. Оно действует, пока не будет загружено другое изображение, а настройка Смещение времени по-прежнему прибавляется к нему.',
+        'from DATE-AVG, the middle of the stack': 'из DATE-AVG, середина стека',
+        'from DATE-OBS, middle of the exposure': 'из DATE-OBS, середина экспозиции',
+        'from JD, middle of the exposure': 'из JD, середина экспозиции',
+        'from MJD-OBS, middle of the exposure': 'из MJD-OBS, середина экспозиции',
+        'middle of DATE-OBS to DATE-END': 'середина между DATE-OBS и DATE-END',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC (задано вручную)',
+        '{0} UTC ({1})': '{0} UTC ({1})',
+        '— (no image loaded)': '— (изображение не загружено)',
+    },
+    '_TableIcon': {
+        'Open Bundle': 'Открыть набор',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': 'Набор функций «{0}» не найден. Возможно, он был переименован или удалён в окне Наборы Функций.',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': 'Набор видов «{0}» не найден. Возможно, он был удалён в окне Наборы Видов.',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• Щелчок: открыть этот набор функций\n• Перетаскивание на изображение: выполнить набор на этом изображении\n• Перетаскивание на пустую рабочую область: поместить туда чип набора\n• Перетащите на него инструмент или ярлык: добавить его в набор\n• Правый щелчок: переименовать, переместить или удалить',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• Щелчок: открыть этот набор видов\n• Перетащите на него инструмент или ярлык: выполнить его на каждом изображении набора\n• Перетащите на него изображение или файлы: добавить их в набор\n• Перетаскивание на пустую рабочую область: поместить туда чип набора\n• Правый щелчок: переименовать, переместить или удалить',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

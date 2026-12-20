@@ -27533,3 +27533,46 @@ _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_17_HOLD_PREVIEW_BADGE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-19: Function Icon Table keeps every chip kind (Move to Icon Table, Chips category, bundle items); WIMI minor-body Observation time row with Change….
+_ADDITIONS_2026_12_19_ICON_TABLE_WIMI = {
+    'BundleChip': {
+        'Move to Icon Table': '移至功能图标表',
+    },
+    'FunctionBundleChip': {
+        'Move to Icon Table': '移至功能图标表',
+    },
+    'ShortcutButton': {
+        'Move to Icon Table': '移至功能图标表',
+    },
+    'IconTablePanel': {
+        'Chips': '芯片',
+    },
+    'WIMIDialog': {
+        'Change…': '更改…',
+        "Not in the image's header: set it with Change…": '图像标头中没有：请用“更改…”设置',
+        'Observation time:': '观测时间:',
+        "The UTC time minor bodies are computed for. It is read from the image's header: DATE-AVG (the middle of a stack) when present, else DATE-OBS plus half the exposure. Change… sets it by hand until another image is loaded; use it when the header's date is wrong or missing.": '计算小天体位置所用的 UTC 时间。它从图像标头读取：如有 DATE-AVG（叠加的中间时刻）则用它，否则用 DATE-OBS 加上一半曝光时间。“更改…”可手动设置，直到加载另一张图像为止；当标头中的日期错误或缺失时使用。',
+        'The time minor bodies are computed for, normally the middle of the exposure (for a stack, the middle of the whole stack). Capture software writes it in UTC, so leave the timezone on UTC unless you are entering local time. It is used until another image is loaded, and the Time offset setting is still added to it.': '计算小天体位置所用的时间，通常是曝光的中间时刻（对于叠加图像，是整个叠加的中间时刻）。拍摄软件以 UTC 写入该时间，因此除非您输入的是本地时间，否则请将时区保留为 UTC。该时间会一直使用到加载另一张图像为止，时间偏移设置仍会加到它上面。',
+        'from DATE-AVG, the middle of the stack': '来自 DATE-AVG，叠加的中间时刻',
+        'from DATE-OBS, middle of the exposure': '来自 DATE-OBS，曝光的中间时刻',
+        'from JD, middle of the exposure': '来自 JD，曝光的中间时刻',
+        'from MJD-OBS, middle of the exposure': '来自 MJD-OBS，曝光的中间时刻',
+        'middle of DATE-OBS to DATE-END': 'DATE-OBS 与 DATE-END 的中间时刻',
+        '{0} UTC': '{0} UTC',
+        '{0} UTC (set by hand)': '{0} UTC（手动设置）',
+        '{0} UTC ({1})': '{0} UTC（{1}）',
+        '— (no image loaded)': '—（未加载图像）',
+    },
+    '_TableIcon': {
+        'Open Bundle': '打开捆绑包',
+        'The function bundle “{0}” was not found. It may have been renamed or deleted in the Function Bundles window.': '未找到功能捆绑包“{0}”。它可能已在“功能捆绑包”窗口中被重命名或删除。',
+        'The view bundle “{0}” was not found. It may have been deleted in the View Bundles window.': '未找到视图捆绑包“{0}”。它可能已在“视图捆绑包”窗口中被删除。',
+        "{0}\n• Click: open this function bundle\n• Drag onto an image: run the bundle on that image\n• Drag onto the empty workspace: put the bundle's chip there\n• Drop a tool or shortcut on it: add it to the bundle\n• Right-click: rename, move or remove": '{0}\n• 单击：打开此功能捆绑包\n• 拖到图像上：在该图像上运行此捆绑包\n• 拖到空白工作区：在那里放置该捆绑包的芯片\n• 将工具或快捷方式拖放到其上：将其添加到捆绑包\n• 右键单击：重命名、移动或移除',
+        "{0}\n• Click: open this view bundle\n• Drop a tool or shortcut on it: run it on every image in the bundle\n• Drop an image or files on it: add them to the bundle\n• Drag onto the empty workspace: put the bundle's chip there\n• Right-click: rename, move or remove": '{0}\n• 单击：打开此视图捆绑包\n• 将工具或快捷方式拖放到其上：在捆绑包中的每张图像上运行它\n• 将图像或文件拖放到其上：将它们添加到捆绑包\n• 拖到空白工作区：在那里放置该捆绑包的芯片\n• 右键单击：重命名、移动或移除',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_19_ICON_TABLE_WIMI.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

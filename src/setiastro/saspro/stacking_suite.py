@@ -4142,7 +4142,11 @@ def _save_master_with_rejection_layers(
     H["BITPIX"]   = -32
     H["STACKED"]  = (True, "Stacked with rejection; channels-first in FITS if color")
     H["CREATOR"]  = "SetiAstroSuite"
-    H["DATE-OBS"] = datetime.utcnow().isoformat()
+    # DATE-OBS is when the frames were taken, stamped by the caller
+    # (_stamp_light_master_dates); the time of writing goes in DATE.
+    if "DATE" not in H:
+        H["DATE"] = (datetime.utcnow().isoformat(timespec="seconds"),
+                     "Master creation date (NOT acquisition)")
 
     if data.ndim == 2:
         H["NAXIS"]  = 2
@@ -8166,13 +8170,18 @@ class SubRejectionDialog(QDialog):
 
     def __init__(self, parent, groups: dict, metrics_data: dict = None,
                  sigma_k: float = 3.5, start_in_advanced: bool = False,
-                 blink_available: bool = False, move_dir: str = ""):
+                 blink_available: bool = False, move_dir: str = "",
+                 findings: dict = None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Review Subs — Interactive Rejection"))
 
         import numpy as _np
 
         self._sigma_k = float(sigma_k)
+        # Blink's sub analysis (StackingSuite._judge_subs): {fp: (verdict,
+        # note)}. Flagged subs get an amber ring; Sub info says why. It
+        # never makes a sub red: only the lines do.
+        self._findings = dict(findings or {})
         # What happens to the red subs: see _build_fate_row.
         self._blink_available = bool(blink_available)
         self._move_dir_start = str(move_dir or "")
@@ -8325,6 +8334,14 @@ class SubRejectionDialog(QDialog):
         self.status_label = QLabel()
         self.status_label.setStyleSheet("font-weight: bold;")
         v.addWidget(self.status_label)
+        n_flag = sum(1 for verdict, _n in self._findings.values() if verdict)
+        if n_flag:
+            ring = QLabel(self.tr(
+                "Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, "
+                "tracking, doubled stars or clouds, against its own night). Click a dot for "
+                "why. A ring does not make a sub red; only the lines do.").format(n_flag))
+            ring.setWordWrap(True)
+            v.addWidget(ring)
 
         # Plot area — a placeholder widget we .replaceWidget on each
         # filter / mode change. Keeps layout logic trivial (no clearing
@@ -8797,6 +8814,10 @@ class SubRejectionDialog(QDialog):
 
         rej_brush = pg.mkBrush(235, 60, 60, 220)
         keep_brush = pg.mkBrush(100, 100, 255, 200)
+        ring_pen = pg.mkPen(255, 170, 0, width=2)
+        no_pen = pg.mkPen(None)
+        fps = data["fps"]
+        ringed = [bool((self._findings.get(fp) or ("", ""))[0]) for fp in fps]
 
         for mk, scat in self._active_scatters.items():
             m = data["metrics"][mk]
@@ -8807,7 +8828,8 @@ class SubRejectionDialog(QDialog):
                 rej_brush if bool(mask[int(gi)]) else keep_brush
                 for gi in order
             ]
-            scat.setData(x=x, y=y, brush=brushes)
+            pens = [ring_pen if ringed[int(gi)] else no_pen for gi in order]
+            scat.setData(x=x, y=y, brush=brushes, pen=pens)
 
         # Status: this-filter + cross-filter totals.
         n_rej_this = int(mask.sum())
@@ -8950,6 +8972,13 @@ class SubRejectionDialog(QDialog):
                 lines.append(self.tr(
                     "  {0}  {1} = {2:.4f}  (threshold {3:.4f})"
                 ).format(flag, QCoreApplication.translate("SubRejectionDialog", display), v, th))
+            verdict, note = self._findings.get(fp) or ("", "")
+            if verdict:
+                lines.append("")
+                lines.append(self.tr("Analysis flag: {0}").format(verdict))
+            elif note:
+                lines.append("")
+                lines.append(self.tr("Analysis note: {0}").format(note))
             lines.append("")
             lines.append(self.tr("Overall: {0}").format(
                 self.tr("REJECTED") if overall_rej else self.tr("KEPT")
@@ -11439,12 +11468,13 @@ class StackingSuiteDialog(QDialog):
             pass
         self.update_status(f"🔎 Opening {len(paths)} lights in Blink for review…")
         blink.loadImages(list(dict.fromkeys(paths)))
-        btn = getattr(blink, "preflagButton", None)
+        btn = getattr(blink, "metrics_button", None)
         if btn is not None:
             QTimer.singleShot(600, lambda b=btn: point_at(b, self.tr(
-                "Click Pre-flag quality to flag the suspect frames, check them, then right-click "
-                "the list and use Move All Flagged Images to move them to a folder of your "
-                "choice. Moved frames leave the Stacking Suite's list too.")) if b.isVisible() else None)
+                "Click Interactive Metrics, Culling, and Analysis to flag the suspect frames, "
+                "check them, then right-click the list and use Move All Flagged Images to move "
+                "them to a folder of your choice. Moved frames leave the Stacking Suite's list "
+                "too.")) if b.isVisible() else None)
 
     def _drop_light_paths(self, paths):
         """Frames moved away (Blink's Move All Flagged Images): out of the Lights
@@ -12367,7 +12397,7 @@ class StackingSuiteDialog(QDialog):
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
         "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
-        "plan_before_run",
+        "plan_before_run", "analyze_subs",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -13978,6 +14008,25 @@ class StackingSuiteDialog(QDialog):
         reject_row.addStretch(1)
         rej_layout.addLayout(reject_row)
 
+        analyze_row = QHBoxLayout()
+        self.analyze_subs_cb = QCheckBox(self.tr("Analyze subs the way Blink does (flags only)"))
+        self.analyze_subs_cb.setToolTip(self.tr(
+            "While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,\n"
+            "dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and\n"
+            "satellite trails, each sub against its own night. The stacking log lists what it\n"
+            "flags and why, and the interactive review rings those subs in amber.\n"
+            "\n"
+            "Flags only: it never rejects a sub or changes a weight. About a second more\n"
+            "per sub on each core the first time; the result is kept with the measurement,\n"
+            "so a re-stack does not pay it again."
+        ))
+        self.analyze_subs_cb.setChecked(
+            self.settings.value("stacking/analyze_subs", True, type=bool)
+        )
+        analyze_row.addWidget(self.analyze_subs_cb)
+        analyze_row.addStretch(1)
+        rej_layout.addLayout(analyze_row)
+
         # Param rows as small containers we can show/hide
         def _mini_row(label_text, widget, help_text=None):
             row = QWidget()
@@ -14483,6 +14532,11 @@ class StackingSuiteDialog(QDialog):
             self.settings.setValue(
                 "stacking/reject_outliers_advanced",
                 bool(self.reject_outliers_advanced_cb.isChecked()),
+            )
+        if hasattr(self, "analyze_subs_cb"):
+            self.settings.setValue(
+                "stacking/analyze_subs",
+                bool(self.analyze_subs_cb.isChecked()),
             )
         # These two used to be written on toggle, so Cancel couldn't undo them.
         if hasattr(self, "exposure_weighted_cb"):
@@ -23420,6 +23474,36 @@ class StackingSuiteDialog(QDialog):
             pass
         return header
 
+    def _stamp_light_master_dates(self, header, file_list):
+        """
+        A light master's DATE-OBS / DATE-END / DATE-AVG: when its frames were
+        taken, as the dark and flat masters get them; DATE: when it was written.
+
+        Light masters used to get DATE-OBS = the time of stacking, so What's In
+        My Image looked for asteroids and comets on the day the stack was made.
+        ``file_list`` holds the aligned (or normalized) frames, which keep their
+        source header; a list with no dates is tried again as the frames they
+        were made from. With no dated frame at all the reference frame's own
+        DATE-OBS (already in ``header``) stays.
+        """
+        try:
+            exp = float(header.get("EXPTIME", header.get("EXPOSURE", 0.0)) or 0.0)
+        except Exception:
+            exp = 0.0
+        paths = list(file_list or ())
+        try:
+            _first, _last, n_dated = self._raw_frame_time_span(paths)
+        except Exception:
+            n_dated = 0
+        if not n_dated:
+            src = getattr(self, "orig_by_aligned", None) or {}
+            mapped = [src.get(os.path.normpath(p)) for p in paths]
+            mapped = [p for p in mapped if p]
+            if mapped:
+                paths = mapped
+        return self._stamp_acquisition_provenance(
+            header, paths, exposure_time=exp, label="light frame")
+
     @staticmethod
     def _session_token_to_date(token):
         """'YYYY-MM-DD' (or 'YYYYMMDD') session token -> date(); else None."""
@@ -31093,6 +31177,53 @@ class StackingSuiteDialog(QDialog):
                 n += 1
         return n
 
+    def _judge_subs(self, frames, records):
+        """Blink's analysis of the subs (blink_frame_rules: bad light, focus,
+        tracking, doubled stars, clouds, satellite trails), each against its
+        own night, from the records the measuring workers made
+        (stacking_measure_worker.analyze_preview). Logs what it flags and
+        keeps ``self._sub_findings`` = {fp: (verdict, note)} for the review.
+        Flags only: nothing is rejected or re-weighted by it."""
+        self._sub_findings = {}
+        fps = [fp for fp in frames if isinstance((records or {}).get(fp), dict)]
+        if not fps:
+            return
+        try:
+            from setiastro.saspro import blink_frame_rules as _rules
+            samples = _rules.samples_from_records([records[fp] for fp in fps])
+            results = _rules.judge_frames(samples)
+        except Exception as e:
+            self.update_status(f"⚠️ Sub analysis skipped: {e}")
+            return
+        flagged, noted = [], 0
+        judged = sum(1 for res in results if res.get("judged"))
+        for fp, res in zip(fps, results):
+            verdict, note = _rules.describe(res, self.tr)
+            if verdict or note:
+                self._sub_findings[fp] = (verdict, note)
+            if verdict:
+                flagged.append((os.path.basename(fp), verdict))
+            elif note:
+                noted += 1
+        if not judged:
+            self.update_status(self.tr(
+                "🔎 Sub analysis: not judged. It needs 5 or more subs of one target, filter "
+                "and exposure."))
+            return
+        msg = self.tr(
+            "🔎 Sub analysis (Blink's rules, each sub against its night): {0} of {1} flagged. "
+            "Flags only; nothing is removed or re-weighted by it.").format(len(flagged), judged)
+        if judged < len(fps):
+            msg += " " + self.tr("{0} not judged (under 5 subs of their target, filter and "
+                                 "exposure).").format(len(fps) - judged)
+        self.update_status(msg)
+        for name, verdict in sorted(flagged):
+            self.update_status(f"   ⚠️ {name} — {verdict}")
+        if noted:
+            self.update_status(self.tr(
+                "   ℹ️ {0} more have a note (3–5σ from their night, or a satellite trail). "
+                "Check Subs in Blink, or Review subs interactively, shows them.").format(noted))
+
     def _apply_sub_rejection(self, measured_frames: list,
                              star_counts: dict = None,
                              preview_medians: dict = None) -> int:
@@ -31242,6 +31373,7 @@ class StackingSuiteDialog(QDialog):
                 blink_available=self._blink_host() is not None,
                 move_dir=self.settings.value("stacking/sub_review_move_dir", "", type=str)
                 or self.stacking_directory or "",
+                findings=getattr(self, "_sub_findings", None),
             )
             result = dlg.exec()
             if result != QDialog.DialogCode.Accepted:
@@ -32620,17 +32752,19 @@ class StackingSuiteDialog(QDialog):
             done = 0
             report_every = max(10, total // 20)   # ~20 updates max; never per-frame
 
-            def _ingest(status, fp, payload, _cache=True):
+            def _ingest(status, fp, payload, _cache=True, record=None):
                 # Shared result consumer for both the process and thread paths.
                 nonlocal done
                 done += 1
                 if status == "ok":
+                    if isinstance(record, dict):
+                        _records[fp] = record
                     # Fresh results go into the in-memory index; it is written
                     # to disk once, by us, after the phase completes.
                     if _cache and _use_meas_cache and fp not in _cache_hits:
                         try:
                             _meas_store(_meas_index, fp, target_xbin,
-                                        target_ybin, payload)
+                                        target_ybin, payload, record=record)
                         except Exception:
                             pass
                     mean, med, c, ecc, size, noise = payload
@@ -32661,13 +32795,26 @@ class StackingSuiteDialog(QDialog):
             # frames would vanish from the run entirely.
             _cache_hits = {}
 
+            # Blink's analysis of each sub (bad light, focus, tracking, doubled
+            # stars, clouds, trails), measured by the same workers on the same
+            # preview and cached with the measurement. Flags only: it never
+            # touches the weights. See _judge_subs.
+            try:
+                _analyze_subs = bool(self.settings.value(
+                    "stacking/analyze_subs", True, type=bool))
+            except Exception:
+                _analyze_subs = True
+            _records = {}           # fp -> analyze_preview record
+            _cache_records = {}
+
             def _reset_measure_state():
                 nonlocal done
                 mean_values.clear(); preview_medians.clear(); star_counts.clear()
                 measured_frames.clear(); skipped_measure.clear(); no_preview.clear()
+                _records.clear()
                 done = 0
                 for _fp, _payload in _cache_hits.items():
-                    _ingest("ok", _fp, _payload)
+                    _ingest("ok", _fp, _payload, record=_cache_records.get(_fp))
 
             # In-process (thread) worker \u2014 also the fallback path. Byte-identical
             # to stacking_measure_worker.measure_file (which is the copy that runs
@@ -32699,7 +32846,9 @@ class StackingSuiteDialog(QDialog):
                     noise = self._mad_noise(vals)
                     # No cache write here: _ingest records every fresh result
                     # into the index, whichever path produced it.
-                    return ("ok", fp, (mean, med, c, ecc, size, noise))
+                    rec = (_analyze_preview(fp, preview_filled, target_xbin, target_ybin)
+                           if _analyze_subs else None)
+                    return ("ok", fp, (mean, med, c, ecc, size, noise), rec)
                 except Exception as e:
                     return ("err", fp, f"{type(e).__name__}: {e}")
 
@@ -32724,7 +32873,9 @@ class StackingSuiteDialog(QDialog):
                 load_measurement_index as _load_meas_index,
                 save_measurement_index as _save_meas_index,
                 index_lookup as _meas_lookup,
+                index_record as _meas_record,
                 index_store as _meas_store,
+                analyze_preview as _analyze_preview,
                 measurement_index_path as _meas_index_path)
 
             _meas_index = {}
@@ -32736,11 +32887,16 @@ class StackingSuiteDialog(QDialog):
                 for _fp in all_files:
                     # one os.stat per frame; nothing is opened
                     _hit = _meas_lookup(_meas_index, _fp, target_xbin, target_ybin)
-                    if _hit is None:
+                    _rec = (_meas_record(_meas_index, _fp, target_xbin, target_ybin)
+                            if _hit is not None and _analyze_subs else None)
+                    if _hit is None or (_analyze_subs and _rec is None):
+                        # (measured before the sub analysis existed: once more)
                         _fresh.append(_fp)
                     else:
                         _cache_hits[_fp] = _hit
-                        _ingest("ok", _fp, _hit)
+                        if _rec is not None:
+                            _cache_records[_fp] = _rec
+                        _ingest("ok", _fp, _hit, record=_rec)
                         _cached_n += 1
                 _to_measure = _fresh
                 if _cached_n:
@@ -32783,14 +32939,16 @@ class StackingSuiteDialog(QDialog):
                     with ProcessPoolExecutor(max_workers=proc_workers,
                                              mp_context=ctx) as executor:
                         futs = {executor.submit(measure_file, fp,
-                                                target_xbin, target_ybin): fp
+                                                target_xbin, target_ybin,
+                                                False, _analyze_subs): fp
                                 for fp in _to_measure}
                         for fut in as_completed(futs):
                             if self._cancelled():
                                 executor.shutdown(wait=False, cancel_futures=True)
                                 raise StackCancelled()
-                            status, fp, payload = fut.result()
-                            _ingest(status, fp, payload)
+                            res = fut.result()
+                            _ingest(res[0], res[1], res[2],
+                                    record=res[3] if len(res) > 3 else None)
                     measured_ok = True
                 except StackCancelled:
                     raise
@@ -32813,8 +32971,9 @@ class StackingSuiteDialog(QDialog):
                                 for f in futs:
                                     f.cancel()
                                 raise StackCancelled()
-                            status, fp, payload = fut.result()
-                            _ingest(status, fp, payload)
+                            res = fut.result()
+                            _ingest(res[0], res[1], res[2],
+                                    record=res[3] if len(res) > 3 else None)
                     except StackCancelled:
                         for f in futs:
                             f.cancel()
@@ -32853,6 +33012,7 @@ class StackingSuiteDialog(QDialog):
 
             self.update_status(f"✅ All chunks complete! Measured {len(measured_frames)} frames total.")
             self.update_status("📏 Phase: Measurements complete.")
+            self._sub_records = dict(_records) if _analyze_subs else {}
            
             # ─────────────────────────────────────────────────────────────────────
             # FAST reference selection: score = starcount / (median * ecc)
@@ -33086,6 +33246,7 @@ class StackingSuiteDialog(QDialog):
                     self.update_status("ℹ️ Sub rejection deferred to integration, where it "
                                        "covers the full set (existing + new frames).")
             else:
+                self._judge_subs(measured_frames, getattr(self, "_sub_records", {}))
                 try:
                     self._apply_sub_rejection(
                         measured_frames,
@@ -36942,7 +37103,6 @@ class StackingSuiteDialog(QDialog):
     ):
         import os
         from time import perf_counter
-        from datetime import datetime
         import numpy as np
         from astropy.io import fits
         from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -37022,7 +37182,7 @@ class StackingSuiteDialog(QDialog):
             hdr_orig["BITPIX"] = -32
             hdr_orig["STACKED"] = (True, "Stacked from rejection prepass")
             hdr_orig["CREATOR"] = "SetiAstroSuite"
-            hdr_orig["DATE-OBS"] = datetime.utcnow().isoformat()
+            self._stamp_light_master_dates(hdr_orig, file_list)
 
             # Effective count = frames with weight > 0 (sub rejection may
             # have zeroed some). Reflect that in the filename AND header
@@ -39215,7 +39375,7 @@ class StackingSuiteDialog(QDialog):
             hdr_orig["BITPIX"]   = -32
             hdr_orig["STACKED"]  = (True, "Stacked using normal_integration_with_rejection")
             hdr_orig["CREATOR"]  = "SetiAstroSuite"
-            hdr_orig["DATE-OBS"] = datetime.utcnow().isoformat()
+            self._stamp_light_master_dates(hdr_orig, file_list)
 
             # Count soft-rejected (weight = 0) subs out of the stacked
             # tally so the filename and NCOMBINE header reflect only
@@ -42665,7 +42825,17 @@ class StackingSuiteDialog(QDialog):
                 load_measurement_index as _load_meas_index,
                 save_measurement_index as _save_meas_index,
                 index_lookup as _meas_lookup,
+                index_record as _meas_record,
                 index_store as _meas_store)
+
+            # Blink's sub analysis rides along with the originals' measurement,
+            # as in Register (see _judge_subs). Flags only.
+            try:
+                _sr_analyze = bool(self.settings.value(
+                    "stacking/analyze_subs", True, type=bool))
+            except Exception:
+                _sr_analyze = True
+            _orig_records = {}
 
             _sr_index = {}
             _origs_todo = list(_origs)
@@ -42675,10 +42845,14 @@ class StackingSuiteDialog(QDialog):
                 _sr_fresh = []
                 for _o in _origs:
                     _hit = _meas_lookup(_sr_index, _o, _xbin, _ybin)
-                    if _hit is None:
+                    _rec = (_meas_record(_sr_index, _o, _xbin, _ybin)
+                            if _hit is not None and _sr_analyze else None)
+                    if _hit is None or (_sr_analyze and _rec is None):
                         _sr_fresh.append(_o)
                     else:
                         orig_measured[_o] = ("ok", _o, _hit)
+                        if _rec is not None:
+                            _orig_records[_o] = _rec
                         _sr_cached += 1
                 _origs_todo = _sr_fresh
                 if _sr_cached:
@@ -42710,17 +42884,23 @@ class StackingSuiteDialog(QDialog):
                         f"{proc_workers} processes…"))
                     with ProcessPoolExecutor(max_workers=proc_workers,
                                              mp_context=_mp.get_context("spawn")) as executor:
-                        futs = [executor.submit(measure_file, o, _xbin, _ybin)
+                        futs = [executor.submit(measure_file, o, _xbin, _ybin,
+                                                False, _sr_analyze)
                                 for o in _origs_todo]
                         for done, fut in enumerate(as_completed(futs), 1):
                             if self._cancelled():
                                 executor.shutdown(wait=False, cancel_futures=True)
                                 raise StackCancelled()
-                            status, o, payload = fut.result()
+                            res = fut.result()
+                            status, o, payload = res[:3]
+                            rec = res[3] if len(res) > 3 else None
                             orig_measured[o] = (status, o, payload)
+                            if status == "ok" and isinstance(rec, dict):
+                                _orig_records[o] = rec
                             if status == "ok" and _sr_use_meas_cache:
                                 try:
-                                    _meas_store(_sr_index, o, _xbin, _ybin, payload)
+                                    _meas_store(_sr_index, o, _xbin, _ybin, payload,
+                                                record=rec)
                                 except Exception:
                                     pass
                             if done == len(_origs_todo) or done % report_every == 0:
@@ -43242,7 +43422,10 @@ class StackingSuiteDialog(QDialog):
 
             # Score-outlier sub rejection (soft; see Register-and-Integrate
             # path for the full rationale). Shares the same helper so both
-            # entry points behave identically.
+            # entry points behave identically. Blink's sub analysis first: the
+            # originals' records, under the aligned frames' names.
+            self._judge_subs(measured_frames, {
+                fp: _orig_records.get(_twin_to_tree.get(fp)) for fp in measured_frames})
             try:
                 self._apply_sub_rejection(
                     measured_frames,
@@ -43722,7 +43905,6 @@ class StackingSuiteDialog(QDialog):
         import os
         import numpy as np
         import cv2
-        from datetime import datetime
         from astropy.io import fits
 
         log = status_cb or (lambda *_: None)
@@ -44336,7 +44518,7 @@ class StackingSuiteDialog(QDialog):
         hdr_orig["DRIZFACTOR"] = (float(scale_factor), "Drizzle scale factor")
         hdr_orig["DROPFRAC"] = (float(drop_shrink), "Drizzle drop shrink/pixfrac")
         hdr_orig["CREATOR"] = "SetiAstroSuite"
-        hdr_orig["DATE-OBS"] = datetime.utcnow().isoformat()
+        self._stamp_light_master_dates(hdr_orig, file_list)
 
         hdr_orig["NCOMBINE"] = (n_frames, "Number of frames combined (weight > 0)")
         hdr_orig["NSTACK"] = (n_frames, "Alias of NCOMBINE (SetiAstro)")
