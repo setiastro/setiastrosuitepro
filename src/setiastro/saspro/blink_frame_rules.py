@@ -2,21 +2,26 @@
 # Part of SetiAstro Suite Pro, licensed under the GNU GPL v3.
 """Frank's first-pass frame rules for Blink's Pre-flag quality (2026-12-19).
 
-Each frame is judged against its own night: the frames of the same target,
-filter, exposure, binning and frame size, with no gap of more than six hours
-between them. Not split by pointing: SGP's RA / DEC are the mount's, and on
-Frank's IC 2169 nights they drift 0.2-0.7 degrees on a 1.2 degree field. Every number becomes a robust
-z-score (median, 1.4826 x MAD), with a floor on the sigma so a very steady
-night cannot turn noise into outliers.
+Each frame is judged against its filter twice: against every frame of the
+same target, filter, exposure, binning and frame size (all nights), and
+against its own night of them (no gap of more than six hours), and the larger
+z counts. The filter set catches a night that is soft, bright or hazy all
+through; the night catches a slip within a good night. (Until 12-20 only the
+night counted: on 3,120 of Frank's subs, 54 of 55 frames 3+ sigma soft for
+their filter went unmarked because their whole night was soft; feedback
+relayed by Frank.) Not split by pointing: SGP's RA / DEC are the mount's, and
+on Frank's IC 2169 nights they drift 0.2-0.7 degrees on a 1.2 degree field.
+Every number becomes a robust z-score (median, 1.4826 x MAD), with a floor on
+the sigma so a very steady set cannot turn noise into outliers.
 
-  bad light     sky background 5 sigma or more above the night (light
-                pollution, the Moon, dawn / dusk); 3-5 sigma is a note. A
-                night whose own median sky is 5 sigma above the whole set is
-                judged against the set instead: Frank's IC 2169 dawn run
-                (12-19) was its own night, its median sky was itself twilight,
-                and 17 of its 20 frames went unflagged. A saturated sky is bad
-                light and nothing else: the "stars" found in it are noise
-  focus         FWHM 5 sigma or more above the night, or 2x the ideal star
+  bad light     sky background 5 sigma or more above the night or the set
+                (light pollution, the Moon, dawn / dusk); 3-5 sigma is a note.
+                The set is what catches a night bright all through: Frank's
+                IC 2169 dawn run (12-19) was its own night, its median sky was
+                itself twilight, and 17 of its 20 frames went unflagged
+                against it. A saturated sky is bad light and nothing else: the
+                "stars" found in it are noise
+  focus         FWHM 5 sigma or more above the night or the set, or 2x the ideal star
                 size for the optics in the header; 3-5 sigma is a note
   tracking      the average star from the autocorrelation of the star field
                 (blink_frame_analysis) stretched 2:1 or more, or 5 sigma
@@ -73,7 +78,10 @@ SKY_SATURATED = 0.95   # Blink's background is a fraction of full scale
 # (kind, value) floors on the robust sigma: "rel" is a fraction of the median
 _FLOORS = {
     "sky": ("rel", 0.05),
-    "fwhm": ("rel", 0.05),
+    # 2 % (0.05 px on a 2.5 px star, about what the measurement resolves):
+    # at 5 % the steadiest sets (lbn809 B, 2.3 % spread) hid subs 4-5 sigma
+    # soft for their filter; 2 % marks all 124 such subs of 3,120 (12-20)
+    "fwhm": ("rel", 0.02),
     "ecc": ("abs", 0.03),
     "trail": ("abs", 0.03),
     "log_stars": ("abs", 0.10),
@@ -275,40 +283,43 @@ def judge_frames(samples: list[dict]) -> list[dict]:
 
 def _judge_night(samples, night, stats, results, pool_stats=None):
     sky_med = stats["sky"][0]
-    # A night that is bright all through (mostly twilight, or the Moon up)
-    # cannot be its own reference for the sky: judge it against the set.
-    sky_stats = stats
-    if pool_stats is not None:
-        pm, ps = pool_stats["sky"]
-        if math.isfinite(pm) and ps > 0 and (sky_med - pm) / ps >= Z_BAD:
-            sky_stats = pool_stats
-    ref_med = sky_stats["sky"][0]
+    pool = pool_stats if pool_stats is not None else stats
+
+    def zz(i, metric, direction=+1):
+        """(z, stats, base): against the night and against the whole filter
+        set, the larger. base "filter" when the set's numbers are the ones
+        that count (also for a night too small to be its own reference)."""
+        zn = _z(samples, i, metric, stats, direction)
+        zp = _z(samples, i, metric, pool, direction) if pool is not stats else float("nan")
+        if math.isfinite(zp) and not zn >= zp:
+            return zp, pool, "filter"
+        return zn, stats, "filter" if stats is pool else "night"
+
     for pos, i in enumerate(night):
         s = samples[i]
         r = results[i]
         r["judged"] = True
-        zb = _z(samples, i, "sky", stats)
-        zf = _z(samples, i, "fwhm", stats)
-        ze_ecc = _z(samples, i, "ecc", stats)
-        ze_trail = _z(samples, i, "trail", stats)
-        zs = _z(samples, i, "log_stars", stats, direction=-1)   # + = fewer stars
+        zb, sky_st, sky_base = zz(i, "sky")
+        zf, fw_st, fw_base = zz(i, "fwhm")
+        ze_ecc, ecc_st, ecc_base = zz(i, "ecc")
+        ze_trail, trail_st, trail_base = zz(i, "trail")
+        zs, st_st, st_base = zz(i, "log_stars", direction=-1)   # + = fewer stars
         fw, ideal = _num(s.get("fwhm")), _num(s.get("ideal_fwhm"))
         ratio = fw / ideal if _shape_ok(s) and ideal > 0 else float("nan")
         sky = _num(s.get("sky"))
         stars = int(_num(s.get("stars")) or 0)
 
-        if sky_stats is not stats:
-            zb = _z(samples, i, "sky", sky_stats)
+        ref_med = sky_st["sky"][0]
         pct = 100.0 * (sky / ref_med - 1.0) if ref_med > 0 else float("nan")
         if sky >= SKY_SATURATED:
             r["bad"].append(("light", {"z": zb, "pct": pct, "saturated": True}))
             continue
         if zb >= Z_NOTE:
             (r["bad"] if zb >= Z_BAD else r["notes"]).append(
-                ("light", {"z": zb, "pct": pct}))
+                ("light", {"z": zb, "pct": pct, "base": sky_base}))
 
-        focus = {"z": zf, "fwhm": fw, "fwhm_med": stats["fwhm"][0],
-                 "ratio": ratio, "ideal": ideal}
+        focus = {"z": zf, "fwhm": fw, "fwhm_med": fw_st["fwhm"][0],
+                 "ratio": ratio, "ideal": ideal, "base": fw_base}
         if zf >= Z_BAD:
             r["bad"].append(("focus", focus))
         elif ratio >= FOCUS_X_IDEAL and stats["ratio_med"] < FOCUS_X_IDEAL:
@@ -342,7 +353,9 @@ def _judge_night(samples, night, stats, results, pool_stats=None):
             else:
                 use_trail = math.isfinite(ze_trail) and ze_trail >= ze
                 key = "trail" if use_trail else "ecc"
-                info = {"kind": "ecc", "z": ze, "ecc": _value(s, key), "ecc_med": stats[key][0]}
+                key_st, key_base = (trail_st, trail_base) if use_trail else (ecc_st, ecc_base)
+                info = {"kind": "ecc", "z": ze, "ecc": _value(s, key), "ecc_med": key_st[key][0],
+                        "base": key_base}
                 level = ecc_level
             (r["bad"] if level == 2 else r["notes"]).append(("tracking", info))
 
@@ -365,7 +378,8 @@ def _judge_night(samples, night, stats, results, pool_stats=None):
         other = r["bad"] or [c for c, _ in r["notes"] if c not in ("soft_optics", "sat")]
         if zs >= Z_CLOUDS and not other and not ratio < MEASURE_X_IDEAL:
             r["bad"].append(("clouds", {"z": zs, "stars": stars,
-                                        "stars_med": math.exp(stats["log_stars"][0])}))
+                                        "stars_med": math.exp(st_st["log_stars"][0]),
+                                        "base": st_base}))
         r["bad"].sort(key=lambda kv: _BAD_ORDER.index(kv[0].split("_")[0]))
 
         lines = s.get("sat_lines") or []
@@ -412,6 +426,10 @@ def findings(result, tr=None) -> list[tuple[str, str, bool]]:
             return tr("bad light (LP, Moon or dawn / dusk): sky +{0:.0f}%, {1:.0f}\u03c3").format(
                 d["pct"], d["z"])
         if code == "focus":
+            if d.get("base") == "filter":
+                # The whole night may be soft: seeing as much as focus.
+                return tr("soft stars (seeing or focus): FWHM {0:.1f} vs {1:.1f} px for this filter, "
+                          "{2:.0f}\u03c3").format(d["fwhm"], d["fwhm_med"], d["z"])
             return tr("out of focus: FWHM {0:.1f} vs {1:.1f} px, {2:.0f}\u03c3").format(
                 d["fwhm"], d["fwhm_med"], d["z"])
         if code == "focus_ideal":
@@ -424,6 +442,9 @@ def findings(result, tr=None) -> list[tuple[str, str, bool]]:
             if d.get("kind") == "streaks":
                 return tr("tracking / guiding: stars dragged into {0} parallel streaks").format(
                     d["n"])
+            if d.get("base") == "filter":
+                return tr("tracking / guiding: eccentricity {0:.2f} vs {1:.2f} for this filter, "
+                          "{2:.0f}\u03c3").format(d["ecc"], d["ecc_med"], d["z"])
             return tr("tracking / guiding: eccentricity {0:.2f} vs {1:.2f}, {2:.0f}\u03c3").format(
                 d["ecc"], d["ecc_med"], d["z"])
         if code == "guider":
@@ -435,6 +456,9 @@ def findings(result, tr=None) -> list[tuple[str, str, bool]]:
             return tr("guider jump / wind: {0:.1f}x the stars of the frames either side").format(
                 d["x"])
         if code == "clouds":
+            if d.get("base") == "filter":
+                return tr("haze / clouds: {0} stars vs {1:.0f} for this filter, {2:.1f}\u03c3").format(
+                    d["stars"], d["stars_med"], d["z"])
             return tr("haze / clouds: {0} stars vs {1:.0f}, {2:.1f}\u03c3").format(
                 d["stars"], d["stars_med"], d["z"])
         return ""
@@ -445,6 +469,9 @@ def findings(result, tr=None) -> list[tuple[str, str, bool]]:
                 return tr("brighter sky: {0:.1f}\u03c3").format(d["z"])
             return tr("brighter sky: +{0:.0f}%, {1:.1f}\u03c3").format(d["pct"], d["z"])
         if code == "focus":
+            if d.get("base") == "filter":
+                return tr("softer stars: FWHM {0:.1f} vs {1:.1f} px for this filter, {2:.1f}\u03c3").format(
+                    d["fwhm"], d["fwhm_med"], d["z"])
             return tr("softer stars: FWHM {0:.1f} vs {1:.1f} px, {2:.1f}\u03c3").format(
                 d["fwhm"], d["fwhm_med"], d["z"])
         if code == "soft_optics":
@@ -454,6 +481,9 @@ def findings(result, tr=None) -> list[tuple[str, str, bool]]:
             if d.get("kind") == "acf":
                 return tr("slightly stretched stars: {0:.1f}x longer than wide (normal for the night: {1:.1f}x)").format(
                     *_ratio(d))
+            if d.get("base") == "filter":
+                return tr("more oblong stars: eccentricity {0:.2f} vs {1:.2f} for this filter, "
+                          "{2:.1f}\u03c3").format(d["ecc"], d["ecc_med"], d["z"])
             return tr("more oblong stars: eccentricity {0:.2f} vs {1:.2f}, {2:.1f}\u03c3").format(
                 d["ecc"], d["ecc_med"], d["z"])
         if code == "guider":

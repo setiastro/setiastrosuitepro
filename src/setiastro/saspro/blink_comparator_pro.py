@@ -3526,7 +3526,8 @@ class BlinkTab(QWidget):
         self.metrics_button.setToolTip(self.tr(
             "Measures every frame (FWHM, eccentricity, background, star count, grade), plots the\n"
             "results in the Frame Metrics window, where you can flag outliers, and judges each\n"
-            "frame against the rest of its night (same target, filter and exposure): bad light,\n"
+            "frame against every frame of its filter (same target, filter and exposure) and\n"
+            "against the rest of its night, the larger difference counting: bad light,\n"
             "focus, tracking, doubled stars (guider jump / wind), haze / clouds and satellite trails.\n"
             "5\u03c3 or more is flagged; 3-5\u03c3 gets a note. The Quality column and the Analysis\n"
             "Summary window say why. Measured once per set of frames; clicking again reopens the\n"
@@ -5059,7 +5060,7 @@ class BlinkTab(QWidget):
             self.loaded_images, fwhm, ecc, bg, stars, noise, patch, trail)
         # quality_grades still gives the Grade and catches a set with no
         # stars at all; Frank's rules (blink_frame_rules) give every other
-        # verdict and note, each frame against its own night.
+        # verdict and note, each frame against its filter and its own night.
         results = quality_grades(samples)
         rules = blink_frame_rules.judge_frames(samples)
         whole_set = ("no_star_field", "no_stars_bright")

@@ -8341,7 +8341,7 @@ class SubRejectionDialog(QDialog):
         if n_flag:
             ring = QLabel(self.tr(
                 "Amber ring: Blink's analysis flagged the sub ({0} in all: bad light, focus, "
-                "tracking, doubled stars or clouds, against its own night). Click a dot for "
+                "tracking, doubled stars or clouds, against its filter and its own night). Click a dot for "
                 "why. A ring does not make a sub red; only the lines do.").format(n_flag))
             ring.setWordWrap(True)
             v.addWidget(ring)
@@ -14023,7 +14023,7 @@ class StackingSuiteDialog(QDialog):
         self.analyze_subs_cb.setToolTip(self.tr(
             "While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,\n"
             "dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and\n"
-            "satellite trails, each sub against its own night. The stacking log lists what it\n"
+            "satellite trails, each sub against its filter and its own night. The stacking log lists what it\n"
             "flags and why, the Analysis Summary window shows it grouped by cause, and the\n"
             "interactive review rings those subs in amber.\n"
             "\n"
@@ -31233,7 +31233,7 @@ class StackingSuiteDialog(QDialog):
                 "and exposure."))
             return
         msg = self.tr(
-            "🔎 Sub analysis (Blink's rules, each sub against its night): {0} of {1} flagged. "
+            "🔎 Sub analysis (Blink's rules, each sub against its filter and its night): {0} of {1} flagged. "
             "Flags only; nothing is removed or re-weighted by it.").format(len(flagged), judged)
         if judged < len(fps):
             msg += " " + self.tr("{0} not judged (under 5 subs of their target, filter and "
@@ -31284,8 +31284,8 @@ class StackingSuiteDialog(QDialog):
         judged, total = getattr(self, "_sub_judged", (0, 0))
         flagged = {fp for fp, found in lists.items()
                    if found and any(flag for _c, _t, flag in found)}
-        head = self.tr("Blink's analysis flagged {0} of {1} subs, each against its own "
-                       "night.").format(len(flagged), total)
+        head = self.tr("Blink's analysis flagged {0} of {1} subs, each against its filter "
+                       "and its own night.").format(len(flagged), total)
         if judged < total:
             head += " " + self.tr("{0} not judged (under 5 subs of their target, filter and "
                                   "exposure).").format(total - judged)

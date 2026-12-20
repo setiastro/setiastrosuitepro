@@ -382,7 +382,7 @@ same stars from frame to frame, and only real changes move.</p>
 
 <h2>5. Interactive Metrics, Culling, and Analysis</h2>
 <p>Click <b>Interactive Metrics, Culling, and Analysis</b> to measure
-every frame, judge each one against the rest of its night
+every frame, judge each one against its filter and the rest of its night
 (&sect;&nbsp;5.6) and open two windows: <b>Frame Metrics</b>, with seven
 live scatter plots &mdash; one per plotted metric &mdash; across every
 loaded frame (the large right-hand plot is <b>Grade</b>), and the
@@ -480,22 +480,27 @@ shows every frame. The status bar at the bottom reports
 screen.</p>
 
 <h3>5.6 The analysis</h3>
-<p>Each frame is judged against its own <b>night</b>: the frames of the
-same target, filter, exposure, binning and frame size, with no gap of
-more than six hours between them. Every number is compared with the
-night's median in robust &sigma; (1.4826 &times; MAD). <b>5&sigma; or
-more is flagged</b>, in red, with the reason in the <b>Quality</b>
-column; <b>3&ndash;5&sigma; is a note</b> and does not flag. A night of
-fewer than 8 frames is compared with all the nights of its set; a set
-of fewer than 5 frames is not judged.</p>
+<p>Each frame is judged twice, against its <b>filter</b> and against its
+own <b>night</b>, and the larger difference counts. Its filter is every
+frame of the same target, filter, exposure, binning and frame size, all
+nights together; its night is those frames with no gap of more than six
+hours between them. Every number is compared with the median in robust
+&sigma; (1.4826 &times; MAD). The filter catches a night that is soft,
+bright or hazy all through, which can't stand out against itself; the night
+catches a slip in the middle of a good night. When the filter's numbers are
+the ones that count, the Quality column says &ldquo;for this filter&rdquo;.
+<b>5&sigma; or more is flagged</b>, in red, with the reason in the
+<b>Quality</b> column; <b>3&ndash;5&sigma; is a note</b> and does not flag.
+A night of fewer than 8 frames is compared with its filter only; a set of
+fewer than 5 frames is not judged.</p>
 <ul>
   <li><b>Bad light</b> &mdash; a brighter sky: light pollution, the
       Moon, dawn or dusk. A night that is bright all through (a run of
-      only twilight frames, or the Moon up all night) cannot be its own
-      yardstick, so when its median sky is 5&sigma; above the whole set
-      it is compared with the set instead. A saturated sky is bad light
-      and nothing else: whatever is found in it is not stars.</li>
-  <li><b>Out of focus</b> &mdash; a larger FWHM than the night, or twice
+      only twilight frames, or the Moon up all night) is caught by the
+      comparison with its filter. A saturated sky is bad light and nothing
+      else: whatever is found in it is not stars.</li>
+  <li><b>Out of focus</b> &mdash; a larger FWHM than the night or the
+      filter, or twice
       the ideal star size for the optics in the header (FOCALLEN,
       XPIXSZ, APTDIA, with 2&Prime; seeing). A night that is twice the
       ideal all through gets a note instead: that is the optics or the
@@ -515,7 +520,7 @@ of fewer than 5 frames is not judged.</p>
       star (a guider jump or wind mid-exposure), with the distance
       between the two; or twice the stars of the frames either side.</li>
   <li><b>Haze / clouds</b> &mdash; 3&sigma; fewer stars than the night
-      and nothing else to explain it.</li>
+      or the filter, and nothing else to explain it.</li>
   <li><b>Satellite / plane trails</b> &mdash; long straight lines
       across the frame. A note only: rejection in the stack takes trails
       out. Each trail is outlined in amber on its frame, with the trail
