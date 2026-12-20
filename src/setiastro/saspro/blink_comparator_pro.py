@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from typing import Optional, List
 # Qt
-from PyQt6.QtCore import Qt, QTimer, QEvent, QPointF, QRectF, pyqtSignal, QSettings, QPoint, QCoreApplication, QByteArray
+from PyQt6.QtCore import Qt, QTimer, QEvent, QObject, QPointF, QRectF, pyqtSignal, QSettings, QPoint, QCoreApplication, QByteArray
 from PyQt6.QtGui import (QAction, QIcon, QImage, QPixmap, QBrush, QColor, QPalette,
                          QKeySequence, QWheelEvent, QShortcut, QDoubleValidator, QIntValidator)
 from PyQt6.QtWidgets import (
@@ -207,6 +207,40 @@ def _blink_stream_budget_bytes() -> int:
     except Exception:
         mb = 1024
     return max(64, mb) << 20
+
+
+# What Blink opens from a folder (Select Directory) or a drop. The Select
+# Images dialog's filter lists the same endings.
+_BLINK_EXTS = (
+    '.png', '.tif', '.tiff', '.fits', '.fit', '.fts',
+    '.fits.gz', '.fit.gz', '.fts.gz', '.fz',
+    '.xisf', '.cr2', '.cr3', '.nef', '.arw', '.dng', '.raf',
+    '.orf', '.rw2', '.pef', '.jpg', '.jpeg',
+)
+
+
+class _FileDropForwarder(QObject):
+    """Hands a file drag that reaches a child of Blink which takes drops of
+    its own (a text box, a spin box, the list) to Blink, so a drop anywhere
+    in the window loads the files instead of typing their paths in."""
+
+    def __init__(self, tab):
+        super().__init__(tab)
+        self._tab = tab
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t in (QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop):
+            try:
+                if self._tab._drop_wanted(ev.mimeData()):
+                    if t == QEvent.Type.Drop:
+                        self._tab.dropEvent(ev)
+                    else:
+                        self._tab._accept_file_drag(ev)
+                    return True
+            except RuntimeError:
+                return False            # Blink is closing
+        return False
 
 
 def _blink_storage_dtype():
@@ -2151,10 +2185,43 @@ class MetricsWindow(QWidget):
         self.metrics_panel.set_guides_visible(self.chk_guides.isChecked())
         self._update_status()
 
+def analysis_summary_groups(items, tr=None):
+    """The Analysis Summary's groups from ``items`` = [(path, findings)],
+    findings as blink_frame_rules.findings gives them (None = not judged):
+    (title, [(frame name, path, text)], flags) per finding, in one order for
+    Blink and the Stacking Suite."""
+    tr = tr or (lambda t: t)
+    cats = (
+        ("set", tr("Whole set"), True),
+        ("tracking", tr("Tracking / guiding"), True),
+        ("guider", tr("Doubled stars / guider jump"), True),
+        ("focus", tr("Out of focus"), True),
+        ("light", tr("Bad light (LP, Moon, dawn / dusk)"), True),
+        ("clouds", tr("Haze / clouds"), True),
+        ("sat", tr("Satellite / plane trails (noted, not flagged)"), False),
+        ("notes", tr("Notes: 3-5\u03c3 from the night (not flagged)"), False),
+    )
+    rows = {c: [] for c, _t, _f in cats}
+    for path, found in items:
+        if found is None:
+            continue
+        name = os.path.basename(path or "")
+        flagged = any(flag for _c, _t, flag in found)
+        for cat, text, _flag in found:
+            # A flagged frame's notes add nothing to its flag.
+            if cat in rows and not (flagged and cat == "notes"):
+                rows[cat].append((name, path, text))
+    return [(title, sorted(rows[c]), flags) for c, title, flags in cats
+            if rows[c] or c != "set"]
+
+
 class AnalysisSummaryWindow(QWidget):
     """What Interactive Metrics, Culling, and Analysis found, one group per
     finding. Clicking a frame, or moving to it with the arrow keys, shows it
-    in Blink; F, Flag / Unflag or the right-click menu flags it."""
+    in Blink; F, Flag / Unflag or the right-click menu flags it.
+
+    With ``can_flag=False`` (the Stacking Suite) it is a read-only list:
+    no flag keys, buttons or menu, and ``hint`` replaces Blink's hint."""
     frameClicked = pyqtSignal(str)      # file path
     flagToggled = pyqtSignal(str)       # file path
     judgeAgain = pyqtSignal()
@@ -2163,10 +2230,11 @@ class AnalysisSummaryWindow(QWidget):
     _NAME = Qt.ItemDataRole.UserRole + 1
     _FLAG = Qt.ItemDataRole.UserRole + 2
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, can_flag: bool = True, hint: str = ""):
         # Its own window, like MetricsWindow, parented to BlinkTab so it goes
         # with Blink.
         super().__init__(parent, Qt.WindowType.Window)
+        self._can_flag = bool(can_flag)
         self.setWindowTitle(self.tr("Analysis Summary"))
         self.resize(780, 560)
         v = QVBoxLayout(self)
@@ -2179,12 +2247,13 @@ class AnalysisSummaryWindow(QWidget):
         self.tree.setColumnWidth(0, 340)
         self.tree.itemClicked.connect(self._on_click)
         self.tree.currentItemChanged.connect(self._on_current)
-        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.tree.customContextMenuRequested.connect(self._context_menu)
-        flag_key = QShortcut(QKeySequence("F"), self.tree)
-        flag_key.activated.connect(lambda: self._flag_current(advance=True))
+        if self._can_flag:
+            self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            self.tree.customContextMenuRequested.connect(self._context_menu)
+            flag_key = QShortcut(QKeySequence("F"), self.tree)
+            flag_key.activated.connect(lambda: self._flag_current(advance=True))
         v.addWidget(self.tree, 1)
-        hint = QLabel(self.tr(
+        hint = QLabel(hint or self.tr(
             "Click a frame, or move with the arrow keys, to show it in Blink. F flags or "
             "unflags it and moves on, as in Blink's list; so do Flag / Unflag and the "
             "right-click menu, without moving on. Flagged frames are only marked: nothing is "
@@ -2207,6 +2276,8 @@ class AnalysisSummaryWindow(QWidget):
             "moves to the next frame)."))
         self.btn_flag.clicked.connect(lambda: self._flag_current(advance=False))
         row.addWidget(self.btn_flag)
+        self.btn_again.setVisible(self._can_flag)
+        self.btn_flag.setVisible(self._can_flag)
         row.addStretch(1)
         close_btn = QPushButton(self.tr("Close"), self)
         close_btn.clicked.connect(self.close)
@@ -2654,6 +2725,16 @@ class BlinkTab(QWidget):
             self.aggressive_button, self.align_button, self.zoom_panel_btn,
             self._zoom_panel, self.tree_filter_combo, self.group_filter_only_check))
         self._load_saved_options(_s)
+
+        # Files and folders dropped anywhere on the window load into Blink.
+        # Children that take drops of their own hand file drags over.
+        self._load_busy = 0
+        self._drop_queue = []
+        self.setAcceptDrops(True)
+        self._drop_forwarder = _FileDropForwarder(self)
+        for w in self.findChildren(QWidget):
+            if w.acceptDrops():
+                w.installEventFilter(self._drop_forwarder)
 
         # Frames added, removed or replaced while Align Stars is on. Deferred
         # so the list, the tree and the metrics have all settled first.
@@ -3376,7 +3457,7 @@ class BlinkTab(QWidget):
         self.chk_dir_lights_only = QCheckBox(self.tr("Lights only"), self)
         self.chk_dir_lights_only.setChecked(True)
         self.chk_dir_lights_only.setToolTip(self.tr(
-            "Select Directory loads only light frames: flats, darks, bias frames and "
+            "Select Directory and a dropped folder load only light frames: flats, darks, bias frames and "
             "masters in the folder are left out. A frame's type comes from its header "
             "(IMAGETYP), then the name of a subfolder it is in (Lights, Flats, Darks, "
             "Bias), then its file name. A frame nothing identifies is loaded."))
@@ -4369,7 +4450,8 @@ class BlinkTab(QWidget):
     def _point_at_load_buttons(self):
         """No frames loaded yet: show the user where to load some."""
         point_at(self.fileButton, self.tr(
-            "Load frames first: click Select Images, or Select Directory for a whole folder."))
+            "Load frames first: click Select Images, or Select Directory for a whole folder. "
+            "You can also drop files or folders on this window."))
 
     def _point_at_tree_selection(self):
         """An action needs selected frames and none are."""
@@ -5405,14 +5487,17 @@ class BlinkTab(QWidget):
             return float(SAT_MIN_TRAIL_PX)
 
     @staticmethod
-    def _sat_long_lines(mask_full, min_px: float):
+    def _sat_long_lines(mask_full, min_px: float, border: int = 0, raw=None):
         """(mask of the marks that form a trail-length line, how many marks
-        there were). A mask whose marks are all short comes back empty."""
+        there were). A mask whose marks are all short comes back empty.
+        ``raw`` is the mask before the ``border`` px edge exclusion; with it
+        amp-glow rays running in from the frame edge are dropped too."""
         m = np.asarray(mask_full, dtype=bool) if mask_full is not None else None
         if m is None or m.ndim != 2 or not m.any() or min_px <= 0:
             return m, (0 if m is None or not m.any() else 1)
         from setiastro.saspro.blink_frame_analysis import long_trail_mask, min_trail_px
-        kept, _longest = long_trail_mask(m, min_trail_px(m.shape, min_px))
+        kept, _longest = long_trail_mask(m, min_trail_px(m.shape, min_px),
+                                         raw_mask=raw, border=border)
         return kept, 1
 
     # Removal settings Highlight mode runs, and the short-mark check reuses.
@@ -5420,11 +5505,17 @@ class BlinkTab(QWidget):
                          temp_stretch=True, target_median=0.25)
 
     @staticmethod
-    def _sat_tiles_all_small(tiles, chunk: int = 256) -> bool:
+    def _sat_tiles_all_small(tiles, chunk: int = 256, shape_hw=None,
+                             border: int = 0) -> bool:
         """True when every group of touching hit tiles fits in 2 x 2 tiles:
         nothing in the frame can be a long line yet, only a short mark (a
-        cosmic ray is at most a few dozen px). A frame with a longer run of
-        tiles is a trail candidate as it stands."""
+        cosmic ray is at most a few dozen px). With ``shape_hw`` a group that
+        runs in from the edge of the scanned area, 2 tiles thick and under a
+        quarter of the way across, also counts (it may be an amp-glow ray).
+        A frame with any other group is a trail candidate as it stands."""
+        if shape_hw is not None:
+            H, W = int(shape_hw[0]), int(shape_hw[1])
+            b = max(0, int(border))
         cells = {(int(t[0]) // chunk, int(t[1]) // chunk) for t in tiles}
         seen = set()
         for c in cells:
@@ -5443,7 +5534,19 @@ class BlinkTab(QWidget):
                             stack.append(nb)
             ys = [g[0] for g in grp]
             xs = [g[1] for g in grp]
-            if max(ys) - min(ys) >= 2 or max(xs) - min(xs) >= 2:
+            if max(ys) - min(ys) < 2 and max(xs) - min(xs) < 2:
+                continue
+            if shape_hw is None:
+                return False
+            y0, y1 = min(ys) * chunk, (max(ys) + 1) * chunk
+            x0, x1 = min(xs) * chunk, (max(xs) + 1) * chunk
+            thick_y = max(ys) - min(ys) < 2
+            thick_x = max(xs) - min(xs) < 2
+            stub_lr = (thick_y and (x0 <= b + chunk or x1 >= W - b - chunk)
+                       and x1 - x0 <= 0.25 * (W - 2 * b) + chunk)
+            stub_tb = (thick_x and (y0 <= b + chunk or y1 >= H - b - chunk)
+                       and y1 - y0 <= 0.25 * (H - 2 * b) + chunk)
+            if not (stub_lr or stub_tb):
                 return False
         return True
 
@@ -5606,14 +5709,15 @@ class BlinkTab(QWidget):
             # cosmic ray. Run the removal on just those tiles and keep them only
             # if the marks form a trail-length line, so Fast and Highlight
             # agree (Highlight applies the same test to its whole mask).
-            if tiles and min_px > 0 and self._sat_tiles_all_small(tiles):
+            if tiles and min_px > 0 and self._sat_tiles_all_small(
+                    tiles, shape_hw=shape_hw, border=border_size):
                 try:
                     _o, _d, vmask = satellite_remove_image(
                         raw_image, models=models, return_mask=True,
                         progress_cb=None, detect_tiles=tiles,
                         status_cb=lambda _m: None, **self.SAT_REMOVE_KW)
-                    vmask = self._apply_edge_exclusion_to_mask(vmask, border_size)
-                    kept, had = self._sat_long_lines(vmask, min_px)
+                    emask = self._apply_edge_exclusion_to_mask(vmask, border_size)
+                    kept, had = self._sat_long_lines(emask, min_px, border_size, vmask)
                     if had and (kept is None or not kept.any()):
                         short_marks.append(idx)
                         tiles = []
@@ -5861,9 +5965,11 @@ class BlinkTab(QWidget):
         if n <= 0:
             return ""
         return (self.tr("{0} frame was not counted: its only marks were shorter "
-                        "than {1} px (cosmic rays or hot pixels).\n") if n == 1 else
+                        "than {1} px (cosmic rays or hot pixels) or an amp-glow "
+                        "ray at the frame edge.\n") if n == 1 else
                 self.tr("{0} frames were not counted: their only marks were shorter "
-                        "than {1} px (cosmic rays or hot pixels).\n")
+                        "than {1} px (cosmic rays or hot pixels) or amp-glow "
+                        "rays at the frame edge.\n")
                 ).format(n, int(round(min_px)))
 
     def _run_sat_detect_fast(self):
@@ -6017,11 +6123,14 @@ class BlinkTab(QWidget):
                 print(f"[Sat detect] Pipeline failed on {file_path}: {e}")
                 return (idx, None)
 
+            raw_mask_full = trail_mask_full
             trail_mask_full = self._apply_edge_exclusion_to_mask(
                 trail_mask_full, edge_excl_px)
             # Only marks that form a trail-length line are painted. A frame
-            # whose marks are all short (cosmic rays) is not a trail frame.
-            trail_mask_full, had = self._sat_long_lines(trail_mask_full, min_px)
+            # whose marks are all short (cosmic rays) or only an amp-glow ray
+            # from the frame edge is not a trail frame.
+            trail_mask_full, had = self._sat_long_lines(
+                trail_mask_full, min_px, edge_excl_px, raw_mask_full)
             if had and (trail_mask_full is None or not trail_mask_full.any()):
                 short_frames.append(idx)
                 return (idx, None)
@@ -6145,6 +6254,14 @@ class BlinkTab(QWidget):
         self._appendImages(new_paths)
 
     def _appendImages(self, file_paths):
+        """Add these frames to the list; a load in progress, as loadImages."""
+        self._begin_load()
+        try:
+            return self._appendImages_now(file_paths)
+        finally:
+            self._end_load()
+
+    def _appendImages_now(self, file_paths):
         # decide dtype exactly as in loadImages
         target_dtype = _blink_storage_dtype()
 
@@ -6297,30 +6414,10 @@ class BlinkTab(QWidget):
         w = self._analysis_window
         if w is None:
             return
-        cats = (
-            ("set", self.tr("Whole set"), True),
-            ("tracking", self.tr("Tracking / guiding"), True),
-            ("guider", self.tr("Doubled stars / guider jump"), True),
-            ("focus", self.tr("Out of focus"), True),
-            ("light", self.tr("Bad light (LP, Moon, dawn / dusk)"), True),
-            ("clouds", self.tr("Haze / clouds"), True),
-            ("sat", self.tr("Satellite / plane trails (noted, not flagged)"), False),
-            ("notes", self.tr("Notes: 3-5\u03c3 from the night (not flagged)"), False),
-        )
-        rows = {c: [] for c, _t, _f in cats}
-        for i, entry in enumerate(self.loaded_images):
-            found = entry.get("quality_findings")
-            if found is None:
-                continue
-            path = self.image_paths[i] if i < len(self.image_paths) else ""
-            name = os.path.basename(path)
-            flagged = any(flag for _c, _t, flag in found)
-            for cat, text, _flag in found:
-                # A flagged frame's notes add nothing to its flag.
-                if cat in rows and not (flagged and cat == "notes"):
-                    rows[cat].append((name, path, text))
-        groups = [(title, sorted(rows[c]), flags) for c, title, flags in cats
-                  if rows[c] or c != "set"]
+        items = [(self.image_paths[i] if i < len(self.image_paths) else "",
+                  entry.get("quality_findings"))
+                 for i, entry in enumerate(self.loaded_images)]
+        groups = analysis_summary_groups(items, self.tr)
         w.set_findings(groups, self._analysis_head(), self._flagged_paths())
 
     def _flagged_paths(self):
@@ -6909,56 +7006,213 @@ class BlinkTab(QWidget):
         if directory:
             self._save_last_folder(directory)
         if directory:
-            # Supported image extensions
-            supported_extensions = (
-                '.png', '.tif', '.tiff', '.fits', '.fit', '.fts',
-                '.fits.gz', '.fit.gz', '.fts.gz', '.fz',
-                '.xisf', '.cr2', '.nef', '.arw', '.dng', '.raf',
-                '.orf', '.rw2', '.pef', '.jpg', '.jpeg'
-            )
-
             # Collect all image file paths recursively
-            new_file_paths = []
-            for root, _, files in os.walk(directory):
-                for file in sorted(files, key=str.lower):  # 🔹 Sort alphabetically (case-insensitive)
-                    if file.lower().endswith(supported_extensions) and not is_appledouble(file):
-                        full_path = os.path.join(root, file)
-                        if full_path not in self.image_paths:  # Avoid duplicates
-                            new_file_paths.append(full_path)
+            new_file_paths = [p for p in self._images_in_folder(directory)
+                              if p not in self.image_paths]   # Avoid duplicates
 
             if not new_file_paths:
                 QMessageBox.information(self, self.tr("No Images Found"), self.tr("No supported image files were found in the selected directory."))
                 return
 
-            skipped = []
-            if self.chk_dir_lights_only.isChecked():
-                kept, skipped = self._split_lights(new_file_paths, directory)
-                if kept is None:
-                    return                      # the window closed mid-scan
-                if not kept:
-                    from setiastro.saspro.widgets.action_prompt import Action, ask_action
-                    choice = ask_action(
-                        self,
-                        self.tr("No Light Frames"),
-                        self.tr("None of the {0} frames in this folder is a light: they are "
-                                "flats, darks, bias frames or masters, and Lights only is on. "
-                                "Load them anyway?").format(len(skipped)),
-                        [Action("load", self.tr("Load Them"), "neutral",
-                                self.tr("Loads these frames this time. Lights only stays on."))],
-                        icon="question", cancel_label=self.tr("Cancel"))
-                    if choice != "load":
-                        self.loading_label.setText(self.tr("No light frames in that folder."))
-                        return
-                    kept, skipped = new_file_paths, []
-                new_file_paths = kept
+            new_file_paths, skipped = self._lights_only(new_file_paths, directory)
+            if new_file_paths is None:
+                return                          # the window closed mid-scan
+            if not new_file_paths:
+                self.loading_label.setText(self.tr("No light frames in that folder."))
+                return
 
             self.loadImages(new_file_paths)
             if skipped and new_file_paths[0] in self.image_paths:
-                note = (self.tr("Lights only: skipped 1 frame that isn't a light.")
-                        if len(skipped) == 1 else
-                        self.tr("Lights only: skipped {0} frames that aren't lights.")
-                        ).format(len(skipped))
-                self.loading_label.setText(f"{self.loading_label.text()} {note}")
+                self._note_lights_skipped(len(skipped))
+
+    @staticmethod
+    def _images_in_folder(directory):
+        """Every image Blink opens in a folder and its subfolders, each
+        folder's files in name order (case ignored)."""
+        found = []
+        for root, _, files in os.walk(directory):
+            for file in sorted(files, key=str.lower):
+                if file.lower().endswith(_BLINK_EXTS) and not is_appledouble(file):
+                    found.append(os.path.join(root, file))
+        return found
+
+    def _lights_only(self, paths, root, ask=True):
+        """Lights only, for one folder's frames: (frames to load, frames left
+        out). A folder with no lights at all asks first (unless ask is False),
+        and gives ([], all) if the user says no. (None, None) if the window
+        closed meanwhile."""
+        if not self.chk_dir_lights_only.isChecked():
+            return list(paths), []
+        self._begin_load()                  # headers are read with events running
+        try:
+            kept, skipped = self._split_lights(paths, root)
+        finally:
+            self._end_load()
+        if kept is None:
+            return None, None
+        if kept or not ask:
+            return kept, skipped
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self,
+            self.tr("No Light Frames"),
+            self.tr("None of the {0} frames in this folder is a light: they are "
+                    "flats, darks, bias frames or masters, and Lights only is on. "
+                    "Load them anyway?").format(len(skipped)),
+            [Action("load", self.tr("Load Them"), "neutral",
+                    self.tr("Loads these frames this time. Lights only stays on."))],
+            icon="question", cancel_label=self.tr("Cancel"))
+        if choice != "load":
+            return [], skipped
+        return list(paths), []
+
+    def _note_lights_skipped(self, n):
+        note = (self.tr("Lights only: skipped 1 frame that isn't a light.")
+                if n == 1 else
+                self.tr("Lights only: skipped {0} frames that aren't lights.")
+                ).format(n)
+        self.loading_label.setText(f"{self.loading_label.text()} {note}")
+
+    # ── Drag and drop ─────────────────────────────────────────────────
+    # Files and folders dropped anywhere on the window load the way the
+    # buttons load them: into an empty list as Select Images / Select
+    # Directory do, added to the frames already there as Add Additional
+    # does. A dropped folder is read with its subfolders and follows Lights
+    # only; dropped files load as picked. A drop that lands while a load is
+    # running waits for it.
+
+    @staticmethod
+    def _drop_paths(md):
+        """Local paths a drag carries, [] if none."""
+        if md is None or not md.hasUrls():
+            return []
+        return [u.toLocalFile() for u in md.urls()
+                if u.isLocalFile() and u.toLocalFile()]
+
+    def _drop_wanted(self, md):
+        """Does a drag carry anything Blink opens: an image file, or a folder?"""
+        paths = self._drop_paths(md)
+        if any(p.lower().endswith(_BLINK_EXTS) for p in paths):
+            return True
+        return any(os.path.isdir(p) for p in paths[:64])
+
+    @staticmethod
+    def _accept_file_drag(ev):
+        """Take a file drag as a copy (or a link), never a move: Blink only
+        reads the files, and a move lets the file manager delete them."""
+        for act in (Qt.DropAction.CopyAction, Qt.DropAction.LinkAction):
+            if ev.possibleActions() & act:
+                ev.setDropAction(act)
+                ev.accept()
+                return True
+        ev.ignore()
+        return False
+
+    def dragEnterEvent(self, ev):
+        if self._drop_wanted(ev.mimeData()):
+            self._accept_file_drag(ev)
+        else:
+            super().dragEnterEvent(ev)
+
+    def dragMoveEvent(self, ev):
+        if self._drop_wanted(ev.mimeData()):
+            self._accept_file_drag(ev)
+        else:
+            super().dragMoveEvent(ev)
+
+    def dropEvent(self, ev):
+        paths = self._drop_paths(ev.mimeData())
+        if not paths or not self._drop_wanted(ev.mimeData()) or not self._accept_file_drag(ev):
+            ev.ignore()
+            return
+        # Loaded once the drop is over, so the file manager isn't held up.
+        self._drop_queue.append(paths)
+        QTimer.singleShot(0, self._run_drop_queue)
+
+    def _begin_load(self):
+        self._load_busy = getattr(self, "_load_busy", 0) + 1
+
+    def _end_load(self):
+        self._load_busy = max(0, getattr(self, "_load_busy", 1) - 1)
+        if not self._load_busy and getattr(self, "_drop_queue", None):
+            QTimer.singleShot(0, self._run_drop_queue)
+
+    def _run_drop_queue(self):
+        if getattr(self, "_memory_released", False):
+            self._drop_queue = []
+            return
+        if getattr(self, "_load_busy", 0) or not getattr(self, "_drop_queue", None):
+            return                          # _end_load runs it when the load ends
+        paths = [p for batch in self._drop_queue for p in batch]
+        self._drop_queue = []
+        self._begin_load()
+        try:
+            self._load_dropped(paths)
+        finally:
+            self._end_load()
+
+    def _load_dropped(self, paths):
+        key = lambda p: os.path.normcase(os.path.abspath(p))
+        seen = {key(p) for p in self.image_paths}
+        frames, found, dupes, skipped, other = [], 0, 0, 0, 0
+        for p in paths:
+            if os.path.isdir(p):
+                fresh, had = [], 0
+                for f in self._images_in_folder(p):
+                    found += 1
+                    if key(f) not in seen:
+                        seen.add(key(f))
+                        fresh.append(f)
+                    else:
+                        had += 1
+                dupes += had
+                if not fresh:
+                    continue
+                # A folder already in the list (dropped again after new subs
+                # landed) skips its calibration frames without asking.
+                got, left_out = self._lights_only(fresh, p, ask=not had)
+                if got is None:
+                    return                  # the window closed mid-scan
+                frames += got
+                skipped += len(left_out)
+            elif (os.path.isfile(p) and p.lower().endswith(_BLINK_EXTS)
+                  and not is_appledouble(os.path.basename(p))):
+                found += 1
+                if key(p) not in seen:
+                    seen.add(key(p))
+                    frames.append(p)
+                else:
+                    dupes += 1
+            else:
+                other += 1
+
+        if not frames:
+            if not found:
+                msg = self.tr("Nothing Blink can open was dropped. It opens FITS, XISF, "
+                              "TIFF, PNG, JPEG and camera raw files, and folders of them.")
+            elif dupes:
+                msg = self.tr("Those frames are already in the list.")
+            else:
+                msg = self.tr("No light frames in what was dropped.")
+            self.loading_label.setText(msg)
+            if dupes and skipped:
+                self._note_lights_skipped(skipped)
+            return
+
+        self._save_last_folder(paths[0])
+        before = len(self.image_paths)
+        if before:
+            self._appendImages(frames)
+        else:
+            self.loadImages(frames)
+        if len(self.image_paths) <= before:
+            return                          # cancelled, or nothing loaded
+        if skipped:
+            self._note_lights_skipped(skipped)
+        if other:
+            note = (self.tr("Skipped 1 dropped item Blink can't open.") if other == 1 else
+                    self.tr("Skipped {0} dropped items Blink can't open.").format(other))
+            self.loading_label.setText(f"{self.loading_label.text()} {note}")
 
     # Frame kinds Select Directory leaves out when Lights only is ticked.
     # A finished stack (MASTER_LIGHT) is still a light, and a frame nothing
@@ -7179,6 +7433,15 @@ class BlinkTab(QWidget):
                 for tok in re.split(r'(\d+)', name)]
 
     def loadImages(self, file_paths):
+        """Replace the list with these frames. Counted as a load in progress,
+        so a drop that lands meanwhile waits for it (_run_drop_queue)."""
+        self._begin_load()
+        try:
+            return self._loadImages(file_paths)
+        finally:
+            self._end_load()
+
+    def _loadImages(self, file_paths):
         # 0) early out
         if not file_paths:
             return

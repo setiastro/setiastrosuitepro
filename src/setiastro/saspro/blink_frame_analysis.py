@@ -463,6 +463,53 @@ _LINE_MIN_DEF = 20.0    # ...and at least this long (px)
 _LINE_ANGLE = math.sin(math.radians(6.0))
 _LINE_COVER = 0.3       # pieces must cover this much of a group's span
 
+# Amp-glow rays (Frank 12-20): a short straight line running in from the
+# frame edge. On his IC 410 Ha_0102 the AI5 checkpoint marks one 475 px long
+# from the right edge (x 7813 to the last column). Same shape test as
+# edge_ray() above: within 20 deg of straight out, under a quarter of the way
+# across, and the mark must reach the frame's own edge in the mask BEFORE the
+# edge exclusion. That last test matters: on his G_0055 a real 200 px streak
+# starts 103 px below the top edge, and the 128 px exclusion alone would have
+# made it look like it came from the edge. Real trails cross the frame or cut
+# a corner obliquely; real edge trails on his frames run over half way across.
+# (AI4 marks the same ray in every frame but ends it 300 px short of the edge;
+# the fixed-pattern map removes those.)
+SAT_EDGE_ZONE_PX = 256  # an end this close to the exclusion border is a candidate
+_RAY_ANGLE = math.sin(math.radians(20.0))
+_RAY_FRAC = 0.25
+_RAY_TOUCH = 8          # the unexcluded mark must come this close to the frame edge
+
+
+def _edge_ray_side(p0, p1, ux, uy, span, shape, border, zone):
+    """The frame edge ("l", "r", "t" or "b") a kept line from p0 to p1
+    (direction ux, uy) would be an amp-glow ray from, or None. Shape only;
+    long_trail_mask confirms it on the unexcluded mask."""
+    H, W = int(shape[0]), int(shape[1])
+    b = max(0, int(border))
+    best = None
+    for x, y in (p0, p1):
+        for d, edge in ((x - b, "l"), (W - 1 - b - x, "r"),
+                        (y - b, "t"), (H - 1 - b - y, "b")):
+            if best is None or d < best[0]:
+                best = (d, edge)
+    if best is None or best[0] > zone:
+        return None
+    if best[1] in "lr":
+        straight = abs(uy) <= _RAY_ANGLE
+        across = W
+    else:
+        straight = abs(ux) <= _RAY_ANGLE
+        across = H
+    return best[1] if (straight and span < _RAY_FRAC * max(across, 1)) else None
+
+
+def _touches(st_row, edge, shape, tol=_RAY_TOUCH) -> bool:
+    """Does a component (cv2 stats row) reach that frame edge?"""
+    H, W = int(shape[0]), int(shape[1])
+    x0, y0, w, h = (int(v) for v in st_row[:4])
+    return {"l": x0 <= tol, "r": x0 + w - 1 >= W - 1 - tol,
+            "t": y0 <= tol, "b": y0 + h - 1 >= H - 1 - tol}[edge]
+
 
 def min_trail_px(shape, setting: float = SAT_MIN_TRAIL_PX) -> float:
     """The minimum length for a frame: the setting, but never more than a
@@ -474,9 +521,16 @@ def min_trail_px(shape, setting: float = SAT_MIN_TRAIL_PX) -> float:
     return float(max(1.0, min(float(setting), 0.25 * short)))
 
 
-def long_trail_mask(mask: np.ndarray, min_len: float = SAT_MIN_TRAIL_PX):
+def long_trail_mask(mask: np.ndarray, min_len: float = SAT_MIN_TRAIL_PX,
+                    raw_mask: np.ndarray | None = None, border: int = 0,
+                    edge_zone: float = SAT_EDGE_ZONE_PX):
     """Keep only the marks of a trail mask that belong to a line at least
     ``min_len`` px long -> (kept mask, longest line in px).
+
+    With ``raw_mask`` (the same mask before the ``border`` px edge exclusion)
+    amp-glow rays are dropped as well: a line with one end near the border,
+    running straight in, under a quarter of the way across, whose mark in
+    ``raw_mask`` reaches the frame's own edge.
 
     A line is one mark that long, or several marks on one line (same
     direction, centres within a few px of it) spanning that long with the
@@ -491,9 +545,11 @@ def long_trail_mask(mask: np.ndarray, min_len: float = SAT_MIN_TRAIL_PX):
     k = n - 1
     cx = np.zeros(k); cy = np.zeros(k); ux = np.ones(k); uy = np.zeros(k)
     ln = np.zeros(k); wd = np.zeros(k)
+    px = np.zeros(k, np.int64); py = np.zeros(k, np.int64)
     for j in range(k):
         x0, y0, w, h = (int(v) for v in st[j + 1, :4])
         ys, xs = np.nonzero(lab[y0:y0 + h, x0:x0 + w] == j + 1)
+        px[j], py[j] = int(xs[0]) + x0, int(ys[0]) + y0
         xs = xs.astype(np.float64) + x0
         ys = ys.astype(np.float64) + y0
         cx[j], cy[j] = xs.mean(), ys.mean()
@@ -533,6 +589,27 @@ def long_trail_mask(mask: np.ndarray, min_len: float = SAT_MIN_TRAIL_PX):
     keep = np.zeros(n, dtype=bool)
     longest = float(ln.max()) if k else 0.0
     kept_lines = []
+    raw_cc = []             # raw-mask labels, computed only if a candidate turns up
+
+    def _is_ray(members, r, lo, hi, span) -> bool:
+        edge = _edge_ray_side((cx[r] + lo * ux[r], cy[r] + lo * uy[r]),
+                              (cx[r] + hi * ux[r], cy[r] + hi * uy[r]),
+                              ux[r], uy[r], span, m.shape, border, edge_zone)
+        if edge is None:
+            return False
+        if not raw_cc:
+            raw = np.asarray(raw_mask, dtype=bool)
+            if raw.shape != m.shape:
+                return False
+            _n, rl, rs, _c = cv2.connectedComponentsWithStats(
+                raw.astype(np.uint8), connectivity=8)
+            raw_cc.extend((rl, rs))
+        rl, rs = raw_cc
+        for j in members:
+            lbl = int(rl[py[j], px[j]])
+            if lbl > 0 and _touches(rs[lbl], edge, m.shape):
+                return True
+        return False
     for members in groups.values():
         r = max(members, key=lambda j: ln[j])
         t = (cx[members] - cx[r]) * ux[r] + (cy[members] - cy[r]) * uy[r]
@@ -541,6 +618,8 @@ def long_trail_mask(mask: np.ndarray, min_len: float = SAT_MIN_TRAIL_PX):
         span = hi - lo
         cover = float(ln[members].sum()) / max(span, 1.0)
         if ln[r] >= min_len or (span >= min_len and cover >= _LINE_COVER):
+            if raw_mask is not None and _is_ray(members, r, lo, hi, span):
+                continue
             keep[np.asarray(members) + 1] = True
             longest = max(longest, span)
             kept_lines.append((r, lo, hi))

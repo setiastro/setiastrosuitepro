@@ -57,11 +57,20 @@ from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np
 
 Cancelled = EngineCancelled            # raised when the cancelled() callback says so
 
+# AI5 Denoise, the Normal option's own network (model set 5.5.0). Frank 2026-12-20, on his NGC 2170 stack: "our
+# normal is taking out tons of low frequency detail. we need normal to behave like AI4 normal". The stand-in used
+# until then (the main net's High frequency mode at DN_NORMAL_SCALE) was trained on tiles carrying blotches up to
+# 30 px and takes 5 - 20 px dark lanes for them. This net is trained plain noisy -> clean and nothing else ('plain'
+# labels; no banding, every target keeps what its input has above 16 px), and is a second Denoise file (Frank: "its
+# own second file is fine, ship it that way. yeah we tried folding too much into normal"). The main net keeps
+# Walking, Frequency and Banding. See denoise_normal_model.
+DN_NORMAL_MODEL = "deep_denoise_normal_AI5.pth"
+
 # The released models (ai5_license's manifest names)
 AI5_MODELS = {"sharpen": "deep_sharpen_AI5.pth", "correct": "deep_correct_AI5.pth",
               "denoise": "deep_denoise_AI5.pth", "darkstar_color": "darkstar_color_AI5.pth",
               "darkstar_mono": "darkstar_mono_AI5.pth", "dust": DUST_MODEL, "superres": SR_MODEL,
-              "planetary": PL_MODEL,
+              "planetary": PL_MODEL, "denoise_normal": DN_NORMAL_MODEL,
               "satellite": "satellite_AI5.pth"}        # ai5_satellite.SAT_MODEL: its own engine, behind satellite_engine
 
 
@@ -446,6 +455,15 @@ def _dn_mode_ctrl(mode, ctrl, scheme, trained=False):
             return (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
         return _DN_MODES[mode][:4] + (float(ctrl[4]), 0.0, 0.0)
     return _DN_MODES[mode][:4] + (ctrl[4], _DN_MODES[mode][4]) + tuple(ctrl[6:])
+
+
+def _dn_scheme(net, path):
+    """The mode labels an AI5 Denoise net was trained with: its checkpoint's note (load_net), or the same note in
+    its ONNX twin (ai5_onnx.OrtNet). Where neither is there, the Normal net is known by its released name."""
+    scheme = getattr(net, "dn_scheme", None)
+    if scheme is None and str(path) == "ai5:" + DN_NORMAL_MODEL:
+        scheme = "plain"
+    return scheme
 
 
 def _dn_freq_weights(lum_fine, lum_coarse, col_fine, col_coarse):
@@ -921,7 +939,7 @@ def run_model(kind, path, ema, img, ctrl, use_gpu, progress=lambda i, n: None, c
         head = getattr(net, "ds_head", None)
         ort_T = _onnx_tile(net)                         # an ONNX twin: one tile size only, see _onnx_window
         if modes:                                       # the labels this net was trained with (n6 / 'plain')
-            pctrl = _dn_mode_ctrl(modes[p], ctrl, getattr(net, "dn_scheme", None), normal_trained)
+            pctrl = _dn_mode_ctrl(modes[p], ctrl, _dn_scheme(net, ppath), normal_trained)
         try:
             if pkind in ("sharpen", "denoise"):
                 c = torch.tensor([list(pctrl)], dtype=torch.float32, device=dev)
@@ -1370,17 +1388,40 @@ def denoise_plan(mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=
                 banding=banding)
 
 
+def denoise_normal_model():
+    """"ai5:<name>" of the Normal option's own network when it is on this computer, else None: Normal is then the
+    main Denoise net's High frequency mode at DN_NORMAL_SCALE, as with every model set before 5.5.0. On a computer
+    that runs the ONNX twins the twin has to be here too (without it the run would fall to the CPU)."""
+    try:
+        from setiastro.saspro import ai5_license
+        from setiastro.saspro.cosmicclarity_engines import ai5_onnx
+        if not ai5_license.has_model(DN_NORMAL_MODEL):
+            return None
+        if "onnx" in ai5_license.wanted_sets() and not ai5_license.has_model(ai5_onnx.onnx_name(DN_NORMAL_MODEL)):
+            return None
+    except Exception:
+        return None
+    return released("denoise_normal")
+
+
 def denoise_ai5(img, mode="normal", luma=1.0, color=1.0, fine_luma=1.0, coarse_luma=1.0, fine_color=1.0,
                 coarse_color=1.0, scale_px=DN_SCALE_DEFAULT, snr=3.0, use_gpu=True, progress=_NO_PROGRESS,
                 cancelled=_NOT_CANCELLED, status=None):
-    """AI5 Denoise with the released model; the options are denoise_plan's. status: run_model's.
+    """AI5 Denoise with the released models; the options are denoise_plan's. status: run_model's. Normal runs its
+    own network as that network was trained, where it is installed (denoise_normal_model); no change above
+    DN_KEEP_ABOVE px either way.
     -> (result like img, the low-SNR mask (HW) when the Frequency option used one, else None, info)."""
     plan = denoise_plan(mode, luma, color, fine_luma, coarse_luma, fine_color, coarse_color, scale_px, snr)
     if plan is None:
         return np.asarray(img, np.float32), None, "AI5 Denoise: every amount is 0, nothing removed"
-    out, mask, info = run_model("denoise", released("denoise"), True, img, plan["ctrl"], use_gpu, progress=progress,
+    model, trained = released("denoise"), plan["normal_trained"]
+    if mode == "normal":                                # its own network where this computer has it
+        own = denoise_normal_model()
+        if own is not None:
+            model, trained = own, True
+    out, mask, info = run_model("denoise", model, True, img, plan["ctrl"], use_gpu, progress=progress,
                                 cancelled=cancelled, blend=plan["blend"], gate=plan["gate"],
-                                keep_above=plan["keep_above"], normal_trained=plan["normal_trained"],
+                                keep_above=plan["keep_above"], normal_trained=trained,
                                 banding=plan["banding"], status=status)
     return out, mask, info
 

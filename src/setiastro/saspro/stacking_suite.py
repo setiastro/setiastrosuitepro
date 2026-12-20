@@ -8171,9 +8171,12 @@ class SubRejectionDialog(QDialog):
     def __init__(self, parent, groups: dict, metrics_data: dict = None,
                  sigma_k: float = 3.5, start_in_advanced: bool = False,
                  blink_available: bool = False, move_dir: str = "",
-                 findings: dict = None):
+                 findings: dict = None, summary_cb=None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Review Subs — Interactive Rejection"))
+        # Shows the Stacking Suite's Analysis Summary over this dialog
+        # (StackingSuiteDialog._show_sub_summary), or None.
+        self._summary_cb = summary_cb
 
         import numpy as _np
 
@@ -8360,6 +8363,13 @@ class SubRejectionDialog(QDialog):
         self._keepall_btn = QPushButton()
         self._keepall_btn.clicked.connect(self._park_below_min)
         btn_row.addWidget(self._keepall_btn)
+
+        if self._summary_cb is not None:
+            summary_btn = QPushButton(self.tr("Analysis Summary"))
+            summary_btn.setToolTip(self.tr(
+                "Shows what Blink's analysis found in these subs, one group per finding."))
+            summary_btn.clicked.connect(lambda: self._summary_cb(self))
+            btn_row.addWidget(summary_btn)
 
         btn_row.addStretch(1)
 
@@ -14014,7 +14024,8 @@ class StackingSuiteDialog(QDialog):
             "While measuring, also run Blink's analysis on each sub: bad light (LP, Moon,\n"
             "dawn / dusk), focus, tracking / guiding, doubled stars, haze / clouds and\n"
             "satellite trails, each sub against its own night. The stacking log lists what it\n"
-            "flags and why, and the interactive review rings those subs in amber.\n"
+            "flags and why, the Analysis Summary window shows it grouped by cause, and the\n"
+            "interactive review rings those subs in amber.\n"
             "\n"
             "Flags only: it never rejects a sub or changes a weight. About a second more\n"
             "per sub on each core the first time; the result is kept with the measurement,\n"
@@ -15014,6 +15025,13 @@ class StackingSuiteDialog(QDialog):
                 self.alignment_thread.requestInterruption()
                 self.alignment_thread.wait(1500)
         except Exception:
+            pass
+
+        try:
+            w = getattr(self, "_sub_summary_window", None)
+            if w is not None:
+                w.close()
+        except RuntimeError:
             pass
 
         # A dialog deleted on close drops its background header scan; one that
@@ -31185,6 +31203,8 @@ class StackingSuiteDialog(QDialog):
         keeps ``self._sub_findings`` = {fp: (verdict, note)} for the review.
         Flags only: nothing is rejected or re-weighted by it."""
         self._sub_findings = {}
+        self._sub_finding_lists = {}
+        self._sub_judged = (0, 0)
         fps = [fp for fp in frames if isinstance((records or {}).get(fp), dict)]
         if not fps:
             return
@@ -31201,6 +31221,8 @@ class StackingSuiteDialog(QDialog):
             verdict, note = _rules.describe(res, self.tr)
             if verdict or note:
                 self._sub_findings[fp] = (verdict, note)
+            self._sub_finding_lists[fp] = (
+                _rules.findings(res, self.tr) if res.get("judged") else None)
             if verdict:
                 flagged.append((os.path.basename(fp), verdict))
             elif note:
@@ -31223,6 +31245,68 @@ class StackingSuiteDialog(QDialog):
             self.update_status(self.tr(
                 "   ℹ️ {0} more have a note (3–5σ from their night, or a satellite trail). "
                 "Check Subs in Blink, or Review subs interactively, shows them.").format(noted))
+        self._sub_judged = (judged, len(fps))
+        try:
+            self._show_sub_summary()
+        except Exception as e:
+            self.update_status(f"⚠️ Analysis Summary could not open: {e}")
+
+    def _show_sub_summary(self, parent=None):
+        """Blink's Analysis Summary window for the last sub analysis
+        (_judge_subs): read-only here, flags only. ``parent`` puts it on top
+        of a modal dialog (Review Subs) so it can still be scrolled and
+        clicked; otherwise it belongs to the Stacking Suite."""
+        lists = getattr(self, "_sub_finding_lists", None) or {}
+        if not lists:
+            return
+        from setiastro.saspro.blink_comparator_pro import (
+            AnalysisSummaryWindow, analysis_summary_groups,
+        )
+        w = getattr(self, "_sub_summary_window", None)
+        try:
+            if w is not None:
+                w.isVisible()           # raises if Qt already deleted it
+        except RuntimeError:
+            w = None
+        owner = parent if parent is not None else self
+        if w is None:
+            w = AnalysisSummaryWindow(parent=owner, can_flag=False, hint=self.tr(
+                "Flagged subs are only marked: nothing is removed or re-weighted by the "
+                "analysis. Notes are 3-5\u03c3 from the rest of the night and are not "
+                "flagged. Satellite trails are noted only (rejection in the stack takes them "
+                "out). Review Subs rings the flagged subs in amber; Check Subs in Blink shows "
+                "each frame."))
+            self._sub_summary_window = w
+        elif w.parent() is not owner:
+            geo = w.geometry()
+            w.setParent(owner, Qt.WindowType.Window)
+            w.setGeometry(geo)
+        judged, total = getattr(self, "_sub_judged", (0, 0))
+        flagged = {fp for fp, found in lists.items()
+                   if found and any(flag for _c, _t, flag in found)}
+        head = self.tr("Blink's analysis flagged {0} of {1} subs, each against its own "
+                       "night.").format(len(flagged), total)
+        if judged < total:
+            head += " " + self.tr("{0} not judged (under 5 subs of their target, filter and "
+                                  "exposure).").format(total - judged)
+        w.set_findings(analysis_summary_groups(list(lists.items()), self.tr), head, flagged)
+        w.show()
+        w.raise_()
+
+    def _sub_summary_home(self):
+        """Back to the Stacking Suite after Review Subs closes, if it was
+        moved onto the dialog."""
+        w = getattr(self, "_sub_summary_window", None)
+        if w is None:
+            return
+        try:
+            if w.parent() is not self:
+                vis, geo = w.isVisible(), w.geometry()
+                w.setParent(self, Qt.WindowType.Window)
+                w.setGeometry(geo)
+                w.setVisible(vis)
+        except RuntimeError:
+            self._sub_summary_window = None
 
     def _apply_sub_rejection(self, measured_frames: list,
                              star_counts: dict = None,
@@ -31374,8 +31458,21 @@ class StackingSuiteDialog(QDialog):
                 move_dir=self.settings.value("stacking/sub_review_move_dir", "", type=str)
                 or self.stacking_directory or "",
                 findings=getattr(self, "_sub_findings", None),
+                summary_cb=(self._show_sub_summary
+                            if getattr(self, "_sub_finding_lists", None) else None),
             )
-            result = dlg.exec()
+            # An open summary would sit behind the modal dialog, blocked:
+            # put it on top of the dialog while it is open.
+            _sw = getattr(self, "_sub_summary_window", None)
+            try:
+                if _sw is not None and _sw.isVisible():
+                    self._show_sub_summary(parent=dlg)
+            except RuntimeError:
+                self._sub_summary_window = None
+            try:
+                result = dlg.exec()
+            finally:
+                self._sub_summary_home()
             if result != QDialog.DialogCode.Accepted:
                 self.update_status("ℹ️ Sub rejection cancelled — keeping all subs.")
                 return 0

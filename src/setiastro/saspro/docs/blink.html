@@ -70,6 +70,16 @@ state.</p>
       <b>Load at:</b> row) it loads only light frames, see below.</li>
   <li><b>Add Additional</b> &mdash; append to the current session rather
       than replacing it. Duplicates (by path) are skipped.</li>
+  <li><b>Drag and drop</b> &mdash; drop files or folders from your file
+      manager anywhere on the Blink window. Into an empty list they load
+      as Select Images / Select Directory would; with frames already
+      loaded they are added, as Add Additional does, and frames already
+      in the list are skipped. A dropped folder is read with its
+      subfolders and follows <b>Lights only</b>; dropping a folder again
+      after new subs land adds just the new ones. Files that aren't
+      images are skipped and counted on the status line. A drop made while
+      frames are still loading waits for that load to finish. Blink only
+      reads the files: a drop never moves them.</li>
 </ul>
 <p>Files are sorted <i>naturally</i> &mdash; <code>frame_2.fits</code>
 comes before <code>frame_10.fits</code>, not after. The last-used
@@ -84,8 +94,8 @@ you picked (<code>Lights</code>, <code>Flats</code>, <code>Darks</code>,
 <code>FLAT_0001</code>). A frame nothing identifies is loaded, and so is a
 finished stack. If a folder holds nothing but calibration frames, Blink
 asks whether to load them anyway. Untick it to load everything, as
-before. It applies to Select Directory only; files you pick by hand are
-always loaded.</p>
+before. It applies to Select Directory and dropped folders only; files you
+pick or drop one by one are always loaded.</p>
 
 <h3>1.1 Load scale (1:1 / 1:2 / 1:4 / 1:8)</h3>
 <p>Choose how much to downsample on load. 1:1 keeps full resolution and
@@ -567,7 +577,9 @@ long</b> (full-resolution pixels; a quarter of the short side on a small
 frame). The models also fire on cosmic rays, which are a few dozen pixels
 long, so a frame whose only marks are that short gets &#10003;, and only
 the trail itself is painted. A trail the mask breaks into pieces still
-counts when the pieces lie on one line. The report says how many frames
+counts when the pieces lie on one line. An <b>amp-glow ray</b> &mdash; a
+short straight line running in from the frame edge, under a quarter of the
+way across &mdash; does not count either. The report says how many frames
 were set aside this way.</p>
 
 <h3>6.2 Advanced settings (the wrench)</h3>
@@ -893,6 +905,16 @@ model on just those tiles and keeps them only if its mask holds a line of
 mask: marks are grouped into lines (one direction, centres within a few
 pixels of the line, pieces covering at least 30&nbsp;% of the span), and
 anything not on such a line is neither painted nor counted.</p>
+<p><b>Amp-glow rays.</b> A line is dropped as an amp-glow ray when one end
+is near the edge exclusion, it runs within 20&deg; of straight in from that
+edge, it is under a quarter of the way across, and the model's mark
+(before the edge exclusion) reaches the frame's own edge. That last test
+keeps a real short streak that merely starts close to the edge. A ray the
+model marks in the same place on several frames is already removed by the
+fixed-pattern map; this catches one that shows on a single frame. In Fast
+mode a group of hit tiles running in from the edge of the scanned area
+(2 tiles thick, under a quarter of the way across) gets the same check as
+a small patch.</p>
 <p>Frames that could not be scanned at all are left <i>unknown</i>
 (blank Sat cell) rather than being recorded as clean. If the GPU adapter
 is lost mid-run, the run aborts, GPU acceleration is disabled for the
