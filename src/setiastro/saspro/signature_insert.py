@@ -330,6 +330,10 @@ class TransformHandle(QGraphicsEllipseItem):
         self.initial_angle = math.degrees(math.atan2(delta.y(), delta.x()))
         sc = getattr(self.parent_item, "scale", None)
         self.initial_scale = sc() if callable(sc) else 1.0
+        # Remember the rotation the item already has, so a drag adds to it
+        # instead of resetting it (e.g. after "Rotate +90°").
+        rot = getattr(self.parent_item, "rotation", None)
+        self.initial_rotation = rot() if callable(rot) else 0.0
         e.accept()
 
     def mouseMoveEvent(self, e):
@@ -345,9 +349,13 @@ class TransformHandle(QGraphicsEllipseItem):
         if hasattr(self.parent_item, "setScale"):
             self.parent_item.setScale(new_scale)
 
-        # rotate
+        # rotate: add the drag angle to the item's starting rotation.
+        # Hold Ctrl (Cmd on macOS) to snap to 15° steps.
         if hasattr(self.parent_item, "setRotation"):
-            self.parent_item.setRotation(ang - self.initial_angle)
+            new_rot = self.initial_rotation + (ang - self.initial_angle)
+            if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                new_rot = round(new_rot / 15.0) * 15.0
+            self.parent_item.setRotation(new_rot % 360.0)
 
         self.update_position()
         e.accept()
