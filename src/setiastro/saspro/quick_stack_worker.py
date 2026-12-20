@@ -103,9 +103,13 @@ class FrameGroup:
     frames: list = field(default_factory=list)
 
     @property
+    def target(self) -> str:
+        return target_key(self.frames[0])
+
+    @property
     def label(self) -> str:
         f = self.frames[0]
-        parts = [f.filter or "Unknown"]
+        parts = ([f.obj] if f.obj else []) + [f.filter or "Unknown"]
         if f.exposure:
             parts.append(f"{f.exposure:g} s")
         if f.width and f.height:
@@ -1227,7 +1231,7 @@ def probe_frame(path: str) -> FrameInfo:
     except (TypeError, ValueError):
         info.exposure = 0.0
     info.bayer = str(_get("BAYERPAT", default="") or "").strip().upper()
-    info.obj = str(_get("OBJECT", default="") or "").strip()
+    info.obj = _object_name(hdr)
     info.binning = str(_get("XBINNING", default="") or "").strip()
     info.roworder = str(_get("ROWORDER", default="") or "").strip().upper()
     info.imagetyp = str(_get("IMAGETYP", "FRAMETYP", default="") or "").strip()
@@ -1343,13 +1347,58 @@ def route_file(info: FrameInfo, as_master: bool = False) -> str:
     return kind
 
 
+# The target a frame belongs to, read as the Stacking Suite reads it: OBJECT
+# and its usual aliases, with placeholder names ("Unknown", "Light", ...) left
+# out. Each target lines up on a reference of its own.
+_OBJECT_KEYS = ("OBJECT", "OBJNAME", "TARGNAME", "TARGET")
+_OBJECT_JUNK = frozenset({
+    "", "none", "unknown", "no target", "notarget", "n/a", "na", "null",
+    "test", "dark", "darks", "flat", "flats", "bias", "light", "lights",
+    "dark frame", "flat frame", "flat field", "bias frame", "calibration",
+})
+
+
+def _object_name(hdr) -> str:
+    for k in _OBJECT_KEYS:
+        try:
+            v = hdr.get(k)
+        except Exception:
+            continue
+        name = " ".join(str(v).split()) if v not in (None, "") else ""
+        if name and name.lower() not in _OBJECT_JUNK:
+            return name
+    return ""
+
+
+def target_key(info: FrameInfo) -> str:
+    """Which target a frame is of, case ignored; "" when the header names none."""
+    return " ".join((info.obj or "").split()).casefold()
+
+
 def group_frames(infos: list) -> list:
-    """Groups that can be stacked together: same filter, exposure, size, binning, CFA."""
+    """Groups that can be stacked together: same target, filter, exposure, size, binning, CFA."""
     groups: dict = {}
     for f in infos:
-        key = (f.filter.upper(), round(f.exposure, 3), f.width, f.height, f.binning, f.bayer)
+        key = (target_key(f), f.filter.upper(), round(f.exposure, 3), f.width, f.height,
+               f.binning, f.bayer)
         groups.setdefault(key, FrameGroup(key)).frames.append(f)
     return sorted(groups.values(), key=lambda g: g.key)
+
+
+def reference_order(groups: list) -> list:
+    """The order to stack in: groups of one target and frame size together,
+    its largest group first. That group's reference is the one the target's
+    other groups line up on, so it comes from the most frames (usually L or
+    Ha)."""
+    sets: dict = {}
+    for g in groups:
+        f = g.frames[0]
+        sets.setdefault((g.target, f.width, f.height), []).append(g)
+    out = []
+    for gs in sets.values():
+        big = max(range(len(gs)), key=lambda i: len(gs[i].frames))
+        out += [gs[big]] + gs[:big] + gs[big + 1:]
+    return out
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -2187,6 +2236,7 @@ class StackResult:
     frames: list = field(default_factory=list)   # (path, {"angle", "inliers", "rms", "offset", "stars", "weight"})
     engine: str = "CPU"
     weighted: bool = True                         # by star count; False: every frame the same
+    ref: str = ""                                 # the frame the stack is aligned to
 
 
 def _worker_count(shape, requested: int = 0) -> int:
@@ -2246,12 +2296,16 @@ def index_of(paths, path) -> int:
     return next((i for i, p in enumerate(paths) if os.path.normcase(p) == want), -1)
 
 
+class NothingAligned(RuntimeError):
+    """No frame could be matched to the reference."""
+
+
 def require_stack(oks, skipped, paths) -> None:
     """A stack of the reference alone is not a result."""
     if not oks or (len(oks) < 2 and len(paths) > 1):
         why = "; ".join(f"{os.path.basename(p)}: {r}" for p, r in skipped[:3])
-        raise RuntimeError(f"No frame could be aligned to the reference and stacked "
-                           f"({len(skipped)} of {len(paths)} skipped). {why}")
+        raise NothingAligned(f"No frame could be aligned to the reference and stacked "
+                             f"({len(skipped)} of {len(paths)} skipped). {why}")
 
 
 def make_result(image, ref_hdr, nch, oks, skipped, paths, cov, t0, say, engine="CPU",
@@ -2276,7 +2330,8 @@ def make_result(image, ref_hdr, nch, oks, skipped, paths, cov, t0, say, engine="
     like = paths[0] if ref_path and index_of(paths, ref_path) < 0 else None
     return StackResult(image, result_header(ref_hdr, used, nch, masters, like, weighted), used,
                        len(paths), flipped, skipped, float(np.median(rms)) if rms else 0.0, secs,
-                       cov, sorted(oks, key=lambda t: t[0]), engine, weighted)
+                       cov, sorted(oks, key=lambda t: t[0]), engine, weighted,
+                       os.path.normpath(ref_path) if ref_path else "")
 
 
 def reference_job(paths, ref_path, cfg, masters=None) -> tuple:
@@ -2295,8 +2350,9 @@ def stack_frames(paths, *, ref_path=None, workers: int = 0, log=None, progress=N
                  masters: MasterChoice | None = None) -> StackResult:
     """Align every frame to the reference and return the trimmed mean.
 
-    ref_path None: the first frame. A reference that is not one of `paths` is
-    aligned to but not stacked. Frames that cannot be loaded, differ in size,
+    ref_path None: the first frame with enough stars. A reference that is not
+    one of `paths` is aligned to but not stacked (how a target's filters are
+    lined up on one frame); NothingAligned if no frame matches it. Frames that cannot be loaded, differ in size,
     or cannot be matched are skipped and listed in the result.
 
     masters: what pick_masters chose. Nothing is written to disk for them.

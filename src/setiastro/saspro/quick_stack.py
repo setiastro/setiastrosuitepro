@@ -144,20 +144,44 @@ class _StackThread(QThread):
 
     def run(self):
         ok = 0
-        n = len(self._groups)
-        for gi, g in enumerate(self._groups, 1):
+        groups = engine.reference_order(self._groups)
+        n = len(groups)
+        # One reference per target and frame size: the first group stacked
+        # (its largest) picks it, and the target's other groups line up on it,
+        # so every filter comes out on the same pixels. A reference chosen by
+        # hand stands in for its own target's.
+        own_target, own_name = None, ""
+        if self._ref:
+            try:
+                info = engine.probe_frame(self._ref)
+                own_target, own_name = engine.target_key(info), info.obj
+            except Exception:
+                pass
+        shared = {}                         # (target, w, h) -> reference path
+        for gi, g in enumerate(groups, 1):
             if self._stop.is_set():
                 break
             prefix = f"[{gi}/{n}] " if n > 1 else ""
             self.log_line.emit(f"{prefix}{g.label}: {len(g.frames)} frames")
+            w, h = g.frames[0].width, g.frames[0].height
+            tkey = (g.target, w, h)
             ref = self._ref
+            if ref and own_target and g.target and own_target != g.target:
+                self.log_line.emit(f"{prefix}The chosen reference is {own_name}, these frames are "
+                                   f"{g.frames[0].obj}: they line up on a reference of their own.")
+                ref = None
             if ref:
                 info = engine.probe_frame(ref)
-                w, h = g.frames[0].width, g.frames[0].height
                 if (w and info.width and (w, h) != (info.width, info.height)):
                     self.log_line.emit(f"{prefix}The chosen reference is {info.width} x {info.height}, "
-                                       f"these frames are {w} x {h}: using the first frame instead.")
+                                       f"these frames are {w} x {h}: they line up on a reference "
+                                       f"of their own.")
                     ref = None
+            borrowed = False
+            if not ref and tkey in shared:
+                ref, borrowed = shared[tkey], True
+                self.log_line.emit(f"{prefix}Lined up on {os.path.basename(ref)}, the reference of "
+                                   f"this target's first stack, so the stacks line up.")
             masters = None
             if self._darks or self._flats:
                 try:
@@ -173,10 +197,26 @@ class _StackThread(QThread):
                     engine.ensure_made(masters, self._darks + self._flats, self.log_line.emit,
                                        progress=lambda d, t, m, p=prefix: self.step.emit(d, t, p + m),
                                        stopped=self._stop.is_set)
-                r = engine.stack_frames([f.path for f in g.frames], ref_path=ref, masters=masters,
-                                        workers=self._workers, log=self.log_line.emit,
-                                        progress=lambda d, t, m, p=prefix: self.step.emit(d, t, p + m),
-                                        should_stop=self._stop.is_set, session=self._session)
+
+                def _stack(ref_path):
+                    return engine.stack_frames([f.path for f in g.frames], ref_path=ref_path,
+                                               masters=masters, workers=self._workers,
+                                               log=self.log_line.emit,
+                                               progress=lambda d, t, m, p=prefix: self.step.emit(d, t, p + m),
+                                               should_stop=self._stop.is_set, session=self._session)
+                try:
+                    r = _stack(ref)
+                except engine.NothingAligned:
+                    if not borrowed:
+                        raise
+                    # Another target with the same (or no) name: it stacks
+                    # on its own first frame rather than not at all.
+                    self.log_line.emit(f"{prefix}⚠ None of these frames matched {os.path.basename(ref)}: "
+                                       f"stacked on their own first frame instead, so this stack "
+                                       f"does not line up with the others.")
+                    r = _stack(None)
+                if r.ref and tkey not in shared:
+                    shared[tkey] = r.ref
                 ok += 1
                 self.stacked.emit(r, g)
             except InterruptedError:
@@ -272,7 +312,7 @@ class QuickStackDialog(QDialog):
         self.tree.setColumnWidth(0, 420)
         self.tree.setUniformRowHeights(False)       # a group's Dark / Flat rows hold a list
         self.tree.setToolTip(self.tr(
-            "Frames are grouped by filter, exposure, size and binning; each group becomes one image. "
+            "Frames are grouped by target (OBJECT), filter, exposure, size and binning; each group becomes one image. "
             "Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select "
             "several rows. Right-click the selection to set its filter or exposure by hand."))
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -284,7 +324,7 @@ class QuickStackDialog(QDialog):
         rrow.addWidget(self._row_labels[0])
         self.ed_ref = QLineEdit()
         self.ed_ref.setReadOnly(True)
-        self.ed_ref.setPlaceholderText(self.tr("First frame of each group (automatic)"))
+        self.ed_ref.setPlaceholderText(self.tr("Automatic: one per target, shared by its filters"))
         rrow.addWidget(self.ed_ref, 1)
         self.btn_ref = QPushButton(self.tr("Choose…"))
         self.btn_ref_sel = QPushButton(self.tr("Use Selected"))
@@ -295,15 +335,16 @@ class QuickStackDialog(QDialog):
         for b in (self.btn_ref, self.btn_ref_sel, self.btn_ref_clear):
             rrow.addWidget(b)
         ref_tip = self.tr(
-            "The frame the others are aligned to. Empty = the first frame of each group with enough stars. "
-            "A reference you choose lines every group up on it, for example an LRGB or narrowband set.")
+            "The frame the others are aligned to. Empty = automatic: one reference per target (the "
+            "header's OBJECT), taken from the target's largest group, so all of its filters come out "
+            "lined up and ready to combine. A reference you choose does the same for its own target.")
         for w in (self._row_labels[0], self.ed_ref):
             w.setToolTip(ref_tip)
         self.btn_ref.setToolTip(self.tr("Pick the reference frame from a file on disk."))
         self.btn_ref_sel.setToolTip(self.tr(
             "Click a frame in the list above, then press this to make it the reference."))
         self.btn_ref_clear.setToolTip(self.tr(
-            "Go back to the automatic reference: the first frame of each group with enough stars."))
+            "Go back to the automatic reference: one per target, shared by all of its filters."))
         root.addLayout(rrow)
 
         mrow = QHBoxLayout()
@@ -1100,7 +1141,7 @@ class QuickStackDialog(QDialog):
         groups = [g for g in groups if len(g.frames) >= 2]
         if not groups:
             point_at(self.btn_files, self.tr(
-                "Each group needs at least two matching frames (same filter, exposure and size). "
+                "Each group needs at least two matching frames (same target, filter, exposure and size). "
                 "Click Add Files… or Add Folder…, or drop more frames on this window."))
             return
         self.log.clear()
